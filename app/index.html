@@ -225,6 +225,72 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .part.later .twrap.drag{opacity:1}
 .nowhint{margin:2px 0 4px;padding:8px 15px;color:var(--ink3);font-size:15px}
 .meta.dots{gap:5px}.meta.dots i{width:9px;height:9px}
+.yrs{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:10px -20px 0;padding:0 20px 12px}
+.yrs::-webkit-scrollbar{display:none}
+.yrs button{flex:0 0 20%;height:32px;line-height:1;border-radius:22px;font-size:22px;font-weight:800;color:var(--ink3)}
+.yrs button[aria-pressed=true]{color:var(--ink)}
+.yrs .daybar{bottom:9px;width:34px;margin-left:-17px}
+.yrs button.dpulse{animation:daypop .42s cubic-bezier(.3,.7,.2,1)}
+.months{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:7px 2px;border-radius:14px;background:var(--card);border:1px solid var(--edge);overflow:hidden;margin:2px 0 18px}
+.months .mfill{position:absolute;left:0;top:0;bottom:0;background:rgba(120,128,140,.18);transition:width .4s cubic-bezier(.3,.7,.2,1)}
+.months span{position:relative;font-size:11px;font-weight:600;text-align:center;color:var(--ink2)}
+.months span.cur{color:var(--ink);font-weight:800}
+.months span.fut{color:var(--ink3)}
+.plist{display:flex;flex-direction:column;gap:12px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;height:152px;border-radius:var(--r);overflow:hidden;background-size:cover;background-position:center;color:#fff;text-align:left;padding:14px 16px;box-shadow:var(--sh),0 6px 14px -6px rgba(30,40,60,.25);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .2s cubic-bezier(.3,.7,.2,1),opacity .25s}
+.pcard.small{height:150px;padding:12px}
+.pcard.faded{opacity:.55}
+.pcard.light{color:var(--ink)}
+.pcard.light .pshade{background:linear-gradient(180deg,rgba(255,255,255,.45),transparent 40%,transparent 45%,rgba(255,255,255,.7))}
+.pcard.nocover .pshade{background:none}
+.pcard.light .ptitle,.pcard.light .pstat,.pcard.light .pnums,.pcard.light .pring{text-shadow:none}
+.pcard.light .ppill{background:rgba(255,255,255,.55)}
+.pcard.light .pring{background:rgba(255,255,255,.55)}
+.pcard.light .pring .tr{fill:none;stroke:rgba(18,20,22,.12)}
+.pcard.light .pring .pg{stroke:rgba(18,20,22,.7)}
+.pcard.light .pring.late .pg{stroke:#C2453A}
+.pcard.light .psph i{box-shadow:none}
+.pcard.drag{z-index:3;transition:none;box-shadow:0 14px 34px rgba(20,20,40,.28)}
+.pcard.shifting{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.pshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 38%,transparent 50%,rgba(0,0,0,.55));pointer-events:none}
+.ptop,.pbot{position:relative;display:flex;gap:10px}
+.ptop{flex-direction:column;align-items:flex-start;gap:6px}
+.pside{position:absolute;top:12px;right:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pring{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pring svg{position:absolute;inset:0;width:100%;height:100%}
+.pring .tr{fill:none;stroke:rgba(255,255,255,.35);stroke-width:4.5}
+.pring .pg{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round}
+.pring.late .pg{stroke:#FFB4A8}
+.pring b{position:relative;font-size:15px;font-weight:800}
+.pring small{position:relative;font-size:9px;font-weight:600;margin-top:2px}
+.ppill{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pstat{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pbot{align-items:flex-end;justify-content:space-between}
+.pleft{display:flex;flex-direction:column;gap:2px;flex:1}
+.psph{display:flex;align-items:center;gap:6px;font-size:14px;opacity:.92}
+.psph i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}
+.ptitle{font-size:20px;font-weight:800;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.pnums{display:flex;align-items:center;gap:4px;font-size:14px;flex:none;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pnums em{font-style:normal;margin-right:6px}
+.pcard.small .ptitle{font-size:17px}.pcard.small .psph{font-size:12px}
+.pcard.small .pbot{flex-direction:column;align-items:flex-start;gap:6px}
+.pcard.small .pnums{font-size:12px}
+.addwide{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:12px;border-radius:30px;background:var(--card);border:1px solid var(--edge);box-shadow:none;font-size:17px;font-weight:700;color:var(--ink2)}
+.psec{margin-top:22px}
+.psec .parthead{width:100%;text-align:left}
+.psec .plist,.psec .pgrid{margin-top:4px}
+.perow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.perow .field{margin:0}
+.picbtn{position:relative;width:60px;height:60px;border-radius:50%;background:#F3F5F7;display:grid;place-items:center;flex:none;color:var(--ink2)}
+.picbtn .badge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--sh)}
+.pcover{height:120px;border-radius:18px;background:#F3F5F7 center/cover;display:grid;place-items:center;color:var(--ink3);font-size:14px}
+.pcover.has span{display:none}
+#iconPick{z-index:10}
+.icgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:4px 0;margin-bottom:8px}
+.icgrid button{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.icgrid button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px #535961}
+.chip[hidden]{display:none}
 @media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -264,11 +330,11 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
         <button class="round" aria-pressed="false" aria-label="Сетка в две колонки" data-pv="grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
       </div>
     </div>
-    <div class="card empty" style="margin-top:22px">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/><circle cx="16" cy="9" r="1.5"/></svg>
-      <strong>Здесь будут проекты</strong>
-      <p>С картинками, вехами и заметками.</p>
-    </div>
+    <div class="yrs" id="yrs" role="group" aria-label="Год"></div>
+    <div class="months" id="months" aria-hidden="true"></div>
+    <div id="projList" class="plist"></div>
+    <button class="addwide" id="addProj"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить проект</button>
+    <div id="projSections"></div>
   </section>
 
   <section class="view" id="v-spheres" aria-label="Сферы">
@@ -276,12 +342,22 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
     <div class="spheres" id="sphereList"></div>
     <button class="add" id="addSphere" style="margin-top:6px"><i></i>Добавить сферу</button>
   </section>
+
+  <section class="view" id="v-diary" aria-label="Дневник">
+    <div class="top"><h1>Дневник</h1></div>
+    <div class="card empty" style="margin-top:22px">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/></svg>
+      <strong>Здесь будет дневник</strong>
+      <p>Место зарезервировано — появится позже.</p>
+    </div>
+  </section>
 </main>
 
 <nav class="nav" aria-label="Разделы">
   <button aria-current="page" data-v="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg><span>Сегодня</span></button>
   <button data-v="projects"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg><span>Проекты</span></button>
   <button data-v="spheres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/></svg><span>Сферы</span></button>
+  <button data-v="diary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/></svg><span>Дневник</span></button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -363,6 +439,31 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
   <div class="chips" id="tPart" style="margin-top:8px"></div>
   <p class="label">Сферы</p>
   <div class="chips" id="tSpheres"></div>
+</div>
+
+<div class="sheet" id="projEd" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="peTitle">Проект</h3><button class="round" data-close aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="perow"><button class="picbtn" id="peIcon" aria-label="Выбрать иконку"></button><input class="field" id="peName" maxlength="80" autocomplete="off" placeholder="Название проекта"></div>
+  <label class="label" for="peVision">Видение</label>
+  <textarea class="field" id="peVision" rows="3" placeholder="Зачем этот проект и каким он будет, когда получится"></textarea>
+  <p class="label">Обложка</p>
+  <div class="pcover" id="peCover"><span>Нет картинки — будет цвет сферы</span></div>
+  <div class="chips" style="margin-top:8px"><label class="chip datechip">Загрузить фото<input type="file" id="peFile" accept="image/*"></label><button class="chip" id="peCoverDel">Убрать</button></div>
+  <p class="label">Сферы</p><div class="chips" id="peSpheres"></div>
+  <p class="label">Год</p><div class="chips" id="peYear"></div>
+  <button class="toggle" id="peDl" role="switch" aria-checked="false"><span>Дедлайн</span><i class="sw" aria-hidden="true"></i></button>
+  <input class="field" type="date" id="peDlDate" style="margin-top:8px" hidden>
+  <p class="label">Статус</p><div class="chips" id="peStatus"></div>
+  <label class="label" for="peNote">Заметка в Obsidian</label>
+  <input class="field" id="peNote" maxlength="160" autocomplete="off" placeholder="Имя заметки проекта">
+  <div class="cfbtns"><button class="btn danger" id="peDel">Удалить</button><button class="btn" id="peSave">Сохранить</button></div>
+</div>
+
+<div class="sheet" id="iconPick" role="dialog" aria-modal="true" aria-labelledby="ipTitle">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="ipTitle">Выбор иконки</h3><button class="round" id="ipClose" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="ipList"></div>
 </div>
 
 <div class="sheet" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">
@@ -454,6 +555,7 @@ function renderDays(){
     const w = document.createElement('small'); w.textContent = WD[i];
     b.append(n,w);
     b.addEventListener('click', () => selectDay(d, true));
+    b.addEventListener('animationend', () => b.classList.remove('dpulse'));
     box.append(b);
   }
   const bar = document.createElement('i'); bar.className = 'daybar'; bar.setAttribute('aria-hidden','true'); box.append(bar);
@@ -526,7 +628,7 @@ function groupsFor(mode, items){
     const ranked = mode === 'spheres' ? liveSpheres() : [...data.projects.values()].filter(p => !p.deletedAt).sort((a, b) => (a.order || 0) - (b.order || 0));
     const rank = new Map(ranked.map((x, i) => [x.id, i])), rk = id => rank.has(id) ? rank.get(id) : 999;
     const out = [...by.values()].sort((a, b) => rk(a.rec.id) - rk(b.rec.id)).map(x => ({
-      key:x.rec.id, title:x.rec.title || 'Без названия', sphere:mode === 'spheres' ? x.rec : null, ic:modeOf('projects').ic, items:x.items,
+      key:x.rec.id, title:x.rec.title || 'Без названия', sphere:mode === 'spheres' ? x.rec : null, ic:mode === 'projects' ? icInner(x.rec.icon) : null, items:x.items,
       add:mode === 'spheres' ? {sphereIds:[x.rec.id]} : {projectId:x.rec.id}}));
     /* «Без сферы» / «Без проекта» видны всегда: сюда заводится дело, потом его перетаскивают или назначают (29.11) */
     out.push({key:'none', title:mode === 'spheres' ? 'Без сферы' : 'Без проекта', ic:GIC.none, items:none, add:{}});
@@ -755,6 +857,17 @@ async function put(coll, rec, keepTime){
   const now = new Date().toISOString();
   const r = JSON.parse(JSON.stringify(rec));
   if(!okId(r.id)) r.id = newId();
+  /* Сверка перед записью: если запись уже поменяли на другом устройстве — не затираем свежую (29.11) */
+  if(!keepTime){
+    try {
+      const snap = await db.doc(coll + '/' + r.id).get(), known = data[coll].get(r.id), remote = snap.exists ? snap.data() : null;
+      if(remote && String(remote.updatedAt || '') > String((known && known.updatedAt) || '')){
+        data[coll].set(r.id, Object.assign({}, remote, {id:r.id})); renderData();
+        toast('Эту запись уже поменяли на другом устройстве — показываю свежую, повтори правку');
+        return false;
+      }
+    } catch(e){ console.error(e); }
+  }
   if(!r.createdAt) r.createdAt = now;
   if(!keepTime || !r.updatedAt) r.updatedAt = now;
   try { await enqueue(coll + '/' + r.id, () => db.doc(coll + '/' + r.id).set(r)); }
@@ -818,6 +931,34 @@ const ICONS = {
   paw:'<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11.5c-2.8 0-5 3-5 5.2 0 1.6 1.2 2.3 2.6 2.3 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.7 2.6-2.3 0-2.2-2.2-5.2-5-5.2z"/>',
   brush:'<path d="M15 4.5 19.5 9 11 17.5 6.5 13z"/><path d="M6.5 13c-2 0-3 1.5-3 3.2 0 1.5-.5 2.6-1 3.3 2.7.2 6.2-.4 7.5-3"/>'
 };
+/* Иконки для пилюли проекта (задача 9.1) */
+const PIC = {
+  bed:'<path d="M3 18v-8m0 4h18v4m0-4v-1.5a2.5 2.5 0 0 0-2.5-2.5H11v4"/><circle cx="7" cy="11.5" r="1.5"/>',
+  apple:'<path d="M12 7.5c-1.5-1-4.5-1-6 1.5s-.5 7 1.5 9.5c1.3 1.6 3 1.5 4.5.7 1.5.8 3.2.9 4.5-.7 2-2.5 3-7 1.5-9.5s-4.5-2.5-6-1.5z"/><path d="M12 7.5c0-2 1-3.5 3-4"/>',
+  dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  chat:'<path d="M4 5.5h16v10H9l-5 4z"/>',
+  gift:'<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1-3-5-4-5-1.5S10 8 12 8zm0 0c1-3 5-4 5-1.5S14 8 12 8z"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>',
+  laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',
+  chart:'<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/>',
+  cup:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  camera:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  cap:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.5 8 2.5 11 0v-4.5M21.5 9.5v5"/>',
+  bulb:'<path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1.5 1.5-1.5 2.5h-4c0-1-.7-1.9-1.5-2.5z"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 3 2.5 14 0 17M12 3.5c-2.5 3-2.5 14 0 17"/>',
+  wallet:'<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zM4 7l11-3v3"/><circle cx="16" cy="13.5" r="1"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  plane:'<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/>',
+  mountain:'<path d="M3 19 9.5 8l4 6.5 2-3L21 19z"/>',
+  game:'<rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/>'
+};
 const SEED = [
   {title:'Семья и друзья', icon:'people', includes:'близкие, друзья, общение'},
   {title:'Партнёр', icon:'heart', includes:'отношения, время вдвоём'},
@@ -828,7 +969,7 @@ const SEED = [
   {title:'Досуг и творчество', icon:'smile', includes:'хобби, творчество, игры'},
   {title:'Личностный рост', icon:'sprout', includes:'развитие, обучение, осознанность'}
 ];
-const icSvg = (k, size) => '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[k] || ICONS.star) + '</svg>';
+const icSvg = (k, size) => '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[k] || PIC[k] || ICONS.star) + '</svg>';
 function rgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
 function lighten(hex, k){ const n = parseInt(hex.slice(1), 16); const f = c => Math.round(c + (255 - c) * k); return 'rgb(' + f(n >> 16 & 255) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')'; }
 /* Светящийся значок сферы (образец «A + C», дизайн-спек 27.11) */
@@ -1104,7 +1245,276 @@ async function autoCarry(){
     toast([toToday ? 'Перенесено на сегодня: ' + toToday : '', toSome ? 'неделя переносов → в «когда-нибудь»: ' + toSome : ''].filter(Boolean).join(' · '));
   }
 }
-document.addEventListener('visibilitychange', () => { if(!document.hidden){ autoCarry(); fillTasks(); } });
+/* Вернулась в приложение — тихо перечитываем облако, чтобы не работать со старой копией (29.11) */
+let lastLoad = Date.now(), reloading = false;
+async function reloadData(){
+  if(!booted || !cloudOk || !db || reloading || tdrag || drag || pdrag || Date.now() - lastLoad < 15000) return;
+  reloading = true;
+  try {
+    const snap = await db.doc('settings/main').get();
+    const colls = []; for(const c of COLLS) colls.push(await db.collection(c).get());
+    if(snap.exists){ settings = Object.assign({}, snap.data()); if(settings.theme){ applyTheme(settings.theme); lsSet('lifeapp.theme', settings.theme); } }
+    colls.forEach((qs, i) => { const m = new Map(); qs.docs.forEach(d => { const r = d.data(); if(r) m.set(d.id, Object.assign({}, r, {id:d.id})); }); data[COLLS[i]] = m; });
+    lastLoad = Date.now(); renderData();
+  } catch(e){ console.error(e); } finally { reloading = false; }
+}
+document.addEventListener('visibilitychange', async () => { if(!document.hidden){ await reloadData(); autoCarry(); fillTasks(); } });
+
+/* ===== Проекты: список, годы, настройки (задача 9.1, 29.11) ===== */
+const PSTAT = {active:{t:'В процессе', ic:'<circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>'},
+  frozen:{t:'Заморожен', ic:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>'},
+  done:{t:'Завершён', ic:'<path d="m5 12 5 5 9-10"/>'},
+  cancelled:{t:'Отменён', ic:'<circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/>'}};
+const PIC_GROUPS = [['Здоровье',['leaf','heart','bed','apple','dumbbell','moon']],['Люди',['people','smile','chat','gift','phone','paw']],['Работа',['case','laptop','chart','target','pen','star']],['Дом',['home','sprout','key','cup']],['Творчество',['brush','music','camera','video']],['Учёба',['book','cap','bulb','globe']],['Деньги',['coin','wallet','card']],['Отдых',['sun','plane','mountain','game']]];
+const icInner = k => ICONS[k] || PIC[k] || ICONS.star;
+let projView = lsGet('lifeapp.projView') === 'grid' ? 'grid' : 'big';
+let projYear = null, pdrag = null, pe = null;
+const openSecs = new Set();
+const curYear = () => nowDay().getFullYear();
+const liveProjects = () => [...data.projects.values()].filter(p => !p.deletedAt);
+/* приглушить насыщенность: подмешать серый той же яркости */
+function mute(hex, k){ const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, y = .2126 * r + .7152 * g + .0722 * b; const f = c => Math.round(c + (y - c) * k); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
+function darken(hex, k){ const n = parseInt(hex.slice(1), 16); const f = c => Math.round(c * (1 - k)); return 'rgb(' + f(n >> 16 & 255) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')'; }
+function plural(n, f){ n = Math.abs(n) % 100; const d = n % 10; return n > 10 && n < 20 ? f[2] : d === 1 ? f[0] : d >= 2 && d <= 4 ? f[1] : f[2]; }
+function daysLeft(deadline){
+  const n = Math.round((new Date(deadline + 'T12:00') - new Date(todayKey() + 'T12:00')) / 864e5);
+  if(n === 0) return 'дедлайн сегодня';
+  return n > 0 ? 'ещё ' + n + ' ' + plural(n, ['день','дня','дней']) : 'просрочен на ' + (-n) + ' ' + plural(-n, ['день','дня','дней']);
+}
+function projStats(id){
+  let min = 0, done = 0; const ids = new Set();
+  for(const t of data.tasks.values()) if(!t.deletedAt && t.projectId === id){ ids.add(t.id); if(t.status === 'done') done++; }
+  for(const m of data.timeLogs.values()) for(const day of Object.values(m.days || {})) for(const [tid, v] of Object.entries(day)) if(ids.has(tid)) min += v;
+  return {min, done};
+}
+/* обложка: сжатое фото с телефона (data:) или картинка, лежащая рядом со страницей (covers/…) */
+const okCover = c => typeof c === 'string' && (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(c) || /^covers\/[a-z0-9-]+\.jpg$/.test(c));
+/* Светлая или тёмная обложка: меряем яркость картинки и выбираем тёмный или белый текст (29.11) */
+const toneCache = new Map();
+function coverTone(src, cb){
+  const key = src.length + ':' + src.slice(-48);
+  if(toneCache.has(key)){ cb(toneCache.get(key)); return; }
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24;
+      const g = cv.getContext('2d'); g.drawImage(img, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data; let sum = 0, n = 0;
+      for(let y = 0; y < 24; y++) for(let x = 0; x < 24; x++){ if(y > 5 && y < 14) continue; const i = (y * 24 + x) * 4; sum += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; n++; }
+      const light = sum / n / 255 > .62; toneCache.set(key, light); cb(light);
+    } catch(e){ cb(false); }
+  };
+  img.onerror = () => cb(false);
+  img.src = src;
+}
+function projBg(el, p){
+  const sp = (p.sphereIds || []).map(sphereOf).filter(Boolean)[0], c = (sp && sp.color) || '#8B6CF0';
+  if(okCover(p.cover)) el.style.backgroundImage = 'url("' + p.cover + '")';
+  else { const m = mute(c, .2); el.style.backgroundImage = 'radial-gradient(circle at 78% 22%,' + lighten(m, .82) + ',' + lighten(m, .66) + ' 55%,' + lighten(m, .5) + ' 115%)'; }
+  return sp;
+}
+/* Кольцо дедлайна: внутри — сколько дней осталось, заполнение — сколько прошло от создания проекта до дедлайна */
+function dlRing(p){
+  const today = todayKey(), dl = new Date(p.deadline + 'T12:00');
+  const n = Math.round((dl - new Date(today + 'T12:00')) / 864e5);
+  const start = String(p.createdAt || '').slice(0, 10) || today;
+  const total = Math.max(1, Math.round((dl - new Date(start + 'T12:00')) / 864e5));
+  const frac = Math.min(1, Math.max(0, 1 - n / total)), C = 2 * Math.PI * 22.5;
+  const w = document.createElement('span'); w.className = 'pring' + (n < 0 ? ' late' : '');
+  w.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22.5" class="tr"/><circle cx="26" cy="26" r="22.5" class="pg" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><b></b><small></small>';
+  w.querySelector('b').textContent = Math.abs(n);
+  w.querySelector('small').textContent = n < 0 ? 'просроч.' : plural(n, ['день','дня','дней']);
+  w.setAttribute('role', 'img'); w.setAttribute('aria-label', daysLeft(p.deadline));
+  return w;
+}
+function projCard(p, grid){
+  const st = PSTAT[p.status] || PSTAT.active, s = projStats(p.id);
+  const c = document.createElement('button'); c.className = 'pcard' + (grid ? ' small' : '') + (p.status && p.status !== 'active' ? ' faded' : ''); c.dataset.id = p.id;
+  const sp = projBg(c, p);
+  if(!okCover(p.cover)) c.classList.add('nocover', 'light');
+  const top = document.createElement('div'); top.className = 'ptop';
+  let side = null;
+  const meta = document.createElement('span'); meta.className = 'pstat';
+  if(st.ic) meta.insertAdjacentHTML('beforeend', svgOf(st.ic, 14, 2.2));
+  if(grid){ if(st.ic) top.append(meta); }
+  else {
+    meta.append(document.createTextNode(st.t));
+    top.append(meta);
+    side = document.createElement('div'); side.className = 'pside';
+    const pill = document.createElement('span'); pill.className = 'ppill'; pill.innerHTML = svgOf(icInner(p.icon), 20); side.append(pill);
+    if(p.deadline && p.status !== 'done' && p.status !== 'cancelled') side.append(dlRing(p));
+  }
+  const bot = document.createElement('div'); bot.className = 'pbot';
+  const left = document.createElement('div'); left.className = 'pleft';
+  const tt = document.createElement('b'); tt.className = 'ptitle'; tt.textContent = p.title || 'Без названия'; left.append(tt);
+  if(sp){ const ss = document.createElement('span'); ss.className = 'psph'; const d = document.createElement('i'); d.style.background = sp.color; ss.append(d, document.createTextNode(sp.title)); left.append(ss); }
+  const nums = document.createElement('span'); nums.className = 'pnums';
+  nums.innerHTML = svgOf('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.5M10 3h4"/>', 15) + '<em></em>' + svgOf('<path d="m3 13 4 4 8-9M11 16l1 1 8-9"/>', 15) + '<em></em>' + svgOf('<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>', 15) + '<em></em>';
+  const em = nums.querySelectorAll('em'); em[0].textContent = s.min ? fmtMin(s.min) : '--'; em[1].textContent = s.done || '--'; em[2].textContent = '--';
+  bot.append(left, nums);
+  const shade = document.createElement('i'); shade.className = 'pshade'; shade.setAttribute('aria-hidden', 'true');
+  c.append(shade, top, bot); if(side) c.append(side);
+  c.setAttribute('aria-label', (p.title || 'Проект') + ', ' + st.t.toLowerCase());
+  c.addEventListener('click', () => openProjEd(p.id));
+  return c;
+}
+/* Штрих под выбранным годом плавает, как под днём в «Сегодня» */
+function placeYearBar(animate){
+  const yb = $('#yrs'), bar = yb.querySelector('.daybar'), sel = yb.querySelector('[aria-pressed=true]');
+  if(!bar || !sel || !sel.offsetWidth) return;
+  if(!animate) bar.style.transition = 'none';
+  bar.style.transform = 'translateX(' + (sel.offsetLeft + sel.offsetWidth / 2) + 'px)';
+  if(!animate){ bar.offsetWidth; bar.style.transition = ''; }
+  if(!yb.dataset.placed) yb.scrollLeft = sel.offsetLeft - (yb.clientWidth - sel.offsetWidth) / 2;
+  yb.dataset.placed = '1';
+}
+window.addEventListener('resize', () => placeYearBar(false));
+function renderProjects(){
+  if(typeof data === 'undefined' || pdrag) return;
+  const cy = curYear(); if(projYear == null) projYear = cy;
+  document.querySelectorAll('[data-pv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pv === projView)));
+  const all = liveProjects();
+  const ys = new Set([cy - 2, cy - 1, cy, cy + 1, cy + 2, projYear]); all.forEach(p => ys.add(+p.year || cy));
+  const yrs = [...ys].sort((a, b) => a - b), ykey = yrs.join(','), yb = $('#yrs');
+  if(yb.dataset.key !== ykey){
+    yb.dataset.key = ykey; yb.dataset.placed = ''; yb.textContent = '';
+    yrs.forEach(y => { const b = document.createElement('button'); b.textContent = y; b.dataset.y = y;
+      b.addEventListener('animationend', () => b.classList.remove('dpulse'));
+      b.addEventListener('click', () => { if(projYear === y) return; projYear = y; renderProjects(); b.classList.remove('dpulse'); b.offsetWidth; b.classList.add('dpulse'); });
+      yb.append(b); });
+    const bar = document.createElement('i'); bar.className = 'daybar'; bar.setAttribute('aria-hidden', 'true'); yb.append(bar);
+  }
+  yb.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.y === projYear)));
+  requestAnimationFrame(() => placeYearBar(!!yb.dataset.placed));
+  /* Прогресс года — мягкая заливка под месяцами (вариант Г, 29.11) */
+  const today = nowDay(), y0 = new Date(cy, 0, 1), dayIdx = Math.round((today - y0) / 864e5), yLen = Math.round((new Date(cy + 1, 0, 1) - y0) / 864e5);
+  const frac = projYear < cy ? 1 : projYear > cy ? 0 : (dayIdx + 1) / yLen, curM = projYear === cy ? today.getMonth() : -1;
+  const mb = $('#months'); mb.innerHTML = '<i class="mfill"></i>' + MONTHS.map((m, i) => '<span class="' + (i === curM ? 'cur' : projYear > cy || (projYear === cy && i > curM) ? 'fut' : '') + '">' + m.slice(0, 3).toLowerCase() + '</span>').join('');
+  mb.firstChild.style.width = (frac * 100).toFixed(2) + '%';
+  mb.setAttribute('aria-label', 'Прошло ' + Math.round(frac * 100) + ' % года'); mb.removeAttribute('aria-hidden'); mb.setAttribute('role', 'img');
+  const inYear = all.filter(p => (+p.year || cy) === projYear).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const list = $('#projList'); list.textContent = ''; list.className = projView === 'grid' ? 'pgrid' : 'plist';
+  const act = inYear.filter(p => !p.status || p.status === 'active');
+  act.forEach(p => { const c = projCard(p, projView === 'grid'); if(projView === 'big') bindLongPress(c, {start:y => startProjDrag(y, c), move:moveProjDrag, end:endProjDrag}); list.append(c); });
+  if(!act.length){ const e = document.createElement('p'); e.className = 'nowhint'; e.textContent = 'В ' + projYear + ' году активных проектов нет'; list.append(e); }
+  const secs = $('#projSections'); secs.textContent = '';
+  [['frozen','Заморожены'],['done','Завершены'],['cancelled','Отменены']].forEach(([k, name]) => {
+    const items = inYear.filter(p => p.status === k); if(!items.length) return;
+    const open = openSecs.has(k);
+    const sec = document.createElement('div'); sec.className = 'psec';
+    const h = document.createElement('button'); h.className = 'parthead'; h.setAttribute('aria-expanded', String(open));
+    h.innerHTML = '<span class="round" aria-hidden="true">' + svgOf(open ? GIC.chevron : '<path d="m6 9 6 6 6-6"/>', 16, 2.2) + '</span><h2></h2>';
+    const h2 = h.querySelector('h2'); h2.textContent = name.toUpperCase();
+    const cn = document.createElement('span'); cn.className = 'count'; cn.textContent = items.length; h2.append(cn);
+    h.addEventListener('click', () => { if(open) openSecs.delete(k); else openSecs.add(k); renderProjects(); });
+    sec.append(h);
+    if(open){ const l = document.createElement('div'); l.className = projView === 'grid' ? 'pgrid' : 'plist'; items.forEach(p => l.append(projCard(p, projView === 'grid'))); sec.append(l); }
+    secs.append(sec);
+  });
+}
+/* Порядок проектов — долгим тапом, как у сфер (в виде крупных карточек) */
+function startProjDrag(y, card){
+  if(!booted || !cloudOk){ canWrite(); return false; }
+  const cards = [...$('#projList').querySelectorAll('.pcard')], idx = cards.indexOf(card), step = card.offsetHeight + 12;
+  pdrag = {card, cards, idx, to:idx, step, y0:y, dy:0, raf:0};
+  card.classList.add('drag'); cards.forEach(c => { if(c !== card) c.classList.add('shifting'); }); return true;
+}
+function paintProjDrag(){
+  if(!pdrag) return; pdrag.raf = 0; const {dy, idx, step, cards, card} = pdrag;
+  card.style.transform = 'translate3d(0,' + dy + 'px,0) scale(1.02)';
+  const to = Math.max(0, Math.min(cards.length - 1, idx + Math.round(dy / step))); pdrag.to = to;
+  cards.forEach((c, i) => { if(c === card) return; let s = 0; if(to > idx && i > idx && i <= to) s = -step; if(to < idx && i < idx && i >= to) s = step; c.style.transform = s ? 'translate3d(0,' + s + 'px,0)' : ''; });
+}
+function moveProjDrag(y){ if(!pdrag) return; pdrag.dy = y - pdrag.y0; if(!pdrag.raf) pdrag.raf = requestAnimationFrame(paintProjDrag); }
+async function endProjDrag(){
+  if(!pdrag) return; const {idx, to, cards, raf} = pdrag; pdrag = null; if(raf) cancelAnimationFrame(raf);
+  const ids = cards.map(c => c.dataset.id); const [m] = ids.splice(idx, 1); ids.splice(to, 0, m);
+  cards.forEach(c => { c.classList.remove('drag', 'shifting'); c.style.transform = ''; });
+  if(idx === to) return;
+  ids.forEach((id, i) => { const p = data.projects.get(id); if(p) data.projects.set(id, Object.assign({}, p, {order:i + 1})); });
+  renderProjects();
+  for(const id of ids){ const p = data.projects.get(id); if(p) await put('projects', p); }
+}
+/* Шторка настроек проекта */
+function openProjEd(id){
+  const p = id ? data.projects.get(id) : null, cy = curYear();
+  pe = {id:id || null, icon:p ? p.icon || 'star' : 'star', cover:p ? p.cover || null : null, spheres:new Set(p ? (p.sphereIds || []).filter(x => sphereOf(x)) : []),
+        year:p ? (+p.year || cy) : (projYear || cy), deadline:p ? p.deadline || null : null, status:p ? p.status || 'active' : 'active'};
+  $('#peTitle').textContent = p ? 'Проект' : 'Новый проект';
+  $('#peName').value = p ? p.title || '' : ''; $('#peVision').value = p ? p.vision || '' : ''; $('#peNote').value = p ? p.obsidianNote || '' : '';
+  $('#peDel').hidden = !p;
+  paintPe(); closeSheets(); openSheet('projEd');
+  if(!p) setTimeout(() => $('#peName').focus(), 350);
+}
+function paintPe(){
+  $('#peIcon').innerHTML = svgOf(icInner(pe.icon), 26) + '<span class="badge">' + svgOf('<path d="M4 20l4-1L19 8l-3-3L5 16z"/>', 12, 2) + '</span>';
+  const cv = $('#peCover'); cv.style.backgroundImage = okCover(pe.cover) ? 'url("' + pe.cover + '")' : ''; cv.classList.toggle('has', !!pe.cover); $('#peCoverDel').hidden = !pe.cover;
+  const sb = $('#peSpheres'); sb.textContent = '';
+  liveSpheres().forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(pe.spheres.has(sp.id)));
+    const d = document.createElement('i'); d.style.background = sp.color; b.append(d, document.createTextNode(sp.title));
+    b.addEventListener('click', () => { if(pe.spheres.has(sp.id)) pe.spheres.delete(sp.id); else pe.spheres.add(sp.id); paintPe(); }); sb.append(b); });
+  const cy = curYear(), yb = $('#peYear'); yb.textContent = '';
+  [...new Set([cy - 1, cy, cy + 1, cy + 2, pe.year])].sort((a, b) => a - b).forEach(y => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = y; b.setAttribute('aria-pressed', String(y === pe.year)); b.addEventListener('click', () => { pe.year = y; paintPe(); }); yb.append(b); });
+  $('#peDl').setAttribute('aria-checked', String(!!pe.deadline)); $('#peDlDate').hidden = !pe.deadline; if(pe.deadline) $('#peDlDate').value = pe.deadline;
+  const stb = $('#peStatus'); stb.textContent = '';
+  Object.entries(PSTAT).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v.t; b.setAttribute('aria-pressed', String(pe.status === k)); b.addEventListener('click', () => { pe.status = k; paintPe(); }); stb.append(b); });
+}
+$('#peDl').addEventListener('click', () => { if(!pe) return; pe.deadline = pe.deadline ? null : plusDays(todayKey(), 30); paintPe(); });
+$('#peDlDate').addEventListener('change', e => { if(pe){ pe.deadline = e.target.value || null; paintPe(); } });
+$('#peCoverDel').addEventListener('click', () => { if(pe){ pe.cover = null; paintPe(); } });
+function shrink(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      let w = 900, q = .78, out = '';
+      for(let i = 0; i < 6; i++){
+        const k = Math.min(1, w / img.naturalWidth), cv = document.createElement('canvas');
+        cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        out = cv.toDataURL('image/jpeg', q);
+        if(out.length < 160000) break;
+        w = Math.round(w * .8); q = Math.max(.55, q - .06);
+      }
+      URL.revokeObjectURL(url); res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+$('#peFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f || !pe) return;
+  try { pe.cover = await shrink(f); paintPe(); } catch(err){ console.error(err); toast('Не получилось прочитать картинку'); }
+});
+$('#peSave').addEventListener('click', async () => {
+  if(!pe) return;
+  const title = $('#peName').value.trim(); if(!title){ toast('Нужно название'); $('#peName').focus(); return; }
+  const cur = pe.id ? data.projects.get(pe.id) : null;
+  const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveProjects().map(p => p.order || 0)), nextTaskId:null}, {
+    title, vision:$('#peVision').value.trim(), icon:pe.icon, cover:pe.cover || null, sphereIds:[...pe.spheres], year:pe.year,
+    deadline:pe.deadline || null, status:pe.status, obsidianNote:$('#peNote').value.trim()});
+  if(!cur || cur.status !== rec.status) rec.closedAt = rec.status === 'done' || rec.status === 'cancelled' ? new Date().toISOString() : null;
+  if(await put('projects', rec)){ closeSheets(); pe = null; projYear = rec.year; renderProjects(); toast(cur ? 'Сохранено' : 'Проект добавлен ✨'); }
+});
+$('#peDel').addEventListener('click', async () => {
+  const p = pe && pe.id && data.projects.get(pe.id); if(!p) return;
+  if(!await askConfirm('Удалить «' + (p.title || '') + '»?', 'Проект уйдёт из списка. Дела останутся, у них просто пропадёт проект. Вернуть можно из бэкапа или файла.', 'Удалить', true)) return;
+  pe = null;
+  if(await put('projects', Object.assign({}, p, {deletedAt:new Date().toISOString()}))) toast('Проект удалён');
+});
+function openIconPick(){
+  const box = $('#ipList'); box.textContent = '';
+  PIC_GROUPS.forEach(([name, keys]) => {
+    const h = document.createElement('p'); h.className = 'label'; h.textContent = name; box.append(h);
+    const g = document.createElement('div'); g.className = 'icgrid';
+    keys.forEach(k => { const b = document.createElement('button'); b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', String(!!pe && pe.icon === k)); b.innerHTML = svgOf(icInner(k), 24);
+      b.addEventListener('click', () => { if(pe){ pe.icon = k; paintPe(); } $('#iconPick').classList.remove('on'); }); g.append(b); });
+    box.append(g);
+  });
+  $('#iconPick').classList.add('on');
+}
+$('#peIcon').addEventListener('click', openIconPick);
+$('#ipClose').addEventListener('click', () => $('#iconPick').classList.remove('on'));
+$('#addProj').addEventListener('click', () => { if(canWrite()) openProjEd(null); });
 
 /* ===== Сводка в настройках ===== */
 function fmtTime(iso){ if(!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('ru-RU', {day:'numeric', month:'long'}) + ', ' + d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }
@@ -1122,7 +1532,7 @@ function renderData(){
   let inbox = 0;
   for(const t of data.tasks.values()) if(isInbox(t) || isSomeday(t)) inbox++;
   setInbox(inbox);
-  fillTasks(); fillInbox(); renderSpheres();
+  fillTasks(); fillInbox(); renderSpheres(); renderProjects();
 }
 
 /* ===== Подтверждение (вместо системного confirm, который здесь запрещён) ===== */
@@ -1211,6 +1621,7 @@ function show(v){
   document.querySelectorAll('.nav button[aria-current]').forEach(b => b.setAttribute('aria-current','page'));
   window.scrollTo({top:0});
   if(v === 'today') requestAnimationFrame(() => moveBar(false));
+  if(v === 'projects') renderProjects();
 }
 document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
 
@@ -1262,7 +1673,7 @@ function pressGroup(sel, attr, after){
   }));
 }
 pressGroup('.filters .seg button','f');
-pressGroup('[data-pv]','pv');
+pressGroup('[data-pv]','pv', v => { projView = v === 'grid' ? 'grid' : 'big'; lsSet('lifeapp.projView', projView); renderProjects(); });
 let ibMode = 'in';
 const hasLiveSphere = t => (t.sphereIds || []).some(id => { const sp = data.spheres.get(id); return sp && !sp.deletedAt; });
 const isInbox = t => !t.deletedAt && t.status === 'open' && !t.projectId && !hasLiveSphere(t);
