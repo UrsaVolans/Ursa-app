@@ -216,6 +216,16 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .viewsw{display:flex;gap:6px}
 .viewsw .round{width:44px;height:44px;box-shadow:none}
 .viewsw .round[aria-pressed=true]{background:var(--ink);color:#fff}
+.top{position:relative}
+.modepop{position:absolute;right:0;top:58px;z-index:6;width:min(270px,calc(100vw - 40px));background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden;animation:fade .18s ease}
+.modepop[hidden]{display:none}
+.modepop .mrow[aria-checked=true]{font-weight:700}
+.parthead .round.gic{color:#fff}
+.part.later .twrap{opacity:.5;transition:opacity .25s}
+.part.later .twrap.drag{opacity:1}
+.nowhint{margin:2px 0 4px;padding:8px 15px;color:var(--ink3);font-size:15px}
+.meta.dots{gap:5px}.meta.dots i{width:9px;height:9px}
+@media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -229,7 +239,9 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
     <div class="top">
       <h1><span id="month">Ноябрь</span></h1>
       <button class="pill" id="backToday" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-2"/></svg>Сегодня</button>
+      <button class="round" id="modeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Группировка"></button>
       <button class="round" id="openSettings" aria-label="Настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <div class="modepop" id="modePop" role="menu" aria-label="Группировка дел" hidden></div>
     </div>
     <div class="days" id="days" role="group" aria-label="Дни недели"></div>
     <div class="filters">
@@ -269,7 +281,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 <nav class="nav" aria-label="Разделы">
   <button aria-current="page" data-v="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg><span>Сегодня</span></button>
   <button data-v="projects"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg><span>Проекты</span></button>
-  <button data-v="spheres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span>Сферы</span></button>
+  <button data-v="spheres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/></svg><span>Сферы</span></button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -392,6 +404,10 @@ function applyTheme(id){
 applyTheme(lsGet('lifeapp.theme') || 'B');
 
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+/* Новый день начинается в 4 утра (решение 29.11): до 4:00 — ещё вчера */
+const DAY_START_H = 4;
+function nowDay(){ const d = new Date(Date.now() - DAY_START_H * 3600e3); d.setHours(0,0,0,0); return d; }
+const todayKey = () => ymd(nowDay());
 let weekKey = null;
 function weekStart(d){ const m = new Date(d); m.setHours(0,0,0,0); m.setDate(m.getDate() - ((m.getDay()+6)%7)); return m; }
 function moveBar(animate){
@@ -403,7 +419,7 @@ function moveBar(animate){
 }
 function selectDay(d, pop){
   selDay = d;
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = nowDay();
   const key = ymd(weekStart(d));
   if(key !== weekKey){ renderDays(); }
   else {
@@ -417,7 +433,7 @@ function selectDay(d, pop){
   fillTasks();
 }
 function renderDays(){
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = nowDay();
   if(!selDay) selDay = new Date(today);
   const mon = weekStart(selDay); weekKey = ymd(mon);
   const box = $('#days'); box.textContent = '';
@@ -446,24 +462,94 @@ function renderDays(){
   $('#backToday').hidden = ymd(selDay) === ymd(today);
 }
 window.addEventListener('resize', () => moveBar(false));
-$('#backToday').addEventListener('click', () => { const t = new Date(); t.setHours(0,0,0,0); selectDay(t, true); });
+$('#backToday').addEventListener('click', () => selectDay(nowDay(), true));
 
-function renderParts(){
-  const box = $('#parts');
-  box.innerHTML = PARTS.map((p, i) => `
-    <div class="part">
-      <div class="parthead">
-        <span class="round" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></span>
-        <h2>${p.toUpperCase()}<span class="count" data-count="${i}"></span></h2>
-        <button class="round" data-add="${i}" aria-label="Добавить в ${p.toLowerCase()}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      </div>
-      <div class="tasks" data-list="${i}" data-part="${i}"></div>
-      <button class="add" data-add="${i}"><i></i>Добавить задачу</button>
-    </div>`).join('');
-  fillTasks();
-}
-/* Пока только показ: дела выбранного дня по частям дня (тестовые — для проверки защиты данных) */
+function renderParts(){ fillTasks(); }
+/* Группировки «Сегодня» (задача 8, 29.11): части дня · сферы · проекты · «Сейчас и Потом».
+   Каждый день начинается с частей дня; выбранный днём режим держится до завтра. */
 const PART_KEYS = ['morning','day','evening','any'];
+const MODES = [
+  {k:'parts', name:'Утро · день · вечер', ic:'<path d="M3 16.5h18"/><path d="M6.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M6 20h12" opacity=".5"/>'},
+  {k:'spheres', name:'По сферам', ic:'<circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/>'},
+  {k:'projects', name:'По проектам', ic:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/>'},
+  {k:'now', name:'Сейчас и Потом', ic:'<rect x="4" y="4" width="16" height="7" rx="2.5"/><path d="M6.5 16h11" opacity=".5"/><path d="M8 19.5h8" opacity=".3"/>'}
+];
+const GIC = {
+  none:'<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.2"/>',
+  now:'<path d="M8.5 5.5v13l10-6.5z"/>',
+  later:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  chevron:'<path d="m6 15 6-6 6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="m5 12 5 5 9-10"/>'
+};
+const ORDER_KEY = {parts:'order', spheres:'orderS', projects:'orderP', now:'orderN'};
+const svgOf = (inner, s, w) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+const modeOf = k => MODES.find(m => m.k === k) || MODES[0];
+let localMode = null;
+try { localMode = JSON.parse(lsGet('lifeapp.groupMode') || 'null'); } catch(e){ localMode = null; }
+function curMode(){
+  const c = [settings && settings.groupMode, localMode].filter(x => x && x.m).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))[0];
+  return c && c.day === todayKey() && MODES.some(m => m.k === c.m) ? c.m : 'parts';
+}
+function paintModeBtn(){ const m = modeOf(curMode()), b = $('#modeBtn'); b.innerHTML = svgOf(m.ic, 22); b.setAttribute('aria-label', 'Группировка: ' + m.name); }
+function closeModePop(){ $('#modePop').hidden = true; $('#modeBtn').setAttribute('aria-expanded', 'false'); }
+function openModePop(){
+  const k = curMode(), p = $('#modePop'); p.textContent = '';
+  MODES.forEach(m => {
+    const b = document.createElement('button'); b.className = 'mrow'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(m.k === k));
+    b.innerHTML = svgOf(m.ic) + '<span></span>' + (m.k === k ? svgOf(GIC.check, 18, 2.4) : '');
+    b.querySelector('span').textContent = m.name;
+    b.addEventListener('click', () => setMode(m.k));
+    p.append(b);
+  });
+  p.hidden = false; $('#modeBtn').setAttribute('aria-expanded', 'true');
+}
+function setMode(k){
+  const v = {m:k, day:todayKey(), at:new Date().toISOString()};
+  localMode = v; lsSet('lifeapp.groupMode', JSON.stringify(v));
+  closeModePop(); fillTasks();
+  if(booted && cloudOk) saveSettings({groupMode:v}, 'Режим включён, но в облаке не сохранился');
+}
+$('#modeBtn').addEventListener('click', () => { if($('#modePop').hidden) openModePop(); else closeModePop(); });
+document.addEventListener('pointerdown', e => { if(!$('#modePop').hidden && !e.target.closest('#modePop,#modeBtn')) closeModePop(); });
+const isNow = t => !!t.nowDay && t.nowDay === t.date;
+const projectOf = id => { const p = id && data.projects.get(id); return p && !p.deletedAt ? p : null; };
+function groupsFor(mode, items){
+  if(mode === 'spheres' || mode === 'projects'){
+    const by = new Map(), none = [];
+    items.forEach(t => {
+      const g = mode === 'spheres' ? (t.sphereIds || []).map(sphereOf).filter(Boolean)[0] : projectOf(t.projectId);
+      if(!g){ none.push(t); return; }
+      if(!by.has(g.id)) by.set(g.id, {rec:g, items:[]});
+      by.get(g.id).items.push(t);
+    });
+    const ranked = mode === 'spheres' ? liveSpheres() : [...data.projects.values()].filter(p => !p.deletedAt).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const rank = new Map(ranked.map((x, i) => [x.id, i])), rk = id => rank.has(id) ? rank.get(id) : 999;
+    const out = [...by.values()].sort((a, b) => rk(a.rec.id) - rk(b.rec.id)).map(x => ({
+      key:x.rec.id, title:x.rec.title || 'Без названия', sphere:mode === 'spheres' ? x.rec : null, ic:modeOf('projects').ic, items:x.items,
+      add:mode === 'spheres' ? {sphereIds:[x.rec.id]} : {projectId:x.rec.id}}));
+    /* «Без сферы» / «Без проекта» видны всегда: сюда заводится дело, потом его перетаскивают или назначают (29.11) */
+    out.push({key:'none', title:mode === 'spheres' ? 'Без сферы' : 'Без проекта', ic:GIC.none, items:none, add:{}});
+    return out;
+  }
+  if(mode === 'now') return [
+    {key:'now', title:'Сейчас', ic:GIC.now, items:items.filter(isNow), add:{now:true}},
+    {key:'later', title:'Потом', ic:GIC.later, items:items.filter(t => !isNow(t)), add:{}, dim:true}
+  ];
+  return PART_KEYS.map((k, i) => ({key:k, title:PARTS[i], ic:GIC.chevron, chev:true, items:items.filter(t => (t.dayPart || 'any') === k), add:{part:k}}));
+}
+function addIn(g){ openTaskEd(null, g.add.part || 'any', null, {sphereIds:g.add.sphereIds, projectId:g.add.projectId, now:g.add.now}); }
+/* Что меняется у дела, когда его перетаскивают в другую группу */
+function dropPatch(mode, key, from, t){
+  if(mode === 'parts') return {dayPart:key};
+  if(mode === 'now') return {nowDay:key === 'now' ? t.date : null};
+  if(key === from) return {};
+  if(mode === 'projects') return {projectId:key === 'none' ? null : key};
+  const cur = (t.sphereIds || []).filter(x => sphereOf(x));
+  if(key === 'none') return {sphereIds:[]};
+  if(from === 'none' || !cur.includes(from)) return {sphereIds:[key, ...cur.filter(x => x !== key)]};
+  return {sphereIds:[...new Set(cur.map(x => x === from ? key : x))]};
+}
 const fmtMin = m => { m = Math.max(0, Math.round(m || 0)); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'ч' + (r ? ' ' + r + 'м' : '') : r + 'м'; };
 const monthOf = d => d.slice(0, 7);
 function spentOn(id, day){ const m = data.timeLogs.get(monthOf(day)); return (m && m.days && m.days[day] && m.days[day][id]) || 0; }
@@ -485,7 +571,15 @@ function taskCard(t, day, opt){
   const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = t.title || 'Без названия';
   body.append(tt);
   const sps = (t.sphereIds || []).map(sphereOf).filter(Boolean);
-  if(sps.length){
+  if(sps.length && opt.mode === 'spheres'){
+    const own = sps.find(sp => sp.id === opt.group) || sps[0], rest = sps.filter(sp => sp !== own);
+    const meta = document.createElement('span'); meta.className = 'meta dots';
+    const dot = document.createElement('i'); dot.style.background = own.color;
+    meta.append(dot, document.createTextNode(own.title));
+    rest.forEach(sp => { const d = document.createElement('i'); d.style.background = sp.color; d.title = sp.title; meta.append(d); });
+    if(rest.length) meta.setAttribute('aria-label', own.title + ', ещё: ' + rest.map(sp => sp.title).join(', '));
+    body.append(meta);
+  } else if(sps.length){
     const meta = document.createElement('span'); meta.className = 'meta';
     const dot = document.createElement('i'); dot.style.background = sps[0].color;
     meta.append(dot, document.createTextNode(sps[0].title + (sps.length > 1 ? ' +' + (sps.length - 1) : '')));
@@ -502,15 +596,39 @@ function taskCard(t, day, opt){
 }
 function fillTasks(){
   if(typeof data === 'undefined' || tdrag) return;
-  const day = ymd(selDay || new Date());
-  PART_KEYS.forEach((k, i) => {
-    const list = document.querySelector('[data-list="' + i + '"]'), cnt = document.querySelector('[data-count="' + i + '"]');
-    if(!list) return;
-    const items = [...data.tasks.values()].filter(t => !t.deletedAt && t.status !== 'cancelled' && t.date === day && (t.dayPart || 'any') === k).sort((a, b) => (a.order || 0) - (b.order || 0));
-    list.textContent = '';
-    items.forEach(t => list.append(taskCard(t, day)));
-    cnt.textContent = items.length ? (items.filter(t => t.status === 'done').length + '/' + items.length) : '';
+  paintModeBtn();
+  const day = ymd(selDay || nowDay()), mode = curMode(), ok = ORDER_KEY[mode];
+  const sortK = t => t[ok] != null ? t[ok] : 1000 + (t.order || 0);
+  const items = [...data.tasks.values()].filter(t => !t.deletedAt && t.status !== 'cancelled' && t.date === day);
+  const groups = groupsFor(mode, items);
+  const box = $('#parts'); box.textContent = ''; box.dataset.mode = mode;
+  groups.forEach(g => {
+    g.items.sort((a, b) => sortK(a) - sortK(b) || String(a.createdAt).localeCompare(String(b.createdAt)));
+    const part = document.createElement('div'); part.className = 'part' + (g.dim ? ' later' : ''); part.dataset.g = g.key;
+    const head = document.createElement('div'); head.className = 'parthead';
+    const ic = document.createElement('span'); ic.className = 'round'; ic.setAttribute('aria-hidden', 'true');
+    if(g.sphere){ ic.classList.add('gic'); glow(ic, g.sphere.color || COLORS[0], 10); ic.innerHTML = icSvg(g.sphere.icon, 18); }
+    else ic.innerHTML = svgOf(g.ic, g.chev ? 16 : 18, g.chev ? 2.2 : 1.8);
+    const h2 = document.createElement('h2'); h2.textContent = g.title.toUpperCase();
+    const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = g.items.length ? g.items.filter(t => t.status === 'done').length + '/' + g.items.length : '';
+    h2.append(cnt);
+    const plus = document.createElement('button'); plus.className = 'round'; plus.setAttribute('aria-label', 'Добавить в «' + g.title + '»'); plus.innerHTML = svgOf(GIC.plus, 18, 2);
+    plus.addEventListener('click', () => addIn(g));
+    head.append(ic, h2, plus);
+    const list = document.createElement('div'); list.className = 'tasks'; list.dataset.list = g.key;
+    g.items.forEach(t => list.append(taskCard(t, day, {mode, group:g.key})));
+    part.append(head, list);
+    if(g.key === 'now' && !g.items.length){ const h = document.createElement('p'); h.className = 'nowhint'; h.textContent = 'Перетащи сюда 1–3 дела из «Потом»'; part.append(h); }
+    const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу'; add.addEventListener('click', () => addIn(g));
+    part.append(add);
+    box.append(part);
   });
+  if(!groups.length){
+    const e = document.createElement('div'); e.className = 'part';
+    const p = document.createElement('p'); p.className = 'nowhint'; p.textContent = 'На этот день дел нет';
+    const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу'; add.addEventListener('click', () => openTaskEd(null, 'any'));
+    e.append(p, add); box.append(e);
+  }
   renderTotal(day);
 }
 function renderTotal(day){
@@ -542,7 +660,8 @@ async function toggleDone(id){
 let tdrag = null;
 function startTaskDrag(y, wrap){
   if(!booted || !cloudOk){ canWrite(); return false; }
-  tdrag = {wrap, y0:y, dy:0, raf:0, target:null, index:0};
+  const fromPart = wrap.closest('.part');
+  tdrag = {wrap, y0:y, dy:0, raf:0, target:null, index:0, from:fromPart ? fromPart.dataset.g : null};
   wrap.classList.add('drag'); return true;
 }
 function paintTaskDrag(){
@@ -564,15 +683,15 @@ function paintTaskDrag(){
 function moveTaskDrag(y){ if(!tdrag) return; tdrag.dy = y - tdrag.y0; if(!tdrag.raf) tdrag.raf = requestAnimationFrame(paintTaskDrag); }
 async function endTaskDrag(){
   if(!tdrag) return;
-  const {wrap, target, index, others, raf} = tdrag; tdrag = null;
+  const {wrap, target, index, others, raf, from} = tdrag; tdrag = null;
   if(raf) cancelAnimationFrame(raf);
   wrap.classList.remove('drag'); wrap.style.transform = '';
   document.querySelectorAll('.part').forEach(p => p.classList.remove('dropon'));
-  if(!target){ fillTasks(); return; }
-  const part = PART_KEYS[+target.querySelector('[data-part]').dataset.part];
+  if(!target || !target.dataset.g){ fillTasks(); return; }
+  const mode = curMode(), ok = ORDER_KEY[mode], key = target.dataset.g;
   const ids = (others || []).map(w => w.dataset.id); ids.splice(index, 0, wrap.dataset.id);
-  const t0 = data.tasks.get(wrap.dataset.id);
-  ids.forEach((id, i) => { const t = data.tasks.get(id); if(t) data.tasks.set(id, Object.assign({}, t, {order:i + 1}, id === t0.id ? {dayPart:part} : {})); });
+  const t0 = data.tasks.get(wrap.dataset.id), patch = dropPatch(mode, key, from, t0);
+  ids.forEach((id, i) => { const t = data.tasks.get(id); if(t) data.tasks.set(id, Object.assign({}, t, {[ok]:i + 1}, id === t0.id ? patch : {})); });
   fillTasks();
   for(const id of ids){ const t = data.tasks.get(id); if(t) await put('tasks', t); }
 }
@@ -879,10 +998,11 @@ let ed = null;
 function plusDays(day, n){ const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); }
 function openTaskEd(id, part, from, preset){
   const t = id ? data.tasks.get(id) : null;
-  const day = ymd(selDay || new Date());
+  const day = ymd(selDay || nowDay());
   ed = {id:id || null, part:t ? (t.dayPart || 'any') : (part || 'any'), date:t ? (t.date || null) : day,
         spheres:new Set(t ? (t.sphereIds || []).filter(x => sphereOf(x)) : []), delta:0, spentDay:t && t.date ? t.date : day, from:from || null};
   if(!t && preset && 'date' in preset) ed.date = preset.date;
+  if(!t && preset){ (preset.sphereIds || []).filter(x => sphereOf(x)).forEach(x => ed.spheres.add(x)); ed.projectId = preset.projectId || null; ed.now = !!preset.now; ed.softSphere = [...ed.spheres][0] || null; }
   ed.baseSpent = id ? spentOn(id, ed.spentDay) : 0;
   $('#tTitle').value = t ? t.title || '' : ''; $('#tNote').value = t ? t.note || '' : '';
   closePop();
@@ -894,7 +1014,7 @@ function paintEd(){
   const spent = ed.baseSpent + ed.delta;
   if(![document.activeElement].some(x => x && (x.id === 'tH' || x.id === 'tM'))){ $('#tH').value = Math.floor(spent / 60) || ''; $('#tM').value = spent % 60 || ''; }
   $('#tInbox').setAttribute('aria-pressed', String(!ed.spheres.size));
-  const today = ymd(new Date()), tom = plusDays(today, 1);
+  const today = todayKey(), tom = plusDays(today, 1);
   const when = [['Сегодня', today], ['Завтра', tom], ['Без даты', null]];
   const box = $('#tWhen'); box.textContent = '';
   when.forEach(([label, v]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', String(ed.date === v)); b.addEventListener('click', () => { ed.date = v; paintEd(); }); box.append(b); });
@@ -909,7 +1029,11 @@ function paintEd(){
   const sb = $('#tSpheres'); sb.textContent = '';
   liveSpheres().forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(ed.spheres.has(sp.id)));
     const dot = document.createElement('i'); dot.style.background = sp.color; b.append(dot, document.createTextNode(sp.title));
-    b.addEventListener('click', () => { ed.spheres.has(sp.id) ? ed.spheres.delete(sp.id) : ed.spheres.add(sp.id); paintEd(); }); sb.append(b); });
+    b.addEventListener('click', () => {
+      /* сфера группы, из которой нажали «+», — только подсказка: первый выбор другой сферы её заменяет (29.11) */
+      if(ed.softSphere && sp.id !== ed.softSphere && ed.spheres.size === 1 && ed.spheres.has(ed.softSphere)) ed.spheres.clear();
+      ed.softSphere = null;
+      ed.spheres.has(sp.id) ? ed.spheres.delete(sp.id) : ed.spheres.add(sp.id); paintEd(); }); sb.append(b); });
   if(!liveSpheres().length){ const p = document.createElement('p'); p.className = 'datainfo'; p.textContent = 'Сфер пока нет — дело попадёт во входящие'; sb.append(p); }
 }
 $('#tMinus').addEventListener('click', () => { if(!ed) return; ed.delta = Math.max(-ed.baseSpent, ed.delta - 15); paintEd(); });
@@ -935,6 +1059,7 @@ async function saveTask(){
     rec.order = 1 + Math.max(0, ...[...data.tasks.values()].filter(t => !t.deletedAt && t.date === ed.date && (t.dayPart || 'any') === ed.part && t.id !== rec.id).map(t => t.order || 0));
   }
   if(!rec.id) rec.id = newId();
+  if(!cur){ if(ed.projectId) rec.projectId = ed.projectId; if(ed.now && rec.date) rec.nowDay = rec.date; }
   const e2 = ed; closeSheets(); ed = null;
   if(await put('tasks', rec)){
     if(e2.delta) await setSpent(rec.id, e2.spentDay, e2.baseSpent + e2.delta);
@@ -948,7 +1073,7 @@ async function saveTask(){
 }
 $('#tTomorrow').addEventListener('click', async () => {
   const t = ed && ed.id && data.tasks.get(ed.id); if(!t) return;
-  const tom = plusDays(ymd(new Date()), 1); closeSheets(); ed = null;
+  const tom = plusDays(todayKey(), 1); closeSheets(); ed = null;
   if(await put('tasks', Object.assign({}, t, {date:tom, firstPlannedDate:tom, carriedCount:0}))){ fillTasks(); toast('Перенесено на завтра'); }
 });
 $('#tDel').addEventListener('click', async () => {
@@ -962,7 +1087,7 @@ $('#tDel').addEventListener('click', async () => {
 let carriedFor = null;
 async function autoCarry(){
   if(!booted || !cloudOk) return;
-  const today = ymd(new Date());
+  const today = todayKey();
   if(carriedFor === today) return;
   carriedFor = today;
   const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -971,7 +1096,7 @@ async function autoCarry(){
   for(const t of old){
     const since = t.firstPlannedDate && t.firstPlannedDate <= t.date ? t.firstPlannedDate : t.date;
     const week = days(since, today) >= 7;
-    const rec = Object.assign({}, t, {date:week ? null : today, carriedCount:(t.carriedCount || 0) + 1, firstPlannedDate:since});
+    const rec = Object.assign({}, t, {date:week ? null : today, carriedCount:(t.carriedCount || 0) + 1, firstPlannedDate:since}, t.nowDay ? {nowDay:null, dayPart:'any'} : {});
     if(await put('tasks', rec)) week ? toSome++ : toToday++;
   }
   if(toToday || toSome){
@@ -979,7 +1104,7 @@ async function autoCarry(){
     toast([toToday ? 'Перенесено на сегодня: ' + toToday : '', toSome ? 'неделя переносов → в «когда-нибудь»: ' + toSome : ''].filter(Boolean).join(' · '));
   }
 }
-document.addEventListener('visibilitychange', () => { if(!document.hidden) autoCarry(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ autoCarry(); fillTasks(); } });
 
 /* ===== Сводка в настройках ===== */
 function fmtTime(iso){ if(!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('ru-RU', {day:'numeric', month:'long'}) + ', ' + d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }
@@ -1147,7 +1272,7 @@ function fillInbox(){
   const items = [...data.tasks.values()].filter(ibMode === 'some' ? isSomeday : isInbox).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
   const list = $('#ibList'); list.textContent = '';
   items.forEach(t => {
-    const w = taskCard(t, t.date || ymd(new Date()), {fromInbox:true});
+    const w = taskCard(t, t.date || todayKey(), {fromInbox:true});
     if(t.date){ const d = document.createElement('small'); d.className = 'ibdate'; d.textContent = new Date(t.date + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'}); w.querySelector('.task').append(d); }
     list.append(w);
   });
