@@ -291,6 +291,25 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .icgrid button{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
 .icgrid button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px #535961}
 .chip[hidden]{display:none}
+.dlchip{display:flex;align-items:center;padding:0 6px 0 14px;transition:background .2s}
+.dlchip.on{background:#E6E9EC}
+.dlchip button{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600}
+.chips .dlchip .sw.sm{width:34px;height:20px;border-radius:10px}
+.sw.sm::after{top:2px;left:2px;width:16px;height:16px}
+.dlchip [aria-checked=true] .sw{background:#535961}
+.dlchip [aria-checked=true] .sw::after{transform:translateX(14px)}
+.dldate{position:relative;display:flex;align-items:center;min-height:26px;margin-left:10px;padding:0 8px 0 12px;border-left:1px solid rgba(18,20,22,.15);font-weight:700}
+.dldate[hidden]{display:none}
+.dldate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+.stlist{display:flex;flex-wrap:wrap;gap:2px 18px}
+.stlist button{display:flex;align-items:center;gap:6px;min-height:36px;font-size:15px;font-weight:600;color:var(--ink3)}
+.stlist button[aria-pressed=true]{color:var(--ink);font-weight:800}
+#projEd .label{display:block;margin-top:18px}
+.coveract{display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
+.icbtn{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--ink2)}
+.icbtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.icbtn[hidden]{display:none}
+.datechip select{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 @media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -449,12 +468,14 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
   <textarea class="field" id="peVision" rows="3" placeholder="Зачем этот проект и каким он будет, когда получится"></textarea>
   <p class="label">Обложка</p>
   <div class="pcover" id="peCover"><span>Нет картинки — будет цвет сферы</span></div>
-  <div class="chips" style="margin-top:8px"><label class="chip datechip">Загрузить фото<input type="file" id="peFile" accept="image/*"></label><button class="chip" id="peCoverDel">Убрать</button></div>
+  <div class="coveract"><label class="icbtn" title="Загрузить фото"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><input type="file" id="peFile" accept="image/*" aria-label="Загрузить фото"></label><button class="icbtn" id="peCoverDel" aria-label="Убрать картинку" title="Убрать картинку"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button></div>
   <p class="label">Сферы</p><div class="chips" id="peSpheres"></div>
-  <p class="label">Год</p><div class="chips" id="peYear"></div>
-  <button class="toggle" id="peDl" role="switch" aria-checked="false"><span>Дедлайн</span><i class="sw" aria-hidden="true"></i></button>
-  <input class="field" type="date" id="peDlDate" style="margin-top:8px" hidden>
-  <p class="label">Статус</p><div class="chips" id="peStatus"></div>
+  <p class="label">Год и дедлайн</p>
+  <div class="chips">
+    <label class="chip datechip" id="peYearWrap"><span id="peYearText"></span> ▾<select id="peYearSel" aria-label="Год"></select></label>
+    <div class="chip dlchip" id="peDlBox"><button id="peDl" role="switch" aria-checked="false">Дедлайн<i class="sw sm" aria-hidden="true"></i></button><label class="dldate" id="peDlWrap" hidden><span id="peDlText"></span><input type="date" id="peDlDate" aria-label="Дата дедлайна"></label></div>
+  </div>
+  <p class="label">Статус</p><div class="stlist" id="peStatus" role="radiogroup" aria-label="Статус"></div>
   <label class="label" for="peNote">Заметка в Obsidian</label>
   <input class="field" id="peNote" maxlength="160" autocomplete="off" placeholder="Имя заметки проекта">
   <div class="cfbtns"><button class="btn danger" id="peDel">Удалить</button><button class="btn" id="peSave">Сохранить</button></div>
@@ -1453,14 +1474,17 @@ function paintPe(){
   liveSpheres().forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(pe.spheres.has(sp.id)));
     const d = document.createElement('i'); d.style.background = sp.color; b.append(d, document.createTextNode(sp.title));
     b.addEventListener('click', () => { if(pe.spheres.has(sp.id)) pe.spheres.delete(sp.id); else pe.spheres.add(sp.id); paintPe(); }); sb.append(b); });
-  const cy = curYear(), yb = $('#peYear'); yb.textContent = '';
-  [...new Set([cy - 1, cy, cy + 1, cy + 2, pe.year])].sort((a, b) => a - b).forEach(y => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = y; b.setAttribute('aria-pressed', String(y === pe.year)); b.addEventListener('click', () => { pe.year = y; paintPe(); }); yb.append(b); });
-  $('#peDl').setAttribute('aria-checked', String(!!pe.deadline)); $('#peDlDate').hidden = !pe.deadline; if(pe.deadline) $('#peDlDate').value = pe.deadline;
+  const cy = curYear(), ysel = $('#peYearSel'), yrs = [...new Set([cy - 2, cy - 1, cy, cy + 1, cy + 2, pe.year])].sort((a, b) => a - b);
+  ysel.innerHTML = yrs.map(y => '<option value="' + y + '"' + (y === pe.year ? ' selected' : '') + '>' + y + '</option>').join('');
+  $('#peYearText').textContent = pe.year;
+  $('#peDl').setAttribute('aria-checked', String(!!pe.deadline)); $('#peDlBox').classList.toggle('on', !!pe.deadline); $('#peDlWrap').hidden = !pe.deadline;
+  if(pe.deadline){ $('#peDlDate').value = pe.deadline; const dd = new Date(pe.deadline + 'T12:00'); $('#peDlText').textContent = dd.getDate() + ' ' + MONTHS[dd.getMonth()].slice(0, 3).toLowerCase() + ' ' + dd.getFullYear(); }
   const stb = $('#peStatus'); stb.textContent = '';
-  Object.entries(PSTAT).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = v.t; b.setAttribute('aria-pressed', String(pe.status === k)); b.addEventListener('click', () => { pe.status = k; paintPe(); }); stb.append(b); });
+  Object.entries(PSTAT).forEach(([k, v]) => { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.innerHTML = svgOf(v.ic, 17, 2); b.append(document.createTextNode(v.t)); b.setAttribute('aria-pressed', String(pe.status === k)); b.setAttribute('aria-checked', String(pe.status === k)); b.addEventListener('click', () => { pe.status = k; paintPe(); }); stb.append(b); });
 }
 $('#peDl').addEventListener('click', () => { if(!pe) return; pe.deadline = pe.deadline ? null : plusDays(todayKey(), 30); paintPe(); });
 $('#peDlDate').addEventListener('change', e => { if(pe){ pe.deadline = e.target.value || null; paintPe(); } });
+$('#peYearSel').addEventListener('change', e => { if(pe){ pe.year = +e.target.value || curYear(); paintPe(); } });
 $('#peCoverDel').addEventListener('click', () => { if(pe){ pe.cover = null; paintPe(); } });
 function shrink(file){
   return new Promise((res, rej) => {
