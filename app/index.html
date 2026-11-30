@@ -386,7 +386,6 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .msbar{display:flex;gap:4px;flex:1;min-width:0}
 .mstick{flex:1;min-width:0;height:22px;border-radius:6px;border:1.5px solid var(--line);background:transparent;transition:background .25s,border-color .25s}
 .mstick.on{border-color:transparent}
-.msbar-cap{font-size:13px;color:var(--ink3);flex:none}
 .mscard{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:240px;max-width:100%;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .mscard b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
 .mscard small{font-size:12px;color:var(--ink3)}
@@ -1824,8 +1823,9 @@ const msFillMode = () => msFill;
 /* Полоса-прогресс из делений на экране проекта (решение Марины 30.11):
    вариант а — закрашены сами достигнутые деления, вариант б — заливка слева направо по количеству */
 function msBar(p){
-  const list = liveMs(p.id);
-  const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead('Вехи', list.length || ''));
+  const list = liveMs(p.id), achieved = list.filter(m => m.achieved).length;
+  const sec = document.createElement('div'); sec.className = 'pjsec';
+  sec.append(pjHead('Вехи', list.length ? achieved + ' из ' + list.length : ''));
   if(!list.length){
     const add = document.createElement('button'); add.className = 'pjaddv'; add.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить вехи';
     add.addEventListener('click', () => { openProjEd(p.id); setTimeout(() => { const s = $('#peMsSec'); if(s && !s.hidden) s.scrollIntoView({block:'center'}); }, 380); });
@@ -1833,7 +1833,7 @@ function msBar(p){
     return sec;
   }
   const sp = (p.sphereIds || []).map(sphereOf).filter(Boolean)[0], color = (sp && sp.color) || '#8B6CF0';
-  const achieved = list.filter(m => m.achieved).length, fillB = msFillMode() === 'b';
+  const fillB = msFillMode() === 'b';
   const wrap = document.createElement('div'); wrap.className = 'msbar-wrap';
   const bar = document.createElement('div'); bar.className = 'msbar';
   list.forEach((m, i) => {
@@ -1844,8 +1844,7 @@ function msBar(p){
     t.addEventListener('click', () => msCard(m, wrap, t));
     bar.append(t);
   });
-  const cap = document.createElement('span'); cap.className = 'msbar-cap'; cap.textContent = achieved + ' из ' + list.length;
-  wrap.append(bar, cap); sec.append(wrap);
+  wrap.append(bar); sec.append(wrap);
   return sec;
 }
 /* Тап по делению → маленькая карточка над полосой: название, дата, кнопка отметки. Больше ничего */
