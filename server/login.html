@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ursa App</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ursa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F7F8">
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F6F7F8;color:#121416;
+    font:16px/1.45 Manrope,system-ui,-apple-system,sans-serif;padding:24px}
+  form{width:min(340px,100%);background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 4px 16px rgba(20,20,40,.05);text-align:center}
+  img{width:72px;height:72px;border-radius:18px}
+  h1{font-size:22px;font-weight:700;margin:12px 0 20px}
+  input{width:100%;font:inherit;padding:14px 16px;border-radius:14px;border:1px solid #D9DDE2;background:#FBFBFC;outline:none}
+  input:focus{border-color:#7B5CFA}
+  button{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:14px;border:0;border-radius:14px;background:#121416;color:#fff;cursor:pointer}
+  .msg{color:#B3261E;font-size:15px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <img src="/icon-192.png" alt="">
+  <h1>Ursa App</h1>
+  <!--MSG-->
+  <input type="password" name="password" placeholder="Пароль" autocomplete="current-password" autofocus required>
+  <button type="submit">Войти</button>
+</form>
+</body>
+</html>
