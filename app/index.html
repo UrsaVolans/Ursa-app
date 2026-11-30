@@ -39,7 +39,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .round{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
 .pill{height:48px;padding:0 18px;border-radius:24px;background:var(--soft);display:flex;align-items:center;gap:8px;font-weight:700;box-shadow:var(--sh)}
 .pill[hidden]{display:none}
-.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px 0 14px;padding-bottom:12px}
+/* Запас по краям, чтобы «подпрыгивание» кружка (scale 1.16) не обрезалось прокруткой (#22);
+   отрицательные поля + паддинг сохраняют прежнюю раскладку */
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -8px 10px;padding:8px 8px 12px}
 .days::-webkit-scrollbar{display:none}
 .days .week{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--ink3);position:relative;transition:transform .2s,box-shadow .2s}
@@ -53,7 +55,6 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .days .daybar{bottom:2px}
 .day.dpulse{animation:daypop .42s cubic-bezier(.3,.7,.2,1)}
 @keyframes daypop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
-.days{margin-bottom:10px}
 .segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#F3F5F7;border-radius:18px;padding:4px;gap:4px}
 .segs button{flex:1;min-height:44px;border-radius:14px;font-size:13px;color:var(--ink2)}
 .segs button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:var(--sh)}
@@ -237,7 +238,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .part.later .twrap.drag{opacity:1}
 .nowhint{margin:2px 0 4px;padding:8px 15px;color:var(--ink3);font-size:14px}
 .meta.dots{gap:5px}.meta.dots i{width:9px;height:9px}
-.yrs{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:9px -20px 0;padding:0 20px 12px}
+.yrs{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:1px -20px 0;padding:8px 20px 12px}
 .yrs::-webkit-scrollbar{display:none}
 .yrs button{flex:0 0 20%;height:32px;line-height:1;border-radius:22px;font-size:20px;font-weight:800;color:var(--ink3)}
 .yrs button[aria-pressed=true]{color:var(--ink)}
@@ -611,7 +612,8 @@ function moveBar(animate){
 function scrollSelDay(smooth){
   const box = $('#days'), sel = box.querySelector('.day.sel');
   if(!sel) return;
-  box.scrollTo({left:sel.closest('.week').offsetLeft, behavior:smooth ? 'smooth' : 'auto'});
+  const pad = parseFloat(getComputedStyle(box).paddingLeft) || 0;
+  box.scrollTo({left:sel.closest('.week').offsetLeft - pad, behavior:smooth ? 'smooth' : 'auto'});
 }
 function selectDay(d, pop){
   selDay = d;
