@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ursa App</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ursa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F7F8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1811,7 +1819,7 @@ $('#dlAll').addEventListener('click', async () => {
     if(cloudOk) saveSettings({lastExportAt:new Date().toISOString()});
   } catch(e){
     if(e && e.code === 'declined') return;
-    if(e && e.code === 'host_unavailable') toast('Это приложение не умеет сохранять файлы — открой Life App в браузере');
+    if(e && e.code === 'host_unavailable') toast('Это приложение не умеет сохранять файлы — открой Ursa App в браузере');
     else if(e && e.code === 'rate_limited') toast('Подожди немного и попробуй ещё раз');
     else { toast('Не получилось скачать'); console.error(e); }
   }
@@ -1959,11 +1967,50 @@ $('#photoDemo').setAttribute('aria-checked', String(photoDemo));
 $('#photoDemo').addEventListener('click', () => { photoDemo = !photoDemo; lsSet('lifeapp.photoDemo', photoDemo ? 'on' : 'off'); $('#photoDemo').setAttribute('aria-checked', String(photoDemo)); renderDays(); });
 renderDays(); renderParts(); renderThemes(); setStatus(); setInbox(0);
 
+/* ===== Сервер Ursa (ursa.sansart.me): тот же «разъём», что у облака артефакта ===== */
+function serverHost(){ return !window.claude && /^https?:$/.test(location.protocol) && location.hostname !== 'localhost' || /[?&]server\b/.test(location.search); }
+function serverDb(){
+  async function call(method, url, body){
+    let r;
+    try {
+      r = await fetch(url, {method, credentials:'same-origin', cache:'no-store',
+        headers: body !== undefined ? {'Content-Type':'application/json', 'X-Ursa':'1'} : (method === 'GET' ? {} : {'X-Ursa':'1'}),
+        body: body !== undefined ? JSON.stringify(body) : undefined});
+    } catch(e){ throw {code:'network'}; }
+    if(r.status === 401){ location.reload(); throw {code:'unauthenticated'}; }
+    let j = null; try { j = await r.json(); } catch(e){}
+    if(!r.ok) throw {code:(j && j.code) || ('http_' + r.status)};
+    return j;
+  }
+  const enc = encodeURIComponent;
+  return {
+    doc: p => ({
+      get: async () => { const j = await call('GET', '/api/doc?path=' + enc(p)); return {exists:!!j.exists, data:() => j.data}; },
+      set: async obj => { await call('PUT', '/api/doc?path=' + enc(p), obj); },
+      delete: async () => { await call('DELETE', '/api/doc?path=' + enc(p)); }
+    }),
+    collection: c => ({
+      get: async () => { const j = await call('GET', '/api/collection?name=' + enc(c)); return {docs:(j.docs || []).map(d => ({id:d.id, data:() => d.data}))}; }
+    })
+  };
+}
+function serverDownloads(){
+  return { save: async ({filename, data}) => {
+    const file = new File([data], filename, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], title:filename}); return; }
+      catch(e){ if(e && e.name === 'AbortError') throw {code:'declined'}; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = filename;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } };
+}
+
 /* Загрузка: ждём облако по-настоящему, до 10 секунд; пока ждём — «Открываю…», ничего не пишем. */
 (async () => {
   const timer = new Promise(r => setTimeout(() => r('timeout'), 10000));
   try {
-    db = await Promise.race([window.claude ? claude.use('db') : null, timer]);
+    db = await Promise.race([window.claude ? claude.use('db') : (serverHost() ? serverDb() : null), timer]);
     if(db && db !== 'timeout'){
       const got = await Promise.race([(async () => {
         const step = async (what, fn) => { try { return await fn(); } catch(e){ throw {what, code:(e && e.code) || String(e)}; } };
@@ -1985,7 +2032,7 @@ renderDays(); renderParts(); renderThemes(); setStatus(); setInbox(0);
         colls.forEach((qs, i) => qs.docs.forEach(d => { const r = d.data(); if(r) data[COLLS[i]].set(d.id, Object.assign({}, r, {id:d.id})); }));
         cloudOk = true;
       }
-      downloads = await Promise.race([claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 3000))]).catch(() => null);
+      downloads = window.claude ? await Promise.race([claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 3000))]).catch(() => null) : serverDownloads();
     }
   } catch(e){ console.error(e); cloudOk = false; loadError = e && e.what ? 'не прочиталось «' + e.what + '» (код: ' + e.code + ')' : 'ошибка: ' + ((e && (e.code || e.message)) || e); }
   if(db === 'timeout') db = null;
