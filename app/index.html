@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Life App</title>
+<title>Ursa App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -956,7 +956,7 @@ async function put(coll, rec, keepTime){
 
 /* ===== Бэкапы: часовые h00–h23 и дневные d00–d29, каждый — шапка + части ===== */
 function snapshot(){
-  const out = {app:'Life App', schemaVersion:SCHEMA, exportedAt:new Date().toISOString(), settings:settings || null, data:{}};
+  const out = {app:'Ursa App', schemaVersion:SCHEMA, exportedAt:new Date().toISOString(), settings:settings || null, data:{}};
   for(const c of COLLS) out.data[c] = [...data[c].values()];
   return out;
 }
@@ -1804,7 +1804,7 @@ $('#cfNo').addEventListener('click', () => cfDone(false));
 $('#dlAll').addEventListener('click', async () => {
   if(!booted) return;
   if(!downloads){ toast('Здесь скачивание недоступно — открой приложение в браузере'); return; }
-  const name = 'lifeapp-' + ymd(new Date()) + '.json';
+  const name = 'ursa-app-' + ymd(new Date()) + '.json';
   try {
     await downloads.save({filename:name, data:JSON.stringify(snapshot(), null, 1)});
     toast('Файл сохранён: ' + name);
@@ -1823,8 +1823,8 @@ $('#upFile').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if(!f) return;
   let obj;
-  try { obj = JSON.parse(await f.text()); } catch(err){ toast('Это не файл Life App: не читается'); return; }
-  if(!obj || typeof obj !== 'object' || !obj.data || typeof obj.data !== 'object'){ toast('Это не файл Life App'); return; }
+  try { obj = JSON.parse(await f.text()); } catch(err){ toast('Это не файл Ursa App: не читается'); return; }
+  if(!obj || typeof obj !== 'object' || !obj.data || typeof obj.data !== 'object'){ toast('Это не файл Ursa App'); return; }
   if(obj.schemaVersion > SCHEMA){ toast('Файл из более новой версии приложения'); return; }
   const plan = []; let add = 0, upd = 0, same = 0, bad = 0;
   for(const c of COLLS){
