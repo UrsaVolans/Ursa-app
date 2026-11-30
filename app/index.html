@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .round{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
 .pill{height:48px;padding:0 18px;border-radius:24px;background:var(--soft);display:flex;align-items:center;gap:8px;font-weight:700;box-shadow:var(--sh)}
 .pill[hidden]{display:none}
-.days{display:flex;overflow-x:auto;scrollbar-width:none;margin:16px 0 14px}
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px 0 14px;padding-bottom:12px}
 .days::-webkit-scrollbar{display:none}
 .days .week{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--ink3);position:relative;transition:transform .2s,box-shadow .2s}
@@ -49,9 +49,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .day.photo{background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .days{position:relative}
 .daybar{position:absolute;bottom:-10px;left:0;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#535961;transition:transform .38s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+/* У прокручиваемой полосы overflow обрезает и по вертикали: штрих прячем внутрь паддинга, как у .yrs (#20) */
+.days .daybar{bottom:2px}
 .day.dpulse{animation:daypop .42s cubic-bezier(.3,.7,.2,1)}
 @keyframes daypop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
-.days{margin-bottom:22px}
+.days{margin-bottom:10px}
 .segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#F3F5F7;border-radius:18px;padding:4px;gap:4px}
 .segs button{flex:1;min-height:44px;border-radius:14px;font-size:13px;color:var(--ink2)}
 .segs button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:var(--sh)}
