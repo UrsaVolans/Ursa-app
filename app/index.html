@@ -1841,7 +1841,7 @@ function msBar(p){
     const t = document.createElement('button'); t.className = 'mstick' + (on ? ' on' : '');
     if(on) t.style.background = color;
     t.setAttribute('aria-label', m.title + (m.achieved ? ' — достигнута' : ''));
-    t.addEventListener('click', () => msCard(m, wrap));
+    t.addEventListener('click', () => msCard(m, wrap, t));
     bar.append(t);
   });
   const cap = document.createElement('span'); cap.className = 'msbar-cap'; cap.textContent = achieved + ' из ' + list.length;
@@ -1852,7 +1852,7 @@ function msBar(p){
 let msCardEl = null;
 function closeMsCard(){ if(msCardEl){ msCardEl.remove(); msCardEl = null; } }
 document.addEventListener('pointerdown', e => { if(msCardEl && !e.target.closest('.mscard,.mstick')) closeMsCard(); });
-function msCard(m, wrap){
+function msCard(m, wrap, tick){
   closeMsCard();
   const card = document.createElement('div'); card.className = 'mscard';
   const tt = document.createElement('b'); tt.textContent = m.title || 'Без названия'; card.append(tt);
@@ -1865,6 +1865,9 @@ function msCard(m, wrap){
   btn.addEventListener('click', async () => { if(canWrite()){ closeMsCard(); await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); } });
   card.append(btn);
   wrap.append(card); msCardEl = card;
+  /* карточка — ровно над выбранным делением, с ограничением по краям полосы */
+  const cw = card.offsetWidth, ww = wrap.clientWidth, center = tick.offsetLeft + tick.offsetWidth / 2;
+  card.style.left = Math.max(0, Math.min(center - cw / 2, ww - cw)) + 'px';
 }
 function msRow(m){
   const row = document.createElement('div'); row.className = 'msrow' + (m.achieved ? ' done' : ''); row.dataset.id = m.id;
