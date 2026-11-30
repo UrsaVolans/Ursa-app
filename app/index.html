@@ -1394,10 +1394,18 @@ function coverTone(src, cb){
   img.onerror = () => cb(false);
   img.src = src;
 }
+/* Градиент сферы — и когда обложки нет, и когда картинка не загрузилась (битая ссылка, нет файла, сеть) */
 function projBg(el, p){
   const sp = (p.sphereIds || []).map(sphereOf).filter(Boolean)[0], c = (sp && sp.color) || '#8B6CF0';
-  if(okCover(p.cover)) el.style.backgroundImage = 'url("' + p.cover + '")';
-  else { const m = mute(c, .2); el.style.backgroundImage = 'radial-gradient(circle at 78% 22%,' + lighten(m, .82) + ',' + lighten(m, .66) + ' 55%,' + lighten(m, .5) + ' 115%)'; }
+  const m = mute(c, .2), gradient = 'radial-gradient(circle at 78% 22%,' + lighten(m, .82) + ',' + lighten(m, .66) + ' 55%,' + lighten(m, .5) + ' 115%)';
+  const noCover = () => { el.style.backgroundImage = gradient; el.classList.add('nocover', 'light'); el.classList.remove('lightcover'); };
+  if(!okCover(p.cover)){ noCover(); return sp; }
+  const src = p.cover;
+  el._coverSrc = src;
+  el.style.backgroundImage = 'url("' + src + '")';
+  const img = new Image();
+  img.onerror = () => { if(el._coverSrc === src) noCover(); };
+  img.src = src;
   return sp;
 }
 /* Кольцо дедлайна: внутри — сколько дней осталось, заполнение — сколько прошло от создания проекта до дедлайна */
