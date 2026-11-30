@@ -368,6 +368,19 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 #pjBody .twrap.landing .task{box-shadow:0 12px 30px rgba(20,20,40,.18)}
 .pjaddv{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;margin:2px 0 8px;font-size:14px;font-weight:600;color:var(--ink3)}
 .soon{font-size:13px;color:var(--ink3);margin:-4px 2px 4px}
+/* Вехи проекта (задача 9.3) */
+.mslist{display:flex;flex-direction:column;gap:6px}
+.msrow{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 2px;border-radius:12px;position:relative;transition:transform .22s cubic-bezier(.3,.7,.2,1),box-shadow .2s}
+.msrow.drag{z-index:3;transition:none;background:var(--card);box-shadow:0 10px 24px rgba(20,20,40,.16)}
+.msrow.shifting{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.mscheck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
+.mscheck[aria-checked=true]{background:#535961;border-color:#535961}
+.mstitle{flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.msrow.done .mstitle{opacity:.45} /* достигнутая бледнеет, но не зачёркивается */
+.msdate{font-size:12px;color:var(--ink3);flex:none}
+.msmore{width:30px;height:30px;border-radius:50%;color:var(--ink3);flex:none;display:grid;place-items:center}
+.mspop{position:absolute;right:0;top:36px;z-index:6;width:220px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
+.msinput{flex:1;border:0;background:#F3F5F7;border-radius:10px;padding:7px 10px;font:inherit;font-size:15px}
 .parthead.tap{cursor:pointer}
 .datechip select{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 @media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
@@ -1684,7 +1697,7 @@ $('#ipClose').addEventListener('click', () => $('#iconPick').classList.remove('o
 $('#addProj').addEventListener('click', () => { if(canWrite()) openProjEd(null); });
 
 /* ===== Экран проекта — режим данных (задача 9.2, 29.11) ===== */
-let curProj = null, pjDoneOpen = false, pjd = null;
+let curProj = null, pjDoneOpen = false, pjd = null, msd = null;
 const PJ_IC = {
   back:'<path d="m15 5-7 7 7 7"/>',
   edit:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
@@ -1704,7 +1717,7 @@ function pjTask(t, withDate){
   return w;
 }
 function renderProject(){
-  if(typeof data === 'undefined' || pjd || !$('#v-project').classList.contains('on')) return;
+  if(typeof data === 'undefined' || pjd || msd || !$('#v-project').classList.contains('on')) return;
   const p = curProj && data.projects.get(curProj);
   if(!p || p.deletedAt){ show('projects'); return; }
   const st = PSTAT[p.status] || PSTAT.active, s = projStats(p.id), body = $('#pjBody'); body.textContent = '';
@@ -1746,6 +1759,8 @@ function renderProject(){
   /* привычки — место под задачу 11 */
   const hb = document.createElement('div'); hb.className = 'pjsec'; hb.append(pjHead('Привычки'));
   const hs = document.createElement('p'); hs.className = 'soon'; hs.textContent = 'Появятся вместе с привычками'; hb.append(hs); body.append(hb);
+  /* вехи — между плашками и делами проекта (9.3) */
+  body.append(msSection(p));
   /* дела */
   const tasks = [...data.tasks.values()].filter(t => !t.deletedAt && t.projectId === p.id && t.status !== 'cancelled');
   const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done');
@@ -1765,8 +1780,8 @@ function renderProject(){
   const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу';
   add.addEventListener('click', () => { if(canWrite()) openTaskEd(null, 'any', null, {projectId:p.id, sphereIds:(p.sphereIds || []).slice(), date:null}); });
   body.append(add);
-  /* вехи и заметки — места под 9.3 и 9.4 */
-  [['Вехи', 'Скоро — отметки на пути к цели'], ['Заметки', 'Скоро — лента заметок проекта']].forEach(([n, t]) => { const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead(n)); const q = document.createElement('p'); q.className = 'soon'; q.textContent = t; sec.append(q); body.append(sec); });
+  /* заметки — место под 9.4 */
+  [['Заметки', 'Скоро — лента заметок проекта']].forEach(([n, t]) => { const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead(n)); const q = document.createElement('p'); q.className = 'soon'; q.textContent = t; sec.append(q); body.append(sec); });
   /* завершено */
   if(done.length){
     const sec = document.createElement('div'); sec.className = 'pjsec';
@@ -1780,6 +1795,112 @@ function renderProject(){
     if(pjDoneOpen){ const l = document.createElement('div'); l.className = 'tasks'; done.sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt))).forEach(t => l.append(pjTask(t, true))); sec.append(l); }
     body.append(sec);
   }
+}
+/* ===== Вехи проекта (задача 9.3): название · порядок · «достигнута» с датой, к делам не привязаны ===== */
+const liveMs = pid => [...data.milestones.values()].filter(m => !m.deletedAt && m.projectId === pid)
+  .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
+function msSection(p){
+  const list = liveMs(p.id);
+  const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead('Вехи', list.length || ''));
+  const box = document.createElement('div'); box.className = 'mslist';
+  list.forEach(m => box.append(msRow(m)));
+  sec.append(box);
+  const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить веху';
+  add.addEventListener('click', () => { if(canWrite()) msEditor(null, p.id, box); });
+  sec.append(add);
+  return sec;
+}
+function msRow(m){
+  const row = document.createElement('div'); row.className = 'msrow' + (m.achieved ? ' done' : ''); row.dataset.id = m.id;
+  const chk = document.createElement('button'); chk.className = 'mscheck'; chk.setAttribute('role', 'checkbox');
+  chk.setAttribute('aria-checked', String(!!m.achieved));
+  chk.setAttribute('aria-label', m.achieved ? 'Снять отметку «достигнута»' : 'Отметить веху достигнутой');
+  if(m.achieved) chk.innerHTML = svgOf(GIC.check, 13, 3);
+  chk.addEventListener('click', async () => { if(canWrite()) await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); });
+  const tt = document.createElement('span'); tt.className = 'mstitle'; tt.textContent = m.title || 'Без названия';
+  row.append(chk, tt);
+  if(m.achieved){
+    const d = document.createElement('small'); d.className = 'msdate';
+    d.textContent = new Date(m.achieved + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'numeric'});
+    row.append(d);
+  }
+  const more = document.createElement('button'); more.className = 'msmore'; more.setAttribute('aria-label', 'Действия с вехой');
+  more.innerHTML = svgOf('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', 20, 2);
+  more.addEventListener('click', () => msMenu(m, row));
+  row.append(more);
+  bindLongPress(row, {start:y => startMsDrag(y, row), move:moveMsDrag, end:endMsDrag});
+  return row;
+}
+/* «…» — переименовать и удалить */
+let msMenuEl = null;
+function closeMsMenu(){ if(msMenuEl){ msMenuEl.remove(); msMenuEl = null; } }
+document.addEventListener('pointerdown', e => { if(msMenuEl && !e.target.closest('.mspop,.msmore')) closeMsMenu(); });
+function msMenu(m, row){
+  closeMsMenu();
+  const pop = document.createElement('div'); pop.className = 'mspop';
+  const rn = document.createElement('button'); rn.className = 'mrow'; rn.textContent = 'Переименовать';
+  rn.addEventListener('click', () => { closeMsMenu(); msEditor(m, m.projectId, row.parentElement, row); });
+  const del = document.createElement('button'); del.className = 'mrow red'; del.textContent = 'Удалить';
+  del.addEventListener('click', async () => {
+    closeMsMenu();
+    if(!await askConfirm('Удалить веху «' + (m.title || '') + '»?', 'Веха уйдёт из списка. Вернуть можно из бэкапа или файла.', 'Удалить', true)) return;
+    if(canWrite()) await put('milestones', Object.assign({}, m, {deletedAt:new Date().toISOString()}));
+  });
+  pop.append(rn, del); row.append(pop); msMenuEl = pop;
+}
+/* Название — инлайн-поле: Enter или потеря фокуса сохраняет, Escape отменяет */
+function msEditor(m, pid, container, replaceRow){
+  const row = document.createElement('div'); row.className = 'msrow';
+  const inp = document.createElement('input'); inp.className = 'msinput'; inp.value = m ? m.title || '' : '';
+  inp.placeholder = 'Название вехи'; inp.setAttribute('aria-label', 'Название вехи'); inp.maxLength = 200;
+  row.append(inp);
+  if(replaceRow) container.replaceChild(row, replaceRow); else container.append(row);
+  inp.focus();
+  let done = false;
+  const save = async () => {
+    if(done) return; done = true;
+    const title = inp.value.trim();
+    if(m && title && title !== m.title) await put('milestones', Object.assign({}, m, {title}));
+    else if(!m && title){
+      const order = 1 + Math.max(0, ...liveMs(pid).map(x => x.order || 0));
+      await put('milestones', {id:newId(), projectId:pid, title, order, achieved:null});
+    } else renderProject();
+  };
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+    if(e.key === 'Escape'){ done = true; renderProject(); }
+  });
+  inp.addEventListener('blur', save);
+}
+/* Порядок — долгий тап и перетаскивание, как у дел */
+function startMsDrag(y, row){
+  if(!booted || !cloudOk){ canWrite(); return false; }
+  const rows = [...row.parentElement.querySelectorAll('.msrow[data-id]')], idx = rows.indexOf(row), step = row.offsetHeight + 6;
+  msd = {row, rows, idx, to:idx, step, y0:y, dy:0, raf:0};
+  row.classList.add('drag'); rows.forEach(r => { if(r !== row) r.classList.add('shifting'); });
+  return true;
+}
+function moveMsDrag(y){
+  if(!msd) return; msd.dy = y - msd.y0;
+  if(!msd.raf) msd.raf = requestAnimationFrame(() => {
+    if(!msd) return; msd.raf = 0;
+    const {dy, idx, step, rows, row} = msd;
+    row.style.transform = 'translate3d(0,' + dy + 'px,0)';
+    const to = Math.max(0, Math.min(rows.length - 1, idx + Math.round(dy / step))); msd.to = to;
+    rows.forEach((r, i) => { if(r === row) return; let s = 0; if(to > idx && i > idx && i <= to) s = -step; if(to < idx && i < idx && i >= to) s = step; r.style.transform = s ? 'translate3d(0,' + s + 'px,0)' : ''; });
+  });
+}
+async function endMsDrag(){
+  if(!msd) return; const {idx, to, rows, raf} = msd; msd = null; if(raf) cancelAnimationFrame(raf);
+  rows.forEach(r => { r.classList.remove('drag', 'shifting'); r.style.transform = ''; });
+  if(idx === to){ renderProject(); return; }
+  const ids = rows.map(r => r.dataset.id), [moved] = ids.splice(idx, 1); ids.splice(to, 0, moved);
+  for(let i = 0; i < ids.length; i++){
+    const m = data.milestones.get(ids[i]);
+    if(m) data.milestones.set(ids[i], Object.assign({}, m, {order:i + 1}));
+  }
+  renderProject();
+  for(const id of ids){ const m = data.milestones.get(id); if(m) await put('milestones', m); }
 }
 async function setNextStep(tid){
   const t = data.tasks.get(tid), p = t && t.projectId && data.projects.get(t.projectId);
