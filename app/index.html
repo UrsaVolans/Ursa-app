@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .round{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
 .pill{height:48px;padding:0 18px;border-radius:24px;background:var(--soft);display:flex;align-items:center;gap:8px;font-weight:700;box-shadow:var(--sh)}
 .pill[hidden]{display:none}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0 16px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 14px}
 .day{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--ink3);position:relative;transition:transform .2s,box-shadow .2s}
 .day b{font-size:15px;font-weight:800}.day small{font-size:10px}
 .day.past{background:var(--chip);color:var(--ink2)}
@@ -49,16 +49,16 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .daybar{position:absolute;bottom:-10px;left:0;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#535961;transition:transform .38s cubic-bezier(.3,.7,.2,1);pointer-events:none}
 .day.dpulse{animation:daypop .42s cubic-bezier(.3,.7,.2,1)}
 @keyframes daypop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
-.days{margin-bottom:24px}
+.days{margin-bottom:22px}
 .segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#F3F5F7;border-radius:18px;padding:4px;gap:4px}
 .segs button{flex:1;min-height:44px;border-radius:14px;font-size:13px;color:var(--ink2)}
 .segs button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:var(--sh)}
-.toggle{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:#F3F5F7;margin-top:18px;text-align:left}
+.toggle{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:#F3F5F7;margin-top:16px;text-align:left}
 .toggle span{flex:1}.toggle small{display:block;color:var(--ink3);font-size:12px}
 .sw{width:46px;height:28px;border-radius:14px;background:#D8DBDE;position:relative;flex:none;transition:background .2s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .toggle[aria-checked=true] .sw{background:#535961}.toggle[aria-checked=true] .sw::after{transform:translateX(18px)}
-.filters{display:flex;gap:8px;margin-bottom:22px}
+.filters{display:flex;gap:8px;margin-bottom:20px}
 .seg{flex:1;display:flex;background:var(--soft);border-radius:26px;padding:4px;box-shadow:var(--sh)}
 .seg button{flex:1;height:42px;border-radius:22px;font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:var(--sh)}
@@ -66,7 +66,7 @@ html[data-skin=B] .seg button[aria-pressed=true]{background:var(--chip)}
 .box{width:50px;height:50px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink);box-shadow:var(--sh);flex:none}
 .box svg{transition:opacity .25s}
 .box.dim svg{color:#D3D7DC}
-.part{margin-bottom:18px}
+.part{margin-bottom:16px}
 .parthead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .parthead .round{width:38px;height:38px;box-shadow:none}
 .parthead h2{margin:0;font-size:14px;letter-spacing:.04em;font-weight:800;flex:1}
@@ -81,7 +81,7 @@ html[data-skin=B] .seg button[aria-pressed=true]{background:var(--chip)}
 .task.done .tt{text-decoration:line-through;color:var(--ink3)}
 html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB;border-color:transparent;box-shadow:0 3px 14px rgba(20,20,40,.11)}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px}
-.total{margin:26px 4px 0;font-size:50px;font-weight:300;color:var(--ink3);line-height:1}
+.total{margin:23px 4px 0;font-size:50px;font-weight:300;color:var(--ink3);line-height:1}
 .total small{display:block;font-size:13px;font-weight:400;margin-top:8px}
 .empty{text-align:center;padding:40px 24px;color:var(--ink2)}
 .empty svg{color:var(--ink3);margin-bottom:10px}
@@ -114,7 +114,7 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .theme[aria-pressed=true]{border-color:var(--ink)}
 .mini{height:110px;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;gap:6px;margin-bottom:6px;border:1px solid #ECEFF2}
 .mini i{display:block;height:16px;border-radius:8px}
-.note{font-size:12px;color:var(--ink3);margin-top:22px;line-height:1.5}
+.note{font-size:12px;color:var(--ink3);margin-top:20px;line-height:1.5}
 .datacard{display:flex;flex-direction:column;gap:10px}
 .datainfo{margin:0 0 4px;font-size:13px;color:var(--ink2);line-height:1.5}
 .btn{min-height:50px;border-radius:18px;background:#535961;color:#fff;font-weight:700;font-size:14px;padding:0 18px;display:flex;align-items:center;justify-content:center;width:100%}
@@ -147,7 +147,7 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .twrap.hasnote .task{box-shadow:var(--sh),0 4px 8px -3px rgba(30,40,60,.12)}
 .tnote{box-shadow:0 4px 10px -3px rgba(30,40,60,.12)}
 .tnote{position:relative;z-index:0;margin:-12px 14px 0 34px;padding:20px 14px 8px;border-radius:0 0 16px 16px;background:var(--note);font-size:13px;line-height:1.35;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
-.total{margin:26px 4px 0;font-size:14px;line-height:1.4}
+.total{margin:23px 4px 0;font-size:14px;line-height:1.4}
 .total .big{margin:0;font-size:50px;font-weight:300;color:var(--ink3);line-height:1}
 .total small{display:block;font-size:13px;color:var(--ink3);margin:8px 0 10px}
 .bysp{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);padding:3px 0}
@@ -185,7 +185,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .datechip{position:relative;overflow:hidden}
 .datechip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 .whenline{font-size:13px;color:var(--ink2);margin:6px 2px 0}
-.spheres{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.spheres{display:flex;flex-direction:column;gap:10px;margin-top:20px}
 .sph{display:flex;align-items:center;gap:6px;padding:10px 14px;position:relative;transition:transform .2s cubic-bezier(.3,.7,.2,1),box-shadow .2s}
 .sph .main{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:4px 0;border-radius:16px}
 .sph.drag{transition:box-shadow .2s;z-index:3;box-shadow:0 12px 30px rgba(20,20,40,.18);will-change:transform}
@@ -233,13 +233,13 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .part.later .twrap.drag{opacity:1}
 .nowhint{margin:2px 0 4px;padding:8px 15px;color:var(--ink3);font-size:14px}
 .meta.dots{gap:5px}.meta.dots i{width:9px;height:9px}
-.yrs{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:10px -20px 0;padding:0 20px 12px}
+.yrs{position:relative;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:9px -20px 0;padding:0 20px 12px}
 .yrs::-webkit-scrollbar{display:none}
 .yrs button{flex:0 0 20%;height:32px;line-height:1;border-radius:22px;font-size:20px;font-weight:800;color:var(--ink3)}
 .yrs button[aria-pressed=true]{color:var(--ink)}
 .yrs .daybar{bottom:9px;width:34px;margin-left:-17px}
 .yrs button.dpulse{animation:daypop .42s cubic-bezier(.3,.7,.2,1)}
-.months{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:7px 2px;border-radius:14px;background:var(--card);border:1px solid var(--edge);overflow:hidden;margin:2px 0 18px}
+.months{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:7px 2px;border-radius:14px;background:var(--card);border:1px solid var(--edge);overflow:hidden;margin:2px 0 16px}
 .months .mfill{position:absolute;left:0;top:0;bottom:0;background:rgba(120,128,140,.18);transition:width .4s cubic-bezier(.3,.7,.2,1)}
 .months span{position:relative;font-size:10px;font-weight:600;text-align:center;color:var(--ink2)}
 .months span.cur{color:var(--ink);font-weight:800}
@@ -288,7 +288,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .pcard.small .pbot{flex-direction:column;align-items:flex-start;gap:6px}
 .pcard.small .pnums{font-size:11px}
 .addwide{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:12px;border-radius:30px;background:var(--card);border:1px solid var(--edge);box-shadow:none;font-size:15px;font-weight:700;color:var(--ink2)}
-.psec{margin-top:22px}
+.psec{margin-top:20px}
 .psec .parthead{width:100%;text-align:left}
 .psec .plist,.psec .pgrid{margin-top:4px}
 .perow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -315,7 +315,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .stlist{display:flex;flex-wrap:wrap;gap:2px 18px}
 .stlist button{display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px;font-weight:600;color:var(--ink3)}
 .stlist button[aria-pressed=true]{color:var(--ink);font-weight:800}
-#projEd .label{display:block;margin-top:18px}
+#projEd .label{display:block;margin-top:16px}
 .coveract{display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
 .icbtn{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--ink2)}
 .icbtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
@@ -327,7 +327,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .pjright{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
 .pjdl{font-size:12px;color:var(--ink3)}
 .pjdl.late{color:#B4473C}
-.pjtitle{display:flex;gap:12px;align-items:flex-start;margin:8px 4px 16px}
+.pjtitle{display:flex;gap:12px;align-items:flex-start;margin:8px 4px 14px}
 .pjic{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ink2);margin-top:2px}
 .pjmeta{display:flex;flex-direction:column;gap:2px;flex:1}
 .pjmeta h2{margin:0;font-size:18px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
@@ -336,7 +336,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .pjsph i+i{margin-left:-2px}
 .pjst{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);flex:none;margin-top:3px}
 .pjvision{display:block;width:100%;white-space:pre-wrap;color:var(--ink2);font-size:14px;line-height:1.5;margin:2px 0 10px;padding:0 2px;text-align:left}
-.pjstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 14px}
+.pjstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 13px}
 .pjstats div{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:10px 12px;box-shadow:var(--sh)}
 .pjstats small{display:block;font-size:11px;color:var(--ink3)}
 .pjstats b{font-size:18px;font-weight:700}
@@ -350,7 +350,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .pjst.st-done{color:#2F9E5B;font-weight:700}
 .pjst.st-frozen{color:#3E7BE0;font-weight:700}
 .pjst.st-cancelled{color:#D2554B;font-weight:700}
-.pjsec{margin-top:30px}
+.pjsec{margin-top:27px}
 .pjslot{min-height:44px;display:flex;align-items:center;padding:0 15px;color:var(--ink3);font-size:14px;transition:color .25s ease}
 .pjslot.has{display:block;min-height:0;background:none;color:var(--ink);font-size:inherit;padding:0}
 .pjslot.over{color:var(--ink)}
@@ -425,7 +425,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 
   <section class="view" id="v-diary" aria-label="Дневник">
     <div class="top"><h1>Дневник</h1></div>
-    <div class="card empty" style="margin-top:22px">
+    <div class="card empty" style="margin-top:20px">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/></svg>
       <strong>Здесь будет дневник</strong>
       <p>Место зарезервировано — появится позже.</p>
@@ -448,7 +448,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
   <p class="label">Тема</p>
   <div class="themes" id="themes"></div>
   <button class="toggle" id="photoDemo" role="switch" aria-checked="true"><span>Пример: фото в кружках дней<small>Твои фото из дневника — только посмотреть, как будет</small></span><i class="sw" aria-hidden="true"></i></button>
-  <p class="label" style="margin-top:22px">Данные</p>
+  <p class="label" style="margin-top:20px">Данные</p>
   <div class="datacard">
     <p class="datainfo" id="dataInfo">Открываю…</p>
     <button class="btn" id="dlAll">Скачать всё</button>
