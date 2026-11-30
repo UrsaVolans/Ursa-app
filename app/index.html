@@ -1775,11 +1775,11 @@ function renderProject(){
   const sbtn = (key, cls, inner, label) => { const b = document.createElement('button'); b.className = cls + ' pjbtn' + (cur === key ? ' on st-' + key : ''); b.setAttribute('aria-pressed', String(cur === key)); b.setAttribute('aria-label', label); b.innerHTML = inner; b.addEventListener('click', () => setProjStatus(p.id, cur === key ? 'active' : key)); return b; };
   act.append(sbtn('done', 'btn ghost', cur === 'done' ? 'Завершён' : 'Завершить', 'Завершить проект'), sbtn('frozen', 'round', svgOf(PSTAT.frozen.ic, 20), 'Заморозить'), sbtn('cancelled', 'round', svgOf(PSTAT.cancelled.ic, 20), 'Отменить'));
   body.append(act);
+  /* вехи — сразу после действий, выше привычек и дел (9.3) */
+  body.append(msBar(p));
   /* привычки — место под задачу 11 */
   const hb = document.createElement('div'); hb.className = 'pjsec'; hb.append(pjHead('Привычки'));
   const hs = document.createElement('p'); hs.className = 'soon'; hs.textContent = 'Появятся вместе с привычками'; hb.append(hs); body.append(hb);
-  /* вехи — между плашками и делами проекта (9.3) */
-  body.append(msBar(p));
   /* дела */
   const tasks = [...data.tasks.values()].filter(t => !t.deletedAt && t.projectId === p.id && t.status !== 'cancelled');
   const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done');
