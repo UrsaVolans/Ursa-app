@@ -381,6 +381,16 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .msmore{width:30px;height:30px;border-radius:50%;color:var(--ink3);flex:none;display:grid;place-items:center}
 .mspop{position:absolute;right:0;top:36px;z-index:6;width:220px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
 .msinput{flex:1;border:0;background:#F3F5F7;border-radius:10px;padding:7px 10px;font:inherit;font-size:15px}
+/* Полоса вех на экране проекта: одно деление = одна веха (#3, вариант а) */
+.msbar-wrap{display:flex;align-items:center;gap:10px;position:relative}
+.msbar{display:flex;gap:4px;flex:1;min-width:0}
+.mstick{flex:1;min-width:0;height:22px;border-radius:6px;border:1.5px solid var(--line);background:transparent;transition:background .25s,border-color .25s}
+.mstick.on{border-color:transparent}
+.msbar-cap{font-size:13px;color:var(--ink3);flex:none}
+.mscard{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:240px;max-width:100%;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mscard b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.mscard small{font-size:12px;color:var(--ink3)}
+.mscard .btn{min-height:40px;font-size:14px}
 .parthead.tap{cursor:pointer}
 .datechip select{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 @media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
@@ -465,6 +475,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
   <p class="label">Тема</p>
   <div class="themes" id="themes"></div>
   <button class="toggle" id="photoDemo" role="switch" aria-checked="true"><span>Пример: фото в кружках дней<small>Твои фото из дневника — только посмотреть, как будет</small></span><i class="sw" aria-hidden="true"></i></button>
+  <button class="toggle" id="msFillTgl" role="switch" aria-checked="false"><span>Вехи: заливка слева направо<small>Вариант б — подряд по количеству; выключено — вариант а, по делениям с «дырками»</small></span><i class="sw" aria-hidden="true"></i></button>
   <p class="label" style="margin-top:20px">Данные</p>
   <div class="datacard">
     <p class="datainfo" id="dataInfo">Открываю…</p>
@@ -555,6 +566,11 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
     <div class="chip dlchip" id="peDlBox"><button id="peDl" role="switch" aria-checked="false">Дедлайн<i class="sw sm" aria-hidden="true"></i></button><label class="dldate" id="peDlWrap" hidden><span id="peDlText"></span><input type="date" id="peDlDate" aria-label="Дата дедлайна"></label></div>
   </div>
   <p class="label">Статус</p><div class="stlist" id="peStatus" role="radiogroup" aria-label="Статус"></div>
+  <div id="peMsSec">
+    <p class="label">Вехи</p>
+    <div class="mslist" id="peMsList"></div>
+    <button class="add" id="peMsAdd"><i></i>Добавить веху</button>
+  </div>
   <label class="label" for="peNote">Заметка в Obsidian</label>
   <input class="field" id="peNote" maxlength="160" autocomplete="off" placeholder="Имя заметки проекта">
   <div class="cfbtns"><button class="btn danger" id="peDel">Удалить</button><button class="btn" id="peSave">Сохранить</button></div>
@@ -1637,7 +1653,11 @@ function paintPe(){
   if(pe.deadline){ $('#peDlDate').value = pe.deadline; const dd = new Date(pe.deadline + 'T12:00'); $('#peDlText').textContent = dd.getDate() + ' ' + MONTHS[dd.getMonth()].slice(0, 3).toLowerCase() + ' ' + dd.getFullYear(); }
   const stb = $('#peStatus'); stb.textContent = '';
   Object.entries(PSTAT).forEach(([k, v]) => { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.innerHTML = svgOf(v.ic, 17, 2); b.append(document.createTextNode(v.t)); b.setAttribute('aria-pressed', String(pe.status === k)); b.setAttribute('aria-checked', String(pe.status === k)); b.addEventListener('click', () => { pe.status = k; paintPe(); }); stb.append(b); });
+  /* вехи редактируются в шторке настроек проекта (#3) */
+  const msSec = $('#peMsSec'); msSec.hidden = !pe.id;
+  if(pe.id){ const box = $('#peMsList'); box.textContent = ''; liveMs(pe.id).forEach(m => box.append(msRow(m))); }
 }
+$('#peMsAdd').addEventListener('click', () => { if(pe && pe.id && canWrite()) msEditor(null, pe.id, $('#peMsList')); });
 $('#peDl').addEventListener('click', () => { if(!pe) return; pe.deadline = pe.deadline ? null : plusDays(todayKey(), 30); paintPe(); });
 $('#peDlDate').addEventListener('change', e => { if(pe){ pe.deadline = e.target.value || null; paintPe(); } });
 $('#peYearSel').addEventListener('change', e => { if(pe){ pe.year = +e.target.value || curYear(); paintPe(); } });
@@ -1760,7 +1780,7 @@ function renderProject(){
   const hb = document.createElement('div'); hb.className = 'pjsec'; hb.append(pjHead('Привычки'));
   const hs = document.createElement('p'); hs.className = 'soon'; hs.textContent = 'Появятся вместе с привычками'; hb.append(hs); body.append(hb);
   /* вехи — между плашками и делами проекта (9.3) */
-  body.append(msSection(p));
+  body.append(msBar(p));
   /* дела */
   const tasks = [...data.tasks.values()].filter(t => !t.deletedAt && t.projectId === p.id && t.status !== 'cancelled');
   const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done');
@@ -1799,16 +1819,52 @@ function renderProject(){
 /* ===== Вехи проекта (задача 9.3): название · порядок · «достигнута» с датой, к делам не привязаны ===== */
 const liveMs = pid => [...data.milestones.values()].filter(m => !m.deletedAt && m.projectId === pid)
   .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
-function msSection(p){
+let msFill = 'a'; // вариант показа полосы вех: а — по делениям, б — заливка слева направо
+const msFillMode = () => msFill;
+/* Полоса-прогресс из делений на экране проекта (решение Марины 30.11):
+   вариант а — закрашены сами достигнутые деления, вариант б — заливка слева направо по количеству */
+function msBar(p){
   const list = liveMs(p.id);
   const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead('Вехи', list.length || ''));
-  const box = document.createElement('div'); box.className = 'mslist';
-  list.forEach(m => box.append(msRow(m)));
-  sec.append(box);
-  const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить веху';
-  add.addEventListener('click', () => { if(canWrite()) msEditor(null, p.id, box); });
-  sec.append(add);
+  if(!list.length){
+    const add = document.createElement('button'); add.className = 'pjaddv'; add.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить вехи';
+    add.addEventListener('click', () => { openProjEd(p.id); setTimeout(() => { const s = $('#peMsSec'); if(s && !s.hidden) s.scrollIntoView({block:'center'}); }, 380); });
+    sec.append(add);
+    return sec;
+  }
+  const sp = (p.sphereIds || []).map(sphereOf).filter(Boolean)[0], color = (sp && sp.color) || '#8B6CF0';
+  const achieved = list.filter(m => m.achieved).length, fillB = msFillMode() === 'b';
+  const wrap = document.createElement('div'); wrap.className = 'msbar-wrap';
+  const bar = document.createElement('div'); bar.className = 'msbar';
+  list.forEach((m, i) => {
+    const on = fillB ? i < achieved : !!m.achieved;
+    const t = document.createElement('button'); t.className = 'mstick' + (on ? ' on' : '');
+    if(on) t.style.background = color;
+    t.setAttribute('aria-label', m.title + (m.achieved ? ' — достигнута' : ''));
+    t.addEventListener('click', () => msCard(m, wrap));
+    bar.append(t);
+  });
+  const cap = document.createElement('span'); cap.className = 'msbar-cap'; cap.textContent = achieved + ' из ' + list.length;
+  wrap.append(bar, cap); sec.append(wrap);
   return sec;
+}
+/* Тап по делению → маленькая карточка над полосой: название, дата, кнопка отметки. Больше ничего */
+let msCardEl = null;
+function closeMsCard(){ if(msCardEl){ msCardEl.remove(); msCardEl = null; } }
+document.addEventListener('pointerdown', e => { if(msCardEl && !e.target.closest('.mscard,.mstick')) closeMsCard(); });
+function msCard(m, wrap){
+  closeMsCard();
+  const card = document.createElement('div'); card.className = 'mscard';
+  const tt = document.createElement('b'); tt.textContent = m.title || 'Без названия'; card.append(tt);
+  if(m.achieved){
+    const d = document.createElement('small'); d.textContent = new Date(m.achieved + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'});
+    card.append(d);
+  }
+  const btn = document.createElement('button'); btn.className = 'btn ghost';
+  btn.textContent = m.achieved ? 'Снять отметку' : '✓ Достигнута';
+  btn.addEventListener('click', async () => { if(canWrite()){ closeMsCard(); await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); } });
+  card.append(btn);
+  wrap.append(card); msCardEl = card;
 }
 function msRow(m){
   const row = document.createElement('div'); row.className = 'msrow' + (m.achieved ? ' done' : ''); row.dataset.id = m.id;
@@ -1816,7 +1872,7 @@ function msRow(m){
   chk.setAttribute('aria-checked', String(!!m.achieved));
   chk.setAttribute('aria-label', m.achieved ? 'Снять отметку «достигнута»' : 'Отметить веху достигнутой');
   if(m.achieved) chk.innerHTML = svgOf(GIC.check, 13, 3);
-  chk.addEventListener('click', async () => { if(canWrite()) await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); });
+  chk.addEventListener('click', async () => { if(canWrite()){ await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); if(pe) paintPe(); } });
   const tt = document.createElement('span'); tt.className = 'mstitle'; tt.textContent = m.title || 'Без названия';
   row.append(chk, tt);
   if(m.achieved){
@@ -1844,7 +1900,7 @@ function msMenu(m, row){
   del.addEventListener('click', async () => {
     closeMsMenu();
     if(!await askConfirm('Удалить веху «' + (m.title || '') + '»?', 'Веха уйдёт из списка. Вернуть можно из бэкапа или файла.', 'Удалить', true)) return;
-    if(canWrite()) await put('milestones', Object.assign({}, m, {deletedAt:new Date().toISOString()}));
+    if(canWrite()){ await put('milestones', Object.assign({}, m, {deletedAt:new Date().toISOString()})); if(pe) paintPe(); }
   });
   pop.append(rn, del); row.append(pop); msMenuEl = pop;
 }
@@ -1864,11 +1920,12 @@ function msEditor(m, pid, container, replaceRow){
     else if(!m && title){
       const order = 1 + Math.max(0, ...liveMs(pid).map(x => x.order || 0));
       await put('milestones', {id:newId(), projectId:pid, title, order, achieved:null});
-    } else renderProject();
+    }
+    if(pe) paintPe(); else renderProject();
   };
   inp.addEventListener('keydown', e => {
     if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
-    if(e.key === 'Escape'){ done = true; renderProject(); }
+    if(e.key === 'Escape'){ done = true; if(pe) paintPe(); else renderProject(); }
   });
   inp.addEventListener('blur', save);
 }
@@ -1893,13 +1950,13 @@ function moveMsDrag(y){
 async function endMsDrag(){
   if(!msd) return; const {idx, to, rows, raf} = msd; msd = null; if(raf) cancelAnimationFrame(raf);
   rows.forEach(r => { r.classList.remove('drag', 'shifting'); r.style.transform = ''; });
-  if(idx === to){ renderProject(); return; }
+  if(idx === to){ if(pe) paintPe(); else renderProject(); return; }
   const ids = rows.map(r => r.dataset.id), [moved] = ids.splice(idx, 1); ids.splice(to, 0, moved);
   for(let i = 0; i < ids.length; i++){
     const m = data.milestones.get(ids[i]);
     if(m) data.milestones.set(ids[i], Object.assign({}, m, {order:i + 1}));
   }
-  renderProject();
+  if(pe) paintPe(); else renderProject();
   for(const id of ids){ const m = data.milestones.get(id); if(m) await put('milestones', m); }
 }
 async function setNextStep(tid){
@@ -2162,6 +2219,10 @@ function setInbox(n){ const b = $('#openInbox'); b.classList.toggle('dim', !n); 
 photoDemo = lsGet('lifeapp.photoDemo') !== 'off';
 $('#photoDemo').setAttribute('aria-checked', String(photoDemo));
 $('#photoDemo').addEventListener('click', () => { photoDemo = !photoDemo; lsSet('lifeapp.photoDemo', photoDemo ? 'on' : 'off'); $('#photoDemo').setAttribute('aria-checked', String(photoDemo)); renderDays(); });
+/* Переключатель вида полосы вех: а/б, по умолчанию а (#3) */
+msFill = lsGet('lifeapp.msFill') === 'b' ? 'b' : 'a';
+$('#msFillTgl').setAttribute('aria-checked', String(msFill === 'b'));
+$('#msFillTgl').addEventListener('click', () => { msFill = msFill === 'b' ? 'a' : 'b'; lsSet('lifeapp.msFill', msFill); $('#msFillTgl').setAttribute('aria-checked', String(msFill === 'b')); renderProject(); });
 renderDays(); renderParts(); renderThemes(); setStatus(); setInbox(0);
 
 /* ===== Сервер Ursa (ursa.sansart.me): тот же «разъём», что у облака артефакта ===== */
