@@ -95,7 +95,7 @@ function readBody(req) {
   });
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 // Без входа доступны только иконки и манифест — их телефон берёт сам, без cookie.
 const PUBLIC = new Set(['/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon.png']);
