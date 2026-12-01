@@ -11,7 +11,7 @@
 .msdate{font-size:12px;color:var(--ink3);flex:none}
 .msmore{width:30px;height:30px;border-radius:50%;color:var(--ink3);flex:none;display:grid;place-items:center}
 .mspop{position:absolute;right:0;top:36px;z-index:6;width:220px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
-.msinput{flex:1;border:0;background:#F3F5F7;border-radius:10px;padding:7px 10px;font:inherit;font-size:15px}
+.msinput{flex:1;border:0;background:#F3F5F7;border-radius:10px;padding:7px 10px;font:inherit;font-size:var(--fs-input)}
 /* Полоса вех на экране проекта: одно деление = одна веха (#3, вариант а) */
 .msbar-wrap{display:flex;align-items:center;gap:10px;position:relative}
 .msbar{display:flex;gap:4px;flex:1;min-width:0}
