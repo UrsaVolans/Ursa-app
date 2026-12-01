@@ -108,7 +108,7 @@ try {
 
   feedbackMode = 'error';
   await page.locator('#fbSend').click();
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'Не получилось, текст не потерян');
+  await page.waitForFunction(() => document.querySelector('#toast').textContent.startsWith('Не получилось, текст не потерян'));
   assert.equal(await page.locator('#feedback').evaluate(el => el.classList.contains('on')), true);
   assert.equal(await page.locator('#fbTitle').inputValue(), 'Выдуманная идея');
   console.log('OK: обычная ошибка не закрывает шторку и не стирает текст');

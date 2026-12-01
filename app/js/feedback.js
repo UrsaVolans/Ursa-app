@@ -41,7 +41,7 @@ $('#feedback').addEventListener('submit', async e => {
     if(response.status === 401){ location.reload(); throw {code:'unauthenticated'}; }
     let result = null;
     try { result = await response.json(); } catch(err){}
-    if(!response.ok) throw {code:(result && result.code) || ('http_' + response.status)};
+    if(!response.ok) throw {code:(result && result.code) || ('http_' + response.status), status:result && result.status, message:result && result.message};
     closeSheets();
     $('#fbTitle').value = '';
     $('#fbText').value = '';
@@ -49,7 +49,9 @@ $('#feedback').addEventListener('submit', async e => {
     paintFeedbackKind();
     toast('Отправлено в GitHub');
   } catch(err){
-    toast(err && err.code === 'not_configured' ? 'Отправка ещё не настроена' : 'Не получилось, текст не потерян');
+    /* В тосте — код причины, чтобы было что сказать садовнику (01.12) */
+    const why = err && err.code ? ' (' + err.code + (err.status ? ' ' + err.status : '') + ')' : '';
+    toast(err && err.code === 'not_configured' ? 'Отправка ещё не настроена' : 'Не получилось, текст не потерян' + why);
     if(!err || err.code !== 'not_configured') console.error(err);
   } finally {
     feedbackSending = false;

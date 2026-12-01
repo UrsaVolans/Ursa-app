@@ -160,8 +160,13 @@ async function api(req, res, url) {
         body: JSON.stringify({ title, body: text ? text + '\n\n' + footer : footer, labels }),
         signal: AbortSignal.timeout(10000)
       });
-    } catch (e) { return json(res, 502, { code: 'github_unavailable' }); }
-    if (!gh.ok) return json(res, 502, { code: 'github_error' });
+    } catch (e) { console.error('feedback: GitHub недоступен:', e && e.name); return json(res, 502, { code: 'github_unavailable' }); }
+    if (!gh.ok) {
+      /* Причина — в лог Dokploy и в ответ приложению: статус и короткое сообщение GitHub, без токена */
+      let msg = ''; try { msg = String((await gh.json()).message || '').slice(0, 160); } catch (e) {}
+      console.error('feedback: GitHub ответил', gh.status, msg);
+      return json(res, 502, { code: 'github_error', status: gh.status, message: msg });
+    }
     let issue = {}; try { issue = await gh.json(); } catch (e) {}
     return json(res, 201, { ok: true, number: issue.number || null });
   }
