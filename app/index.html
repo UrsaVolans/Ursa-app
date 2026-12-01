@@ -21,7 +21,7 @@
    COLOUR and TYPE: три темы из образцов (A, B, C), Manrope, крупные тонкие цифры
    LAYOUT: шапка с днями недели, блоки частей дня, нижняя панель-пилюля */
 :root{color-scheme:light;--sel:#646B75;--ink:#121416;--ink2:#596069;--ink3:#979EA7;--line:#B2B7BE;--chip:#E2E4E6;
-  --r:24px;--sh:0 4px 16px rgba(20,20,40,.05);--accent:#7B5CFA;--font:Manrope,system-ui,-apple-system,sans-serif}
+  --r:24px;--r-pill:999px;--sp-4:8px;--btn-m:40px;--sh:0 4px 16px rgba(20,20,40,.05);--accent:#7B5CFA;--font:Manrope,system-ui,-apple-system,sans-serif}
 html[data-skin=A]{--note:#F5F6F8;--bg:#FBFBFC;--card:#EEF0F3;--edge:transparent;--soft:#E2E4E6;--nav:rgba(255,255,255,.86)}
 html[data-skin=B]{--note:#FBFBFC;--bg:#F6F7F8;--card:#FFFFFF;--edge:transparent;--soft:#ECEFF2;--nav:rgba(255,255,255,.9)}
 html[data-skin=C]{--note:#F2F3F9;--bg:radial-gradient(circle at 0% 0%,rgba(196,170,255,.30),transparent 80%),radial-gradient(circle at 100% 100%,rgba(150,220,255,.30),transparent 80%),linear-gradient(135deg,rgba(196,170,255,.12),rgba(150,220,255,.12)),#FAFBFD;
@@ -105,6 +105,9 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .banner[hidden]{display:none}
 .boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:10;font-size:15px;color:var(--ink2);transition:opacity .3s}
 .boot.gone{opacity:0;pointer-events:none}
+.ptr{position:fixed;top:calc(env(safe-area-inset-top) + var(--sp-4));left:50%;z-index:7;width:var(--btn-m);height:var(--btn-m);border-radius:var(--r-pill);background:var(--soft);color:var(--ink3);display:grid;place-items:center;box-shadow:var(--sh);visibility:hidden;transform:translate(-50%,calc(-1 * (var(--btn-m) + var(--sp-4) + var(--sp-4))));pointer-events:none}
+.ptr.on{visibility:visible}.ptr.settle{transition:transform .18s ease}.ptr.loading svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 .scrim{position:fixed;inset:0;background:rgba(20,20,30,.28);z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{overscroll-behavior:contain;touch-action:pan-y;position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(440px,100%);max-height:88vh;overflow:auto;z-index:9;
@@ -400,6 +403,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 </head>
 <body>
 <div class="boot" id="boot">Открываю…</div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></div>
 
 <main class="app">
   <div class="banner" id="banner" role="status" hidden></div>
@@ -1031,7 +1035,12 @@ function dbFail(e, what){
 }
 
 /* Записать одну запись. Остальные записи не трогаются — «записать пустоту поверх всего» нечем. */
+const writeJobs = new Set();
 async function put(coll, rec, keepTime){
+  const job = putWrite(coll, rec, keepTime); writeJobs.add(job);
+  try { return await job; } finally { writeJobs.delete(job); }
+}
+async function putWrite(coll, rec, keepTime){
   if(!canWrite()) return false;
   const now = new Date().toISOString();
   const r = JSON.parse(JSON.stringify(rec));
@@ -2237,6 +2246,60 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('pointermove', e => { if(e.pointerType === 'mouse') move(e.clientY, e); });
   sh.addEventListener('pointerup', e => { if(e.pointerType === 'mouse') end(); });
 });
+
+/* Потянуть вниз — полное обновление приложения (#27). Не трогаем системную «резинку»,
+   пока жест не распознан как вертикальный; горизонтальные полосы и шторки живут своей жизнью. */
+let ptr = null, ptrReloading = false, ptrHideTimer = 0;
+const PTR_THRESHOLD = 70, PTR_VIEWS = new Set(['v-today','v-projects','v-spheres','v-project']);
+function ptrPaint(pull){
+  clearTimeout(ptrHideTimer);
+  const el = $('#ptr'), progress = Math.min(1, Math.max(0, pull / PTR_THRESHOLD));
+  el.classList.add('on'); el.classList.remove('settle');
+  el.style.transform = 'translate(-50%,' + (-56 + 72 * progress) + 'px) scale(' + (.5 + .5 * progress) + ')';
+  el.querySelector('svg').style.transform = 'rotate(' + (pull * 3) + 'deg)';
+}
+function ptrHide(){
+  if(ptrReloading) return;
+  const el = $('#ptr'); if(!el.classList.contains('on')) return;
+  clearTimeout(ptrHideTimer); el.classList.remove('loading'); el.classList.add('settle');
+  el.style.transform = 'translate(-50%,-56px) scale(.5)';
+  ptrHideTimer = setTimeout(() => { el.classList.remove('on', 'settle'); el.querySelector('svg').style.transform = ''; }, 180);
+}
+function ptrBlocked(){
+  const view = $('.view.on');
+  return !view || !PTR_VIEWS.has(view.id) || !!document.querySelector('.sheet.on,.scrim.on,.modepop:not([hidden]),.pop:not([hidden])') || !!(tdrag || drag || pdrag || pjd);
+}
+async function ptrReload(){
+  if(ptrReloading) return;
+  ptrReloading = true; ptrPaint(PTR_THRESHOLD); $('#ptr').classList.add('loading');
+  await Promise.allSettled([saving, ...writeJobs, ...queues.values()]);
+  location.reload();
+}
+document.addEventListener('touchstart', e => {
+  if(ptrReloading || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()) return;
+  if(e.target instanceof Element && e.target.closest('.days,.yrs,.nav')) return;
+  const t = e.touches[0]; ptr = {id:t.identifier, x:t.clientX, y:t.clientY, dy:0, pulling:false};
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+  if(!ptr) return;
+  const t = [...e.touches].find(x => x.identifier === ptr.id);
+  if(!t || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()){ ptr = null; ptrHide(); return; }
+  const dx = t.clientX - ptr.x, dy = t.clientY - ptr.y;
+  if(!ptr.pulling){
+    if(Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    if(Math.abs(dx) > Math.abs(dy) || dy <= 0){ ptr = null; ptrHide(); return; }
+    ptr.pulling = true;
+  }
+  if(e.cancelable) e.preventDefault();
+  ptr.dy = Math.min(140, dy); ptrPaint(ptr.dy);
+}, {passive:false});
+document.addEventListener('touchend', e => {
+  if(!ptr || e.touches.length) return;
+  if(ptrBlocked()){ ptr = null; ptrHide(); return; }
+  const state = ptr; ptr = null;
+  if(state.pulling && state.dy >= PTR_THRESHOLD) ptrReload(); else ptrHide();
+}, {passive:true});
+document.addEventListener('touchcancel', () => { ptr = null; ptrHide(); }, {passive:true});
 
 function pressGroup(sel, attr, after){
   document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => {
