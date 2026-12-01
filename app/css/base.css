@@ -4,7 +4,7 @@
    PICTURE: сам интерфейс; цвет живёт в точках и значках, не в фоне карточек
    COLOUR and TYPE: три темы из образцов (A, B, C), Manrope, крупные тонкие цифры
    LAYOUT: шапка с днями недели, блоки частей дня, нижняя панель-пилюля */
-:root{color-scheme:light;--fs-input:16px;--sel:#646B75;--ink:#121416;--ink2:#596069;--ink3:#979EA7;--line:#B2B7BE;--chip:#E2E4E6;
+:root{color-scheme:light;--fs-input:16px;--fs-small:13px;--sel:#646B75;--ink:#121416;--ink2:#596069;--ink3:#979EA7;--line:#B2B7BE;--chip:#E2E4E6;
   --r:24px;--r-pill:999px;--sp-4:8px;--btn-m:40px;--sh:0 4px 16px rgba(20,20,40,.05);--accent:#7B5CFA;--font:Manrope,system-ui,-apple-system,sans-serif}
 html[data-skin=A]{--note:#F5F6F8;--bg:#FBFBFC;--card:#EEF0F3;--edge:transparent;--soft:#E2E4E6;--nav:rgba(255,255,255,.55)}
 html[data-skin=B]{--note:#FBFBFC;--bg:#F6F7F8;--card:#FFFFFF;--edge:transparent;--soft:#ECEFF2;--nav:rgba(255,255,255,.55)}
@@ -169,6 +169,15 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 #tMoreBox[hidden]{display:none}
 .tbar{position:relative}
 .pop{position:absolute;right:20px;top:78px;z-index:5;width:250px;background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
+.task-project{position:relative}
+#tProject{max-width:100%}
+#tProjectName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tProjectPop{top:auto;right:auto;bottom:calc(100% + var(--sp-4));left:0;width:100%;max-height:calc(var(--btn-m) * 6);overflow-y:auto;overscroll-behavior:contain}
+#tProjectPop[hidden]{display:none}
+#tProjectPop .project-dot{width:var(--sp-4);height:var(--sp-4);border-radius:50%;flex:none}
+#tProjectPop .project-text{display:flex;flex-direction:column}
+#tProjectPop .project-text small{font-size:var(--fs-small)}
+#tProjectPop .project-check{flex:none}
 .hm{display:flex;align-items:center;gap:6px;padding:4px 2px 6px}
 .hml{font-size:14px;color:var(--ink2);margin-right:6px}
 .hm[hidden]{display:none}
