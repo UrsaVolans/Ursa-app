@@ -54,6 +54,7 @@ q.sessGc.run(new Date().toISOString());
 const sha = s => crypto.createHash('sha256').update(s).digest();
 const PASS_HASH = sha(PASSWORD);
 const fails = new Map(); // ip -> {n, until}
+const feedbackCalls = []; // время отправок: один пользователь, не больше 20 в час
 
 function clientIp(req) {
   const xf = req.headers['x-forwarded-for'];
@@ -125,6 +126,45 @@ async function api(req, res, url) {
   // Изменения — только со своей страницы: чужой сайт не может послать этот заголовок без разрешения.
   if (req.method !== 'GET' && req.headers['x-ursa'] !== '1') return json(res, 403, { code: 'forbidden' });
 
+  if (url.pathname === '/api/feedback') {
+    if (req.method !== 'POST') return json(res, 405, { code: 'method' });
+    let body;
+    try { body = await readBody(req); } catch (e) { return json(res, e.code === 413 ? 413 : 400, { code: e.code === 413 ? 'too_large' : 'bad_body' }); }
+    let obj; try { obj = JSON.parse(body); } catch (e) { return json(res, 400, { code: 'bad_json' }); }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return json(res, 400, { code: 'bad_json' });
+    if (typeof obj.title !== 'string' || (obj.text !== undefined && typeof obj.text !== 'string') || (obj.screen !== undefined && typeof obj.screen !== 'string')) return json(res, 400, { code: 'invalid_feedback' });
+    const kind = obj.kind, title = obj.title.trim(), text = (obj.text || '').trim(), screen = (obj.screen || '').trim();
+    if ((kind !== 'bug' && kind !== 'idea') || !title || title.length > 120 || text.length > 4000) return json(res, 400, { code: 'invalid_feedback' });
+    const token = String(process.env.URSA_GITHUB_TOKEN || '').trim();
+    if (!token) return json(res, 503, { code: 'not_configured' });
+
+    const now = Date.now(), hourAgo = now - 3600000;
+    while (feedbackCalls.length && feedbackCalls[0] < hourAgo) feedbackCalls.shift();
+    if (feedbackCalls.length >= 20) return json(res, 429, { code: 'rate_limited' });
+    feedbackCalls.push(now);
+
+    const labels = ['идея', 'садовник', 'приоритет: средний'];
+    if (kind === 'bug') labels.push('bug');
+    const footer = 'Экран: ' + (screen || 'не указан') + ', отправлено из Ursa ' + new Date(now).toLocaleDateString('ru-RU');
+    let gh;
+    try {
+      gh = await fetch('https://api.github.com/repos/UrsaVolans/Ursa-app/issues', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'User-Agent': 'Ursa-App',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        body: JSON.stringify({ title, body: text ? text + '\n\n' + footer : footer, labels }),
+        signal: AbortSignal.timeout(10000)
+      });
+    } catch (e) { return json(res, 502, { code: 'github_unavailable' }); }
+    if (!gh.ok) return json(res, 502, { code: 'github_error' });
+    let issue = {}; try { issue = await gh.json(); } catch (e) {}
+    return json(res, 201, { ok: true, number: issue.number || null });
+  }
   if (url.pathname === '/api/doc') {
     const pp = splitPath(url.searchParams.get('path'));
     if (!pp) return json(res, 400, { code: 'bad_path' });

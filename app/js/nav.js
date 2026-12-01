@@ -82,7 +82,7 @@ async function ptrReload(){
 }
 document.addEventListener('touchstart', e => {
   if(ptrReloading || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()) return;
-  if(e.target instanceof Element && e.target.closest('.days,.yrs,.nav')) return;
+  if(e.target instanceof Element && e.target.closest('.days,.yrs,.navdock')) return;
   const t = e.touches[0]; ptr = {id:t.identifier, x:t.clientX, y:t.clientY, dy:0, pulling:false};
 }, {passive:true});
 document.addEventListener('touchmove', e => {
