@@ -112,7 +112,7 @@ function pressGroup(sel, attr, after){
     if(after) after(b.dataset[attr]);
   }));
 }
-pressGroup('.filters .seg button','f');
+pressGroup('.filters .seg button','f', v => { dayFilter = v || 'all'; fillTasks(); });
 pressGroup('[data-pv]','pv', v => { projView = v === 'grid' ? 'grid' : 'big'; lsSet('lifeapp.projView', projView); renderProjects(); });
 let ibMode = 'in';
 const hasLiveSphere = t => (t.sphereIds || []).some(id => { const sp = data.spheres.get(id); return sp && !sp.deletedAt; });

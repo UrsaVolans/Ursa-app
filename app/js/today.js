@@ -247,9 +247,19 @@ function taskCard(t, day, opt){
   if(!opt.fromInbox && !opt.noDrag) bindLongPress(wrap, {start:y => startTaskDrag(y, wrap), move:moveTaskDrag, end:endTaskDrag});
   return wrap;
 }
+/* Фильтр «Все / Задачи / Привычки» над «Сегодня» (01.12): в «Привычках» дела не показываются */
+let dayFilter = 'all';
 function fillTasks(){
   if(typeof data === 'undefined' || tdrag) return;
   paintModeBtn();
+  if(dayFilter === 'habits'){
+    const box = $('#parts'); box.textContent = '';
+    const e = document.createElement('div'); e.className = 'part';
+    const p = document.createElement('p'); p.className = 'nowhint'; p.textContent = 'Привычек пока нет — они появятся вместе с разделом привычек';
+    e.append(p); box.append(e);
+    renderTotal(ymd(selDay || nowDay()));
+    return;
+  }
   const day = ymd(selDay || nowDay()), mode = curMode(), ok = ORDER_KEY[mode];
   const sortK = t => t[ok] != null ? t[ok] : 1000 + (t.order || 0);
   const items = [...data.tasks.values()].filter(t => !t.deletedAt && t.status !== 'cancelled' && t.date === day && !inactiveTask(t));
