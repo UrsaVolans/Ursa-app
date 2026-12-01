@@ -2,6 +2,17 @@
 /* Разделы и шторки */
 /* Запоминаем открытый экран в sessionStorage (#55): живёт до закрытия приложения,
    при новом запуске с иконки снова открывается «Сегодня». */
+/* Заметка под делом: долгий тап выделяет текст, а не начинает перетаскивание (#46).
+   Перетаскивание вешаем на саму карточку, не на обёртку с заметкой. */
+bindLongPress = (function(orig){
+  return function(card, h){
+    const target = card && card.classList && card.classList.contains('twrap')
+      ? (card.querySelector('.task') || card)
+      : card;
+    return orig(target, h);
+  };
+})(bindLongPress);
+
 let screenReady = false;
 const SCREEN_VIEWS = new Set(['today','projects','project','spheres','diary']);
 function rememberScreen(){
