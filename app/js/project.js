@@ -24,6 +24,9 @@ function renderProject(){
   const p = curProj && data.projects.get(curProj);
   if(!p || p.deletedAt){ show('projects'); return; }
   const st = PSTAT[p.status] || PSTAT.active, s = projStats(p.id), body = $('#pjBody'); body.textContent = '';
+  /* видение — выше обложки (#31) */
+  if(p.vision){ const v = document.createElement('button'); v.className = 'pjvision'; v.textContent = p.vision; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
+  else { const v = document.createElement('button'); v.className = 'pjaddv'; v.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить видение'; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
   /* обложка */
   const cover = document.createElement('div'); cover.className = 'pcard pjcover';
   projBg(cover, p);
@@ -46,9 +49,6 @@ function renderProject(){
     right.append(dl);
   }
   row.append(meta, right); body.append(row);
-  /* видение */
-  if(p.vision){ const v = document.createElement('button'); v.className = 'pjvision'; v.textContent = p.vision; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
-  else { const v = document.createElement('button'); v.className = 'pjaddv'; v.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить видение'; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
   /* плашки */
   const stats = document.createElement('div'); stats.className = 'pjstats';
   [['Затрачено', s.min ? fmtMin(s.min) : '--'], ['Сделано', s.done || '--'], ['Привычки', '--']].forEach(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('small'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(a, b); stats.append(d); });
