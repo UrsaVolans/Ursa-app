@@ -37,6 +37,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .top h1{margin:0;font-size:28px;font-weight:800;line-height:1.1;flex:1;display:flex;align-items:center;gap:8px}
 .spark{color:var(--accent);font-size:18px}
 .round{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
+.round[hidden]{display:none}
 .pill{height:48px;padding:0 18px;border-radius:24px;background:var(--soft);display:flex;align-items:center;gap:8px;font-weight:700;box-shadow:var(--sh)}
 .pill[hidden]{display:none}
 /* Запас по краям, чтобы «подпрыгивание» кружка (scale 1.16) не обрезалось прокруткой (#22);
@@ -603,37 +604,59 @@ const todayKey = () => ymd(nowDay());
 let weekFrom = null, weekTo = null;
 function weekStart(d){ const m = new Date(d); m.setHours(0,0,0,0); m.setDate(m.getDate() - ((m.getDay()+6)%7)); return m; }
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+function pulseCalendar(el, pop){
+  if(!pop || !el) return;
+  el.classList.remove('dpulse'); el.offsetWidth; el.classList.add('dpulse');
+}
+function calendarFullyVisible(box, sel){
+  if(!box || !sel || !sel.offsetWidth) return false;
+  const br = box.getBoundingClientRect(), sr = sel.getBoundingClientRect();
+  return sr.left >= br.left && sr.right <= br.right;
+}
 function moveBar(animate){
   const box = $('#days'), bar = box.querySelector('.daybar'), sel = box.querySelector('.day.sel');
-  if(!bar || !sel) return;
+  if(!bar || !sel || !sel.offsetWidth) return;
   if(!animate) bar.style.transition = 'none';
   bar.style.transform = 'translateX(' + (sel.offsetLeft + sel.offsetWidth / 2) + 'px)';
   if(!animate){ bar.offsetWidth; bar.style.transition = ''; }
 }
 function scrollSelDay(smooth){
   const box = $('#days'), sel = box.querySelector('.day.sel');
-  if(!sel) return;
+  if(!sel || calendarFullyVisible(box, sel)) return;
   const pad = parseFloat(getComputedStyle(box).paddingLeft) || 0;
   box.scrollTo({left:sel.closest('.week').offsetLeft - pad, behavior:smooth ? 'smooth' : 'auto'});
 }
-function selectDay(d, pop){
+let dayMotionUntil = 0, dayExtendTimer = 0, dayExtendDir = 0;
+function queueDayExtend(dir){
+  dayExtendDir = dir; clearTimeout(dayExtendTimer);
+  dayExtendTimer = setTimeout(() => {
+    if(Date.now() < dayMotionUntil){ queueDayExtend(dayExtendDir); return; }
+    const next = dayExtendDir; dayExtendDir = 0;
+    if(next) extendDays(next);
+  }, Math.max(120, dayMotionUntil - Date.now()));
+}
+function selectDay(d, {pop = false} = {}){
   selDay = d;
-  const today = nowDay(), mon = weekStart(d);
-  if(!weekFrom || mon < weekFrom || mon > weekTo){ weekFrom = addDays(mon, -14); weekTo = addDays(mon, 14); renderDays(); }
-  else {
-    $('#days').querySelectorAll('.day').forEach(b => { const on = b.dataset.d === ymd(d); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); });
-    moveBar(true);
-    scrollSelDay(true);
+  const today = nowDay(), mon = weekStart(d), key = ymd(d);
+  if(pop) dayMotionUntil = Date.now() + 450;
+  const paint = () => {
+    moveBar(pop);
+    scrollSelDay(pop);
+    pulseCalendar($('#days').querySelector('.day.sel'), pop);
+  };
+  if(!weekFrom || mon < weekFrom || mon > weekTo){
+    weekFrom = addDays(mon, -14); weekTo = addDays(mon, 14);
+    renderDays(null, paint);
+  } else {
+    $('#days').querySelectorAll('.day').forEach(b => { const on = b.dataset.d === key; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); });
+    paint();
   }
   $('#month').textContent = MONTHS[selDay.getMonth()];
-  $('#backToday').hidden = ymd(selDay) === ymd(today);
-  const el = $('#days').querySelector('.day.sel');
-  if(pop && el){ el.classList.remove('dpulse'); el.offsetWidth; el.classList.add('dpulse'); }
+  $('#backToday').hidden = key === ymd(today);
   fillTasks();
 }
-function renderDays(preserve){
+function renderDays(preserve, ready){
   const today = nowDay();
-  if(!selDay) selDay = new Date(today);
   if(!weekFrom){ weekFrom = addDays(weekStart(selDay), -14); weekTo = addDays(weekStart(selDay), 14); }
   const box = $('#days'), prevLeft = preserve ? box.scrollLeft : 0, prevWidth = preserve ? box.scrollWidth : 0;
   box.textContent = '';
@@ -655,7 +678,7 @@ function renderDays(preserve){
       const n = document.createElement('b'); n.textContent = d.getDate();
       const w = document.createElement('small'); w.textContent = WD[i];
       b.append(n, w);
-      b.addEventListener('click', () => selectDay(d, true));
+      b.addEventListener('click', () => selectDay(d, {pop:true}));
       b.addEventListener('animationend', () => b.classList.remove('dpulse'));
       wk.append(b);
     }
@@ -664,13 +687,12 @@ function renderDays(preserve){
   const bar = document.createElement('i'); bar.className = 'daybar'; bar.setAttribute('aria-hidden','true'); box.append(bar);
   requestAnimationFrame(() => {
     if(preserve) box.scrollLeft = prevLeft + (preserve.adjust ? box.scrollWidth - prevWidth : 0);
-    else scrollSelDay(false);
-    moveBar(false);
+    if(ready) ready();
+    else { if(!preserve) scrollSelDay(false); moveBar(false); }
   });
-  $('#month').textContent = MONTHS[selDay.getMonth()];
-  $('#backToday').hidden = ymd(selDay) === ymd(today);
 }
 function extendDays(dir){
+  if(Date.now() < dayMotionUntil){ queueDayExtend(dir); return; }
   const box = $('#days'), left = box.scrollLeft, width = box.scrollWidth;
   if(dir < 0) weekFrom = addDays(weekFrom, -7); else weekTo = addDays(weekTo, 7);
   renderDays({left, width, adjust:dir < 0});
@@ -683,22 +705,15 @@ $('#days').addEventListener('scroll', () => {
     const box = $('#days');
     if(!box.querySelector('.week')) return;
     const w = box.clientWidth;
-    if(box.scrollLeft < w * .4) extendDays(-1);
-    else if(box.scrollLeft + w > box.scrollWidth - w * .4) extendDays(1);
+    if(box.scrollLeft < w * .4) queueDayExtend(-1);
+    else if(box.scrollLeft + w > box.scrollWidth - w * .4) queueDayExtend(1);
+    else if(dayExtendDir){ dayExtendDir = 0; clearTimeout(dayExtendTimer); }
   });
 });
 window.addEventListener('resize', () => moveBar(false));
-$('#backToday').addEventListener('click', () => selectDay(nowDay(), true));
+$('#backToday').addEventListener('click', () => selectDay(nowDay(), {pop:true}));
 /* Кнопка «↶ текущий год» на «Проектах» (#21): видна, только когда выбран не текущий год */
-$('#backYear').addEventListener('click', () => {
-  const cy = curYear();
-  if(projYear === cy) return;
-  projYear = cy;
-  renderProjects();
-  const b = document.querySelector('#yrs button[data-y="' + cy + '"]');
-  if(b){ b.classList.remove('dpulse'); b.offsetWidth; b.classList.add('dpulse'); }
-  scrollSelYear(true);
-});
+$('#backYear').addEventListener('click', () => { const cy = curYear(); if(projYear !== cy) selectYear(cy, {pop:true}); });
 
 function renderParts(){ fillTasks(); }
 /* Группировки «Сегодня» (задача 8, 29.11): части дня · сферы · проекты · «Сейчас и Потом».
@@ -1512,35 +1527,67 @@ function placeYearBar(animate){
   if(!animate) bar.style.transition = 'none';
   bar.style.transform = 'translateX(' + (sel.offsetLeft + sel.offsetWidth / 2) + 'px)';
   if(!animate){ bar.offsetWidth; bar.style.transition = ''; }
-  if(!yb.dataset.placed) yb.scrollLeft = sel.offsetLeft - (yb.clientWidth - sel.offsetWidth) / 2;
-  yb.dataset.placed = '1';
 }
 window.addEventListener('resize', () => placeYearBar(false));
-/* «↶ текущий год»: прокрутить полосу так, чтобы выбранный год был виден (#21) */
+/* Прокрутка — только когда выбранный год не виден целиком (#33) */
 function scrollSelYear(smooth){
   const yb = $('#yrs'), sel = yb.querySelector('[aria-pressed=true]');
-  if(!sel) return;
+  if(!sel || calendarFullyVisible(yb, sel)) return;
   yb.scrollTo({left:sel.offsetLeft - (yb.clientWidth - sel.offsetWidth) / 2, behavior:smooth ? 'smooth' : 'auto'});
 }
 /* Полоса годов тоже листается: у края добавляется ещё год (задача #14) */
-let yrsFrom = null, yrsTo = null;
-function renderYears(preserve){
+let yrsFrom = null, yrsTo = null, yrMotionUntil = 0, yrExtendTimer = 0, yrExtendDir = 0;
+function queueYearExtend(dir){
+  yrExtendDir = dir; clearTimeout(yrExtendTimer);
+  yrExtendTimer = setTimeout(() => {
+    if(Date.now() < yrMotionUntil){ queueYearExtend(yrExtendDir); return; }
+    const next = yrExtendDir; yrExtendDir = 0;
+    if(next) extendYears(next);
+  }, Math.max(120, yrMotionUntil - Date.now()));
+}
+function selectYear(y, {pop = false} = {}){
+  y = +y; if(!y) return;
+  projYear = y;
+  const cy = curYear(), all = liveProjects();
+  $('#backYear').hidden = y === cy;
+  if(pop) yrMotionUntil = Date.now() + 450;
+  let lo = Math.min(cy - 3, y), hi = Math.max(cy + 3, y);
+  all.forEach(p => { const py = +p.year || cy; lo = Math.min(lo, py); hi = Math.max(hi, py); });
+  if(yrsFrom == null){ yrsFrom = lo; yrsTo = hi; }
+  else { yrsFrom = Math.min(yrsFrom, lo); yrsTo = Math.max(yrsTo, hi); }
+  const yb = $('#yrs'), ykey = yrsFrom + ':' + yrsTo;
+  const paint = () => {
+    yb.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.y === y)));
+    placeYearBar(pop);
+    scrollSelYear(pop);
+    pulseCalendar(yb.querySelector('[aria-pressed=true]'), pop);
+  };
+  renderProjects();
+  if(yb.dataset.key !== ykey){ yb.dataset.key = ykey; renderYears(null, paint); }
+  else paint();
+}
+function renderYears(preserve, ready){
   const yb = $('#yrs'), prevLeft = preserve ? yb.scrollLeft : 0, prevWidth = preserve ? yb.scrollWidth : 0;
-  if(!preserve) yb.dataset.placed = '';
   yb.textContent = '';
   for(let y = yrsFrom; y <= yrsTo; y++){
     const b = document.createElement('button'); b.textContent = y; b.dataset.y = y;
     if(y === curYear()) b.setAttribute('aria-current', 'date');
     b.addEventListener('animationend', () => b.classList.remove('dpulse'));
-    b.addEventListener('click', () => { if(projYear === y) return; projYear = y; renderProjects(); b.classList.remove('dpulse'); b.offsetWidth; b.classList.add('dpulse'); });
+    b.addEventListener('click', () => { if(projYear !== y) selectYear(y, {pop:true}); });
     yb.append(b);
   }
   const bar = document.createElement('i'); bar.className = 'daybar'; bar.setAttribute('aria-hidden', 'true'); yb.append(bar);
   yb.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.y === projYear)));
   requestAnimationFrame(() => {
-    if(preserve){ yb.scrollLeft = prevLeft + (preserve.adjust ? yb.scrollWidth - prevWidth : 0); }
-    placeYearBar(false);
+    if(preserve) yb.scrollLeft = prevLeft + (preserve.adjust ? yb.scrollWidth - prevWidth : 0);
+    if(ready) ready(); else placeYearBar(false);
   });
+}
+function extendYears(dir){
+  if(Date.now() < yrMotionUntil){ queueYearExtend(dir); return; }
+  if(dir < 0) yrsFrom--; else yrsTo++;
+  const yb = $('#yrs'); yb.dataset.key = yrsFrom + ':' + yrsTo;
+  renderYears({left:yb.scrollLeft, width:yb.scrollWidth, adjust:dir < 0});
 }
 let yrScrollRaf = 0;
 $('#yrs').addEventListener('scroll', () => {
@@ -1549,27 +1596,16 @@ $('#yrs').addEventListener('scroll', () => {
     yrScrollRaf = 0;
     const yb = $('#yrs');
     if(yrsFrom == null || !yb.querySelector('button')) return;
-    if(yb.scrollLeft < 24){ yrsFrom--; yb.dataset.key = yrsFrom + ':' + yrsTo; renderYears({left:yb.scrollLeft, width:yb.scrollWidth, adjust:true}); }
-    else if(yb.scrollLeft + yb.clientWidth > yb.scrollWidth - 24){ yrsTo++; yb.dataset.key = yrsFrom + ':' + yrsTo; renderYears({left:yb.scrollLeft, width:yb.scrollWidth, adjust:false}); }
+    if(yb.scrollLeft < 24) queueYearExtend(-1);
+    else if(yb.scrollLeft + yb.clientWidth > yb.scrollWidth - 24) queueYearExtend(1);
+    else if(yrExtendDir){ yrExtendDir = 0; clearTimeout(yrExtendTimer); }
   });
 });
 function renderProjects(){
   if(typeof data === 'undefined' || pdrag) return;
-  const cy = curYear(); if(projYear == null) projYear = cy;
-  $('#backYear').hidden = projYear === cy;
+  const cy = curYear();
   document.querySelectorAll('[data-pv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pv === projView)));
   const all = liveProjects();
-  let lo = Math.min(cy - 3, projYear), hi = Math.max(cy + 3, projYear);
-  all.forEach(p => { const y = +p.year || cy; lo = Math.min(lo, y); hi = Math.max(hi, y); });
-  if(yrsFrom == null){ yrsFrom = lo; yrsTo = hi; }
-  if(projYear < yrsFrom) yrsFrom = projYear;
-  if(projYear > yrsTo) yrsTo = projYear;
-  const ykey = yrsFrom + ':' + yrsTo, yb = $('#yrs');
-  if(yb.dataset.key !== ykey){ yb.dataset.key = ykey; renderYears(); }
-  else {
-    yb.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.y === projYear)));
-    requestAnimationFrame(() => placeYearBar(!!yb.dataset.placed));
-  }
   /* Прогресс года — мягкая заливка под месяцами (вариант Г, 29.11) */
   const today = nowDay(), y0 = new Date(cy, 0, 1), dayIdx = Math.round((today - y0) / 864e5), yLen = Math.round((new Date(cy + 1, 0, 1) - y0) / 864e5);
   const frac = projYear < cy ? 1 : projYear > cy ? 0 : (dayIdx + 1) / yLen, curM = projYear === cy ? today.getMonth() : -1;
@@ -1680,7 +1716,7 @@ $('#peSave').addEventListener('click', async () => {
     title, vision:$('#peVision').value.trim(), icon:pe.icon, cover:pe.cover || null, sphereIds:[...pe.spheres], year:pe.year,
     deadline:pe.deadline || null, status:pe.status, obsidianNote:$('#peNote').value.trim()});
   if(!cur || cur.status !== rec.status) rec.closedAt = rec.status === 'done' || rec.status === 'cancelled' ? new Date().toISOString() : null;
-  if(await put('projects', rec)){ closeSheets(); pe = null; projYear = rec.year; renderProjects(); toast(cur ? 'Сохранено' : 'Проект добавлен ✨'); }
+  if(await put('projects', rec)){ closeSheets(); pe = null; selectYear(rec.year); toast(cur ? 'Сохранено' : 'Проект добавлен ✨'); }
 });
 $('#peDel').addEventListener('click', async () => {
   const p = pe && pe.id && data.projects.get(pe.id); if(!p) return;
@@ -1887,7 +1923,7 @@ function renderData(){
   let inbox = 0;
   for(const t of data.tasks.values()) if(isInbox(t) || isSomeday(t)) inbox++;
   setInbox(inbox);
-  fillTasks(); fillInbox(); renderSpheres(); renderProjects(); renderProject();
+  fillTasks(); fillInbox(); renderSpheres(); selectYear(projYear == null ? curYear() : projYear); renderProject();
 }
 
 /* ===== Подтверждение (вместо системного confirm, который здесь запрещён) ===== */
@@ -1976,7 +2012,7 @@ function show(v){
   document.querySelectorAll('.nav button[aria-current]').forEach(b => b.setAttribute('aria-current','page'));
   window.scrollTo({top:0});
   if(v === 'today') requestAnimationFrame(() => moveBar(false));
-  if(v === 'projects') renderProjects();
+  if(v === 'projects') selectYear(projYear == null ? curYear() : projYear);
   if(v === 'project') renderProject();
 }
 document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
@@ -2061,7 +2097,7 @@ function setInbox(n){ const b = $('#openInbox'); b.classList.toggle('dim', !n); 
 photoDemo = lsGet('lifeapp.photoDemo') !== 'off';
 $('#photoDemo').setAttribute('aria-checked', String(photoDemo));
 $('#photoDemo').addEventListener('click', () => { photoDemo = !photoDemo; lsSet('lifeapp.photoDemo', photoDemo ? 'on' : 'off'); $('#photoDemo').setAttribute('aria-checked', String(photoDemo)); renderDays(); });
-renderDays(); renderParts(); renderThemes(); setStatus(); setInbox(0);
+selectDay(nowDay()); renderParts(); renderThemes(); setStatus(); setInbox(0);
 
 /* ===== Сервер Ursa (ursa.sansart.me): тот же «разъём», что у облака артефакта ===== */
 function serverHost(){ return !window.claude && /^https?:$/.test(location.protocol) && location.hostname !== 'localhost' || /[?&]server\b/.test(location.search); }
