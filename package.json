@@ -7,7 +7,8 @@
     "test:feedback": "node tests/feedback.server.mjs && node tests/feedback.webkit.mjs",
     "test:restore-screen": "node tests/restore-screen.webkit.mjs",
     "test:copy-note": "node tests/copy-note.webkit.mjs",
-    "test:bottom-nav": "node tests/bottom-nav.webkit.mjs"
+    "test:bottom-nav": "node tests/bottom-nav.webkit.mjs",
+    "test:vision-cover": "node tests/vision-cover.webkit.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"
