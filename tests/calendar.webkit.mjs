@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { webkit } from 'playwright';
 
 const appDir = fileURLToPath(new URL('../app/', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://local').pathname;
   const file = path.join(appDir, pathname === '/' ? 'index.html' : pathname.slice(1));
