@@ -223,19 +223,23 @@ function taskCard(t, day, opt){
   const body = document.createElement('button'); body.className = 'tbody';
   const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = t.title || 'Без названия';
   body.append(tt);
-  const sps = (t.sphereIds || []).map(sphereOf).filter(Boolean);
+  const sps = (t.sphereIds || []).map(sphereOf).filter(Boolean), project = projectOf(t.projectId);
   if(sps.length && opt.mode === 'spheres'){
     const own = sps.find(sp => sp.id === opt.group) || sps[0], rest = sps.filter(sp => sp !== own);
     const meta = document.createElement('span'); meta.className = 'meta dots';
     const dot = document.createElement('i'); dot.style.background = own.color;
     meta.append(dot, document.createTextNode(own.title));
     rest.forEach(sp => { const d = document.createElement('i'); d.style.background = sp.color; d.title = sp.title; meta.append(d); });
-    if(rest.length) meta.setAttribute('aria-label', own.title + ', ещё: ' + rest.map(sp => sp.title).join(', '));
+    if(project) meta.append(document.createTextNode(' · ' + (project.title || 'Без названия')));
+    if(rest.length) meta.setAttribute('aria-label', own.title + ', ещё: ' + rest.map(sp => sp.title).join(', ') + (project ? ', проект: ' + (project.title || 'Без названия') : ''));
     body.append(meta);
-  } else if(sps.length){
+  } else if(sps.length || project){
     const meta = document.createElement('span'); meta.className = 'meta';
-    const dot = document.createElement('i'); dot.style.background = sps[0].color;
-    meta.append(dot, document.createTextNode(sps[0].title + (sps.length > 1 ? ' +' + (sps.length - 1) : '')));
+    if(sps.length){
+      const dot = document.createElement('i'); dot.style.background = sps[0].color;
+      meta.append(dot, document.createTextNode(sps[0].title + (sps.length > 1 ? ' +' + (sps.length - 1) : '')));
+    }
+    if(project) meta.append(document.createTextNode((sps.length ? ' · ' : '') + (project.title || 'Без названия')));
     body.append(meta);
   }
   body.addEventListener('click', () => openTaskEd(t.id, null, opt.fromInbox ? 'inbox' : null));

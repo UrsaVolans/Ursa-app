@@ -188,6 +188,13 @@
   <div class="chips" id="tPart" style="margin-top:8px"></div>
   <p class="label">Сферы</p>
   <div class="chips" id="tSpheres"></div>
+  <p class="label">Проект</p>
+  <div class="task-project">
+    <div class="chips">
+      <button class="chip" id="tProject" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg><span id="tProjectName">Без проекта</span><span aria-hidden="true">⌄</span></button>
+    </div>
+    <div id="tProjectPop" class="pop" role="menu" aria-label="Проект дела" hidden></div>
+  </div>
 </div>
 
 <div class="sheet" id="projEd" role="dialog" aria-modal="true" aria-labelledby="peTitle">

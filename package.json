@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test:calendar": "node tests/calendar.webkit.mjs",
+    "test:task-project": "node tests/task-project.webkit.mjs",
     "test:feedback": "node tests/feedback.server.mjs && node tests/feedback.webkit.mjs"
   },
   "devDependencies": {
