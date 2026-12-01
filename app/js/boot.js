@@ -110,3 +110,15 @@ $('#yrs').addEventListener('click', e => {
   const y = +b.dataset.y;
   if(y && y === projYear) selectYear(y, {pop:true});
 }, true);
+
+/* На карточке проекта сфера выше названия, название внизу (#68) */
+projCard = (function(orig){
+  return function(p, grid){
+    const c = orig(p, grid);
+    const left = c.querySelector('.pleft');
+    const title = left && left.querySelector('.ptitle');
+    const sph = left && left.querySelector('.psph');
+    if(title && sph) left.insertBefore(sph, title);
+    return c;
+  };
+})(projCard);
