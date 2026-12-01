@@ -327,5 +327,5 @@ function openIconPick(){
 }
 $('#peIcon').addEventListener('click', openIconPick);
 $('#ipClose').addEventListener('click', () => $('#iconPick').classList.remove('on'));
-$('#addProj').addEventListener('click', () => { if(canWrite()) openProjEd(null); });
+$('#newProj').addEventListener('click', () => { if(canWrite()) openProjEd(null); });
 

@@ -203,7 +203,7 @@ function openSphereEd(id){
   paintPickers(); closeSheets(); openSheet('sphereEd');
   if(!sp) setTimeout(() => $('#seName').focus(), 350);
 }
-$('#addSphere').addEventListener('click', () => openSphereEd(null));
+$('#newSphere').addEventListener('click', () => openSphereEd(null));
 $('#seSave').addEventListener('click', async () => {
   const title = $('#seName').value.trim();
   if(!title){ toast('Нужно название'); $('#seName').focus(); return; }
