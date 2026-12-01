@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/feedback.css">
 <link rel="stylesheet" href="/css/milestones.css">
 </head>
 <body>
@@ -82,12 +83,15 @@
   </section>
 </main>
 
-<nav class="nav" aria-label="Разделы">
-  <button aria-current="page" data-v="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg><span>Сегодня</span></button>
-  <button data-v="projects"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg><span>Проекты</span></button>
-  <button data-v="spheres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/></svg><span>Сферы</span></button>
-  <button data-v="diary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/></svg><span>Дневник</span></button>
-</nav>
+<div class="navdock">
+  <nav class="nav" aria-label="Разделы">
+    <button aria-current="page" data-v="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg><span>Сегодня</span></button>
+    <button data-v="projects"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg><span>Проекты</span></button>
+    <button data-v="spheres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/></svg><span>Сферы</span></button>
+    <button data-v="diary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/></svg><span>Дневник</span></button>
+  </nav>
+  <button class="feedback-launch" id="openFeedback" aria-label="Идея или баг" aria-haspopup="dialog" aria-controls="feedback"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M9 6h6a3 3 0 0 1 3 3v6"/></svg></button>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -121,6 +125,20 @@
   <div class="tasks" id="ibList"></div>
   <div class="empty" id="ibEmptyBox"><p id="inboxEmpty">Пусто — всё разложено по местам 🌿</p></div>
 </div>
+
+<form class="sheet" id="feedback" role="dialog" aria-modal="true" aria-labelledby="fbHeading">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="fbHeading">Идея или баг</h3><button class="round" type="button" data-close aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="seg" role="group" aria-label="Тип сообщения">
+    <button type="button" data-fb-kind="bug" aria-pressed="true">Баг</button>
+    <button type="button" data-fb-kind="idea" aria-pressed="false">Идея</button>
+  </div>
+  <label class="label" for="fbTitle">Коротко</label>
+  <input class="field" id="fbTitle" maxlength="120" required autocomplete="off">
+  <label class="label" for="fbText">Подробнее</label>
+  <textarea class="field" id="fbText" rows="4" maxlength="4000"></textarea>
+  <div class="cfbtns"><button class="btn" id="fbSend" type="submit">Отправить</button></div>
+</form>
 
 <div class="sheet" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="grab"></div>
@@ -232,6 +250,7 @@
 <script src="/js/milestones.js"></script>
 <script src="/js/settings.js"></script>
 <script src="/js/nav.js"></script>
+<script src="/js/feedback.js"></script>
 <script src="/js/boot.js"></script>
 </body>
 </html>
