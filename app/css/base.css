@@ -65,6 +65,9 @@ html[data-skin=B] .seg button[aria-pressed=true]{background:var(--chip)}
 .parthead .count{color:var(--ink3);font-weight:600;margin-left:6px;letter-spacing:0}
 .add{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 15px;border-radius:var(--r);color:var(--ink3);font-size:15px}
 .add i{width:19px;height:19px;border-radius:50%;border:2px dashed var(--line);flex:none}
+/* «Добавить проект» — как «Добавить задачу», но с плюсом вместо кружка (01.12) */
+.add svg{flex:none;color:var(--line)}
+.newproj{margin-top:var(--sp-4)}
 .tasks{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 .task{display:flex;align-items:center;gap:14px;padding:16px 18px}
 .task .ring{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none}
@@ -282,7 +285,6 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .pcard.small .ptitle{font-size:15px}.pcard.small .psph{font-size:11px}
 .pcard.small .pbot{flex-direction:column;align-items:flex-start;gap:6px}
 .pcard.small .pnums{font-size:11px}
-.newwide{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:12px;border-radius:30px;background:var(--card);border:1px solid var(--edge);box-shadow:none;font-size:15px;font-weight:700;color:var(--ink2)}
 .psec{margin-top:20px}
 .psec .parthead{width:100%;text-align:left}
 .psec .plist,.psec .pgrid{margin-top:4px}
