@@ -4,7 +4,7 @@
    PICTURE: сам интерфейс; цвет живёт в точках и значках, не в фоне карточек
    COLOUR and TYPE: три темы из образцов (A, B, C), Manrope, крупные тонкие цифры
    LAYOUT: шапка с днями недели, блоки частей дня, нижняя панель-пилюля */
-:root{color-scheme:light;--sel:#646B75;--ink:#121416;--ink2:#596069;--ink3:#979EA7;--line:#B2B7BE;--chip:#E2E4E6;
+:root{color-scheme:light;--fs-input:16px;--sel:#646B75;--ink:#121416;--ink2:#596069;--ink3:#979EA7;--line:#B2B7BE;--chip:#E2E4E6;
   --r:24px;--r-pill:999px;--sp-4:8px;--btn-m:40px;--sh:0 4px 16px rgba(20,20,40,.05);--accent:#7B5CFA;--font:Manrope,system-ui,-apple-system,sans-serif}
 html[data-skin=A]{--note:#F5F6F8;--bg:#FBFBFC;--card:#EEF0F3;--edge:transparent;--soft:#E2E4E6;--nav:rgba(255,255,255,.86)}
 html[data-skin=B]{--note:#FBFBFC;--bg:#F6F7F8;--card:#FFFFFF;--edge:transparent;--soft:#ECEFF2;--nav:rgba(255,255,255,.9)}
@@ -13,6 +13,8 @@ html[data-skin=C]{--note:#F2F3F9;--bg:radial-gradient(circle at 0% 0%,rgba(196,1
   --sh:0 1px 1px rgba(40,60,95,.08),0 2px 8px rgba(40,60,95,.06)}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
+/* Поля ввода — не меньше 16 px, иначе iPhone приближает экран при тапе (#40) */
+input,textarea,select{font-size:var(--fs-input)}
 body{margin:0;background:var(--bg);background-attachment:fixed;color:var(--ink);font:14px/1.45 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -160,14 +162,14 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips .chip{display:flex;align-items:center;gap:8px}
 .chips .chip i{width:10px;height:10px;border-radius:50%}
-.chips input[type=date]{min-height:40px;border:0;border-radius:20px;background:#F3F5F7;padding:0 12px;font:inherit;font-size:14px}
+.chips input[type=date]{min-height:40px;border:0;border-radius:20px;background:#F3F5F7;padding:0 12px;font:inherit;font-size:var(--fs-input)}
 #tMoreBox[hidden]{display:none}
 .tbar{position:relative}
 .pop{position:absolute;right:20px;top:78px;z-index:5;width:250px;background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
 .hm{display:flex;align-items:center;gap:6px;padding:4px 2px 6px}
 .hml{font-size:14px;color:var(--ink2);margin-right:6px}
 .hm[hidden]{display:none}
-.hm input{width:52px;border:0;background:#F3F5F7;border-radius:10px;padding:7px 8px;font:inherit;font-size:14px;text-align:center}
+.hm input{width:52px;border:0;background:#F3F5F7;border-radius:10px;padding:7px 8px;font:inherit;font-size:var(--fs-input);text-align:center}
 .hm small{color:var(--ink3);margin-right:4px}
 .hm .chip{margin-left:auto;min-height:34px}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 16px;font-size:14px;text-align:left;border-top:1px solid #ECEFF2}
@@ -193,13 +195,13 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .oblist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .obrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:18px;background:#F3F5F7}
 .obrow .ic{width:40px;height:40px}
-.obrow input[type=text]{flex:1;border:0;background:transparent;font:inherit;font-size:14px;padding:8px 4px;border-radius:10px}
+.obrow input[type=text]{flex:1;border:0;background:transparent;font:inherit;font-size:var(--fs-input);padding:8px 4px;border-radius:10px}
 .obrow input[type=text]:focus{outline:2px solid var(--accent);background:#fff}
 .obrow.off input[type=text]{color:var(--ink3)}
 .obrow.off .ic{filter:grayscale(1) brightness(1.35)}
 .chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
 .chk[aria-checked=true]{background:#535961;border-color:#535961;color:#fff}
-.field{width:100%;border:0;background:#F3F5F7;border-radius:16px;padding:14px 16px;font:inherit;font-size:14px;margin-bottom:6px}
+.field{width:100%;border:0;background:#F3F5F7;border-radius:16px;padding:14px 16px;font:inherit;font-size:var(--fs-input);margin-bottom:6px}
 .field:focus{outline:2px solid var(--accent);background:#fff}
 .selrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .selrow button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-radius:16px;background:#F3F5F7;font-size:13px;text-align:left}
