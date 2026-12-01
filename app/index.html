@@ -369,6 +369,28 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 #pjBody .twrap.landing .task{box-shadow:0 12px 30px rgba(20,20,40,.18)}
 .pjaddv{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;margin:2px 0 8px;font-size:14px;font-weight:600;color:var(--ink3)}
 .soon{font-size:13px;color:var(--ink3);margin:-4px 2px 4px}
+/* Вехи проекта (задача 9.3) */
+.mslist{display:flex;flex-direction:column;gap:6px}
+.msrow{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 2px;border-radius:12px;position:relative;transition:transform .22s cubic-bezier(.3,.7,.2,1),box-shadow .2s}
+.msrow.drag{z-index:3;transition:none;background:var(--card);box-shadow:0 10px 24px rgba(20,20,40,.16)}
+.msrow.shifting{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.mscheck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
+.mscheck[aria-checked=true]{background:#535961;border-color:#535961}
+.mstitle{flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.msrow.done .mstitle{opacity:.45} /* достигнутая бледнеет, но не зачёркивается */
+.msdate{font-size:12px;color:var(--ink3);flex:none}
+.msmore{width:30px;height:30px;border-radius:50%;color:var(--ink3);flex:none;display:grid;place-items:center}
+.mspop{position:absolute;right:0;top:36px;z-index:6;width:220px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
+.msinput{flex:1;border:0;background:#F3F5F7;border-radius:10px;padding:7px 10px;font:inherit;font-size:15px}
+/* Полоса вех на экране проекта: одно деление = одна веха (#3, вариант а) */
+.msbar-wrap{display:flex;align-items:center;gap:10px;position:relative}
+.msbar{display:flex;gap:4px;flex:1;min-width:0}
+.mstick{flex:1;min-width:0;height:22px;border-radius:6px;border:1.5px solid var(--line);background:transparent;transition:background .25s,border-color .25s}
+.mstick.on{border-color:transparent}
+.mscard{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:240px;max-width:100%;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mscard b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.mscard small{font-size:12px;color:var(--ink3)}
+.mscard .btn{min-height:40px;font-size:14px}
 .parthead.tap{cursor:pointer}
 .datechip select{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 @media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
@@ -454,6 +476,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
   <p class="label">Тема</p>
   <div class="themes" id="themes"></div>
   <button class="toggle" id="photoDemo" role="switch" aria-checked="true"><span>Пример: фото в кружках дней<small>Твои фото из дневника — только посмотреть, как будет</small></span><i class="sw" aria-hidden="true"></i></button>
+  <button class="toggle" id="msFillTgl" role="switch" aria-checked="false"><span>Вехи: заливка слева направо<small>Вариант б — подряд по количеству; выключено — вариант а, по делениям с «дырками»</small></span><i class="sw" aria-hidden="true"></i></button>
   <p class="label" style="margin-top:20px">Данные</p>
   <div class="datacard">
     <p class="datainfo" id="dataInfo">Открываю…</p>
@@ -544,6 +567,11 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
     <div class="chip dlchip" id="peDlBox"><button id="peDl" role="switch" aria-checked="false">Дедлайн<i class="sw sm" aria-hidden="true"></i></button><label class="dldate" id="peDlWrap" hidden><span id="peDlText"></span><input type="date" id="peDlDate" aria-label="Дата дедлайна"></label></div>
   </div>
   <p class="label">Статус</p><div class="stlist" id="peStatus" role="radiogroup" aria-label="Статус"></div>
+  <div id="peMsSec">
+    <p class="label">Вехи</p>
+    <div class="mslist" id="peMsList"></div>
+    <button class="add" id="peMsAdd"><i></i>Добавить веху</button>
+  </div>
   <label class="label" for="peNote">Заметка в Obsidian</label>
   <input class="field" id="peNote" maxlength="160" autocomplete="off" placeholder="Имя заметки проекта">
   <div class="cfbtns"><button class="btn danger" id="peDel">Удалить</button><button class="btn" id="peSave">Сохранить</button></div>
@@ -1644,7 +1672,11 @@ function paintPe(){
   if(pe.deadline){ $('#peDlDate').value = pe.deadline; const dd = new Date(pe.deadline + 'T12:00'); $('#peDlText').textContent = dd.getDate() + ' ' + MONTHS[dd.getMonth()].slice(0, 3).toLowerCase() + ' ' + dd.getFullYear(); }
   const stb = $('#peStatus'); stb.textContent = '';
   Object.entries(PSTAT).forEach(([k, v]) => { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.innerHTML = svgOf(v.ic, 17, 2); b.append(document.createTextNode(v.t)); b.setAttribute('aria-pressed', String(pe.status === k)); b.setAttribute('aria-checked', String(pe.status === k)); b.addEventListener('click', () => { pe.status = k; paintPe(); }); stb.append(b); });
+  /* вехи редактируются в шторке настроек проекта (#3) */
+  const msSec = $('#peMsSec'); msSec.hidden = !pe.id;
+  if(pe.id){ const box = $('#peMsList'); box.textContent = ''; liveMs(pe.id).forEach(m => box.append(msRow(m))); }
 }
+$('#peMsAdd').addEventListener('click', () => { if(pe && pe.id && canWrite()) msEditor(null, pe.id, $('#peMsList')); });
 $('#peDl').addEventListener('click', () => { if(!pe) return; pe.deadline = pe.deadline ? null : plusDays(todayKey(), 30); paintPe(); });
 $('#peDlDate').addEventListener('change', e => { if(pe){ pe.deadline = e.target.value || null; paintPe(); } });
 $('#peYearSel').addEventListener('change', e => { if(pe){ pe.year = +e.target.value || curYear(); paintPe(); } });
@@ -1704,7 +1736,7 @@ $('#ipClose').addEventListener('click', () => $('#iconPick').classList.remove('o
 $('#addProj').addEventListener('click', () => { if(canWrite()) openProjEd(null); });
 
 /* ===== Экран проекта — режим данных (задача 9.2, 29.11) ===== */
-let curProj = null, pjDoneOpen = false, pjd = null;
+let curProj = null, pjDoneOpen = false, pjd = null, msd = null;
 const PJ_IC = {
   back:'<path d="m15 5-7 7 7 7"/>',
   edit:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
@@ -1724,7 +1756,7 @@ function pjTask(t, withDate){
   return w;
 }
 function renderProject(){
-  if(typeof data === 'undefined' || pjd || !$('#v-project').classList.contains('on')) return;
+  if(typeof data === 'undefined' || pjd || msd || !$('#v-project').classList.contains('on')) return;
   const p = curProj && data.projects.get(curProj);
   if(!p || p.deletedAt){ show('projects'); return; }
   const st = PSTAT[p.status] || PSTAT.active, s = projStats(p.id), body = $('#pjBody'); body.textContent = '';
@@ -1763,6 +1795,8 @@ function renderProject(){
   const sbtn = (key, cls, inner, label) => { const b = document.createElement('button'); b.className = cls + ' pjbtn' + (cur === key ? ' on st-' + key : ''); b.setAttribute('aria-pressed', String(cur === key)); b.setAttribute('aria-label', label); b.innerHTML = inner; b.addEventListener('click', () => setProjStatus(p.id, cur === key ? 'active' : key)); return b; };
   act.append(sbtn('done', 'btn ghost', cur === 'done' ? 'Завершён' : 'Завершить', 'Завершить проект'), sbtn('frozen', 'round', svgOf(PSTAT.frozen.ic, 20), 'Заморозить'), sbtn('cancelled', 'round', svgOf(PSTAT.cancelled.ic, 20), 'Отменить'));
   body.append(act);
+  /* вехи — сразу после действий, выше привычек и дел (9.3) */
+  body.append(msBar(p));
   /* привычки — место под задачу 11 */
   const hb = document.createElement('div'); hb.className = 'pjsec'; hb.append(pjHead('Привычки'));
   const hs = document.createElement('p'); hs.className = 'soon'; hs.textContent = 'Появятся вместе с привычками'; hb.append(hs); body.append(hb);
@@ -1785,8 +1819,8 @@ function renderProject(){
   const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу';
   add.addEventListener('click', () => { if(canWrite()) openTaskEd(null, 'any', null, {projectId:p.id, sphereIds:(p.sphereIds || []).slice(), date:null}); });
   body.append(add);
-  /* вехи и заметки — места под 9.3 и 9.4 */
-  [['Вехи', 'Скоро — отметки на пути к цели'], ['Заметки', 'Скоро — лента заметок проекта']].forEach(([n, t]) => { const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead(n)); const q = document.createElement('p'); q.className = 'soon'; q.textContent = t; sec.append(q); body.append(sec); });
+  /* заметки — место под 9.4 */
+  [['Заметки', 'Скоро — лента заметок проекта']].forEach(([n, t]) => { const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead(n)); const q = document.createElement('p'); q.className = 'soon'; q.textContent = t; sec.append(q); body.append(sec); });
   /* завершено */
   if(done.length){
     const sec = document.createElement('div'); sec.className = 'pjsec';
@@ -1800,6 +1834,152 @@ function renderProject(){
     if(pjDoneOpen){ const l = document.createElement('div'); l.className = 'tasks'; done.sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt))).forEach(t => l.append(pjTask(t, true))); sec.append(l); }
     body.append(sec);
   }
+}
+/* ===== Вехи проекта (задача 9.3): название · порядок · «достигнута» с датой, к делам не привязаны ===== */
+const liveMs = pid => [...data.milestones.values()].filter(m => !m.deletedAt && m.projectId === pid)
+  .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
+let msFill = 'a'; // вариант показа полосы вех: а — по делениям, б — заливка слева направо
+const msFillMode = () => msFill;
+/* Полоса-прогресс из делений на экране проекта (решение Марины 30.11):
+   вариант а — закрашены сами достигнутые деления, вариант б — заливка слева направо по количеству */
+function msBar(p){
+  const list = liveMs(p.id), achieved = list.filter(m => m.achieved).length;
+  const sec = document.createElement('div'); sec.className = 'pjsec';
+  sec.append(pjHead('Вехи', list.length ? achieved + ' из ' + list.length : ''));
+  if(!list.length){
+    const add = document.createElement('button'); add.className = 'pjaddv'; add.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить вехи';
+    add.addEventListener('click', () => { openProjEd(p.id); setTimeout(() => { const s = $('#peMsSec'); if(s && !s.hidden) s.scrollIntoView({block:'center'}); }, 380); });
+    sec.append(add);
+    return sec;
+  }
+  const sp = (p.sphereIds || []).map(sphereOf).filter(Boolean)[0], color = (sp && sp.color) || '#8B6CF0';
+  const fillB = msFillMode() === 'b';
+  const wrap = document.createElement('div'); wrap.className = 'msbar-wrap';
+  const bar = document.createElement('div'); bar.className = 'msbar';
+  list.forEach((m, i) => {
+    const on = fillB ? i < achieved : !!m.achieved;
+    const t = document.createElement('button'); t.className = 'mstick' + (on ? ' on' : '');
+    if(on) t.style.background = color;
+    t.setAttribute('aria-label', m.title + (m.achieved ? ' — достигнута' : ''));
+    t.addEventListener('click', () => msCard(m, wrap, t));
+    bar.append(t);
+  });
+  wrap.append(bar); sec.append(wrap);
+  return sec;
+}
+/* Тап по делению → маленькая карточка над полосой: название, дата, кнопка отметки. Больше ничего */
+let msCardEl = null;
+function closeMsCard(){ if(msCardEl){ msCardEl.remove(); msCardEl = null; } }
+document.addEventListener('pointerdown', e => { if(msCardEl && !e.target.closest('.mscard,.mstick')) closeMsCard(); });
+function msCard(m, wrap, tick){
+  closeMsCard();
+  const card = document.createElement('div'); card.className = 'mscard';
+  const tt = document.createElement('b'); tt.textContent = m.title || 'Без названия'; card.append(tt);
+  if(m.achieved){
+    const d = document.createElement('small'); d.textContent = new Date(m.achieved + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'});
+    card.append(d);
+  }
+  const btn = document.createElement('button'); btn.className = 'btn ghost';
+  btn.textContent = m.achieved ? 'Снять отметку' : '✓ Достигнута';
+  btn.addEventListener('click', async () => { if(canWrite()){ closeMsCard(); await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); } });
+  card.append(btn);
+  wrap.append(card); msCardEl = card;
+  /* карточка — ровно над выбранным делением, с ограничением по краям полосы */
+  const cw = card.offsetWidth, ww = wrap.clientWidth, center = tick.offsetLeft + tick.offsetWidth / 2;
+  card.style.left = Math.max(0, Math.min(center - cw / 2, ww - cw)) + 'px';
+}
+function msRow(m){
+  const row = document.createElement('div'); row.className = 'msrow' + (m.achieved ? ' done' : ''); row.dataset.id = m.id;
+  const chk = document.createElement('button'); chk.className = 'mscheck'; chk.setAttribute('role', 'checkbox');
+  chk.setAttribute('aria-checked', String(!!m.achieved));
+  chk.setAttribute('aria-label', m.achieved ? 'Снять отметку «достигнута»' : 'Отметить веху достигнутой');
+  if(m.achieved) chk.innerHTML = svgOf(GIC.check, 13, 3);
+  chk.addEventListener('click', async () => { if(canWrite()){ await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); if(pe) paintPe(); } });
+  const tt = document.createElement('span'); tt.className = 'mstitle'; tt.textContent = m.title || 'Без названия';
+  row.append(chk, tt);
+  if(m.achieved){
+    const d = document.createElement('small'); d.className = 'msdate';
+    d.textContent = new Date(m.achieved + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'numeric'});
+    row.append(d);
+  }
+  const more = document.createElement('button'); more.className = 'msmore'; more.setAttribute('aria-label', 'Действия с вехой');
+  more.innerHTML = svgOf('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', 20, 2);
+  more.addEventListener('click', () => msMenu(m, row));
+  row.append(more);
+  bindLongPress(row, {start:y => startMsDrag(y, row), move:moveMsDrag, end:endMsDrag});
+  return row;
+}
+/* «…» — переименовать и удалить */
+let msMenuEl = null;
+function closeMsMenu(){ if(msMenuEl){ msMenuEl.remove(); msMenuEl = null; } }
+document.addEventListener('pointerdown', e => { if(msMenuEl && !e.target.closest('.mspop,.msmore')) closeMsMenu(); });
+function msMenu(m, row){
+  closeMsMenu();
+  const pop = document.createElement('div'); pop.className = 'mspop';
+  const rn = document.createElement('button'); rn.className = 'mrow'; rn.textContent = 'Переименовать';
+  rn.addEventListener('click', () => { closeMsMenu(); msEditor(m, m.projectId, row.parentElement, row); });
+  const del = document.createElement('button'); del.className = 'mrow red'; del.textContent = 'Удалить';
+  del.addEventListener('click', async () => {
+    closeMsMenu();
+    if(!await askConfirm('Удалить веху «' + (m.title || '') + '»?', 'Веха уйдёт из списка. Вернуть можно из бэкапа или файла.', 'Удалить', true)) return;
+    if(canWrite()){ await put('milestones', Object.assign({}, m, {deletedAt:new Date().toISOString()})); if(pe) paintPe(); }
+  });
+  pop.append(rn, del); row.append(pop); msMenuEl = pop;
+}
+/* Название — инлайн-поле: Enter или потеря фокуса сохраняет, Escape отменяет */
+function msEditor(m, pid, container, replaceRow){
+  const row = document.createElement('div'); row.className = 'msrow';
+  const inp = document.createElement('input'); inp.className = 'msinput'; inp.value = m ? m.title || '' : '';
+  inp.placeholder = 'Название вехи'; inp.setAttribute('aria-label', 'Название вехи'); inp.maxLength = 200;
+  row.append(inp);
+  if(replaceRow) container.replaceChild(row, replaceRow); else container.append(row);
+  inp.focus();
+  let done = false;
+  const save = async () => {
+    if(done) return; done = true;
+    const title = inp.value.trim();
+    if(m && title && title !== m.title) await put('milestones', Object.assign({}, m, {title}));
+    else if(!m && title){
+      const order = 1 + Math.max(0, ...liveMs(pid).map(x => x.order || 0));
+      await put('milestones', {id:newId(), projectId:pid, title, order, achieved:null});
+    }
+    if(pe) paintPe(); else renderProject();
+  };
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+    if(e.key === 'Escape'){ done = true; if(pe) paintPe(); else renderProject(); }
+  });
+  inp.addEventListener('blur', save);
+}
+/* Порядок — долгий тап и перетаскивание, как у дел */
+function startMsDrag(y, row){
+  if(!booted || !cloudOk){ canWrite(); return false; }
+  const rows = [...row.parentElement.querySelectorAll('.msrow[data-id]')], idx = rows.indexOf(row), step = row.offsetHeight + 6;
+  msd = {row, rows, idx, to:idx, step, y0:y, dy:0, raf:0};
+  row.classList.add('drag'); rows.forEach(r => { if(r !== row) r.classList.add('shifting'); });
+  return true;
+}
+function moveMsDrag(y){
+  if(!msd) return; msd.dy = y - msd.y0;
+  if(!msd.raf) msd.raf = requestAnimationFrame(() => {
+    if(!msd) return; msd.raf = 0;
+    const {dy, idx, step, rows, row} = msd;
+    row.style.transform = 'translate3d(0,' + dy + 'px,0)';
+    const to = Math.max(0, Math.min(rows.length - 1, idx + Math.round(dy / step))); msd.to = to;
+    rows.forEach((r, i) => { if(r === row) return; let s = 0; if(to > idx && i > idx && i <= to) s = -step; if(to < idx && i < idx && i >= to) s = step; r.style.transform = s ? 'translate3d(0,' + s + 'px,0)' : ''; });
+  });
+}
+async function endMsDrag(){
+  if(!msd) return; const {idx, to, rows, raf} = msd; msd = null; if(raf) cancelAnimationFrame(raf);
+  rows.forEach(r => { r.classList.remove('drag', 'shifting'); r.style.transform = ''; });
+  if(idx === to){ if(pe) paintPe(); else renderProject(); return; }
+  const ids = rows.map(r => r.dataset.id), [moved] = ids.splice(idx, 1); ids.splice(to, 0, moved);
+  for(let i = 0; i < ids.length; i++){
+    const m = data.milestones.get(ids[i]);
+    if(m) data.milestones.set(ids[i], Object.assign({}, m, {order:i + 1}));
+  }
+  if(pe) paintPe(); else renderProject();
+  for(const id of ids){ const m = data.milestones.get(id); if(m) await put('milestones', m); }
 }
 async function setNextStep(tid){
   const t = data.tasks.get(tid), p = t && t.projectId && data.projects.get(t.projectId);
@@ -2061,6 +2241,10 @@ function setInbox(n){ const b = $('#openInbox'); b.classList.toggle('dim', !n); 
 photoDemo = lsGet('lifeapp.photoDemo') !== 'off';
 $('#photoDemo').setAttribute('aria-checked', String(photoDemo));
 $('#photoDemo').addEventListener('click', () => { photoDemo = !photoDemo; lsSet('lifeapp.photoDemo', photoDemo ? 'on' : 'off'); $('#photoDemo').setAttribute('aria-checked', String(photoDemo)); renderDays(); });
+/* Переключатель вида полосы вех: а/б, по умолчанию а (#3) */
+msFill = lsGet('lifeapp.msFill') === 'b' ? 'b' : 'a';
+$('#msFillTgl').setAttribute('aria-checked', String(msFill === 'b'));
+$('#msFillTgl').addEventListener('click', () => { msFill = msFill === 'b' ? 'a' : 'b'; lsSet('lifeapp.msFill', msFill); $('#msFillTgl').setAttribute('aria-checked', String(msFill === 'b')); renderProject(); });
 renderDays(); renderParts(); renderThemes(); setStatus(); setInbox(0);
 
 /* ===== Сервер Ursa (ursa.sansart.me): тот же «разъём», что у облака артефакта ===== */
