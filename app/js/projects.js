@@ -244,7 +244,7 @@ async function endProjDrag(){
 /* Шторка настроек проекта */
 function openProjEd(id){
   const p = id ? data.projects.get(id) : null, cy = curYear();
-  pe = {id:id || null, icon:p ? p.icon || 'star' : 'star', cover:p ? p.cover || null : null, spheres:new Set(p ? (p.sphereIds || []).filter(x => sphereOf(x)) : []),
+  pe = {id:id || null, icon:p ? p.icon || 'star' : 'star', cover:p ? p.cover || null : null, spheres:new Set(p ? (p.sphereIds || []).filter(x => sphereOf(x)) : []), links:peLinksCopy(p),
         year:p ? (+p.year || cy) : (projYear || cy), deadline:p ? p.deadline || null : null, status:p ? p.status || 'active' : 'active'};
   $('#peTitle').textContent = p ? 'Проект' : 'Новый проект';
   $('#peName').value = p ? p.title || '' : ''; $('#peVision').value = p ? p.vision || '' : ''; $('#peNote').value = p ? p.obsidianNote || '' : '';
@@ -269,6 +269,7 @@ function paintPe(){
   /* вехи редактируются в шторке настроек проекта (#3) */
   const msSec = $('#peMsSec'); msSec.hidden = !pe.id;
   if(pe.id){ const box = $('#peMsList'); box.textContent = ''; liveMs(pe.id).forEach(m => box.append(msRow(m))); }
+  paintPeLinks();
 }
 $('#peMsAdd').addEventListener('click', () => { if(pe && pe.id && canWrite()) msEditor(null, pe.id, $('#peMsList')); });
 $('#peDl').addEventListener('click', () => { if(!pe) return; pe.deadline = pe.deadline ? null : plusDays(todayKey(), 30); paintPe(); });
@@ -304,7 +305,7 @@ $('#peSave').addEventListener('click', async () => {
   const cur = pe.id ? data.projects.get(pe.id) : null;
   const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveProjects().map(p => p.order || 0)), nextTaskId:null}, {
     title, vision:$('#peVision').value.trim(), icon:pe.icon, cover:pe.cover || null, sphereIds:[...pe.spheres], year:pe.year,
-    deadline:pe.deadline || null, status:pe.status, obsidianNote:$('#peNote').value.trim()});
+    deadline:pe.deadline || null, status:pe.status, obsidianNote:$('#peNote').value.trim(), links:pe.links.map(link => ({url:link.url, title:link.title}))});
   if(!cur || cur.status !== rec.status) rec.closedAt = rec.status === 'done' || rec.status === 'cancelled' ? new Date().toISOString() : null;
   if(await put('projects', rec)){ closeSheets(); pe = null; selectYear(rec.year); toast(cur ? 'Сохранено' : 'Проект добавлен ✨'); }
 });
