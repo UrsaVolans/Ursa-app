@@ -1,0 +1,10 @@
+{
+  "name": "ursa-app",
+  "private": true,
+  "scripts": {
+    "test:calendar": "node tests/calendar.webkit.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
