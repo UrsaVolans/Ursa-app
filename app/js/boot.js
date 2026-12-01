@@ -69,7 +69,7 @@ function serverDownloads(){
   } catch(e){ console.error(e); cloudOk = false; loadError = e && e.what ? 'не прочиталось «' + e.what + '» (код: ' + e.code + ')' : 'ошибка: ' + ((e && (e.code || e.message)) || e); }
   if(db === 'timeout') db = null;
   booted = true;
-  setStatus(); renderData();
+  setStatus(); restoreScreen(); renderData(); screenReady = true;
   if(cloudOk && liveCount() > 0){
     const h = backupHeads.get('h' + String(new Date().getHours()).padStart(2,'0'));
     if(!h || Date.now() - Date.parse(h.at) > 50 * 60000) scheduleBackup(8000);
