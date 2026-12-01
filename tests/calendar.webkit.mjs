@@ -124,12 +124,21 @@ try {
     if (clip) assert.equal(mid.inside, true, `${targetSelector}: кружок не должен обрезаться полосой — ${JSON.stringify({ before, mid })}`);
     await page.waitForTimeout(350);
     assert.equal(await page.locator(targetSelector).evaluate(el => el.classList.contains('dpulse')), false);
+    await checkCentered(targetSelector, stripSelector);
     return { scrollLeft: before.scrollLeft, stripSelector };
   }
 
-  async function checkNoScroll(before) {
-    const left = await page.locator(before.stripSelector).evaluate(el => el.scrollLeft);
-    assert.ok(Math.abs(left - before.scrollLeft) < 1, `${before.stripSelector}: видимый соседний элемент не должен прокручивать полосу`);
+
+  async function checkCentered(targetSelector, stripSelector) {
+    await page.waitForFunction(({ targetSelector, stripSelector }) => {
+      const strip = document.querySelector(stripSelector), el = document.querySelector(targetSelector);
+      if (!strip || !el) return false;
+      const br = strip.getBoundingClientRect(), er = el.getBoundingClientRect();
+      const want = strip.scrollLeft + (er.left + er.right) / 2 - (br.left + br.right) / 2;
+      const max = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      const clamped = Math.min(max, Math.max(0, want));
+      return Math.abs(strip.scrollLeft - clamped) < 4;
+    }, { targetSelector, stripSelector }, { timeout: 2000 });
   }
 
   async function extendRight(stripSelector, itemSelector) {
@@ -167,27 +176,33 @@ try {
   assert.equal(await display('#backToday'), 'none', '↶ скрыта на сегодня');
   const day = await visibleDay(true);
   assert.ok(day, 'Есть видимый соседний день');
-  const dayTap = await checkTap(`#days .day[data-d="${day}"]`, `#days .day[data-d="${day}"]`, '#days');
-  await checkNoScroll(dayTap);
+  await checkTap(`#days .day[data-d="${day}"]`, `#days .day[data-d="${day}"]`, '#days');
   assert.equal(await display('#backToday'), 'grid', '↶ видна на другом дне');
-  console.log('OK: день — тот же элемент, пульс, штрих, без обрезки и лишней прокрутки');
+  console.log('OK: день — тот же элемент, пульс, штрих, без обрезки, в центре полосы');
 
   await checkTap('#backToday', '#days .day.today', '#days');
   assert.equal(await display('#backToday'), 'none', '↶ снова скрыта после возврата на сегодня');
-  console.log('OK: возврат на сегодня — пульс и штрих');
+  console.log('OK: возврат на сегодня — пульс, штрих и центр');
 
   await page.locator('[data-v=projects]').click();
   assert.equal(await display('#backYear'), 'none', '↶ скрыта на текущем годе');
   const year = await visibleYear();
   assert.ok(year, 'Есть видимый соседний год');
-  const yearTap = await checkTap(`#yrs button[data-y="${year}"]`, `#yrs button[data-y="${year}"]`, '#yrs');
-  await checkNoScroll(yearTap);
+  await checkTap(`#yrs button[data-y="${year}"]`, `#yrs button[data-y="${year}"]`, '#yrs');
   assert.equal(await display('#backYear'), 'grid', '↶ видна на другом годе');
-  console.log('OK: год — тот же элемент, пульс, штрих, без обрезки и лишней прокрутки');
+  console.log('OK: год — тот же элемент, пульс, штрих, без обрезки, в центре полосы');
 
   await checkTap('#backYear', `#yrs button[data-y="${currentYear}"]`, '#yrs');
   assert.equal(await display('#backYear'), 'none', '↶ снова скрыта после возврата на текущий год');
-  console.log('OK: возврат на текущий год — пульс и штрих');
+  console.log('OK: возврат на текущий год — пульс, штрих и центр');
+
+  await page.evaluate(() => { document.querySelector('#yrs').scrollLeft = 0; });
+  const currentYearBtn = `#yrs button[data-y="${currentYear}"]`;
+  const cyRect = await page.locator(currentYearBtn).boundingBox();
+  assert.ok(cyRect, 'Текущий год виден после сдвига полосы');
+  await page.touchscreen.tap(cyRect.x + cyRect.width / 2, cyRect.y + cyRect.height / 2);
+  await checkCentered(currentYearBtn, '#yrs');
+  console.log('OK: повторный тап по текущему году тоже ставит его в центр');
 
   await page.locator('[data-v=today]').click();
   await page.locator('[data-v=projects]').click();
