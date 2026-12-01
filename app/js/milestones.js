@@ -32,10 +32,12 @@ function msBar(p){
   return sec;
 }
 /* Тап по делению → маленькая карточка над полосой: название, дата, кнопка отметки. Больше ничего */
-let msCardEl = null;
-function closeMsCard(){ if(msCardEl){ msCardEl.remove(); msCardEl = null; } }
+let msCardEl = null, msCardTick = null;
+function closeMsCard(){ if(msCardEl){ msCardEl.remove(); msCardEl = null; } msCardTick = null; }
 document.addEventListener('pointerdown', e => { if(msCardEl && !e.target.closest('.mscard,.mstick')) closeMsCard(); });
 function msCard(m, wrap, tick){
+  /* повторный тап по тому же делению — карточка закрывается (01.12) */
+  if(msCardEl && msCardTick === tick){ closeMsCard(); return; }
   closeMsCard();
   const card = document.createElement('div'); card.className = 'mscard';
   const tt = document.createElement('b'); tt.textContent = m.title || 'Без названия'; card.append(tt);
@@ -47,7 +49,7 @@ function msCard(m, wrap, tick){
   btn.textContent = m.achieved ? 'Снять отметку' : '✓ Достигнута';
   btn.addEventListener('click', async () => { if(canWrite()){ closeMsCard(); await put('milestones', Object.assign({}, m, {achieved:m.achieved ? null : todayKey()})); } });
   card.append(btn);
-  wrap.append(card); msCardEl = card;
+  wrap.append(card); msCardEl = card; msCardTick = tick;
   /* карточка — ровно над выбранным делением, с ограничением по краям полосы */
   const cw = card.offsetWidth, ww = wrap.clientWidth, center = tick.offsetLeft + tick.offsetWidth / 2;
   card.style.left = Math.max(0, Math.min(center - cw / 2, ww - cw)) + 'px';
