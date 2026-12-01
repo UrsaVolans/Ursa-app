@@ -18,6 +18,8 @@ let db = null, booted = false, cloudOk = false, settings = null, selDay = null, 
 
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+function ssSet(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
 
 function applyTheme(id){
   if(!THEMES.some(t => t.id === id)) id = 'B';

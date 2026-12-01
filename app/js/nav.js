@@ -1,5 +1,38 @@
 /* Разделы и шторки, потянуть вниз, фильтры, входящие, переключатели, первый рисунок */
 /* Разделы и шторки */
+/* Запоминаем открытый экран в sessionStorage (#55): живёт до закрытия приложения,
+   при новом запуске с иконки снова открывается «Сегодня». */
+let screenReady = false;
+const SCREEN_VIEWS = new Set(['today','projects','project','spheres','diary']);
+function rememberScreen(){
+  if(!screenReady) return;
+  const on = document.querySelector('.view.on');
+  const view = on && on.id.slice(0, 2) === 'v-' ? on.id.slice(2) : '';
+  if(!SCREEN_VIEWS.has(view)) return;
+  const rec = {view};
+  if(selDay) rec.day = ymd(selDay);
+  if(projYear != null) rec.year = projYear;
+  if(curProj) rec.projectId = curProj;
+  ssSet('lifeapp.screen', JSON.stringify(rec));
+}
+function restoreScreen(){
+  let rec = null;
+  try { rec = JSON.parse(ssGet('lifeapp.screen') || 'null'); } catch(e){ rec = null; }
+  if(!rec || !SCREEN_VIEWS.has(rec.view)) return;
+  if(typeof rec.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rec.day)){
+    const [y, m, d] = rec.day.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    if(!isNaN(dt.getTime()) && ymd(dt) === rec.day) selectDay(dt);
+  }
+  if(Number.isFinite(+rec.year) && +rec.year >= 1000 && +rec.year <= 9999) projYear = +rec.year;
+  if(rec.view === 'project'){
+    const p = rec.projectId && data.projects.get(rec.projectId);
+    if(p && !p.deletedAt){ curProj = rec.projectId; show('project'); return; }
+    show('projects');
+    return;
+  }
+  show(rec.view);
+}
 function show(v){
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-'+v));
   document.querySelectorAll('.nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === (v === 'project' ? 'projects' : v)));
@@ -8,6 +41,7 @@ function show(v){
   if(v === 'today') requestAnimationFrame(() => moveBar(false));
   if(v === 'projects') selectYear(projYear == null ? curYear() : projYear);
   if(v === 'project') renderProject();
+  rememberScreen();
 }
 document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
 
@@ -150,4 +184,8 @@ msFill = lsGet('lifeapp.msFill') === 'b' ? 'b' : 'a';
 $('#msFillTgl').setAttribute('aria-checked', String(msFill === 'b'));
 $('#msFillTgl').addEventListener('click', () => { msFill = msFill === 'b' ? 'a' : 'b'; lsSet('lifeapp.msFill', msFill); $('#msFillTgl').setAttribute('aria-checked', String(msFill === 'b')); renderProject(); });
 selectDay(nowDay()); renderParts(); renderThemes(); setStatus(); setInbox(0);
+const _selectDay = selectDay;
+selectDay = function(d, opt){ _selectDay(d, opt); rememberScreen(); };
+const _selectYear = selectYear;
+selectYear = function(y, opt){ _selectYear(y, opt); rememberScreen(); };
 
