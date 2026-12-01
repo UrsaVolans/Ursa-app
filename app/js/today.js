@@ -363,7 +363,7 @@ function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400);
 }
-function banner(msg){ const b = $('#banner'); b.textContent = msg || ''; b.hidden = !msg; }
+function banner(msg){ const b = $('#notice'); b.textContent = msg || ''; b.hidden = !msg; }
 function setStatus(){
   $('#status').textContent = cloudOk
     ? 'Данные хранятся в облаке приложения · версия схемы ' + SCHEMA

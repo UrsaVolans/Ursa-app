@@ -87,8 +87,8 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .nav button span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:15px;transition:max-width .35s cubic-bezier(.3,.7,.2,1),opacity .25s,margin .35s}
 .nav button[aria-current=page]{flex-grow:2.4;background:var(--chip);color:var(--ink)}
 .nav button[aria-current=page] span{max-width:120px;opacity:1;margin-left:10px}
-.banner{position:sticky;top:8px;z-index:4;margin:0 0 14px;padding:12px 16px;border-radius:18px;background:#FFF4E5;color:#7A4A10;font-size:13px;box-shadow:var(--sh)}
-.banner[hidden]{display:none}
+.notice{position:sticky;top:8px;z-index:4;margin:0 0 14px;padding:12px 16px;border-radius:18px;background:#FFF4E5;color:#7A4A10;font-size:13px;box-shadow:var(--sh)}
+.notice[hidden]{display:none}
 .boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:10;font-size:15px;color:var(--ink2);transition:opacity .3s}
 .boot.gone{opacity:0;pointer-events:none}
 .ptr{position:fixed;top:calc(env(safe-area-inset-top) + var(--sp-4));left:50%;z-index:7;width:var(--btn-m);height:var(--btn-m);border-radius:var(--r-pill);background:var(--soft);color:var(--ink3);display:grid;place-items:center;box-shadow:var(--sh);visibility:hidden;transform:translate(-50%,calc(-1 * (var(--btn-m) + var(--sp-4) + var(--sp-4))));pointer-events:none}
@@ -282,7 +282,7 @@ textarea.field{resize:vertical;min-height:52px;line-height:1.4}
 .pcard.small .ptitle{font-size:15px}.pcard.small .psph{font-size:11px}
 .pcard.small .pbot{flex-direction:column;align-items:flex-start;gap:6px}
 .pcard.small .pnums{font-size:11px}
-.addwide{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:12px;border-radius:30px;background:var(--card);border:1px solid var(--edge);box-shadow:none;font-size:15px;font-weight:700;color:var(--ink2)}
+.newwide{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:12px;border-radius:30px;background:var(--card);border:1px solid var(--edge);box-shadow:none;font-size:15px;font-weight:700;color:var(--ink2)}
 .psec{margin-top:20px}
 .psec .parthead{width:100%;text-align:left}
 .psec .plist,.psec .pgrid{margin-top:4px}
