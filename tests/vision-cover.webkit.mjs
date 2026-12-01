@@ -1,5 +1,6 @@
 // npm install && npx playwright install webkit && npm run test:vision-cover
-// Порядок блоков на экране проекта (#31): видение выше обложки, название под ней.
+// Экран проекта: обложка, название, видение (#31 откатила Марина).
+// Карточка в списке «Проекты»: сфера выше названия (#68).
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -77,24 +78,41 @@ try {
   }
 
   await page.locator('[data-v=projects]').click();
+  await page.waitForSelector('#projList .pcard[data-id="project-repair"]');
+  const card = await page.evaluate(() => {
+    const el = document.querySelector('#projList .pcard[data-id="project-repair"]');
+    const title = el.querySelector('.ptitle').getBoundingClientRect();
+    const sph = el.querySelector('.psph').getBoundingClientRect();
+    return {
+      titleText: el.querySelector('.ptitle').textContent,
+      sphText: el.querySelector('.psph').textContent.trim(),
+      titleTop: title.top,
+      sphBottom: sph.bottom
+    };
+  });
+  assert.equal(card.titleText, 'Ремонт');
+  assert.ok(card.sphText.includes('Дом'), `На карточке должна быть сфера: ${card.sphText}`);
+  assert.ok(card.sphBottom <= card.titleTop + 1, `Сфера должна быть выше названия: ${JSON.stringify(card)}`);
+  console.log('OK: на карточке проекта сфера выше названия');
+
   await page.locator('#projList .pcard[data-id="project-repair"]').click();
   await page.waitForSelector('#v-project.on');
   await page.waitForSelector('#pjBody .pjcover');
   const withVision = await blockOrder();
   assert.ok(withVision.vision >= 0 && withVision.cover >= 0 && withVision.title >= 0, 'На экране есть видение, обложка и название');
-  assert.ok(withVision.vision < withVision.cover, `Видение должно быть выше обложки: ${JSON.stringify(withVision)}`);
-  assert.ok(withVision.cover < withVision.title, `Название остаётся под обложкой: ${JSON.stringify(withVision)}`);
+  assert.ok(withVision.cover < withVision.title, `Обложка выше названия: ${JSON.stringify(withVision)}`);
+  assert.ok(withVision.title < withVision.vision, `Видение под названием: ${JSON.stringify(withVision)}`);
   assert.equal(withVision.text, 'Светлая кухня');
-  console.log('OK: видение выше обложки, название под ней');
+  console.log('OK: на экране проекта обложка, затем название, затем видение');
 
   await page.locator('#pjBack').click();
   await page.locator('#projList .pcard[data-id="project-book"]').click();
   await page.waitForSelector('#pjBody .pjaddv');
   const noVision = await blockOrder();
-  assert.ok(noVision.vision < noVision.cover, `«Добавить видение» тоже выше обложки: ${JSON.stringify(noVision)}`);
-  assert.ok(noVision.cover < noVision.title, `Название остаётся под обложкой: ${JSON.stringify(noVision)}`);
+  assert.ok(noVision.cover < noVision.title, `Обложка выше названия: ${JSON.stringify(noVision)}`);
+  assert.ok(noVision.title < noVision.vision, `«Добавить видение» под названием: ${JSON.stringify(noVision)}`);
   assert.ok(noVision.text.includes('Добавить видение'));
-  console.log('OK: без видения кнопка «Добавить видение» тоже выше обложки');
+  console.log('OK: без видения кнопка «Добавить видение» тоже под названием');
 
   assert.deepEqual(errors, [], 'JS-ошибок быть не должно');
   console.log('Все проверки WebKit пройдены: iPhone 390×844, hasTouch.');
