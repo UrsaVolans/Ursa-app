@@ -95,9 +95,19 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .notice[hidden]{display:none}
 .boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:10;font-size:15px;color:var(--ink2);transition:opacity .3s}
 .boot.gone{opacity:0;pointer-events:none}
-.ptr{position:fixed;top:calc(env(safe-area-inset-top) + var(--sp-4));left:50%;z-index:7;width:var(--btn-m);height:var(--btn-m);border-radius:var(--r-pill);background:var(--soft);color:var(--ink3);display:grid;place-items:center;box-shadow:var(--sh);visibility:hidden;transform:translate(-50%,calc(-1 * (var(--btn-m) + var(--sp-4) + var(--sp-4))));pointer-events:none}
-.ptr.on{visibility:visible}.ptr.settle{transition:transform .18s ease}.ptr.loading svg{animation:ptrspin .8s linear infinite}
+/* «Потянуть вниз» (#50): один значок без подложки, как индикатор iPhone — 8 лучиков, цвет --ink3.
+   Лучики проявляются по одному от натяжения --p (0…1); после отпускания крутятся шагами. */
+.ptr{position:fixed;top:calc(env(safe-area-inset-top) + var(--sp-4));left:50%;z-index:7;width:var(--btn-m);height:var(--btn-m);color:var(--ink3);display:grid;place-items:center;visibility:hidden;--p:0;transform:translate3d(-50%,-60%,0);pointer-events:none}
+.ptr.on{visibility:visible;will-change:transform}
+.ptr.settle{transition:transform .18s ease}
+.ptr svg{width:calc(var(--btn-m) / 2);height:calc(var(--btn-m) / 2)}
+.ptr line{stroke:currentColor;stroke-linecap:round;opacity:calc(var(--o) * clamp(0, var(--p) * 8 - var(--i), 1))}
+.ptr.settle line{transition:opacity .18s ease}
+.ptr line:nth-child(1){--i:0;--o:1}.ptr line:nth-child(2){--i:1;--o:.27}.ptr line:nth-child(3){--i:2;--o:.37}.ptr line:nth-child(4){--i:3;--o:.48}
+.ptr line:nth-child(5){--i:4;--o:.58}.ptr line:nth-child(6){--i:5;--o:.69}.ptr line:nth-child(7){--i:6;--o:.79}.ptr line:nth-child(8){--i:7;--o:.9}
+.ptr.loading svg{animation:ptrspin 1s steps(8) infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ptr,.ptr line{transition:none}.ptr.loading svg{animation:none}}
 .scrim{position:fixed;inset:0;background:rgba(20,20,30,.28);z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{overscroll-behavior:contain;touch-action:pan-y;position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(440px,100%);max-height:88vh;overflow:auto;z-index:9;

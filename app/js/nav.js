@@ -97,59 +97,80 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('pointerup', e => { if(e.pointerType === 'mouse') end(); });
 });
 
-/* Потянуть вниз — полное обновление приложения (#27). Не трогаем системную «резинку»,
-   пока жест не распознан как вертикальный; горизонтальные полосы и шторки живут своей жизнью. */
-let ptr = null, ptrReloading = false, ptrHideTimer = 0;
-const PTR_THRESHOLD = 70, PTR_VIEWS = new Set(['v-today','v-projects','v-spheres','v-project']);
+/* Потянуть вниз — полное обновление приложения (#27, #50).
+   Индикатор — как в iPhone: 8 лучиков проявляются по одному, пока тянешь, и крутятся шагами после отпускания.
+   Слушатель touchmove (он может отменять прокрутку, {passive:false}) висит на документе только пока идёт
+   жест, который начался наверху страницы: обычная прокрутка его не ждёт и не дёргается (#44).
+   Рисуем один раз за кадр (requestAnimationFrame) и только через transform и opacity. */
+let ptr = null, ptrReloading = false, ptrHideTimer = 0, ptrFrame = 0, ptrPull = 0;
+const PTR_THRESHOLD = 70, PTR_SLOP = 6, PTR_MAX = 140, PTR_VIEWS = new Set(['v-today','v-projects','v-spheres','v-project']);
 function ptrPaint(pull){
   clearTimeout(ptrHideTimer);
   const el = $('#ptr'), progress = Math.min(1, Math.max(0, pull / PTR_THRESHOLD));
+  const over = Math.min(1, Math.max(0, (pull - PTR_THRESHOLD) / (PTR_MAX - PTR_THRESHOLD)));
   el.classList.add('on'); el.classList.remove('settle');
-  el.style.transform = 'translate(-50%,' + (-56 + 72 * progress) + 'px) scale(' + (.5 + .5 * progress) + ')';
-  el.querySelector('svg').style.transform = 'rotate(' + (pull * 3) + 'deg)';
+  el.style.setProperty('--p', progress);
+  el.style.transform = 'translate3d(-50%,' + ((progress - 1) * 60 + over * 40) + '%,0)';
+}
+function ptrQueue(pull){
+  ptrPull = pull;
+  if(!ptrFrame) ptrFrame = requestAnimationFrame(() => { ptrFrame = 0; ptrPaint(ptrPull); });
 }
 function ptrHide(){
   if(ptrReloading) return;
   const el = $('#ptr'); if(!el.classList.contains('on')) return;
   clearTimeout(ptrHideTimer); el.classList.remove('loading'); el.classList.add('settle');
-  el.style.transform = 'translate(-50%,-56px) scale(.5)';
-  ptrHideTimer = setTimeout(() => { el.classList.remove('on', 'settle'); el.querySelector('svg').style.transform = ''; }, 180);
+  el.style.setProperty('--p', 0);
+  el.style.transform = 'translate3d(-50%,-60%,0)';
+  ptrHideTimer = setTimeout(() => { el.classList.remove('on', 'settle'); }, 200);
 }
 function ptrBlocked(){
   const view = $('.view.on');
   return !view || !PTR_VIEWS.has(view.id) || !!document.querySelector('.sheet.on,.scrim.on,.modepop:not([hidden]),.pop:not([hidden])') || !!(tdrag || drag || pdrag || pjd);
 }
+function ptrStop(){
+  document.removeEventListener('touchmove', ptrMove);
+  if(ptrFrame){ cancelAnimationFrame(ptrFrame); ptrFrame = 0; }
+  ptr = null;
+}
 async function ptrReload(){
   if(ptrReloading) return;
-  ptrReloading = true; ptrPaint(PTR_THRESHOLD); $('#ptr').classList.add('loading');
+  ptrReloading = true;
+  const el = $('#ptr');
+  clearTimeout(ptrHideTimer);
+  el.classList.add('on', 'settle', 'loading');
+  el.style.setProperty('--p', 1);
+  el.style.transform = 'translate3d(-50%,0,0)';
   await Promise.allSettled([saving, ...writeJobs, ...queues.values()]);
   location.reload();
 }
-document.addEventListener('touchstart', e => {
-  if(ptrReloading || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()) return;
-  if(e.target instanceof Element && e.target.closest('.days,.yrs,.navdock')) return;
-  const t = e.touches[0]; ptr = {id:t.identifier, x:t.clientX, y:t.clientY, dy:0, pulling:false};
-}, {passive:true});
-document.addEventListener('touchmove', e => {
+function ptrMove(e){
   if(!ptr) return;
   const t = [...e.touches].find(x => x.identifier === ptr.id);
-  if(!t || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()){ ptr = null; ptrHide(); return; }
+  if(!t || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()){ ptrStop(); ptrHide(); return; }
   const dx = t.clientX - ptr.x, dy = t.clientY - ptr.y;
   if(!ptr.pulling){
-    if(Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-    if(Math.abs(dx) > Math.abs(dy) || dy <= 0){ ptr = null; ptrHide(); return; }
-    ptr.pulling = true;
+    if(Math.abs(dx) < PTR_SLOP && Math.abs(dy) < PTR_SLOP) return;
+    if(Math.abs(dx) > Math.abs(dy) || dy <= 0){ ptrStop(); ptrHide(); return; }   // не наш жест: отпускаем прокрутку
+    ptr.pulling = true; ptr.base = dy;                                             // отсчёт с нуля, без скачка на первых пикселях
   }
   if(e.cancelable) e.preventDefault();
-  ptr.dy = Math.min(140, dy); ptrPaint(ptr.dy);
-}, {passive:false});
+  ptr.dy = Math.min(PTR_MAX, Math.max(0, dy - ptr.base)); ptrQueue(ptr.dy);
+}
+document.addEventListener('touchstart', e => {
+  if(ptr){ ptrStop(); ptrHide(); }
+  if(ptrReloading || e.touches.length !== 1 || window.scrollY > 0 || ptrBlocked()) return;
+  if(e.target instanceof Element && e.target.closest('.days,.yrs,.navdock')) return;
+  const t = e.touches[0]; ptr = {id:t.identifier, x:t.clientX, y:t.clientY, dy:0, base:0, pulling:false};
+  document.addEventListener('touchmove', ptrMove, {passive:false});
+}, {passive:true});
 document.addEventListener('touchend', e => {
   if(!ptr || e.touches.length) return;
-  if(ptrBlocked()){ ptr = null; ptrHide(); return; }
-  const state = ptr; ptr = null;
+  const state = ptr; ptrStop();
+  if(ptrBlocked()){ ptrHide(); return; }
   if(state.pulling && state.dy >= PTR_THRESHOLD) ptrReload(); else ptrHide();
 }, {passive:true});
-document.addEventListener('touchcancel', () => { ptr = null; ptrHide(); }, {passive:true});
+document.addEventListener('touchcancel', () => { ptrStop(); ptrHide(); }, {passive:true});
 
 function pressGroup(sel, attr, after){
   document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => {
