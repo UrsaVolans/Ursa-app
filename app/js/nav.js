@@ -45,7 +45,11 @@ function restoreScreen(){
   show(rec.view);
 }
 function show(v){
-  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-'+v));
+  const prev = document.querySelector('.view.on');
+  document.querySelectorAll('.view').forEach(s => { s.classList.toggle('on', s.id === 'v-'+v); s.classList.remove('enter'); });
+  const next = $('#v-'+v);
+  /* Анимацию появления не запускаем при первом показе после загрузки или обновления (#86). */
+  if(screenReady && prev && next && prev !== next) next.classList.add('enter');
   document.querySelectorAll('.nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === (v === 'project' ? 'projects' : v)));
   document.querySelectorAll('.nav button[aria-current]').forEach(b => b.setAttribute('aria-current','page'));
   window.scrollTo({top:0});
