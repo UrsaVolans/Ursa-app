@@ -12,7 +12,7 @@ function openTaskEd(id, part, from, preset){
   if(!t && preset && 'date' in preset) ed.date = preset.date;
   if(!t && preset){ (preset.sphereIds || []).filter(x => sphereOf(x)).forEach(x => ed.spheres.add(x)); ed.projectId = preset.projectId || null; ed.now = !!preset.now; ed.softSphere = [...ed.spheres][0] || null; }
   ed.baseSpent = id ? spentOn(id, ed.spentDay) : 0;
-  $('#tTitle').value = t ? t.title || '' : ''; $('#tNote').value = t ? t.note || '' : '';
+  $('#tTitle').value = t ? t.title || '' : ''; $('#tNote').value = t ? t.note || '' : ''; paintNoteLinks();
   closePop();
   $('#tMore').hidden = !t;
   $('#tNext').hidden = !(t && t.status === 'open' && projectOf(t.projectId));
@@ -137,4 +137,23 @@ $('#tDel').addEventListener('click', async () => {
   ed = null;
   if(await put('tasks', Object.assign({}, t, {deletedAt:new Date().toISOString()}))){ fillTasks(); toast('Удалено'); }
 });
+
+/* Короткие кликабельные ссылки в шторке дела (#82). В поле заметки остаётся полный адрес. */
+function paintNoteLinks(){
+  const box = $('#tNoteLinks'); if(!box) return;
+  const links = linksInText($('#tNote').value);
+  box.textContent = '';
+  links.forEach(url => {
+    const a = document.createElement('a');
+    a.className = 'chip';
+    a.href = url.href;
+    a.textContent = linkAutoTitle(url);
+    a.title = url.href;
+    if(url.protocol === 'obsidian:') a.rel = 'noopener';
+    else { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    box.append(a);
+  });
+  box.hidden = !links.length;
+}
+$('#tNote').addEventListener('input', paintNoteLinks);
 

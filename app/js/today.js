@@ -247,7 +247,7 @@ function taskCard(t, day, opt){
   const m = spentOn(t.id, day);
   if(m){ const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmtMin(m); c.append(tm); }
   const wrap = document.createElement('div'); wrap.className = 'twrap' + (t.status === 'done' ? ' done' : ''); wrap.dataset.id = t.id; wrap.append(c);
-  if(t.note){ const n = document.createElement('div'); n.className = 'tnote'; n.textContent = t.note; wrap.append(n); wrap.classList.add('hasnote'); }
+  if(t.note){ const n = document.createElement('div'); n.className = 'tnote'; linkifyNote(n, t.note); wrap.append(n); wrap.classList.add('hasnote'); }
   if(!opt.fromInbox && !opt.noDrag) bindLongPress(wrap, {start:y => startTaskDrag(y, wrap), move:moveTaskDrag, end:endTaskDrag});
   return wrap;
 }
