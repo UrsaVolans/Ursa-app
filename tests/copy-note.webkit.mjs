@@ -61,22 +61,22 @@ try {
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${port}/?server`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#boot.gone', { state: 'attached' });
-  await page.waitForSelector('.twrap[data-id="task-note"] .tnote');
+  await page.waitForSelector('#v-today .twrap[data-id="task-note"] .tnote');
 
-  const styles = await page.locator('.twrap[data-id="task-note"] .tnote').evaluate(el => {
+  const styles = await page.locator('#v-today .twrap[data-id="task-note"] .tnote').evaluate(el => {
     const cs = getComputedStyle(el);
     return {
       userSelect: cs.userSelect || cs.webkitUserSelect,
-      touchCallout: cs.webkitTouchCallout,
+      touchCallout: cs.webkitTouchCallout || cs.getPropertyValue('-webkit-touch-callout'),
       text: el.textContent
     };
   });
-  assert.equal(styles.text, noteText);
+  assert.equal(styles.text, 'Ссылка для копирования: Example', 'На карточке ссылка показывается коротким именем (#82)');
   assert.equal(styles.userSelect, 'text', 'У заметки должен быть user-select: text');
   assert.ok(styles.touchCallout === 'default' || styles.touchCallout === '', `webkit-touch-callout должен разрешать меню копирования, сейчас: ${styles.touchCallout}`);
   console.log('OK: у заметки разрешены выделение и меню копирования');
 
-  const wrapSelect = await page.locator('.twrap[data-id="task-note"]').evaluate(el => {
+  const wrapSelect = await page.locator('#v-today .twrap[data-id="task-note"]').evaluate(el => {
     const cs = getComputedStyle(el);
     return cs.userSelect || cs.webkitUserSelect;
   });
@@ -84,8 +84,8 @@ try {
   console.log('OK: на самой карточке выделение по-прежнему выключено');
 
   const contextMenu = await page.evaluate(() => {
-    const note = document.querySelector('.twrap[data-id="task-note"] .tnote');
-    const task = document.querySelector('.twrap[data-id="task-note"] .task');
+    const note = document.querySelector('#v-today .twrap[data-id="task-note"] .tnote');
+    const task = document.querySelector('#v-today .twrap[data-id="task-note"] .task');
     const fire = el => {
       const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
       el.dispatchEvent(ev);
@@ -96,6 +96,12 @@ try {
   assert.equal(contextMenu.notePrevented, false, 'Контекстное меню на заметке не должно блокироваться');
   assert.equal(contextMenu.taskPrevented, true, 'Контекстное меню на карточке по-прежнему блокируется — там перетаскивание');
   console.log('OK: долгий тап по заметке не перехватывает меню копирования, по карточке — перетаскивание на месте');
+
+  await page.locator('#v-today .twrap[data-id="task-note"] .tbody').tap();
+  await page.waitForSelector('#taskEd.on');
+  assert.equal(await page.locator('#tNote').inputValue(), noteText, 'В шторке при правке остаётся полный адрес');
+  await page.locator('#scrim').tap();
+  console.log('OK: полный адрес заметки на месте, его можно копировать и в шторке');
 
   assert.deepEqual(errors, [], 'JS-ошибок быть не должно');
   console.log('Все проверки #46 пройдены: WebKit, iPhone 390×844, hasTouch.');
