@@ -11,7 +11,8 @@
     "test:vision-cover": "node tests/vision-cover.webkit.mjs",
     "test:pull-refresh": "node tests/pull-refresh.webkit.mjs",
     "test:view-enter": "node tests/view-enter.webkit.mjs",
-    "test:note-links": "node tests/note-links.webkit.mjs"
+    "test:note-links": "node tests/note-links.webkit.mjs",
+    "test:project-links": "node tests/project-links.webkit.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"
