@@ -244,7 +244,7 @@ async function endProjDrag(){
 /* Шторка настроек проекта */
 function openProjEd(id){
   const p = id ? data.projects.get(id) : null, cy = curYear();
-  pe = {id:id || null, icon:p ? p.icon || 'star' : 'star', cover:p ? p.cover || null : null, spheres:new Set(p ? (p.sphereIds || []).filter(x => sphereOf(x)) : []),
+  pe = {id:id || null, icon:p ? p.icon || 'star' : 'star', cover:p ? p.cover || null : null, spheres:new Set(p ? (p.sphereIds || []).filter(x => sphereOf(x)) : []), links:peLinksCopy(p),
         year:p ? (+p.year || cy) : (projYear || cy), deadline:p ? p.deadline || null : null, status:p ? p.status || 'active' : 'active'};
   $('#peTitle').textContent = p ? 'Проект' : 'Новый проект';
   $('#peName').value = p ? p.title || '' : ''; $('#peVision').value = p ? p.vision || '' : ''; $('#peNote').value = p ? p.obsidianNote || '' : '';
@@ -253,6 +253,7 @@ function openProjEd(id){
   if(!p) setTimeout(() => $('#peName').focus(), 350);
 }
 function paintPe(){
+  paintPeLinks();
   $('#peIcon').innerHTML = svgOf(icInner(pe.icon), 26) + '<span class="badge">' + svgOf('<path d="M4 20l4-1L19 8l-3-3L5 16z"/>', 12, 2) + '</span>';
   const cv = $('#peCover'); cv.style.backgroundImage = okCover(pe.cover) ? 'url("' + pe.cover + '")' : ''; cv.classList.toggle('has', !!pe.cover); $('#peCoverDel').hidden = !pe.cover;
   const sb = $('#peSpheres'); sb.textContent = '';
@@ -304,7 +305,7 @@ $('#peSave').addEventListener('click', async () => {
   const cur = pe.id ? data.projects.get(pe.id) : null;
   const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveProjects().map(p => p.order || 0)), nextTaskId:null}, {
     title, vision:$('#peVision').value.trim(), icon:pe.icon, cover:pe.cover || null, sphereIds:[...pe.spheres], year:pe.year,
-    deadline:pe.deadline || null, status:pe.status, obsidianNote:$('#peNote').value.trim()});
+    deadline:pe.deadline || null, status:pe.status, links:pe.links.map(l => ({url:l.url, title:l.title})), obsidianNote:$('#peNote').value.trim()});
   if(!cur || cur.status !== rec.status) rec.closedAt = rec.status === 'done' || rec.status === 'cancelled' ? new Date().toISOString() : null;
   if(await put('projects', rec)){ closeSheets(); pe = null; selectYear(rec.year); toast(cur ? 'Сохранено' : 'Проект добавлен ✨'); }
 });

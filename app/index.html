@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/feedback.css">
 <link rel="stylesheet" href="/css/milestones.css">
+<link rel="stylesheet" href="/css/project-links.css">
 </head>
 <body>
 <div class="boot" id="boot">Открываю…</div>
@@ -202,6 +203,9 @@
   <div class="grab"></div>
   <div class="sheethead"><h3 id="peTitle">Проект</h3><button class="round" data-close aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="perow"><button class="picbtn" id="peIcon" aria-label="Выбрать иконку"></button><input class="field" id="peName" maxlength="80" autocomplete="off" placeholder="Название проекта"></div>
+  <p class="label">Ссылки</p>
+  <div id="peLinks"></div>
+  <button class="add" id="peLinkNew"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить ссылку</button>
   <label class="label" for="peVision">Видение</label>
   <textarea class="field" id="peVision" rows="3" placeholder="Зачем этот проект и каким он будет, когда получится"></textarea>
   <p class="label">Обложка</p>
@@ -247,6 +251,7 @@
 <script src="/js/task-card.js"></script>
 <script src="/js/autoshift.js"></script>
 <script src="/js/projects.js"></script>
+<script src="/js/project-links.js"></script>
 <script src="/js/project.js"></script>
 <script src="/js/milestones.js"></script>
 <script src="/js/settings.js"></script>
