@@ -55,6 +55,16 @@ function selectDay(d, {pop = false} = {}){
   $('#backToday').hidden = key === ymd(today);
   fillTasks();
 }
+/* Точка над числом будущего дня, если на нём есть открытые дела (#67).
+   Считаем только обычные дела: привычки не в счёт, сделанные, отменённые и удалённые — тоже.
+   Повторяющиеся дела (#84) точку не зажигают — когда повтор появится, исключить их здесь же. */
+const dayHasPlan = t => !t.deletedAt && t.status === 'open' && !!t.date && !inactiveTask(t);
+function paintDayDots(){
+  if(typeof data === 'undefined') return;
+  const planned = new Set(), today = ymd(nowDay());
+  data.tasks.forEach(t => { if(dayHasPlan(t) && t.date > today) planned.add(t.date); });
+  document.querySelectorAll('#days .day').forEach(b => b.classList.toggle('planned', planned.has(b.dataset.d)));
+}
 function renderDays(preserve, ready){
   const today = nowDay();
   if(!weekFrom){ weekFrom = addDays(weekStart(selDay), -14); weekTo = addDays(weekStart(selDay), 14); }
@@ -85,6 +95,7 @@ function renderDays(preserve, ready){
     box.append(wk);
   }
   const bar = document.createElement('i'); bar.className = 'daybar'; bar.setAttribute('aria-hidden','true'); box.append(bar);
+  paintDayDots();
   requestAnimationFrame(() => {
     if(preserve) box.scrollLeft = prevLeft + (preserve.adjust ? box.scrollWidth - prevWidth : 0);
     if(ready) ready();
@@ -255,6 +266,7 @@ function taskCard(t, day, opt){
 let dayFilter = 'all';
 function fillTasks(){
   if(typeof data === 'undefined' || tdrag) return;
+  paintDayDots();
   paintModeBtn();
   if(dayFilter === 'habits'){
     const box = $('#parts'); box.textContent = '';
