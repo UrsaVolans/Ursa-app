@@ -1,9 +1,8 @@
 /* Ссылки проекта (#59). Размеры — только переменными из docs/design-system.md */
-#peLinks{display:flex;flex-direction:column;gap:var(--sp-2)}
-.plink-row{flex-wrap:nowrap;gap:var(--sp-2);position:relative}
+#peLinks{display:flex;flex-direction:column;gap:var(--sp-3)}
+.plink-row{flex-wrap:nowrap;gap:var(--sp-3);position:relative}
 .plink-row .plink-chip{flex:1;justify-content:flex-start;min-width:0;color:var(--ink);text-decoration:none}
 .plink-chip svg{flex:none;color:var(--ink2)}
 .plink-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plink-row .msmore{margin-right:calc(-1 * var(--sp-2))}
 .plink-row .mspop{top:calc(100% + var(--sp-1))}
 .plink-edit{padding:0}
