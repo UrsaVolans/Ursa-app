@@ -75,7 +75,7 @@ try {
   const dayEl = n => page.locator(`#days .day[data-d="${dayAt(n)}"]`);
   const dot = n => page.evaluate(d => {
     const b = document.querySelector(`#days .day[data-d="${d}"]`), cs = getComputedStyle(b, '::before');
-    return { content: cs.content, w: cs.width, h: cs.height, bg: cs.backgroundColor, pos: cs.position };
+    return { content: cs.content, w: cs.width, h: cs.height, bg: cs.backgroundColor, pos: cs.position, top: cs.top };
   }, dayAt(n));
 
   // 1. есть открытое дело на будущем дне — точка; сделано, отменено, удалено, привычка, сегодня — точки нет
@@ -99,7 +99,8 @@ try {
   assert.equal(d2.h, vars.size);
   assert.equal(d2.bg, vars.color, 'Цвет точки — приглушённый var(--ink3)');
   assert.equal(d2.pos, 'absolute', 'Точка не сдвигает число и подпись');
-  console.log('OK: одна точка на два дела, размер и цвет из переменных');
+  assert.equal(d2.top, '0px', 'Точка на один шаг --sp-1 выше прежнего отступа, вплотную к верху кружка');
+  console.log('OK: одна точка на два дела, размер и цвет из переменных, точка чуть выше');
 
   // 3. точка не мешает выбору дня, полоске и кнопке ↶
   await dayEl(2).tap();
@@ -108,11 +109,23 @@ try {
   assert.equal(await page.locator('#days .daybar').count(), 1, 'Полоска дня на месте');
   assert.deepEqual(await planned(), [dayAt(2)], 'Выбор дня точку не убирает');
   const sameSpot = await page.evaluate(d => {
-    const b = document.querySelector(`#days .day[data-d="${d}"]`), n = b.querySelector('b').getBoundingClientRect(), r = b.getBoundingClientRect();
-    return n.top >= r.top && n.bottom <= r.bottom;
+    const box = document.querySelector('#days'), b = document.querySelector(`#days .day[data-d="${d}"]`);
+    const n = b.querySelector('b').getBoundingClientRect(), r = b.getBoundingClientRect(), days = box.getBoundingClientRect();
+    const bar = document.querySelector('#days .daybar').getBoundingClientRect();
+    const cs = getComputedStyle(b, '::before');
+    const top = r.top + parseFloat(cs.top), size = parseFloat(cs.height), bottom = top + size;
+    return {
+      numberInDay: n.top >= r.top && n.bottom <= r.bottom,
+      dotAboveNumber: bottom <= n.top,
+      dotInsideStrip: top >= days.top && bottom <= days.bottom,
+      dotAboveBar: bottom < bar.top
+    };
   }, dayAt(2));
-  assert.equal(sameSpot, true, 'Число остаётся внутри кружка дня');
-  console.log('OK: точка не мешает выбору дня, полоске и ↶');
+  assert.equal(sameSpot.numberInDay, true, 'Число остаётся внутри кружка дня');
+  assert.equal(sameSpot.dotAboveNumber, true, 'Точка не наезжает на цифру');
+  assert.equal(sameSpot.dotInsideStrip, true, 'Точка не обрезается сверху полосы дней');
+  assert.equal(sameSpot.dotAboveBar, true, 'Точка не пересекается с полоской выбранного дня');
+  console.log('OK: точка не мешает выбору дня, полоске и ↶, не обрезается и не наезжает на цифру');
 
   // 4. живое обновление без перезагрузки: перенесли, сделали, добавили, удалили
   const openSheet = id => page.locator(`#v-today .twrap[data-id="${id}"] .tbody`).tap();
