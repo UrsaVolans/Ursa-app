@@ -127,6 +127,39 @@ try {
   assert.ok(Math.abs(projectsBase.top - baseline.top) < 1, 'После смены раздела панель должна остаться на той же высоте');
   console.log('OK: на «Проектах» панель тоже на месте');
 
+  // #87: в выбранной кнопке подпись ровно по центру, значок — над ней.
+  // 360 — узкий экран: подпись не должна вылезать за кнопку и обрезаться.
+  const labelBox = () => page.evaluate(() => {
+    const b = document.querySelector('.nav button[aria-current=page]');
+    const r = b.getBoundingClientRect();
+    const sp = b.querySelector('span'), sr = sp.getBoundingClientRect();
+    const svg = b.querySelector('svg').getBoundingClientRect();
+    return {
+      view: b.dataset.v, text: sp.textContent,
+      dx: Math.abs((sr.x + sr.width / 2) - (r.x + r.width / 2)),
+      iconDx: Math.abs((svg.x + svg.width / 2) - (r.x + r.width / 2)),
+      gap: sr.top - svg.bottom,
+      fits: sr.left >= r.left - 0.5 && sr.right <= r.right + 0.5,
+      clipped: sp.scrollWidth > sp.clientWidth + 1 || sp.scrollHeight > sp.clientHeight + 1
+    };
+  });
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const view of ['today', 'projects', 'spheres', 'diary']) {
+      await page.locator(`.nav button[data-v=${view}]`).click();
+      await page.waitForSelector('#v-' + view + '.on');
+      await page.waitForTimeout(450);
+      const m = await labelBox();
+      assert.equal(m.view, view, `${width}: открыт раздел ${view}`);
+      assert.ok(m.dx < 1, `${width} ${m.text}: подпись по центру (сдвиг ${m.dx.toFixed(1)} px)`);
+      assert.ok(m.iconDx < 1, `${width} ${m.text}: значок по центру (сдвиг ${m.iconDx.toFixed(1)} px)`);
+      assert.ok(m.gap > 0, `${width} ${m.text}: подпись под значком (зазор ${m.gap.toFixed(1)} px)`);
+      assert.ok(m.fits, `${width} ${m.text}: подпись не вылезает за кнопку`);
+      assert.ok(!m.clipped, `${width} ${m.text}: подпись не обрезана`);
+    }
+  }
+  console.log('OK: подпись активной кнопки по центру, значок над ней (390 и 360)');
+
   assert.deepEqual(errors, [], 'JS-ошибок быть не должно');
   console.log('Все проверки #44 пройдены: WebKit, iPhone 390×844, hasTouch.');
 } finally {
