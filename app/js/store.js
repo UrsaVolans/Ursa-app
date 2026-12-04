@@ -1,6 +1,6 @@
 /* Хранилище (ящик/номер) и бэкапы */
 /* ===== Хранилище: каждая запись — отдельный документ «ящик/номер» ===== */
-const COLLS = ['spheres','projects','milestones','tasks','notes','habits','habitLogs','timeLogs','outbox'];
+const COLLS = ['spheres','projects','milestones','tasks','notes','habits','habitLogs','habitMarks','timeLogs','outbox'];
 const data = Object.fromEntries(COLLS.map(c => [c, new Map()]));
 let downloads = null, backupHeads = new Map(), lastBackupAt = 0;
 const PART = 50000;   // символов в одной части бэкапа: даже в худшем случае < 200 КБ при пределе записи 256 КБ

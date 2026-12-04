@@ -1,0 +1,11 @@
+/* Привычки (#80): шторка создания и правки. Размеры — только переменными из docs/design-system.md */
+.kindsw{flex:none;margin-bottom:var(--sp-7)}
+.kindsw[hidden]{display:none}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-3)}
+.wdays button{height:var(--btn-m);border-radius:var(--r-pill);background:#F3F5F7;font-size:var(--fs-small);font-weight:600;color:var(--ink2)}
+.wdays button[aria-pressed=true]{background:var(--sel);color:#fff}
+.hm input.hbnum{width:calc(var(--btn-l) * 2)}
+.hm input.hbunit{flex:1;min-width:0;width:auto;text-align:left}
+.hm input[hidden]{display:none}
+#habitEd .toggle{margin-top:var(--sp-7)}
+#habitEd .toggle[hidden]{display:none}
