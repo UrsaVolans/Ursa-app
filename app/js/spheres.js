@@ -71,7 +71,7 @@ function renderSpheres(){
   if(!list.length){
     const e = document.createElement('div'); e.className = 'card empty';
     e.innerHTML = '<strong>Сфер пока нет</strong><p>Добавь свою или возьми классический набор.</p>';
-    const b = document.createElement('button'); b.className = 'btn ghost'; b.style.marginTop = '14px'; b.textContent = 'Показать классический набор';
+    const b = document.createElement('button'); b.className = 'btn ghost'; b.style.marginTop = 'var(--sp-7)'; b.textContent = 'Показать классический набор';
     b.addEventListener('click', () => openOnboard());
     e.append(b); box.append(e); return;
   }

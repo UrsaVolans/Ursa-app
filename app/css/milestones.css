@@ -1,27 +1,26 @@
 /* Вехи проекта (9.3). Размеры — только переменными из docs/design-system.md */
 /* Вехи проекта (задача 9.3) */
-.mslist{display:flex;flex-direction:column;gap:6px}
-.msrow{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 2px;border-radius:12px;position:relative;transition:transform .22s cubic-bezier(.3,.7,.2,1),box-shadow .2s}
+.mslist{display:flex;flex-direction:column;gap:var(--sp-3)}
+.msrow{display:flex;align-items:center;gap:var(--sp-5);min-height:var(--btn-m);padding:var(--sp-2) var(--sp-1);border-radius:var(--r-xs);position:relative;transition:transform .22s cubic-bezier(.3,.7,.2,1),box-shadow .2s}
 .msrow.drag{z-index:3;transition:none;background:var(--card);box-shadow:0 10px 24px rgba(20,20,40,.16)}
 .msrow.shifting{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
 .mscheck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
 .mscheck[aria-checked=true]{background:#535961;border-color:#535961}
-.mstitle{flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.mstitle{flex:1;font-size:var(--fs-body);line-height:1.35;overflow-wrap:anywhere}
 .msrow.done .mstitle{opacity:.45} /* достигнутая бледнеет, но не зачёркивается */
-.msdate{font-size:12px;color:var(--ink3);flex:none}
+.msdate{font-size:var(--fs-small);color:var(--ink3);flex:none}
 .msmore{width:30px;height:30px;border-radius:50%;color:var(--ink3);flex:none;display:grid;place-items:center}
-.mspop{position:absolute;right:0;top:36px;z-index:6;width:220px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
-.msinput{flex:1;border:0;background:#F3F5F7;border-radius:10px;padding:7px 10px;font:inherit;font-size:var(--fs-input)}
+.mspop{position:absolute;right:0;top:36px;z-index:6;width:220px;background:#fff;border-radius:var(--r-m);box-shadow:0 10px 34px rgba(20,20,40,.18);overflow:hidden}
+.msinput{flex:1;border:0;background:#F3F5F7;border-radius:var(--r-xs);padding:var(--sp-4) var(--sp-5);font:inherit;font-size:var(--fs-input)}
 /* Полоса вех на экране проекта: одно деление = одна веха (#3, вариант а) */
-.msbar-wrap{display:flex;align-items:center;gap:10px;position:relative}
-.msbar{display:flex;gap:4px;flex:1;min-width:0}
-.mstick{flex:1;min-width:0;height:22px;border-radius:6px;border:1.5px solid var(--line);background:transparent;transition:background .25s,border-color .25s}
+.msbar-wrap{display:flex;align-items:center;gap:var(--sp-5);position:relative}
+.msbar{display:flex;gap:var(--sp-2);flex:1;min-width:0}
+.mstick{flex:1;min-width:0;height:22px;border-radius:var(--r-xs);border:1.5px solid var(--line);background:transparent;transition:background .25s,border-color .25s}
 .mstick.on{border-color:transparent}
-.mscard{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:240px;max-width:100%;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(20,20,40,.18);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.mscard b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-.mscard small{font-size:12px;color:var(--ink3)}
-.mscard .btn{min-height:40px;font-size:14px}
+.mscard{position:absolute;left:0;bottom:calc(100% + 10px);z-index:6;width:240px;max-width:100%;background:#fff;border-radius:var(--r-m);box-shadow:0 10px 34px rgba(20,20,40,.18);padding:var(--sp-6) var(--sp-7);display:flex;flex-direction:column;gap:var(--sp-4)}
+.mscard b{font-size:var(--fs-body);line-height:1.3;overflow-wrap:anywhere}
+.mscard small{font-size:var(--fs-small);color:var(--ink3)}
+.mscard .btn{min-height:var(--btn-m);font-size:var(--fs-ui)}
 .parthead.tap{cursor:pointer}
 .datechip select{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
-@media (max-width:420px){.top .pill{width:48px;padding:0;justify-content:center;font-size:0;gap:0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:420px){.top .pill{width:var(--btn-l);padding:0;justify-content:center;font-size:0;gap:0}}
