@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/css/feedback.css">
 <link rel="stylesheet" href="/css/milestones.css">
 <link rel="stylesheet" href="/css/project-links.css">
+<link rel="stylesheet" href="/css/habits.css">
 </head>
 <body>
 <div class="boot" id="boot">Открываю…</div>
@@ -165,6 +166,7 @@
 
 <div class="sheet" id="taskEd" role="dialog" aria-modal="true" aria-label="Дело">
   <div class="grab"></div>
+  <div class="seg kindsw" id="tKind" role="group" aria-label="Что создать" hidden><button aria-pressed="true" data-k="task">Дело</button><button aria-pressed="false" data-k="habit">Привычка</button></div>
   <div class="tbar">
     <button class="chip" id="tMinus">−15м</button>
     <button class="chip" id="tPlus">+15м</button>
@@ -228,6 +230,33 @@
   <div class="cfbtns"><button class="btn danger" id="peDel">Удалить</button><button class="btn" id="peSave">Сохранить</button></div>
 </div>
 
+<div class="sheet" id="habitEd" role="dialog" aria-modal="true" aria-labelledby="hbTitle">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="hbTitle">Привычка</h3><button class="round" data-close aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="seg kindsw" id="hbKind" role="group" aria-label="Что создать"><button aria-pressed="false" data-k="task">Дело</button><button aria-pressed="true" data-k="habit">Привычка</button></div>
+  <input class="field" id="hbName" maxlength="80" autocomplete="off" placeholder="Название привычки" enterkeyhint="done">
+  <p class="label">Направление</p>
+  <div class="seg" id="hbDir" role="radiogroup" aria-label="Направление"></div>
+  <p class="label">Как считать</p>
+  <div class="chips" id="hbKinds" role="radiogroup" aria-label="Тип привычки"></div>
+  <div class="hm" id="hbGoalRow" hidden><span class="hml" id="hbGoalLabel">Цель на день</span>
+    <input class="hbnum" id="hbGoal" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Цель на день">
+    <small id="hbUnitFix"></small>
+    <input class="hbunit" id="hbUnit" maxlength="20" autocomplete="off" placeholder="Единица: км, л, шаги…" aria-label="Единица" hidden>
+  </div>
+  <p class="label">Дни недели</p>
+  <div class="wdays" id="hbDays" role="group" aria-label="Дни недели"></div>
+  <p class="label">Часть дня</p>
+  <div class="chips" id="hbPart"></div>
+  <p class="label">Цвет</p>
+  <div class="swatches" id="hbColors" role="radiogroup" aria-label="Цвет"></div>
+  <p class="label">Сферы</p><div class="chips" id="hbSpheres"></div>
+  <p class="label">Проект</p>
+  <div class="chips"><label class="chip datechip" id="hbProjWrap"><span id="hbProjText">Без проекта</span> ▾<select id="hbProjSel" aria-label="Проект"></select></label></div>
+  <button class="toggle" id="hbArch" role="switch" aria-checked="false" hidden><span>В архив<small>Не показывается среди привычек, история остаётся</small></span><i class="sw" aria-hidden="true"></i></button>
+  <div class="cfbtns"><button class="btn danger" id="hbDel">Удалить</button><button class="btn" id="hbSave">Сохранить</button></div>
+</div>
+
 <div class="sheet" id="iconPick" role="dialog" aria-modal="true" aria-labelledby="ipTitle">
   <div class="grab"></div>
   <div class="sheethead"><h3 id="ipTitle">Выбор иконки</h3><button class="round" id="ipClose" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -252,6 +281,7 @@
 <script src="/js/autoshift.js"></script>
 <script src="/js/projects.js"></script>
 <script src="/js/project-links.js"></script>
+<script src="/js/habits.js"></script>
 <script src="/js/project.js"></script>
 <script src="/js/milestones.js"></script>
 <script src="/js/settings.js"></script>

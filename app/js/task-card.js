@@ -15,6 +15,7 @@ function openTaskEd(id, part, from, preset){
   $('#tTitle').value = t ? t.title || '' : ''; $('#tNote').value = t ? t.note || '' : ''; paintNoteLinks();
   closePop();
   $('#tMore').hidden = !t;
+  $('#tKind').hidden = !!t || from === 'inbox' || !$('#v-today').classList.contains('on');   // «Дело / Привычка» — только в «+» на «Сегодня» (#80)
   $('#tNext').hidden = !(t && t.status === 'open' && projectOf(t.projectId));
   $('#tNext span').textContent = t && projectOf(t.projectId) && projectOf(t.projectId).nextTaskId === t.id ? 'Убрать из следующего шага' : 'Сделать следующим шагом';
   paintEd(); closeSheets(); openSheet('taskEd');
