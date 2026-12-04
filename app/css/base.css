@@ -184,6 +184,8 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 textarea.field{resize:vertical;min-height:var(--btn-l);line-height:1.4}
 .chips{display:flex;flex-wrap:wrap;gap:var(--sp-4)}
 .chips .chip{display:flex;align-items:center;gap:var(--sp-4)}
+/* Ряд частей дня в шторке дела (#tPart) и привычки (#hbPart, задача #80): одна строка на 390 px */
+#tPart .chip,#hbPart .chip{padding:0 var(--sp-6)}
 .chips .chip i{width:10px;height:10px;border-radius:50%}
 .chips input[type=date]{min-height:var(--btn-m);border:0;border-radius:var(--r-pill);background:#F3F5F7;padding:0 var(--sp-6);font:inherit;font-size:var(--fs-input)}
 #tMoreBox[hidden]{display:none}
