@@ -8,6 +8,10 @@
 const HABIT_KINDS = {yesno:'Да / нет', time:'По времени', count:'По разам', amount:'По количеству'};
 const HABIT_DIRS = {build:'Создать', quit:'Бросить'};
 const HABIT_GOALS = {yesno:1, time:15, count:3, amount:10};
+/* Шаг тапа: сколько добавляет один тап по значению. У «по количеству» без шага тап открывает ввод */
+const HABIT_STEPS = {time:15, count:1};
+const habitStep = h => +h.step > 0 ? +h.step : HABIT_STEPS[h.kind] || 0;
+const addStep = (v, d) => Math.max(0, Math.round((v + d) * 1000) / 1000);
 const liveHabits = () => [...data.habits.values()].filter(h => !h.deletedAt)
   .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
 const habitOf = id => { const h = id && data.habits.get(id); return h && !h.deletedAt ? h : null; };
@@ -90,10 +94,10 @@ function habitCard(h, day, opt){
   body.addEventListener('click', () => openHabitEd(h.id));
   const right = document.createElement('span'); right.className = 'hright';
   /* «−» (#121): убрать лишнее одним тапом. Для «по количеству» шага нет — итог правится вводом */
-  const step = h.kind === 'time' ? 15 : 1;
-  if(h.dir !== 'quit' && (h.kind === 'count' || h.kind === 'time') && habitValue(h.id, day) > 0){
+  const step = habitStep(h);
+  if(h.dir !== 'quit' && h.kind !== 'yesno' && step && habitValue(h.id, day) > 0){
     const minus = document.createElement('button'); minus.className = 'hminus';
-    minus.setAttribute('aria-label', h.kind === 'time' ? 'Убрать 15 минут' : 'Убрать один раз');
+    minus.setAttribute('aria-label', h.kind === 'count' && step === 1 ? 'Убрать один раз' : 'Убрать ' + fmtNum(step) + ' ' + (h.kind === 'time' ? 'мин' : h.unit || ''));
     const dot = document.createElement('i'); dot.innerHTML = svgOf('<path d="M6 12h12"/>', 14, 2.2); minus.append(dot);
     minus.addEventListener('click', e => { e.stopPropagation(); habitMinus(h, day, step); });
     right.append(minus);
@@ -127,7 +131,7 @@ function onTapOrHold(el, tap, hold){
 }
 async function habitMinus(h, day, step){
   if(!canWrite()) return;
-  if(await setHabitMark(h.id, day, {value:Math.max(0, habitValue(h.id, day) - step), slip:false})) fillTasks();
+  if(await setHabitMark(h.id, day, {value:addStep(habitValue(h.id, day), -step), slip:false})) fillTasks();
 }
 async function habitTap(h, day){
   if(!canWrite()) return;
@@ -136,14 +140,14 @@ async function habitTap(h, day){
     if(await setHabitMark(h.id, day, {value:slip ? 0 : 1, slip:!slip})) fillTasks();
     return;
   }
-  if(h.kind === 'amount'){ openHabitMark(h, day); return; }
   if(h.kind === 'yesno'){
     const v = habitValue(h.id, day);
     if(await setHabitMark(h.id, day, {value:v ? 0 : (h.goal || 1), slip:false})) fillTasks();
     return;
   }
-  const step = h.kind === 'time' ? 15 : 1;
-  if(await setHabitMark(h.id, day, {value:habitValue(h.id, day) + step, slip:false})) fillTasks();
+  const step = habitStep(h);
+  if(!step){ openHabitMark(h, day); return; }
+  if(await setHabitMark(h.id, day, {value:addStep(habitValue(h.id, day), step), slip:false})) fillTasks();
 }
 let hm = null;
 function openHabitMark(h, day){ hm = {h, day}; paintHabitMark(); closeSheets(); openSheet('habitMark'); }
@@ -154,12 +158,12 @@ function paintHabitMark(){
   $('#hmNow').textContent = 'Сейчас: ' + habitCount(h, day);
   $('#hmUnit').textContent = h.kind === 'time' ? 'мин' : h.kind === 'amount' ? (h.unit || '') : 'раз';
   const q = $('#hmQuick'); q.textContent = '';
-  const step = h.kind === 'time' ? 15 : 1, unit = h.kind === 'time' ? 'м' : '';
-  [['−' + step + unit, -step], ['+' + step + unit, step], ['Снять', null]].forEach(([label, d]) => {
+  const step = habitStep(h) || 1, unit = h.kind === 'time' ? 'м' : '';
+  [['−' + fmtNum(step) + unit, -step], ['+' + fmtNum(step) + unit, step], ['Снять', null]].forEach(([label, d]) => {
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = label;
     b.addEventListener('click', async () => {
       if(!canWrite()) return;
-      const next = d === null ? 0 : Math.max(0, habitValue(h.id, day) + d);
+      const next = d === null ? 0 : addStep(habitValue(h.id, day), d);
       if(await setHabitMark(h.id, day, {value:next, slip:false})){ paintHabitMark(); fillTasks(); }
     });
     q.append(b);
@@ -188,6 +192,7 @@ function openHabitEd(id, preset){
   $('#hbName').value = h ? h.title || '' : pr.title || '';
   $('#hbGoal').value = h && h.kind !== 'yesno' ? h.goal : HABIT_GOALS[hb.kind];
   $('#hbUnit').value = h && h.kind === 'amount' ? h.unit || '' : '';
+  $('#hbStep').value = (h ? habitStep(h) : HABIT_STEPS[hb.kind]) || '';
   $('#hbKind').hidden = !!h; $('#hbArch').hidden = !h; $('#hbDel').hidden = !h;
   paintHb(); closeSheets(); openSheet('habitEd');
   if(!h) setTimeout(() => $('#hbName').focus(), 350);
@@ -197,11 +202,15 @@ function paintHb(){
   Object.entries(HABIT_DIRS).forEach(([k, t]) => { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.textContent = t; b.setAttribute('aria-pressed', String(hb.dir === k)); b.setAttribute('aria-checked', String(hb.dir === k)); b.addEventListener('click', () => { hb.dir = k; paintHb(); }); dir.append(b); });
   const kinds = $('#hbKinds'); kinds.textContent = '';
   Object.entries(HABIT_KINDS).forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('role', 'radio'); b.textContent = t; b.setAttribute('aria-pressed', String(hb.kind === k)); b.setAttribute('aria-checked', String(hb.kind === k));
-    b.addEventListener('click', () => { if(hb.kind === k) return; const was = hb.kind; hb.kind = k; const g = $('#hbGoal'); if(g.value === '' || Number(g.value) === HABIT_GOALS[was]) g.value = HABIT_GOALS[k]; paintHb(); }); kinds.append(b); });
+    b.addEventListener('click', () => { if(hb.kind === k) return; const was = hb.kind; hb.kind = k; const g = $('#hbGoal'); if(g.value === '' || Number(g.value) === HABIT_GOALS[was]) g.value = HABIT_GOALS[k];
+      const s = $('#hbStep'); if(s.value === '' || Number(s.value) === HABIT_STEPS[was]) s.value = HABIT_STEPS[k] || ''; paintHb(); }); kinds.append(b); });
   $('#hbGoalRow').hidden = hb.kind === 'yesno';
   $('#hbGoalLabel').textContent = hb.dir === 'quit' ? 'Не больше в день' : 'Цель на день';
   $('#hbUnitFix').textContent = hb.kind === 'time' ? 'мин' : hb.kind === 'count' ? 'раз' : '';
   $('#hbUnit').hidden = hb.kind !== 'amount';
+  $('#hbStepRow').hidden = hb.kind === 'yesno' || hb.dir === 'quit';
+  $('#hbStepHint').hidden = hb.kind !== 'amount' || hb.dir === 'quit';
+  $('#hbStepUnit').textContent = hb.kind === 'time' ? 'мин' : hb.kind === 'count' ? 'раз' : $('#hbUnit').value.trim();
   const days = $('#hbDays'); days.textContent = '';
   WD.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', String(hb.weekdays.has(i)));
     b.addEventListener('click', () => { if(hb.weekdays.has(i)) hb.weekdays.delete(i); else hb.weekdays.add(i); paintHb(); }); days.append(b); });
@@ -219,6 +228,7 @@ function paintHb(){
   $('#hbProjWrap').setAttribute('aria-pressed', String(!!hb.projectId));
   $('#hbArch').setAttribute('aria-checked', String(hb.archived));
 }
+$('#hbUnit').addEventListener('input', () => { if(hb && hb.kind === 'amount') $('#hbStepUnit').textContent = $('#hbUnit').value.trim(); });
 $('#hbColors').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(b && hb){ hb.color = b.dataset.c; paintHb(); } });
 $('#hbProjSel').addEventListener('change', e => { if(hb){ hb.projectId = e.target.value || null; paintHb(); } });
 $('#hbArch').addEventListener('click', () => { if(hb){ hb.archived = !hb.archived; paintHb(); } });
@@ -231,9 +241,12 @@ $('#hbSave').addEventListener('click', async () => {
     goal = Number(String($('#hbGoal').value).replace(',', '.'));
     if(!(goal > 0) || !isFinite(goal)){ toast('Цель — число больше нуля'); $('#hbGoal').focus(); return; }
   }
+  const stepRaw = String($('#hbStep').value).replace(',', '.').trim(), step = Number(stepRaw);
+  const stepUsed = hb.kind !== 'yesno' && hb.dir !== 'quit' && stepRaw !== '';
+  if(stepUsed && (!(step >= 0) || !isFinite(step))){ toast('Шаг тапа — число'); $('#hbStep').focus(); return; }
   const cur = hb.id ? data.habits.get(hb.id) : null;
   const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveHabits().map(h => h.order || 0))}, {
-    title, kind:hb.kind, dir:hb.dir, goal, unit:hb.kind === 'amount' ? $('#hbUnit').value.trim() : hb.kind === 'time' ? 'мин' : '',
+    title, kind:hb.kind, dir:hb.dir, goal, step:stepUsed && step > 0 ? step : null, unit:hb.kind === 'amount' ? $('#hbUnit').value.trim() : hb.kind === 'time' ? 'мин' : '',
     weekdays:[...hb.weekdays].sort((a, b) => a - b), dayPart:hb.part, color:hb.color, sphereIds:[...hb.spheres], projectId:hb.projectId || null, archived:hb.archived});
   if(!cur) rec.startDate = $('#v-today').classList.contains('on') && selDay ? ymd(selDay) : todayKey();   // с какого дня назначена
   const lastDay = [todayKey(), rec.startDate || ''].sort()[1];

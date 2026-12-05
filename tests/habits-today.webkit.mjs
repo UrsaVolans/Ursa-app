@@ -321,6 +321,36 @@ try {
   await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-yes"]').closest('.part').dataset.g === 'later');
   console.log('OK: привычки в режимах ведут себя как дела');
 
+  // 16. все типы × «Создать / Бросить»: заводим через шторку и тапаем по значению
+  await page.evaluate(() => setMode('parts'));
+  await filter('all');
+  for (const dir of ['build', 'quit']) for (const kind of ['yesno', 'time', 'count', 'amount']) {
+    const title = 'Проба ' + dir + ' ' + kind;
+    await page.evaluate(() => openHabitEd(null));
+    await page.waitForTimeout(450);
+    await page.locator('#hbName').fill(title);
+    await tap(page.locator('#hbDir button').nth(dir === 'build' ? 0 : 1));
+    await tap(page.locator('#hbKinds button').nth(['yesno', 'time', 'count', 'amount'].indexOf(kind)));
+    assert.equal(await page.locator('#hbStepRow').isVisible(), dir === 'build' && kind !== 'yesno', 'Поле шага: ' + title);
+    if (kind === 'amount') {
+      await page.locator('#hbGoal').fill('10000');
+      await page.locator('#hbUnit').fill('шагов');
+      if (dir === 'build') await page.locator('#hbStep').fill('500');
+    }
+    await tap(page.locator('#hbSave'));
+    await page.waitForTimeout(500);
+    const c = page.locator('#parts .card.habit', { hasText: title }), text = () => c.locator('.hcount').textContent().then(t => t.replace(/\s+/g, ' ').trim());
+    const before = await text();
+    await tap(c.locator('.hval'));
+    await page.waitForTimeout(250);
+    const after = await text();
+    const want = dir === 'quit' ? 'срыв' : { yesno: 'сделано', time: '15м из 15м', count: '1 из 3', amount: '500 из 10 000 шагов' }[kind];
+    assert.equal(after, want, 'Тап: ' + title + ' (было ' + before + ')');
+    if (await c.locator('.hminus').count()) { await tap(c.locator('.hminus')); await page.waitForTimeout(250); assert.equal(await text(), before, '«−»: ' + title); }
+    else { await tap(c.locator('.hval')); await page.waitForTimeout(250); assert.equal(await text(), before, 'Повторный тап: ' + title); }
+    console.log('OK: ' + title + ': ' + before + ' → ' + after + ' → ' + before);
+  }
+
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
   console.log('Все проверки 11.2 пройдены: WebKit, iPhone 390×844, hasTouch.');
 } finally {
