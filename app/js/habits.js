@@ -68,18 +68,8 @@ function habitCard(h, day, opt){
   const done = h.dir !== 'quit' && habitDone(h, day), slip = h.dir === 'quit' && habitSlip(h.id, day);
   const c = document.createElement('div');
   c.className = 'card task habit' + (done ? ' done' : '') + (slip ? ' slip' : '');
-  c.dataset.id = h.id; c.style.borderColor = h.color;
-  const ring = document.createElement('button'); ring.className = 'ring'; ring.style.borderColor = h.color;
-  if(done){
-    ring.style.background = h.color;
-    ring.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
-  } else if(slip){
-    ring.style.background = '#fff'; ring.style.color = h.color;
-    ring.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/></svg>';
-  }
-  ring.setAttribute('aria-label', (h.dir === 'quit' ? (slip ? 'Снять срыв' : 'Отметить срыв') : (done ? 'Снять отметку' : 'Отметить')));
-  ring.setAttribute('aria-pressed', String(done || slip));
-  ring.addEventListener('click', e => { e.stopPropagation(); habitTap(h, day); });
+  c.dataset.id = h.id; c.style.borderColor = h.color; c.style.setProperty('--hc', h.color);
+  const icon = document.createElement('span'); icon.className = 'hic'; icon.innerHTML = svgOf(HABIT_IC, 22, 2);
   const body = document.createElement('button'); body.className = 'tbody';
   const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = h.title || 'Без названия'; body.append(tt);
   const sps = (h.sphereIds || []).map(sphereOf).filter(Boolean), project = projectOf(h.projectId);
@@ -105,16 +95,44 @@ function habitCard(h, day, opt){
   body.append(bar);
   body.addEventListener('click', () => openHabitEd(h.id));
   const right = document.createElement('span'); right.className = 'hright';
-  const count = document.createElement('span'); count.className = 'hcount'; count.textContent = habitCount(h, day); right.append(count);
-  if(h.dir !== 'quit' && h.kind !== 'yesno'){
-    const more = document.createElement('button'); more.className = 'hmore'; more.setAttribute('aria-label', 'Изменить отметку');
-    more.innerHTML = svgOf('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', 20, 2);
-    more.addEventListener('click', e => { e.stopPropagation(); openHabitMark(h, day); });
-    right.append(more);
+  /* «−» (#121): убрать лишнее одним тапом. Для «по количеству» шага нет — итог правится вводом */
+  const step = h.kind === 'time' ? 15 : 1;
+  if(h.dir !== 'quit' && (h.kind === 'count' || h.kind === 'time') && habitValue(h.id, day) > 0){
+    const minus = document.createElement('button'); minus.className = 'hminus';
+    minus.setAttribute('aria-label', h.kind === 'time' ? 'Убрать 15 минут' : 'Убрать один раз');
+    const dot = document.createElement('i'); dot.innerHTML = svgOf('<path d="M6 12h12"/>', 14, 2.2); minus.append(dot);
+    minus.addEventListener('click', e => { e.stopPropagation(); habitMinus(h, day, step); });
+    right.append(minus);
   }
-  c.append(ring, body, right);
+  /* значение — оно же отметка; долгий тап открывает ручной ввод */
+  const val = document.createElement('button'); val.className = 'hval';
+  const count = document.createElement('span'); count.className = 'hcount'; count.textContent = habitCount(h, day); val.append(count);
+  val.setAttribute('aria-label', (h.dir === 'quit' ? (slip ? 'Снять срыв' : 'Отметить срыв') : (done && h.kind === 'yesno' ? 'Снять отметку' : 'Отметить')) + ': ' + count.textContent);
+  val.setAttribute('aria-pressed', String(done || slip));
+  const manual = h.dir !== 'quit' && h.kind !== 'yesno';
+  onTapOrHold(val, () => habitTap(h, day), manual ? () => openHabitMark(h, day) : null);
+  right.append(val);
+  c.append(icon, body, right);
   const wrap = document.createElement('div'); wrap.className = 'twrap' + (done ? ' done' : ''); wrap.dataset.id = h.id; wrap.append(c);
   return wrap;
+}
+const HOLD_MS = 500;
+function onTapOrHold(el, tap, hold){
+  let timer = 0, held = false, x = 0, y = 0;
+  const stop = () => clearTimeout(timer);
+  el.addEventListener('pointerdown', e => {
+    stop(); held = false; x = e.clientX; y = e.clientY;
+    if(hold && !e.button) timer = setTimeout(() => { held = true; hold(); }, HOLD_MS);
+  });
+  el.addEventListener('pointermove', e => { if(Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, stop));
+  el.addEventListener('touchend', e => { if(held && e.cancelable) e.preventDefault(); });   // отпускание после долгого тапа — не тап
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('click', e => { e.stopPropagation(); if(held){ held = false; return; } tap(); });
+}
+async function habitMinus(h, day, step){
+  if(!canWrite()) return;
+  if(await setHabitMark(h.id, day, {value:Math.max(0, habitValue(h.id, day) - step), slip:false})) fillTasks();
 }
 async function habitTap(h, day){
   if(!canWrite()) return;
@@ -246,7 +264,7 @@ $('#hbKind').addEventListener('click', e => {
   $('#tTitle').value = title;
 });
 
-/* ===== Отметка с ручным вводом (11.2): «…» у привычки ===== */
+/* ===== Отметка с ручным вводом (11.2): долгий тап по значению ===== */
 $('#hmAdd').addEventListener('click', () => saveHabitMark(true));
 $('#hmSet').addEventListener('click', () => saveHabitMark(false));
 $('#hmValue').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); saveHabitMark(true); } });
