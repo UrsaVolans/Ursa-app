@@ -86,10 +86,10 @@ try {
   await page.waitForSelector('#v-project.on');
   await page.waitForSelector('#pjBody .pjseg');
 
-  // 1. Переключатель «Данные / Заметки», в данных — строка и пусто, заметок пока нет
+  // 1. Переключатель «Данные / Заметки», в данных заметок нет
   assert.deepEqual(await page.locator('#pjBody .pjseg button').allTextContents(), ['Данные', 'Заметки']);
   assert.equal(await page.locator('#pjBody .pjseg button').first().getAttribute('aria-pressed'), 'true');
-  assert.equal((await page.locator('#pjBody .pjnote-add').innerText()).trim(), 'Записать заметку…');
+  assert.equal(await page.locator('#pjBody .pjnote-add').count(), 0);
   assert.equal(await noteCards().count(), 0);
   await tap(tab('Заметки'));
   await page.waitForSelector('#pjBody .pjnotes-feed');
@@ -183,12 +183,17 @@ try {
   assert.ok(docs.get('photos/' + newPhotoId).deletedAt, 'Убранное фото помечено удалённым');
   console.log('OK: фото убирается из заметки');
 
-  // 5. В «Данных» — строка и последняя заметка
+  // 5. В «Данных» заметок нет, в «Заметках» кнопка с плюсом
   await tap(tab('Данные'));
   await page.waitForSelector('#pjBody .pjstats');
-  assert.equal(await noteCards().count(), 1, 'В данных видна последняя заметка');
+  assert.equal(await noteCards().count(), 0, 'В данных заметок нет');
+  assert.equal(await page.locator('#pjBody .pjnote-add').count(), 0, 'В данных нет строки заметки');
+  await tap(tab('Заметки'));
   assert.equal((await page.locator('#pjBody .pjnote-add').innerText()).trim(), 'Записать заметку…');
-  console.log('OK: в «Данных» строка и последняя заметка');
+  assert.equal(await page.locator('#pjBody .pjnote-add svg').count(), 1, 'У кнопки плюс');
+  assert.equal(await page.locator('#pjBody .pjnote-add i').count(), 0, 'Кружка-чекбокса нет');
+  await tap(tab('Данные'));
+  console.log('OK: заметки только во вкладке «Заметки», кнопка с плюсом');
 
   // 6. Ссылка Obsidian в видении: коротко, тап не открывает настройки
   const vision = page.locator('#pjBody .pjvision');
@@ -241,7 +246,7 @@ try {
   console.log('OK: заметки и фото входят в «Скачать всё» и бэкапы');
 
   // 10. Помещается на 390 и 360 px, поля ввода не меньше 16 px
-  await tap(tab('Данные'));
+  await tap(tab('Заметки'));
   await tap(page.locator('#pjBody .pjnote-add'));
   await page.waitForSelector('#projNoteEd.on');
   await page.locator('#pnText').fill('Заметка для проверки ширины');

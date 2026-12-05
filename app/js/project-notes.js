@@ -30,7 +30,7 @@ function pjNotesTab(){
 }
 function pjNoteAdd(p){
   const b = document.createElement('button'); b.className = 'add pjnote-add';
-  b.innerHTML = '<i></i>Записать заметку…';
+  b.innerHTML = svgOf(GIC.plus, 18, 2) + 'Записать заметку…';
   b.addEventListener('click', () => openProjectNote(null, p.id));
   return b;
 }
@@ -82,13 +82,6 @@ function pjNoteCard(note, p){
     card.append(img);
   }
   return card;
-}
-function pjNotesLatest(p){
-  const box = document.createElement('div'); box.className = 'pjnotes';
-  box.append(pjNoteAdd(p));
-  const list = pjLiveNotes(p.id);
-  if(list.length) box.append(pjNoteCard(list[0], p));
-  return box;
 }
 function pjNotesFeed(p){
   const box = document.createElement('div'); box.className = 'pjnotes pjnotes-feed';
