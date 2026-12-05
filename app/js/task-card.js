@@ -19,13 +19,20 @@ function iconChip(el, key, label, pressed){
   el.innerHTML = svgOf(WHEN_IC[key], 20, 1.8) + '<span></span>';
   el.querySelector('span').textContent = label;
 }
-/* 3 последние использованные сферы; если дел мало — добираем по порядку */
-function recentSpheres(){
-  const out = new Set();
+/* 3 последние использованные сферы (кроме уже выбранных); если дел мало — добираем по порядку */
+function recentSpheres(skip){
+  const out = new Set(), add = id => { if(out.size < 3 && sphereOf(id) && !skip.has(id)) out.add(id); };
   [...data.tasks.values()].filter(t => !t.deletedAt).sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))
-    .forEach(t => (t.sphereIds || []).forEach(id => { if(out.size < 3 && sphereOf(id)) out.add(id); }));
-  liveSpheres().forEach(sp => { if(out.size < 3) out.add(sp.id); });
+    .forEach(t => (t.sphereIds || []).forEach(add));
+  liveSpheres().forEach(sp => add(sp.id));
   return out;
+}
+/* Порядок сфер в шторке: выбранные, потом последние, потом остальные. Пересчитывается при открытии
+   и сворачивании, а пока выбираешь — стоит на месте, чтобы чипы не прыгали из-под пальца */
+function orderSpheres(){
+  const live = liveSpheres().map(sp => sp.id), picked = live.filter(id => ed.spheres.has(id)), recent = [...recentSpheres(ed.spheres)];
+  ed.shown = new Set([...picked, ...recent]);
+  ed.order = [...ed.shown, ...live.filter(id => !ed.shown.has(id))];
 }
 function plusDays(day, n){ const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); }
 function openTaskEd(id, part, from, preset){
@@ -36,7 +43,7 @@ function openTaskEd(id, part, from, preset){
         delta:0, spentDay:t && t.date ? t.date : day, from:from || null};
   if(!t && preset && 'date' in preset) ed.date = preset.date;
   if(!t && preset){ (preset.sphereIds || []).filter(x => sphereOf(x)).forEach(x => ed.spheres.add(x)); ed.projectId = preset.projectId || null; ed.now = !!preset.now; ed.softSphere = [...ed.spheres][0] || null; }
-  ed.shown = new Set([...ed.spheres, ...recentSpheres()]); ed.allSpheres = false;
+  orderSpheres(); ed.allSpheres = false;
   $('#tTime').hidden = true; $('#tSpent').setAttribute('aria-expanded', 'false');
   ed.baseSpent = id ? spentOn(id, ed.spentDay) : 0;
   $('#tTitle').value = t ? t.title || '' : ''; $('#tNote').value = t ? t.note || '' : ''; paintNoteLinks();
@@ -67,8 +74,9 @@ function paintEd(){
   const pb = $('#tPart'); pb.textContent = '';
   PART_KEYS.forEach(k => { const b = document.createElement('button'); iconChip(b, k, PART_NAMES[k], ed.part === k); b.addEventListener('click', () => { ed.part = k; ed.grow = k; paintEd(); }); pb.append(b); });
   const sb = $('#tSpheres'); sb.textContent = '';
-  const all = liveSpheres(), list = ed.allSpheres ? all : all.filter(sp => ed.shown.has(sp.id) || ed.spheres.has(sp.id));
-  list.forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(ed.spheres.has(sp.id)));
+  const place = sp => { const i = ed.order.indexOf(sp.id); return i < 0 ? ed.order.length : i; };
+  const all = liveSpheres().sort((a, b) => place(a) - place(b)), list = ed.allSpheres ? all : all.filter(sp => ed.shown.has(sp.id) || ed.spheres.has(sp.id));
+  list.forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(ed.spheres.has(sp.id))); b.dataset.id = sp.id;
     const name = document.createElement('span'); name.textContent = sp.title;
     const dot = document.createElement('i'); dot.style.background = sp.color; b.append(dot);
     b.append(name);
@@ -78,6 +86,7 @@ function paintEd(){
       ed.softSphere = null;
       ed.spheres.has(sp.id) ? ed.spheres.delete(sp.id) : ed.spheres.add(sp.id); paintEd(); }); sb.append(b); });
   if(list.length < all.length){ const m = document.createElement('button'); m.className = 'chip sphmore'; m.textContent = 'ещё…'; m.addEventListener('click', revealSpheres); sb.append(m); }
+  else if(ed.allSpheres && all.some(sp => !ed.shown.has(sp.id))){ const m = document.createElement('button'); m.className = 'chip sphmore'; m.textContent = 'свернуть'; m.addEventListener('click', collapseSpheres); sb.append(m); }
   if(!liveSpheres().length){ const p = document.createElement('p'); p.className = 'datainfo'; p.textContent = 'Сфер пока нет — дело попадёт во входящие'; sb.append(p); }
   const project = projectOf(ed.projectId);
   $('#tProjectName').textContent = project ? project.title || 'Без названия' : 'Без проекта';
@@ -92,6 +101,29 @@ function revealSpheres(){
   [...sb.children].filter(c => !had.has(c.textContent)).forEach((c, i) => c.animate(
     [{opacity:0, transform:'translateY(-6px) scale(.94)'}, {opacity:1, transform:'none'}],
     {duration:280, delay:60 + i * 40, easing:'ease-out', fill:'backwards'}));
+}
+/* «свернуть»: лишние гаснут, выбранные плавно переезжают в начало, блок сжимается */
+async function collapseSpheres(){
+  const sb = $('#tSpheres'), mine = ed;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !sb.animate;
+  if(mine.closing) return;
+  mine.closing = true;
+  if(!calm){
+    const keep = new Set([...mine.spheres, ...recentSpheres(mine.spheres)]);
+    await Promise.all([...sb.querySelectorAll('.chip[data-id]')].filter(c => !keep.has(c.dataset.id))
+      .map(c => c.animate([{opacity:1}, {opacity:0, transform:'scale(.94)'}], {duration:160, easing:'ease-in', fill:'forwards'}).finished.catch(() => {})));
+  }
+  mine.closing = false;
+  if(ed !== mine) return;
+  const from = sb.offsetHeight, was = new Map([...sb.querySelectorAll('.chip[data-id]')].map(c => [c.dataset.id, c.getBoundingClientRect()]));
+  ed.allSpheres = false; orderSpheres(); paintEd();
+  if(calm) return;
+  sb.animate([{height:from + 'px'}, {height:sb.offsetHeight + 'px'}], {duration:320, easing:'cubic-bezier(.2,.8,.2,1)'});
+  [...sb.children].forEach(c => {
+    const old = was.get(c.dataset.id), now = c.getBoundingClientRect();
+    c.animate(old ? [{transform:'translate(' + (old.left - now.left) + 'px,' + (old.top - now.top) + 'px)'}, {transform:'none'}] : [{opacity:0}, {opacity:1}],
+      {duration:320, easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
 }
 function taskProjectChoices(){
   const year = curYear(), selected = projectOf(ed.projectId);
