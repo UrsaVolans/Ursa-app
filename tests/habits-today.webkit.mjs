@@ -103,6 +103,7 @@ try {
   // 2. карточка: обводка цветом привычки, счётчик и прогресс
   assert.equal(await card('h-time').evaluate(el => getComputedStyle(el).borderColor), 'rgb(53, 165, 140)', 'Обводка цветом привычки');
   assert.equal(await countOf('h-time'), '0м из 30м');
+  assert.equal(await card('h-time').locator('.hminus').count(), 0, 'При нуле минуса нет');
   assert.equal(await countOf('h-yes'), 'не сделано');
   assert.equal(await countOf('h-amount'), '0 из 10 000 шагов');
   assert.equal(await barOf('h-time'), '0%');
@@ -126,32 +127,42 @@ try {
   console.log('OK: фильтры «Все / Задачи / Привычки» работают');
 
   // 4. «Да / нет»: тап отмечает и снимает
-  await tap(card('h-yes').locator('.ring'));
+  await tap(card('h-yes').locator('.hval'));
   await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-yes"]').classList.contains('done'));
   assert.equal(markOf('h-yes'), 1, 'Отметка «да / нет» сохранена');
   assert.equal(await countOf('h-yes'), 'сделано');
   assert.equal(await barOf('h-yes'), '100%');
-  await tap(card('h-yes').locator('.ring'));
+  await tap(card('h-yes').locator('.hval'));
   await page.waitForFunction(() => !document.querySelector('#parts .card.habit[data-id="h-yes"]').classList.contains('done'));
   assert.equal(markOf('h-yes'), 0, 'Повторный тап снимает отметку');
   console.log('OK: «да / нет» отмечается и снимается');
 
   // 5. «По разам»: тап +1, цель 3
-  await tap(card('h-count').locator('.ring'));
-  await tap(card('h-count').locator('.ring'));
+  await tap(card('h-count').locator('.hval'));
+  await tap(card('h-count').locator('.hval'));
   await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-count"] .hcount').textContent.replace(/\s+/g, ' ').trim() === '2 из 3');
   assert.equal(markOf('h-count'), 2);
-  await tap(card('h-count').locator('.ring'));
+  await tap(card('h-count').locator('.hval'));
   await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-count"]').classList.contains('done'));
   assert.equal(await countOf('h-count'), '3 из 3');
   assert.equal(await barOf('h-count'), '100%');
-  console.log('OK: «по разам» — +1 за тап, цель достигается');
+  assert.equal(await card('h-count').locator('.hcount').evaluate(el => getComputedStyle(el).color), await card('h-count').evaluate(el => getComputedStyle(el).borderTopColor), 'Выполнено — значение цвета привычки');
+  await tap(card('h-count').locator('.hminus'));
+  await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-count"] .hcount').textContent.trim() === '2 из 3');
+  assert.equal(markOf('h-count'), 2, '«−» убирает один раз');
+  await tap(card('h-count').locator('.hval'));
+  await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-count"]').classList.contains('done'));
+  assert.equal(await card('h-yes').locator('.hminus').count(), 0, 'У «да / нет» минуса нет');
+  console.log('OK: «по разам» — +1 за тап, «−» убирает, цель достигается');
 
-  // 6. «По времени»: тап +15, «…» — минус и ручной итог
-  await tap(card('h-time').locator('.ring'));
+  // 6. «По времени»: тап +15, долгий тап — минус и ручной итог
+  await tap(card('h-time').locator('.hval'));
   await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-time"] .hcount').textContent.replace(/\s+/g, ' ').trim() === '15м из 30м');
   assert.equal(markOf('h-time'), 15);
-  await tap(card('h-time').locator('.hmore'));
+  const hold = card('h-time').locator('.hval');
+  await hold.dispatchEvent('pointerdown');
+  await page.waitForTimeout(650);
+  await hold.dispatchEvent('pointerup');
   await page.waitForSelector('#habitMark.on');
   await page.waitForTimeout(400);
   assert.equal((await page.locator('#hmNow').textContent()).replace(/\s+/g, ' ').trim(), 'Сейчас: 15м из 30м');
@@ -168,7 +179,7 @@ try {
   console.log('OK: «по времени» — +15, минус и ручной ввод');
 
   // 7. «По количеству»: тап открывает ввод, «Добавить» и «Ввести итог»
-  await tap(card('h-amount').locator('.ring'));
+  await tap(card('h-amount').locator('.hval'));
   await page.waitForSelector('#habitMark.on');
   await page.waitForTimeout(400);
   assert.equal((await page.locator('#hmNow').textContent()).replace(/\s+/g, ' ').trim(), 'Сейчас: 0 из 10 000 шагов');
@@ -188,11 +199,11 @@ try {
   console.log('OK: «по количеству» — добавить и ввести итог');
 
   // 8. «Бросить»: тап ставит срыв, повторный — снимает
-  await tap(card('h-quit').locator('.ring'));
+  await tap(card('h-quit').locator('.hval'));
   await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-quit"]').classList.contains('slip'));
   assert.equal(slipOf('h-quit'), true);
   assert.equal(await countOf('h-quit'), 'срыв');
-  await tap(card('h-quit').locator('.ring'));
+  await tap(card('h-quit').locator('.hval'));
   await page.waitForFunction(() => !document.querySelector('#parts .card.habit[data-id="h-quit"]').classList.contains('slip'));
   assert.equal(slipOf('h-quit'), false);
   assert.equal(await countOf('h-quit'), 'чисто');
