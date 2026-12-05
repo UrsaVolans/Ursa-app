@@ -21,6 +21,132 @@ async function setHabitMark(habitId, day, patch){
   return put('habitMarks', rec);
 }
 
+/* ===== На «Сегодня» (11.2): карточки, прогресс и отметки ===== */
+const HABIT_IC = '<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>';
+const habitWeekday = day => (new Date(day + 'T12:00').getDay() + 6) % 7;
+const habitOnDay = (h, day) => !h.archived && (!h.weekdays || !h.weekdays.length || h.weekdays.includes(habitWeekday(day)));
+const habitValue = (id, day) => { const m = habitMarkOf(id, day); return m ? +m.value || 0 : 0; };
+const habitSlip = (id, day) => { const m = habitMarkOf(id, day); return !!(m && m.slip); };
+const habitDone = (h, day) => h.dir === 'quit' ? !habitSlip(h.id, day) : habitValue(h.id, day) >= (h.goal || 1);
+const fmtNum = v => (+v || 0).toLocaleString('ru-RU');
+function habitCount(h, day){
+  const v = habitValue(h.id, day);
+  if(h.dir === 'quit') return habitSlip(h.id, day) ? 'срыв' : 'чисто';
+  if(h.kind === 'yesno') return habitDone(h, day) ? 'сделано' : 'не сделано';
+  if(h.kind === 'time') return fmtMin(v) + ' из ' + fmtMin(h.goal || 0);
+  return fmtNum(v) + ' из ' + fmtNum(h.goal || 0) + (h.kind === 'amount' && h.unit ? ' ' + h.unit : '');
+}
+function habitWeek(day){
+  const d = new Date(day + 'T12:00'), mon = addDays(d, -((d.getDay() + 6) % 7));
+  return Array.from({length:7}, (_, i) => ymd(addDays(mon, i)));
+}
+/* Прогресс дня для полоски недели: null — день не по расписанию */
+function habitDayPercent(h, d){
+  if(!habitOnDay(h, d)) return null;
+  const today = todayKey();
+  if(h.dir === 'quit'){ if(habitSlip(h.id, d)) return 100; return d < today ? 100 : 0; }
+  if(d > today) return 0;
+  return Math.min(100, Math.round(habitValue(h.id, d) / (h.goal || 1) * 100));
+}
+function habitCard(h, day, opt){
+  opt = opt || {};
+  const done = h.dir !== 'quit' && habitDone(h, day), slip = h.dir === 'quit' && habitSlip(h.id, day);
+  const c = document.createElement('div');
+  c.className = 'card task habit' + (done ? ' done' : '') + (slip ? ' slip' : '');
+  c.dataset.id = h.id; c.style.borderColor = h.color;
+  const ring = document.createElement('button'); ring.className = 'ring'; ring.style.borderColor = h.color;
+  if(done){
+    ring.style.background = h.color;
+    ring.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+  } else if(slip){
+    ring.style.background = '#fff'; ring.style.color = h.color;
+    ring.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/></svg>';
+  }
+  ring.setAttribute('aria-label', (h.dir === 'quit' ? (slip ? 'Снять срыв' : 'Отметить срыв') : (done ? 'Снять отметку' : 'Отметить')));
+  ring.setAttribute('aria-pressed', String(done || slip));
+  ring.addEventListener('click', e => { e.stopPropagation(); habitTap(h, day); });
+  const body = document.createElement('button'); body.className = 'tbody';
+  const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = h.title || 'Без названия'; body.append(tt);
+  const sps = (h.sphereIds || []).map(sphereOf).filter(Boolean), project = projectOf(h.projectId);
+  if(sps.length || project){
+    const meta = document.createElement('span'); meta.className = 'meta';
+    if(sps.length){
+      const dot = document.createElement('i'); dot.style.background = sps[0].color;
+      meta.append(dot, document.createTextNode(sps[0].title + (sps.length > 1 ? ' +' + (sps.length - 1) : '')));
+    }
+    if(project) meta.append(document.createTextNode((sps.length ? ' · ' : '') + (project.title || 'Без названия')));
+    body.append(meta);
+  }
+  const bar = document.createElement('span'); bar.className = 'hweek'; bar.setAttribute('aria-label', 'Прогресс по дням недели');
+  habitWeek(day).forEach(d => {
+    const p = habitDayPercent(h, d), cell = document.createElement('span');
+    cell.className = 'hday' + (p === null ? ' off' : '') + (d === day ? ' sel' : '') + (d === todayKey() ? ' today' : '');
+    cell.dataset.d = d;
+    const fill = document.createElement('i');
+    fill.style.width = (p || 0) + '%';
+    fill.style.background = h.dir === 'quit' && habitSlip(h.id, d) ? '#C2453A' : h.color;
+    cell.append(fill); bar.append(cell);
+  });
+  body.append(bar);
+  body.addEventListener('click', () => openHabitEd(h.id));
+  const right = document.createElement('span'); right.className = 'hright';
+  const count = document.createElement('span'); count.className = 'hcount'; count.textContent = habitCount(h, day); right.append(count);
+  if(h.dir !== 'quit' && h.kind !== 'yesno'){
+    const more = document.createElement('button'); more.className = 'hmore'; more.setAttribute('aria-label', 'Изменить отметку');
+    more.innerHTML = svgOf('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', 20, 2);
+    more.addEventListener('click', e => { e.stopPropagation(); openHabitMark(h, day); });
+    right.append(more);
+  }
+  c.append(ring, body, right);
+  const wrap = document.createElement('div'); wrap.className = 'twrap' + (done ? ' done' : ''); wrap.dataset.id = h.id; wrap.append(c);
+  return wrap;
+}
+async function habitTap(h, day){
+  if(!canWrite()) return;
+  if(h.dir === 'quit'){
+    const slip = habitSlip(h.id, day);
+    if(await setHabitMark(h.id, day, {value:slip ? 0 : 1, slip:!slip})) fillTasks();
+    return;
+  }
+  if(h.kind === 'amount'){ openHabitMark(h, day); return; }
+  if(h.kind === 'yesno'){
+    const v = habitValue(h.id, day);
+    if(await setHabitMark(h.id, day, {value:v ? 0 : (h.goal || 1), slip:false})) fillTasks();
+    return;
+  }
+  const step = h.kind === 'time' ? 15 : 1;
+  if(await setHabitMark(h.id, day, {value:habitValue(h.id, day) + step, slip:false})) fillTasks();
+}
+let hm = null;
+function openHabitMark(h, day){ hm = {h, day}; paintHabitMark(); closeSheets(); openSheet('habitMark'); }
+function paintHabitMark(){
+  if(!hm) return;
+  const h = hm.h, day = hm.day, v = habitValue(h.id, day);
+  $('#hmTitle').textContent = h.title || 'Привычка';
+  $('#hmNow').textContent = 'Сейчас: ' + habitCount(h, day);
+  $('#hmUnit').textContent = h.kind === 'time' ? 'мин' : h.kind === 'amount' ? (h.unit || '') : 'раз';
+  const q = $('#hmQuick'); q.textContent = '';
+  const step = h.kind === 'time' ? 15 : 1, unit = h.kind === 'time' ? 'м' : '';
+  [['−' + step + unit, -step], ['+' + step + unit, step], ['Снять', null]].forEach(([label, d]) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = label;
+    b.addEventListener('click', async () => {
+      if(!canWrite()) return;
+      const next = d === null ? 0 : Math.max(0, habitValue(h.id, day) + d);
+      if(await setHabitMark(h.id, day, {value:next, slip:false})){ paintHabitMark(); fillTasks(); }
+    });
+    q.append(b);
+  });
+  $('#hmValue').value = '';
+}
+function markInput(){ return Number(String($('#hmValue').value).replace(',', '.')); }
+async function saveHabitMark(add){
+  if(!hm || !canWrite()) return;
+  const n = markInput();
+  if(!isFinite(n) || n < 0 || (!add && !n && String($('#hmValue').value).trim() === '')){ toast('Введи число'); $('#hmValue').focus(); return; }
+  const next = add ? habitValue(hm.h.id, hm.day) + n : n;
+  if(await setHabitMark(hm.h.id, hm.day, {value:next, slip:false})){ paintHabitMark(); fillTasks(); }
+}
+
 /* ===== Шторка ===== */
 let hb = null;
 function nextHabitColor(){ const used = new Set(liveHabits().map(h => h.color)); return COLORS.find(c => !used.has(c)) || COLORS[liveHabits().length % COLORS.length]; }
@@ -81,13 +207,13 @@ $('#hbSave').addEventListener('click', async () => {
   const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveHabits().map(h => h.order || 0))}, {
     title, kind:hb.kind, dir:hb.dir, goal, unit:hb.kind === 'amount' ? $('#hbUnit').value.trim() : hb.kind === 'time' ? 'мин' : '',
     weekdays:[...hb.weekdays].sort((a, b) => a - b), dayPart:hb.part, color:hb.color, sphereIds:[...hb.spheres], projectId:hb.projectId || null, archived:hb.archived});
-  if(await put('habits', rec)){ closeSheets(); hb = null; toast(cur ? 'Сохранено' : 'Привычка добавлена 🌱'); }
+  if(await put('habits', rec)){ closeSheets(); hb = null; fillTasks(); toast(cur ? 'Сохранено' : 'Привычка добавлена 🌱'); }
 });
 $('#hbDel').addEventListener('click', async () => {
   const h = hb && hb.id && data.habits.get(hb.id); if(!h) return;
   if(!await askConfirm('Удалить «' + (h.title || '') + '»?', 'Привычка уйдёт из списка. Вернуть можно из бэкапа или файла.', 'Удалить', true)) return;
   hb = null;
-  if(await put('habits', Object.assign({}, h, {deletedAt:new Date().toISOString()}))) toast('Привычка удалена');
+  if(await put('habits', Object.assign({}, h, {deletedAt:new Date().toISOString()}))){ fillTasks(); toast('Привычка удалена'); }
 });
 
 /* ===== Переключатель «Дело / Привычка» в «+» на «Сегодня» ===== */
@@ -101,3 +227,8 @@ $('#hbKind').addEventListener('click', e => {
   openTaskEd(null, part, null, {sphereIds:spheres, projectId});
   $('#tTitle').value = title;
 });
+
+/* ===== Отметка с ручным вводом (11.2): «…» у привычки ===== */
+$('#hmAdd').addEventListener('click', () => saveHabitMark(true));
+$('#hmSet').addEventListener('click', () => saveHabitMark(false));
+$('#hmValue').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); saveHabitMark(true); } });

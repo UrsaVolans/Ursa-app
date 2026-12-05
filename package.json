@@ -14,7 +14,8 @@
     "test:note-links": "node tests/note-links.webkit.mjs",
     "test:project-links": "node tests/project-links.webkit.mjs",
     "test:day-dots": "node tests/day-dots.webkit.mjs",
-    "test:habits": "node tests/habits.webkit.mjs"
+    "test:habits": "node tests/habits.webkit.mjs",
+    "test:habits-today": "node tests/habits-today.webkit.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"

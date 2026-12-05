@@ -235,13 +235,16 @@ try {
   await tap(page.locator('#habitEd [data-close]'));
   console.log('OK: шторка помещается в iPhone 390 px');
 
-  // 8. на «Сегодня» привычки пока не показываются (11.2)
+  // 8. на «Сегодня» привычки показываются (11.2), «Задачи» их прячет
   await page.evaluate(() => show('today'));
-  for (const f of ['all', 'habits', 'tasks']) {
+  for (const f of ['all', 'habits']) {
     await tap(page.locator(`[data-f=${f}]`));
-    assert.equal(await page.locator('#parts').innerText().then(t => t.includes('Выдуманное чтение') || t.includes('Выдуманные шаги')), false, 'Привычки на «Сегодня» не показываются, фильтр ' + f);
+    assert.equal(await page.locator('#parts').innerText().then(t => t.includes('Выдуманное чтение')), true, 'Привычки на «Сегодня» видны, фильтр ' + f);
   }
-  console.log('OK: на «Сегодня» привычки пока не показываются');
+  await tap(page.locator('[data-f=tasks]'));
+  assert.equal(await page.locator('#parts').innerText().then(t => t.includes('Выдуманное чтение')), false, 'Фильтр «Задачи» прячет привычки');
+  await tap(page.locator('[data-f=all]'));
+  console.log('OK: на «Сегодня» привычки показываются');
 
   // 9. «Скачать всё» → «Стереть всё» → «Загрузить»: привычки и отметки возвращаются
   await tap(page.locator('#openSettings'));
