@@ -140,6 +140,10 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 #ibEmptyBox[hidden]{display:none}
 .ibdate{font-size:var(--fs-small);color:var(--ink3);flex:none}
 #ibAdd{margin-bottom:var(--sp-4)}
+#inbox .sheethead h3{flex:1}
+#ibList .ibgroup{margin:var(--sp-6) var(--sp-2) 0}
+#ibSortPop.modepop{right:var(--sp-8);left:auto;top:calc(var(--btn-xl) + var(--sp-10))}
+#ibSortPop .mrow[aria-checked=true]{font-weight:700}
 .twrap{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .2s}
 .twrap.drag{z-index:3;transition:none}
 .twrap.drag .task{box-shadow:0 12px 30px rgba(20,20,40,.18)}

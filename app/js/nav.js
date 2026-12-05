@@ -68,7 +68,7 @@ document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click'
 function openSheet(id){ $('#scrim').classList.add('on'); $('#'+id).classList.add('on'); }
 function closeSheets(){ $('#scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); if(typeof cfResolve === 'function'){ const r = cfResolve; cfResolve = null; r(false); } }
 $('#openSettings').addEventListener('click', () => openSheet('settings'));
-$('#openInbox').addEventListener('click', () => { setIb('in'); openSheet('inbox'); });
+$('#openInbox').addEventListener('click', () => { closeIbSort(); fillInbox(); openSheet('inbox'); });
 $('#scrim').addEventListener('click', closeSheets);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheets(); });
@@ -189,31 +189,54 @@ function pressGroup(sel, attr, after){
 }
 pressGroup('.filters .seg button','f', v => { dayFilter = v || 'all'; fillTasks(); rememberScreen(); });
 pressGroup('[data-pv]','pv', v => { projView = v === 'grid' ? 'grid' : 'big'; lsSet('lifeapp.projView', projView); renderProjects(); });
-let ibMode = 'in';
+/* «Входящие» и «Когда-нибудь» — один список с сортировкой (#123) */
+const IB_SORTS = [['new', 'Последние внесённые'], ['old', 'Сначала первые'], ['date', 'По дате'], ['sphere', 'По сфере'], ['project', 'По проекту']];
+let ibSort = IB_SORTS.some(x => x[0] === lsGet('lifeapp.ibSort')) ? lsGet('lifeapp.ibSort') : 'new';
 const hasLiveSphere = t => (t.sphereIds || []).some(id => { const sp = data.spheres.get(id); return sp && !sp.deletedAt; });
 const isInbox = t => !t.deletedAt && t.status === 'open' && !t.projectId && !hasLiveSphere(t);
 const isSomeday = t => !t.deletedAt && t.status === 'open' && !t.date && !inactiveTask(t);
+const inInbox = t => isInbox(t) || isSomeday(t);
+function inboxGroups(items){
+  const newest = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt));
+  if(ibSort === 'old') return [{items:items.sort((a, b) => newest(b, a))}];
+  if(ibSort === 'date') return [{items:items.sort((a, b) => (!a.date - !b.date) || String(a.date || '').localeCompare(String(b.date || '')) || newest(a, b))}];
+  if(ibSort === 'new') return [{items:items.sort(newest)}];
+  const bySphere = ibSort === 'sphere';
+  const recs = bySphere ? liveSpheres() : [...data.projects.values()].filter(p => !p.deletedAt).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const of = t => bySphere ? (t.sphereIds || []).map(sphereOf).filter(Boolean)[0] : projectOf(t.projectId);
+  items.sort(newest);
+  return [...recs.map(r => ({title:r.title || 'Без названия', items:items.filter(t => { const x = of(t); return x && x.id === r.id; })})),
+    {title:bySphere ? 'Без сферы' : 'Без проекта', items:items.filter(t => !of(t))}].filter(g => g.items.length);
+}
 function fillInbox(){
   if(typeof data === 'undefined') return;
-  const items = [...data.tasks.values()].filter(ibMode === 'some' ? isSomeday : isInbox).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  const items = [...data.tasks.values()].filter(inInbox);
   const list = $('#ibList'); list.textContent = '';
-  items.forEach(t => {
-    const w = taskCard(t, t.date || todayKey(), {fromInbox:true});
-    if(t.date){ const d = document.createElement('small'); d.className = 'ibdate'; d.textContent = new Date(t.date + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'}); w.querySelector('.task').append(d); }
-    list.append(w);
+  inboxGroups(items).forEach(g => {
+    if(g.title){ const h = document.createElement('p'); h.className = 'label ibgroup'; h.textContent = g.title; list.append(h); }
+    g.items.forEach(t => {
+      const w = taskCard(t, t.date || todayKey(), {fromInbox:true});
+      if(t.date){ const d = document.createElement('small'); d.className = 'ibdate'; d.textContent = new Date(t.date + 'T12:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'}); w.querySelector('.task').append(d); }
+      list.append(w);
+    });
   });
   $('#ibEmptyBox').hidden = items.length > 0;
 }
-function setIb(m){
-  ibMode = m;
-  const some = m === 'some';
-  $('#inTitle').textContent = some ? 'Когда-нибудь' : 'Входящие';
-  $('#inboxEmpty').textContent = some ? 'Пусто — нет дел без даты' : 'Пусто — всё разложено по местам 🌿';
-  document.querySelectorAll('[data-ib]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ib === m)));
-  fillInbox();
+function closeIbSort(){ $('#ibSortPop').hidden = true; $('#ibSortBtn').setAttribute('aria-expanded', 'false'); }
+function openIbSort(){
+  const p = $('#ibSortPop'); p.textContent = '';
+  IB_SORTS.forEach(([k, name]) => {
+    const b = document.createElement('button'); b.className = 'mrow'; b.dataset.sort = k; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(k === ibSort));
+    b.innerHTML = '<span></span>' + (k === ibSort ? svgOf(GIC.check, 18, 2.4) : '');
+    b.querySelector('span').textContent = name;
+    b.addEventListener('click', () => { ibSort = k; lsSet('lifeapp.ibSort', k); closeIbSort(); fillInbox(); });
+    p.append(b);
+  });
+  p.hidden = false; $('#ibSortBtn').setAttribute('aria-expanded', 'true');
 }
-document.querySelectorAll('[data-ib]').forEach(b => b.addEventListener('click', () => setIb(b.dataset.ib)));
-$('#ibAdd').addEventListener('click', () => openTaskEd(null, 'any', 'inbox', ibMode === 'some' ? {date:null} : {}));
+$('#ibSortBtn').addEventListener('click', () => { if($('#ibSortPop').hidden) openIbSort(); else closeIbSort(); });
+document.addEventListener('pointerdown', e => { if(!$('#ibSortPop').hidden && !e.target.closest('#ibSortPop,#ibSortBtn')) closeIbSort(); });
+$('#ibAdd').addEventListener('click', () => openTaskEd(null, 'any', 'inbox', {date:null}));
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if(b) openTaskEd(null, PART_KEYS[+b.dataset.add]); });
 
 function setInbox(n){ const b = $('#openInbox'); b.classList.toggle('dim', !n); b.setAttribute('aria-label', 'Входящие и когда-нибудь' + (n ? '' : ': пусто')); }

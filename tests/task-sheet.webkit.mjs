@@ -124,6 +124,28 @@ try {
     assert.deepEqual(spent, [75], 'Время сохранено');
     console.log('OK: две сферы, завтра · вечер, 1ч 15м');
   }
+  // входящие и «когда-нибудь» — один список с сортировкой (#123)
+  await page.waitForTimeout(2600);
+  await page.evaluate(async d => {
+    await put('tasks', { id: 'ib-nodate', title: 'Без даты со сферой', status: 'open', sphereIds: ['sphere-1'], date: null, createdAt: '2026-11-02T10:00:00Z' });
+    await put('tasks', { id: 'ib-nosphere', title: 'С датой без сферы', status: 'open', sphereIds: [], date: d, createdAt: '2026-11-03T10:00:00Z' });
+    await put('tasks', { id: 'ib-nothing', title: 'Без всего', status: 'open', sphereIds: [], date: null, createdAt: '2026-11-04T10:00:00Z' });
+  }, day);
+  await tap(page.locator('#openInbox'));
+  await page.waitForTimeout(500);
+  const ids = () => page.locator('#ibList .twrap').evaluateAll(x => x.map(e => e.dataset.id).filter(i => i.startsWith('ib-')));
+  assert.deepEqual(await ids(), ['ib-nothing', 'ib-nosphere', 'ib-nodate'], 'Все три, без повторов, последние сверху');
+  const sort = async k => { await tap(page.locator('#ibSortBtn')); await tap(page.locator(`#ibSortPop [data-sort=${k}]`)); await page.waitForTimeout(200); };
+  await sort('old'); assert.deepEqual(await ids(), ['ib-nodate', 'ib-nosphere', 'ib-nothing']);
+  await sort('date'); assert.equal((await ids())[0], 'ib-nosphere', 'С датой — сверху');
+  await sort('sphere'); assert.deepEqual(await page.locator('#ibList .ibgroup').allTextContents(), ['Дом', 'Без сферы']);
+  await sort('project'); assert.deepEqual(await page.locator('#ibList .ibgroup').allTextContents(), ['Без проекта']);
+  assert.equal(await page.evaluate(() => localStorage.getItem('lifeapp.ibSort')), 'project', 'Выбор запомнен');
+  await sort('sphere');
+  await tap(page.locator('#ibSortBtn'));
+  await page.locator('#inbox').screenshot({ path: '/tmp/inbox.png' });
+  console.log('OK: входящие одним списком с сортировкой');
+
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
 } finally {
   if (browser) await browser.close();
