@@ -98,8 +98,8 @@ try {
   assert.ok(card.sphBottom <= card.titleTop + 1, `Сфера должна быть выше названия: ${JSON.stringify(card)}`);
   console.log('OK: на карточке проекта сфера выше названия');
 
-  // #100: на светлой обложке название, статус, сфера и цифры — того же цвета
-  // и прозрачности, что фон кружка с иконкой, и без тени.
+  // #100: на светлой обложке название, статус, сфера и цифры — без тени;
+  // прозрачность надписей 50 %, круг с иконкой — 32 % (решение Марины 05.12).
   await page.waitForSelector('#projList .pcard[data-id="project-light"].lightcover');
   const lightCard = await page.evaluate(() => {
     const card = document.querySelector('#projList .pcard[data-id="project-light"]');
@@ -114,10 +114,10 @@ try {
   });
   assert.equal(lightCard.pill, 'rgba(40, 46, 56, 0.32)', `Фон кружка с иконкой: ${lightCard.pill}`);
   for (const part of ['title', 'stat', 'sph', 'nums']) {
-    assert.equal(lightCard[part].color, lightCard.pill, `На светлой обложке «${part}» должен быть как кружок: ${lightCard[part].color}`);
+    assert.equal(lightCard[part].color, 'rgba(40, 46, 56, 0.5)', `На светлой обложке у «${part}» прозрачность 50 %: ${lightCard[part].color}`);
     assert.equal(lightCard[part].shadow, 'none', `На светлой обложке у «${part}» не должно быть тени: ${lightCard[part].shadow}`);
   }
-  console.log('OK: на светлой обложке название, статус, сфера и цифры — как кружок, без тени');
+  console.log('OK: на светлой обложке название, статус, сфера и цифры — 50 % и без тени');
 
   await page.locator('#projList .pcard[data-id="project-repair"]').click();
   await page.waitForSelector('#v-project.on');
