@@ -331,11 +331,11 @@ try {
     await page.locator('#hbName').fill(title);
     await tap(page.locator('#hbDir button').nth(dir === 'build' ? 0 : 1));
     await tap(page.locator('#hbKinds button').nth(['yesno', 'time', 'count', 'amount'].indexOf(kind)));
-    assert.equal(await page.locator('#hbStepRow').isVisible(), dir === 'build' && kind !== 'yesno', 'Поле шага: ' + title);
+    assert.equal(await page.locator('#hbStepRow').isVisible(), kind !== 'yesno', 'Поле шага: ' + title);
     if (kind === 'amount') {
       await page.locator('#hbGoal').fill('10000');
       await page.locator('#hbUnit').fill('шагов');
-      if (dir === 'build') await page.locator('#hbStep').fill('500');
+      await page.locator('#hbStep').fill('500');
     }
     await tap(page.locator('#hbSave'));
     await page.waitForTimeout(500);
@@ -344,10 +344,16 @@ try {
     await tap(c.locator('.hval'));
     await page.waitForTimeout(250);
     const after = await text();
-    const want = dir === 'quit' ? 'срыв' : { yesno: 'сделано', time: '15м из 15м', count: '1 из 3', amount: '500 из 10 000 шагов' }[kind];
+    const want = dir === 'quit' && kind === 'yesno' ? 'срыв' : { yesno: 'сделано', time: '15м из 15м', count: '1 из 3', amount: '500 из 10 000 шагов' }[kind];
     assert.equal(after, want, 'Тап: ' + title + ' (было ' + before + ')');
     if (await c.locator('.hminus').count()) { await tap(c.locator('.hminus')); await page.waitForTimeout(250); assert.equal(await text(), before, '«−»: ' + title); }
     else { await tap(c.locator('.hval')); await page.waitForTimeout(250); assert.equal(await text(), before, 'Повторный тап: ' + title); }
+    if (dir === 'quit' && kind === 'count') {   // лимит 3: три раза можно, четвёртый — срыв
+      const slipped = () => c.evaluate(el => el.classList.contains('slip'));
+      for (let i = 1; i <= 4; i++) { await tap(c.locator('.hval')); await page.waitForTimeout(250); assert.equal(await slipped(), i > 3, 'Срыв только сверх лимита, тап ' + i); }
+      await tap(c.locator('.hminus')); await page.waitForTimeout(250);
+      assert.equal(await text(), '3 из 3'); assert.equal(await slipped(), false, '«−» снимает срыв');
+    }
     console.log('OK: ' + title + ': ' + before + ' → ' + after + ' → ' + before);
   }
 
