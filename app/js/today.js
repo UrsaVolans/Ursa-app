@@ -318,8 +318,7 @@ function fillTasks(){
       add.innerHTML = '<i></i>Добавить задачу';
       add.addEventListener('click', () => addIn(g));
     }
-    if(habitOnly) part.insertBefore(add, list);   // в «Привычках» кнопка всегда первой, чтобы не уезжала вниз (05.12)
-    else part.append(add);
+    part.insertBefore(add, list);   // «Добавить» всегда первой в блоке: не уезжает вниз, привычки и дела — под ней (05.12)
     box.append(part);
   });
   if(!groups.length){
