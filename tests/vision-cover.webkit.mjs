@@ -24,11 +24,14 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const { port } = server.address();
 const year = new Date(Date.now() - 4 * 3600e3).getFullYear();
 const stamp = '2026-01-01T09:00:00.000Z';
+// Очень светлая обложка: приложение само ставит класс lightcover (#100).
+const LIGHT_COVER = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4/+IOSYhhVMOohuGrAQBsDrMf9OsywwAAAABJRU5ErkJggg==';
 const docs = new Map([
   ['settings/main', { id: 'main', spheresSetup: true }],
   ['spheres/sphere-home', { id: 'sphere-home', title: 'Дом', color: '#35A58C', order: 1, createdAt: stamp, updatedAt: stamp }],
   ['projects/project-repair', { id: 'project-repair', title: 'Ремонт', status: 'active', year, order: 1, sphereIds: ['sphere-home'], icon: 'home', vision: 'Светлая кухня', createdAt: stamp, updatedAt: stamp }],
-  ['projects/project-book', { id: 'project-book', title: 'Книга', status: 'active', year, order: 2, sphereIds: ['sphere-home'], icon: 'book', createdAt: stamp, updatedAt: stamp }]
+  ['projects/project-book', { id: 'project-book', title: 'Книга', status: 'active', year, order: 2, sphereIds: ['sphere-home'], icon: 'book', createdAt: stamp, updatedAt: stamp }],
+  ['projects/project-light', { id: 'project-light', title: 'Светлая', status: 'active', year, order: 3, sphereIds: ['sphere-home'], icon: 'star', cover: LIGHT_COVER, createdAt: stamp, updatedAt: stamp }]
 ]);
 
 let browser;
@@ -94,6 +97,27 @@ try {
   assert.ok(card.sphText.includes('Дом'), `На карточке должна быть сфера: ${card.sphText}`);
   assert.ok(card.sphBottom <= card.titleTop + 1, `Сфера должна быть выше названия: ${JSON.stringify(card)}`);
   console.log('OK: на карточке проекта сфера выше названия');
+
+  // #100: на светлой обложке название, статус, сфера и цифры — того же цвета
+  // и прозрачности, что фон кружка с иконкой, и без тени.
+  await page.waitForSelector('#projList .pcard[data-id="project-light"].lightcover');
+  const lightCard = await page.evaluate(() => {
+    const card = document.querySelector('#projList .pcard[data-id="project-light"]');
+    const read = sel => {
+      const cs = getComputedStyle(card.querySelector(sel));
+      return { color: cs.color, shadow: cs.textShadow };
+    };
+    return {
+      pill: getComputedStyle(card.querySelector('.ppill')).backgroundColor,
+      title: read('.ptitle'), stat: read('.pstat'), sph: read('.psph'), nums: read('.pnums')
+    };
+  });
+  assert.equal(lightCard.pill, 'rgba(40, 46, 56, 0.32)', `Фон кружка с иконкой: ${lightCard.pill}`);
+  for (const part of ['title', 'stat', 'sph', 'nums']) {
+    assert.equal(lightCard[part].color, lightCard.pill, `На светлой обложке «${part}» должен быть как кружок: ${lightCard[part].color}`);
+    assert.equal(lightCard[part].shadow, 'none', `На светлой обложке у «${part}» не должно быть тени: ${lightCard[part].shadow}`);
+  }
+  console.log('OK: на светлой обложке название, статус, сфера и цифры — как кружок, без тени');
 
   await page.locator('#projList .pcard[data-id="project-repair"]').click();
   await page.waitForSelector('#v-project.on');

@@ -284,6 +284,7 @@ textarea.field{resize:vertical;min-height:var(--btn-l);line-height:1.4}
 .pcard.lightcover .pshade{background:none}
 .pcard.lightcover .ppill,.pcard.lightcover .pring{background:rgba(40,46,56,.32)}
 .pcard.lightcover .ptitle,.pcard.lightcover .pstat,.pcard.lightcover .pnums,.pcard.lightcover .psph,.pcard.lightcover .pring{text-shadow:0 1px 3px rgba(0,0,0,.32)}
+.pcard.lightcover .ptitle,.pcard.lightcover .pstat,.pcard.lightcover .pnums,.pcard.lightcover .psph{color:rgba(40,46,56,.32);text-shadow:none}
 .pcard.light .ptitle,.pcard.light .pstat,.pcard.light .pnums,.pcard.light .pring{text-shadow:none}
 .pcard.light .ppill{background:rgba(255,255,255,.55)}
 .pcard.light .pring{background:rgba(255,255,255,.55)}
