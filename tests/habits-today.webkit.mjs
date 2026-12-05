@@ -291,6 +291,31 @@ try {
   assert.ok((await ids('any')).includes('task-now'), 'В других режимах дело на своём месте');
   console.log('OK: сделанное в «Сейчас / Потом»');
 
+  // 15. привычки в режимах — вместе с делами, и перетаскиваются так же (#125)
+  await filter('all');
+  await page.evaluate(() => setMode('spheres'));
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('#parts [data-list=habits]').count(), 0, 'Отдельного блока привычек нет');
+  assert.equal(await card('h-yes').locator('.meta').count(), 0, 'Сферу на карточке привычки не пишем');
+  assert.notEqual(await card('h-yes').evaluate(el => el.closest('.part').dataset.g), 'none', 'Привычка в блоке своей сферы');
+  await page.evaluate(() => setMode('now'));
+  await page.waitForTimeout(200);
+  assert.equal(await card('h-yes').evaluate(el => el.closest('.part').dataset.g), 'later', 'Не перетащенная привычка ждёт в «Потом»');
+  await page.evaluate(async () => {
+    const wrap = document.querySelector('#parts .twrap[data-id="h-yes"]');
+    wrap.scrollIntoView({ block: 'center' });
+    const from = wrap.getBoundingClientRect(), to = document.querySelector('#parts .part[data-g=now]').getBoundingClientRect();
+    startTaskDrag(from.top, wrap); moveTaskDrag(from.top + (to.top + to.height / 2) - (from.top + from.height / 2));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await endTaskDrag();
+  });
+  await page.waitForTimeout(250);
+  assert.equal(await card('h-yes').evaluate(el => el.closest('.part').dataset.g), 'now', 'Привычка перетащена в «Сейчас»');
+  assert.equal(docs.get('habits/h-yes').nowDay, day, '«Сейчас» запомнено на этот день');
+  await tap(card('h-yes').locator('.hval'));
+  await page.waitForFunction(() => document.querySelector('#parts .card.habit[data-id="h-yes"]').closest('.part').dataset.g === 'later');
+  console.log('OK: привычки в режимах ведут себя как дела');
+
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
   console.log('Все проверки 11.2 пройдены: WebKit, iPhone 390×844, hasTouch.');
 } finally {

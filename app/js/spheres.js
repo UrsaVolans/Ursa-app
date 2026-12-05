@@ -136,9 +136,10 @@ function bindLongPress(card, h){
   h = h || {start:y => startDrag(y, card), move:moveDrag, end:endDrag};
   let timer = 0, sx = 0, sy = 0, armed = false;
   const cancel = () => { clearTimeout(timer); timer = 0; };
+  const own = e => e.target.closest && e.target.closest('.hval,.hminus');   // у значения привычки свой долгий тап
   const arm = (x, y) => { sx = x; sy = y; armed = false; cancel();
     timer = setTimeout(() => { timer = 0; if(h.start(sy)){ armed = true; suppressClick = true; if(navigator.vibrate) try { navigator.vibrate(12); } catch(e){} } }, 420); };
-  card.addEventListener('touchstart', e => { if(e.touches.length === 1) arm(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  card.addEventListener('touchstart', e => { if(e.touches.length === 1 && !own(e)) arm(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
   card.addEventListener('touchmove', e => {
     const t = e.touches[0];
     if(armed){ e.preventDefault(); h.move(t.clientY); return; }
@@ -147,7 +148,7 @@ function bindLongPress(card, h){
   const fin = () => { cancel(); if(armed){ armed = false; h.end(); setTimeout(() => { suppressClick = false; }, 50); } };
   card.addEventListener('touchend', fin); card.addEventListener('touchcancel', fin);
   card.addEventListener('contextmenu', e => e.preventDefault());
-  card.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button === 0){ arm(e.clientX, e.clientY); try { card.setPointerCapture(e.pointerId); } catch(err){} } });
+  card.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button === 0 && !own(e)){ arm(e.clientX, e.clientY); try { card.setPointerCapture(e.pointerId); } catch(err){} } });
   card.addEventListener('pointermove', e => {
     if(e.pointerType !== 'mouse') return;
     if(armed){ h.move(e.clientY); return; }
