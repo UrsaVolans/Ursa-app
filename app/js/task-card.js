@@ -169,8 +169,7 @@ async function saveTask(){
     fillTasks(); fillInbox();
     if(e2.from === 'inbox'){
       openSheet('inbox');
-      const gone = !(ibMode === 'some' ? isSomeday(rec) : isInbox(rec));
-      if(gone) toast(ibMode === 'some' ? 'Получило дату — ушло из «когда-нибудь»' : 'Разложено — ушло из входящих');
+      if(!inInbox(rec)) toast('Разложено — ушло из входящих');
     } else if(!cur) toast(rec.date ? 'Добавлено' : 'Добавлено в «когда-нибудь»');
   }
 }
