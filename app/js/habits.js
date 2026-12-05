@@ -46,11 +46,14 @@ function habitOnDay(h, day){
 }
 const habitValue = (id, day) => { const m = habitMarkOf(id, day); return m ? +m.value || 0 : 0; };
 const habitSlip = (id, day) => { const m = habitMarkOf(id, day); return !!(m && m.slip); };
+/* «Бросить» со счётом (по разам, времени, количеству): цель — «не больше в день», срыв только сверх неё (05.12) */
+const habitCounted = h => h.kind !== 'yesno';
+const markPatch = (h, value) => ({value, slip:h.dir === 'quit' && value > (h.goal || 0)});
 const habitDone = (h, day) => h.dir === 'quit' ? !habitSlip(h.id, day) : habitValue(h.id, day) >= (h.goal || 1);
 const fmtNum = v => (+v || 0).toLocaleString('ru-RU');
 function habitCount(h, day){
   const v = habitValue(h.id, day);
-  if(h.dir === 'quit') return habitSlip(h.id, day) ? 'срыв' : 'чисто';
+  if(h.dir === 'quit' && !habitCounted(h)) return habitSlip(h.id, day) ? 'срыв' : 'чисто';
   if(h.kind === 'yesno') return habitDone(h, day) ? 'сделано' : 'не сделано';
   if(h.kind === 'time') return fmtMin(v) + ' из ' + fmtMin(h.goal || 0);
   return fmtNum(v) + ' из ' + fmtNum(h.goal || 0) + (h.kind === 'amount' && h.unit ? ' ' + h.unit : '');
@@ -95,7 +98,7 @@ function habitCard(h, day, opt){
   const right = document.createElement('span'); right.className = 'hright';
   /* «−» (#121): убрать лишнее одним тапом. Для «по количеству» шага нет — итог правится вводом */
   const step = habitStep(h);
-  if(h.dir !== 'quit' && h.kind !== 'yesno' && step && habitValue(h.id, day) > 0){
+  if(habitCounted(h) && step && habitValue(h.id, day) > 0){
     const minus = document.createElement('button'); minus.className = 'hminus';
     minus.setAttribute('aria-label', h.kind === 'count' && step === 1 ? 'Убрать один раз' : 'Убрать ' + fmtNum(step) + ' ' + (h.kind === 'time' ? 'мин' : h.unit || ''));
     const dot = document.createElement('i'); dot.innerHTML = svgOf('<path d="M6 12h12"/>', 14, 2.2); minus.append(dot);
@@ -105,9 +108,9 @@ function habitCard(h, day, opt){
   /* значение — оно же отметка; долгий тап открывает ручной ввод */
   const val = document.createElement('button'); val.className = 'hval';
   const count = document.createElement('span'); count.className = 'hcount'; count.textContent = habitCount(h, day); val.append(count);
-  val.setAttribute('aria-label', (h.dir === 'quit' ? (slip ? 'Снять срыв' : 'Отметить срыв') : (done && h.kind === 'yesno' ? 'Снять отметку' : 'Отметить')) + ': ' + count.textContent);
+  val.setAttribute('aria-label', (h.dir === 'quit' && !habitCounted(h) ? (slip ? 'Снять срыв' : 'Отметить срыв') : (done && h.kind === 'yesno' ? 'Снять отметку' : 'Отметить')) + ': ' + count.textContent);
   val.setAttribute('aria-pressed', String(done || slip));
-  const manual = h.dir !== 'quit' && h.kind !== 'yesno';
+  const manual = habitCounted(h);
   onTapOrHold(val, () => habitTap(h, day), manual ? () => openHabitMark(h, day) : null);
   right.append(val);
   c.append(icon, body, right);
@@ -131,11 +134,11 @@ function onTapOrHold(el, tap, hold){
 }
 async function habitMinus(h, day, step){
   if(!canWrite()) return;
-  if(await setHabitMark(h.id, day, {value:addStep(habitValue(h.id, day), -step), slip:false})) fillTasks();
+  if(await setHabitMark(h.id, day, markPatch(h, addStep(habitValue(h.id, day), -step)))) fillTasks();
 }
 async function habitTap(h, day){
   if(!canWrite()) return;
-  if(h.dir === 'quit'){
+  if(h.dir === 'quit' && !habitCounted(h)){
     const slip = habitSlip(h.id, day);
     if(await setHabitMark(h.id, day, {value:slip ? 0 : 1, slip:!slip})) fillTasks();
     return;
@@ -147,7 +150,7 @@ async function habitTap(h, day){
   }
   const step = habitStep(h);
   if(!step){ openHabitMark(h, day); return; }
-  if(await setHabitMark(h.id, day, {value:addStep(habitValue(h.id, day), step), slip:false})) fillTasks();
+  if(await setHabitMark(h.id, day, markPatch(h, addStep(habitValue(h.id, day), step)))) fillTasks();
 }
 let hm = null;
 function openHabitMark(h, day){ hm = {h, day}; paintHabitMark(); closeSheets(); openSheet('habitMark'); }
@@ -164,7 +167,7 @@ function paintHabitMark(){
     b.addEventListener('click', async () => {
       if(!canWrite()) return;
       const next = d === null ? 0 : addStep(habitValue(h.id, day), d);
-      if(await setHabitMark(h.id, day, {value:next, slip:false})){ paintHabitMark(); fillTasks(); }
+      if(await setHabitMark(h.id, day, markPatch(h, next))){ paintHabitMark(); fillTasks(); }
     });
     q.append(b);
   });
@@ -176,7 +179,7 @@ async function saveHabitMark(add){
   const n = markInput();
   if(!isFinite(n) || n < 0 || (!add && !n && String($('#hmValue').value).trim() === '')){ toast('Введи число'); $('#hmValue').focus(); return; }
   const next = add ? habitValue(hm.h.id, hm.day) + n : n;
-  if(await setHabitMark(hm.h.id, hm.day, {value:next, slip:false})){ paintHabitMark(); fillTasks(); }
+  if(await setHabitMark(hm.h.id, hm.day, markPatch(hm.h, next))){ paintHabitMark(); fillTasks(); }
 }
 
 /* ===== Шторка ===== */
@@ -208,8 +211,8 @@ function paintHb(){
   $('#hbGoalLabel').textContent = hb.dir === 'quit' ? 'Не больше в день' : 'Цель на день';
   $('#hbUnitFix').textContent = hb.kind === 'time' ? 'мин' : hb.kind === 'count' ? 'раз' : '';
   $('#hbUnit').hidden = hb.kind !== 'amount';
-  $('#hbStepRow').hidden = hb.kind === 'yesno' || hb.dir === 'quit';
-  $('#hbStepHint').hidden = hb.kind !== 'amount' || hb.dir === 'quit';
+  $('#hbStepRow').hidden = hb.kind === 'yesno';
+  $('#hbStepHint').hidden = hb.kind !== 'amount';
   $('#hbStepUnit').textContent = hb.kind === 'time' ? 'мин' : hb.kind === 'count' ? 'раз' : $('#hbUnit').value.trim();
   const days = $('#hbDays'); days.textContent = '';
   WD.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', String(hb.weekdays.has(i)));
@@ -242,7 +245,7 @@ $('#hbSave').addEventListener('click', async () => {
     if(!(goal > 0) || !isFinite(goal)){ toast('Цель — число больше нуля'); $('#hbGoal').focus(); return; }
   }
   const stepRaw = String($('#hbStep').value).replace(',', '.').trim(), step = Number(stepRaw);
-  const stepUsed = hb.kind !== 'yesno' && hb.dir !== 'quit' && stepRaw !== '';
+  const stepUsed = hb.kind !== 'yesno' && stepRaw !== '';
   if(stepUsed && (!(step >= 0) || !isFinite(step))){ toast('Шаг тапа — число'); $('#hbStep').focus(); return; }
   const cur = hb.id ? data.habits.get(hb.id) : null;
   const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveHabits().map(h => h.order || 0))}, {
