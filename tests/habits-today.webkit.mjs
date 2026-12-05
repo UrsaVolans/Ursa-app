@@ -259,6 +259,27 @@ try {
   assert.ok(first.length && first.every(Boolean), '«Добавить привычку» стоит перед карточками');
   console.log('OK: срок привычки и кнопка первой');
 
+  // 14. «Сейчас / Потом»: сделанное — в конце «Потом», снятая отметка возвращает в «Сейчас» (#126)
+  await filter('tasks');
+  await page.evaluate(async d => {
+    await put('tasks', { id: 'task-now', title: 'Выдуманное срочное', status: 'open', dayPart: 'any', order: 0, date: d, nowDay: d });
+    selectDay(nowDay()); setMode('now');
+  }, day);
+  const ids = g => page.locator(`#parts [data-list=${g}] .twrap`).evaluateAll(x => x.map(e => e.dataset.id));
+  await page.waitForTimeout(200);
+  assert.deepEqual(await ids('now'), ['task-now']);
+  await page.evaluate(() => toggleDone('task-now'));
+  await page.waitForTimeout(200);
+  assert.deepEqual(await ids('now'), [], 'Сделанное ушло из «Сейчас»');
+  assert.equal((await ids('later')).at(-1), 'task-now', 'Сделанное — последним в «Потом»');
+  await page.evaluate(() => toggleDone('task-now'));
+  await page.waitForTimeout(200);
+  assert.deepEqual(await ids('now'), ['task-now'], 'Без отметки вернулось в «Сейчас»');
+  await page.evaluate(async () => { await toggleDone('task-now'); setMode('parts'); });
+  await page.waitForTimeout(200);
+  assert.ok((await ids('any')).includes('task-now'), 'В других режимах дело на своём месте');
+  console.log('OK: сделанное в «Сейчас / Потом»');
+
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
   console.log('Все проверки 11.2 пройдены: WebKit, iPhone 390×844, hasTouch.');
 } finally {
