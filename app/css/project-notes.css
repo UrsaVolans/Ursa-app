@@ -1,0 +1,17 @@
+/* Заметки проекта (9.4). Размеры — только переменными из docs/design-system.md */
+.pjseg{margin:var(--sp-2) 0 var(--sp-6)}
+.pjnotes{display:flex;flex-direction:column;gap:var(--sp-4);margin:var(--sp-7) 0 var(--sp-2)}
+.pjnotes-feed{margin-top:var(--sp-7)}
+.pjnote-add{margin:0}
+.pnote{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:var(--sp-7);box-shadow:var(--sh);cursor:pointer;transition:transform .2s cubic-bezier(.3,.7,.2,1)}
+.pnote:active{transform:scale(.99)}
+.pnote-top{display:flex;align-items:center;gap:var(--sp-4);margin-bottom:var(--sp-3)}
+.pnote-date{flex:1;font-size:var(--fs-small);font-weight:700;color:var(--ink2)}
+.pnote-more{width:var(--btn-m);height:var(--btn-m);border-radius:50%;display:grid;place-items:center;color:var(--ink3);margin:calc(-1 * var(--sp-3)) calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3)) 0}
+.pnote-text{font-size:var(--fs-ui);line-height:1.45;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.pnote-text a{color:var(--accent);font-weight:600;text-decoration:underline}
+.pnote-photo{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r-s);margin-top:var(--sp-4);background:var(--soft)}
+.pnote-pop{top:calc(var(--btn-m) + var(--sp-4));right:var(--sp-2)}
+.photoview{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:var(--sp-7);background:rgba(18,20,22,.86)}
+.photoview[hidden]{display:none}
+.photoview img{display:block;max-width:100%;max-height:100%;border-radius:var(--r-m);box-shadow:0 var(--sp-4) var(--sp-10) rgba(20,20,40,.35)}
