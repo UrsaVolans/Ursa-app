@@ -59,8 +59,6 @@ function renderProject(){
     body.append(v);
   }
   else { const v = document.createElement('button'); v.className = 'pjaddv'; v.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить видение'; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
-  /* заметки в режиме данных: строка и последняя заметка (9.4) */
-  body.append(pjNotesLatest(p));
   /* плашки */
   const stats = document.createElement('div'); stats.className = 'pjstats';
   [['Затрачено', s.min ? fmtMin(s.min) : '--'], ['Сделано', s.done || '--'], ['Привычки', '--']].forEach(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('small'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(a, b); stats.append(d); });
