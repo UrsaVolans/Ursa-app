@@ -323,7 +323,8 @@ function fillTasks(){
       add.innerHTML = '<i></i>Добавить задачу';
       add.addEventListener('click', () => addIn(g));
     }
-    part.append(add);
+    if(habitOnly) part.insertBefore(add, list);   // в «Привычках» кнопка всегда первой, чтобы не уезжала вниз (05.12)
+    else part.append(add);
     box.append(part);
   });
   if(!groups.length){

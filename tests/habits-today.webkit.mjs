@@ -245,6 +245,20 @@ try {
   }
   console.log('OK: режим «Все / Задачи / Привычки» сохраняется после обновления');
 
+  // 13. срок привычки и кнопка «Добавить» первой
+  const term = await page.evaluate(() => {
+    const on = (h, d) => habitOnDay(h, d), base = { id: 'x', weekdays: [] };
+    const a = Object.assign({ startDate: '2026-11-10' }, base);
+    const b = Object.assign({ startDate: '2026-11-10', archived: true, endDate: '2026-11-20' }, base);
+    const old = Object.assign({ createdAt: '2026-11-10T12:00:00' }, base);
+    return [on(a, '2026-11-09'), on(a, '2026-11-10'), on(b, '2026-11-15'), on(b, '2026-11-20'), on(b, '2026-11-21'), on(old, '2026-11-09'), on(old, '2026-11-10')];
+  });
+  assert.deepEqual(term, [false, true, true, true, false, false, true], 'Привычка видна с дня назначения по день окончания');
+  await filter('habits');
+  const first = await page.locator('#parts .part').evaluateAll(ps => ps.map(p => p.children[1].classList.contains('add')));
+  assert.ok(first.length && first.every(Boolean), '«Добавить привычку» стоит перед карточками');
+  console.log('OK: срок привычки и кнопка первой');
+
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
   console.log('Все проверки 11.2 пройдены: WebKit, iPhone 390×844, hasTouch.');
 } finally {

@@ -24,7 +24,22 @@ async function setHabitMark(habitId, day, patch){
 /* ===== На «Сегодня» (11.2): карточки, прогресс и отметки ===== */
 const HABIT_IC = '<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>';
 const habitWeekday = day => (new Date(day + 'T12:00').getDay() + 6) % 7;
-const habitOnDay = (h, day) => !h.archived && (!h.weekdays || !h.weekdays.length || h.weekdays.includes(habitWeekday(day)));
+/* Срок привычки (05.12): видна с дня назначения (startDate) по день, когда её закончили (endDate, «в архиве»), включительно.
+   У старых записей полей нет: начало — день создания или самая ранняя отметка, конец — день последней правки архивной. */
+const habitDayOf = iso => { const t = Date.parse(iso || ''); return isNaN(t) ? '' : ymd(new Date(t - DAY_START_H * 3600e3)); };
+function habitStart(h){
+  if(h.startDate) return h.startDate;
+  let s = habitDayOf(h.createdAt);
+  if(s) for(const m of data.habitMarks.values()) if(m.habitId === h.id && !m.deletedAt && m.day < s) s = m.day;
+  return s;
+}
+const habitEnd = h => h.archived ? h.endDate || habitDayOf(h.updatedAt) : '';
+function habitOnDay(h, day){
+  const start = habitStart(h), end = habitEnd(h);
+  if(start && day < start) return false;
+  if(h.archived && (!end || day > end)) return false;
+  return !h.weekdays || !h.weekdays.length || h.weekdays.includes(habitWeekday(day));
+}
 const habitValue = (id, day) => { const m = habitMarkOf(id, day); return m ? +m.value || 0 : 0; };
 const habitSlip = (id, day) => { const m = habitMarkOf(id, day); return !!(m && m.slip); };
 const habitDone = (h, day) => h.dir === 'quit' ? !habitSlip(h.id, day) : habitValue(h.id, day) >= (h.goal || 1);
@@ -207,6 +222,9 @@ $('#hbSave').addEventListener('click', async () => {
   const rec = Object.assign({}, cur || {order:1 + Math.max(0, ...liveHabits().map(h => h.order || 0))}, {
     title, kind:hb.kind, dir:hb.dir, goal, unit:hb.kind === 'amount' ? $('#hbUnit').value.trim() : hb.kind === 'time' ? 'мин' : '',
     weekdays:[...hb.weekdays].sort((a, b) => a - b), dayPart:hb.part, color:hb.color, sphereIds:[...hb.spheres], projectId:hb.projectId || null, archived:hb.archived});
+  if(!cur) rec.startDate = $('#v-today').classList.contains('on') && selDay ? ymd(selDay) : todayKey();   // с какого дня назначена
+  const lastDay = [todayKey(), rec.startDate || ''].sort()[1];
+  rec.endDate = !rec.archived ? null : cur && cur.archived ? habitEnd(cur) || lastDay : lastDay;
   if(await put('habits', rec)){ closeSheets(); hb = null; fillTasks(); toast(cur ? 'Сохранено' : 'Привычка добавлена 🌱'); }
 });
 $('#hbDel').addEventListener('click', async () => {
