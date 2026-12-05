@@ -268,6 +268,11 @@ try {
   await filter('habits');
   const first = await page.locator('#parts .part').evaluateAll(ps => ps.map(p => p.children[1].classList.contains('add')));
   assert.ok(first.length && first.every(Boolean), '«Добавить привычку» стоит перед карточками');
+  for (const f of ['all', 'tasks']) {
+    await filter(f);
+    const ok = await page.locator('#parts .part').evaluateAll(ps => ps.map(p => p.children[1].classList.contains('add')));
+    assert.ok(ok.length && ok.every(Boolean), 'Кнопка «Добавить» первой в режиме ' + f);
+  }
   console.log('OK: срок привычки и кнопка первой');
 
   // 14. «Сейчас / Потом»: сделанное — в конце «Потом», снятая отметка возвращает в «Сейчас» (#126)
