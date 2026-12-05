@@ -268,18 +268,26 @@ function fillTasks(){
   if(typeof data === 'undefined' || tdrag) return;
   paintDayDots();
   paintModeBtn();
-  if(dayFilter === 'habits'){
-    const box = $('#parts'); box.textContent = '';
-    const e = document.createElement('div'); e.className = 'part';
-    const p = document.createElement('p'); p.className = 'nowhint'; p.textContent = 'Привычек пока нет — они появятся вместе с разделом привычек';
-    e.append(p); box.append(e);
-    renderTotal(ymd(selDay || nowDay()));
-    return;
-  }
   const day = ymd(selDay || nowDay()), mode = curMode(), ok = ORDER_KEY[mode];
+  const showTasks = dayFilter !== 'habits';
+  const showHabits = dayFilter !== 'tasks';
+  const habitOnly = dayFilter === 'habits';
   const sortK = t => t[ok] != null ? t[ok] : 1000 + (t.order || 0);
-  const items = [...data.tasks.values()].filter(t => !t.deletedAt && t.status !== 'cancelled' && t.date === day && !inactiveTask(t));
-  const groups = groupsFor(mode, items);
+  const items = showTasks ? [...data.tasks.values()].filter(t => !t.deletedAt && t.status !== 'cancelled' && t.date === day && !inactiveTask(t)) : [];
+  let groups = groupsFor(mode, items);
+  /* Привычки (11.2): только по расписанию и не из архива.
+     В частях дня — рядом с делами, в остальных группировках — отдельным блоком сверху. */
+  if(showHabits){
+    const hs = liveHabits().filter(h => habitOnDay(h, day));
+    if(habitOnly){
+      groups = mode === 'parts'
+        ? groups.map(g => Object.assign(g, {habits:hs.filter(h => (h.dayPart || 'any') === g.key)})).filter(g => g.habits.length)
+        : (hs.length ? [{key:'habits', title:'Привычки', ic:HABIT_IC, items:[], habits:hs, habitAdd:true}] : []);
+    } else if(hs.length){
+      if(mode === 'parts') groups.forEach(g => { g.habits = hs.filter(h => (h.dayPart || 'any') === g.key); });
+      else groups.unshift({key:'habits', title:'Привычки', ic:HABIT_IC, items:[], habits:hs, habitAdd:true});
+    }
+  }
   const box = $('#parts'); box.textContent = ''; box.dataset.mode = mode;
   groups.forEach(g => {
     g.items.sort((a, b) => sortK(a) - sortK(b) || String(a.createdAt).localeCompare(String(b.createdAt)));
@@ -289,26 +297,45 @@ function fillTasks(){
     if(g.sphere){ ic.classList.add('gic'); glow(ic, g.sphere.color || COLORS[0], 10); ic.innerHTML = icSvg(g.sphere.icon, 18); }
     else ic.innerHTML = svgOf(g.ic, g.chev ? 16 : 18, g.chev ? 2.2 : 1.8);
     const h2 = document.createElement('h2'); h2.textContent = g.title.toUpperCase();
-    const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = g.items.length ? g.items.filter(t => t.status === 'done').length + '/' + g.items.length : '';
+    const habits = g.habits || [], total = g.items.length + habits.length;
+    const doneTotal = g.items.filter(t => t.status === 'done').length + habits.filter(h => habitDone(h, day)).length;
+    const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = total ? doneTotal + '/' + total : '';
     h2.append(cnt);
-    const plus = document.createElement('button'); plus.className = 'round'; plus.setAttribute('aria-label', 'Добавить в «' + g.title + '»'); plus.innerHTML = svgOf(GIC.plus, 18, 2);
-    plus.addEventListener('click', () => addIn(g));
+    const plus = document.createElement('button'); plus.className = 'round'; plus.innerHTML = svgOf(GIC.plus, 18, 2);
+    if(habitOnly){
+      plus.setAttribute('aria-label', 'Добавить привычку в «' + g.title + '»');
+      plus.addEventListener('click', () => openHabitEd(null, mode === 'parts' ? {dayPart:g.key} : {}));
+    } else {
+      plus.setAttribute('aria-label', 'Добавить в «' + g.title + '»');
+      plus.addEventListener('click', () => addIn(g));
+    }
     head.append(ic, h2, plus);
     const list = document.createElement('div'); list.className = 'tasks'; list.dataset.list = g.key;
     g.items.forEach(t => list.append(taskCard(t, day, {mode, group:g.key})));
+    habits.forEach(h => list.append(habitCard(h, day, {mode, group:g.key})));
     part.append(head, list);
     if(g.key === 'now' && !g.items.length){ const h = document.createElement('p'); h.className = 'nowhint'; h.textContent = 'Перетащи сюда 1–3 дела из «Потом»'; part.append(h); }
-    const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу'; add.addEventListener('click', () => addIn(g));
+    const add = document.createElement('button'); add.className = 'add';
+    if(habitOnly){
+      add.innerHTML = '<i></i>Добавить привычку';
+      add.addEventListener('click', () => openHabitEd(null, mode === 'parts' ? {dayPart:g.key} : {}));
+    } else {
+      add.innerHTML = '<i></i>Добавить задачу';
+      add.addEventListener('click', () => addIn(g));
+    }
     part.append(add);
     box.append(part);
   });
   if(!groups.length){
     const e = document.createElement('div'); e.className = 'part';
-    const p = document.createElement('p'); p.className = 'nowhint'; p.textContent = 'На этот день дел нет';
-    const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу'; add.addEventListener('click', () => openTaskEd(null, 'any'));
+    const p = document.createElement('p'); p.className = 'nowhint'; p.textContent = habitOnly ? 'На этот день привычек нет' : 'На этот день дел нет';
+    const add = document.createElement('button'); add.className = 'add';
+    if(habitOnly){ add.innerHTML = '<i></i>Добавить привычку'; add.addEventListener('click', () => openHabitEd(null)); }
+    else { add.innerHTML = '<i></i>Добавить задачу'; add.addEventListener('click', () => openTaskEd(null, 'any')); }
     e.append(p, add); box.append(e);
   }
-  renderTotal(day);
+  if(habitOnly){ $('#total').hidden = true; }
+  else { $('#total').hidden = false; renderTotal(day); }
 }
 function renderTotal(day){
   const m = data.timeLogs.get(monthOf(day)), byTask = (m && m.days && m.days[day]) || {};

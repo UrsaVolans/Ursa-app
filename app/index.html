@@ -257,6 +257,15 @@
   <div class="cfbtns"><button class="btn danger" id="hbDel">Удалить</button><button class="btn" id="hbSave">Сохранить</button></div>
 </div>
 
+<div class="sheet" id="habitMark" role="dialog" aria-modal="true" aria-labelledby="hmTitle">
+  <div class="grab"></div>
+  <div class="sheethead"><h3 id="hmTitle">Привычка</h3><button class="round" data-close aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="datainfo" id="hmNow"></p>
+  <div class="chips" id="hmQuick"></div>
+  <div class="hm"><input class="hbnum" id="hmValue" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Сколько"><small id="hmUnit"></small></div>
+  <div class="cfbtns"><button class="btn" id="hmAdd">Добавить</button><button class="btn" id="hmSet">Ввести итог</button></div>
+</div>
+
 <div class="sheet" id="iconPick" role="dialog" aria-modal="true" aria-labelledby="ipTitle">
   <div class="grab"></div>
   <div class="sheethead"><h3 id="ipTitle">Выбор иконки</h3><button class="round" id="ipClose" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
