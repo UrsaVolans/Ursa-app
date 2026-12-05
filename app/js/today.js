@@ -197,8 +197,9 @@ function groupsFor(mode, items){
     return out;
   }
   if(mode === 'now') return [
-    {key:'now', title:'Сейчас', ic:GIC.now, items:items.filter(isNow), add:{now:true}},
-    {key:'later', title:'Потом', ic:GIC.later, items:items.filter(t => !isNow(t)), add:{}, dim:true}
+    /* сделанные — в конце «Потом» (#126); nowDay остаётся, снятая отметка возвращает дело в «Сейчас» */
+    {key:'now', title:'Сейчас', ic:GIC.now, items:items.filter(t => isNow(t) && t.status !== 'done'), add:{now:true}},
+    {key:'later', title:'Потом', ic:GIC.later, items:items.filter(t => !isNow(t) || t.status === 'done'), add:{}, dim:true}
   ];
   return PART_KEYS.map((k, i) => ({key:k, title:PARTS[i], ic:GIC.chevron, chev:true, items:items.filter(t => (t.dayPart || 'any') === k), add:{part:k}}));
 }
@@ -290,7 +291,7 @@ function fillTasks(){
   }
   const box = $('#parts'); box.textContent = ''; box.dataset.mode = mode;
   groups.forEach(g => {
-    g.items.sort((a, b) => sortK(a) - sortK(b) || String(a.createdAt).localeCompare(String(b.createdAt)));
+    g.items.sort((a, b) => (mode === 'now' ? (a.status === 'done') - (b.status === 'done') : 0) || sortK(a) - sortK(b) || String(a.createdAt).localeCompare(String(b.createdAt)));
     const part = document.createElement('div'); part.className = 'part' + (g.dim ? ' later' : ''); part.dataset.g = g.key;
     const head = document.createElement('div'); head.className = 'parthead';
     const ic = document.createElement('span'); ic.className = 'round'; ic.setAttribute('aria-hidden', 'true');
