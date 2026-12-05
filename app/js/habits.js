@@ -72,15 +72,9 @@ function habitCard(h, day, opt){
   const icon = document.createElement('span'); icon.className = 'hic'; icon.innerHTML = svgOf(HABIT_IC, 13, 2.4);
   const body = document.createElement('button'); body.className = 'tbody';
   const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = h.title || 'Без названия'; body.append(tt);
-  const sps = (h.sphereIds || []).map(sphereOf).filter(Boolean), project = projectOf(h.projectId);
-  if(sps.length || project){
-    const meta = document.createElement('span'); meta.className = 'meta';
-    if(sps.length){
-      const dot = document.createElement('i'); dot.style.background = sps[0].color;
-      meta.append(dot, document.createTextNode(sps[0].title + (sps.length > 1 ? ' +' + (sps.length - 1) : '')));
-    }
-    if(project) meta.append(document.createTextNode((sps.length ? ' · ' : '') + (project.title || 'Без названия')));
-    body.append(meta);
+  const project = projectOf(h.projectId);
+  if(project){   // сферу на карточке не пишем — так она ниже (05.12)
+    const meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = project.title || 'Без названия'; body.append(meta);
   }
   const bar = document.createElement('span'); bar.className = 'hweek'; bar.setAttribute('aria-label', 'Прогресс по дням недели');
   habitWeek(day).forEach(d => {
@@ -114,6 +108,7 @@ function habitCard(h, day, opt){
   right.append(val);
   c.append(icon, body, right);
   const wrap = document.createElement('div'); wrap.className = 'twrap' + (done ? ' done' : ''); wrap.dataset.id = h.id; wrap.append(c);
+  if(!opt.noDrag) bindLongPress(wrap, {start:y => startTaskDrag(y, wrap), move:moveTaskDrag, end:endTaskDrag});
   return wrap;
 }
 const HOLD_MS = 500;

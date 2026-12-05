@@ -178,7 +178,11 @@ const isNow = t => !!t.nowDay && t.nowDay === t.date;
 /* дела замороженного, завершённого или отменённого проекта не видны в «Сегодня» и не переносятся */
 const inactiveTask = t => { if(!t.projectId) return false; const p = data.projects.get(t.projectId); return !!p && !p.deletedAt && !!p.status && p.status !== 'active'; };
 const projectOf = id => { const p = id && data.projects.get(id); return p && !p.deletedAt ? p : null; };
-function groupsFor(mode, items){
+/* Привычки живут в тех же группах, что и дела (05.12): эти помощники понимают и то и другое */
+const isHabit = x => data.habits.get(x.id) === x;
+const doneOn = (x, day) => isHabit(x) ? x.dir !== 'quit' && habitDone(x, day) : x.status === 'done';
+const nowOn = (x, day) => isHabit(x) ? x.nowDay === day : isNow(x);
+function groupsFor(mode, items, day){
   if(mode === 'spheres' || mode === 'projects'){
     const by = new Map(), none = [];
     items.forEach(t => {
@@ -198,16 +202,16 @@ function groupsFor(mode, items){
   }
   if(mode === 'now') return [
     /* сделанные — в конце «Потом» (#126); nowDay остаётся, снятая отметка возвращает дело в «Сейчас» */
-    {key:'now', title:'Сейчас', ic:GIC.now, items:items.filter(t => isNow(t) && t.status !== 'done'), add:{now:true}},
-    {key:'later', title:'Потом', ic:GIC.later, items:items.filter(t => !isNow(t) || t.status === 'done'), add:{}, dim:true}
+    {key:'now', title:'Сейчас', ic:GIC.now, items:items.filter(t => nowOn(t, day) && !doneOn(t, day)), add:{now:true}},
+    {key:'later', title:'Потом', ic:GIC.later, items:items.filter(t => !nowOn(t, day) || doneOn(t, day)), add:{}, dim:true}
   ];
   return PART_KEYS.map((k, i) => ({key:k, title:PARTS[i], ic:GIC.chevron, chev:true, items:items.filter(t => (t.dayPart || 'any') === k), add:{part:k}}));
 }
 function addIn(g){ openTaskEd(null, g.add.part || 'any', null, {sphereIds:g.add.sphereIds, projectId:g.add.projectId, now:g.add.now}); }
 /* Что меняется у дела, когда его перетаскивают в другую группу */
-function dropPatch(mode, key, from, t){
+function dropPatch(mode, key, from, t, day){
   if(mode === 'parts') return {dayPart:key};
-  if(mode === 'now') return {nowDay:key === 'now' ? t.date : null};
+  if(mode === 'now') return {nowDay:key === 'now' ? (isHabit(t) ? day : t.date) : null};
   if(key === from) return {};
   if(mode === 'projects') return {projectId:key === 'none' ? null : key};
   const cur = (t.sphereIds || []).filter(x => sphereOf(x));
@@ -275,51 +279,41 @@ function fillTasks(){
   const habitOnly = dayFilter === 'habits';
   const sortK = t => t[ok] != null ? t[ok] : 1000 + (t.order || 0);
   const items = showTasks ? [...data.tasks.values()].filter(t => !t.deletedAt && t.status !== 'cancelled' && t.date === day && !inactiveTask(t)) : [];
-  let groups = groupsFor(mode, items);
-  /* Привычки (11.2): только по расписанию и не из архива.
-     В частях дня — рядом с делами, в остальных группировках — отдельным блоком сверху. */
-  if(showHabits){
-    const hs = liveHabits().filter(h => habitOnDay(h, day));
-    if(habitOnly){
-      groups = mode === 'parts'
-        ? groups.map(g => Object.assign(g, {habits:hs.filter(h => (h.dayPart || 'any') === g.key)})).filter(g => g.habits.length)
-        : (hs.length ? [{key:'habits', title:'Привычки', ic:HABIT_IC, items:[], habits:hs, habitAdd:true}] : []);
-    } else if(hs.length){
-      if(mode === 'parts') groups.forEach(g => { g.habits = hs.filter(h => (h.dayPart || 'any') === g.key); });
-      else groups.unshift({key:'habits', title:'Привычки', ic:HABIT_IC, items:[], habits:hs, habitAdd:true});
-    }
-  }
+  /* Привычки (11.2): только по расписанию и не из архива. Группируются и перетаскиваются вместе с делами. */
+  const hs = showHabits ? liveHabits().filter(h => habitOnDay(h, day)) : [];
+  let groups = groupsFor(mode, [...items, ...hs], day);
+  if(habitOnly) groups = !hs.length ? [] : mode === 'now' ? groups : groups.filter(g => g.items.length);
   const box = $('#parts'); box.textContent = ''; box.dataset.mode = mode;
   groups.forEach(g => {
-    g.items.sort((a, b) => (mode === 'now' ? (a.status === 'done') - (b.status === 'done') : 0) || sortK(a) - sortK(b) || String(a.createdAt).localeCompare(String(b.createdAt)));
+    g.items.sort((a, b) => (mode === 'now' ? doneOn(a, day) - doneOn(b, day) : 0) || sortK(a) - sortK(b) || String(a.createdAt).localeCompare(String(b.createdAt)));
     const part = document.createElement('div'); part.className = 'part' + (g.dim ? ' later' : ''); part.dataset.g = g.key;
     const head = document.createElement('div'); head.className = 'parthead';
     const ic = document.createElement('span'); ic.className = 'round'; ic.setAttribute('aria-hidden', 'true');
     if(g.sphere){ ic.classList.add('gic'); glow(ic, g.sphere.color || COLORS[0], 10); ic.innerHTML = icSvg(g.sphere.icon, 18); }
     else ic.innerHTML = svgOf(g.ic, g.chev ? 16 : 18, g.chev ? 2.2 : 1.8);
     const h2 = document.createElement('h2'); h2.textContent = g.title.toUpperCase();
-    const habits = g.habits || [], total = g.items.length + habits.length;
-    const doneTotal = g.items.filter(t => t.status === 'done').length + habits.filter(h => habitDone(h, day)).length;
+    const total = g.items.length;
+    const doneTotal = g.items.filter(t => isHabit(t) ? habitDone(t, day) : t.status === 'done').length;
     const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = total ? doneTotal + '/' + total : '';
     h2.append(cnt);
+    const habitPreset = {dayPart:g.add.part, sphereIds:g.add.sphereIds, projectId:g.add.projectId};
     const plus = document.createElement('button'); plus.className = 'round'; plus.innerHTML = svgOf(GIC.plus, 18, 2);
     if(habitOnly){
       plus.setAttribute('aria-label', 'Добавить привычку в «' + g.title + '»');
-      plus.addEventListener('click', () => openHabitEd(null, mode === 'parts' ? {dayPart:g.key} : {}));
+      plus.addEventListener('click', () => openHabitEd(null, habitPreset));
     } else {
       plus.setAttribute('aria-label', 'Добавить в «' + g.title + '»');
       plus.addEventListener('click', () => addIn(g));
     }
     head.append(ic, h2, plus);
     const list = document.createElement('div'); list.className = 'tasks'; list.dataset.list = g.key;
-    g.items.forEach(t => list.append(taskCard(t, day, {mode, group:g.key})));
-    habits.forEach(h => list.append(habitCard(h, day, {mode, group:g.key})));
+    g.items.forEach(t => list.append((isHabit(t) ? habitCard : taskCard)(t, day, {mode, group:g.key})));
     part.append(head, list);
-    if(g.key === 'now' && !g.items.length){ const h = document.createElement('p'); h.className = 'nowhint'; h.textContent = 'Перетащи сюда 1–3 дела из «Потом»'; part.append(h); }
+    if(g.key === 'now' && !g.items.length){ const h = document.createElement('p'); h.className = 'nowhint'; h.textContent = 'Перетащи сюда 1–3 ' + (habitOnly ? 'привычки' : 'дела') + ' из «Потом»'; part.append(h); }
     const add = document.createElement('button'); add.className = 'add';
     if(habitOnly){
       add.innerHTML = '<i></i>Добавить привычку';
-      add.addEventListener('click', () => openHabitEd(null, mode === 'parts' ? {dayPart:g.key} : {}));
+      add.addEventListener('click', () => openHabitEd(null, habitPreset));
     } else {
       add.innerHTML = '<i></i>Добавить задачу';
       add.addEventListener('click', () => addIn(g));
@@ -398,10 +392,12 @@ async function endTaskDrag(){
   if(!target || !target.dataset.g){ fillTasks(); return; }
   const mode = curMode(), ok = ORDER_KEY[mode], key = target.dataset.g;
   const ids = (others || []).map(w => w.dataset.id); ids.splice(index, 0, wrap.dataset.id);
-  const t0 = data.tasks.get(wrap.dataset.id), patch = dropPatch(mode, key, from, t0);
-  ids.forEach((id, i) => { const t = data.tasks.get(id); if(t) data.tasks.set(id, Object.assign({}, t, {[ok]:i + 1}, id === t0.id ? patch : {})); });
+  const day = ymd(selDay || nowDay()), boxOf = id => data.tasks.has(id) ? 'tasks' : 'habits', recOf = id => data[boxOf(id)].get(id);
+  const t0 = recOf(wrap.dataset.id), patch = dropPatch(mode, key, from, t0, day);
+  if(isHabit(t0) && t0.archived) patch.endDate = habitEnd(t0);   // правка не должна сдвинуть день окончания
+  ids.forEach((id, i) => { const t = recOf(id); if(t) data[boxOf(id)].set(id, Object.assign({}, t, {[ok]:i + 1}, id === t0.id ? patch : {})); });
   fillTasks();
-  for(const id of ids){ const t = data.tasks.get(id); if(t) await put('tasks', t); }
+  for(const id of ids){ const t = recOf(id); if(t) await put(boxOf(id), t); }
 }
 
 function renderThemes(){
