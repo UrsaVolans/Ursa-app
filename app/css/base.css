@@ -178,7 +178,23 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .round.sm[hidden]{display:none}
 .mrow svg{flex:none;color:var(--ink2)}.mrow.red svg{color:#A12C2C}
 .round.sm[aria-pressed=true],.round.sm[aria-expanded=true]{background:var(--sel);color:#fff}
-.spent{flex:1;font-size:var(--fs-ui);color:var(--ink2);padding-left:var(--sp-2)}
+.tbar .chip{padding:0 var(--sp-5);flex:none}
+.tbar .spent[aria-expanded=true]{background:var(--sel);color:#fff}
+.tgap{flex:1}
+.ttime{justify-content:flex-start}
+/* «Когда» и сферы значками (#90): у выбранного рядом название */
+.whenrow{margin-bottom:var(--sp-4)}
+.chips .chip.icchip{min-width:var(--btn-m);padding:0 var(--sp-5);justify-content:center;gap:0;flex:none}
+.icchip span{max-width:0;overflow:hidden;white-space:nowrap}
+.icchip[aria-pressed=true]{padding:0 var(--sp-7)}
+.icchip[aria-pressed=true] span{max-width:60vw;margin-left:var(--sp-4)}
+.icchip.grow[aria-pressed=true] span{animation:icgrow .25s ease}
+@keyframes icgrow{from{max-width:0;margin-left:0}to{max-width:40vw}}
+.icchip[aria-pressed=true] svg{color:#fff!important}
+.sphhead{display:flex;align-items:center;justify-content:space-between}
+.sphsw{flex:none}
+.sphsw button{min-width:var(--sp-10);height:var(--sp-10)}
+.chips.sphdots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .btn.tdone{width:auto;min-height:var(--btn-m);padding:0 var(--sp-7);background:var(--sel)}
 .tt-in{font-size:var(--fs-input);font-weight:600}
 textarea.field{resize:vertical;min-height:var(--btn-l);line-height:1.4}
