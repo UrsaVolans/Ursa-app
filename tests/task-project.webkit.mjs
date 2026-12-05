@@ -105,7 +105,7 @@ try {
   await page.locator('[data-project="project-book"]').tap();
   assert.equal(await page.locator('#tProjectName').textContent(), 'Книга');
   assert.equal(await page.locator('#tProject').getAttribute('aria-pressed'), 'true');
-  assert.deepEqual(await selectedSpheres(), ['Работа', 'Творчество'], 'Сферы проекта добавились, прежняя сфера осталась');
+  assert.deepEqual((await selectedSpheres()).sort(), ['Работа', 'Творчество'], 'Сферы проекта добавились, прежняя сфера осталась');
   await saveTask();
   await page.waitForFunction(() => data.tasks.get('task-main').projectId === 'project-book');
   assert.deepEqual(docs.get('tasks/task-main').sphereIds, ['sphere-craft', 'sphere-work']);

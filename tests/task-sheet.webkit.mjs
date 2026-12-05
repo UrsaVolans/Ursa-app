@@ -98,7 +98,18 @@ try {
       await page.locator('#taskEd').screenshot({ path: '/tmp/sheet-a.png' });
       await tap(page.locator('#tSpheres .sphmore'));
       assert.ok(await page.locator('#tSpheres').evaluate(el => el.getAnimations({ subtree: true }).length) > 0, 'Раскрытие с анимацией');
-      assert.equal(await page.locator('#tSpheres .chip').count(), 6, 'Раскрылись все');
+      assert.equal(await page.locator('#tSpheres .chip[data-id]').count(), 6, 'Раскрылись все');
+      await page.waitForTimeout(600);
+      const order = () => page.locator('#tSpheres .chip[data-id]').evaluateAll(x => x.map(c => c.dataset.id));
+      const was = await order();
+      await tap(chip('#tSpheres', 'Деньги'));
+      assert.deepEqual(await order(), was, 'Пока выбираешь, порядок стоит на месте');
+      await tap(page.locator('#tSpheres .sphmore', { hasText: 'свернуть' }));
+      await page.waitForTimeout(700);
+      assert.equal((await order())[0], 'sphere-5', 'Выбранная — первой');
+      assert.equal((await order()).length, 4, 'Выбранная и три последние');
+      await tap(chip('#tSpheres', 'Деньги'));
+      await tap(page.locator('#tSpheres .sphmore', { hasText: 'ещё' }));
       await page.waitForTimeout(600);
     }
     await page.locator('#tTitle').fill('Выдуманное дело ' + v);
