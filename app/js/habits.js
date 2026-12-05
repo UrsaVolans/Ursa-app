@@ -69,7 +69,7 @@ function habitCard(h, day, opt){
   const c = document.createElement('div');
   c.className = 'card task habit' + (done ? ' done' : '') + (slip ? ' slip' : '');
   c.dataset.id = h.id; c.style.borderColor = h.color; c.style.setProperty('--hc', h.color);
-  const icon = document.createElement('span'); icon.className = 'hic'; icon.innerHTML = svgOf(HABIT_IC, 22, 2);
+  const icon = document.createElement('span'); icon.className = 'hic'; icon.innerHTML = svgOf(HABIT_IC, 13, 2.4);
   const body = document.createElement('button'); body.className = 'tbody';
   const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = h.title || 'Без названия'; body.append(tt);
   const sps = (h.sphereIds || []).map(sphereOf).filter(Boolean), project = projectOf(h.projectId);
