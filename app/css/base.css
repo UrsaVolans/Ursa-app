@@ -191,10 +191,6 @@ html[data-skin=B] .sheet .task,html[data-skin=C] .sheet .task{background:#FAFAFB
 .icchip.grow[aria-pressed=true] span{animation:icgrow .25s ease}
 @keyframes icgrow{from{max-width:0;margin-left:0}to{max-width:40vw}}
 .icchip[aria-pressed=true] svg{color:#fff!important}
-.sphhead{display:flex;align-items:center;justify-content:space-between}
-.sphsw{flex:none}
-.sphsw button{min-width:var(--sp-10);height:var(--sp-10)}
-.chips.sphdots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .btn.tdone{width:auto;min-height:var(--btn-m);padding:0 var(--sp-7);background:var(--sel)}
 .tt-in{font-size:var(--fs-input);font-weight:600}
 textarea.field{resize:vertical;min-height:var(--btn-l);line-height:1.4}
