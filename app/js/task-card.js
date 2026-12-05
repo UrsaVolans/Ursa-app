@@ -2,6 +2,32 @@
 /* ===== Карточка дела: создание и правка ===== */
 const PART_NAMES = {morning:'Утро', day:'День', evening:'Вечер', any:'Любое время'};
 let ed = null;
+/* «Когда» значками (#90): у выбранного рядом название */
+const WHEN_IC = {
+  today:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.6"/>',
+  tomorrow:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15h6m-2-2 2 2-2 2"/>',
+  none:'<rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-dasharray="3 2.6"/>',
+  custom:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 12.5v5M9.5 15h5"/>',
+  morning:'<path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 3v5m-2.5-2.5L12 3l2.5 2.5"/>',
+  day:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  evening:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  any:'<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.2"/>'
+};
+let sphereView = lsGet('lifeapp.sphereView') === 'b' ? 'b' : 'a';   // два вида сфер на пробу (#90): выберет Марина, лишний уберём
+function iconChip(el, key, label, pressed){
+  el.className = 'chip icchip' + (ed.grow === key ? ' grow' : '');
+  el.setAttribute('aria-pressed', String(pressed)); el.setAttribute('aria-label', label); el.dataset.k = key;
+  el.innerHTML = svgOf(WHEN_IC[key], 20, 1.8) + '<span></span>';
+  el.querySelector('span').textContent = label;
+}
+/* 3 последние использованные сферы; если дел мало — добираем по порядку */
+function recentSpheres(){
+  const out = new Set();
+  [...data.tasks.values()].filter(t => !t.deletedAt).sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))
+    .forEach(t => (t.sphereIds || []).forEach(id => { if(out.size < 3 && sphereOf(id)) out.add(id); }));
+  liveSpheres().forEach(sp => { if(out.size < 3) out.add(sp.id); });
+  return out;
+}
 function plusDays(day, n){ const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); }
 function openTaskEd(id, part, from, preset){
   const t = id ? data.tasks.get(id) : null;
@@ -11,6 +37,8 @@ function openTaskEd(id, part, from, preset){
         delta:0, spentDay:t && t.date ? t.date : day, from:from || null};
   if(!t && preset && 'date' in preset) ed.date = preset.date;
   if(!t && preset){ (preset.sphereIds || []).filter(x => sphereOf(x)).forEach(x => ed.spheres.add(x)); ed.projectId = preset.projectId || null; ed.now = !!preset.now; ed.softSphere = [...ed.spheres][0] || null; }
+  ed.shown = new Set([...ed.spheres, ...recentSpheres()]); ed.allSpheres = false;
+  $('#tTime').hidden = true; $('#tSpent').setAttribute('aria-expanded', 'false');
   ed.baseSpent = id ? spentOn(id, ed.spentDay) : 0;
   $('#tTitle').value = t ? t.title || '' : ''; $('#tNote').value = t ? t.note || '' : ''; paintNoteLinks();
   closePop();
@@ -23,28 +51,37 @@ function openTaskEd(id, part, from, preset){
 }
 function paintEd(){
   const spent = ed.baseSpent + ed.delta;
+  $('#tSpent').textContent = fmtMin(spent); $('#tSpent').setAttribute('aria-label', 'Затрачено ' + fmtMin(spent) + ', ввести вручную');
   if(![document.activeElement].some(x => x && (x.id === 'tH' || x.id === 'tM'))){ $('#tH').value = Math.floor(spent / 60) || ''; $('#tM').value = spent % 60 || ''; }
   $('#tInbox').setAttribute('aria-pressed', String(!ed.spheres.size && !ed.projectId));
   const today = todayKey(), tom = plusDays(today, 1);
-  const when = [['Сегодня', today], ['Завтра', tom], ['Без даты', null]];
   const box = $('#tWhen'); box.textContent = '';
-  when.forEach(([label, v]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', String(ed.date === v)); b.addEventListener('click', () => { ed.date = v; paintEd(); }); box.append(b); });
+  [['today', 'Сегодня', today], ['tomorrow', 'Завтра', tom], ['none', 'Без даты', null]].forEach(([k, label, v]) => {
+    const b = document.createElement('button'); iconChip(b, k, label, ed.date === v);
+    b.addEventListener('click', () => { ed.date = v; ed.grow = k; paintEd(); }); box.append(b); });
   const custom = ed.date && ed.date !== today && ed.date !== tom;
-  const dc = document.createElement('label'); dc.className = 'chip datechip'; dc.setAttribute('aria-pressed', String(!!custom)); dc.textContent = 'С датой';
+  const dc = document.createElement('label'); iconChip(dc, 'custom', 'С датой', !!custom); dc.classList.add('datechip');
   const di = document.createElement('input'); di.type = 'date'; di.value = ed.date || ''; di.setAttribute('aria-label', 'Выбрать дату');
-  di.addEventListener('change', () => { ed.date = di.value || null; paintEd(); });
+  di.addEventListener('change', () => { ed.date = di.value || null; ed.grow = 'custom'; paintEd(); });
   dc.append(di); box.append(dc);
   if(custom){ const l = document.createElement('p'); l.className = 'whenline'; l.textContent = new Date(ed.date + 'T12:00').toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'}); box.append(l); }
   const pb = $('#tPart'); pb.textContent = '';
-  PART_KEYS.forEach(k => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = PART_NAMES[k]; b.setAttribute('aria-pressed', String(ed.part === k)); b.addEventListener('click', () => { ed.part = k; paintEd(); }); pb.append(b); });
-  const sb = $('#tSpheres'); sb.textContent = '';
-  liveSpheres().forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(ed.spheres.has(sp.id)));
-    const dot = document.createElement('i'); dot.style.background = sp.color; b.append(dot, document.createTextNode(sp.title));
+  PART_KEYS.forEach(k => { const b = document.createElement('button'); iconChip(b, k, PART_NAMES[k], ed.part === k); b.addEventListener('click', () => { ed.part = k; ed.grow = k; paintEd(); }); pb.append(b); });
+  const sb = $('#tSpheres'); const left = sb.scrollLeft; sb.textContent = ''; sb.classList.toggle('sphdots', sphereView === 'b');
+  document.querySelectorAll('#tSphView [data-sv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === sphereView)));
+  const all = liveSpheres(), list = sphereView === 'b' || ed.allSpheres ? all : all.filter(sp => ed.shown.has(sp.id) || ed.spheres.has(sp.id));
+  list.forEach(sp => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', String(ed.spheres.has(sp.id)));
+    const name = document.createElement('span'); name.textContent = sp.title;
+    if(sphereView === 'b'){ b.classList.add('icchip'); b.setAttribute('aria-label', sp.title); b.innerHTML = icSvg(sp.icon, 20); b.firstElementChild.style.color = sp.color; }
+    else { const dot = document.createElement('i'); dot.style.background = sp.color; b.append(dot); }
+    b.append(name);
     b.addEventListener('click', () => {
       /* сфера группы, из которой нажали «+», — только подсказка: первый выбор другой сферы её заменяет (29.11) */
       if(ed.softSphere && sp.id !== ed.softSphere && ed.spheres.size === 1 && ed.spheres.has(ed.softSphere)) ed.spheres.clear();
       ed.softSphere = null;
       ed.spheres.has(sp.id) ? ed.spheres.delete(sp.id) : ed.spheres.add(sp.id); paintEd(); }); sb.append(b); });
+  if(list.length < all.length){ const m = document.createElement('button'); m.className = 'chip sphmore'; m.textContent = 'ещё…'; m.addEventListener('click', () => { ed.allSpheres = true; paintEd(); }); sb.append(m); }
+  sb.scrollLeft = left;
   if(!liveSpheres().length){ const p = document.createElement('p'); p.className = 'datainfo'; p.textContent = 'Сфер пока нет — дело попадёт во входящие'; sb.append(p); }
   const project = projectOf(ed.projectId);
   $('#tProjectName').textContent = project ? project.title || 'Без названия' : 'Без проекта';
@@ -85,13 +122,18 @@ function openTaskProjects(){
   appendChoice(null); taskProjectChoices().forEach(appendChoice);
   box.hidden = false; $('#tProject').setAttribute('aria-expanded', 'true');
 }
+$('#tSpent').addEventListener('click', () => {
+  const box = $('#tTime'); box.hidden = !box.hidden; $('#tSpent').setAttribute('aria-expanded', String(!box.hidden));
+  if(!box.hidden) $('#tH').focus();
+});
+$('#tSphView').addEventListener('click', e => { const b = e.target.closest('[data-sv]'); if(!b || !ed) return; sphereView = b.dataset.sv; lsSet('lifeapp.sphereView', sphereView); paintEd(); });
 $('#tMinus').addEventListener('click', () => { if(!ed) return; ed.delta = Math.max(-ed.baseSpent, ed.delta - 15); paintEd(); });
 $('#tPlus').addEventListener('click', () => { if(!ed) return; ed.delta += 15; paintEd(); });
 function closePop(){
   $('#tMoreBox').hidden = true; $('#tMore').setAttribute('aria-expanded', 'false');
   $('#tProjectPop').hidden = true; $('#tProject').setAttribute('aria-expanded', 'false');
 }
-function readHM(){ if(!ed) return; const v = Math.max(0, (parseInt($('#tH').value, 10) || 0) * 60 + (parseInt($('#tM').value, 10) || 0)); ed.delta = v - ed.baseSpent; const sp = v; }
+function readHM(){ if(!ed) return; const v = Math.max(0, (parseInt($('#tH').value, 10) || 0) * 60 + (parseInt($('#tM').value, 10) || 0)); ed.delta = v - ed.baseSpent; $('#tSpent').textContent = fmtMin(v); }
 ['#tH','#tM'].forEach(id => { $(id).addEventListener('input', readHM); $(id).addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } }); });
 document.addEventListener('pointerdown', e => {
   if(!$('#tMoreBox').hidden && !e.target.closest('#tMoreBox,#tMore')) closePop();

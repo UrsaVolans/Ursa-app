@@ -170,28 +170,29 @@
   <div class="seg kindsw" id="tKind" role="group" aria-label="Что создать" hidden><button aria-pressed="true" data-k="task">Дело</button><button aria-pressed="false" data-k="habit">Привычка</button></div>
   <div class="tbar">
     <button class="chip" id="tMinus">−15м</button>
+    <button class="chip spent" id="tSpent" aria-expanded="false" aria-controls="tTime">0м</button>
     <button class="chip" id="tPlus">+15м</button>
-    <span class="spent" id="tSpent"></span>
+    <span class="tgap"></span>
     <button class="round sm" id="tInbox" aria-label="Во входящие" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></button>
     <button class="round sm" id="tMore" aria-label="Ещё" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
     <button class="btn tdone" id="tDone">Готово</button>
   </div>
-  <input class="field tt-in" id="tTitle" placeholder="Что сделать?" maxlength="200" autocomplete="off" enterkeyhint="done">
-  <textarea class="field" id="tNote" rows="2" placeholder="Заметка — ссылка, подробности…"></textarea>
-  <div class="chips notelinks" id="tNoteLinks" hidden></div>
-  <div class="hm inline"><span class="hml">Затрачено</span>
+  <div class="hm ttime" id="tTime" hidden>
     <input id="tH" type="number" inputmode="numeric" min="0" max="23" placeholder="0" aria-label="Часы"><small>ч</small>
     <input id="tM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="Минуты"><small>мин</small>
   </div>
+  <input class="field tt-in" id="tTitle" placeholder="Что сделать?" maxlength="200" autocomplete="off" enterkeyhint="done">
+  <textarea class="field" id="tNote" rows="2" placeholder="Заметка — ссылка, подробности…"></textarea>
+  <div class="chips notelinks" id="tNoteLinks" hidden></div>
   <div id="tMoreBox" class="pop" role="menu" hidden>
     <button class="mrow" id="tNext" role="menuitem" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Сделать следующим шагом</span></button>
     <button class="mrow" id="tTomorrow" role="menuitem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M10 15h5m-2-2 2 2-2 2"/></svg><span>Перенести на завтра</span></button>
     <button class="mrow red" id="tDel" role="menuitem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span>Удалить</span></button>
   </div>
   <p class="label">Когда</p>
-  <div class="chips" id="tWhen"></div>
-  <div class="chips" id="tPart" style="margin-top:var(--sp-4)"></div>
-  <p class="label">Сферы</p>
+  <div class="chips whenrow" id="tWhen"></div>
+  <div class="chips whenrow" id="tPart"></div>
+  <div class="sphhead"><p class="label">Сферы</p><div class="seg sphsw" id="tSphView" role="group" aria-label="Вид сфер (на пробу)"><button data-sv="a">А</button><button data-sv="b">Б</button></div></div>
   <div class="chips" id="tSpheres"></div>
   <p class="label">Проект</p>
   <div class="task-project">
