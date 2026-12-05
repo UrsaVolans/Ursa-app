@@ -260,6 +260,11 @@
     <small id="hbUnitFix"></small>
     <input class="hbunit" id="hbUnit" maxlength="20" autocomplete="off" placeholder="Единица: км, л, шаги…" aria-label="Единица" hidden>
   </div>
+  <div class="hm" id="hbStepRow" hidden><span class="hml">Один тап добавляет</span>
+    <input class="hbnum" id="hbStep" type="number" inputmode="decimal" min="0" step="any" placeholder="—" aria-label="Шаг тапа">
+    <small id="hbStepUnit"></small>
+  </div>
+  <p class="label" id="hbStepHint" hidden>Пусто — тап по значению открывает ввод числа</p>
   <p class="label">Дни недели</p>
   <div class="wdays" id="hbDays" role="group" aria-label="Дни недели"></div>
   <p class="label">Часть дня</p>

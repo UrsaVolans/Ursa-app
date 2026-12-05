@@ -7,6 +7,7 @@
 .hm input.hbnum{width:calc(var(--btn-l) * 2)}
 .hm input.hbunit{flex:1;min-width:0;width:auto;text-align:left}
 .hm input[hidden]{display:none}
+.hm[hidden]{display:none}
 #habitEd .toggle{margin-top:var(--sp-7)}
 #habitEd .toggle[hidden]{display:none}
 
