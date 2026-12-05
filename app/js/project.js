@@ -6,7 +6,7 @@ const PJ_IC = {
   edit:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
   freeze:PSTAT.frozen.ic, cancel:PSTAT.cancelled.ic, flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
 };
-function openProject(id){ curProj = id; pjDoneOpen = false; show('project'); window.scrollTo({top:0}); }
+function openProject(id){ curProj = id; pjDoneOpen = false; pjNotesMode = false; show('project'); window.scrollTo({top:0}); }
 function pjHead(name, count, extra){
   const h = document.createElement('div'); h.className = 'parthead';
   const t = document.createElement('h2'); t.textContent = name.toUpperCase();
@@ -46,9 +46,21 @@ function renderProject(){
     right.append(dl);
   }
   row.append(meta, right); body.append(row);
-  /* видение */
-  if(p.vision){ const v = document.createElement('button'); v.className = 'pjvision'; v.textContent = p.vision; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
+  /* данные / заметки (9.4) */
+  body.append(pjNotesTab());
+  if(pjNotesMode){ body.append(pjNotesFeed(p)); return; }
+  /* видение — ссылки Obsidian показываются коротко и открываются тапом */
+  if(p.vision){
+    const v = document.createElement('div'); v.className = 'pjvision'; v.setAttribute('role', 'button'); v.tabIndex = 0;
+    linkifyNote(v, p.vision);
+    const open = e => { if(e && e.target.closest('a')) return; openProjEd(p.id); };
+    v.addEventListener('click', open);
+    v.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+    body.append(v);
+  }
   else { const v = document.createElement('button'); v.className = 'pjaddv'; v.innerHTML = svgOf(GIC.plus, 18, 2) + 'Добавить видение'; v.addEventListener('click', () => openProjEd(p.id)); body.append(v); }
+  /* заметки в режиме данных: строка и последняя заметка (9.4) */
+  body.append(pjNotesLatest(p));
   /* плашки */
   const stats = document.createElement('div'); stats.className = 'pjstats';
   [['Затрачено', s.min ? fmtMin(s.min) : '--'], ['Сделано', s.done || '--'], ['Привычки', '--']].forEach(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('small'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(a, b); stats.append(d); });
@@ -83,8 +95,6 @@ function renderProject(){
   const add = document.createElement('button'); add.className = 'add'; add.innerHTML = '<i></i>Добавить задачу';
   add.addEventListener('click', () => { if(canWrite()) openTaskEd(null, 'any', null, {projectId:p.id, sphereIds:(p.sphereIds || []).slice(), date:null}); });
   body.append(add);
-  /* заметки — место под 9.4 */
-  [['Заметки', 'Скоро — лента заметок проекта']].forEach(([n, t]) => { const sec = document.createElement('div'); sec.className = 'pjsec'; sec.append(pjHead(n)); const q = document.createElement('p'); q.className = 'soon'; q.textContent = t; sec.append(q); body.append(sec); });
   /* завершено */
   if(done.length){
     const sec = document.createElement('div'); sec.className = 'pjsec';

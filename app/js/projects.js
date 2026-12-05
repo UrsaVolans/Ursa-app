@@ -248,6 +248,7 @@ function openProjEd(id){
         year:p ? (+p.year || cy) : (projYear || cy), deadline:p ? p.deadline || null : null, status:p ? p.status || 'active' : 'active'};
   $('#peTitle').textContent = p ? 'Проект' : 'Новый проект';
   $('#peName').value = p ? p.title || '' : ''; $('#peVision').value = p ? p.vision || '' : ''; $('#peNote').value = p ? p.obsidianNote || '' : '';
+  paintPeNote();
   $('#peDel').hidden = !p;
   paintPe(); closeSheets(); openSheet('projEd');
   if(!p) setTimeout(() => $('#peName').focus(), 350);
