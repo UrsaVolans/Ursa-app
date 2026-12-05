@@ -234,6 +234,17 @@ try {
   assert.equal(await countOf('h-amount'), '10 000 из 10 000 шагов', 'Отметка количества пережила перезагрузку');
   console.log('OK: отметки сохраняются после перезагрузки');
 
+  // 12. выбранный режим переживает обновление (#117)
+  for (const f of ['habits', 'tasks', 'all']) {
+    await filter(f);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#boot.gone', { state: 'attached' });
+    await page.waitForTimeout(400);
+    assert.deepEqual(await page.locator('.filters .seg button[aria-pressed=true]').evaluateAll(b => b.map(x => x.dataset.f)), [f], 'После обновления нажат тот же режим: ' + f);
+    assert.equal(await page.locator('#parts .card.habit').count() > 0, f !== 'tasks', 'Привычки по режиму: ' + f);
+  }
+  console.log('OK: режим «Все / Задачи / Привычки» сохраняется после обновления');
+
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
   console.log('Все проверки 11.2 пройдены: WebKit, iPhone 390×844, hasTouch.');
 } finally {

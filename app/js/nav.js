@@ -24,12 +24,17 @@ function rememberScreen(){
   if(selDay) rec.day = ymd(selDay);
   if(projYear != null) rec.year = projYear;
   if(curProj) rec.projectId = curProj;
+  if(dayFilter !== 'all') rec.filter = dayFilter;   // «Все / Задачи / Привычки» (#117)
   ssSet('lifeapp.screen', JSON.stringify(rec));
 }
 function restoreScreen(){
   let rec = null;
   try { rec = JSON.parse(ssGet('lifeapp.screen') || 'null'); } catch(e){ rec = null; }
   if(!rec || !SCREEN_VIEWS.has(rec.view)) return;
+  if(rec.filter === 'tasks' || rec.filter === 'habits'){
+    dayFilter = rec.filter;
+    document.querySelectorAll('.filters .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === dayFilter)));
+  }
   if(typeof rec.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rec.day)){
     const [y, m, d] = rec.day.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
@@ -182,7 +187,7 @@ function pressGroup(sel, attr, after){
     if(after) after(b.dataset[attr]);
   }));
 }
-pressGroup('.filters .seg button','f', v => { dayFilter = v || 'all'; fillTasks(); });
+pressGroup('.filters .seg button','f', v => { dayFilter = v || 'all'; fillTasks(); rememberScreen(); });
 pressGroup('[data-pv]','pv', v => { projView = v === 'grid' ? 'grid' : 'big'; lsSet('lifeapp.projView', projView); renderProjects(); });
 let ibMode = 'in';
 const hasLiveSphere = t => (t.sphereIds || []).some(id => { const sp = data.spheres.get(id); return sp && !sp.deletedAt; });
