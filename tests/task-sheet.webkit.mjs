@@ -1,5 +1,5 @@
 // npm run test:task-sheet
-// #90: шторка дела — сферы (два вида), «Когда» значками, время тапом по цифре. Выдуманные данные.
+// #90: шторка дела — сферы свёрнуты, раскрытие с анимацией, «Когда» значками, время тапом по цифре. Выдуманные данные.
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -89,16 +89,17 @@ try {
   const filter = async f => { await tap(page.locator(`[data-f=${f}]`)); await page.waitForTimeout(150); };
 
   const chip = (box, name) => page.locator(box + ' .chip', { hasText: name });
-  for (const v of ['a', 'b']) {
+  for (const v of ['a']) {
     await tap(page.locator('#parts .add').first());
     await page.waitForSelector('#taskEd.on');
     await page.waitForTimeout(450);
-    await tap(page.locator(`#tSphView [data-sv=${v}]`));
     if (v === 'a') {
       assert.equal(await page.locator('#tSpheres .chip:not(.sphmore)').count(), 3, 'А: три сферы и «ещё…»');
       await page.locator('#taskEd').screenshot({ path: '/tmp/sheet-a.png' });
       await tap(page.locator('#tSpheres .sphmore'));
-      assert.equal(await page.locator('#tSpheres .chip').count(), 6, 'А: раскрылись все');
+      assert.ok(await page.locator('#tSpheres').evaluate(el => el.getAnimations({ subtree: true }).length) > 0, 'Раскрытие с анимацией');
+      assert.equal(await page.locator('#tSpheres .chip').count(), 6, 'Раскрылись все');
+      await page.waitForTimeout(600);
     }
     await page.locator('#tTitle').fill('Выдуманное дело ' + v);
     await tap(chip('#tSpheres', 'Дом'));
@@ -111,7 +112,6 @@ try {
     await page.locator('#tM').fill('15');
     assert.equal(await page.locator('#tSpent').textContent(), '1ч 15м');
     await page.waitForTimeout(350);
-    if (v === 'b') await page.locator('#taskEd').screenshot({ path: '/tmp/sheet-b.png' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, 'Без горизонтальной прокрутки');
     await tap(page.locator('#tDone'));
     await page.waitForTimeout(600);
@@ -122,7 +122,7 @@ try {
     assert.deepEqual([...saved.sphereIds].sort(), ['sphere-1', 'sphere-4']);
     const spent = [...docs].filter(([k]) => k.startsWith('timeLogs/')).flatMap(([, x]) => Object.values(x.days || {}).map(d => d[saved.id])).filter(Boolean);
     assert.deepEqual(spent, [75], 'Время сохранено');
-    console.log('OK: вариант ' + v.toUpperCase() + ' — две сферы, завтра · вечер, 1ч 15м');
+    console.log('OK: две сферы, завтра · вечер, 1ч 15м');
   }
   assert.deepEqual(errors, [], 'Нет ошибок в консоли');
 } finally {
