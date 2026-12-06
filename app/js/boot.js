@@ -81,28 +81,6 @@ function serverDownloads(){
   $('#boot').classList.add('gone');
 })();
 
-/* Тап по дню или году ставит его в центр полосы (#51).
-   Общая прокрутка здесь: boot.js подключается последним, поведение одно у обеих полос.
-   При prefers-reduced-motion прокрутка мгновенная. */
-function calendarScrollBehavior(smooth){
-  return (smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'auto';
-}
-function scrollSelIntoCenter(box, sel, smooth){
-  if(!box || !sel || !sel.offsetWidth) return;
-  const br = box.getBoundingClientRect(), sr = sel.getBoundingClientRect();
-  box.scrollTo({
-    left: box.scrollLeft + (sr.left + sr.right) / 2 - (br.left + br.right) / 2,
-    behavior: calendarScrollBehavior(smooth)
-  });
-}
-function scrollSelDay(smooth){
-  const box = $('#days'), sel = box.querySelector('.day.sel');
-  if(sel) scrollSelIntoCenter(box, sel, smooth);
-}
-function scrollSelYear(smooth){
-  const yb = $('#yrs'), sel = yb.querySelector('[aria-pressed=true]');
-  if(sel) scrollSelIntoCenter(yb, sel, smooth);
-}
 /* Повторный тап по уже выбранному году тоже центрирует (#51) */
 $('#yrs').addEventListener('click', e => {
   const b = e.target.closest('button[data-y]');

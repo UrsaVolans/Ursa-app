@@ -8,10 +8,18 @@ function pulseCalendar(el, pop){
   if(!pop || !el) return;
   el.classList.remove('dpulse'); el.offsetWidth; el.classList.add('dpulse');
 }
-function calendarFullyVisible(box, sel){
-  if(!box || !sel || !sel.offsetWidth) return false;
+/* Тап по дню или году ставит его в центр полосы (#51). Общая прокрутка для обеих полос
+   живёт здесь: today.js подключается раньше projects.js и boot.js. При prefers-reduced-motion — мгновенно. */
+function calendarScrollBehavior(smooth){
+  return (smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'auto';
+}
+function scrollSelIntoCenter(box, sel, smooth){
+  if(!box || !sel || !sel.offsetWidth) return;
   const br = box.getBoundingClientRect(), sr = sel.getBoundingClientRect();
-  return sr.left >= br.left && sr.right <= br.right;
+  box.scrollTo({
+    left: box.scrollLeft + (sr.left + sr.right) / 2 - (br.left + br.right) / 2,
+    behavior: calendarScrollBehavior(smooth)
+  });
 }
 function moveBar(animate){
   const box = $('#days'), bar = box.querySelector('.daybar'), sel = box.querySelector('.day.sel');
@@ -22,9 +30,7 @@ function moveBar(animate){
 }
 function scrollSelDay(smooth){
   const box = $('#days'), sel = box.querySelector('.day.sel');
-  if(!sel || calendarFullyVisible(box, sel)) return;
-  const pad = parseFloat(getComputedStyle(box).paddingLeft) || 0;
-  box.scrollTo({left:sel.closest('.week').offsetLeft - pad, behavior:smooth ? 'smooth' : 'auto'});
+  if(sel) scrollSelIntoCenter(box, sel, smooth);
 }
 let dayMotionUntil = 0, dayExtendTimer = 0, dayExtendDir = 0;
 function queueDayExtend(dir){
