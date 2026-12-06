@@ -1,0 +1,77 @@
+// Токены новой версии совпадают с прототипом один в один — в каждой из трёх тем.
+// Прототип (app/css/base.css) только читаем.
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const here = import.meta.dir;
+const proto = readFileSync(join(here, "../../../app/css/base.css"), "utf8");
+const ours = readFileSync(join(here, "tokens.css"), "utf8");
+
+type Vars = Record<string, string>;
+
+// Убираем комментарии, пробелы, регистр, «.30» → «0.3» — сравниваем смысл, а не запись.
+function norm(v: string): string {
+  return v
+    .replace(/\s+/g, "")
+    .toLowerCase()
+    .replace(/(^|[^\d])\.(\d)/g, "$10.$2")
+    .replace(/(\d\.\d*?)0+(?=\D|$)/g, "$1")
+    .replace(/\.(?=\D|$)/g, "");
+}
+
+function varsOf(block: string): Vars {
+  const out: Vars = {};
+  const clean = block.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const m of clean.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]!] = norm(m[2]!);
+  return out;
+}
+
+function block(css: string, selector: RegExp): Vars {
+  const m = css.match(new RegExp(selector.source + String.raw`\s*\{([^}]*)\}`));
+  if (!m) throw new Error(`нет блока ${selector}`);
+  return varsOf(m[1]!);
+}
+
+const protoRoot = block(proto, /:root/);
+const oursRoot = { ...block(ours, /:root/), ...block(ours, /:root,\s*\[data-skin="B"\]/) };
+const skins = ["A", "B", "C"] as const;
+const protoSkin = (s: string) => block(proto, new RegExp(`html\\[data-skin=${s}\\]`));
+const oursSkin = (s: string) =>
+  s === "B"
+    ? block(ours, /:root,\s*\[data-skin="B"\]/)
+    : block(ours, new RegExp(`\\[data-skin="${s}"\\]`));
+
+// Шрифт тот же Manrope, но теперь он лежит в самом приложении («Manrope Variable»), а не у Google.
+const DIFFERENT_ON_PURPOSE = new Set(["--font"]);
+
+describe("токены = прототип", () => {
+  for (const s of skins) {
+    test(`тема ${s}`, () => {
+      const want = { ...protoRoot, ...protoSkin(s) };
+      const got = { ...oursRoot, ...oursSkin(s) };
+      const diff: string[] = [];
+      for (const [k, v] of Object.entries(want)) {
+        if (DIFFERENT_ON_PURPOSE.has(k)) continue;
+        if (got[k] !== v) diff.push(`${k}: прототип ${v}, у нас ${got[k] ?? "нет"}`);
+      }
+      expect(diff).toEqual([]);
+    });
+  }
+
+  test("цвета сфер = палитра прототипа", () => {
+    const js = readFileSync(join(here, "../../../app/js/spheres.js"), "utf8");
+    const palette = [...js.match(/const COLORS = \[([^\]]+)\]/)![1]!.matchAll(/#[0-9A-Fa-f]{6}/g)];
+    palette.forEach((m, i) => expect(oursRoot[`--sphere-${i + 1}`]).toBe(m[0].toLowerCase()));
+  });
+});
+
+// Имя цвета не должно совпадать с именем размера текста: иначе text-input станет цветом.
+test("имена цветов и размеров текста не пересекаются", () => {
+  const app = readFileSync(join(here, "app.css"), "utf8");
+  const names = (ns: string) =>
+    new Set([...app.matchAll(new RegExp(`--${ns}-([\\w-]+):`, "g"))].map((m) => m[1]!));
+  const colors = names("color");
+  const clash = [...names("text")].filter((n) => colors.has(n));
+  expect(clash).toEqual([]);
+});

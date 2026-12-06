@@ -30,7 +30,7 @@ describe("вход", () => {
     expect(res.headers.get("location")).toEndWith("/login");
 
     const page = await (await get("/login")).text();
-    expect(page).toContain("<h1>Ursa App</h1>");
+    expect(page).toContain(">Ursa App</h1>");
     expect(page).toContain('name="password"');
   });
 

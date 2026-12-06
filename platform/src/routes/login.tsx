@@ -7,7 +7,6 @@ import {
   sessionCookie,
 } from "~/server/auth";
 import { clientIp, loginGuard } from "~/server/login-guard";
-import loginCss from "~/styles/login.css?url";
 
 // Страница входа — один в один с прототипом (server/login.html).
 // Форма обычная, без JavaScript: браузер сам отправляет пароль POST-запросом.
@@ -46,7 +45,6 @@ export const Route = createFileRoute("/login")({
   }),
   head: () => ({
     meta: [{ title: "Ursa App" }],
-    links: [{ rel: "stylesheet", href: loginCss }],
   }),
   server: {
     handlers: {
@@ -87,12 +85,20 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { e } = Route.useSearch();
+  // Страница входа в прототипе своя, отдельная — всегда в цветах темы B, какая бы тема ни была.
   return (
-    <main className="login">
-      <form method="post" action="/login">
-        <img src="/icon-192.png?v=4" alt="" />
-        <h1>Ursa App</h1>
-        {e ? <p className="msg">{MESSAGES[e]}</p> : null}
+    <main
+      data-skin="B"
+      className="grid min-h-screen place-items-center bg-app p-sp-9 font-login text-input text-ink"
+    >
+      <form
+        method="post"
+        action="/login"
+        className="w-full max-w-login-width rounded-card bg-card px-sp-9 py-login-pad text-center shadow-card"
+      >
+        <img src="/icon-192.png?v=4" alt="" className="size-login-icon rounded-md" />
+        <h1 className="mt-sp-6 mb-sp-8 text-login-title font-bold">Ursa App</h1>
+        {e ? <p className="mt-0 mb-sp-6 text-body text-login-error">{MESSAGES[e]}</p> : null}
         <input
           type="password"
           name="password"
@@ -100,8 +106,14 @@ function LoginPage() {
           autoComplete="current-password"
           autoFocus
           required
+          className="w-full rounded-sm border border-login-line bg-login-field px-sp-7 py-login-field-pad outline-none [font:inherit] focus:border-accent"
         />
-        <button type="submit">Войти</button>
+        <button
+          type="submit"
+          className="mt-sp-6 w-full rounded-sm bg-ink p-login-field-pad font-semibold text-white"
+        >
+          Войти
+        </button>
       </form>
     </main>
   );

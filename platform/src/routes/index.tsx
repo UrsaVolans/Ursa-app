@@ -18,16 +18,16 @@ function Home() {
     .filter((s) => !s.deletedAt)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   return (
-    <main style={{ padding: "var(--sp-10) var(--sp-9)", maxWidth: "32rem", margin: "0 auto" }}>
+    <main className="mx-auto max-w-app-width px-sp-9 py-sp-10">
       <CloudNotice colls={["spheres"]} />
       <h1>Урса</h1>
       <p>Новая платформа. Это пустая заглушка.</p>
-      <h2 style={{ fontSize: "var(--fs-h3)" }}>Сферы (пример слоя данных)</h2>
+      <h2 className="text-h3">Сферы (пример слоя данных)</h2>
       {spheres.map((s) => (
         <SphereName key={s.id} sphere={s} />
       ))}
       {/* Временная кнопка на заглушке — проверить выход; в прототипе кнопки нет, только адрес /logout */}
-      <form method="post" action="/logout" style={{ marginTop: "var(--sp-9)" }}>
+      <form method="post" action="/logout" className="mt-sp-9">
         <button type="submit">Выйти</button>
       </form>
     </main>
@@ -43,7 +43,7 @@ function SphereName({ sphere }: { sphere: Row<"spheres"> }) {
     if (title && title !== sphere.title) save({ id: sphere.id, title });
   };
   return (
-    <p style={{ display: "flex", alignItems: "center", gap: "var(--sp-4)" }}>
+    <p className="flex items-center gap-sp-4">
       <span style={{ color: sphere.color }}>●</span>
       <input
         aria-label="Название сферы"
@@ -51,7 +51,7 @@ function SphereName({ sphere }: { sphere: Row<"spheres"> }) {
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        style={{ fontSize: "var(--fs-input)", flex: 1 }}
+        className="flex-1"
       />
     </p>
   );

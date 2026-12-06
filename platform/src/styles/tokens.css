@@ -1,7 +1,12 @@
-/* Временная копия переменных прототипа (app/css/base.css, :root и тема B по умолчанию).
-   Нужна тостам и плашкам слоя данных (П2.3). В П3 (#173) её заменят токены Tailwind и три темы. */
+/* Токены Урсы — значения один в один из прототипа (app/css/base.css: :root и темы A, B, C).
+   Единственное место, где живут числа и цвета. Всё остальное берёт их через утилиты
+   Tailwind (app.css) или var(--…). Описание и правила — docs/design-system.md.
+   Тема ставится атрибутом data-skin на <html> (или на любой блок — для образцов). */
+
 :root {
   color-scheme: light;
+
+  /* Текст */
   --fs-display: 50px;
   --fs-title: 28px;
   --fs-h2: 20px;
@@ -11,10 +16,52 @@
   --fs-ui: 14px;
   --fs-small: 13px;
   --fs-tiny: 11px;
+  --font: "Manrope Variable", Manrope, system-ui, -apple-system, sans-serif;
+
+  /* Скругления */
+  --r-xs: 10px;
+  --r-s: 14px;
+  --r-m: 18px;
+  --r: 24px;
+  --r-l: 28px;
+  --r-pill: 999px;
+
+  /* Отступы */
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 6px;
+  --sp-4: 8px;
+  --sp-5: 10px;
+  --sp-6: 12px;
+  --sp-7: 16px;
+  --sp-8: 20px;
+  --sp-9: 24px;
+  --sp-10: 32px;
+
+  /* Круглые кнопки и отдельные размеры */
+  --btn-m: 40px;
+  --btn-l: 48px;
+  --btn-xl: 60px;
+  --nav-btn: 56px;
+  --app-width: 440px;
+
+  /* Тень */
+  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
+
+  /* Цвета: текст, линии, подложки, выбор */
+  --ink: #121416;
+  --ink2: #596069;
+  --ink3: #979ea7;
+  --ink4: #a7adb5;
+  --line: #b2b7be;
+  --chip: #e2e4e6;
   --gray-soft: #f3f5f7;
   --sel: #646b75;
   --sel-strong: #535961;
-  --ink4: #a7adb5;
+  --accent: #7b5cfa;
+  --white: #ffffff;
+
+  /* Цвета: удалить, просрочка, статусы проекта */
   --danger: #a12c2c;
   --danger-soft: #fbecec;
   --danger-fill: #b83232;
@@ -27,41 +74,73 @@
   --st-frozen-line: #a9c4f5;
   --st-cancelled-bg: #fcebea;
   --st-cancelled-line: #f2b3ae;
-  --ink: #121416;
-  --ink2: #596069;
-  --ink3: #979ea7;
-  --line: #b2b7be;
-  --chip: #e2e4e6;
-  --r-xs: 10px;
-  --r-s: 14px;
-  --r-m: 18px;
-  --r: 24px;
-  --r-l: 28px;
-  --r-pill: 999px;
-  --sp-1: 2px;
-  --sp-2: 4px;
-  --sp-3: 6px;
-  --sp-4: 8px;
-  --sp-5: 10px;
-  --sp-6: 12px;
-  --sp-7: 16px;
-  --sp-8: 20px;
-  --sp-9: 24px;
-  --sp-10: 32px;
-  --btn-m: 40px;
-  --btn-l: 48px;
-  --btn-xl: 60px;
-  --nav-btn: 56px;
-  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
-  --accent: #7b5cfa;
-  --font: Manrope, system-ui, -apple-system, sans-serif;
+
+  /* Цвета сфер — палитра выбора цвета (app/js/spheres.js, COLORS) */
+  --sphere-1: #f08a3c;
+  --sphere-2: #4cc38a;
+  --sphere-3: #3cc4e8;
+  --sphere-4: #8b6cf0;
+  --sphere-5: #f06ca8;
+  --sphere-6: #f2b730;
+  --sphere-7: #4c8df0;
+  --sphere-8: #f0605a;
+  --sphere-9: #2fb8a6;
+  --sphere-10: #9bcb3c;
+
+  /* Отдельные токены: значения прототипа вне общей шкалы (см. design-system.md) */
+  --notice-bg: #fff4e5;
+  --notice-ink: #7a4a10;
+  --toast-lift: 96px;
+  /* Страница входа прототипа не подгружает Manrope — на телефоне там системный шрифт */
+  --login-font: Manrope, system-ui, -apple-system, sans-serif;
+  --login-width: 340px;
+  --login-pad: 28px;
+  --login-icon: 72px;
+  --login-title: 22px;
+  --login-field-pad: 14px;
+  --login-line: #d9dde2;
+  --login-field: #fbfbfc;
+  --login-error: #b3261e;
 }
 
-html {
+/* Темы: фон, карточки, подложки. По умолчанию B. */
+:root,
+[data-skin="B"] {
   --note: #fbfbfc;
   --bg: #f6f7f8;
   --card: #ffffff;
   --edge: transparent;
   --soft: #eceff2;
   --nav: rgba(255, 255, 255, 0.55);
+}
+
+[data-skin="A"] {
+  --note: #f5f6f8;
+  --bg: #fbfbfc;
+  --card: #eef0f3;
+  --edge: transparent;
+  --soft: #e2e4e6;
+  --nav: rgba(255, 255, 255, 0.55);
+}
+
+/* C: серые и подложки окрашены в сиренево-голубой цвет фона (#113), на 5% темнее */
+[data-skin="C"] {
+  --note: #f2f3f9;
+  --bg:
+    radial-gradient(circle at 0% 0%, rgba(196, 170, 255, 0.3), transparent 80%),
+    radial-gradient(circle at 100% 100%, rgba(150, 220, 255, 0.3), transparent 80%),
+    linear-gradient(135deg, rgba(196, 170, 255, 0.12), rgba(150, 220, 255, 0.12)), #fafbfd;
+  --card: #fcfdfe;
+  --edge: #ffffff;
+  --soft: #dcdeeb;
+  --nav: rgba(255, 255, 255, 0.55);
+  --gray-soft: #e0e2ed;
+  --chip: #d2d5e6;
+  --ink2: #5b6080;
+  --ink3: #9a9fbe;
+  --ink4: #a9aec6;
+  --line: #b3b7cd;
+  --sel: #666b84;
+  --sel-strong: #545a72;
+  --sh: 0 1px 1px rgba(40, 60, 95, 0.08), 0 2px 8px rgba(40, 60, 95, 0.06);
 }

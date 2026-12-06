@@ -1,0 +1,30 @@
+// Темы Урсы: A, B, C — как в прототипе (app/js/core.js, THEMES), по умолчанию B.
+// Выбранная тема хранится в настройках (settings.theme). Сервер читает её и сразу
+// отдаёт страницу с <html data-skin="…">, поэтому при загрузке ничего не мигает.
+import { createIsomorphicFn } from "@tanstack/react-start";
+
+export const SKINS = ["A", "B", "C"] as const;
+export type Skin = (typeof SKINS)[number];
+export const DEFAULT_SKIN: Skin = "B";
+
+export const isSkin = (v: unknown): v is Skin => SKINS.includes(v as Skin);
+
+// Цвет панели браузера и экрана запуска (meta theme-color, манифест) — как в прототипе.
+// Значение в <meta> не может быть переменной CSS, поэтому оно здесь, а не в tokens.css.
+export const THEME_COLOR = "#F6F7F8";
+
+/** Тема для этой страницы: на сервере — из настроек, в браузере — та, что уже на <html>. */
+export const currentSkin = createIsomorphicFn()
+  .server(async (): Promise<Skin> => {
+    const { readSkin } = await import("~/server/skin");
+    return readSkin();
+  })
+  .client(async (): Promise<Skin> => {
+    const s = document.documentElement.dataset.skin;
+    return isSkin(s) ? s : DEFAULT_SKIN;
+  });
+
+/** Включить тему сразу, без перезагрузки (сохранение в настройки — экран «Настройки», П5.13). */
+export function applySkin(skin: Skin) {
+  document.documentElement.dataset.skin = skin;
+}
