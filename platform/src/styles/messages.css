@@ -1,10 +1,5 @@
 /* Тост и плашка — один в один с прототипом (app/css/base.css: .toast, .notice).
-   --msg-* — значения прототипа, которых нет в шкале: решит П3 (#173). */
-:root {
-  --msg-toast-lift: 96px;
-  --msg-notice-bg: #fff4e5;
-  --msg-notice-ink: #7a4a10;
-}
+   Станут компонентами в П3.1 (#187); значения — из tokens.css. */
 
 .notice {
   position: sticky;
@@ -13,8 +8,8 @@
   margin: 0 0 var(--sp-7);
   padding: var(--sp-6) var(--sp-7);
   border-radius: var(--r-m);
-  background: var(--msg-notice-bg);
-  color: var(--msg-notice-ink);
+  background: var(--notice-bg);
+  color: var(--notice-ink);
   font-size: var(--fs-small);
   box-shadow: var(--sh);
 }
@@ -22,10 +17,10 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + var(--msg-toast-lift));
-  transform: translate(-50%, 20px);
+  bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift));
+  transform: translate(-50%, var(--sp-8));
   background: var(--ink);
-  color: var(--card);
+  color: var(--white);
   padding: var(--sp-6) var(--sp-7);
   border-radius: var(--r-m);
   font-size: var(--fs-ui);

@@ -2,11 +2,14 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { THEME_COLOR, currentSkin } from "~/lib/skin";
+import appCss from "~/styles/app.css?url";
 import messagesCss from "~/styles/messages.css?url";
-import tokensCss from "~/styles/tokens.css?url";
 import { Toaster } from "~/ui/toast";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Тема из настроек — до отрисовки, чтобы страница сразу пришла в своей теме.
+  beforeLoad: async () => ({ skin: await currentSkin() }),
   head: () => ({
     // Как в <head> прототипа (app/index.html): иконки, манифест, вид на экране «Домой».
     meta: [
@@ -17,13 +20,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Ursa" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "theme-color", content: "#F6F7F8" },
+      { name: "theme-color", content: THEME_COLOR },
     ],
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
       { rel: "icon", href: "/favicon.png?v=4" },
-      { rel: "stylesheet", href: tokensCss },
+      { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: messagesCss },
     ],
   }),
@@ -39,12 +42,13 @@ function RootComponent() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const { skin } = Route.useRouteContext();
   return (
-    <html lang="ru">
+    <html lang="ru" data-skin={skin}>
       <head>
         <HeadContent />
       </head>
-      <body style={{ margin: 0, fontFamily: "system-ui, sans-serif" }}>
+      <body>
         {children}
         <Toaster />
         <Scripts />
