@@ -32,6 +32,9 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Tests
+        run: bun run test
+
       - name: Audit
         run: bun audit
         continue-on-error: true
