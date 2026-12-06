@@ -9,8 +9,9 @@
     "lint": "oxlint .",
     "format": "oxfmt .",
     "audit": "bun audit",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:generate": "bun --bun drizzle-kit generate",
+    "db:migrate": "bun --bun drizzle-kit migrate",
+    "db:seed": "bun src/db/seed.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.171.0",

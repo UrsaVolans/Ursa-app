@@ -20,10 +20,14 @@
 cd platform
 cp .env.example .env
 bun install
+bun run db:migrate
+bun run db:seed
 bun run dev
 ```
 
 - `cp .env.example .env` делается один раз. В `.env` пока ничего менять не нужно.
+- `bun run db:migrate` создаёт таблицы Урсы (схема `ursa`) — повторять, когда в проекте появились новые миграции. `bun run db:seed` кладёт выдуманные тестовые данные; повторный запуск ничего не дублирует.
+- Начать базу с нуля (только локально!): в DBngin открой базу и выполни `drop schema ursa cascade;`, потом снова `db:migrate` и `db:seed`.
 - Когда в Terminal появится `Local: http://localhost:3000/`, открой этот адрес на маке.
 - Должна открыться страница «Урса» и надпись **«✅ База подключена»**.
 
