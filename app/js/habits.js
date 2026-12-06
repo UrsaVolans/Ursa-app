@@ -93,7 +93,7 @@ function habitCard(h, day, opt){
     fill.style.background = h.dir === 'quit' && habitSlip(h.id, d) ? '#C2453A' : h.color;
     cell.append(fill); bar.append(cell);
   });
-  body.append(bar);
+  bar.addEventListener('click', () => openHabitEd(h.id));
   body.addEventListener('click', () => openHabitEd(h.id));
   const right = document.createElement('span'); right.className = 'hright';
   /* «−» (#121): убрать лишнее одним тапом. Для «по количеству» шага нет — итог правится вводом */
@@ -113,7 +113,7 @@ function habitCard(h, day, opt){
   const manual = habitCounted(h);
   onTapOrHold(val, () => habitTap(h, day), manual ? () => openHabitMark(h, day) : null);
   right.append(val);
-  c.append(icon, body, right);
+  c.append(icon, body, right, bar);
   const wrap = document.createElement('div'); wrap.className = 'twrap' + (done ? ' done' : ''); wrap.dataset.id = h.id; wrap.append(c);
   if(!opt.noDrag) bindLongPress(wrap, {start:y => startTaskDrag(y, wrap), move:moveTaskDrag, end:endTaskDrag});
   return wrap;
