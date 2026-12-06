@@ -12,17 +12,17 @@
 #habitEd .toggle[hidden]{display:none}
 
 /* Карточка привычки на «Сегодня» (11.2): обводка цветом привычки, тонкий прогресс, счётчик */
-.card.habit{align-items:center;flex-wrap:wrap;row-gap:var(--sp-3)}
-.habit .tbody{gap:var(--sp-2)}
-.habit .hweek{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-1)}   /* отдельная строка на всю карточку: ширина не зависит от текста справа */
+.card.habit{align-items:center;flex-wrap:wrap}
+.habit .tbody{gap:var(--sp-2);min-height:0}
+.habit .hweek{flex:0 0 100%;margin-top:calc(-1 * var(--sp-6));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-1)}   /* отдельная строка на всю карточку: ширина не зависит от текста справа */
 .habit .hday{position:relative;height:var(--sp-4);border-radius:var(--r-pill);background:var(--soft);overflow:hidden}
 .habit .hday.off{opacity:.45}
 .habit .hday i{display:block;height:100%;border-radius:var(--r-pill);transition:width .25s}
 .habit .hic{width:calc(var(--sp-8) + var(--sp-3));height:calc(var(--sp-8) + var(--sp-3));border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink);background:color-mix(in srgb,var(--hc) 28%,var(--card))}
 .habit .hright{display:flex;align-items:center;justify-content:flex-end;flex:none;max-width:55%}
-.habit .hminus{width:var(--btn-m);height:var(--btn-l);display:flex;align-items:center;justify-content:flex-end;padding-right:var(--sp-3);flex:none}
+.habit .hminus{width:var(--btn-m);height:var(--btn-m);display:flex;align-items:center;justify-content:flex-end;padding-right:var(--sp-3);flex:none}
 .habit .hminus i{width:var(--sp-9);height:var(--sp-9);border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink2)}
-.habit .hval{min-width:var(--btn-m);min-height:var(--btn-l);display:flex;align-items:center;justify-content:flex-end;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.habit .hval{min-width:var(--btn-m);min-height:var(--btn-m);display:flex;align-items:center;justify-content:flex-end;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .habit .hcount{font-size:var(--fs-body);font-weight:300;color:var(--ink2);text-align:right;line-height:1.2}
 .habit.done .hcount{color:var(--hc);font-weight:600}
 .habit.slip .hcount{color:#C2453A}
