@@ -1,0 +1,67 @@
+/* Временная копия переменных прототипа (app/css/base.css, :root и тема B по умолчанию).
+   Нужна тостам и плашкам слоя данных (П2.3). В П3 (#173) её заменят токены Tailwind и три темы. */
+:root {
+  color-scheme: light;
+  --fs-display: 50px;
+  --fs-title: 28px;
+  --fs-h2: 20px;
+  --fs-h3: 18px;
+  --fs-input: 16px;
+  --fs-body: 15px;
+  --fs-ui: 14px;
+  --fs-small: 13px;
+  --fs-tiny: 11px;
+  --gray-soft: #f3f5f7;
+  --sel: #646b75;
+  --sel-strong: #535961;
+  --ink4: #a7adb5;
+  --danger: #a12c2c;
+  --danger-soft: #fbecec;
+  --danger-fill: #b83232;
+  --late: #c2453a;
+  --st-done: #2f9e5b;
+  --st-done-bg: #e5f5ea;
+  --st-done-line: #9ed9b0;
+  --st-frozen: #3e7be0;
+  --st-frozen-bg: #e8f0fd;
+  --st-frozen-line: #a9c4f5;
+  --st-cancelled-bg: #fcebea;
+  --st-cancelled-line: #f2b3ae;
+  --ink: #121416;
+  --ink2: #596069;
+  --ink3: #979ea7;
+  --line: #b2b7be;
+  --chip: #e2e4e6;
+  --r-xs: 10px;
+  --r-s: 14px;
+  --r-m: 18px;
+  --r: 24px;
+  --r-l: 28px;
+  --r-pill: 999px;
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 6px;
+  --sp-4: 8px;
+  --sp-5: 10px;
+  --sp-6: 12px;
+  --sp-7: 16px;
+  --sp-8: 20px;
+  --sp-9: 24px;
+  --sp-10: 32px;
+  --btn-m: 40px;
+  --btn-l: 48px;
+  --btn-xl: 60px;
+  --nav-btn: 56px;
+  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
+  --accent: #7b5cfa;
+  --font: Manrope, system-ui, -apple-system, sans-serif;
+}
+
+html {
+  --note: #fbfbfc;
+  --bg: #f6f7f8;
+  --card: #ffffff;
+  --edge: transparent;
+  --soft: #eceff2;
+  --nav: rgba(255, 255, 255, 0.55);
+}

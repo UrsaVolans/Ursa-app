@@ -1,3 +1,4 @@
-data/
+# База прототипа (server/, папка data в корне). Только корень: platform/src/data — код.
+/data/
 .env
 node_modules/

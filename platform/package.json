@@ -16,12 +16,16 @@
     "db:seed": "bun src/db/seed.ts"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.170.1",
     "drizzle-orm": "^0.45.4",
+    "drizzle-zod": "^0.8.3",
     "postgres": "^4.2.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

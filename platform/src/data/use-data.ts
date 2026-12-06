@@ -1,0 +1,164 @@
+// Слой данных на экране: чтение коллекций и запись через TanStack Query.
+//
+// Как в прототипе (app/js/store.js, boot.js, autoshift.js):
+// - перечитываем, когда возвращаешься в приложение, но не чаще раза в 15 секунд;
+// - перед записью сервер сверяет «изменено»: если запись уже поменяли на другом
+//   устройстве — показываем свежую и тост «повтори правку»;
+// - облако не ответило при загрузке — смотреть можно, менять нельзя (плашка).
+// Отличие (по задаче #186): правка видна сразу, до ответа сервера; ошибка — откат и тост.
+import {
+  queryOptions,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { useCallback } from "react";
+import type { CollName, Draft, Row } from "~/data/collections";
+import { listCollection, removeRecordFn, saveRecordFn } from "~/data/server-fns";
+import { toast } from "~/ui/toast";
+
+export const RELOAD_MS = 15_000;
+const LOAD_TIMEOUT_MS = 10_000;
+export const CONFLICT_TEXT =
+  "Эту запись уже поменяли на другом устройстве — показываю свежую, повтори правку";
+
+/** Код ошибки для тоста, как в прототипе: сеть, тайм-аут или сообщение сервера. */
+export function errorCode(e: unknown): string {
+  if (e instanceof DOMException && e.name === "TimeoutError") return "timeout";
+  if (e instanceof TypeError) return "network";
+  if (e && typeof e === "object" && "code" in e && typeof e.code === "string") return e.code;
+  if (e instanceof Error) return e.message.slice(0, 80);
+  return String(e);
+}
+
+export const collectionQuery = <C extends CollName>(coll: C) =>
+  queryOptions({
+    queryKey: ["coll", coll] as const,
+    queryFn: ({ signal }) =>
+      listCollection({
+        data: { coll },
+        signal: AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]),
+      }) as Promise<Row<C>[]>,
+    staleTime: RELOAD_MS,
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
+
+/** Все записи коллекции, включая помеченные «удалено» (как в прототипе — фильтрует экран). */
+export function useCollection<C extends CollName>(coll: C) {
+  return useQuery(collectionQuery(coll));
+}
+
+/** «Потянуть вниз»: перечитать всё сейчас, не дожидаясь 15 секунд. */
+export function refreshAll(qc: QueryClient) {
+  return qc.invalidateQueries({ queryKey: ["coll"] });
+}
+
+/**
+ * Облако на связи? Нет — если коллекция так и не загрузилась.
+ * Если загрузилась, а потом перечитать не вышло — данные на экране остаются, как в прототипе.
+ */
+export function useCloud(colls: CollName[]) {
+  const results = useQueries({ queries: colls.map((c) => collectionQuery(c)) });
+  const failed = results.findIndex((r) => r.isError && r.data === undefined);
+  if (failed < 0) return { ok: true as const };
+  const reason = `не прочиталось «${colls[failed]}» (код: ${errorCode(results[failed]?.error)})`;
+  return { ok: false as const, reason };
+}
+
+type Pending = { prev: unknown };
+
+function upsert<T extends { id: string }>(rows: T[] | undefined, row: T): T[] {
+  const list = rows ?? [];
+  return list.some((r) => r.id === row.id)
+    ? list.map((r) => (r.id === row.id ? row : r))
+    : [...list, row];
+}
+
+const SERVER_KEYS = ["createdAt", "updatedAt", "deletedAt"] as const;
+function draftOf<C extends CollName>(row: Row<C>): Draft<C> {
+  const out: Record<string, unknown> = { ...row };
+  for (const k of SERVER_KEYS) delete out[k];
+  return out as Draft<C>;
+}
+
+/**
+ * Запись в коллекцию: save(правка) и remove(id).
+ * Правка — часть полей записи с её id; остальное берётся из того, что уже на экране.
+ * Записи одного номера уходят на сервер строго по очереди.
+ */
+export function useRecords<C extends CollName>(coll: C) {
+  const qc = useQueryClient();
+  const key = collectionQuery(coll).queryKey;
+  const cloud = useCloud([coll]);
+
+  const rows = () => qc.getQueryData<Row<C>[]>(key) ?? [];
+  const known = (id: string) => rows().find((r) => r.id === id)?.updatedAt ?? null;
+
+  const rollback = (ctx: Pending | undefined) => ctx && qc.setQueryData(key, ctx.prev as Row<C>[]);
+  const optimistic = async (row: Row<C>): Promise<Pending> => {
+    await qc.cancelQueries({ queryKey: key });
+    const prev = qc.getQueryData(key);
+    qc.setQueryData<Row<C>[]>(key, (list) => upsert(list, row));
+    return { prev };
+  };
+  const settle = (res: Awaited<ReturnType<typeof saveRecordFn>>, ctx: Pending | undefined) => {
+    if (res.ok) {
+      qc.setQueryData<Row<C>[]>(key, (list) => upsert(list, res.record as Row<C>));
+    } else if (res.code === "conflict") {
+      qc.setQueryData<Row<C>[]>(key, (list) => upsert(list, res.record as Row<C>));
+      toast(CONFLICT_TEXT);
+    } else {
+      rollback(ctx);
+      toast(`Не получилось сохранить: запись (код: ${res.code})`);
+    }
+  };
+  const fail = (e: unknown, ctx: Pending | undefined) => {
+    rollback(ctx);
+    console.error(e);
+    toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+  };
+
+  const saveM = useMutation({
+    // known читаем в момент отправки: предыдущая правка той же записи уже вернула свежее «изменено».
+    mutationFn: (row: Row<C>) =>
+      saveRecordFn({ data: { coll, record: draftOf(row), knownUpdatedAt: known(row.id) } }),
+    onMutate: (row) => optimistic(row),
+    onSuccess: (res, _row, ctx) => settle(res, ctx),
+    onError: (e, _row, ctx) => fail(e, ctx),
+    scope: { id: `save:${coll}` },
+  });
+
+  const removeM = useMutation({
+    mutationFn: (row: Row<C>) =>
+      removeRecordFn({ data: { coll, id: row.id, knownUpdatedAt: known(row.id) } }),
+    onMutate: (row) => optimistic({ ...row, deletedAt: new Date() }),
+    onSuccess: (res, _row, ctx) => settle(res, ctx),
+    onError: (e, _row, ctx) => fail(e, ctx),
+    scope: { id: `save:${coll}` },
+  });
+
+  const canWrite = useCallback(() => {
+    if (cloud.ok) return true;
+    toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+    return false;
+  }, [cloud]);
+
+  const save = (patch: Partial<Draft<C>> & { id: string }) => {
+    if (!canWrite()) return;
+    const current = rows().find((r) => r.id === patch.id);
+    // Новая запись: «изменено» пока нет — ставим самое раннее время, сервер поставит настоящее.
+    const base = current ?? ({ createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null } as Row<C>);
+    saveM.mutate({ ...base, ...patch } as Row<C>);
+  };
+
+  const remove = (id: string) => {
+    if (!canWrite()) return;
+    const current = rows().find((r) => r.id === id);
+    if (current) removeM.mutate(current);
+  };
+
+  return { save, remove, cloud };
+}

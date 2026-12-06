@@ -1,8 +1,12 @@
 /// <reference types="vite/client" />
+import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import messagesCss from "~/styles/messages.css?url";
+import tokensCss from "~/styles/tokens.css?url";
+import { Toaster } from "~/ui/toast";
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     // Как в <head> прототипа (app/index.html): иконки, манифест, вид на экране «Домой».
     meta: [
@@ -19,6 +23,8 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
       { rel: "icon", href: "/favicon.png?v=4" },
+      { rel: "stylesheet", href: tokensCss },
+      { rel: "stylesheet", href: messagesCss },
     ],
   }),
   component: RootComponent,
@@ -40,6 +46,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif" }}>
         {children}
+        <Toaster />
         <Scripts />
       </body>
     </html>
