@@ -1,0 +1,67 @@
+// Общие правила для каждого запроса к серверу: чужие сайты не могут ничего
+// поменять (CSRF), и без входа открывается только страница входа.
+import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
+import { requestToken, sessionIsValid } from "~/server/auth";
+
+// Без входа доступны только вход, выход, проверка «жив ли сервер», иконки и манифест —
+// телефон берёт иконки сам, без cookie (как в прототипе).
+const PUBLIC = new Set([
+  "/login",
+  "/logout",
+  "/healthz",
+  "/manifest.webmanifest",
+  "/icon-180.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/apple-touch-icon.png",
+  "/favicon.png",
+]);
+
+const SECURITY_HEADERS: Record<string, string> = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "same-origin",
+  "X-Frame-Options": "DENY",
+};
+
+function withSecurityHeaders(response: Response): Response {
+  // У ответов-перенаправлений заголовки бывают неизменяемыми — тогда делаем копию.
+  const res = new Response(response.body, response);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
+  return res;
+}
+
+// Серверные функции и любые изменения (POST и т. п.) — только со своей страницы.
+const csrfMiddleware = createCsrfMiddleware({
+  filter: ({ handlerType, request }) =>
+    handlerType === "serverFn" || (request.method !== "GET" && request.method !== "HEAD"),
+});
+
+const authMiddleware = createMiddleware().server(
+  async ({ request, pathname, handlerType, next }) => {
+    const signedIn = await sessionIsValid(requestToken(request));
+    const isPage = handlerType === "router";
+    const isRead = request.method === "GET" || request.method === "HEAD";
+
+    // Уже вошли — страница входа не нужна.
+    if (signedIn && isPage && isRead && pathname === "/login") return redirect("/");
+
+    if (signedIn || (isPage && PUBLIC.has(pathname))) {
+      return withSecurityHeaders((await next()).response);
+    }
+
+    if (!isPage) return Response.json({ code: "unauthenticated" }, { status: 401 });
+    if (isRead) return redirect("/login");
+    return new Response("Нужно войти", { status: 401 });
+  },
+);
+
+function redirect(location: string): Response {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: location, "Cache-Control": "no-store", ...SECURITY_HEADERS },
+  });
+}
+
+export const startInstance = createStart(() => ({
+  requestMiddleware: [csrfMiddleware, authMiddleware],
+}));

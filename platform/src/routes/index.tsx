@@ -35,6 +35,10 @@ function Home() {
       <p style={{ opacity: 0.6, fontSize: "1rem" }}>
         {status.ok ? status.version.split(" on ")[0] : status.error}
       </p>
+      {/* Временная кнопка на заглушке — проверить выход; в прототипе кнопки нет, только адрес /logout */}
+      <form method="post" action="/logout">
+        <button type="submit">Выйти</button>
+      </form>
     </main>
   );
 }
