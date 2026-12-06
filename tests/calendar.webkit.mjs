@@ -196,13 +196,16 @@ try {
   assert.equal(await display('#backYear'), 'none', '↶ снова скрыта после возврата на текущий год');
   console.log('OK: возврат на текущий год — пульс, штрих и центр');
 
-  await page.evaluate(() => { document.querySelector('#yrs').scrollLeft = 0; });
+  // сдвигаем полосу, но не к самому краю (меньше 24 px там включается догрузка года и пересоздаёт кнопки посреди тапа) — #105
+  await page.evaluate(() => { document.querySelector('#yrs').scrollLeft = 40; });
   const currentYearBtn = `#yrs button[data-y="${currentYear}"]`;
   const cyRect = await page.locator(currentYearBtn).boundingBox();
   assert.ok(cyRect, 'Текущий год виден после сдвига полосы');
   await page.touchscreen.tap(cyRect.x + cyRect.width / 2, cyRect.y + cyRect.height / 2);
   await checkCentered(currentYearBtn, '#yrs');
   console.log('OK: повторный тап по текущему году тоже ставит его в центр');
+  // пульс от этого тапа ещё идёт — дожидаемся конца, чтобы проверка ниже видела только пульсы от возврата на вкладки (#105)
+  await page.waitForFunction(() => !document.querySelector('#days .dpulse, #yrs .dpulse'), null, { timeout: 2000 });
 
   await page.locator('[data-v=today]').click();
   await page.locator('[data-v=projects]').click();

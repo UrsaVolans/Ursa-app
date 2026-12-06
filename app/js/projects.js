@@ -137,7 +137,7 @@ function selectYear(y, {pop = false} = {}){
   const cy = curYear(), all = liveProjects();
   $('#backYear').hidden = y === cy;
   if(pop) yrMotionUntil = Date.now() + 450;
-  let lo = Math.min(cy - 3, y), hi = Math.max(cy + 3, y);
+  let lo = Math.min(cy - 5, y - 3), hi = Math.max(cy + 5, y + 3);   // запас лет заранее: тап по видимому году не пересоздаёт кнопки, и год встаёт по центру (#105)
   all.forEach(p => { const py = +p.year || cy; lo = Math.min(lo, py); hi = Math.max(hi, py); });
   if(yrsFrom == null){ yrsFrom = lo; yrsTo = hi; }
   else { yrsFrom = Math.min(yrsFrom, lo); yrsTo = Math.max(yrsTo, hi); }

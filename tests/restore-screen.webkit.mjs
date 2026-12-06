@@ -89,6 +89,9 @@ try {
   assert.equal(state.year, year - 1, 'Выбранный год тоже сохраняется');
   console.log('OK: «Проекты» и выбранный год возвращаются после перезагрузки');
 
+  // «Книга» лежит в текущем году, а список показывает выбранный (прошлый) — возвращаемся на текущий (#105)
+  await page.locator(`#yrs button[data-y="${year}"]`).click();
+  await page.waitForFunction(y => projYear === y, year);
   await page.locator('#projList .pcard[data-id="project-book"]').click();
   await page.waitForSelector('#v-project.on');
   await page.reload({ waitUntil: 'domcontentloaded' });
