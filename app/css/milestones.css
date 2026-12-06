@@ -5,7 +5,7 @@
 .msrow.drag{z-index:3;transition:none;background:var(--card);box-shadow:0 10px 24px rgba(20,20,40,.16)}
 .msrow.shifting{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
 .mscheck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
-.mscheck[aria-checked=true]{background:#535961;border-color:#535961}
+.mscheck[aria-checked=true]{background:var(--sel-strong);border-color:var(--sel-strong)}
 .mstitle{flex:1;font-size:var(--fs-body);line-height:1.35;overflow-wrap:anywhere}
 .msrow.done .mstitle{opacity:.45} /* достигнутая бледнеет, но не зачёркивается */
 .msdate{font-size:var(--fs-small);color:var(--ink3);flex:none}

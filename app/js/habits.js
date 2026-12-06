@@ -90,7 +90,7 @@ function habitCard(h, day, opt){
     cell.dataset.d = d;
     const fill = document.createElement('i');
     fill.style.width = (p || 0) + '%';
-    fill.style.background = h.dir === 'quit' && habitSlip(h.id, d) ? '#C2453A' : h.color;
+    fill.style.background = h.dir === 'quit' && habitSlip(h.id, d) ? 'var(--late)' : h.color;
     cell.append(fill); bar.append(cell);
   });
   bar.addEventListener('click', () => openHabitEd(h.id));
