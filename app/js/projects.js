@@ -115,11 +115,10 @@ function placeYearBar(animate){
   if(!animate){ bar.offsetWidth; bar.style.transition = ''; }
 }
 window.addEventListener('resize', () => placeYearBar(false));
-/* Прокрутка — только когда выбранный год не виден целиком (#33) */
+/* Выбранный год ставится в центр полосы (#51, #168); общая прокрутка — в today.js */
 function scrollSelYear(smooth){
   const yb = $('#yrs'), sel = yb.querySelector('[aria-pressed=true]');
-  if(!sel || calendarFullyVisible(yb, sel)) return;
-  yb.scrollTo({left:sel.offsetLeft - (yb.clientWidth - sel.offsetWidth) / 2, behavior:smooth ? 'smooth' : 'auto'});
+  if(sel) scrollSelIntoCenter(yb, sel, smooth);
 }
 /* Полоса годов тоже листается: у края добавляется ещё год (задача #14) */
 let yrsFrom = null, yrsTo = null, yrMotionUntil = 0, yrExtendTimer = 0, yrExtendDir = 0;
