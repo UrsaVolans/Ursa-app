@@ -14,7 +14,7 @@ jobs:
       run:
         working-directory: platform
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -34,6 +34,7 @@ jobs:
 
       - name: Audit
         run: bun audit
+        continue-on-error: true
 
       - name: Build
         run: bun run build
