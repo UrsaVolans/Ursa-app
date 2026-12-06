@@ -150,7 +150,8 @@ export function useRecords<C extends CollName>(coll: C) {
     if (!canWrite()) return;
     const current = rows().find((r) => r.id === patch.id);
     // Новая запись: «изменено» пока нет — ставим самое раннее время, сервер поставит настоящее.
-    const base = current ?? ({ createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null } as Row<C>);
+    const base =
+      current ?? ({ createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null } as Row<C>);
     saveM.mutate({ ...base, ...patch } as Row<C>);
   };
 
