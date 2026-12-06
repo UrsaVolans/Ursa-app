@@ -1,6 +1,11 @@
 // Общие правила для каждого запроса к серверу: чужие сайты не могут ничего
 // поменять (CSRF), и без входа открывается только страница входа.
-import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
+import {
+  type CustomFetch,
+  createCsrfMiddleware,
+  createMiddleware,
+  createStart,
+} from "@tanstack/react-start";
 import { requestToken, sessionIsValid } from "~/server/auth";
 
 // Без входа доступны только вход, выход, проверка «жив ли сервер», иконки и манифест —
@@ -62,6 +67,15 @@ function redirect(location: string): Response {
   });
 }
 
+// В браузере: сервер ответил «нужно войти» (сессия истекла или был выход
+// на другом устройстве) — уходим на страницу входа.
+const serverFnFetch: CustomFetch = async (input, init) => {
+  const res = await fetch(input, init);
+  if (res.status === 401 && typeof window !== "undefined") window.location.assign("/login");
+  return res;
+};
+
 export const startInstance = createStart(() => ({
   requestMiddleware: [csrfMiddleware, authMiddleware],
+  serverFns: { fetch: serverFnFetch },
 }));

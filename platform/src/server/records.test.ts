@@ -1,0 +1,71 @@
+// Запись в настоящую базу. Нужен Postgres и DATABASE_URL (на маке — из .env, в CI — сервис).
+// Записи только выдуманные, с номерами test-…; после теста стираются.
+import { afterAll, describe, expect, test } from "bun:test";
+import { like } from "drizzle-orm";
+import { appDb } from "~/db/client";
+import { spheres } from "~/db/schema";
+import { listRecords, removeRecord, saveRecord } from "./records";
+
+const hasDb = !!process.env.DATABASE_URL;
+const id = `test-p23-${Date.now().toString(36)}`;
+const draft = { id, title: "Выдуманная сфера", color: "#7B5CFA", icon: "star" };
+
+describe.skipIf(!hasDb)("записи в Postgres", () => {
+  afterAll(async () => {
+    await appDb().delete(spheres).where(like(spheres.id, "test-p23-%"));
+  });
+
+  test("новая запись: сервер ставит «создано» и «изменено»", async () => {
+    const now = new Date("2026-12-06T10:00:00.000Z");
+    const res = await saveRecord("spheres", draft, null, now);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.record.createdAt.getTime()).toBe(now.getTime());
+    expect(res.record.updatedAt.getTime()).toBe(now.getTime());
+    expect(res.record.deletedAt).toBeNull();
+    const all = await listRecords("spheres");
+    expect(all.find((s) => s.id === id)?.title).toBe("Выдуманная сфера");
+  });
+
+  test("правка с тем «изменено», что видел экран, — проходит", async () => {
+    const [row] = (await listRecords("spheres")).filter((s) => s.id === id);
+    const later = new Date("2026-12-06T11:00:00.000Z");
+    const res = await saveRecord(
+      "spheres",
+      { ...draft, title: "Новое имя" },
+      row!.updatedAt,
+      later,
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok || !("record" in res)) return;
+    expect(res.record.title).toBe("Новое имя");
+    expect(res.record.updatedAt.getTime()).toBe(later.getTime());
+    // «создано» не меняется
+    expect(res.record.createdAt.getTime()).toBe(new Date("2026-12-06T10:00:00.000Z").getTime());
+  });
+
+  test("правка со старой копии — конфликт, отдаём свежую, ничего не пишем", async () => {
+    const stale = new Date("2026-12-06T10:00:00.000Z");
+    const res = await saveRecord("spheres", { ...draft, title: "Старая правка" }, stale);
+    expect(res.ok).toBe(false);
+    if (res.ok || res.code !== "conflict") throw new Error("ждали конфликт");
+    expect(res.record.title).toBe("Новое имя");
+    const [row] = (await listRecords("spheres")).filter((s) => s.id === id);
+    expect(row!.title).toBe("Новое имя");
+  });
+
+  test("удаление — пометка, запись остаётся", async () => {
+    const [row] = (await listRecords("spheres")).filter((s) => s.id === id);
+    const at = new Date("2026-12-06T12:00:00.000Z");
+    const res = await removeRecord("spheres", id, row!.updatedAt, at);
+    expect(res.ok).toBe(true);
+    const [after] = (await listRecords("spheres")).filter((s) => s.id === id);
+    expect(after!.deletedAt?.getTime()).toBe(at.getTime());
+    expect(after!.updatedAt.getTime()).toBe(at.getTime());
+  });
+
+  test("удаление несуществующей — not_found", async () => {
+    const res = await removeRecord("spheres", `${id}-nope`, null);
+    expect(res).toEqual({ ok: false, code: "not_found" });
+  });
+});

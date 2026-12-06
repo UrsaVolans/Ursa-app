@@ -1,0 +1,43 @@
+/* Тост и плашка — один в один с прототипом (app/css/base.css: .toast, .notice).
+   --msg-* — значения прототипа, которых нет в шкале: решит П3 (#173). */
+:root {
+  --msg-toast-lift: 96px;
+  --msg-notice-bg: #fff4e5;
+  --msg-notice-ink: #7a4a10;
+}
+
+.notice {
+  position: sticky;
+  top: var(--sp-4);
+  z-index: 4;
+  margin: 0 0 var(--sp-7);
+  padding: var(--sp-6) var(--sp-7);
+  border-radius: var(--r-m);
+  background: var(--msg-notice-bg);
+  color: var(--msg-notice-ink);
+  font-size: var(--fs-small);
+  box-shadow: var(--sh);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--msg-toast-lift));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--card);
+  padding: var(--sp-6) var(--sp-7);
+  border-radius: var(--r-m);
+  font-size: var(--fs-ui);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+  z-index: 11;
+  max-width: calc(100% - var(--sp-8) * 2);
+  text-align: center;
+}
+
+.toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
