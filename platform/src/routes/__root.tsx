@@ -3,9 +3,9 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { THEME_COLOR, currentSkin } from "~/lib/skin";
+import { ConfirmHost } from "~/components/ui/confirm";
+import { Toaster } from "~/components/ui/toast";
 import appCss from "~/styles/app.css?url";
-import messagesCss from "~/styles/messages.css?url";
-import { Toaster } from "~/ui/toast";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Тема из настроек — до отрисовки, чтобы страница сразу пришла в своей теме.
@@ -27,7 +27,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
       { rel: "icon", href: "/favicon.png?v=4" },
       { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: messagesCss },
     ],
   }),
   component: RootComponent,
@@ -51,6 +50,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Toaster />
+        <ConfirmHost />
         <Scripts />
       </body>
     </html>

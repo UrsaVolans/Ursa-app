@@ -17,7 +17,7 @@ import {
 import { useCallback } from "react";
 import type { CollName, Draft, Row } from "~/data/collections";
 import { listCollection, removeRecordFn, saveRecordFn } from "~/data/server-fns";
-import { toast } from "~/ui/toast";
+import { toast } from "~/components/ui/toast";
 
 export const RELOAD_MS = 15_000;
 const LOAD_TIMEOUT_MS = 10_000;

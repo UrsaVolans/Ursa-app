@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SKINS, type Skin } from "~/lib/skin";
 import { cn } from "~/lib/utils";
+import { ComponentsDemo } from "./-design-components";
 
-// Страница-образец дизайн-системы (П3): все токены во всех трёх темах.
+// Страница-образец дизайн-системы (П3, П3.1): компоненты и токены во всех трёх темах.
 // Марина сравнивает её с прототипом. Адрес — /design, только после входа.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
@@ -107,7 +108,8 @@ function DesignPage() {
     <main className="mx-auto max-w-app-width px-sp-8 py-sp-9">
       <h1 className="m-0 text-title font-extrabold">Образцы</h1>
       <p className="text-body text-ink2">
-        Токены дизайн-системы во всех трёх темах. Значения — один в один из прототипа.
+        Компоненты и токены дизайн-системы во всех трёх темах. Вид — один в один с прототипом.
+        Шторка, меню и подтверждение на время включают тему своего блока.
       </p>
       {SKINS.map((s) => (
         <SkinPanel key={s} skin={s} />
@@ -124,22 +126,8 @@ function SkinPanel({ skin }: { skin: Skin }) {
     >
       <h2 className="m-0 text-h2 font-extrabold">Тема {skin}</h2>
 
-      <Block title="Карточка, тень, таблетка, круглая кнопка">
-        <div className="rounded-card border border-edge bg-card px-sp-8 py-sp-7 shadow-card">
-          <div className="text-h3 font-bold">Карточка</div>
-          <div className="text-small text-ink3">bg-card · rounded-card · shadow-card</div>
-        </div>
-        <div className="mt-sp-6 flex items-center gap-sp-5">
-          <span className="flex h-btn-l items-center gap-sp-4 rounded-pill bg-soft px-sp-7 font-bold shadow-card">
-            Таблетка
-          </span>
-          <span className="grid size-btn-l place-items-center rounded-pill bg-soft shadow-card">
-            ↶
-          </span>
-          <span className="grid size-btn-l place-items-center rounded-pill bg-sel-strong text-white">
-            ✓
-          </span>
-        </div>
+      <Block title="Компоненты">
+        <ComponentsDemo skin={skin} />
       </Block>
 
       <Block title="Цвета">

@@ -45,19 +45,8 @@
   --nav-btn: 56px;
   --app-width: 440px;
 
-  /* Тень */
-  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
-
   /* Цвета: текст, линии, подложки, выбор */
   --ink: #121416;
-  --ink2: #596069;
-  --ink3: #979ea7;
-  --ink4: #a7adb5;
-  --line: #b2b7be;
-  --chip: #e2e4e6;
-  --gray-soft: #f3f5f7;
-  --sel: #646b75;
-  --sel-strong: #535961;
   --accent: #7b5cfa;
   --white: #ffffff;
 
@@ -101,6 +90,20 @@
   --login-line: #d9dde2;
   --login-field: #fbfbfc;
   --login-error: #b3261e;
+
+  /* Компоненты (П3.1): значения прототипа вне общей шкалы */
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --scrim: rgba(20, 20, 30, 0.28);
+  --sheet-max-h: 88vh;
+  --grab-w: 40px;
+  --grab-h: 5px;
+  --grab-r: 3px;
+  --pop-sh: 0 10px 34px rgba(20, 20, 40, 0.18);
+  --menu-w: 270px;
+  --menu-w-s: 250px;
+  --add-dot: 19px;
+  /* Добавка к тени у карточек дела, сферы и проекта (.card.task в прототипе) */
+  --sh-lift: 0 3px 7px -3px rgba(30, 40, 60, 0.1);
 }
 
 /* Темы: фон, карточки, подложки. По умолчанию B. */
@@ -112,6 +115,21 @@
   --edge: transparent;
   --soft: #eceff2;
   --nav: rgba(255, 255, 255, 0.55);
+  /* Серые и тень — в каждой теме свои (в C окрашены в цвет фона, #113) */
+  --ink2: #596069;
+  --ink3: #979ea7;
+  --ink4: #a7adb5;
+  --line: #b2b7be;
+  --chip: #e2e4e6;
+  --gray-soft: #f3f5f7;
+  --sel: #646b75;
+  --sel-strong: #535961;
+  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
+  /* Правки «под тему» на уровне деталей (прототип: html[data-skin=B] .seg …, .sheet .task) */
+  --seg-on: var(--chip);
+  --sheet-task-bg: #fafafb;
+  --sheet-task-edge: transparent;
+  --sheet-task-sh: 0 3px 14px rgba(20, 20, 40, 0.11);
 }
 
 [data-skin="A"] {
@@ -121,6 +139,19 @@
   --edge: transparent;
   --soft: #e2e4e6;
   --nav: rgba(255, 255, 255, 0.55);
+  --ink2: #596069;
+  --ink3: #979ea7;
+  --ink4: #a7adb5;
+  --line: #b2b7be;
+  --chip: #e2e4e6;
+  --gray-soft: #f3f5f7;
+  --sel: #646b75;
+  --sel-strong: #535961;
+  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
+  --seg-on: var(--card);
+  --sheet-task-bg: var(--card);
+  --sheet-task-edge: var(--edge);
+  --sheet-task-sh: var(--sh), var(--sh-lift);
 }
 
 /* C: серые и подложки окрашены в сиренево-голубой цвет фона (#113), на 5% темнее */
@@ -143,4 +174,8 @@
   --sel: #666b84;
   --sel-strong: #545a72;
   --sh: 0 1px 1px rgba(40, 60, 95, 0.08), 0 2px 8px rgba(40, 60, 95, 0.06);
+  --seg-on: var(--card);
+  --sheet-task-bg: #fafafb;
+  --sheet-task-edge: transparent;
+  --sheet-task-sh: 0 3px 14px rgba(20, 20, 40, 0.11);
 }
