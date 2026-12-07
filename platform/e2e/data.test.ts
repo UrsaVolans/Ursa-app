@@ -1,5 +1,5 @@
-// Сквозная проверка слоя данных на запущенном приложении (см. login.test.ts).
-// Нужны выдуманные данные: bun run db:seed.
+// Сквозная проверка слоя данных (запуск — см. login.test.ts).
+// Выдуманные данные кладёт e2e/run.ts (db:seed в тестовую базу).
 import { expect, test } from "bun:test";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
