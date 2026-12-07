@@ -1,7 +1,5 @@
-// Сквозная проверка входа на запущенном приложении (bun run dev):
-//   bun run test:e2e                      — приложение на http://127.0.0.1:3000
-//   E2E_URL=http://127.0.0.1:3001 bun run test:e2e
-// Пароль берётся из .env (URSA_PASSWORD). Экранные проверки в WebKit — задача П1.1 (#183).
+// Сквозная проверка входа: bun run test:e2e (e2e/run.ts поднимает приложение на тестовой базе).
+// На уже запущенном приложении: E2E_URL=http://127.0.0.1:3000 bun run test:e2e — пароль из .env.
 import { describe, expect, test } from "bun:test";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";

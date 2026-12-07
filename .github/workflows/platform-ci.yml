@@ -49,6 +49,13 @@ jobs:
       - name: Tests
         run: bun run test
 
+      # Экранные тесты (П1.1): WebKit от Playwright, приложение на отдельной тестовой базе ursa_e2e
+      - name: Install WebKit
+        run: bunx playwright install --with-deps webkit
+
+      - name: E2E tests
+        run: bun run test:e2e
+
       - name: Audit
         run: bun audit
         continue-on-error: true
