@@ -112,6 +112,15 @@
   --glow-s: 10px;
   --glow-inset: 10px;
   --glow-inner: rgba(255, 220, 180, 0.45);
+
+  /* Каркас (П5.1): нижняя панель, колонка приложения, появление раздела — app/css/base.css */
+  --app-pad-bottom: 120px;
+  --dock-w: 400px;
+  --nav-line: rgba(255, 255, 255, 0.6);
+  --nav-sh: 0 8px 28px rgba(20, 20, 40, 0.1);
+  --nav-glass: blur(24px) saturate(1.6);
+  --nav-label-w: 120px;
+  --enter-shift: 4px;
 }
 
 /* Темы: фон, карточки, подложки. По умолчанию B. */

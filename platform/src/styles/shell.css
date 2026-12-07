@@ -1,0 +1,217 @@
+/* Каркас приложения (П5.1) — один в один с app/css/base.css и app/css/feedback.css:
+   колонка .app, нижняя панель .navdock, «Идея или баг», появление раздела, «потянуть вниз».
+   Значения — только токенами (tokens.css). */
+@layer components {
+  /* Колонка шириной с телефон по центру; фон темы — на body, на всё окно */
+  [data-slot="app"] {
+    max-width: var(--app-width);
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: calc(env(safe-area-inset-top) + var(--sp-8)) var(--sp-8)
+      calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
+    position: relative;
+  }
+
+  /* Появление раздела при переходе; при первом показе после загрузки — без него (#86) */
+  [data-slot="view"][data-enter] {
+    animation: view-enter 0.25s ease;
+  }
+
+  [data-slot="navdock"] {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(env(safe-area-inset-bottom) + var(--sp-4));
+    width: min(var(--dock-w), calc(100% - var(--sp-8) * 2));
+    height: calc(var(--btn-l) + var(--sp-7) + var(--sp-3));
+    display: flex;
+    gap: var(--sp-4);
+    z-index: 5;
+  }
+
+  /* Матовое стекло (01.12): панель и круглая кнопка рядом */
+  [data-slot="nav"],
+  [data-slot="feedback-launch"] {
+    display: flex;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    border-radius: var(--r-pill);
+    background: var(--nav);
+    backdrop-filter: var(--nav-glass);
+    -webkit-backdrop-filter: var(--nav-glass);
+    border: 1px solid var(--nav-line);
+    box-shadow: var(--nav-sh);
+  }
+  [data-slot="nav"] {
+    height: 100%;
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* #116: значок и подпись в одну строку; невыбранные — узкие, выбранная забирает остальное */
+  [data-slot="nav"] a {
+    height: var(--nav-btn);
+    border-radius: var(--r-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex: 0 0 calc(var(--btn-m) - var(--sp-2));
+    color: var(--ink2);
+    text-decoration: none;
+    transition:
+      flex-grow 0.35s var(--ease),
+      background 0.35s;
+  }
+  [data-slot="nav"] a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  [data-slot="nav"] a svg {
+    flex: none;
+  }
+  [data-slot="nav"] a span {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: var(--fs-ui);
+    transform: translateX(calc(-1 * var(--sp-3)));
+    transition:
+      max-width 0.35s var(--ease),
+      opacity 0.15s,
+      transform 0.35s var(--ease),
+      margin 0.35s;
+  }
+  [data-slot="nav"] a[aria-current="page"] {
+    flex-grow: 1;
+    background: var(--chip);
+    color: var(--ink);
+  }
+  [data-slot="nav"] a[aria-current="page"] span {
+    max-width: var(--nav-label-w);
+    opacity: 1;
+    transform: none;
+    margin-left: var(--sp-3);
+    transition-delay: 0s, 0.12s, 0s, 0s;
+  }
+
+  /* Отдельная круглая кнопка «Идея или баг» рядом с панелью (#11) */
+  [data-slot="feedback-launch"] {
+    height: 100%;
+    aspect-ratio: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: var(--ink2);
+  }
+  [data-slot="feedback-launch"] svg {
+    pointer-events: none;
+  }
+
+  /* «Потянуть вниз»: как в iPhone — 8 лучиков проявляются по одному, после отпускания крутятся шагами */
+  [data-slot="ptr"] {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + var(--sp-4));
+    left: 50%;
+    z-index: 7;
+    width: var(--btn-m);
+    height: var(--btn-m);
+    color: var(--ink3);
+    display: grid;
+    place-items: center;
+    visibility: hidden;
+    --p: 0;
+    transform: translate3d(-50%, -60%, 0);
+    pointer-events: none;
+  }
+  [data-slot="ptr"][data-on] {
+    visibility: visible;
+    will-change: transform;
+  }
+  [data-slot="ptr"][data-settle] {
+    transition: transform 0.18s ease;
+  }
+  [data-slot="ptr"] svg {
+    width: calc(var(--btn-m) / 2);
+    height: calc(var(--btn-m) / 2);
+  }
+  [data-slot="ptr"] line {
+    stroke: currentColor;
+    stroke-linecap: round;
+    opacity: calc(var(--o) * clamp(0, var(--p) * 8 - var(--i), 1));
+  }
+  [data-slot="ptr"][data-settle] line {
+    transition: opacity 0.18s ease;
+  }
+  [data-slot="ptr"] line:nth-child(1) {
+    --i: 0;
+    --o: 1;
+  }
+  [data-slot="ptr"] line:nth-child(2) {
+    --i: 1;
+    --o: 0.27;
+  }
+  [data-slot="ptr"] line:nth-child(3) {
+    --i: 2;
+    --o: 0.37;
+  }
+  [data-slot="ptr"] line:nth-child(4) {
+    --i: 3;
+    --o: 0.48;
+  }
+  [data-slot="ptr"] line:nth-child(5) {
+    --i: 4;
+    --o: 0.58;
+  }
+  [data-slot="ptr"] line:nth-child(6) {
+    --i: 5;
+    --o: 0.69;
+  }
+  [data-slot="ptr"] line:nth-child(7) {
+    --i: 6;
+    --o: 0.79;
+  }
+  [data-slot="ptr"] line:nth-child(8) {
+    --i: 7;
+    --o: 0.9;
+  }
+  [data-slot="ptr"][data-loading] svg {
+    animation: ptr-spin 1s steps(8) infinite;
+  }
+
+  /* Шапка раздела (.top) и пустой раздел (.empty) */
+  [data-slot="top"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    position: relative;
+  }
+  [data-slot="top"] h1 {
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+    line-height: 1.1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+  }
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-shift));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ptr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

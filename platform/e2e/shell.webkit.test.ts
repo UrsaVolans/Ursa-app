@@ -1,0 +1,90 @@
+// Экранная проверка каркаса (П5.1) в WebKit (Playwright) на ширине iPhone — 390 px.
+// Запуск — bun run test:e2e (e2e/run.ts поднимает приложение на тестовой базе).
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { type Browser, type Page, webkit } from "playwright";
+import { MONTHS } from "../src/lib/format";
+import { today } from "../src/lib/dates";
+
+const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
+const PASSWORD = process.env.URSA_PASSWORD ?? "";
+
+let browser: Browser;
+let page: Page;
+const errors: string[] = [];
+
+beforeAll(async () => {
+  browser = await webkit.launch();
+  page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on("pageerror", (e) => errors.push(e.message));
+});
+
+afterAll(async () => {
+  await browser?.close();
+});
+
+const current = () => page.locator('[data-slot="nav"] a[aria-current="page"]').textContent();
+const h1 = () => page.getByRole("heading", { level: 1 }).textContent();
+/** Дождаться раздела: адрес меняется раньше, чем он дорисован */
+const shown = (title: string) =>
+  page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
+
+test("после входа открывается «Сегодня»", async () => {
+  await page.goto(BASE + "/");
+  expect(page.url()).toEndWith("/login");
+  // Скрипты страницы входа должны догрузиться: уход со страницы посреди загрузки WebKit считает ошибкой
+  await page.waitForLoadState("networkidle");
+
+  await page.getByPlaceholder("Пароль").fill(PASSWORD);
+  await page.getByRole("button", { name: "Войти" }).click();
+  await page.waitForURL(BASE + "/");
+  await page.waitForLoadState("networkidle");
+
+  expect(await h1()).toBe(MONTHS[Number(today().slice(5, 7)) - 1]);
+  expect(await current()).toBe("Сегодня");
+  expect(await page.getByRole("button", { name: "Идея или баг" }).count()).toBe(1);
+  // Первый показ — без анимации появления (#86)
+  expect(await page.locator('[data-slot="view"][data-enter]').count()).toBe(0);
+  // Страница не шире экрана iPhone: нет прокрутки вбок
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+}, 30_000);
+
+test("все разделы открываются из нижней панели", async () => {
+  const nav = page.getByRole("navigation", { name: "Разделы" });
+  for (const [name, path, title] of [
+    ["Проекты", "/projects", "Проекты"],
+    ["Сферы", "/spheres", "Сферы"],
+    ["Дневник", "/diary", "Дневник"],
+  ] as const) {
+    await nav.getByRole("link", { name }).click();
+    await page.waitForURL(BASE + path);
+    await shown(title);
+    expect(await current()).toBe(name);
+    // Переход — с анимацией появления
+    expect(await page.locator('[data-slot="view"][data-enter]').count()).toBe(1);
+  }
+  expect(await page.getByLabel("Название сферы").count()).toBe(0);
+  await nav.getByRole("link", { name: "Сферы" }).click();
+  await page.waitForURL(BASE + "/spheres");
+  await shown("Сферы");
+  expect(await page.getByLabel("Название сферы").count()).toBeGreaterThan(0);
+}, 30_000);
+
+test("экран проекта: в панели подсвечены «Проекты», «Назад» — к списку", async () => {
+  await page.waitForLoadState("networkidle");
+  await page.goto(BASE + "/projects/demo");
+  await page.waitForLoadState("networkidle");
+  expect(await current()).toBe("Проекты");
+  await page.getByRole("link", { name: "Назад" }).click();
+  await page.waitForURL(BASE + "/projects");
+  await shown("Проекты");
+}, 30_000);
+
+test("открытый экран переживает перезагрузку (#55)", async () => {
+  await page.goto(BASE + "/diary");
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  expect(await h1()).toBe("Дневник");
+  expect(await current()).toBe("Дневник");
+  expect(errors).toEqual([]);
+}, 30_000);
