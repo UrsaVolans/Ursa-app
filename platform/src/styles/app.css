@@ -9,6 +9,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "@fontsource-variable/manrope/wght.css";
 @import "./tokens.css";
+@import "./shell.css";
 
 @theme {
   --color-*: initial;

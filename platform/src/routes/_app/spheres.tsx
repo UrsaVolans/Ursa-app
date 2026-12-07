@@ -4,25 +4,27 @@ import type { Row } from "~/data/collections";
 import { collectionQuery, useCollection, useRecords } from "~/data/use-data";
 import { CloudNotice } from "~/components/cloud-notice";
 
-// Временная заглушка главной. Список сфер — пример слоя данных (П2.3):
-// читается и переименовывается через него. Настоящие экраны — П5.
-export const Route = createFileRoute("/")({
+// «Сферы» — заглушка каркаса (П5.1). Пока здесь пример слоя данных (П2.3):
+// список сфер читается и переименовывается через него. Настоящий экран — П5.2.
+export const Route = createFileRoute("/_app/spheres")({
+  staticData: { view: "spheres" },
   // На сервере загружаем сферы заранее; ошибку не бросаем — её покажет плашка.
   loader: ({ context }) => context.queryClient.prefetchQuery(collectionQuery("spheres")),
-  component: Home,
+  component: Spheres,
 });
 
-function Home() {
+function Spheres() {
   const { data } = useCollection("spheres");
   const spheres = (data ?? [])
     .filter((s) => !s.deletedAt)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   return (
-    <main className="mx-auto max-w-app-width px-sp-9 py-sp-10">
+    <section aria-label="Сферы">
       <CloudNotice colls={["spheres"]} />
-      <h1>Урса</h1>
-      <p>Новая платформа. Это пустая заглушка.</p>
-      <h2 className="text-h3">Сферы (пример слоя данных)</h2>
+      <div data-slot="top">
+        <h1>Сферы</h1>
+      </div>
+      <h2 className="text-h3">Пример слоя данных</h2>
       {spheres.map((s) => (
         <SphereName key={s.id} sphere={s} />
       ))}
@@ -30,7 +32,7 @@ function Home() {
       <form method="post" action="/logout" className="mt-sp-9">
         <button type="submit">Выйти</button>
       </form>
-    </main>
+    </section>
   );
 }
 
