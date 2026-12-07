@@ -2,6 +2,7 @@
 // Шторка, меню и подтверждение открываются поверх всей страницы, поэтому перед открытием
 // вся страница на время переключается в тему этого блока (без сохранения в настройки).
 import { useState } from "react";
+import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Button, Pill, Round } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -28,66 +29,18 @@ const SHOW: { value: Show; label: string }[] = [
   { value: "habits", label: "Привычки" },
 ];
 
-const GROUPS = ["По частям дня", "По сферам", "По проектам", "Без группировки"];
-
-// Значки — временные, настоящие придут с П3.2 (#188)
-const Plus = () => (
-  <svg
-    width="19"
-    height="19"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-const Dots = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <circle cx="5" cy="12" r="1.8" />
-    <circle cx="12" cy="12" r="1.8" />
-    <circle cx="19" cy="12" r="1.8" />
-  </svg>
-);
-const Trash = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />
-  </svg>
-);
-const Calendar = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
-    <path d="M8 3v4M16 3v4M3.5 10h17" />
-  </svg>
-);
+// Группировка «Сегодня» — как MODES в app/js/today.js
+const GROUPS = [
+  { name: "Утро · день · вечер", icon: "modeParts" },
+  { name: "По сферам", icon: "modeSpheres" },
+  { name: "По проектам", icon: "modeProjects" },
+  { name: "Сейчас и Потом", icon: "modeNow" },
+] as const;
 
 export function ComponentsDemo({ skin }: { skin: Skin }) {
   const [show, setShow] = useState<Show>("all");
   const [sheet, setSheet] = useState(false);
-  const [group, setGroup] = useState(GROUPS[0]!);
+  const [group, setGroup] = useState<string>(GROUPS[0].name);
   const [pressed, setPressed] = useState(true);
   const theme = () => applySkin(skin);
 
@@ -106,10 +59,10 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
       <div className="flex items-center gap-sp-5">
         <Pill>Таблетка</Pill>
         <Round aria-label="Круглая кнопка">
-          <Plus />
+          <Icon name="plus" size={19} stroke={2.2} />
         </Round>
         <Round size="m" aria-label="Поменьше">
-          <Plus />
+          <Icon name="plus" size={19} stroke={2.2} />
         </Round>
         <Round
           size="m"
@@ -117,7 +70,7 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
           aria-pressed={pressed}
           onClick={() => setPressed((p) => !p)}
         >
-          <Plus />
+          <Icon name="plus" size={19} stroke={2.2} />
         </Round>
       </div>
 
@@ -130,7 +83,7 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
 
       <div>
         <AddButton>Добавить задачу</AddButton>
-        <AddButton icon={<Plus />}>Добавить проект</AddButton>
+        <AddButton icon={<Icon name="plus" size={19} stroke={2.2} />}>Добавить проект</AddButton>
       </div>
 
       <div className="flex flex-col gap-sp-4">
@@ -157,8 +110,9 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
           <MenuContent label="Группировка дел">
             <MenuRadioGroup value={group} onValueChange={setGroup}>
               {GROUPS.map((g) => (
-                <MenuRadioItem key={g} value={g}>
-                  <span>{g}</span>
+                <MenuRadioItem key={g.name} value={g.name}>
+                  <Icon name={g.icon} />
+                  <span>{g.name}</span>
                 </MenuRadioItem>
               ))}
             </MenuRadioGroup>
@@ -189,16 +143,16 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
           <Menu>
             <MenuTrigger asChild>
               <Round aria-label="Ещё">
-                <Dots />
+                <Icon name="more" />
               </Round>
             </MenuTrigger>
             <MenuContent size="s" label="Действия с делом">
               <MenuItem onSelect={() => toast("Перенесено")}>
-                <Calendar />
+                <Icon name="tomorrow" />
                 <span>Перенести на завтра</span>
               </MenuItem>
               <MenuItem danger onSelect={() => toast("Удалено")}>
-                <Trash />
+                <Icon name="trash" />
                 <span>Удалить</span>
               </MenuItem>
             </MenuContent>
