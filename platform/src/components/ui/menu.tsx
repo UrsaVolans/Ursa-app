@@ -9,6 +9,7 @@
 //   </Menu>
 import { DropdownMenu } from "radix-ui";
 import type { ComponentProps } from "react";
+import { Icon } from "~/components/icons/icon";
 import { cn } from "~/lib/utils";
 
 export function Menu(props: ComponentProps<typeof DropdownMenu.Root>) {
@@ -72,11 +73,12 @@ export function MenuItem({
   );
 }
 
-/** Выбор одного из нескольких (группировка, сортировка): выбранная строка — жирная. */
+/** Выбор одного из нескольких (группировка, сортировка): выбранная строка — жирная, с галочкой справа. */
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
 
 export function MenuRadioItem({
   className,
+  children,
   ...props
 }: ComponentProps<typeof DropdownMenu.RadioItem>) {
   return (
@@ -84,6 +86,11 @@ export function MenuRadioItem({
       data-slot="menu-item"
       className={cn(row, "aria-checked:font-bold [&>svg]:text-ink2", className)}
       {...props}
-    />
+    >
+      {children}
+      <DropdownMenu.ItemIndicator asChild>
+        <Icon name="check" size={18} stroke={2.4} />
+      </DropdownMenu.ItemIndicator>
+    </DropdownMenu.RadioItem>
   );
 }

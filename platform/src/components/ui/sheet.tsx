@@ -4,6 +4,7 @@
 // отпустила дальше порога — закрывается, иначе мягко возвращается.
 import { Dialog } from "radix-ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Icon } from "~/components/icons/icon";
 import { cn } from "~/lib/utils";
 import { Round } from "./button";
 
@@ -30,18 +31,7 @@ export function Sheet({ open, onOpenChange, title, actions, children, className 
         {actions}
         <Dialog.Close asChild>
           <Round aria-label="Закрыть">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <Icon name="close" size={18} stroke={2} />
           </Round>
         </Dialog.Close>
       </div>

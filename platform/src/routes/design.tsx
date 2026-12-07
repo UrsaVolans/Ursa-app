@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { SKINS, type Skin } from "~/lib/skin";
 import { cn } from "~/lib/utils";
 import { ComponentsDemo } from "./-design-components";
+import { IconsDemo } from "./-design-icons";
 
-// Страница-образец дизайн-системы (П3, П3.1): компоненты и токены во всех трёх темах.
+// Страница-образец дизайн-системы (П3, П3.1, П3.2): компоненты, значки и токены во всех трёх темах.
 // Марина сравнивает её с прототипом. Адрес — /design, только после входа.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
@@ -128,6 +129,10 @@ function SkinPanel({ skin }: { skin: Skin }) {
 
       <Block title="Компоненты">
         <ComponentsDemo skin={skin} />
+      </Block>
+
+      <Block title="Значки">
+        <IconsDemo skin={skin} />
       </Block>
 
       <Block title="Цвета">
