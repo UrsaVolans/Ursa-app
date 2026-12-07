@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import type { Row } from "~/data/collections";
 import { collectionQuery, useCollection, useRecords } from "~/data/use-data";
-import { CloudNotice } from "~/ui/cloud-notice";
+import { CloudNotice } from "~/components/cloud-notice";
 
 // Временная заглушка главной. Список сфер — пример слоя данных (П2.3):
 // читается и переименовывается через него. Настоящие экраны — П5.
