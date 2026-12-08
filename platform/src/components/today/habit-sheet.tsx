@@ -351,9 +351,9 @@ function HabitSheetBody({
           }))}
         />
 
-        <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Как считать</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Как считать</p>
         <div
-          className="mb-sp-5 flex flex-wrap gap-sp-3"
+          className="mb-sp-5 flex flex-wrap gap-sp-4"
           role="radiogroup"
           aria-label="Тип привычки"
         >
@@ -366,8 +366,8 @@ function HabitSheetBody({
               aria-checked={kind === k}
               aria-pressed={kind === k}
               className={cn(
-                "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-                kind === k && "bg-sel-strong text-white",
+                "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
+                kind === k && "bg-sel text-white",
               )}
               onClick={() => changeKind(k)}
             >
@@ -377,10 +377,8 @@ function HabitSheetBody({
         </div>
 
         {kind !== "yesno" ? (
-          <div data-slot="hm-row" className="mb-sp-5 flex items-center gap-sp-4">
-            <span className="text-small text-ink2" data-slot="hml">
-              {dir === "quit" ? "Не больше в день" : "Цель на день"}
-            </span>
+          <div data-slot="hm-row" className="mb-sp-5">
+            <span data-slot="hml">{dir === "quit" ? "Не больше в день" : "Цель на день"}</span>
             <input
               ref={goalRef}
               data-slot="hbnum"
@@ -395,7 +393,7 @@ function HabitSheetBody({
               onChange={(e) => setGoal(e.target.value)}
             />
             {kind !== "amount" ? (
-              <small className="text-small text-ink2">{kind === "time" ? "мин" : "раз"}</small>
+              <small>{kind === "time" ? "мин" : "раз"}</small>
             ) : (
               <input
                 ref={unitRef}
@@ -413,10 +411,8 @@ function HabitSheetBody({
         ) : null}
 
         {kind !== "yesno" ? (
-          <div data-slot="hm-row" className="mb-sp-3 flex items-center gap-sp-4">
-            <span className="text-small text-ink2" data-slot="hml">
-              Один тап добавляет
-            </span>
+          <div data-slot="hm-row" className="mb-sp-3">
+            <span data-slot="hml">Один тап добавляет</span>
             <input
               ref={stepRef}
               data-slot="hbnum"
@@ -430,9 +426,7 @@ function HabitSheetBody({
               value={step}
               onChange={(e) => setStep(e.target.value)}
             />
-            <small className="text-small text-ink2">
-              {kind === "time" ? "мин" : kind === "count" ? "раз" : unit.trim()}
-            </small>
+            <small>{kind === "time" ? "мин" : kind === "count" ? "раз" : unit.trim()}</small>
           </div>
         ) : null}
         {kind === "amount" ? (
@@ -455,7 +449,7 @@ function HabitSheetBody({
               aria-pressed={weekdays.has(i)}
               className={cn(
                 "h-btn-m rounded-pill bg-gray-soft text-small font-semibold text-ink2",
-                weekdays.has(i) && "bg-sel-strong text-white",
+                weekdays.has(i) && "bg-sel text-white",
               )}
               onClick={() => {
                 setWeekdays((prev) => {
@@ -471,8 +465,8 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mb-sp-5 text-small text-ink2">Часть дня</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-3">
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Часть дня</p>
+        <div className="mb-sp-5 flex flex-wrap gap-sp-4">
           {PART_KEYS.map((k) => (
             <button
               key={k}
@@ -480,8 +474,8 @@ function HabitSheetBody({
               data-slot="chip"
               aria-pressed={part === k}
               className={cn(
-                "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-                part === k && "bg-sel-strong text-white",
+                "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-6 text-ui font-semibold",
+                part === k && "bg-sel text-white",
               )}
               onClick={() => setPart(k)}
             >
@@ -490,7 +484,7 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mb-sp-5 text-small text-ink2">Цвет</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Цвет</p>
         <div className="mb-sp-5 flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
           {SPHERE_COLORS.map((c) => (
             <button
@@ -507,8 +501,8 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mb-sp-5 text-small text-ink2">Сферы</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-3">
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Сферы</p>
+        <div className="mb-sp-5 flex flex-wrap gap-sp-4">
           {spheresLive.map((sp) => (
             <button
               key={sp.id}
@@ -516,8 +510,8 @@ function HabitSheetBody({
               data-slot="chip"
               aria-pressed={spheres.has(sp.id)}
               className={cn(
-                "flex min-h-btn-m flex-none items-center gap-sp-3 rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-                spheres.has(sp.id) && "bg-sel-strong text-white",
+                "flex min-h-btn-m flex-none items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
+                spheres.has(sp.id) && "bg-sel text-white",
               )}
               onClick={() => {
                 setSpheres((prev) => {
@@ -534,12 +528,12 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mb-sp-5 text-small text-ink2">Проект</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-3">
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Проект</p>
+        <div className="mb-sp-5 flex flex-wrap gap-sp-4">
           <label
             data-slot="datechip"
             className={cn(
-              "chip relative flex min-h-btn-m items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
+              "chip relative flex min-h-btn-m items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
               projectId && "aria-pressed",
             )}
             aria-pressed={!!projectId}
@@ -578,7 +572,7 @@ function HabitSheetBody({
           </button>
         ) : null}
 
-        <div className="mt-sp-8 flex gap-sp-4">
+        <div className="mt-sp-8 flex gap-sp-5">
           {editing ? (
             <Button variant="danger" className="flex-1" onClick={() => void onDelete()}>
               Удалить

@@ -83,10 +83,10 @@ export function HabitMarkSheet({
       title={h.title.trim() || "Привычка"}
     >
       <div data-slot="habit-mark">
-        <p data-slot="datainfo" className="mb-sp-5 text-body text-ink2">
+        <p data-slot="datainfo" className="mb-sp-2 text-small text-ink2">
           Сейчас: {nowText}
         </p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-3" data-slot="hm-quick">
+        <div className="mb-sp-5 flex flex-wrap gap-sp-4" data-slot="hm-quick">
           {(
             [
               [`−${fmtNum(step)}${unitShort}`, -step],
@@ -98,7 +98,7 @@ export function HabitMarkSheet({
               key={label}
               type="button"
               data-slot="chip"
-              className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold"
+              className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
               onClick={() => {
                 const next = d === null ? 0 : addStep(habitValue(marks, h.id, day), d);
                 void apply(next);
@@ -108,7 +108,7 @@ export function HabitMarkSheet({
             </button>
           ))}
         </div>
-        <div data-slot="hm-row" className="mb-sp-6 flex items-center gap-sp-4">
+        <div data-slot="hm-row">
           <input
             data-slot="hbnum"
             type="number"
@@ -127,11 +127,10 @@ export function HabitMarkSheet({
             }}
             className="hbnum"
           />
-          <small data-slot="hm-unit" className="text-small text-ink2">
-            {unit}
-          </small>
+          {/* Размер единицы: Halti спросила Марину (--fs-tiny vs новый токен); пока не меняем. */}
+          <small data-slot="hm-unit">{unit}</small>
         </div>
-        <div className="flex gap-sp-4">
+        <div className="mt-sp-8 flex gap-sp-5">
           <Button className="flex-1" onClick={() => void save(true)}>
             Добавить
           </Button>

@@ -8,15 +8,21 @@
   margin-top: var(--sp-7);
 }
 
+/* .hm в прототипе: gap --sp-3, padding --sp-2 --sp-1 --sp-3; без min-height у полей */
 [data-slot="hm-row"] {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-1) var(--sp-3);
+}
+[data-slot="hm-row"] [data-slot="hml"] {
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+  margin-right: var(--sp-3);
 }
 [data-slot="hm-row"] .hbnum,
 input.hbnum {
   width: calc(var(--btn-l) * 2);
-  min-height: var(--btn-m);
   border: 0;
   border-radius: var(--r-xs);
   background: var(--gray-soft);
@@ -30,7 +36,6 @@ input.hbunit {
   flex: 1;
   min-width: 0;
   width: auto;
-  min-height: var(--btn-m);
   border: 0;
   border-radius: var(--r-xs);
   background: var(--gray-soft);
@@ -38,6 +43,10 @@ input.hbunit {
   font: inherit;
   font-size: var(--fs-input);
   text-align: left;
+}
+[data-slot="hm-row"] small {
+  color: var(--ink3);
+  margin-right: var(--sp-2);
 }
 
 /* Карточка привычки на «Сегодня» */

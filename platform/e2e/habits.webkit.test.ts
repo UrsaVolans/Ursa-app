@@ -143,6 +143,26 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
   });
   expect(sizes.length).toBeGreaterThan(0);
   expect(sizes.every((s) => s >= 16)).toBe(true);
+
+  // Сверка с прототипом на 390px: чип «Да / нет» ~85.9, подпись «Как считать» с mt --sp-3.
+  const yesnoChip = ed.getByRole("radio", { name: "Да / нет", exact: true });
+  const chipBox = await yesnoChip.boundingBox();
+  expect(chipBox?.width ?? 0).toBeGreaterThan(80);
+  expect(chipBox?.width ?? 0).toBeLessThan(92);
+  expect(await yesnoChip.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("16px");
+  const how = ed.getByText("Как считать", { exact: true });
+  expect(await how.evaluate((el) => getComputedStyle(el).marginTop)).toBe("6px");
+
+  await ed.getByRole("radio", { name: "По разам", exact: true }).click();
+  const hml = ed.locator('[data-slot="hml"]').first();
+  await hml.waitFor();
+  expect(await hml.evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  const hbnumH = await ed
+    .locator('[data-slot="hbnum"]')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().height);
+  expect(hbnumH).toBeLessThan(40); // без min-height: --btn-m (прототип ~39.2)
+
   await page.keyboard.press("Escape");
   // Гидратация из sessionStorage фильтра — не считаем ошибкой поведения привычек.
   const real = errors.filter((e) => !e.includes("Hydration failed"));
