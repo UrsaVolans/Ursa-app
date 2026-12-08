@@ -16,7 +16,7 @@ beforeAll(async () => {
   browser = await webkit.launch();
   page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.on("pageerror", (e) => errors.push(e.message));
-});
+}, 60_000);
 
 afterAll(async () => {
   await browser?.close();

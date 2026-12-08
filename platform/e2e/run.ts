@@ -46,7 +46,8 @@ async function main() {
 }
 
 async function runTests(origin: string, env: Record<string, string | undefined>) {
-  const proc = Bun.spawn(["bun", "test", "e2e"], {
+  // WebKit-запуск в beforeAll: дефолтный timeout 5 с маловат на CI, когда браузеров несколько.
+  const proc = Bun.spawn(["bun", "test", "e2e", "--timeout", "60000"], {
     env: { ...env, E2E_URL: origin },
     stdout: "inherit",
     stderr: "inherit",
