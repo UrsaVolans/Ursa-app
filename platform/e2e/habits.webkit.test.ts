@@ -95,9 +95,9 @@ test("привычка по времени: тап +15 и ручной ввод"
   );
 
   const val = card.locator('[data-slot="hval"]');
-  await val.dispatchEvent("pointerdown");
-  await page.waitForTimeout(650);
-  await val.dispatchEvent("pointerup");
+  await val.dispatchEvent("pointerdown", { button: 0, isPrimary: true, pointerType: "touch" });
+  await page.waitForTimeout(900);
+  await val.dispatchEvent("pointerup", { button: 0, isPrimary: true, pointerType: "touch" });
   const mark = page.locator('[data-slot="habit-mark"]');
   await mark.waitFor();
   await mark.locator('[data-slot="hbnum"]').fill("45");
