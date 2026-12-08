@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
+import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
+import { DayParts } from "~/components/today/day-parts";
 import { DayStrip } from "~/components/today/day-strip";
+import { DayTotal } from "~/components/today/day-total";
 import { TodayHeader } from "~/components/today/today-header";
+import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 
-// «Сегодня»: шапка и полоса дней (П5.3). Части дня и карточки — П5.4.
+// «Сегодня»: шапка, полоса дней (П5.3), части дня и карточки (П5.4).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -13,7 +17,10 @@ export const Route = createFileRoute("/_app/")({
 function Today() {
   const [selected, setSelected] = useState<Day>(() => today());
   const [motionNonce, setMotionNonce] = useState(0);
+  const [filter, setFilter] = useDayFilter();
   const now = today();
+  const board = useTodayBoard(selected);
+  const actions = useTodayActions(selected);
 
   const selectDay = useCallback((day: Day, opts?: { pop?: boolean }) => {
     setSelected(day);
@@ -28,6 +35,25 @@ function Today() {
         onBackToday={() => selectDay(now, { pop: true })}
       />
       <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
+      <DayFilterBar value={filter} onChange={setFilter} />
+      <DayParts
+        day={selected}
+        filter={filter}
+        tasks={board.tasks}
+        projects={board.projects}
+        spheres={board.spheres}
+        minutesByTask={board.minutesByTask}
+        onToggleDone={actions.toggleDone}
+        onAdjustSpent={actions.adjustSpent}
+      />
+      <DayTotal
+        day={selected}
+        tasks={board.tasks}
+        projects={board.projects}
+        spheres={board.spheres}
+        timeEntries={board.timeEntries}
+        hidden={filter === "habits"}
+      />
     </section>
   );
 }

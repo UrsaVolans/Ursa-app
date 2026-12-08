@@ -82,6 +82,23 @@ describe("проверка записи проекта", () => {
   });
 });
 
+describe("проверка записи дела", () => {
+  const task = collections.tasks.record;
+
+  test("дело: статус и часть дня", () => {
+    expect(
+      task.parse({
+        id: "seed-task-x",
+        title: "Выдуманное дело",
+        dayPart: "morning",
+        status: "done",
+      }),
+    ).toMatchObject({ id: "seed-task-x", status: "done", dayPart: "morning" });
+    expect(task.safeParse({ id: "x", title: "а", dayPart: "night" }).success).toBe(false);
+    expect(task.safeParse({ id: "x", title: "а", status: "waiting" }).success).toBe(false);
+  });
+});
+
 describe("сверка «изменено»", () => {
   const t = new Date("2026-12-06T10:00:00.000Z");
   test("на сервере новее — конфликт", () => {

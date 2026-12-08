@@ -3,7 +3,14 @@
 // Новый экран добавляет сюда свою коллекцию (одна строка + проверка полей).
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { projects, settings, spheres, type ProjectLink, type ProjectStatus } from "~/db/schema";
+import {
+  projects,
+  settings,
+  spheres,
+  tasks,
+  type ProjectLink,
+  type ProjectStatus,
+} from "~/db/schema";
 
 // Номер записи — как okId в прототипе (app/js/store.js).
 export const recordId = z
@@ -16,10 +23,11 @@ const SERVER_FIELDS = { createdAt: true, updatedAt: true, deletedAt: true } as c
 
 // Защита от случайно огромного текста; настоящие пределы полей решат экраны.
 const text = z.string().max(10_000);
-const day = z
+const dayStr = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .nullable();
+  .nullable()
+  .optional();
 const projectLink = z.object({ url: z.string().max(2048), title: z.string().max(120) }).strict();
 
 const sphereRecord = createInsertSchema(spheres, {
@@ -48,6 +56,27 @@ const settingsRecord = createInsertSchema(settings, {
   .omit(SERVER_FIELDS)
   .strict();
 
+const taskRecord = createInsertSchema(tasks, {
+  id: recordId,
+  title: z.string().trim().min(1).max(200),
+  note: text.optional(),
+  projectId: recordId.nullable().optional(),
+  date: dayStr,
+  dayPart: z.enum(["morning", "day", "evening", "any"]).optional(),
+  order: z.number().finite().nullable().optional(),
+  orderS: z.number().finite().nullable().optional(),
+  orderP: z.number().finite().nullable().optional(),
+  orderN: z.number().finite().nullable().optional(),
+  status: z.enum(["open", "done", "cancelled"]).optional(),
+  doneAt: z.coerce.date().nullable().optional(),
+  rating: z.number().int().min(0).max(100).nullable().optional(),
+  firstPlannedDate: dayStr,
+  carriedCount: z.number().int().optional(),
+  nowDay: dayStr,
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 // Обложка — сжатый data URL с телефона (до ~160 КБ в прототипе) или covers/….
 const COVER_MAX = 200_000;
 
@@ -58,7 +87,7 @@ const projectRecord = createInsertSchema(projects, {
   icon: z.string().max(100).nullable().optional(),
   cover: z.string().max(COVER_MAX).nullable().optional(),
   year: z.number().int().nullable().optional(),
-  deadline: day.optional(),
+  deadline: dayStr,
   status: z.enum(["active", "frozen", "done", "cancelled"]).optional(),
   nextTaskId: recordId.nullable().optional(),
   links: z.array(projectLink).optional(),
@@ -74,6 +103,7 @@ const projectRecord = createInsertSchema(projects, {
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
   settings: { table: settings, record: settingsRecord },
+  tasks: { table: tasks, record: taskRecord },
   projects: { table: projects, record: projectRecord },
 };
 
