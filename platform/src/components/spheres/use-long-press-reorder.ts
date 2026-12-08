@@ -44,6 +44,8 @@ export function useLongPressReorder({
     let armed = false;
     let card: HTMLElement | null = null;
     let suppressClick = false;
+    /** Мышь: pointerId только для setPointerCapture после долгого нажатия (не на pointerdown — иначе click уходит на карточку). */
+    let mousePointerId: number | null = null;
 
     const cards = () => [...box.querySelectorAll<HTMLElement>(itemSelector)];
 
@@ -80,6 +82,14 @@ export function useLongPressReorder({
       list.forEach((c) => {
         if (c !== el) c.classList.add("is-shifting");
       });
+      // Захват только когда перетаск начался — иначе мышиный click не доходит до кнопки внутри
+      if (mousePointerId != null) {
+        try {
+          el.setPointerCapture(mousePointerId);
+        } catch {
+          /* ignore */
+        }
+      }
       return true;
     };
 
@@ -127,6 +137,7 @@ export function useLongPressReorder({
 
     const fin = () => {
       cancelTimer();
+      mousePointerId = null;
       if (armed) {
         armed = false;
         endDrag();
@@ -161,12 +172,8 @@ export function useLongPressReorder({
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       const el = (e.target as Element).closest<HTMLElement>(itemSelector);
       if (!el || !box.contains(el)) return;
+      mousePointerId = e.pointerId;
       arm(e.clientX, e.clientY, el);
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch {
-        /* ignore */
-      }
     };
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
