@@ -1,22 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { today } from "~/lib/dates";
-import { MONTHS } from "~/lib/format";
+import { useCallback, useState } from "react";
+import { DayStrip } from "~/components/today/day-strip";
+import { TodayHeader } from "~/components/today/today-header";
+import { type Day, today } from "~/lib/dates";
 
-// «Сегодня» — заглушка каркаса (П5.1). Шапка, полоса дней и дела — П5.3, П5.4.
+// «Сегодня»: шапка и полоса дней (П5.3). Части дня и карточки — П5.4.
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
 });
 
 function Today() {
-  const month = MONTHS[Number(today().slice(5, 7)) - 1];
+  const [selected, setSelected] = useState<Day>(() => today());
+  const [motionNonce, setMotionNonce] = useState(0);
+  const now = today();
+
+  const selectDay = useCallback((day: Day, opts?: { pop?: boolean }) => {
+    setSelected(day);
+    if (opts?.pop) setMotionNonce((n) => n + 1);
+  }, []);
+
   return (
     <section aria-label="Сегодня">
-      <div data-slot="top">
-        <h1>
-          <span>{month}</span>
-        </h1>
-      </div>
+      <TodayHeader
+        selected={selected}
+        today={now}
+        onBackToday={() => selectDay(now, { pop: true })}
+      />
+      <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
     </section>
   );
 }

@@ -121,6 +121,14 @@
   --nav-glass: blur(24px) saturate(1.6);
   --nav-label-w: 120px;
   --enter-shift: 4px;
+
+  /* Полоса дней (П5.3): штрих под выбранным и пульс — app/css/base.css .daybar / .dpulse */
+  --daybar-w: 18px;
+  --daybar-h: 4px;
+  --daybar-r: 2px;
+  --daybar-inset: 2px;
+  --daybar-ms: 0.38s;
+  --daypop-ms: 0.42s;
 }
 
 /* Темы: фон, карточки, подложки. По умолчанию B. */

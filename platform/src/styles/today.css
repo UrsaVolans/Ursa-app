@@ -1,0 +1,106 @@
+/* Полоса дней «Сегодня» (П5.3) — как app/css/base.css (.days, .day, .daybar).
+   Рамка с горизонтальным паддингом и overflow:hidden, внутри — лента без паддинга
+   по бокам: неделя = 100% ширины ленты, по краям не торчит следующий день (#89). */
+@layer components {
+  [data-slot="days-frame"] {
+    margin: var(--sp-4) calc(-1 * var(--sp-4)) var(--sp-5);
+    padding: 0 var(--sp-4);
+    overflow: hidden;
+  }
+
+  [data-slot="days"] {
+    position: relative;
+    display: flex;
+    gap: var(--sp-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--sp-4) 0 var(--sp-6);
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-slot="days"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-slot="days"] .week {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--sp-3);
+  }
+
+  [data-slot="days"] .day {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    color: var(--ink3);
+    position: relative;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+    scroll-snap-align: center;
+  }
+  [data-slot="days"] .day b {
+    font-size: var(--fs-body);
+    font-weight: 800;
+  }
+  [data-slot="days"] .day small {
+    font-size: var(--fs-tiny);
+  }
+  [data-slot="days"] .day.past {
+    background: var(--chip);
+    color: var(--ink2);
+  }
+  [data-slot="days"] .day.today {
+    background: var(--sel-strong);
+    color: var(--white);
+  }
+
+  /* Полоска под выбранным днём — внутри паддинга, чтобы overflow не срезал (#20) */
+  [data-slot="days"] .daybar {
+    position: absolute;
+    bottom: var(--daybar-inset);
+    left: 0;
+    width: var(--daybar-w);
+    height: var(--daybar-h);
+    margin-left: calc(var(--daybar-w) / -2);
+    border-radius: var(--daybar-r);
+    background: var(--sel-strong);
+    transition: transform var(--daybar-ms) var(--ease);
+    pointer-events: none;
+  }
+
+  /* Точка над будущим днём с делами (#67) */
+  [data-slot="days"] .day.planned::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--sp-1) - var(--sp-1));
+    left: 50%;
+    width: var(--sp-3);
+    height: var(--sp-3);
+    margin-left: calc(var(--sp-3) / -2);
+    border-radius: var(--r-pill);
+    background: var(--ink3);
+    pointer-events: none;
+  }
+
+  [data-slot="days"] .day.dpulse {
+    animation: daypop var(--daypop-ms) var(--ease);
+  }
+}
+
+@keyframes daypop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

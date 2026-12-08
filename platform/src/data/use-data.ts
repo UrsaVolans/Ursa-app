@@ -53,7 +53,10 @@ export function useCollection<C extends CollName>(coll: C) {
 
 /** «Потянуть вниз»: перечитать всё сейчас, не дожидаясь 15 секунд. */
 export function refreshAll(qc: QueryClient) {
-  return qc.invalidateQueries({ queryKey: ["coll"] });
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: ["coll"] }),
+    qc.invalidateQueries({ queryKey: ["planned-days"] }),
+  ]);
 }
 
 /**
