@@ -70,11 +70,8 @@ test("править время −15м/+15м в шторке и сохрани�
 }, 45_000);
 
 test("календарь «С датой»: поле есть и showPicker доступен (#94)", async () => {
-  const add = page.locator('[data-slot="part"][data-g="evening"] [data-slot="add"]').first();
-  await add.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(200);
-  await add.click();
-  await page.locator('[data-slot="task-ed"]').waitFor({ timeout: 10_000 });
+  // Карточка утром — не кнопка «добавить» вечером под нижней панелью (замечание Халти).
+  await openCard("Полить рассаду");
   const input = page.locator('[data-slot="date-input"]');
   expect(await input.count()).toBe(1);
   const hasPicker = await input.evaluate(

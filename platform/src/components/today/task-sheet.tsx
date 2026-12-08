@@ -627,8 +627,8 @@ function TaskSheetForm({
         ))}
       </div>
 
-      <p className="mb-sp-5 text-small text-ink2">Сферы</p>
-      <div data-slot="chips" className="mb-sp-3 flex flex-wrap gap-sp-4">
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Сферы</p>
+      <div data-slot="chips" className="flex flex-wrap gap-sp-4">
         {visible.map((id) => {
           const sp = sphereById.get(id)!;
           const on = spheres.has(id);
@@ -679,7 +679,7 @@ function TaskSheetForm({
         ) : null}
       </div>
 
-      <p className="mb-sp-5 text-small text-ink2">Проект</p>
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Проект</p>
       <div data-slot="task-project" className="relative">
         <Menu>
           <MenuTrigger asChild>
