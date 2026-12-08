@@ -3,7 +3,14 @@
 // Новый экран добавляет сюда свою коллекцию (одна строка + проверка полей).
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { projects, settings, spheres, tasks } from "~/db/schema";
+import {
+  projects,
+  settings,
+  spheres,
+  tasks,
+  type ProjectLink,
+  type ProjectStatus,
+} from "~/db/schema";
 
 // Номер записи — как okId в прототипе (app/js/store.js).
 export const recordId = z
@@ -21,6 +28,7 @@ const dayStr = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .nullable()
   .optional();
+const projectLink = z.object({ url: z.string().max(2048), title: z.string().max(120) }).strict();
 
 const sphereRecord = createInsertSchema(spheres, {
   id: recordId,
@@ -69,22 +77,27 @@ const taskRecord = createInsertSchema(tasks, {
   .omit(SERVER_FIELDS)
   .strict();
 
+// Обложка — сжатый data URL с телефона (до ~160 КБ в прототипе) или covers/….
+const COVER_MAX = 200_000;
+
 const projectRecord = createInsertSchema(projects, {
   id: recordId,
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1).max(80),
   vision: text.optional(),
   icon: z.string().max(100).nullable().optional(),
-  cover: text.nullable().optional(),
+  cover: z.string().max(COVER_MAX).nullable().optional(),
   year: z.number().int().nullable().optional(),
   deadline: dayStr,
   status: z.enum(["active", "frozen", "done", "cancelled"]).optional(),
   nextTaskId: recordId.nullable().optional(),
-  links: z.array(z.object({ url: z.string(), title: z.string() })).optional(),
-  obsidianNote: text.optional(),
+  links: z.array(projectLink).optional(),
+  obsidianNote: z.string().max(2048).optional(),
   order: z.number().finite().nullable().optional(),
   closedAt: z.coerce.date().nullable().optional(),
 })
   .omit(SERVER_FIELDS)
+  // Сферы в Postgres — таблица project_spheres; на экране — как sphereIds в прототипе.
+  .extend({ sphereIds: z.array(recordId).optional() })
   .strict();
 
 export const collections = {
@@ -97,7 +110,14 @@ export const collections = {
 export type CollName = keyof typeof collections;
 export const COLL_NAMES = Object.keys(collections) as [CollName, ...CollName[]];
 
+type TableRow<C extends CollName> = (typeof collections)[C]["table"]["$inferSelect"];
+
+/** Проект с сферами — как в прототипе (sphereIds), сферы пишутся в project_spheres. */
+export type ProjectRow = TableRow<"projects"> & { sphereIds: string[] };
+
 /** Запись, как её отдаёт сервер (с «создано / изменено / удалено»). */
-export type Row<C extends CollName> = (typeof collections)[C]["table"]["$inferSelect"];
+export type Row<C extends CollName> = C extends "projects" ? ProjectRow : TableRow<C>;
 /** Запись, как её присылает экран: без серверных полей. */
 export type Draft<C extends CollName> = z.infer<(typeof collections)[C]["record"]>;
+
+export type { ProjectLink, ProjectStatus };

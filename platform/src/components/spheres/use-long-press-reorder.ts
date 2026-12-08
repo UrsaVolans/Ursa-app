@@ -20,6 +20,8 @@ export function useLongPressReorder({
   itemSelector,
   enabled,
   onReorder,
+  /** Зазор между карточками в px (сферы — sp-5=10, проекты — sp-6=12) */
+  gapPx = 10,
 }: {
   listRef: RefObject<HTMLElement | null>;
   /** Селектор карточек внутри списка */
@@ -27,6 +29,7 @@ export function useLongPressReorder({
   enabled: boolean;
   /** Новые id по порядку после отпускания; если место не сменилось — не зовём */
   onReorder: (ids: string[]) => void;
+  gapPx?: number;
 }) {
   const onReorderRef = useRef(onReorder);
   useEffect(() => {
@@ -75,7 +78,7 @@ export function useLongPressReorder({
       const list = cards();
       const idx = list.indexOf(el);
       if (idx < 0) return false;
-      const step = el.offsetHeight + 10; // gap --sp-5
+      const step = el.offsetHeight + gapPx;
       drag = { idx, to: idx, step, y0: y, dy: 0, raf: 0 };
       card = el;
       el.classList.add("is-drag");
@@ -221,5 +224,5 @@ export function useLongPressReorder({
       box.removeEventListener("click", onClickCapture, true);
       box.removeEventListener("contextmenu", onContextMenu);
     };
-  }, [listRef, itemSelector, enabled]);
+  }, [listRef, itemSelector, enabled, gapPx]);
 }

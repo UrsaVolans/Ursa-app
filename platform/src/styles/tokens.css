@@ -138,6 +138,53 @@
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
 
+  /* «Проекты» (П5.8): карточки, полоса годов, месяцы — app/css/base.css */
+  --yrbar-w: 34px;
+  --yrbar-inset: 9px;
+  --pcard-h: 152px;
+  --pcard-h-sm: 150px;
+  --pcard-side-top: 12px;
+  --pcard-side-end: 14px;
+  --pcard-sh: var(--sh), 0 6px 14px -6px rgba(30, 40, 60, 0.25);
+  --pcard-drag-sh: 0 14px 34px rgba(20, 20, 40, 0.28);
+  --pcard-ink: #3e444d;
+  --pcard-shade: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.28),
+    transparent 38%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.55)
+  );
+  --pcard-shade-light: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45),
+    transparent 40%,
+    transparent 45%,
+    rgba(255, 255, 255, 0.7)
+  );
+  --pcard-blur: 10px;
+  --pcard-glass: rgba(255, 255, 255, 0.22);
+  --pcard-glass-light: rgba(255, 255, 255, 0.55);
+  --pcard-glass-dark: rgba(40, 46, 56, 0.32);
+  --pcard-lightcover-ink: rgba(40, 46, 56, 0.5);
+  --pcard-ring-track: rgba(255, 255, 255, 0.35);
+  --pcard-ring-track-light: rgba(62, 68, 77, 0.14);
+  --pcard-ring-late: #ffb4a8;
+  --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
+  --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+  --pring-fs: 8px;
+  --pring-stroke: 4.5;
+  --pcover-h: 120px;
+  --pic-badge: 22px;
+  --months-fill: rgba(120, 128, 140, 0.18);
+  --months-line: 1.25;
+  --sw-sm-w: 34px;
+  --sw-sm-h: 20px;
+  --sw-sm-knob: 16px;
+  --sw-sm-shift: 14px;
+  --dl-divider: rgba(18, 20, 22, 0.15);
+
   /* Карточка дела на «Сегодня» (П5.4): кольцо «сделано», точка сферы, тень заметки */
   --task-ring: var(--chk);
   --meta-dot: var(--sp-4);
