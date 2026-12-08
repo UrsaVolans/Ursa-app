@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
+  closedAtForStatus,
   currentYear,
   deadlineRing,
+  doneMinutes,
   formatDeadlineChip,
   lighten,
   liveProjects,
@@ -9,7 +11,11 @@ import {
   mute,
   okCover,
   pastelGradient,
+  projectDeadlineText,
+  projectStats,
+  projectTaskBuckets,
   projectYear,
+  toggleProjectStatus,
   yearProgressFrac,
 } from "./projects";
 
@@ -87,6 +93,131 @@ describe("проекты: дедлайн и список", () => {
 
   test("подпись чипа дедлайна", () => {
     expect(formatDeadlineChip("2026-12-20")).toBe("20 дек 2026");
+  });
+
+  test("текст дедлайна на экране проекта", () => {
+    expect(projectDeadlineText({ deadline: "2026-07-10", status: "active" }, "2026-07-05")).toEqual(
+      {
+        text: "осталось 5 дней",
+        late: false,
+      },
+    );
+    expect(projectDeadlineText({ deadline: "2026-07-05", status: "active" }, "2026-07-05")).toEqual(
+      {
+        text: "дедлайн сегодня",
+        late: false,
+      },
+    );
+    expect(projectDeadlineText({ deadline: "2026-07-01", status: "active" }, "2026-07-05")).toEqual(
+      {
+        text: "просрочен на 4 дня",
+        late: true,
+      },
+    );
+    expect(
+      projectDeadlineText({ deadline: "2026-07-10", status: "done" }, "2026-07-05"),
+    ).toBeNull();
+    expect(
+      projectDeadlineText({ deadline: "2026-07-10", status: "cancelled" }, "2026-07-05"),
+    ).toBeNull();
+    expect(projectDeadlineText({ deadline: null, status: "active" }, "2026-07-05")).toBeNull();
+  });
+
+  test("склонение дней в тексте дедлайна", () => {
+    expect(
+      projectDeadlineText({ deadline: "2026-07-06", status: "active" }, "2026-07-05")!.text,
+    ).toBe("осталось 1 день");
+    expect(
+      projectDeadlineText({ deadline: "2026-07-07", status: "active" }, "2026-07-05")!.text,
+    ).toBe("осталось 2 дня");
+    expect(
+      projectDeadlineText({ deadline: "2026-07-26", status: "active" }, "2026-07-05")!.text,
+    ).toBe("осталось 21 день");
+  });
+
+  test("статус: повторный тап возвращает в процесс", () => {
+    expect(toggleProjectStatus("active", "done")).toBe("done");
+    expect(toggleProjectStatus("done", "done")).toBe("active");
+    expect(toggleProjectStatus("frozen", "cancelled")).toBe("cancelled");
+    expect(toggleProjectStatus("frozen", "frozen")).toBe("active");
+  });
+
+  test("closedAt при смене статуса", () => {
+    expect(closedAtForStatus("active")).toBeNull();
+    expect(closedAtForStatus("done")).toBeInstanceOf(Date);
+    const kept = new Date("2026-01-01T00:00:00.000Z");
+    expect(closedAtForStatus("done", { status: "done", closedAt: kept })).toEqual(kept);
+    expect(closedAtForStatus("active", { status: "done", closedAt: kept })).toBeNull();
+  });
+
+  test("корзины дел проекта", () => {
+    const tasks = [
+      {
+        id: "n",
+        status: "open",
+        date: "2026-07-01",
+        order: 1,
+        createdAt: "2026-06-01",
+        doneAt: null,
+        deletedAt: null,
+      },
+      {
+        id: "d1",
+        status: "open",
+        date: "2026-07-02",
+        order: 1,
+        createdAt: "2026-06-02",
+        doneAt: null,
+        deletedAt: null,
+      },
+      {
+        id: "s1",
+        status: "open",
+        date: null,
+        order: 1,
+        createdAt: "2026-06-03",
+        doneAt: null,
+        deletedAt: null,
+      },
+      {
+        id: "done",
+        status: "done",
+        date: "2026-06-20",
+        order: 1,
+        createdAt: "2026-06-01",
+        doneAt: "2026-06-21",
+        deletedAt: null,
+      },
+      {
+        id: "gone",
+        status: "cancelled",
+        date: null,
+        order: 1,
+        createdAt: "2026-06-01",
+        doneAt: null,
+        deletedAt: null,
+      },
+    ];
+    const b = projectTaskBuckets({ nextTaskId: "n" }, tasks);
+    expect(b.next?.id).toBe("n");
+    expect(b.dated.map((t) => t.id)).toEqual(["d1"]);
+    expect(b.someday.map((t) => t.id)).toEqual(["s1"]);
+    expect(b.done.map((t) => t.id)).toEqual(["done"]);
+  });
+
+  test("счётчики проекта и минуты завершённых", () => {
+    const tasks = [
+      { id: "a", projectId: "p1", status: "open", deletedAt: null },
+      { id: "b", projectId: "p1", status: "done", deletedAt: null },
+      { id: "c", projectId: "p2", status: "done", deletedAt: null },
+    ];
+    const mins = new Map([
+      ["a", 30],
+      ["b", 15],
+      ["c", 100],
+    ]);
+    expect(projectStats("p1", tasks, mins)).toEqual({ min: 45, done: 1 });
+    expect(doneMinutes(["b"], mins)).toBe(15);
   });
 
   test("liveProjects фильтрует удалённые и сортирует", () => {

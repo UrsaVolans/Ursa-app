@@ -149,6 +149,7 @@ function TaskSheetForm({
   const linksQ = useQuery(taskSpheresQuery);
   const projLinksQ = useQuery(projectSpheresQuery);
   const { remove } = useRecords("tasks");
+  const projectsRec = useRecords("projects");
   const cloud = useCloud(["tasks", "projects", "spheres"]);
   const day = target.day;
 
@@ -264,6 +265,19 @@ function TaskSheetForm({
   const project = projectId
     ? (projectsQ.data ?? []).find((p) => p.id === projectId && !p.deletedAt)
     : null;
+  const isNextStep = !!(editing && project && project.nextTaskId === editing.id);
+  const canSetNext = !!editing && editing.status === "open" && !!project && cloud.ok;
+
+  const onNextStep = () => {
+    if (!editing || !project || !cloud.ok) return;
+    onClose();
+    if (isNextStep) {
+      projectsRec.save({ id: project.id, nextTaskId: null });
+    } else {
+      projectsRec.save({ id: project.id, nextTaskId: editing.id });
+      toast(`Следующий шаг: ${editing.title || ""}`);
+    }
+  };
 
   const setWhen = (key: Exclude<WhenKey, "custom">) => {
     setDate(dateForWhen(key, now));
@@ -288,6 +302,7 @@ function TaskSheetForm({
       qc.invalidateQueries({ queryKey: collectionQuery("tasks").queryKey }),
       qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey }),
       qc.invalidateQueries({ queryKey: ["day-time"] }),
+      qc.invalidateQueries({ queryKey: ["project-time"] }),
       qc.invalidateQueries({ queryKey: ["planned-days"] }),
     ]);
   };
@@ -518,6 +533,14 @@ function TaskSheetForm({
               </Round>
             </MenuTrigger>
             <MenuContent label="Ещё" size="s" align="end">
+              {canSetNext ? (
+                <MenuItem onSelect={() => onNextStep()}>
+                  <Icon name="flag" size={20} />
+                  <span>
+                    {isNextStep ? "Убрать из следующего шага" : "Сделать следующим шагом"}
+                  </span>
+                </MenuItem>
+              ) : null}
               <MenuItem onSelect={() => void onTomorrow()}>
                 <Icon name="tomorrow" size={20} />
                 <span>Перенести на завтра</span>

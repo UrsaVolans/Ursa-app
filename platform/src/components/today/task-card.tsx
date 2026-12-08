@@ -16,6 +16,10 @@ export function TaskCard({
   groupMode = "parts",
   groupKey,
   dateLabel,
+  /** Для экрана проекта: можно ли тащить в «следующий шаг». */
+  dragOpen,
+  /** Для экрана проекта: есть ли дата (зона сброса из слота). */
+  dragHasDate,
   onToggleDone,
   onOpen,
 }: {
@@ -27,6 +31,8 @@ export function TaskCard({
   groupKey?: string;
   /** Короткая дата во входящих (app/js/nav.js → .ibdate). */
   dateLabel?: string;
+  dragOpen?: boolean;
+  dragHasDate?: boolean;
   onToggleDone: () => void;
   onOpen: () => void;
 }) {
@@ -38,6 +44,8 @@ export function TaskCard({
     <div
       data-slot="twrap"
       data-id={task.id}
+      data-open={dragOpen === undefined ? undefined : dragOpen ? "1" : "0"}
+      data-has-date={dragHasDate === undefined ? undefined : dragHasDate ? "1" : "0"}
       className={cn(done && "done", task.note.trim() && "hasnote")}
     >
       <Card

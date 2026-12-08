@@ -54,7 +54,12 @@ export function useAutoshift() {
   }, [cloud.ok, tasksQ.data, projectsQ.data, save]);
 }
 
-/** Сброс для тестов. */
+/** Сброс дня автопереноса: тесты и возврат проекта «В процессе» (setProjStatus). */
 export function resetAutoshiftForTests() {
+  carriedFor = null;
+}
+
+/** После разморозки/возврата проекта — снова прогнать автоперенос в этот день. */
+export function requestAutoshiftAgain() {
   carriedFor = null;
 }

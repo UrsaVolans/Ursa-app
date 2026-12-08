@@ -159,7 +159,121 @@ export function statusOf(p: { status?: ProjectStatus | null }): ProjectStatus {
 
 export type ProjectStats = { min: number; done: number };
 
-/** Пока дел нет в слое данных — пустые счётчики (-- на карточке). */
+/** Пока дел нет в слое данных — пустые счётчики (-- на карточке списка). */
 export function emptyStats(): ProjectStats {
   return { min: 0, done: 0 };
+}
+
+const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
+
+/**
+ * Текст дедлайна на экране проекта (app/js/project.js):
+ * «осталось N дней» / «дедлайн сегодня» / «просрочен на N дней».
+ * У завершённого и отменённого — не показывать.
+ */
+export function projectDeadlineText(
+  p: { deadline: Day | null; status?: ProjectStatus | null },
+  nowDay: Day = today(),
+): { text: string; late: boolean } | null {
+  if (!p.deadline || p.status === "done" || p.status === "cancelled") return null;
+  const n = diffDays(nowDay, p.deadline);
+  if (n === 0) return { text: "дедлайн сегодня", late: false };
+  if (n > 0) return { text: `осталось ${n} ${plural(n, DAY_FORMS)}`, late: false };
+  return { text: `просрочен на ${-n} ${plural(-n, DAY_FORMS)}`, late: true };
+}
+
+/** Счётчики «Затрачено / Сделано» для проекта (projStats в app/js/projects.js). */
+export function projectStats(
+  projectId: string,
+  tasks: readonly {
+    id: string;
+    projectId: string | null;
+    status: string;
+    deletedAt?: Date | string | null;
+  }[],
+  minutesByTask: ReadonlyMap<string, number>,
+): ProjectStats {
+  let min = 0;
+  let done = 0;
+  for (const t of tasks) {
+    if (t.deletedAt || t.projectId !== projectId) continue;
+    if (t.status === "done") done++;
+    min += minutesByTask.get(t.id) ?? 0;
+  }
+  return { min, done };
+}
+
+export type ProjectTaskLike = {
+  id: string;
+  status: string;
+  date: string | null;
+  order: number | null;
+  createdAt: Date | string;
+  doneAt?: Date | string | null;
+  deletedAt?: Date | string | null;
+};
+
+export type ProjectTaskBuckets<T extends ProjectTaskLike> = {
+  next: T | null;
+  dated: T[];
+  someday: T[];
+  done: T[];
+};
+
+/** Разложить дела проекта: следующий шаг, с датой, когда-нибудь, завершено. */
+export function projectTaskBuckets<T extends ProjectTaskLike>(
+  project: { nextTaskId?: string | null },
+  tasks: readonly T[],
+): ProjectTaskBuckets<T> {
+  const live = tasks.filter((t) => !t.deletedAt && t.status !== "cancelled");
+  const open = live.filter((t) => t.status === "open");
+  const done = live
+    .filter((t) => t.status === "done")
+    .slice()
+    .sort((a, b) => String(b.doneAt ?? "").localeCompare(String(a.doneAt ?? "")));
+  const next = (project.nextTaskId && open.find((t) => t.id === project.nextTaskId)) || null;
+  const rest = open.filter((t) => t !== next);
+  const dated = rest
+    .filter((t) => t.date)
+    .slice()
+    .sort(
+      (a, b) => String(a.date).localeCompare(String(b.date)) || (a.order || 0) - (b.order || 0),
+    );
+  const someday = rest
+    .filter((t) => !t.date)
+    .slice()
+    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  return { next, dated, someday, done };
+}
+
+/** Повторный тап по активной кнопке статуса → «В процессе». */
+export function toggleProjectStatus(
+  current: ProjectStatus,
+  pressed: "done" | "frozen" | "cancelled",
+): ProjectStatus {
+  return current === pressed ? "active" : pressed;
+}
+
+/** closedAt: ставится при завершении/отмене, сбрасывается при возврате в работу. */
+export function closedAtForStatus(
+  status: ProjectStatus,
+  previous?: { status?: ProjectStatus | null; closedAt?: Date | null },
+): Date | null {
+  if (status === "done" || status === "cancelled") {
+    if (previous?.closedAt && (previous.status === "done" || previous.status === "cancelled")) {
+      return previous.closedAt;
+    }
+    return new Date();
+  }
+  return null;
+}
+
+/** Минуты только по завершённым делам (подпись «Завершено · 15м»). */
+export function doneMinutes(
+  doneIds: readonly string[],
+  minutesByTask: ReadonlyMap<string, number>,
+): number {
+  let sum = 0;
+  for (const id of doneIds) sum += minutesByTask.get(id) ?? 0;
+  return sum;
 }
