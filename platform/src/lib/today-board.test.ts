@@ -1,12 +1,16 @@
 import { describe, expect, test } from "bun:test";
+import type { HabitMarkRecord } from "./habits";
 import {
   dayTotal,
   dropPatch,
   groupsFor,
   isNow,
+  itemDoneForCount,
+  itemDoneOn,
   partGroups,
   prepareGroups,
   tasksForDay,
+  type BoardHabit,
   type BoardProject,
   type BoardSphere,
   type BoardTask,
@@ -195,5 +199,70 @@ describe("итог дня и #118", () => {
       ["ghost", "удалено"],
       ["frozen", "проект неактивен"],
     ]);
+  });
+});
+
+describe("счётчик группы vs itemDoneOn (П5.12 / #200)", () => {
+  function habit(extra: Partial<BoardHabit> & { id: string }): BoardHabit {
+    return {
+      itemKind: "habit",
+      title: "Привычка " + extra.id,
+      habitKind: "yesno",
+      dir: "build",
+      goal: 1,
+      unit: "",
+      step: null,
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      dayPart: "any",
+      color: "#7B5CFA",
+      order: 1,
+      nowDay: null,
+      projectId: null,
+      archived: false,
+      deletedAt: null,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      sphereIds: [],
+      ...extra,
+    };
+  }
+
+  const sugar = habit({ id: "sugar", title: "Без сладкого", dir: "quit" });
+  const water = habit({
+    id: "water",
+    title: "Вода",
+    habitKind: "count",
+    goal: 8,
+    step: 1,
+  });
+  const waterMark: HabitMarkRecord = {
+    id: "water_" + day,
+    habitId: "water",
+    day,
+    value: 3,
+    slip: false,
+  };
+  const slipMark: HabitMarkRecord = {
+    id: "sugar_" + day,
+    habitId: "sugar",
+    day,
+    value: 1,
+    slip: true,
+  };
+
+  test("«бросить» без срыва: в счётчике сделано, itemDoneOn — нет", () => {
+    const marks = [waterMark];
+    expect(itemDoneForCount(sugar, day, marks)).toBe(true);
+    expect(itemDoneOn(sugar, day, marks)).toBe(false);
+    expect(itemDoneForCount(water, day, marks)).toBe(false);
+    // Как «Любое время 1/2» в прототипе
+    const items = [sugar, water];
+    expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(1);
+  });
+
+  test("срыв у «бросить» → 0/2 в счётчике", () => {
+    const marks = [waterMark, slipMark];
+    expect(itemDoneForCount(sugar, day, marks)).toBe(false);
+    const items = [sugar, water];
+    expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(0);
   });
 });

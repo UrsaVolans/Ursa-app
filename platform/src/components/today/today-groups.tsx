@@ -11,7 +11,7 @@ import type { GroupMode } from "~/lib/group-mode";
 import type { HabitMarkRecord } from "~/lib/habits";
 import {
   isBoardHabit,
-  itemDoneOn,
+  itemDoneForCount,
   prepareGroups,
   tasksForDay,
   type BoardGroupAdd,
@@ -102,7 +102,7 @@ export function TodayGroups({
     <div ref={boxRef} data-slot="parts" data-mode={mode}>
       {groups.map((g) => {
         const total = g.items.length;
-        const doneTotal = g.items.filter((t) => itemDoneOn(t, day, habitMarks)).length;
+        const doneTotal = g.items.filter((t) => itemDoneForCount(t, day, habitMarks)).length;
         const isClosed = !!closed[g.key];
         const canCollapse = !!g.chev;
         const addLabel = habitOnly ? `Добавить привычку в «${g.title}»` : `Добавить в «${g.title}»`;

@@ -196,6 +196,18 @@ export function itemDoneOn(
   return doneOn(t);
 }
 
+/** Счётчик группы (прототип today.js:302): habitDone для всех привычек, в т.ч. «бросить» без срыва. */
+export function itemDoneForCount(
+  t: BoardItem,
+  day: Day,
+  marks?: Parameters<typeof habitDone>[2],
+): boolean {
+  if (isBoardHabit(t)) {
+    return habitDone({ id: t.id, dir: t.dir, goal: t.goal, kind: t.habitKind }, day, marks ?? []);
+  }
+  return doneOn(t);
+}
+
 function orderValueItem(t: BoardItem, field: OrderField): number {
   const v = t[field];
   return v != null ? v : 1000 + (t.order ?? 0);
