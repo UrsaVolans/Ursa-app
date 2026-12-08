@@ -10,6 +10,7 @@
 @import "@fontsource-variable/manrope/wght.css";
 @import "./tokens.css";
 @import "./shell.css";
+@import "./today.css";
 
 @theme {
   --color-*: initial;
