@@ -4,6 +4,7 @@ import { errorCode } from "./use-data";
 import { isNewer } from "~/server/records";
 
 const sphere = collections.spheres.record;
+const settings = collections.settings.record;
 const good = { id: "test-sphere-1", title: "Выдуманная сфера", color: "#7B5CFA", icon: "star" };
 
 describe("проверка записи сферы", () => {
@@ -31,6 +32,19 @@ describe("проверка записи сферы", () => {
     for (const bad of ["", "..", ".", "a/b", "a b", "x".repeat(121)]) {
       expect(recordId.safeParse(bad).success).toBe(false);
     }
+  });
+});
+
+describe("проверка записи настроек", () => {
+  test("можно сохранить только spheresSetup", () => {
+    expect(settings.parse({ id: "main", spheresSetup: true })).toMatchObject({
+      id: "main",
+      spheresSetup: true,
+    });
+  });
+
+  test("неверная тема — отказ", () => {
+    expect(settings.safeParse({ id: "main", theme: "D" }).success).toBe(false);
   });
 });
 
