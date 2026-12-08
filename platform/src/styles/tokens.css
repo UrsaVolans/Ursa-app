@@ -95,6 +95,9 @@
   --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
   --scrim: rgba(20, 20, 30, 0.28);
   --sheet-max-h: 88vh;
+  /* Шторка «Входящие» — выше обычной (#inbox в прототипе). */
+  --sheet-inbox-max-h: 94vh;
+  --sheet-inbox-min-h: min(92vh, 880px);
   --grab-w: 40px;
   --grab-h: 5px;
   --grab-r: 3px;

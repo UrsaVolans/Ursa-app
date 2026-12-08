@@ -38,6 +38,7 @@ import { newId } from "~/lib/id";
 import { linkAutoTitle, linksInText } from "~/lib/links";
 import { openDatePicker } from "~/lib/show-picker";
 import { liveSpheres } from "~/lib/spheres";
+import { inInboxSheet } from "~/lib/inbox";
 import {
   dateForWhen,
   nextOrderInPart,
@@ -61,8 +62,18 @@ export type TaskSheetTarget =
       projectId?: string | null;
       /** Новое дело сразу в «Сейчас» (режим now, «+» в блоке). */
       now?: boolean;
+      /** null — «когда-нибудь» (из входящих). */
+      date?: Day | null;
+      from?: "inbox";
     }
-  | { mode: "edit"; taskId: string; day: Day };
+  | { mode: "edit"; taskId: string; day: Day; from?: "inbox" };
+
+export type TaskSheetSaveInfo = {
+  from?: "inbox";
+  editing: boolean;
+  /** После сохранения: ещё во входящих / когда-нибудь? */
+  stillInInbox: boolean;
+};
 
 const WHEN_ICONS: Record<WhenKey, UiIconName> = {
   today: "whenToday",
@@ -92,23 +103,31 @@ const projectSpheresQuery = {
 export function TaskSheet({
   target,
   onOpenChange,
+  onSaved,
 }: {
   target: TaskSheetTarget;
   onOpenChange: (open: boolean) => void;
+  /** После успешного «Готово» — чтобы вернуть во входящие (#195). */
+  onSaved?: (info: TaskSheetSaveInfo) => void;
 }) {
   const open = target !== null;
   const formKey =
     target === null
       ? "closed"
       : target.mode === "new"
-        ? `new:${target.day}:${target.part ?? "any"}:${(target.sphereIds ?? []).join(",")}:${target.projectId ?? ""}:${target.now ? "1" : "0"}`
-        : `edit:${target.taskId}`;
+        ? `new:${target.day}:${target.part ?? "any"}:${target.date === null ? "none" : ""}:${(target.sphereIds ?? []).join(",")}:${target.projectId ?? ""}:${target.now ? "1" : "0"}:${target.from ?? ""}`
+        : `edit:${target.taskId}:${target.from ?? ""}`;
 
   return (
     <SheetFrame open={open} onOpenChange={onOpenChange}>
       <Dialog.Title data-slot="sheet-title-hidden">Дело</Dialog.Title>
       {open && target ? (
-        <TaskSheetForm key={formKey} target={target} onClose={() => onOpenChange(false)} />
+        <TaskSheetForm
+          key={formKey}
+          target={target}
+          onClose={() => onOpenChange(false)}
+          onSaved={onSaved}
+        />
       ) : null}
     </SheetFrame>
   );
@@ -117,9 +136,11 @@ export function TaskSheet({
 function TaskSheetForm({
   target,
   onClose,
+  onSaved,
 }: {
   target: Exclude<TaskSheetTarget, null>;
   onClose: () => void;
+  onSaved?: (info: TaskSheetSaveInfo) => void;
 }) {
   const qc = useQueryClient();
   const tasksQ = useCollection("tasks");
@@ -173,7 +194,11 @@ function TaskSheetForm({
       (target.mode === "new" ? target.part : undefined) ||
       "any",
   );
-  const [date, setDate] = useState<Day | null>(editing ? editing.date : day);
+  const [date, setDate] = useState<Day | null>(() => {
+    if (editing) return editing.date;
+    if (target.mode === "new" && "date" in target && target.date !== undefined) return target.date;
+    return day;
+  });
   const [grow, setGrow] = useState<string | null>(null);
   const [spheres, setSpheres] = useState(() => new Set(initialSelected));
   const [softSphere, setSoftSphere] = useState<string | null>(
@@ -207,7 +232,9 @@ function TaskSheetForm({
   const now = today();
   const when = whenKeyOf(date, now);
   const custom = when === "custom";
-  const showKind = !editing;
+  // «Дело / Привычка» — только в «+» на «Сегодня», не из входящих (#80).
+  const showKind = !editing && target.from !== "inbox";
+  const fromInbox = target.from === "inbox";
 
   const projects = useMemo(() => {
     const year = Number(day.slice(0, 4));
@@ -322,8 +349,42 @@ function TaskSheetForm({
         });
       }
       await refreshBoard();
+
+      const sphereMap = new Map(
+        live.map((s) => [s.id, { id: s.id, deletedAt: s.deletedAt ?? null }]),
+      );
+      const projectMap = new Map(
+        (projectsQ.data ?? []).map((p) => [
+          p.id,
+          { id: p.id, title: p.title, status: p.status, deletedAt: p.deletedAt },
+        ]),
+      );
+      const stillInInbox = inInboxSheet(
+        {
+          id,
+          title: trimmed || editing!.title,
+          note: note.trim(),
+          date,
+          dayPart,
+          status: editing?.status ?? "open",
+          order: orderVal,
+          projectId: projectId || null,
+          deletedAt: null,
+          createdAt: editing?.createdAt ?? new Date(),
+          sphereIds: [...spheres],
+        },
+        sphereMap,
+        projectMap,
+      );
+
       onClose();
-      if (!editing) toast(date ? "Добавлено" : "Добавлено в «когда-нибудь»");
+      if (fromInbox) {
+        onSaved?.({ from: "inbox", editing: !!editing, stillInInbox });
+        if (!stillInInbox) toast("Разложено — ушло из входящих");
+      } else {
+        onSaved?.({ editing: !!editing, stillInInbox });
+        if (!editing) toast(date ? "Добавлено" : "Добавлено в «когда-нибудь»");
+      }
     } catch (e) {
       console.error(e);
       toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
