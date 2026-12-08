@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
   dayTotal,
+  dropPatch,
+  groupsFor,
+  isNow,
   partGroups,
+  prepareGroups,
   tasksForDay,
   type BoardProject,
   type BoardSphere,
@@ -11,13 +15,13 @@ import {
 
 const day = "2026-12-08";
 const projects: BoardProject[] = [
-  { id: "p1", title: "Сад", status: "active", deletedAt: null },
-  { id: "p-frozen", title: "Стоп", status: "frozen", deletedAt: null },
+  { id: "p1", title: "Сад", status: "active", deletedAt: null, icon: "sprout", order: 1 },
+  { id: "p-frozen", title: "Стоп", status: "frozen", deletedAt: null, order: 2 },
 ];
 const projectMap = new Map(projects.map((p) => [p.id, p]));
 const spheres: BoardSphere[] = [
-  { id: "s1", title: "Здоровье", color: "#4CC38A", deletedAt: null },
-  { id: "s2", title: "Дом", color: "#F08A3C", deletedAt: null },
+  { id: "s1", title: "Здоровье", color: "#4CC38A", icon: "leaf", order: 1, deletedAt: null },
+  { id: "s2", title: "Дом", color: "#F08A3C", icon: "home", order: 2, deletedAt: null },
 ];
 
 function task(extra: Partial<BoardTask> & { id: string }): BoardTask {
@@ -28,6 +32,10 @@ function task(extra: Partial<BoardTask> & { id: string }): BoardTask {
     dayPart: "morning",
     status: "open",
     order: 1,
+    orderS: null,
+    orderP: null,
+    orderN: null,
+    nowDay: null,
     projectId: null,
     deletedAt: null,
     createdAt: "2026-12-01T00:00:00.000Z",
@@ -63,6 +71,79 @@ describe("список дел дня", () => {
     expect(groups[0]!.items.map((t) => t.id)).toEqual(["m1"]);
     expect(groups[2]!.items.map((t) => t.id)).toEqual(["e0", "e1"]);
     expect(groups[1]!.items).toEqual([]);
+  });
+});
+
+describe("группировки П5.6", () => {
+  test("по сферам: «Без сферы» всегда; порядок сфер", () => {
+    const groups = groupsFor(
+      "spheres",
+      [
+        task({ id: "a", sphereIds: ["s2"] }),
+        task({ id: "b", sphereIds: ["s1", "s2"] }),
+        task({ id: "c" }),
+      ],
+      day,
+      spheres,
+      projectMap,
+    );
+    expect(groups.map((g) => g.key)).toEqual(["s1", "s2", "none"]);
+    expect(groups.find((g) => g.key === "s1")!.items.map((t) => t.id)).toEqual(["b"]);
+    expect(groups.find((g) => g.key === "none")!.title).toBe("Без сферы");
+    expect(groups.find((g) => g.key === "s2")!.add).toEqual({ sphereIds: ["s2"] });
+  });
+
+  test("по проектам: «Без проекта» всегда", () => {
+    const groups = groupsFor(
+      "projects",
+      [task({ id: "a", projectId: "p1" }), task({ id: "b" })],
+      day,
+      spheres,
+      projectMap,
+    );
+    expect(groups.map((g) => [g.key, g.title])).toEqual([
+      ["p1", "Сад"],
+      ["none", "Без проекта"],
+    ]);
+    expect(groups[0]!.add).toEqual({ projectId: "p1" });
+  });
+
+  test("Сейчас / Потом: сделанные в конце Потом (#126)", () => {
+    expect(isNow(task({ id: "x", nowDay: day }))).toBe(true);
+    expect(isNow(task({ id: "y", nowDay: "2026-12-07" }))).toBe(false);
+
+    const groups = prepareGroups(
+      "now",
+      [
+        task({ id: "now1", nowDay: day, orderN: 2 }),
+        task({ id: "now-done", nowDay: day, status: "done", orderN: 1 }),
+        task({ id: "later1", orderN: 1 }),
+        task({ id: "later2", orderN: 2 }),
+      ],
+      day,
+      spheres,
+      projectMap,
+      false,
+    );
+    expect(groups.map((g) => g.key)).toEqual(["now", "later"]);
+    expect(groups[0]!.items.map((t) => t.id)).toEqual(["now1"]);
+    expect(groups[1]!.dim).toBe(true);
+    // сделанные — в конце «Потом» (#126)
+    expect(groups[1]!.items.map((t) => t.id)).toEqual(["later1", "later2", "now-done"]);
+  });
+
+  test("dropPatch — части, now, проект, сферы", () => {
+    const t = task({ id: "t", sphereIds: ["s1", "s2"], projectId: "p1", date: day });
+    expect(dropPatch("parts", "evening", "morning", t, day)).toEqual({ dayPart: "evening" });
+    expect(dropPatch("now", "now", "later", t, day)).toEqual({ nowDay: day });
+    expect(dropPatch("now", "later", "now", t, day)).toEqual({ nowDay: null });
+    expect(dropPatch("projects", "none", "p1", t, day)).toEqual({ projectId: null });
+    expect(dropPatch("projects", "p1", "none", t, day)).toEqual({ projectId: "p1" });
+    expect(dropPatch("spheres", "none", "s1", t, day)).toEqual({ sphereIds: [] });
+    expect(dropPatch("spheres", "s2", "s1", t, day)).toEqual({ sphereIds: ["s2"] });
+    expect(dropPatch("spheres", "s2", "none", task({ id: "z" }), day)).toEqual({
+      sphereIds: ["s2"],
+    });
   });
 });
 

@@ -59,6 +59,8 @@ export type TaskSheetTarget =
       part?: PartKey;
       sphereIds?: string[];
       projectId?: string | null;
+      /** Новое дело сразу в «Сейчас» (режим now, «+» в блоке). */
+      now?: boolean;
     }
   | { mode: "edit"; taskId: string; day: Day };
 
@@ -99,7 +101,7 @@ export function TaskSheet({
     target === null
       ? "closed"
       : target.mode === "new"
-        ? `new:${target.day}:${target.part ?? "any"}:${(target.sphereIds ?? []).join(",")}`
+        ? `new:${target.day}:${target.part ?? "any"}:${(target.sphereIds ?? []).join(",")}:${target.projectId ?? ""}:${target.now ? "1" : "0"}`
         : `edit:${target.taskId}`;
 
   return (
@@ -295,7 +297,7 @@ function TaskSheetForm({
       carriedCount: !editing || editing.date !== date ? 0 : editing.carriedCount,
       doneAt: editing?.doneAt ?? null,
       rating: editing?.rating ?? null,
-      nowDay: editing?.nowDay ?? null,
+      nowDay: editing?.nowDay ?? (target.mode === "new" && target.now && date ? date : null),
       orderS: editing?.orderS ?? null,
       orderP: editing?.orderP ?? null,
       orderN: editing?.orderN ?? null,

@@ -119,15 +119,14 @@
   [data-slot="part-ic"] {
     display: grid;
     place-items: center;
-    width: var(--btn-m);
-    height: var(--btn-m);
     flex: none;
     color: var(--ink2);
   }
   [data-slot="nowhint"] {
-    margin: 0 0 var(--sp-4);
+    margin: var(--sp-1) 0 var(--sp-2);
+    padding: var(--sp-4) var(--sp-7);
     color: var(--ink3);
-    font-size: var(--fs-small);
+    font-size: var(--fs-ui);
   }
 
   [data-slot="tasks"] {
@@ -135,6 +134,15 @@
     flex-direction: column;
     gap: var(--sp-5);
     margin-bottom: var(--sp-3);
+  }
+
+  /* «Потом» приглушено; при перетаскивании — снова ярко (app/css/base.css .part.later) */
+  [data-slot="part"].is-later [data-slot="twrap"] {
+    opacity: 0.5;
+    transition: opacity 0.25s;
+  }
+  [data-slot="part"].is-later [data-slot="twrap"].is-drag {
+    opacity: 1;
   }
 
   [data-slot="twrap"] {
@@ -148,6 +156,13 @@
   }
   [data-slot="twrap"].hasnote [data-slot="card"] {
     box-shadow: var(--task-note-sh);
+  }
+  [data-slot="twrap"].is-drag {
+    z-index: 3;
+    transition: none;
+  }
+  [data-slot="twrap"].is-drag [data-slot="card"] {
+    box-shadow: var(--drag-sh);
   }
 
   [data-slot="ring"] {
@@ -198,6 +213,15 @@
     height: var(--meta-dot);
     border-radius: 50%;
     flex: none;
+  }
+  /* Режим «по сферам»: основная сфера + точки остальных (.meta.dots) */
+  [data-slot="meta"][data-dots] {
+    gap: var(--sp-3);
+  }
+  /* В прототипе .meta.dots i = 9px; ближайший токен — meta-dot (8). */
+  [data-slot="meta"][data-dots] i {
+    width: var(--meta-dot);
+    height: var(--meta-dot);
   }
   [data-slot="twrap"].done [data-slot="meta"],
   [data-slot="twrap"].done [data-slot="tm"],

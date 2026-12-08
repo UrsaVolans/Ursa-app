@@ -1,8 +1,7 @@
-// Шапка «Сегодня»: месяц, «↶ Сегодня», заглушка группировки (меню — П5.6), настройки (П5.13).
+// Шапка «Сегодня»: месяц, «↶ Сегодня», группировка (П5.6), настройки (П5.13).
 import { useState } from "react";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
 import { Icon } from "~/components/icons/icon";
-import type { UiIconName } from "~/components/icons/paths";
 import { Round } from "~/components/ui/button";
 import {
   Menu,
@@ -13,29 +12,33 @@ import {
 } from "~/components/ui/menu";
 import { MONTHS } from "~/lib/format";
 import type { Day } from "~/lib/dates";
+import { GROUP_MODES, type GroupMode, modeOf } from "~/lib/group-mode";
 
-const MODES = [
-  { k: "parts", name: "Утро · день · вечер", icon: "modeParts" as UiIconName },
-  { k: "spheres", name: "По сферам", icon: "modeSpheres" as UiIconName },
-  { k: "projects", name: "По проектам", icon: "modeProjects" as UiIconName },
-  { k: "now", name: "Сейчас и Потом", icon: "modeNow" as UiIconName },
-] as const;
-
-type Mode = (typeof MODES)[number]["k"];
+/** Сумма CSS-токенов в px (для Radix alignOffset) — без «голых» чисел в коде. */
+function tokenSumPx(a: string, b: string): number {
+  if (typeof document === "undefined") return 0;
+  const s = getComputedStyle(document.documentElement);
+  return (parseFloat(s.getPropertyValue(a)) || 0) + (parseFloat(s.getPropertyValue(b)) || 0);
+}
 
 export function TodayHeader({
   selected,
   today,
+  mode,
+  onModeChange,
   onBackToday,
 }: {
   selected: Day;
   today: Day;
+  mode: GroupMode;
+  onModeChange: (m: GroupMode) => void;
   onBackToday: () => void;
 }) {
   const month = MONTHS[Number(selected.slice(5, 7)) - 1];
-  const [mode, setMode] = useState<Mode>("parts");
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const current = MODES.find((m) => m.k === mode) ?? MODES[0];
+  // Сдвиг к шестерёнке: btn-l + sp-5. Ставим при открытии меню (не в effect).
+  const [alignToGear, setAlignToGear] = useState(0);
+  const current = modeOf(mode);
 
   return (
     <div data-slot="top">
@@ -47,16 +50,23 @@ export function TodayHeader({
           <Icon name="undo" size={22} stroke={2} />
         </Round>
       ) : null}
-      {/* Заглушка: выбор режима только на экране; сохранение и перестройка списка — П5.6 */}
-      <Menu>
+      <Menu
+        onOpenChange={(open) => {
+          if (open) setAlignToGear(tokenSumPx("--btn-l", "--sp-5"));
+        }}
+      >
         <MenuTrigger asChild>
           <Round aria-label={`Группировка: ${current.name}`} aria-haspopup="menu">
             <Icon name={current.icon} size={22} />
           </Round>
         </MenuTrigger>
-        <MenuContent label="Группировка дел">
-          <MenuRadioGroup value={mode} onValueChange={(v) => setMode(v as Mode)}>
-            {MODES.map((m) => (
+        {/*
+          align=end → правый край по кнопке режима. Отрицательный offset двигает меню
+          вправо к шестерёнке (прототип .modepop right:0) → x 100–370 при ширине 390.
+        */}
+        <MenuContent label="Группировка дел" alignOffset={-alignToGear}>
+          <MenuRadioGroup value={mode} onValueChange={(v) => onModeChange(v as GroupMode)}>
+            {GROUP_MODES.map((m) => (
               <MenuRadioItem key={m.k} value={m.k}>
                 <Icon name={m.icon} />
                 <span>{m.name}</span>

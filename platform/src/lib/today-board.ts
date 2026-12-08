@@ -1,8 +1,9 @@
-// Логика «Сегодня» для частей дня, карточек и итога (#192).
-// Образец — fillTasks / renderTotal / inactiveTask в app/js/today.js.
+// Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194).
+// Образец — fillTasks / groupsFor / dropPatch / renderTotal в app/js/today.js.
 // #118: время у дел вне списка дня — бледные строки под итогом (решение Марины 05.12).
 import type { Day } from "./dates";
 import { fmtMin } from "./format";
+import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
@@ -18,6 +19,10 @@ export type BoardTask = {
   dayPart: string;
   status: string;
   order: number | null;
+  orderS?: number | null;
+  orderP?: number | null;
+  orderN?: number | null;
+  nowDay?: string | null;
   projectId: string | null;
   deletedAt: Date | string | null;
   createdAt: Date | string;
@@ -29,12 +34,16 @@ export type BoardProject = {
   title: string;
   status: string;
   deletedAt: Date | string | null;
+  icon?: string | null;
+  order?: number | null;
 };
 
 export type BoardSphere = {
   id: string;
   title: string;
   color: string;
+  icon?: string | null;
+  order?: number | null;
   deletedAt: Date | string | null;
   archived?: boolean | null;
 };
@@ -90,6 +99,204 @@ export function partGroups(items: readonly BoardTask[]): PartGroup[] {
   }));
 }
 
+/** Дело в «Сейчас»: nowDay совпадает с датой дела. */
+export function isNow(t: Pick<BoardTask, "nowDay" | "date">): boolean {
+  return !!t.nowDay && t.nowDay === t.date;
+}
+
+export function doneOn(t: Pick<BoardTask, "status">): boolean {
+  return t.status === "done";
+}
+
+export function orderValue(t: BoardTask, field: OrderField): number {
+  const v = t[field];
+  return v != null ? v : 1000 + (t.order ?? 0);
+}
+
+export type BoardGroupAdd = {
+  part?: PartKey;
+  sphereIds?: string[];
+  projectId?: string;
+  now?: boolean;
+};
+
+export type BoardGroup = {
+  key: string;
+  title: string;
+  items: BoardTask[];
+  add: BoardGroupAdd;
+  /** Сфера группы — свечение в шапке (режим spheres). */
+  sphere?: BoardSphere | null;
+  /** Значок UI или проекта (parts/now/none/project). */
+  icon?: "chevron" | "none" | "now" | "later" | "project";
+  projectIcon?: string | null;
+  /** «Потом» приглушено. */
+  dim?: boolean;
+  /** Части дня — шеврон сворачивания. */
+  chev?: boolean;
+};
+
+function liveProject(id: string | null | undefined, projects: ReadonlyMap<string, BoardProject>) {
+  if (!id) return null;
+  const p = projects.get(id);
+  return p && !p.deletedAt ? p : null;
+}
+
+function sortInGroup(mode: GroupMode, a: BoardTask, b: BoardTask): number {
+  const ok = ORDER_KEY[mode];
+  const doneFirst = mode === "now" ? Number(doneOn(a)) - Number(doneOn(b)) : 0;
+  return (
+    doneFirst ||
+    orderValue(a, ok) - orderValue(b, ok) ||
+    String(a.createdAt).localeCompare(String(b.createdAt))
+  );
+}
+
+/**
+ * Группы для режима: части дня / сферы / проекты / «Сейчас и Потом».
+ * «Без сферы» / «Без проекта» всегда в конце; в now сделанные — в «Потом» (#126).
+ */
+export function groupsFor(
+  mode: GroupMode,
+  items: readonly BoardTask[],
+  day: Day,
+  spheres: readonly BoardSphere[],
+  projects: ReadonlyMap<string, BoardProject>,
+): BoardGroup[] {
+  if (mode === "spheres" || mode === "projects") {
+    const by = new Map<string, { rec: BoardSphere | BoardProject; items: BoardTask[] }>();
+    const none: BoardTask[] = [];
+    const liveSp = spheres
+      .filter((s) => !s.deletedAt && !s.archived)
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+    for (const t of items) {
+      let g: BoardSphere | BoardProject | null = null;
+      if (mode === "spheres") {
+        for (const id of t.sphereIds) {
+          const sp = liveSp.find((s) => s.id === id);
+          if (sp) {
+            g = sp;
+            break;
+          }
+        }
+      } else {
+        g = liveProject(t.projectId, projects);
+      }
+      if (!g) {
+        none.push(t);
+        continue;
+      }
+      const cur = by.get(g.id);
+      if (cur) cur.items.push(t);
+      else by.set(g.id, { rec: g, items: [t] });
+    }
+
+    const ranked: { id: string }[] =
+      mode === "spheres"
+        ? liveSp
+        : [...projects.values()]
+            .filter((p) => !p.deletedAt)
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const rank = new Map(ranked.map((x, i) => [x.id, i]));
+    const rk = (id: string) => (rank.has(id) ? rank.get(id)! : 999);
+
+    const out: BoardGroup[] = [...by.values()]
+      .sort((a, b) => rk(a.rec.id) - rk(b.rec.id))
+      .map((x) => ({
+        key: x.rec.id,
+        title: x.rec.title || "Без названия",
+        sphere: mode === "spheres" ? (x.rec as BoardSphere) : null,
+        icon: mode === "projects" ? ("project" as const) : undefined,
+        projectIcon: mode === "projects" ? ((x.rec as BoardProject).icon ?? null) : null,
+        items: x.items,
+        add: mode === "spheres" ? { sphereIds: [x.rec.id] } : { projectId: x.rec.id },
+      }));
+
+    out.push({
+      key: "none",
+      title: mode === "spheres" ? "Без сферы" : "Без проекта",
+      icon: "none",
+      items: none,
+      add: {},
+    });
+    return out;
+  }
+
+  if (mode === "now") {
+    return [
+      {
+        key: "now",
+        title: "Сейчас",
+        icon: "now",
+        items: items.filter((t) => isNow(t) && !doneOn(t)),
+        add: { now: true },
+      },
+      {
+        key: "later",
+        title: "Потом",
+        icon: "later",
+        items: items.filter((t) => !isNow(t) || doneOn(t)),
+        add: {},
+        dim: true,
+      },
+    ];
+  }
+
+  return PART_KEYS.map((k, i) => ({
+    key: k,
+    title: PARTS[i]!,
+    icon: "chevron" as const,
+    chev: true,
+    items: items.filter((t) => (t.dayPart || "any") === k),
+    add: { part: k },
+  }));
+}
+
+/** Отсортировать дела внутри групп и отфильтровать пустые при habitOnly (кроме now). */
+export function prepareGroups(
+  mode: GroupMode,
+  items: readonly BoardTask[],
+  day: Day,
+  spheres: readonly BoardSphere[],
+  projects: ReadonlyMap<string, BoardProject>,
+  habitOnly: boolean,
+): BoardGroup[] {
+  let groups = groupsFor(mode, items, day, spheres, projects).map((g) => ({
+    ...g,
+    items: g.items.slice().sort((a, b) => sortInGroup(mode, a, b)),
+  }));
+  if (habitOnly) {
+    groups = !items.length ? [] : mode === "now" ? groups : groups.filter((g) => g.items.length);
+  }
+  return groups;
+}
+
+/**
+ * Что меняется у дела при перетаскивании в другую группу.
+ * Образец — dropPatch() в app/js/today.js.
+ */
+export function dropPatch(
+  mode: GroupMode,
+  key: string,
+  from: string | null,
+  t: BoardTask,
+  _day: Day,
+): Partial<Pick<BoardTask, "dayPart" | "nowDay" | "projectId" | "sphereIds">> {
+  if (mode === "parts") return { dayPart: key };
+  if (mode === "now") return { nowDay: key === "now" ? t.date : null };
+  if (key === from) return {};
+  if (mode === "projects") return { projectId: key === "none" ? null : key };
+  // spheres: первая живая сфера задаёт группу; при переносе подменяем её
+  const cur = t.sphereIds;
+  if (key === "none") return { sphereIds: [] };
+  if (from === "none" || !from || !cur.includes(from)) {
+    return { sphereIds: [key, ...cur.filter((x) => x !== key)] };
+  }
+  return { sphereIds: [...new Set(cur.map((x) => (x === from ? key : x)))] };
+}
+
 export type SphereSpend = { id: string; title: string; color: string; minutes: number };
 
 export type OrphanSpend = {
@@ -122,9 +329,7 @@ export function dayTotal(
   projects: ReadonlyMap<string, BoardProject>,
 ): { total: number; bySphere: SphereSpend[]; orphans: OrphanSpend[] } {
   const byId = new Map(tasks.map((t) => [t.id, t]));
-  const liveSpheres = new Map(
-    spheres.filter((s) => !s.deletedAt && !s.archived).map((s) => [s.id, s]),
-  );
+  const live = new Map(spheres.filter((s) => !s.deletedAt && !s.archived).map((s) => [s.id, s]));
   const visible = new Set(tasksForDay(tasks, projects, day).map((t) => t.id));
 
   let total = 0;
@@ -137,7 +342,7 @@ export function dayTotal(
     const t = byId.get(e.taskId);
     if (t && visible.has(t.id)) {
       for (const sid of t.sphereIds) {
-        if (!liveSpheres.has(sid)) continue;
+        if (!live.has(sid)) continue;
         bySp.set(sid, (bySp.get(sid) || 0) + e.minutes);
       }
     } else {
@@ -154,7 +359,7 @@ export function dayTotal(
   const bySphere: SphereSpend[] = [...bySp.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([id, minutes]) => {
-      const sp = liveSpheres.get(id)!;
+      const sp = live.get(id)!;
       return { id, title: sp.title, color: sp.color, minutes };
     });
 

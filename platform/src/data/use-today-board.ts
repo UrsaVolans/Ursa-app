@@ -1,11 +1,31 @@
 // Экран «Сегодня» (П5.4): сборка доски из коллекций + минуты и сферы.
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { listDayTimeEntries, listTaskSphereLinks, setTaskSpent } from "~/data/today-data";
-import { errorCode, RELOAD_MS, useCloud, useCollection, useRecords } from "~/data/use-data";
+import type { Row } from "~/data/collections";
+import {
+  listDayTimeEntries,
+  listTaskSphereLinks,
+  setTaskSpent,
+  setTaskSphereLinks,
+} from "~/data/today-data";
+import {
+  collectionQuery,
+  errorCode,
+  RELOAD_MS,
+  useCloud,
+  useCollection,
+  useRecords,
+} from "~/data/use-data";
 import { toast } from "~/components/ui/toast";
 import type { Day } from "~/lib/dates";
-import type { BoardProject, BoardSphere, BoardTask, TimeEntry } from "~/lib/today-board";
+import { ORDER_KEY, type GroupMode } from "~/lib/group-mode";
+import {
+  dropPatch,
+  type BoardProject,
+  type BoardSphere,
+  type BoardTask,
+  type TimeEntry,
+} from "~/lib/today-board";
 
 const LOAD_TIMEOUT_MS = 10_000;
 
@@ -67,6 +87,10 @@ export function useTodayBoard(day: Day): TodayBoardView {
       dayPart: t.dayPart,
       status: t.status,
       order: t.order,
+      orderS: t.orderS,
+      orderP: t.orderP,
+      orderN: t.orderN,
+      nowDay: t.nowDay,
       projectId: t.projectId,
       deletedAt: t.deletedAt,
       createdAt: t.createdAt,
@@ -76,7 +100,14 @@ export function useTodayBoard(day: Day): TodayBoardView {
     const projects = new Map<string, BoardProject>(
       (projectsQ.data ?? []).map((p) => [
         p.id,
-        { id: p.id, title: p.title, status: p.status, deletedAt: p.deletedAt },
+        {
+          id: p.id,
+          title: p.title,
+          status: p.status,
+          deletedAt: p.deletedAt,
+          icon: p.icon,
+          order: p.order,
+        },
       ]),
     );
 
@@ -84,6 +115,8 @@ export function useTodayBoard(day: Day): TodayBoardView {
       id: s.id,
       title: s.title,
       color: s.color,
+      icon: s.icon,
+      order: s.order,
       deletedAt: s.deletedAt,
       archived: s.archived,
     }));
@@ -122,12 +155,13 @@ export function useTodayBoard(day: Day): TodayBoardView {
   ]);
 }
 
-/** Отметка «сделано» и −15м / +15м. */
+/** Отметка «сделано», −15м / +15м, сохранение после перетаскивания. */
 export function useTodayActions(day: Day) {
   const qc = useQueryClient();
   const tasks = useRecords("tasks");
   const cloud = useCloud(["tasks", "projects", "spheres"]);
   const timeKey = dayTimeQuery(day).queryKey;
+  const tasksKey = collectionQuery("tasks").queryKey;
 
   const spentM = useMutation({
     mutationFn: (input: { taskId: string; minutes: number }) =>
@@ -175,5 +209,68 @@ export function useTodayActions(day: Day) {
     spentM.mutate({ taskId, minutes: next });
   };
 
-  return { toggleDone, adjustSpent, cloud };
+  /** После отпускания перетаскивания: порядок в блоке + patch группы (как endTaskDrag). */
+  const applyDrop = (input: {
+    mode: GroupMode;
+    taskId: string;
+    fromKey: string | null;
+    toKey: string;
+    orderedIds: string[];
+    boardTasks: BoardTask[];
+  }) => {
+    if (!cloud.ok) {
+      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      return;
+    }
+    const ok = ORDER_KEY[input.mode];
+    const moved = input.boardTasks.find((t) => t.id === input.taskId);
+    if (!moved) return;
+    const patch = dropPatch(input.mode, input.toKey, input.fromKey, moved, day);
+
+    for (let i = 0; i < input.orderedIds.length; i++) {
+      const id = input.orderedIds[i]!;
+      const t = input.boardTasks.find((x) => x.id === id);
+      if (!t) continue;
+      const isMoved = id === input.taskId;
+      tasks.save({
+        id,
+        [ok]: i + 1,
+        ...(isMoved && patch.dayPart !== undefined
+          ? { dayPart: patch.dayPart as Row<"tasks">["dayPart"] }
+          : {}),
+        ...(isMoved && "nowDay" in patch ? { nowDay: patch.nowDay ?? null } : {}),
+        ...(isMoved && "projectId" in patch ? { projectId: patch.projectId ?? null } : {}),
+      });
+    }
+
+    if (patch.sphereIds) {
+      void setTaskSphereLinks({ data: { taskId: input.taskId, sphereIds: patch.sphereIds } }).then(
+        () => {
+          void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
+        },
+        (e: unknown) => {
+          toast(`Не получилось сохранить: сферы (код: ${errorCode(e)})`);
+          void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
+          void qc.invalidateQueries({ queryKey: tasksKey });
+        },
+      );
+      // Optimistic: обновить кэш связей, чтобы UI сразу показал новую группу
+      qc.setQueryData(
+        taskSpheresQuery.queryKey,
+        (prev: { taskId: string; sphereId: string; position: number }[] | undefined) => {
+          const rest = (prev ?? []).filter((l) => l.taskId !== input.taskId);
+          return [
+            ...rest,
+            ...patch.sphereIds!.map((sphereId, position) => ({
+              taskId: input.taskId,
+              sphereId,
+              position,
+            })),
+          ];
+        },
+      );
+    }
+  };
+
+  return { toggleDone, adjustSpent, applyDrop, cloud };
 }

@@ -35,6 +35,16 @@ afterAll(async () => {
 });
 
 test("части дня с делами из seed и «Добавить задачу» первой", async () => {
+  // Чужой e2e мог оставить другой режим в settings — возвращаем части дня
+  const mode = await page.locator('[data-slot="parts"]').getAttribute("data-mode");
+  if (mode !== "parts") {
+    await page.getByRole("button", { name: /Группировка:/ }).click();
+    await page.getByRole("menuitemradio", { name: /Утро · день · вечер/ }).click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-slot="parts"]')?.getAttribute("data-mode") === "parts",
+    );
+  }
+
   expect(await page.getByRole("heading", { name: /УТРО/ }).count()).toBe(1);
   expect(await page.getByRole("heading", { name: /ДЕНЬ/ }).count()).toBe(1);
   expect(await page.getByRole("heading", { name: /ВЕЧЕР/ }).count()).toBe(1);

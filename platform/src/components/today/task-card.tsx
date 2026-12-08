@@ -4,6 +4,7 @@ import { Icon } from "~/components/icons/icon";
 import { Card } from "~/components/ui/card";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
+import type { GroupMode } from "~/lib/group-mode";
 import type { BoardProject, BoardSphere, BoardTask } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
@@ -12,6 +13,8 @@ export function TaskCard({
   minutes,
   spheres,
   project,
+  groupMode = "parts",
+  groupKey,
   onToggleDone,
   onOpen,
 }: {
@@ -19,14 +22,14 @@ export function TaskCard({
   minutes: number;
   spheres: BoardSphere[];
   project: BoardProject | undefined;
+  groupMode?: GroupMode;
+  groupKey?: string;
   onToggleDone: () => void;
   onOpen: () => void;
 }) {
   const done = task.status === "done";
   const title = task.title.trim() || "Без названия";
   const live = spheres.filter((s) => !s.deletedAt && !s.archived);
-  const first = live[0];
-  const extra = live.length > 1 ? ` +${live.length - 1}` : "";
 
   return (
     <div
@@ -61,22 +64,60 @@ export function TaskCard({
         </button>
         <div data-slot="tbody" className="min-w-0 flex-1">
           <span data-slot="tt">{title}</span>
-          {first || project ? (
-            <span data-slot="meta">
-              {first ? (
-                <>
-                  <i style={{ background: first.color }} aria-hidden="true" />
-                  {first.title}
-                  {extra}
-                </>
-              ) : null}
-              {project ? `${first ? " · " : ""}${project.title.trim() || "Без названия"}` : null}
-            </span>
-          ) : null}
+          <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
         </div>
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
       </Card>
       {task.note.trim() ? <NoteText text={task.note} /> : null}
     </div>
+  );
+}
+
+function TaskMeta({
+  live,
+  project,
+  groupMode,
+  groupKey,
+}: {
+  live: BoardSphere[];
+  project: BoardProject | undefined;
+  groupMode: GroupMode;
+  groupKey?: string;
+}) {
+  if (live.length && groupMode === "spheres") {
+    const own = live.find((sp) => sp.id === groupKey) || live[0]!;
+    const rest = live.filter((sp) => sp !== own);
+    const aria =
+      rest.length > 0
+        ? `${own.title}, ещё: ${rest.map((sp) => sp.title).join(", ")}${
+            project ? `, проект: ${project.title.trim() || "Без названия"}` : ""
+          }`
+        : undefined;
+    return (
+      <span data-slot="meta" data-dots="" aria-label={aria}>
+        <i style={{ background: own.color }} aria-hidden="true" />
+        {own.title}
+        {rest.map((sp) => (
+          <i key={sp.id} style={{ background: sp.color }} title={sp.title} aria-hidden="true" />
+        ))}
+        {project ? ` · ${project.title.trim() || "Без названия"}` : null}
+      </span>
+    );
+  }
+
+  const first = live[0];
+  const extra = live.length > 1 ? ` +${live.length - 1}` : "";
+  if (!first && !project) return null;
+  return (
+    <span data-slot="meta">
+      {first ? (
+        <>
+          <i style={{ background: first.color }} aria-hidden="true" />
+          {first.title}
+          {extra}
+        </>
+      ) : null}
+      {project ? `${first ? " · " : ""}${project.title.trim() || "Без названия"}` : null}
+    </span>
   );
 }
