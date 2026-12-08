@@ -62,11 +62,13 @@ test("все разделы открываются из нижней панел�
     // Переход — с анимацией появления
     expect(await page.locator('[data-slot="view"][data-enter]').count()).toBe(1);
   }
-  expect(await page.getByLabel("Название сферы").count()).toBe(0);
+  expect(await page.getByRole("button", { name: "Добавить сферу" }).count()).toBe(0);
   await nav.getByRole("link", { name: "Сферы" }).click();
   await page.waitForURL(BASE + "/spheres");
   await shown("Сферы");
-  expect(await page.getByLabel("Название сферы").count()).toBeGreaterThan(0);
+  // После сида — классические сферы карточками и кнопка «Добавить сферу» (П5.2)
+  expect(await page.getByRole("button", { name: "Добавить сферу" }).count()).toBe(1);
+  expect(await page.getByText("Семья и друзья", { exact: true }).count()).toBeGreaterThan(0);
 }, 30_000);
 
 test("экран проекта: в панели подсвечены «Проекты», «Назад» — к списку", async () => {

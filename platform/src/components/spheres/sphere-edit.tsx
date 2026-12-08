@@ -1,0 +1,195 @@
+// Шторка сферы (#sphereEd) — название, что входит, цвет, значок, сохранить / убрать.
+import { useId, useState } from "react";
+import { PickIcon } from "~/components/icons/icon";
+import type { SphereIconName } from "~/components/icons/paths";
+import { Button } from "~/components/ui/button";
+import { confirm } from "~/components/ui/confirm";
+import { Input } from "~/components/ui/field";
+import { Sheet } from "~/components/ui/sheet";
+import { toast } from "~/components/ui/toast";
+import type { Row } from "~/data/collections";
+import { useRecords } from "~/data/use-data";
+import { newId } from "~/lib/id";
+import { SPHERE_COLORS, SPHERE_ICON_KEYS, liveSpheres, nextSphereColor } from "~/lib/spheres";
+import { cn } from "~/lib/utils";
+
+export type SphereEditTarget = { id: string } | "new" | null;
+
+export function SphereEdit({
+  target,
+  onOpenChange,
+  spheres,
+}: {
+  target: SphereEditTarget;
+  onOpenChange: (open: boolean) => void;
+  spheres: Row<"spheres">[];
+}) {
+  const open = target !== null;
+  const editing = target && target !== "new" ? spheres.find((s) => s.id === target.id) : null;
+  // key сбрасывает поля при каждом открытии — без setState в эффекте
+  const formKey =
+    target === null
+      ? "closed"
+      : target === "new"
+        ? "new"
+        : `${target.id}:${editing?.updatedAt?.getTime() ?? 0}`;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Сфера" : "Новая сфера"}>
+      {open ? (
+        <SphereEditForm
+          key={formKey}
+          editing={editing ?? null}
+          spheres={spheres}
+          onClose={() => onOpenChange(false)}
+        />
+      ) : null}
+    </Sheet>
+  );
+}
+
+function SphereEditForm({
+  editing,
+  spheres,
+  onClose,
+}: {
+  editing: Row<"spheres"> | null;
+  spheres: Row<"spheres">[];
+  onClose: () => void;
+}) {
+  const { save, remove } = useRecords("spheres");
+  const { save: saveSettings } = useRecords("settings");
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [includes, setIncludes] = useState(editing?.includes ?? "");
+  const [color, setColor] = useState(editing?.color || nextSphereColor(spheres));
+  const [icon, setIcon] = useState<SphereIconName>(
+    (editing?.icon as SphereIconName | undefined) || "star",
+  );
+  const nameId = useId();
+  const incId = useId();
+
+  // Фокус на название у новой сферы — как setTimeout 350 в прототипе
+  const nameRef = (el: HTMLInputElement | null) => {
+    if (el && !editing) {
+      window.setTimeout(() => el.focus(), 350);
+    }
+  };
+
+  const onSave = () => {
+    const trimmed = title.trim();
+    if (!trimmed) {
+      toast("Нужно название");
+      document.getElementById(nameId)?.focus();
+      return;
+    }
+    const live = liveSpheres(spheres);
+    if (editing) {
+      save({
+        id: editing.id,
+        title: trimmed,
+        includes: includes.trim(),
+        color,
+        icon,
+      });
+      toast("Сохранено");
+    } else {
+      save({
+        id: newId(),
+        title: trimmed,
+        includes: includes.trim(),
+        color,
+        icon,
+        order: live.length + 1,
+        vision: "",
+        archived: false,
+      });
+      toast("Сфера добавлена 🌿");
+      saveSettings({ id: "main", spheresSetup: true });
+    }
+    onClose();
+  };
+
+  const onDelete = async () => {
+    if (!editing) return;
+    onClose();
+    const yes = await confirm({
+      title: `Убрать сферу «${editing.title}»?`,
+      text: "Сфера уйдёт из списка. Дела и проекты останутся, у них просто пропадёт эта сфера. Вернуть можно из бэкапа или файла.",
+      yes: "Убрать",
+      danger: true,
+    });
+    if (!yes) return;
+    remove(editing.id);
+    toast("Сфера убрана");
+  };
+
+  return (
+    <>
+      <label className="mt-sp-3 mb-sp-5 block text-small text-ink2" htmlFor={nameId}>
+        Название
+      </label>
+      <Input
+        id={nameId}
+        ref={nameRef}
+        aria-label="Название сферы"
+        maxLength={60}
+        autoComplete="off"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <label className="mt-sp-3 mb-sp-5 block text-small text-ink2" htmlFor={incId}>
+        Что входит
+      </label>
+      <Input
+        id={incId}
+        maxLength={120}
+        autoComplete="off"
+        placeholder="например: хобби, творчество, игры"
+        value={includes}
+        onChange={(e) => setIncludes(e.target.value)}
+      />
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Цвет</p>
+      <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
+        {SPHERE_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={c === color}
+            aria-label={`Цвет ${c}`}
+            onClick={() => setColor(c)}
+            className={cn("size-btn-m rounded-pill", c === color && "shadow-swatch")}
+            style={{ background: c }}
+          />
+        ))}
+      </div>
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Значок</p>
+      <div className="mb-sp-3 flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Значок">
+        {SPHERE_ICON_KEYS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={k === icon}
+            aria-label="Значок"
+            onClick={() => setIcon(k)}
+            className={cn(
+              "grid size-btn-l place-items-center rounded-pill bg-gray-soft text-ink2",
+              k === icon && "bg-sel-strong text-white",
+            )}
+          >
+            <PickIcon name={k} />
+          </button>
+        ))}
+      </div>
+      <div className="mt-sp-8 flex gap-sp-5">
+        {editing ? (
+          <Button variant="danger" onClick={onDelete}>
+            Убрать
+          </Button>
+        ) : null}
+        <Button onClick={onSave}>Сохранить</Button>
+      </div>
+    </>
+  );
+}

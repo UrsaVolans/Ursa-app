@@ -3,7 +3,7 @@
 // Новый экран добавляет сюда свою коллекцию (одна строка + проверка полей).
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { spheres } from "~/db/schema";
+import { settings, spheres } from "~/db/schema";
 
 // Номер записи — как okId в прототипе (app/js/store.js).
 export const recordId = z
@@ -26,12 +26,26 @@ const sphereRecord = createInsertSchema(spheres, {
   color: z.string().max(50),
   icon: z.string().max(100),
   order: z.number().finite().nullable().optional(),
+  archived: z.boolean().optional(),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
+const settingsRecord = createInsertSchema(settings, {
+  id: recordId,
+  theme: z.enum(["A", "B", "C"]).optional(),
+  groupMode: z.object({ m: z.string(), day: z.string(), at: z.string() }).nullable().optional(),
+  showRating: z.boolean().optional(),
+  spheresSetup: z.boolean().optional(),
+  lastExportAt: z.coerce.date().nullable().optional(),
+  schemaVersion: z.number().int().optional(),
 })
   .omit(SERVER_FIELDS)
   .strict();
 
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
+  settings: { table: settings, record: settingsRecord },
 };
 
 export type CollName = keyof typeof collections;

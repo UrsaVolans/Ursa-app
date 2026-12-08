@@ -198,6 +198,27 @@
     align-items: center;
     gap: var(--sp-4);
   }
+
+  /* Карточки сфер: перетаскивание долгим тапом (app/js/spheres.js, .sph.drag / .shifting) */
+  [data-sphere-card] {
+    transition:
+      transform 0.2s var(--ease),
+      box-shadow 0.2s;
+  }
+  [data-sphere-card].is-drag {
+    z-index: 3;
+    box-shadow: var(--drag-sh);
+    will-change: transform;
+    transition: box-shadow 0.2s;
+  }
+  [data-sphere-card].is-shifting {
+    transition: transform 0.22s var(--ease);
+  }
+
+  /* Снятая сфера в первом запуске (.obrow.off .ic) — без прозрачности, серым */
+  [data-ob-off] [data-slot="glow"] {
+    filter: grayscale(1) brightness(1.35);
+  }
 }
 
 @keyframes view-enter {

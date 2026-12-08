@@ -35,9 +35,10 @@ export const THEME_NAMES = {
     "menu-w",
     "menu-w-s",
     "add-dot",
+    "chk",
   ],
   radius: ["xs", "sm", "md", "card", "sheet", "pill", "grab"],
-  shadow: ["card", "lift", "pop"],
+  shadow: ["card", "lift", "pop", "drag", "swatch"],
 };
 
 const twMerge = extendTailwindMerge({ extend: { theme: THEME_NAMES } });
