@@ -18,8 +18,10 @@ test("после входа «Сферы» показывают сферы из 
   const html = await (
     await fetch(BASE + "/spheres", { headers: { Accept: "text/html", cookie } })
   ).text();
-  expect(html).toContain('aria-label="Название сферы"');
-  expect(html).toContain('value="Карьера"');
+  // Карточки сфер из сида уже в HTML (П5.2); правка — в шторке, не инлайн
+  expect(html).toContain('data-sphere-card="true"');
+  expect(html).toContain("Карьера");
+  expect(html).toContain("Добавить сферу");
   expect(html).not.toContain('class="notice"');
 
   await fetch(BASE + "/logout", {
