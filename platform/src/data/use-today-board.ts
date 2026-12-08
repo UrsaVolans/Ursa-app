@@ -19,8 +19,12 @@ import {
 import { toast } from "~/components/ui/toast";
 import type { Day } from "~/lib/dates";
 import { ORDER_KEY, type GroupMode } from "~/lib/group-mode";
+import { habitMarkId, habitOnDay, liveHabits, markPatch, type HabitMarkRecord } from "~/lib/habits";
 import {
   dropPatch,
+  isBoardHabit,
+  type BoardHabit,
+  type BoardItem,
   type BoardProject,
   type BoardSphere,
   type BoardTask,
@@ -55,6 +59,9 @@ export const dayTimeQuery = (day: Day) =>
 
 export type TodayBoardView = {
   tasks: BoardTask[];
+  habits: BoardHabit[];
+  habitMarks: HabitMarkRecord[];
+  habitMarksById: Map<string, HabitMarkRecord>;
   projects: Map<string, BoardProject>;
   spheres: BoardSphere[];
   timeEntries: TimeEntry[];
@@ -63,9 +70,11 @@ export type TodayBoardView = {
   error: unknown;
 };
 
-/** Доска выбранного дня: дела (со сферами), проекты, сферы, минуты. */
+/** Доска выбранного дня: дела, привычки, проекты, сферы, минуты. */
 export function useTodayBoard(day: Day): TodayBoardView {
   const tasksQ = useCollection("tasks");
+  const habitsQ = useCollection("habits");
+  const marksQ = useCollection("habitMarks");
   const projectsQ = useCollection("projects");
   const spheresQ = useCollection("spheres");
   const linksQ = useQuery(taskSpheresQuery);
@@ -80,6 +89,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
     }
 
     const tasks: BoardTask[] = (tasksQ.data ?? []).map((t) => ({
+      itemKind: "task" as const,
       id: t.id,
       title: t.title,
       note: t.note,
@@ -96,6 +106,45 @@ export function useTodayBoard(day: Day): TodayBoardView {
       createdAt: t.createdAt,
       sphereIds: spheresByTask.get(t.id) ?? [],
     }));
+
+    const markRows: HabitMarkRecord[] = (marksQ.data ?? []).map((m) => ({
+      id: m.id,
+      habitId: m.habitId,
+      day: m.day,
+      value: m.value,
+      slip: m.slip,
+      deletedAt: m.deletedAt,
+    }));
+    const habitMarksById = new Map(markRows.map((m) => [m.id, m]));
+
+    const habits: BoardHabit[] = liveHabits(habitsQ.data ?? [])
+      .filter((h) => habitOnDay(h, day, markRows))
+      .map((h) => ({
+        itemKind: "habit" as const,
+        id: h.id,
+        title: h.title,
+        habitKind: h.kind,
+        dir: h.dir,
+        goal: h.goal,
+        unit: h.unit ?? "",
+        step: h.step ?? null,
+        weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
+        dayPart: h.dayPart || "any",
+        color: h.color,
+        order: h.order ?? null,
+        orderS: h.orderS ?? null,
+        orderP: h.orderP ?? null,
+        orderN: h.orderN ?? null,
+        nowDay: h.nowDay ?? null,
+        projectId: h.projectId ?? null,
+        archived: !!h.archived,
+        startDate: h.startDate ?? null,
+        endDate: h.endDate ?? null,
+        deletedAt: h.deletedAt ?? null,
+        createdAt: h.createdAt ?? new Date(0),
+        updatedAt: h.updatedAt ?? null,
+        sphereIds: h.sphereIds ?? [],
+      }));
 
     const projects = new Map<string, BoardProject>(
       (projectsQ.data ?? []).map((p) => [
@@ -129,17 +178,44 @@ export function useTodayBoard(day: Day): TodayBoardView {
 
     const loading =
       tasksQ.isLoading ||
+      habitsQ.isLoading ||
+      marksQ.isLoading ||
       projectsQ.isLoading ||
       spheresQ.isLoading ||
       linksQ.isLoading ||
       timeQ.isLoading;
-    const error = tasksQ.error || projectsQ.error || spheresQ.error || linksQ.error || timeQ.error;
+    const error =
+      tasksQ.error ||
+      habitsQ.error ||
+      marksQ.error ||
+      projectsQ.error ||
+      spheresQ.error ||
+      linksQ.error ||
+      timeQ.error;
 
-    return { tasks, projects, spheres, timeEntries, minutesByTask, loading, error };
+    return {
+      tasks,
+      habits,
+      habitMarks: markRows,
+      habitMarksById,
+      projects,
+      spheres,
+      timeEntries,
+      minutesByTask,
+      loading,
+      error,
+    };
   }, [
+    day,
     tasksQ.data,
     tasksQ.isLoading,
     tasksQ.error,
+    habitsQ.data,
+    habitsQ.isLoading,
+    habitsQ.error,
+    marksQ.data,
+    marksQ.isLoading,
+    marksQ.error,
     projectsQ.data,
     projectsQ.isLoading,
     projectsQ.error,
@@ -155,13 +231,17 @@ export function useTodayBoard(day: Day): TodayBoardView {
   ]);
 }
 
-/** Отметка «сделано», −15м / +15м, сохранение после перетаскивания. */
+/** Отметка «сделано», −15м / +15м, отметки привычек, сохранение после перетаскивания. */
 export function useTodayActions(day: Day) {
   const qc = useQueryClient();
   const tasks = useRecords("tasks");
-  const cloud = useCloud(["tasks", "projects", "spheres"]);
+  const habits = useRecords("habits");
+  const habitMarks = useRecords("habitMarks");
+  const cloud = useCloud(["tasks", "habits", "habitMarks", "projects", "spheres"]);
   const timeKey = dayTimeQuery(day).queryKey;
   const tasksKey = collectionQuery("tasks").queryKey;
+  const habitsKey = collectionQuery("habits").queryKey;
+  const marksKey = collectionQuery("habitMarks").queryKey;
 
   const spentM = useMutation({
     mutationFn: (input: { taskId: string; minutes: number }) =>
@@ -216,23 +296,24 @@ export function useTodayActions(day: Day) {
     fromKey: string | null;
     toKey: string;
     orderedIds: string[];
-    boardTasks: BoardTask[];
+    boardItems: BoardItem[];
   }) => {
     if (!cloud.ok) {
       toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
       return;
     }
     const ok = ORDER_KEY[input.mode];
-    const moved = input.boardTasks.find((t) => t.id === input.taskId);
+    const moved = input.boardItems.find((t) => t.id === input.taskId);
     if (!moved) return;
     const patch = dropPatch(input.mode, input.toKey, input.fromKey, moved, day);
+    const movedIsHabit = isBoardHabit(moved);
 
     for (let i = 0; i < input.orderedIds.length; i++) {
       const id = input.orderedIds[i]!;
-      const t = input.boardTasks.find((x) => x.id === id);
+      const t = input.boardItems.find((x) => x.id === id);
       if (!t) continue;
       const isMoved = id === input.taskId;
-      tasks.save({
+      const fields = {
         id,
         [ok]: i + 1,
         ...(isMoved && patch.dayPart !== undefined
@@ -240,10 +321,13 @@ export function useTodayActions(day: Day) {
           : {}),
         ...(isMoved && "nowDay" in patch ? { nowDay: patch.nowDay ?? null } : {}),
         ...(isMoved && "projectId" in patch ? { projectId: patch.projectId ?? null } : {}),
-      });
+        ...(isMoved && isBoardHabit(t) && patch.sphereIds ? { sphereIds: patch.sphereIds } : {}),
+      };
+      if (isBoardHabit(t)) habits.save(fields);
+      else tasks.save(fields);
     }
 
-    if (patch.sphereIds) {
+    if (patch.sphereIds && !movedIsHabit) {
       void setTaskSphereLinks({ data: { taskId: input.taskId, sphereIds: patch.sphereIds } }).then(
         () => {
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
@@ -254,7 +338,6 @@ export function useTodayActions(day: Day) {
           void qc.invalidateQueries({ queryKey: tasksKey });
         },
       );
-      // Optimistic: обновить кэш связей, чтобы UI сразу показал новую группу
       qc.setQueryData(
         taskSpheresQuery.queryKey,
         (prev: { taskId: string; sphereId: string; position: number }[] | undefined) => {
@@ -269,8 +352,80 @@ export function useTodayActions(day: Day) {
           ];
         },
       );
+    } else if (patch.sphereIds && movedIsHabit) {
+      void qc.invalidateQueries({ queryKey: habitsKey });
     }
   };
 
-  return { toggleDone, adjustSpent, applyDrop, cloud };
+  const setMark = (habitId: string, markDay: Day, patch: { value: number; slip: boolean }) => {
+    if (!cloud.ok) {
+      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      return false;
+    }
+    const id = habitMarkId(habitId, markDay);
+    const cur = (qc.getQueryData<Row<"habitMarks">[]>(marksKey) ?? []).find((m) => m.id === id);
+    habitMarks.save({
+      id,
+      habitId,
+      day: markDay,
+      value: patch.value,
+      slip: patch.slip,
+      ...(cur ? {} : {}),
+    });
+    return true;
+  };
+
+  const tapHabit = (habit: BoardHabit, marks: ReadonlyMap<string, HabitMarkRecord>) => {
+    if (!cloud.ok) {
+      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      return { openMark: false };
+    }
+    const h = {
+      id: habit.id,
+      kind: habit.habitKind,
+      dir: habit.dir,
+      goal: habit.goal,
+      step: habit.step,
+    };
+    if (habit.dir === "quit" && habit.habitKind === "yesno") {
+      const slip = !!marks.get(habitMarkId(habit.id, day))?.slip;
+      setMark(habit.id, day, { value: slip ? 0 : 1, slip: !slip });
+      return { openMark: false };
+    }
+    if (habit.habitKind === "yesno") {
+      const v = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
+      setMark(habit.id, day, { value: v ? 0 : habit.goal || 1, slip: false });
+      return { openMark: false };
+    }
+    const step =
+      habit.step && habit.step > 0
+        ? habit.step
+        : habit.habitKind === "time"
+          ? 15
+          : habit.habitKind === "count"
+            ? 1
+            : 0;
+    if (!step) return { openMark: true };
+    const cur = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
+    setMark(habit.id, day, markPatch(h, Math.max(0, Math.round((cur + step) * 1000) / 1000)));
+    return { openMark: false };
+  };
+
+  const minusHabit = (
+    habit: BoardHabit,
+    step: number,
+    marks: ReadonlyMap<string, HabitMarkRecord>,
+  ) => {
+    const cur = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
+    setMark(
+      habit.id,
+      day,
+      markPatch(
+        { dir: habit.dir, goal: habit.goal },
+        Math.max(0, Math.round((cur - step) * 1000) / 1000),
+      ),
+    );
+  };
+
+  return { toggleDone, adjustSpent, applyDrop, setMark, tapHabit, minusHabit, cloud };
 }

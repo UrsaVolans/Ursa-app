@@ -1,9 +1,11 @@
-// Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194).
+// Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194, #200).
 // Образец — fillTasks / groupsFor / dropPatch / renderTotal в app/js/today.js.
 // #118: время у дел вне списка дня — бледные строки под итогом (решение Марины 05.12).
 import type { Day } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
+import type { HabitDir, HabitKind } from "./habits";
+import { habitDone } from "./habits";
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
@@ -12,6 +14,7 @@ export const PARTS = ["Утро", "День", "Вечер", "Любое врем
 export type DayFilter = "all" | "tasks" | "habits";
 
 export type BoardTask = {
+  itemKind?: "task";
   id: string;
   title: string;
   note: string;
@@ -28,6 +31,38 @@ export type BoardTask = {
   createdAt: Date | string;
   sphereIds: string[];
 };
+
+/** Привычка на доске «Сегодня» — в тех же группах, что и дела (11.2). */
+export type BoardHabit = {
+  itemKind: "habit";
+  id: string;
+  title: string;
+  habitKind: HabitKind;
+  dir: HabitDir;
+  goal: number;
+  unit: string;
+  step: number | null;
+  weekdays: number[];
+  dayPart: string;
+  color: string;
+  order: number | null;
+  orderS?: number | null;
+  orderP?: number | null;
+  orderN?: number | null;
+  nowDay?: string | null;
+  projectId: string | null;
+  archived: boolean;
+  startDate?: string | null;
+  endDate?: string | null;
+  deletedAt: Date | string | null;
+  createdAt: Date | string;
+  updatedAt?: Date | string | null;
+  sphereIds: string[];
+};
+
+export type BoardItem = BoardTask | BoardHabit;
+
+export const isBoardHabit = (x: BoardItem): x is BoardHabit => x.itemKind === "habit";
 
 export type BoardProject = {
   id: string;
@@ -123,7 +158,7 @@ export type BoardGroupAdd = {
 export type BoardGroup = {
   key: string;
   title: string;
-  items: BoardTask[];
+  items: BoardItem[];
   add: BoardGroupAdd;
   /** Сфера группы — свечение в шапке (режим spheres). */
   sphere?: BoardSphere | null;
@@ -142,12 +177,43 @@ function liveProject(id: string | null | undefined, projects: ReadonlyMap<string
   return p && !p.deletedAt ? p : null;
 }
 
-function sortInGroup(mode: GroupMode, a: BoardTask, b: BoardTask): number {
+/** «Сейчас» для дела или привычки (прототип: nowOn). */
+export function itemNowOn(t: BoardItem, day: Day): boolean {
+  if (isBoardHabit(t)) return t.nowDay === day;
+  return isNow(t);
+}
+
+/** Сделано для дела или привычки (прототип: doneOn; у «бросить» — без срыва не «done»). */
+export function itemDoneOn(
+  t: BoardItem,
+  day: Day,
+  marks?: Parameters<typeof habitDone>[2],
+): boolean {
+  if (isBoardHabit(t)) {
+    if (t.dir === "quit") return false;
+    return habitDone({ id: t.id, dir: t.dir, goal: t.goal, kind: t.habitKind }, day, marks ?? []);
+  }
+  return doneOn(t);
+}
+
+function orderValueItem(t: BoardItem, field: OrderField): number {
+  const v = t[field];
+  return v != null ? v : 1000 + (t.order ?? 0);
+}
+
+function sortInGroup(
+  mode: GroupMode,
+  a: BoardItem,
+  b: BoardItem,
+  day: Day,
+  marks?: Parameters<typeof habitDone>[2],
+): number {
   const ok = ORDER_KEY[mode];
-  const doneFirst = mode === "now" ? Number(doneOn(a)) - Number(doneOn(b)) : 0;
+  const doneFirst =
+    mode === "now" ? Number(itemDoneOn(a, day, marks)) - Number(itemDoneOn(b, day, marks)) : 0;
   return (
     doneFirst ||
-    orderValue(a, ok) - orderValue(b, ok) ||
+    orderValueItem(a, ok) - orderValueItem(b, ok) ||
     String(a.createdAt).localeCompare(String(b.createdAt))
   );
 }
@@ -155,17 +221,19 @@ function sortInGroup(mode: GroupMode, a: BoardTask, b: BoardTask): number {
 /**
  * Группы для режима: части дня / сферы / проекты / «Сейчас и Потом».
  * «Без сферы» / «Без проекта» всегда в конце; в now сделанные — в «Потом» (#126).
+ * Привычки живут в тех же группах, что и дела (#125 / П5.12).
  */
 export function groupsFor(
   mode: GroupMode,
-  items: readonly BoardTask[],
+  items: readonly BoardItem[],
   day: Day,
   spheres: readonly BoardSphere[],
   projects: ReadonlyMap<string, BoardProject>,
+  marks?: Parameters<typeof habitDone>[2],
 ): BoardGroup[] {
   if (mode === "spheres" || mode === "projects") {
-    const by = new Map<string, { rec: BoardSphere | BoardProject; items: BoardTask[] }>();
-    const none: BoardTask[] = [];
+    const by = new Map<string, { rec: BoardSphere | BoardProject; items: BoardItem[] }>();
+    const none: BoardItem[] = [];
     const liveSp = spheres
       .filter((s) => !s.deletedAt && !s.archived)
       .slice()
@@ -230,14 +298,14 @@ export function groupsFor(
         key: "now",
         title: "Сейчас",
         icon: "now",
-        items: items.filter((t) => isNow(t) && !doneOn(t)),
+        items: items.filter((t) => itemNowOn(t, day) && !itemDoneOn(t, day, marks)),
         add: { now: true },
       },
       {
         key: "later",
         title: "Потом",
         icon: "later",
-        items: items.filter((t) => !isNow(t) || doneOn(t)),
+        items: items.filter((t) => !itemNowOn(t, day) || itemDoneOn(t, day, marks)),
         add: {},
         dim: true,
       },
@@ -257,15 +325,16 @@ export function groupsFor(
 /** Отсортировать дела внутри групп и отфильтровать пустые при habitOnly (кроме now). */
 export function prepareGroups(
   mode: GroupMode,
-  items: readonly BoardTask[],
+  items: readonly BoardItem[],
   day: Day,
   spheres: readonly BoardSphere[],
   projects: ReadonlyMap<string, BoardProject>,
   habitOnly: boolean,
+  marks?: Parameters<typeof habitDone>[2],
 ): BoardGroup[] {
-  let groups = groupsFor(mode, items, day, spheres, projects).map((g) => ({
+  let groups = groupsFor(mode, items, day, spheres, projects, marks).map((g) => ({
     ...g,
-    items: g.items.slice().sort((a, b) => sortInGroup(mode, a, b)),
+    items: g.items.slice().sort((a, b) => sortInGroup(mode, a, b, day, marks)),
   }));
   if (habitOnly) {
     groups = !items.length ? [] : mode === "now" ? groups : groups.filter((g) => g.items.length);
@@ -274,18 +343,20 @@ export function prepareGroups(
 }
 
 /**
- * Что меняется у дела при перетаскивании в другую группу.
+ * Что меняется у дела/привычки при перетаскивании в другую группу.
  * Образец — dropPatch() в app/js/today.js.
  */
 export function dropPatch(
   mode: GroupMode,
   key: string,
   from: string | null,
-  t: BoardTask,
-  _day: Day,
+  t: BoardItem,
+  day: Day,
 ): Partial<Pick<BoardTask, "dayPart" | "nowDay" | "projectId" | "sphereIds">> {
   if (mode === "parts") return { dayPart: key };
-  if (mode === "now") return { nowDay: key === "now" ? t.date : null };
+  if (mode === "now") {
+    return { nowDay: key === "now" ? (isBoardHabit(t) ? day : t.date) : null };
+  }
   if (key === from) return {};
   if (mode === "projects") return { projectId: key === "none" ? null : key };
   // spheres: первая живая сфера задаёт группу; при переносе подменяем её

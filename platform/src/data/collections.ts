@@ -4,6 +4,8 @@
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import {
+  habits,
+  habitMarks,
   projects,
   settings,
   spheres,
@@ -122,6 +124,41 @@ const projectNoteRecord = createInsertSchema(projectNotes, {
   .omit(SERVER_FIELDS)
   .strict();
 
+const habitRecord = createInsertSchema(habits, {
+  id: recordId,
+  title: z.string().trim().min(1).max(80),
+  kind: z.enum(["yesno", "time", "count", "amount"]),
+  dir: z.enum(["build", "quit"]).optional(),
+  goal: z.number().finite().positive().optional(),
+  unit: z.string().max(20).optional(),
+  step: z.number().finite().nullable().optional(),
+  weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
+  dayPart: z.enum(["morning", "day", "evening", "any"]).optional(),
+  color: z.string().max(50),
+  projectId: recordId.nullable().optional(),
+  archived: z.boolean().optional(),
+  order: z.number().finite().nullable().optional(),
+  orderS: z.number().finite().nullable().optional(),
+  orderP: z.number().finite().nullable().optional(),
+  orderN: z.number().finite().nullable().optional(),
+  nowDay: dayStr,
+  startDate: dayStr,
+  endDate: dayStr,
+})
+  .omit(SERVER_FIELDS)
+  .extend({ sphereIds: z.array(recordId).optional() })
+  .strict();
+
+const habitMarkRecord = createInsertSchema(habitMarks, {
+  id: recordId,
+  habitId: recordId,
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  value: z.number().finite().min(0).optional(),
+  slip: z.boolean().optional(),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
   settings: { table: settings, record: settingsRecord },
@@ -129,6 +166,8 @@ export const collections = {
   projects: { table: projects, record: projectRecord },
   milestones: { table: milestones, record: milestoneRecord },
   projectNotes: { table: projectNotes, record: projectNoteRecord },
+  habits: { table: habits, record: habitRecord },
+  habitMarks: { table: habitMarks, record: habitMarkRecord },
 };
 
 export type CollName = keyof typeof collections;
@@ -138,9 +177,15 @@ type TableRow<C extends CollName> = (typeof collections)[C]["table"]["$inferSele
 
 /** Проект с сферами — как в прототипе (sphereIds), сферы пишутся в project_spheres. */
 export type ProjectRow = TableRow<"projects"> & { sphereIds: string[] };
+/** Привычка с сферами — sphereIds пишутся в habit_spheres. */
+export type HabitRow = TableRow<"habits"> & { sphereIds: string[] };
 
 /** Запись, как её отдаёт сервер (с «создано / изменено / удалено»). */
-export type Row<C extends CollName> = C extends "projects" ? ProjectRow : TableRow<C>;
+export type Row<C extends CollName> = C extends "projects"
+  ? ProjectRow
+  : C extends "habits"
+    ? HabitRow
+    : TableRow<C>;
 /** Запись, как её присылает экран: без серверных полей. */
 export type Draft<C extends CollName> = z.infer<(typeof collections)[C]["record"]>;
 

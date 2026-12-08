@@ -73,7 +73,8 @@ test("сделанное зачёркнуто; заметка со ссылко�
 
 test("фильтр Задачи / Привычки и отметка сделанным", async () => {
   await page.getByRole("button", { name: "Привычки" }).click();
-  expect(await page.getByText("На этот день привычек нет").count()).toBe(1);
+  // Seed уже кладёт привычки — в фильтре «Привычки» видны карточки, итог дня скрыт.
+  expect(await page.locator('[data-slot="card"].habit-card').count()).toBeGreaterThan(0);
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
   await page.getByRole("button", { name: "Задачи" }).click();

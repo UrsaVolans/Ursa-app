@@ -75,6 +75,13 @@ export type TaskSheetSaveInfo = {
   stillInInbox: boolean;
 };
 
+export type TaskSheetHabitSwitch = {
+  title: string;
+  part: PartKey;
+  sphereIds: string[];
+  projectId: string | null;
+};
+
 const WHEN_ICONS: Record<WhenKey, UiIconName> = {
   today: "whenToday",
   tomorrow: "tomorrow",
@@ -104,11 +111,14 @@ export function TaskSheet({
   target,
   onOpenChange,
   onSaved,
+  onOpenHabit,
 }: {
   target: TaskSheetTarget;
   onOpenChange: (open: boolean) => void;
   /** После успешного «Готово» — чтобы вернуть во входящие (#195). */
   onSaved?: (info: TaskSheetSaveInfo) => void;
+  /** Переключатель «Дело / Привычка» при создании на Сегодня (П5.12). */
+  onOpenHabit?: (preset: TaskSheetHabitSwitch) => void;
 }) {
   const open = target !== null;
   const formKey =
@@ -127,6 +137,7 @@ export function TaskSheet({
           target={target}
           onClose={() => onOpenChange(false)}
           onSaved={onSaved}
+          onOpenHabit={onOpenHabit}
         />
       ) : null}
     </SheetFrame>
@@ -137,10 +148,12 @@ function TaskSheetForm({
   target,
   onClose,
   onSaved,
+  onOpenHabit,
 }: {
   target: Exclude<TaskSheetTarget, null>;
   onClose: () => void;
   onSaved?: (info: TaskSheetSaveInfo) => void;
+  onOpenHabit?: (preset: TaskSheetHabitSwitch) => void;
 }) {
   const qc = useQueryClient();
   const tasksQ = useCollection("tasks");
@@ -468,7 +481,12 @@ function TaskSheetForm({
             value={kind}
             onChange={(v) => {
               if (v === "habit") {
-                toast("Привычки — в П5.12");
+                onOpenHabit?.({
+                  title: title.trim(),
+                  part,
+                  sphereIds: [...spheres],
+                  projectId,
+                });
                 return;
               }
               setKind(v);

@@ -15,6 +15,9 @@ import {
   useProjectTaskDrag,
 } from "~/components/projects/use-project-task-drag";
 import { VisionText } from "~/components/projects/vision-text";
+import { HabitCard } from "~/components/today/habit-card";
+import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
+import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { TaskCard } from "~/components/today/task-card";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { AddButton } from "~/components/ui/add-button";
@@ -25,9 +28,11 @@ import type { ProjectRow, Row } from "~/data/collections";
 import { listProjectTimeMinutes } from "~/data/today-data";
 import { requestAutoshiftAgain } from "~/data/use-autoshift";
 import { RELOAD_MS, useCloud, useCollection, useRecords } from "~/data/use-data";
-import { taskSpheresQuery } from "~/data/use-today-board";
+import { taskSpheresQuery, useTodayActions } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { dayLabelShort, fmtMin } from "~/lib/format";
+import { habitOnDay, projectHabits, type HabitMarkRecord } from "~/lib/habits";
+import type { BoardHabit } from "~/lib/today-board";
 import {
   PROJECT_STATUSES,
   closedAtForStatus,
@@ -77,11 +82,14 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const projectsQ = useCollection("projects");
   const spheresQ = useCollection("spheres");
   const tasksQ = useCollection("tasks");
+  const habitsQ = useCollection("habits");
+  const marksQ = useCollection("habitMarks");
   const linksQ = useQuery(taskSpheresQuery);
+  const habitActions = useTodayActions(today());
   const timeQ = useQuery(projectTimeQuery(projectId));
   const projects = useRecords("projects");
   const tasksRec = useRecords("tasks");
-  const cloud = useCloud(["projects", "tasks", "spheres", "milestones"]);
+  const cloud = useCloud(["projects", "tasks", "habits", "habitMarks", "spheres", "milestones"]);
 
   const [doneOpen, setDoneOpen] = useState(false);
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
@@ -91,8 +99,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     selected: false,
   });
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
+  const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
+  const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const showingNotes = notesView.projectId === projectId && notesView.selected;
+  const nowDay = today();
 
   const project = (projectsQ.data ?? []).find((p) => p.id === projectId && !p.deletedAt) as
     | ProjectRow
@@ -211,11 +222,73 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     onDrop: onDragDrop,
   });
 
+  const markRows: HabitMarkRecord[] = useMemo(
+    () =>
+      (marksQ.data ?? []).map((m) => ({
+        id: m.id,
+        habitId: m.habitId,
+        day: m.day,
+        value: m.value,
+        slip: m.slip,
+        deletedAt: m.deletedAt,
+      })),
+    [marksQ.data],
+  );
+  const habitMarksById = useMemo(() => new Map(markRows.map((m) => [m.id, m])), [markRows]);
+  const boardHabits: BoardHabit[] = useMemo(() => {
+    return projectHabits(habitsQ.data ?? [], projectId).map((h) => ({
+      itemKind: "habit" as const,
+      id: h.id,
+      title: h.title,
+      habitKind: h.kind,
+      dir: h.dir,
+      goal: h.goal,
+      unit: h.unit ?? "",
+      step: h.step ?? null,
+      weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
+      dayPart: h.dayPart || "any",
+      color: h.color,
+      order: h.order ?? null,
+      orderS: h.orderS ?? null,
+      orderP: h.orderP ?? null,
+      orderN: h.orderN ?? null,
+      nowDay: h.nowDay ?? null,
+      projectId: h.projectId ?? null,
+      archived: !!h.archived,
+      startDate: h.startDate ?? null,
+      endDate: h.endDate ?? null,
+      deletedAt: h.deletedAt ?? null,
+      createdAt: h.createdAt ?? new Date(0),
+      updatedAt: h.updatedAt ?? null,
+      sphereIds: h.sphereIds ?? [],
+    }));
+  }, [habitsQ.data, projectId]);
+  const habitsOnToday = boardHabits.filter((h) =>
+    habitOnDay(
+      {
+        id: h.id,
+        title: h.title,
+        kind: h.habitKind,
+        dir: h.dir,
+        goal: h.goal,
+        weekdays: h.weekdays,
+        archived: h.archived,
+        startDate: h.startDate,
+        endDate: h.endDate,
+        createdAt: h.createdAt,
+        updatedAt: h.updatedAt,
+        color: h.color,
+      },
+      nowDay,
+      markRows,
+    ),
+  );
+
   if (!project || !buckets) {
     // Нет проекта (удалили / битый id вроде /projects/demo) — шапка с «Назад», как заглушка П5.1.
     return (
       <section aria-label="Проект">
-        <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
+        <CloudNotice colls={["projects", "tasks", "habits", "spheres", "milestones"]} />
         <div data-slot="phead">
           <Round asChild aria-label="Назад">
             <Link to="/projects">
@@ -366,7 +439,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 [
                   ["Затрачено", stats.min ? fmtMin(stats.min) : "--"],
                   ["Сделано", stats.done || "--"],
-                  ["Привычки", "--"],
+                  ["Привычки", boardHabits.length ? String(boardHabits.length) : "--"],
                 ] as const
               ).map(([k, v]) => (
                 <div key={k}>
@@ -416,11 +489,62 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               }}
             />
 
-            <div data-slot="pjsec" className="pjsec">
+            <div data-slot="pjsec" className="pjsec" data-sec="habits">
               <div className="parthead">
-                <h2>ПРИВЫЧКИ</h2>
+                <h2>
+                  ПРИВЫЧКИ
+                  {boardHabits.length ? <span className="count">{boardHabits.length}</span> : null}
+                </h2>
+                <Round
+                  size="m"
+                  aria-label="Добавить привычку"
+                  onClick={() =>
+                    setHabitSheet({
+                      mode: "new",
+                      day: nowDay,
+                      projectId,
+                      sphereIds: project.sphereIds,
+                      fromToday: false,
+                    })
+                  }
+                >
+                  <Icon name="plus" size={18} stroke={2} />
+                </Round>
               </div>
-              <p data-slot="soon">Появятся вместе с привычками</p>
+              {habitsOnToday.length ? (
+                <div data-slot="tasks" className="tasks">
+                  {habitsOnToday.map((h) => (
+                    <HabitCard
+                      key={h.id}
+                      habit={h}
+                      day={nowDay}
+                      marks={habitMarksById}
+                      project={boardProject}
+                      onOpen={() => setHabitSheet({ mode: "edit", habitId: h.id, day: nowDay })}
+                      onTap={() => {
+                        const res = habitActions.tapHabit(h, habitMarksById);
+                        if (res.openMark) setHabitMark({ habit: h, day: nowDay });
+                      }}
+                      onMinus={(step) => habitActions.minusHabit(h, step, habitMarksById)}
+                      onOpenMark={() => setHabitMark({ habit: h, day: nowDay })}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <AddButton
+                  onClick={() =>
+                    setHabitSheet({
+                      mode: "new",
+                      day: nowDay,
+                      projectId,
+                      sphereIds: project.sphereIds,
+                      fromToday: false,
+                    })
+                  }
+                >
+                  Добавить привычку
+                </AddButton>
+              )}
             </div>
 
             <div data-slot="pjsec" className="pjsec" data-sec="next">
@@ -538,6 +662,14 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
         scrollToMilestones={scrollToMilestones}
       />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
+      <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />
+      <HabitMarkSheet
+        target={habitMark}
+        marks={habitMarksById}
+        cloudOk={habitActions.cloud.ok}
+        onOpenChange={(o) => !o && setHabitMark(null)}
+        onSave={async (habitId, day, patch) => habitActions.setMark(habitId, day, patch)}
+      />
     </section>
   );
 }
