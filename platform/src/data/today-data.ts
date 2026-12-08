@@ -4,7 +4,7 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { appDb } from "~/db/client";
-import { projectSpheres, taskSpheres, timeEntries } from "~/db/schema";
+import { projectSpheres, tasks, taskSpheres, timeEntries } from "~/db/schema";
 import { isDay } from "~/lib/dates";
 import type { TimeEntry } from "~/lib/today-board";
 import { recordId } from "~/data/collections";
@@ -143,4 +143,30 @@ export const setTaskSpent = createServerFn({ method: "POST" })
         set: { minutes, updatedAt: now, deletedAt: null },
       });
     return { ok: true as const, minutes };
+  });
+
+/** Сумма минут по делам проекта за все дни (плашки «Затрачено» / «Завершено»). */
+export const listProjectTimeMinutes = createServerFn({ method: "GET" })
+  .middleware([shortErrors])
+  .validator(z.object({ projectId: recordId }).strict())
+  .handler(async ({ data }): Promise<{ taskId: string; minutes: number }[]> => {
+    const rows = await appDb()
+      .select({
+        taskId: timeEntries.taskId,
+        minutes: timeEntries.minutes,
+      })
+      .from(timeEntries)
+      .innerJoin(tasks, eq(tasks.id, timeEntries.taskId))
+      .where(
+        and(
+          eq(tasks.projectId, data.projectId),
+          isNull(timeEntries.deletedAt),
+          isNull(tasks.deletedAt),
+        ),
+      );
+    const byTask = new Map<string, number>();
+    for (const r of rows) {
+      if (r.minutes > 0) byTask.set(r.taskId, (byTask.get(r.taskId) ?? 0) + r.minutes);
+    }
+    return [...byTask.entries()].map(([taskId, minutes]) => ({ taskId, minutes }));
   });

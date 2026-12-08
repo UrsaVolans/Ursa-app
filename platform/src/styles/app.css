@@ -269,6 +269,11 @@
     padding: 0;
     cursor: pointer;
   }
+  /* Round asChild → <a>: без синей ссылки браузера (стрелка «Назад»). */
+  a[data-slot="round"] {
+    color: inherit;
+    text-decoration: none;
+  }
   button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

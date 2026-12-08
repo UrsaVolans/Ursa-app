@@ -179,6 +179,8 @@
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
+  /* Обложка на экране проекта (П5.9): .pcard.pjcover height 180px */
+  --pjcover-h: 180px;
   --pic-badge: 22px;
   --months-fill: rgba(120, 128, 140, 0.18);
   --months-line: 1.25;

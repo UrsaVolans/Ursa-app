@@ -1,23 +1,22 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Icon } from "~/components/icons/icon";
-import { Round } from "~/components/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
+import { ProjectScreen } from "~/components/projects/project-screen";
+import { collectionQuery } from "~/data/use-data";
+import { taskSpheresQuery } from "~/data/use-today-board";
 
-// Экран проекта — заглушка каркаса (П5.1): «Назад» к списку. Сам экран — П5.9.
+// Экран проекта: данные, статусы, дела (П5.9 / #197). Образец — app/js/project.js.
 export const Route = createFileRoute("/_app/projects/$projectId")({
   staticData: { view: "project" },
-  component: Project,
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.prefetchQuery(collectionQuery("projects")),
+      context.queryClient.prefetchQuery(collectionQuery("spheres")),
+      context.queryClient.prefetchQuery(collectionQuery("tasks")),
+      context.queryClient.prefetchQuery(taskSpheresQuery),
+    ]),
+  component: ProjectRoute,
 });
 
-function Project() {
-  return (
-    <section aria-label="Проект">
-      <div className="mb-sp-7 flex items-center gap-sp-5">
-        <Round asChild aria-label="Назад">
-          <Link to="/projects">
-            <Icon name="back" stroke={2} />
-          </Link>
-        </Round>
-      </div>
-    </section>
-  );
+function ProjectRoute() {
+  const { projectId } = Route.useParams();
+  return <ProjectScreen projectId={projectId} />;
 }

@@ -60,6 +60,7 @@ export function refreshAll(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: ["task-spheres"] }),
     qc.invalidateQueries({ queryKey: ["project-spheres"] }),
     qc.invalidateQueries({ queryKey: ["day-time"] }),
+    qc.invalidateQueries({ queryKey: ["project-time"] }),
   ]);
 }
 
