@@ -58,6 +58,7 @@ export function refreshAll(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: ["data-summary"] }),
     qc.invalidateQueries({ queryKey: ["planned-days"] }),
     qc.invalidateQueries({ queryKey: ["task-spheres"] }),
+    qc.invalidateQueries({ queryKey: ["project-spheres"] }),
     qc.invalidateQueries({ queryKey: ["day-time"] }),
   ]);
 }

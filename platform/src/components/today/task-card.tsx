@@ -1,10 +1,8 @@
 // Карточка дела на «Сегодня» — taskCard() в app/js/today.js.
-// −15м / +15м / «…» в замороженном прототипе живут в шторке (П5.5); здесь на карточке,
-// пока шторки нет — иначе нечем править время (проверка задачи).
+// −15м / +15м / «…» — в шторке (П5.5); тап по карточке открывает шторку.
 import { Icon } from "~/components/icons/icon";
 import { Card } from "~/components/ui/card";
 import { NoteText } from "~/components/today/note-text";
-import { toast } from "~/components/ui/toast";
 import { fmtMin } from "~/lib/format";
 import type { BoardProject, BoardSphere, BoardTask } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
@@ -15,14 +13,14 @@ export function TaskCard({
   spheres,
   project,
   onToggleDone,
-  onAdjustSpent,
+  onOpen,
 }: {
   task: BoardTask;
   minutes: number;
   spheres: BoardSphere[];
   project: BoardProject | undefined;
   onToggleDone: () => void;
-  onAdjustSpent: (delta: number) => void;
+  onOpen: () => void;
 }) {
   const done = task.status === "done";
   const title = task.title.trim() || "Без названия";
@@ -38,7 +36,17 @@ export function TaskCard({
     >
       <Card
         kind="task"
-        className={cn("flex items-center gap-sp-6 px-sp-7 py-sp-4", done && "done")}
+        role="button"
+        tabIndex={0}
+        aria-label={title}
+        className={cn("flex cursor-pointer items-center gap-sp-6 px-sp-7 py-sp-4", done && "done")}
+        onClick={onOpen}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpen();
+          }
+        }}
       >
         <button
           type="button"
@@ -65,42 +73,6 @@ export function TaskCard({
               {project ? `${first ? " · " : ""}${project.title.trim() || "Без названия"}` : null}
             </span>
           ) : null}
-          {/* Временные кнопки времени до шторки П5.5 */}
-          <div data-slot="tacts" className="flex flex-wrap items-center gap-sp-3">
-            <button
-              type="button"
-              className="text-ui text-ink3"
-              aria-label="Минус 15 минут"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAdjustSpent(-15);
-              }}
-            >
-              −15м
-            </button>
-            <button
-              type="button"
-              className="text-ui text-ink3"
-              aria-label="Плюс 15 минут"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAdjustSpent(15);
-              }}
-            >
-              +15м
-            </button>
-            <button
-              type="button"
-              className="text-ui text-ink3"
-              aria-label="Ещё"
-              onClick={(e) => {
-                e.stopPropagation();
-                toast("Меню дела — в шторке (П5.5)");
-              }}
-            >
-              <Icon name="more" size={16} />
-            </button>
-          </div>
         </div>
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
       </Card>

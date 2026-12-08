@@ -1,0 +1,101 @@
+// П5.5 / #193: шторка дела — создать, править, удалить; календарь «С датой» (#94).
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { type Browser, type Page, webkit } from "playwright";
+import { fmtMin } from "../src/lib/format";
+
+const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
+const PASSWORD = process.env.URSA_PASSWORD ?? "";
+
+let browser: Browser;
+let page: Page;
+const errors: string[] = [];
+
+beforeAll(async () => {
+  browser = await webkit.launch();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.getByPlaceholder("Пароль").fill(PASSWORD);
+  await page.getByRole("button", { name: "Войти" }).click();
+  await page.waitForURL(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="parts"]').waitFor();
+}, 60_000);
+
+afterAll(async () => {
+  await browser?.close();
+});
+
+async function openCard(title: string) {
+  const wrap = page.locator(`[data-slot="twrap"]`).filter({ hasText: title }).first();
+  await wrap.scrollIntoViewIfNeeded();
+  await wrap.getByRole("button", { name: title, exact: true }).tap();
+  await page.locator('[data-slot="task-ed"]').waitFor({ timeout: 10_000 });
+  return wrap;
+}
+
+test("создать дело из «Добавить задачу»", async () => {
+  const morning = page.locator('[data-slot="part"][data-g="morning"]');
+  await morning.locator('[data-slot="add"]').first().tap();
+  await page.locator('[data-slot="task-ed"]').waitFor();
+  expect(await page.getByRole("button", { name: "Дело", pressed: true }).count()).toBe(1);
+  await page.getByPlaceholder("Что сделать?").fill("Выдуманная прополка");
+  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  await page.getByText("Выдуманная прополка").first().waitFor();
+}, 45_000);
+
+test("править время −15м/+15м в шторке и сохранить", async () => {
+  const wrap = await openCard("Полить рассаду");
+  expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(30));
+  await page.getByRole("button", { name: "+15м" }).tap();
+  expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(45));
+  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  await page.waitForFunction(
+    (want) =>
+      [...document.querySelectorAll('[data-slot="twrap"]')]
+        .find((el) => el.textContent?.includes("Полить рассаду"))
+        ?.querySelector('[data-slot="tm"]')?.textContent === want,
+    fmtMin(45),
+  );
+  expect(await wrap.locator('[data-slot="tm"]').textContent()).toBe(fmtMin(45));
+}, 45_000);
+
+test("календарь «С датой»: поле есть и showPicker доступен (#94)", async () => {
+  // Карточка утром — не кнопка «добавить» вечером под нижней панелью (замечание Халти).
+  await openCard("Полить рассаду");
+  const input = page.locator('[data-slot="date-input"]');
+  expect(await input.count()).toBe(1);
+  const hasPicker = await input.evaluate(
+    (el) => typeof (el as HTMLInputElement).showPicker === "function",
+  );
+  expect(hasPicker).toBe(true);
+  await input.fill("2026-12-20");
+  await page.waitForTimeout(150);
+  expect(await page.locator('[data-slot="whenline"]').count()).toBe(1);
+  await page.keyboard.press("Escape");
+  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+}, 45_000);
+
+test("удалить дело из меню «…»", async () => {
+  await openCard("Выдуманная прополка");
+  await page
+    .locator('[data-slot="task-ed"]')
+    .getByRole("button", { name: "Ещё", exact: true })
+    .tap();
+  await page.getByRole("menuitem", { name: "Удалить" }).tap();
+  await page.getByRole("button", { name: "Удалить", exact: true }).tap();
+  await page.waitForFunction(() => !document.body.innerText.includes("Выдуманная прополка"));
+}, 45_000);
+
+test("нет ошибок страницы", () => {
+  expect(errors).toEqual([]);
+});

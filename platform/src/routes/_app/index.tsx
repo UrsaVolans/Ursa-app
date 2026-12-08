@@ -4,11 +4,13 @@ import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayParts } from "~/components/today/day-parts";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
+import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { TodayHeader } from "~/components/today/today-header";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
+import type { BoardTask, PartKey } from "~/lib/today-board";
 
-// «Сегодня»: шапка, полоса дней (П5.3), части дня и карточки (П5.4).
+// «Сегодня»: шапка, полоса дней (П5.3), части дня (П5.4), шторка дела (П5.5).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -18,6 +20,7 @@ function Today() {
   const [selected, setSelected] = useState<Day>(() => today());
   const [motionNonce, setMotionNonce] = useState(0);
   const [filter, setFilter] = useDayFilter();
+  const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const now = today();
   const board = useTodayBoard(selected);
   const actions = useTodayActions(selected);
@@ -26,6 +29,9 @@ function Today() {
     setSelected(day);
     if (opts?.pop) setMotionNonce((n) => n + 1);
   }, []);
+
+  const openNew = (part: PartKey) => setSheet({ mode: "new", day: selected, part });
+  const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
 
   return (
     <section aria-label="Сегодня">
@@ -44,7 +50,8 @@ function Today() {
         spheres={board.spheres}
         minutesByTask={board.minutesByTask}
         onToggleDone={actions.toggleDone}
-        onAdjustSpent={actions.adjustSpent}
+        onOpenTask={openEdit}
+        onNewTask={openNew}
       />
       <DayTotal
         day={selected}
@@ -54,6 +61,7 @@ function Today() {
         timeEntries={board.timeEntries}
         hidden={filter === "habits"}
       />
+      <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>
   );
 }

@@ -1,0 +1,775 @@
+// Шторка дела (#taskEd) — создание и правка (П5.5 / #193).
+// Образец: app/js/task-card.js. Календарь «С датой» — showPicker (#94).
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Dialog } from "radix-ui";
+import { useMemo, useRef, useState } from "react";
+import { Icon } from "~/components/icons/icon";
+import type { UiIconName } from "~/components/icons/paths";
+import { Button, Round } from "~/components/ui/button";
+import { confirm } from "~/components/ui/confirm";
+import { Input, Textarea } from "~/components/ui/field";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "~/components/ui/menu";
+import { Segmented } from "~/components/ui/segmented";
+import { SheetFrame } from "~/components/ui/sheet";
+import { toast } from "~/components/ui/toast";
+import type { Draft } from "~/data/collections";
+import { saveRecordFn } from "~/data/server-fns";
+import { listProjectSphereLinks, setTaskSpent, setTaskSphereLinks } from "~/data/today-data";
+import {
+  CONFLICT_TEXT,
+  collectionQuery,
+  errorCode,
+  RELOAD_MS,
+  useCloud,
+  useCollection,
+  useRecords,
+} from "~/data/use-data";
+import { dayTimeQuery, taskSpheresQuery } from "~/data/use-today-board";
+import { addDays, type Day, today } from "~/lib/dates";
+import { fmtMin } from "~/lib/format";
+import { newId } from "~/lib/id";
+import { linkAutoTitle, linksInText } from "~/lib/links";
+import { openDatePicker } from "~/lib/show-picker";
+import { liveSpheres } from "~/lib/spheres";
+import {
+  dateForWhen,
+  nextOrderInPart,
+  orderSheetSpheres,
+  PART_KEYS,
+  PART_NAMES,
+  visibleSheetSpheres,
+  whenKeyOf,
+  type WhenKey,
+} from "~/lib/task-sheet";
+import type { PartKey } from "~/lib/today-board";
+import { cn } from "~/lib/utils";
+
+export type TaskSheetTarget =
+  | null
+  | {
+      mode: "new";
+      day: Day;
+      part?: PartKey;
+      sphereIds?: string[];
+      projectId?: string | null;
+    }
+  | { mode: "edit"; taskId: string; day: Day };
+
+const WHEN_ICONS: Record<WhenKey, UiIconName> = {
+  today: "whenToday",
+  tomorrow: "tomorrow",
+  none: "whenNone",
+  custom: "whenCustom",
+};
+
+const PART_ICONS: Record<PartKey, UiIconName> = {
+  morning: "whenMorning",
+  day: "whenDay",
+  evening: "whenEvening",
+  any: "whenAny",
+};
+
+const projectSpheresQuery = {
+  queryKey: ["project-spheres"] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    listProjectSphereLinks({
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+    }),
+  staleTime: RELOAD_MS,
+  refetchOnWindowFocus: true,
+  retry: false,
+};
+
+export function TaskSheet({
+  target,
+  onOpenChange,
+}: {
+  target: TaskSheetTarget;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const open = target !== null;
+  const formKey =
+    target === null
+      ? "closed"
+      : target.mode === "new"
+        ? `new:${target.day}:${target.part ?? "any"}:${(target.sphereIds ?? []).join(",")}`
+        : `edit:${target.taskId}`;
+
+  return (
+    <SheetFrame open={open} onOpenChange={onOpenChange}>
+      <Dialog.Title data-slot="sheet-title-hidden">Дело</Dialog.Title>
+      {open && target ? (
+        <TaskSheetForm key={formKey} target={target} onClose={() => onOpenChange(false)} />
+      ) : null}
+    </SheetFrame>
+  );
+}
+
+function TaskSheetForm({
+  target,
+  onClose,
+}: {
+  target: Exclude<TaskSheetTarget, null>;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const tasksQ = useCollection("tasks");
+  const projectsQ = useCollection("projects");
+  const spheresQ = useCollection("spheres");
+  const linksQ = useQuery(taskSpheresQuery);
+  const projLinksQ = useQuery(projectSpheresQuery);
+  const { remove } = useRecords("tasks");
+  const cloud = useCloud(["tasks", "projects", "spheres"]);
+  const day = target.day;
+
+  const editing =
+    target.mode === "edit"
+      ? (tasksQ.data ?? []).find((t) => t.id === target.taskId && !t.deletedAt)
+      : null;
+
+  const sphereIdsOf = (taskId: string) =>
+    (linksQ.data ?? [])
+      .filter((l) => l.taskId === taskId)
+      .sort((a, b) => a.position - b.position)
+      .map((l) => l.sphereId);
+
+  const live = liveSpheres(spheresQ.data ?? []);
+  const liveIds = live.map((s) => s.id);
+  const sphereById = new Map(live.map((s) => [s.id, s]));
+
+  const initialSelected =
+    editing != null
+      ? sphereIdsOf(editing.id).filter((id) => sphereById.has(id))
+      : (target.mode === "new" ? (target.sphereIds ?? []) : []).filter((id) => sphereById.has(id));
+
+  const recentFromTasks: string[] = [];
+  const seen = new Set<string>();
+  for (const t of [...(tasksQ.data ?? [])]
+    .filter((x) => !x.deletedAt)
+    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))) {
+    for (const id of sphereIdsOf(t.id)) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      recentFromTasks.push(id);
+    }
+  }
+
+  const ordered0 = orderSheetSpheres(liveIds, new Set(initialSelected), recentFromTasks);
+
+  const [kind, setKind] = useState<"task" | "habit">("task");
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [note, setNote] = useState(editing?.note ?? "");
+  const [part, setPart] = useState<PartKey>(
+    (editing?.dayPart as PartKey | undefined) ||
+      (target.mode === "new" ? target.part : undefined) ||
+      "any",
+  );
+  const [date, setDate] = useState<Day | null>(editing ? editing.date : day);
+  const [grow, setGrow] = useState<string | null>(null);
+  const [spheres, setSpheres] = useState(() => new Set(initialSelected));
+  const [softSphere, setSoftSphere] = useState<string | null>(
+    target.mode === "new" && initialSelected.length === 1 ? initialSelected[0]! : null,
+  );
+  const [projectId, setProjectId] = useState<string | null>(
+    editing?.projectId ?? (target.mode === "new" ? (target.projectId ?? null) : null),
+  );
+  const [allSpheres, setAllSpheres] = useState(false);
+  const [shown, setShown] = useState(() => ordered0.shown);
+  const [order, setOrder] = useState(() => ordered0.order);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const spentDay = (editing?.date || date || day) as Day;
+  const timeEntries =
+    (qc.getQueryData(dayTimeQuery(spentDay).queryKey) as
+      | { taskId: string; minutes: number; deletedAt?: unknown }[]
+      | undefined) ?? [];
+  const [baseSpent] = useState(() =>
+    editing ? (timeEntries.find((e) => e.taskId === editing.id && !e.deletedAt)?.minutes ?? 0) : 0,
+  );
+  const [delta, setDelta] = useState(0);
+  const spent = Math.max(0, baseSpent + delta);
+
+  const dateRef = useRef<HTMLInputElement>(null);
+  const titleRef = (el: HTMLInputElement | null) => {
+    if (el && !editing) window.setTimeout(() => el.focus(), 320);
+  };
+
+  const now = today();
+  const when = whenKeyOf(date, now);
+  const custom = when === "custom";
+  const showKind = !editing;
+
+  const projects = useMemo(() => {
+    const year = Number(day.slice(0, 4));
+    const list = (projectsQ.data ?? [])
+      .filter(
+        (p) =>
+          !p.deletedAt &&
+          (!p.status || p.status === "active") &&
+          (p.year == null || p.year === year),
+      )
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    const selected = projectId ? (projectsQ.data ?? []).find((p) => p.id === projectId) : null;
+    if (selected && !selected.deletedAt && !list.some((p) => p.id === selected.id)) {
+      list.push(selected);
+    }
+    return list;
+  }, [projectsQ.data, projectId, day]);
+
+  const projectSphereIds = (pid: string) =>
+    (projLinksQ.data ?? [])
+      .filter((l) => l.projectId === pid)
+      .sort((a, b) => a.position - b.position)
+      .map((l) => l.sphereId);
+
+  const visible = visibleSheetSpheres(liveIds, spheres, shown, allSpheres, order);
+  const noteLinks = linksInText(note);
+  const project = projectId
+    ? (projectsQ.data ?? []).find((p) => p.id === projectId && !p.deletedAt)
+    : null;
+
+  const setWhen = (key: Exclude<WhenKey, "custom">) => {
+    setDate(dateForWhen(key, now));
+    setGrow(key);
+  };
+
+  const toggleSphere = (id: string) => {
+    setSpheres((prev) => {
+      const next = new Set(prev);
+      if (softSphere && id !== softSphere && next.size === 1 && next.has(softSphere)) {
+        next.clear();
+      }
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    setSoftSphere(null);
+  };
+
+  const refreshBoard = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: collectionQuery("tasks").queryKey }),
+      qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey }),
+      qc.invalidateQueries({ queryKey: ["day-time"] }),
+      qc.invalidateQueries({ queryKey: ["planned-days"] }),
+    ]);
+  };
+
+  const onSave = async () => {
+    const trimmed = title.trim();
+    if (!trimmed && !editing) {
+      onClose();
+      return;
+    }
+    if (!cloud.ok) {
+      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      return;
+    }
+    if (busy) return;
+    setBusy(true);
+    const id = editing?.id ?? newId();
+    const dayPart = part;
+    const needOrder = !editing || editing.dayPart !== dayPart || editing.date !== date;
+    const orderVal = needOrder
+      ? nextOrderInPart(tasksQ.data ?? [], date, dayPart, id)
+      : (editing?.order ?? null);
+
+    const draft: Draft<"tasks"> = {
+      id,
+      title: trimmed || editing!.title,
+      note: note.trim(),
+      projectId: projectId || null,
+      dayPart,
+      date,
+      order: orderVal,
+      status: editing?.status ?? "open",
+      firstPlannedDate: !editing || editing.date !== date ? date : editing.firstPlannedDate,
+      carriedCount: !editing || editing.date !== date ? 0 : editing.carriedCount,
+      doneAt: editing?.doneAt ?? null,
+      rating: editing?.rating ?? null,
+      nowDay: editing?.nowDay ?? null,
+      orderS: editing?.orderS ?? null,
+      orderP: editing?.orderP ?? null,
+      orderN: editing?.orderN ?? null,
+    };
+
+    try {
+      const known = editing?.updatedAt ?? null;
+      const res = await saveRecordFn({
+        data: { coll: "tasks", record: draft, knownUpdatedAt: known },
+      });
+      if (!res.ok) {
+        if (res.code === "conflict") toast(CONFLICT_TEXT);
+        else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+        await refreshBoard();
+        return;
+      }
+
+      await setTaskSphereLinks({ data: { taskId: id, sphereIds: [...spheres] } });
+      if (delta) {
+        await setTaskSpent({
+          data: { taskId: id, day: spentDay, minutes: baseSpent + delta },
+        });
+      }
+      await refreshBoard();
+      onClose();
+      if (!editing) toast(date ? "Добавлено" : "Добавлено в «когда-нибудь»");
+    } catch (e) {
+      console.error(e);
+      toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onDelete = async () => {
+    if (!editing) return;
+    const snapshot = editing;
+    onClose();
+    const ok = await confirm({
+      title: `Удалить «${snapshot.title || ""}»?`,
+      text: "Дело уйдёт из всех списков. Вернуть можно из бэкапа или файла.",
+      yes: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+    remove(snapshot.id);
+    toast("Удалено");
+  };
+
+  const onTomorrow = async () => {
+    if (!editing || !cloud.ok) return;
+    const tom = addDays(now, 1);
+    const res = await saveRecordFn({
+      data: {
+        coll: "tasks",
+        record: {
+          id: editing.id,
+          title: editing.title,
+          note: editing.note,
+          projectId: editing.projectId,
+          dayPart: editing.dayPart,
+          date: tom,
+          order: editing.order,
+          status: editing.status,
+          firstPlannedDate: tom,
+          carriedCount: 0,
+          doneAt: editing.doneAt,
+          rating: editing.rating,
+          nowDay: editing.nowDay,
+          orderS: editing.orderS,
+          orderP: editing.orderP,
+          orderN: editing.orderN,
+        },
+        knownUpdatedAt: editing.updatedAt,
+      },
+    });
+    if (res.ok) {
+      await refreshBoard();
+      onClose();
+      toast("Перенесено на завтра");
+    } else if (res.code === "conflict") {
+      toast(CONFLICT_TEXT);
+    }
+  };
+
+  return (
+    <div data-slot="task-ed">
+      {showKind ? (
+        <div className="mb-sp-5">
+          <Segmented
+            label="Что создать"
+            value={kind}
+            onChange={(v) => {
+              if (v === "habit") {
+                toast("Привычки — в П5.12");
+                return;
+              }
+              setKind(v);
+            }}
+            options={[
+              { value: "task", label: "Дело" },
+              { value: "habit", label: "Привычка" },
+            ]}
+          />
+        </div>
+      ) : null}
+
+      <div data-slot="tbar" className="relative mb-sp-6 flex flex-wrap items-center gap-sp-3">
+        <button
+          type="button"
+          data-slot="chip"
+          className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold"
+          onClick={() => setDelta((d) => Math.max(-baseSpent, d - 15))}
+        >
+          −15м
+        </button>
+        <button
+          type="button"
+          data-slot="chip"
+          aria-expanded={timeOpen}
+          aria-controls="task-time"
+          aria-label={`Затрачено ${fmtMin(spent)}, ввести вручную`}
+          className={cn(
+            "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
+            timeOpen && "bg-sel text-white",
+          )}
+          onClick={() => setTimeOpen((o) => !o)}
+        >
+          {fmtMin(spent)}
+        </button>
+        <button
+          type="button"
+          data-slot="chip"
+          className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold"
+          onClick={() => setDelta((d) => d + 15)}
+        >
+          +15м
+        </button>
+        <span className="flex-1" />
+        <Round
+          size="m"
+          aria-label="Во входящие"
+          aria-pressed={!spheres.size && !projectId}
+          onClick={() => {
+            setSpheres(new Set());
+            setProjectId(null);
+            setSoftSphere(null);
+          }}
+        >
+          <Icon name="inbox" size={20} />
+        </Round>
+        {editing ? (
+          <Menu>
+            <MenuTrigger asChild>
+              <Round size="m" aria-label="Ещё" aria-haspopup="menu">
+                <Icon name="more" size={20} />
+              </Round>
+            </MenuTrigger>
+            <MenuContent label="Ещё" size="s" align="end">
+              <MenuItem onSelect={() => void onTomorrow()}>
+                <Icon name="tomorrow" size={20} />
+                <span>Перенести на завтра</span>
+              </MenuItem>
+              <MenuItem danger onSelect={() => void onDelete()}>
+                <Icon name="trash" size={20} />
+                <span>Удалить</span>
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        ) : null}
+        <Button
+          type="button"
+          className="min-h-btn-m w-auto bg-sel px-sp-7"
+          disabled={busy}
+          onClick={() => void onSave()}
+        >
+          Готово
+        </Button>
+      </div>
+
+      {timeOpen ? (
+        <div
+          id="task-time"
+          data-slot="ttime"
+          className="mb-sp-3 flex items-center gap-sp-3 px-sp-1 py-sp-2"
+        >
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={23}
+            aria-label="Часы"
+            data-slot="hm"
+            value={Math.floor(spent / 60) || ""}
+            onChange={(e) => {
+              const h = parseInt(e.target.value, 10) || 0;
+              setDelta(Math.max(0, h * 60 + (spent % 60)) - baseSpent);
+            }}
+          />
+          <small className="mr-sp-2 text-ink3">ч</small>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={59}
+            aria-label="Минуты"
+            data-slot="hm"
+            value={spent % 60 || ""}
+            onChange={(e) => {
+              const m = parseInt(e.target.value, 10) || 0;
+              setDelta(Math.max(0, Math.floor(spent / 60) * 60 + m) - baseSpent);
+            }}
+          />
+          <small className="text-ink3">мин</small>
+        </div>
+      ) : null}
+
+      <Input
+        ref={titleRef}
+        className="font-semibold"
+        placeholder="Что сделать?"
+        maxLength={200}
+        autoComplete="off"
+        enterKeyHint="done"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            void onSave();
+          }
+        }}
+      />
+      <Textarea
+        placeholder="Заметка — ссылка, подробности…"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      {noteLinks.length ? (
+        <div data-slot="notelinks" className="mb-sp-4 flex flex-wrap gap-sp-4">
+          {noteLinks.map((url) => (
+            <a
+              key={url.href}
+              href={url.href}
+              className="inline-flex min-h-btn-m items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold text-ink no-underline"
+              target={url.protocol === "obsidian:" ? undefined : "_blank"}
+              rel="noopener noreferrer"
+              title={url.href}
+            >
+              {linkAutoTitle(url)}
+            </a>
+          ))}
+        </div>
+      ) : null}
+
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Когда</p>
+      <div data-slot="whenrow" className="mb-sp-4 flex flex-wrap gap-sp-4">
+        {(
+          [
+            ["today", "Сегодня"],
+            ["tomorrow", "Завтра"],
+            ["none", "Без даты"],
+          ] as const
+        ).map(([key, label]) => (
+          <IconChip
+            key={key}
+            icon={WHEN_ICONS[key]}
+            label={label}
+            pressed={when === key}
+            grow={grow === key}
+            onClick={() => setWhen(key)}
+          />
+        ))}
+        <label
+          data-slot="datechip"
+          className={cn(
+            "relative inline-flex min-h-btn-m flex-none items-center justify-center overflow-hidden rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
+            custom && "bg-sel px-sp-7 text-white",
+          )}
+        >
+          <Icon name="whenCustom" size={20} className={custom ? "text-white" : undefined} />
+          <span
+            className={cn(
+              "max-w-0 overflow-hidden whitespace-nowrap",
+              custom && "ml-sp-4 max-w-[60vw]",
+            )}
+          >
+            С датой
+          </span>
+          <input
+            ref={dateRef}
+            type="date"
+            aria-label="Выбрать дату"
+            value={date ?? ""}
+            data-slot="date-input"
+            onPointerDown={() => openDatePicker(dateRef.current)}
+            onClick={() => openDatePicker(dateRef.current)}
+            onChange={(e) => {
+              setDate(e.target.value || null);
+              setGrow("custom");
+            }}
+          />
+        </label>
+        {custom && date ? (
+          <p data-slot="whenline" className="basis-full text-small text-ink2">
+            {new Date(date + "T12:00").toLocaleDateString("ru-RU", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
+          </p>
+        ) : null}
+      </div>
+
+      <div data-slot="whenrow" className="mb-sp-4 flex flex-wrap gap-sp-4">
+        {PART_KEYS.map((k) => (
+          <IconChip
+            key={k}
+            icon={PART_ICONS[k]}
+            label={PART_NAMES[k]}
+            pressed={part === k}
+            grow={grow === k}
+            className="px-sp-6"
+            onClick={() => {
+              setPart(k);
+              setGrow(k);
+            }}
+          />
+        ))}
+      </div>
+
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Сферы</p>
+      <div data-slot="chips" className="flex flex-wrap gap-sp-4">
+        {visible.map((id) => {
+          const sp = sphereById.get(id)!;
+          const on = spheres.has(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              data-slot="chip"
+              aria-pressed={on}
+              className={cn(
+                "flex min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
+                on && "bg-sel text-white",
+              )}
+              onClick={() => toggleSphere(id)}
+            >
+              <i aria-hidden="true" data-slot="sphere-dot" style={{ background: sp.color }} />
+              <span>{sp.title}</span>
+            </button>
+          );
+        })}
+        {!allSpheres && visible.length < liveIds.length ? (
+          <button
+            type="button"
+            data-slot="chip"
+            className="min-h-btn-m rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
+            onClick={() => setAllSpheres(true)}
+          >
+            ещё…
+          </button>
+        ) : null}
+        {allSpheres && liveIds.some((id) => !shown.has(id)) ? (
+          <button
+            type="button"
+            data-slot="chip"
+            className="min-h-btn-m rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
+            onClick={() => {
+              const next = orderSheetSpheres(liveIds, spheres, recentFromTasks);
+              setShown(next.shown);
+              setOrder(next.order);
+              setAllSpheres(false);
+            }}
+          >
+            свернуть
+          </button>
+        ) : null}
+        {!liveIds.length ? (
+          <p className="m-0 text-small text-ink2">Сфер пока нет — дело попадёт во входящие</p>
+        ) : null}
+      </div>
+
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Проект</p>
+      <div data-slot="task-project" className="relative">
+        <Menu>
+          <MenuTrigger asChild>
+            <button
+              type="button"
+              data-slot="chip"
+              aria-pressed={!!project}
+              className={cn(
+                "flex max-w-full min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
+                project && "bg-sel text-white",
+              )}
+            >
+              <Icon name="navProjects" size={20} />
+              <span className="truncate">
+                {project ? project.title.trim() || "Без названия" : "Без проекта"}
+              </span>
+              <span aria-hidden="true">⌄</span>
+            </button>
+          </MenuTrigger>
+          <MenuContent label="Проект дела" size="s" align="start">
+            <MenuRadioGroup
+              value={projectId ?? ""}
+              onValueChange={(v) => {
+                if (!v) {
+                  setProjectId(null);
+                  return;
+                }
+                setProjectId(v);
+                const ids = projectSphereIds(v).filter((id) => sphereById.has(id));
+                if (ids.length) {
+                  setSpheres((prev) => new Set([...prev, ...ids]));
+                  setSoftSphere(null);
+                }
+              }}
+            >
+              <MenuRadioItem value="">Без проекта</MenuRadioItem>
+              {projects.map((p) => {
+                const sps = projectSphereIds(p.id)
+                  .map((id) => sphereById.get(id))
+                  .filter(Boolean);
+                return (
+                  <MenuRadioItem key={p.id} value={p.id}>
+                    <span className="flex flex-col">
+                      <span>{p.title.trim() || "Без названия"}</span>
+                      {sps.length ? <small>{sps.map((s) => s!.title).join(" · ")}</small> : null}
+                    </span>
+                  </MenuRadioItem>
+                );
+              })}
+            </MenuRadioGroup>
+          </MenuContent>
+        </Menu>
+      </div>
+    </div>
+  );
+}
+
+function IconChip({
+  icon,
+  label,
+  pressed,
+  grow,
+  onClick,
+  className,
+}: {
+  icon: UiIconName;
+  label: string;
+  pressed: boolean;
+  grow?: boolean;
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      data-slot="chip"
+      aria-pressed={pressed}
+      aria-label={label}
+      className={cn(
+        "flex min-h-btn-m flex-none items-center justify-center gap-0 rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
+        pressed && "bg-sel px-sp-7 text-white",
+        grow && pressed && "data-grow",
+        className,
+      )}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={20} className={pressed ? "text-white" : undefined} />
+      <span data-slot="icchip-label" className={cn(pressed && "on")}>
+        {label}
+      </span>
+    </button>
+  );
+}
