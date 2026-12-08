@@ -1,5 +1,5 @@
 // Экран проекта: данные, статусы, дела (П5.9 / #197). Образец — app/js/project.js.
-// Вехи (#198) и заметки/фото (#199) — не здесь: место оставляем, без заглушек.
+// Заметки и фото проекта — отдельный режим (П5.11 / #199).
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -8,6 +8,7 @@ import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { MilestoneBar } from "~/components/projects/milestone-bar";
+import { ProjectNotesPanel } from "~/components/projects/project-notes";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
 import {
   type ProjectDragResult,
@@ -18,6 +19,7 @@ import { TaskCard } from "~/components/today/task-card";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { AddButton } from "~/components/ui/add-button";
 import { Button, Round } from "~/components/ui/button";
+import { Segmented } from "~/components/ui/segmented";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
 import { listProjectTimeMinutes } from "~/data/today-data";
@@ -84,8 +86,13 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const [doneOpen, setDoneOpen] = useState(false);
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
   const [scrollToMilestones, setScrollToMilestones] = useState(false);
+  const [notesView, setNotesView] = useState<{ projectId: string; selected: boolean }>({
+    projectId,
+    selected: false,
+  });
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const showingNotes = notesView.projectId === projectId && notesView.selected;
 
   const project = (projectsQ.data ?? []).find((p) => p.id === projectId && !p.deletedAt) as
     | ProjectRow
@@ -328,176 +335,193 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           </div>
         </div>
 
-        {/* Место под переключатель «Данные / Заметки» (#199) — без заглушки */}
-
-        {project.vision.trim() ? (
-          <VisionText text={project.vision} onOpenSettings={() => setEdit({ id: project.id })} />
-        ) : (
-          <button type="button" data-slot="pjaddv" onClick={() => setEdit({ id: project.id })}>
-            <Icon name="plus" size={18} stroke={2} />
-            Добавить видение
-          </button>
-        )}
-
-        <div data-slot="pjstats">
-          {(
-            [
-              ["Затрачено", stats.min ? fmtMin(stats.min) : "--"],
-              ["Сделано", stats.done || "--"],
-              ["Привычки", "--"],
-            ] as const
-          ).map(([k, v]) => (
-            <div key={k}>
-              <small>{k}</small>
-              <b>{v}</b>
-            </div>
-          ))}
-        </div>
-
-        <div data-slot="pjact">
-          <Button
-            variant="ghost"
-            data-pjbtn="done"
-            className={cn("pjbtn", PRESSED.done)}
-            aria-pressed={cur === "done"}
-            aria-label="Завершить проект"
-            onClick={() => setStatus("done")}
-          >
-            {cur === "done" ? "Завершён" : "Завершить"}
-          </Button>
-          <Round
-            data-pjbtn="frozen"
-            className={cn("pjbtn shadow-none", PRESSED.frozen)}
-            aria-pressed={cur === "frozen"}
-            aria-label="Заморозить"
-            onClick={() => setStatus("frozen")}
-          >
-            <Icon name="statusFrozen" size={20} />
-          </Round>
-          <Round
-            data-pjbtn="cancelled"
-            className={cn("pjbtn shadow-none", PRESSED.cancelled)}
-            aria-pressed={cur === "cancelled"}
-            aria-label="Отменить"
-            onClick={() => setStatus("cancelled")}
-          >
-            <Icon name="statusCancelled" size={20} />
-          </Round>
-        </div>
-
-        <MilestoneBar
-          projectId={project.id}
-          sphereColor={color}
-          onAddMilestones={() => {
-            setScrollToMilestones(true);
-            setEdit({ id: project.id });
-          }}
+        <Segmented
+          label="Что показать"
+          value={showingNotes ? "notes" : "data"}
+          onChange={(value) => setNotesView({ projectId, selected: value === "notes" })}
+          options={[
+            { value: "data", label: "Данные" },
+            { value: "notes", label: "Заметки" },
+          ]}
+          className="project-notes-tabs"
         />
+        {showingNotes ? (
+          <ProjectNotesPanel projectId={project.id} />
+        ) : (
+          <>
+            {project.vision.trim() ? (
+              <VisionText
+                text={project.vision}
+                onOpenSettings={() => setEdit({ id: project.id })}
+              />
+            ) : (
+              <button type="button" data-slot="pjaddv" onClick={() => setEdit({ id: project.id })}>
+                <Icon name="plus" size={18} stroke={2} />
+                Добавить видение
+              </button>
+            )}
 
-        <div data-slot="pjsec" className="pjsec">
-          <div className="parthead">
-            <h2>ПРИВЫЧКИ</h2>
-          </div>
-          <p data-slot="soon">Появятся вместе с привычками</p>
-        </div>
-
-        <div data-slot="pjsec" className="pjsec" data-sec="next">
-          <div className="parthead">
-            <h2>СЛЕДУЮЩИЙ ШАГ</h2>
-          </div>
-          <div data-slot="pjslot" className={cn(buckets.next && "has")} id="pjSlot">
-            {buckets.next ? card(buckets.next, true) : "Выбери следующий шаг"}
-          </div>
-        </div>
-
-        {buckets.dated.length ? (
-          <div data-slot="pjsec" className="pjsec" data-sec="dated">
-            <div className="parthead">
-              <h2>
-                С ДАТОЙ
-                <span className="count">{buckets.dated.length}</span>
-              </h2>
+            <div data-slot="pjstats">
+              {(
+                [
+                  ["Затрачено", stats.min ? fmtMin(stats.min) : "--"],
+                  ["Сделано", stats.done || "--"],
+                  ["Привычки", "--"],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k}>
+                  <small>{k}</small>
+                  <b>{v}</b>
+                </div>
+              ))}
             </div>
-            <div data-slot="tasks" className="tasks">
-              {buckets.dated.map((t) => card(t, true))}
-            </div>
-          </div>
-        ) : null}
 
-        {buckets.someday.length ? (
-          <div data-slot="pjsec" className="pjsec" data-sec="some">
-            <div className="parthead">
-              <h2>
-                КОГДА-НИБУДЬ
-                <span className="count">{buckets.someday.length}</span>
-              </h2>
-            </div>
-            <div data-slot="tasks" className="tasks">
-              {buckets.someday.map((t) => card(t, false))}
-            </div>
-          </div>
-        ) : null}
-
-        <AddButton
-          onClick={() => {
-            if (!cloud.ok) {
-              toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
-              return;
-            }
-            setSheet({
-              mode: "new",
-              day: now,
-              part: "any",
-              projectId: project.id,
-              sphereIds: (project.sphereIds ?? []).slice(),
-              date: null,
-            });
-          }}
-        >
-          Добавить задачу
-        </AddButton>
-
-        {buckets.done.length ? (
-          <div data-slot="pjsec" className="pjsec">
-            <div
-              className="parthead tap"
-              role="button"
-              tabIndex={0}
-              onClick={() => setDoneOpen((o) => !o)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setDoneOpen((o) => !o);
-                }
-              }}
-            >
-              <Round
-                size="m"
-                aria-expanded={doneOpen}
-                aria-label={doneOpen ? "Свернуть" : "Развернуть"}
-                className="shadow-none"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDoneOpen((o) => !o);
-                }}
+            <div data-slot="pjact">
+              <Button
+                variant="ghost"
+                data-pjbtn="done"
+                className={cn("pjbtn", PRESSED.done)}
+                aria-pressed={cur === "done"}
+                aria-label="Завершить проект"
+                onClick={() => setStatus("done")}
               >
-                <Icon name={doneOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
+                {cur === "done" ? "Завершён" : "Завершить"}
+              </Button>
+              <Round
+                data-pjbtn="frozen"
+                className={cn("pjbtn shadow-none", PRESSED.frozen)}
+                aria-pressed={cur === "frozen"}
+                aria-label="Заморозить"
+                onClick={() => setStatus("frozen")}
+              >
+                <Icon name="statusFrozen" size={20} />
               </Round>
-              <h2>
-                ЗАВЕРШЕНО
-                <span className="count">
-                  {buckets.done.length}
-                  {doneMin ? ` · ${fmtMin(doneMin)}` : ""}
-                </span>
-              </h2>
+              <Round
+                data-pjbtn="cancelled"
+                className={cn("pjbtn shadow-none", PRESSED.cancelled)}
+                aria-pressed={cur === "cancelled"}
+                aria-label="Отменить"
+                onClick={() => setStatus("cancelled")}
+              >
+                <Icon name="statusCancelled" size={20} />
+              </Round>
             </div>
-            {doneOpen ? (
-              <div data-slot="tasks" className="tasks">
-                {buckets.done.map((t) => card(t, true))}
+
+            <MilestoneBar
+              projectId={project.id}
+              sphereColor={color}
+              onAddMilestones={() => {
+                setScrollToMilestones(true);
+                setEdit({ id: project.id });
+              }}
+            />
+
+            <div data-slot="pjsec" className="pjsec">
+              <div className="parthead">
+                <h2>ПРИВЫЧКИ</h2>
+              </div>
+              <p data-slot="soon">Появятся вместе с привычками</p>
+            </div>
+
+            <div data-slot="pjsec" className="pjsec" data-sec="next">
+              <div className="parthead">
+                <h2>СЛЕДУЮЩИЙ ШАГ</h2>
+              </div>
+              <div data-slot="pjslot" className={cn(buckets.next && "has")} id="pjSlot">
+                {buckets.next ? card(buckets.next, true) : "Выбери следующий шаг"}
+              </div>
+            </div>
+
+            {buckets.dated.length ? (
+              <div data-slot="pjsec" className="pjsec" data-sec="dated">
+                <div className="parthead">
+                  <h2>
+                    С ДАТОЙ
+                    <span className="count">{buckets.dated.length}</span>
+                  </h2>
+                </div>
+                <div data-slot="tasks" className="tasks">
+                  {buckets.dated.map((t) => card(t, true))}
+                </div>
               </div>
             ) : null}
-          </div>
-        ) : null}
+
+            {buckets.someday.length ? (
+              <div data-slot="pjsec" className="pjsec" data-sec="some">
+                <div className="parthead">
+                  <h2>
+                    КОГДА-НИБУДЬ
+                    <span className="count">{buckets.someday.length}</span>
+                  </h2>
+                </div>
+                <div data-slot="tasks" className="tasks">
+                  {buckets.someday.map((t) => card(t, false))}
+                </div>
+              </div>
+            ) : null}
+
+            <AddButton
+              onClick={() => {
+                if (!cloud.ok) {
+                  toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+                  return;
+                }
+                setSheet({
+                  mode: "new",
+                  day: now,
+                  part: "any",
+                  projectId: project.id,
+                  sphereIds: (project.sphereIds ?? []).slice(),
+                  date: null,
+                });
+              }}
+            >
+              Добавить задачу
+            </AddButton>
+
+            {buckets.done.length ? (
+              <div data-slot="pjsec" className="pjsec">
+                <div
+                  className="parthead tap"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setDoneOpen((o) => !o)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setDoneOpen((o) => !o);
+                    }
+                  }}
+                >
+                  <Round
+                    size="m"
+                    aria-expanded={doneOpen}
+                    aria-label={doneOpen ? "Свернуть" : "Развернуть"}
+                    className="shadow-none"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDoneOpen((o) => !o);
+                    }}
+                  >
+                    <Icon name={doneOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
+                  </Round>
+                  <h2>
+                    ЗАВЕРШЕНО
+                    <span className="count">
+                      {buckets.done.length}
+                      {doneMin ? ` · ${fmtMin(doneMin)}` : ""}
+                    </span>
+                  </h2>
+                </div>
+                {doneOpen ? (
+                  <div data-slot="tasks" className="tasks">
+                    {buckets.done.map((t) => card(t, true))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
 
       <ProjectEdit

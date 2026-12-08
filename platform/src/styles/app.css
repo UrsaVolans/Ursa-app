@@ -12,6 +12,7 @@
 @import "./shell.css";
 @import "./today.css";
 @import "./projects.css";
+@import "./project-notes.css";
 @import "./settings.css";
 
 @theme {
@@ -145,6 +146,7 @@
   --color-login-field: var(--login-field);
   --color-login-error: var(--login-error);
   --color-scrim: var(--scrim);
+  --color-photo-scrim: var(--photo-scrim);
   --color-seg-on: var(--seg-on);
 
   /* Имена, которые ждут компоненты shadcn/ui (П3.1) — те же наши цвета.
