@@ -48,6 +48,32 @@ describe("проверка записи настроек", () => {
   });
 });
 
+describe("проверка записи дела и проекта", () => {
+  const task = collections.tasks.record;
+  const project = collections.projects.record;
+
+  test("дело: статус и часть дня", () => {
+    expect(
+      task.parse({
+        id: "seed-task-x",
+        title: "Выдуманное дело",
+        dayPart: "morning",
+        status: "done",
+      }),
+    ).toMatchObject({ id: "seed-task-x", status: "done", dayPart: "morning" });
+    expect(task.safeParse({ id: "x", title: "а", dayPart: "night" }).success).toBe(false);
+    expect(task.safeParse({ id: "x", title: "а", status: "waiting" }).success).toBe(false);
+  });
+
+  test("проект: статус", () => {
+    expect(project.parse({ id: "p1", title: "Сад", status: "active" })).toMatchObject({
+      id: "p1",
+      status: "active",
+    });
+    expect(project.safeParse({ id: "p1", title: "Сад", status: "paused" }).success).toBe(false);
+  });
+});
+
 describe("сверка «изменено»", () => {
   const t = new Date("2026-12-06T10:00:00.000Z");
   test("на сервере новее — конфликт", () => {

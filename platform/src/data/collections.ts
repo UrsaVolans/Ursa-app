@@ -3,7 +3,7 @@
 // Новый экран добавляет сюда свою коллекцию (одна строка + проверка полей).
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { settings, spheres } from "~/db/schema";
+import { projects, settings, spheres, tasks } from "~/db/schema";
 
 // Номер записи — как okId в прототипе (app/js/store.js).
 export const recordId = z
@@ -16,6 +16,11 @@ const SERVER_FIELDS = { createdAt: true, updatedAt: true, deletedAt: true } as c
 
 // Защита от случайно огромного текста; настоящие пределы полей решат экраны.
 const text = z.string().max(10_000);
+const dayStr = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .nullable()
+  .optional();
 
 const sphereRecord = createInsertSchema(spheres, {
   id: recordId,
@@ -43,9 +48,50 @@ const settingsRecord = createInsertSchema(settings, {
   .omit(SERVER_FIELDS)
   .strict();
 
+const taskRecord = createInsertSchema(tasks, {
+  id: recordId,
+  title: z.string().trim().min(1).max(200),
+  note: text.optional(),
+  projectId: recordId.nullable().optional(),
+  date: dayStr,
+  dayPart: z.enum(["morning", "day", "evening", "any"]).optional(),
+  order: z.number().finite().nullable().optional(),
+  orderS: z.number().finite().nullable().optional(),
+  orderP: z.number().finite().nullable().optional(),
+  orderN: z.number().finite().nullable().optional(),
+  status: z.enum(["open", "done", "cancelled"]).optional(),
+  doneAt: z.coerce.date().nullable().optional(),
+  rating: z.number().int().min(0).max(100).nullable().optional(),
+  firstPlannedDate: dayStr,
+  carriedCount: z.number().int().optional(),
+  nowDay: dayStr,
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
+const projectRecord = createInsertSchema(projects, {
+  id: recordId,
+  title: z.string().trim().min(1).max(200),
+  vision: text.optional(),
+  icon: z.string().max(100).nullable().optional(),
+  cover: text.nullable().optional(),
+  year: z.number().int().nullable().optional(),
+  deadline: dayStr,
+  status: z.enum(["active", "frozen", "done", "cancelled"]).optional(),
+  nextTaskId: recordId.nullable().optional(),
+  links: z.array(z.object({ url: z.string(), title: z.string() })).optional(),
+  obsidianNote: text.optional(),
+  order: z.number().finite().nullable().optional(),
+  closedAt: z.coerce.date().nullable().optional(),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
   settings: { table: settings, record: settingsRecord },
+  tasks: { table: tasks, record: taskRecord },
+  projects: { table: projects, record: projectRecord },
 };
 
 export type CollName = keyof typeof collections;
