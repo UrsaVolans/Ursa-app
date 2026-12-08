@@ -86,7 +86,7 @@ export function FeedbackSheet({
             { value: "idea", label: "Идея" },
           ]}
         />
-        <label className="mt-sp-3 mb-sp-5 block text-small text-ink2" htmlFor={titleId}>
+        <label className="text-small text-ink2" htmlFor={titleId}>
           Коротко
         </label>
         <Input
@@ -98,7 +98,7 @@ export function FeedbackSheet({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <label className="mt-sp-3 mb-sp-5 block text-small text-ink2" htmlFor={textId}>
+        <label className="text-small text-ink2" htmlFor={textId}>
           Подробнее
         </label>
         <Textarea

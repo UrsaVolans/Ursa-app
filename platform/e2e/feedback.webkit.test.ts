@@ -63,6 +63,32 @@ test("круг «Идея или баг» открывает шторку; по�
   expect(await title.getAttribute("maxlength")).toBe("120");
   expect(await text.getAttribute("maxlength")).toBe("4000");
   expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+  const layout = await page.evaluate(() => {
+    const sheet = document.querySelector('[data-slot="sheet"][data-state="open"]')!;
+    const box = (el: Element | null) => {
+      const rect = el!.getBoundingClientRect();
+      return { top: rect.top, height: rect.height };
+    };
+    const titleInput = sheet.querySelector<HTMLInputElement>('[data-slot="input"]')!;
+    const textArea = sheet.querySelector<HTMLTextAreaElement>('[data-slot="textarea"]')!;
+    return {
+      sheet: box(sheet),
+      segment: box(sheet.querySelector('[data-slot="segmented"]')),
+      titleLabel: box(sheet.querySelector(`label[for="${CSS.escape(titleInput.id)}"]`)),
+      title: box(titleInput),
+      textLabel: box(sheet.querySelector(`label[for="${CSS.escape(textArea.id)}"]`)),
+      text: box(textArea),
+      send: box(sheet.querySelector('[type="submit"]')),
+    };
+  });
+  expect(Math.abs(layout.sheet.top - 368)).toBeLessThan(2);
+  expect(Math.abs(layout.sheet.height - 476)).toBeLessThan(2);
+  expect(Math.abs(layout.segment.top - 469)).toBeLessThan(2);
+  expect(Math.abs(layout.titleLabel.top - 518)).toBeLessThan(2);
+  expect(Math.abs(layout.title.top - 538)).toBeLessThan(2);
+  expect(Math.abs(layout.textLabel.top - 600)).toBeLessThan(2);
+  expect(Math.abs(layout.text.top - 619)).toBeLessThan(2);
+  expect(Math.abs(layout.send.top - 772)).toBeLessThan(2);
 
   await title.fill("Выдуманная идея");
   await text.fill("Подробное описание без личных данных");
