@@ -14,6 +14,13 @@ import { MONTHS } from "~/lib/format";
 import type { Day } from "~/lib/dates";
 import { GROUP_MODES, type GroupMode, modeOf } from "~/lib/group-mode";
 
+/** Сумма CSS-токенов в px (для Radix alignOffset) — без «голых» чисел в коде. */
+function tokenSumPx(a: string, b: string): number {
+  if (typeof document === "undefined") return 0;
+  const s = getComputedStyle(document.documentElement);
+  return (parseFloat(s.getPropertyValue(a)) || 0) + (parseFloat(s.getPropertyValue(b)) || 0);
+}
+
 export function TodayHeader({
   selected,
   today,
@@ -29,6 +36,8 @@ export function TodayHeader({
 }) {
   const month = MONTHS[Number(selected.slice(5, 7)) - 1];
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Сдвиг к шестерёнке: btn-l + sp-5. Ставим при открытии меню (не в effect).
+  const [alignToGear, setAlignToGear] = useState(0);
   const current = modeOf(mode);
 
   return (
@@ -41,14 +50,21 @@ export function TodayHeader({
           <Icon name="undo" size={22} stroke={2} />
         </Round>
       ) : null}
-      <Menu>
+      <Menu
+        onOpenChange={(open) => {
+          if (open) setAlignToGear(tokenSumPx("--btn-l", "--sp-5"));
+        }}
+      >
         <MenuTrigger asChild>
           <Round aria-label={`Группировка: ${current.name}`} aria-haspopup="menu">
             <Icon name={current.icon} size={22} />
           </Round>
         </MenuTrigger>
-        {/* Правый край как у шестерёнки: сдвиг на кнопку настроек + gap шапки (прототип .modepop right:0 у .top) */}
-        <MenuContent label="Группировка дел" className="ms-[calc(var(--btn-l)+var(--sp-5))]">
+        {/*
+          align=end → правый край по кнопке режима. Отрицательный offset двигает меню
+          вправо к шестерёнке (прототип .modepop right:0) → x 100–370 при ширине 390.
+        */}
+        <MenuContent label="Группировка дел" alignOffset={-alignToGear}>
           <MenuRadioGroup value={mode} onValueChange={(v) => onModeChange(v as GroupMode)}>
             {GROUP_MODES.map((m) => (
               <MenuRadioItem key={m.k} value={m.k}>

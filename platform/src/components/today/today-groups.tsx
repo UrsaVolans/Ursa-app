@@ -110,7 +110,7 @@ export function TodayGroups({
                   </h2>
                 </>
               )}
-              <Round size="m" aria-label={addLabel} onClick={() => onNewTask(g.add)}>
+              <Round aria-label={addLabel} onClick={() => onNewTask(g.add)}>
                 <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
@@ -181,8 +181,8 @@ function GroupIcon({
       </span>
     );
   }
-  // Шеврон / Сейчас / Потом / «Без …» — серый round (.round.sm), не кнопка (может быть внутри part-toggle)
-  const soft = cn(roundVariants({ size: "m" }), "shadow-none");
+  // Шеврон / Сейчас / Потом / «Без …» — .round (soft, btn-l), не кнопка (может быть внутри part-toggle)
+  const soft = roundVariants({ size: "l" });
   if (g.icon === "none" || g.icon === "now" || g.icon === "later") {
     return (
       <span data-slot="part-ic" className={soft} aria-hidden="true">
