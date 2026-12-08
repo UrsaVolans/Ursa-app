@@ -191,6 +191,14 @@
   --tnote-sh: 0 4px 10px -3px rgba(30, 40, 60, 0.12);
   --task-note-sh: var(--sh), 0 4px 8px -3px rgba(30, 40, 60, 0.12);
 
+  /* Настройки (П5.13): переключатель и образец темы — .toggle / .sw / .mini в прототипе */
+  --sw-w: 46px;
+  --sw-h: 28px;
+  --sw-knob: 22px;
+  --sw-inset: 3px;
+  --sw-shift: 18px;
+  --sw-knob-sh: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --theme-mini-h: 110px;
   /* Шторка дела (П5.5): поля часов/минут, точка сферы в чипе */
   --hm-w: 52px;
   --sphere-chip-dot: 10px;
