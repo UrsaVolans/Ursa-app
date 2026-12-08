@@ -46,6 +46,16 @@ import { cn } from "~/lib/utils";
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
 const LOAD_TIMEOUT_MS = 10_000;
 
+/** Нажатая кнопка статуса: фон, рамка и цвет статуса. Через aria-pressed:, чтобы перебить
+ * aria-pressed:bg-sel у Round и bg-gray-soft у Button (tailwind-merge оставит наше). */
+const PRESSED = {
+  done: "border-2 border-transparent aria-pressed:border-st-done-line aria-pressed:bg-st-done-bg aria-pressed:text-st-done",
+  frozen:
+    "border-2 border-transparent aria-pressed:border-st-frozen-line aria-pressed:bg-st-frozen-bg aria-pressed:text-st-frozen",
+  cancelled:
+    "border-2 border-transparent aria-pressed:border-st-cancelled-line aria-pressed:bg-st-cancelled-bg aria-pressed:text-late",
+} as const;
+
 function projectTimeQuery(projectId: string) {
   return {
     queryKey: ["project-time", projectId] as const,
@@ -342,20 +352,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           ))}
         </div>
 
-        <div data-slot="pjact" data-project-status={cur}>
+        <div data-slot="pjact">
           <Button
             variant="ghost"
             data-pjbtn="done"
-            className={cn("pjbtn border-2 border-transparent", cur === "done" && "on st-done")}
-            style={
-              cur === "done"
-                ? {
-                    background: "var(--st-done-bg)",
-                    color: "var(--st-done)",
-                    borderColor: "var(--st-done-line)",
-                  }
-                : undefined
-            }
+            className={cn("pjbtn", PRESSED.done)}
             aria-pressed={cur === "done"}
             aria-label="Завершить проект"
             onClick={() => setStatus("done")}
@@ -364,19 +365,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           </Button>
           <Round
             data-pjbtn="frozen"
-            className={cn(
-              "pjbtn border-2 border-transparent shadow-none",
-              cur === "frozen" && "on st-frozen",
-            )}
-            style={
-              cur === "frozen"
-                ? {
-                    background: "var(--st-frozen-bg)",
-                    color: "var(--st-frozen)",
-                    borderColor: "var(--st-frozen-line)",
-                  }
-                : undefined
-            }
+            className={cn("pjbtn shadow-none", PRESSED.frozen)}
             aria-pressed={cur === "frozen"}
             aria-label="Заморозить"
             onClick={() => setStatus("frozen")}
@@ -385,19 +374,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           </Round>
           <Round
             data-pjbtn="cancelled"
-            className={cn(
-              "pjbtn border-2 border-transparent shadow-none",
-              cur === "cancelled" && "on st-cancelled",
-            )}
-            style={
-              cur === "cancelled"
-                ? {
-                    background: "var(--st-cancelled-bg)",
-                    color: "var(--late)",
-                    borderColor: "var(--st-cancelled-line)",
-                  }
-                : undefined
-            }
+            className={cn("pjbtn shadow-none", PRESSED.cancelled)}
             aria-pressed={cur === "cancelled"}
             aria-label="Отменить"
             onClick={() => setStatus("cancelled")}

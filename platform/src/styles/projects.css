@@ -801,26 +801,10 @@
     box-shadow: none;
   }
   [data-slot="pjact"] .pjbtn {
-    border: 2px solid transparent;
     transition:
       background 0.2s,
       border-color 0.2s,
       color 0.2s;
-  }
-  [data-slot="pjact"] .pjbtn.on.st-done {
-    background: var(--st-done-bg);
-    border-color: var(--st-done-line);
-    color: var(--st-done);
-  }
-  [data-slot="pjact"] .pjbtn.on.st-frozen {
-    background: var(--st-frozen-bg);
-    border-color: var(--st-frozen-line);
-    color: var(--st-frozen);
-  }
-  [data-slot="pjact"] .pjbtn.on.st-cancelled {
-    background: var(--st-cancelled-bg);
-    border-color: var(--st-cancelled-line);
-    color: var(--late);
   }
 
   .pjsec {
@@ -918,25 +902,4 @@
       transition: none;
     }
   }
-}
-
-/* Вне @layer + !important: утилиты Round (aria-pressed:bg-sel) иначе перебивают.
-   transition: none — иначе e2e/скрин ловят промежуточный цвет за 0.2s. */
-[data-slot="pjact"] [data-pjbtn="done"][aria-pressed="true"] {
-  background: var(--st-done-bg) !important;
-  border-color: var(--st-done-line) !important;
-  color: var(--st-done) !important;
-  transition: none !important;
-}
-[data-slot="pjact"] [data-pjbtn="frozen"][aria-pressed="true"] {
-  background: var(--st-frozen-bg) !important;
-  border-color: var(--st-frozen-line) !important;
-  color: var(--st-frozen) !important;
-  transition: none !important;
-}
-[data-slot="pjact"] [data-pjbtn="cancelled"][aria-pressed="true"] {
-  background: var(--st-cancelled-bg) !important;
-  border-color: var(--st-cancelled-line) !important;
-  color: var(--late) !important;
-  transition: none !important;
 }
