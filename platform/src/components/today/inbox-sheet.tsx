@@ -44,6 +44,13 @@ function writeSort(v: IbSort) {
   }
 }
 
+/** Сумма CSS-токенов в px (для Radix alignOffset) — как в today-header (#228). */
+function tokenSumPx(a: string, b: string): number {
+  if (typeof document === "undefined") return 0;
+  const s = getComputedStyle(document.documentElement);
+  return (parseFloat(s.getPropertyValue(a)) || 0) + (parseFloat(s.getPropertyValue(b)) || 0);
+}
+
 export function InboxSheet({
   open,
   onOpenChange,
@@ -56,6 +63,8 @@ export function InboxSheet({
   onOpenTask: (task: BoardTask) => void;
 }) {
   const [sort, setSort] = useState<IbSort>(readSort);
+  // Сдвиг к «Закрыть»: btn-l + sp-5 → правый край меню у края экрана (прототип #ibSortPop).
+  const [alignToClose, setAlignToClose] = useState(0);
   const day = today();
   const board = useTodayBoard(day);
   const actions = useTodayActions(day);
@@ -104,13 +113,21 @@ export function InboxSheet({
       title="Входящие"
       className="max-h-sheet-inbox min-h-sheet-inbox-min"
       actions={
-        <Menu>
+        <Menu
+          onOpenChange={(menuOpen) => {
+            if (menuOpen) setAlignToClose(tokenSumPx("--btn-l", "--sp-5"));
+          }}
+        >
           <MenuTrigger asChild>
             <Round aria-label="Сортировать" aria-haspopup="menu">
               <Icon name="sort" size={20} />
             </Round>
           </MenuTrigger>
-          <MenuContent label="Сортировка" size="s" align="end">
+          {/*
+            size m = 270 px. align=end → правый край по кнопке сортировки;
+            отрицательный offset двигает к «Закрыть» (прототип right: sp-8) → x 100–370.
+          */}
+          <MenuContent label="Сортировка" alignOffset={-alignToClose}>
             <MenuRadioGroup value={sort} onValueChange={changeSort}>
               {IB_SORTS.map(([k, name]) => (
                 <MenuRadioItem key={k} value={k}>
