@@ -67,6 +67,8 @@
   --spacing-login-field-pad: var(--login-field-pad);
   --text-login-title: var(--login-title);
   --spacing-sheet: var(--sheet-max-h);
+  --spacing-sheet-inbox: var(--sheet-inbox-max-h);
+  --spacing-sheet-inbox-min: var(--sheet-inbox-min-h);
   --spacing-grab-w: var(--grab-w);
   --spacing-grab-h: var(--grab-h);
   --spacing-menu-w: var(--menu-w);

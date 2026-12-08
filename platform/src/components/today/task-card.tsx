@@ -15,6 +15,7 @@ export function TaskCard({
   project,
   groupMode = "parts",
   groupKey,
+  dateLabel,
   onToggleDone,
   onOpen,
 }: {
@@ -24,6 +25,8 @@ export function TaskCard({
   project: BoardProject | undefined;
   groupMode?: GroupMode;
   groupKey?: string;
+  /** Короткая дата во входящих (app/js/nav.js → .ibdate). */
+  dateLabel?: string;
   onToggleDone: () => void;
   onOpen: () => void;
 }) {
@@ -67,6 +70,11 @@ export function TaskCard({
           <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
         </div>
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
+        {dateLabel ? (
+          <small data-slot="ib-date" className="flex-none text-small text-ink3">
+            {dateLabel}
+          </small>
+        ) : null}
       </Card>
       {task.note.trim() ? <NoteText text={task.note} /> : null}
     </div>

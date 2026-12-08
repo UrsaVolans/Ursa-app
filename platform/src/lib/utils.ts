@@ -30,6 +30,8 @@ export const THEME_NAMES = {
     "login-icon",
     "login-field-pad",
     "sheet",
+    "sheet-inbox",
+    "sheet-inbox-min",
     "grab-w",
     "grab-h",
     "menu-w",

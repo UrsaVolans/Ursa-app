@@ -52,6 +52,14 @@ export function dayLabel(day: Day, today: Day): string {
   return dayToDate(day).toLocaleDateString("ru-RU", opts);
 }
 
+/** Короткая дата во входящих: «6 дек.». */
+export const dayLabelShort = (day: Day): string =>
+  dayToDate(day).toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+
 /** Дата в шторке дела: «воскресенье, 6 декабря». */
 export const dayLabelLong = (day: Day): string =>
   dayToDate(day).toLocaleDateString("ru-RU", {

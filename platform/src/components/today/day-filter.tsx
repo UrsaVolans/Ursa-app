@@ -1,8 +1,11 @@
-// «Все / Задачи / Привычки» (#117) — Segmented + sessionStorage.
+// «Все / Задачи / Привычки» + коробочка входящих (#117, #195).
 import { useState } from "react";
+import { Icon } from "~/components/icons/icon";
+import { useInboxCount } from "~/components/today/inbox-sheet";
 import { Segmented } from "~/components/ui/segmented";
 import { readDayFilter, writeDayFilter } from "~/lib/day-filter";
 import type { DayFilter } from "~/lib/today-board";
+import { cn } from "~/lib/utils";
 
 const OPTIONS: { value: DayFilter; label: string }[] = [
   { value: "all", label: "Все" },
@@ -13,10 +16,15 @@ const OPTIONS: { value: DayFilter; label: string }[] = [
 export function DayFilterBar({
   value,
   onChange,
+  onOpenInbox,
 }: {
   value: DayFilter;
   onChange: (v: DayFilter) => void;
+  onOpenInbox: () => void;
 }) {
+  const count = useInboxCount();
+  const empty = count === 0;
+
   return (
     <div data-slot="filters" className="mb-sp-8 flex gap-sp-4">
       <Segmented
@@ -25,6 +33,18 @@ export function DayFilterBar({
         value={value}
         onChange={onChange}
       />
+      <button
+        type="button"
+        data-slot="inbox-btn"
+        aria-label={empty ? "Входящие и когда-нибудь: пусто" : "Входящие и когда-нибудь"}
+        className={cn(
+          "grid size-btn-l flex-none place-items-center rounded-pill bg-soft text-ink shadow-card transition-colors",
+          empty && "text-line",
+        )}
+        onClick={onOpenInbox}
+      >
+        <Icon name="inbox" size={20} />
+      </button>
     </div>
   );
 }
