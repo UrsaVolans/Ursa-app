@@ -69,6 +69,7 @@
   --spacing-menu-w: var(--menu-w);
   --spacing-menu-w-s: var(--menu-w-s);
   --spacing-add-dot: var(--add-dot);
+  --spacing-chk: var(--chk);
   --radius-grab: var(--grab-r);
 
   /* Плавность из прототипа: ease-soft */
@@ -82,10 +83,12 @@
   --radius-sheet: var(--r-l);
   --radius-pill: var(--r-pill);
 
-  /* Тени: обычная, карточки дела (чуть приподнята), всплывашки */
+  /* Тени: обычная, карточки дела (чуть приподнята), всплывашки, перетаскивание, кольцо цвета */
   --shadow-card: var(--sh);
   --shadow-lift: var(--sh), var(--sh-lift);
   --shadow-pop: var(--pop-sh);
+  --shadow-drag: var(--drag-sh);
+  --shadow-swatch: var(--swatch-ring);
 
   /* Цвета: bg-card, text-ink2, border-line, bg-sphere-3 … (фон экрана — bg-app, ниже) */
   --color-ink: var(--ink);
@@ -215,6 +218,9 @@
   box-shadow:
     0 0 var(--glow-r, var(--glow-l)) color-mix(in srgb, var(--glow-c) 60%, transparent),
     inset 0 0 var(--glow-inset) var(--glow-inner);
+  & svg {
+    filter: var(--glow-icon-filter);
+  }
 }
 @utility glow-m {
   --glow-r: var(--glow-m);

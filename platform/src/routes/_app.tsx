@@ -2,12 +2,20 @@
 // «потянуть вниз». Образец — app/index.html, app/js/nav.js, app/css/base.css.
 // Открытый экран — это адрес страницы, поэтому после перезагрузки он тот же (#55),
 // а запуск с иконки на экране «Домой» открывает «Сегодня» (start_url — «/»).
+// Первый запуск «С чего начнём» (П5.2) — здесь, как boot.js: на любом разделе.
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
 import { useState } from "react";
+import { OnboardGate } from "~/components/spheres/onboard";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
+import { collectionQuery } from "~/data/use-data";
 
 export const Route = createFileRoute("/_app")({
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.prefetchQuery(collectionQuery("spheres")),
+      context.queryClient.prefetchQuery(collectionQuery("settings")),
+    ]),
   component: Shell,
 });
 
@@ -40,6 +48,7 @@ function Shell() {
         </div>
       </main>
       <NavDock />
+      <OnboardGate />
     </>
   );
 }
