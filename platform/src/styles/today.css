@@ -119,8 +119,6 @@
   [data-slot="part-ic"] {
     display: grid;
     place-items: center;
-    width: var(--btn-m);
-    height: var(--btn-m);
     flex: none;
     color: var(--ink2);
   }

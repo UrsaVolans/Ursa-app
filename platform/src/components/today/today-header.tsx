@@ -47,7 +47,8 @@ export function TodayHeader({
             <Icon name={current.icon} size={22} />
           </Round>
         </MenuTrigger>
-        <MenuContent label="Группировка дел">
+        {/* Правый край как у шестерёнки: сдвиг на кнопку настроек + gap шапки (прототип .modepop right:0 у .top) */}
+        <MenuContent label="Группировка дел" className="ms-[calc(var(--btn-l)+var(--sp-5))]">
           <MenuRadioGroup value={mode} onValueChange={(v) => onModeChange(v as GroupMode)}>
             {GROUP_MODES.map((m) => (
               <MenuRadioItem key={m.k} value={m.k}>

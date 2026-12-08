@@ -2,7 +2,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
-import { Round } from "~/components/ui/button";
+import { Round, roundVariants } from "~/components/ui/button";
 import { TaskCard } from "~/components/today/task-card";
 import { useTaskDrag, type TaskDropResult } from "~/components/today/use-task-drag";
 import type { Day } from "~/lib/dates";
@@ -110,12 +110,7 @@ export function TodayGroups({
                   </h2>
                 </>
               )}
-              <Round
-                size="m"
-                className="bg-transparent shadow-none"
-                aria-label={addLabel}
-                onClick={() => onNewTask(g.add)}
-              >
+              <Round size="m" aria-label={addLabel} onClick={() => onNewTask(g.add)}>
                 <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
@@ -171,6 +166,7 @@ function GroupIcon({
   };
   closed: boolean;
 }) {
+  // Сферы (Glow) и проекты — как в прототипе, не трогаем (замечание Халти к #228).
   if (g.sphere) {
     return (
       <span data-slot="part-ic" aria-hidden="true">
@@ -185,15 +181,17 @@ function GroupIcon({
       </span>
     );
   }
+  // Шеврон / Сейчас / Потом / «Без …» — серый round (.round.sm), не кнопка (может быть внутри part-toggle)
+  const soft = cn(roundVariants({ size: "m" }), "shadow-none");
   if (g.icon === "none" || g.icon === "now" || g.icon === "later") {
     return (
-      <span data-slot="part-ic" aria-hidden="true">
+      <span data-slot="part-ic" className={soft} aria-hidden="true">
         <Icon name={g.icon} size={18} />
       </span>
     );
   }
   return (
-    <span data-slot="part-ic" aria-hidden="true">
+    <span data-slot="part-ic" className={soft} aria-hidden="true">
       <Icon name={closed ? "chevronDown" : "chevronUp"} size={16} stroke={2.2} />
     </span>
   );
