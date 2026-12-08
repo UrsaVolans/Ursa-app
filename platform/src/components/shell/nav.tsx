@@ -1,6 +1,8 @@
 // Нижняя панель и круглая кнопка «Идея или баг» рядом (.navdock в app/index.html).
 // Разделы — ссылки: выбранный (aria-current="page") шире и с подписью, остальные — только значок.
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 
@@ -12,6 +14,8 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/diary"; label: string; icon
 ];
 
 export function NavDock() {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
   return (
     <div data-slot="navdock">
       <nav data-slot="nav" aria-label="Разделы">
@@ -35,9 +39,11 @@ export function NavDock() {
         data-slot="feedback-launch"
         aria-label="Идея или баг"
         aria-haspopup="dialog"
+        onClick={() => setFeedbackOpen(true)}
       >
         <Icon name="feedback" size={24} />
       </button>
+      <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </div>
   );
 }
