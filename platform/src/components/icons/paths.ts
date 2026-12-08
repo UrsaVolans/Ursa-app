@@ -87,6 +87,17 @@ export const UI_ICONS = {
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   tomorrow:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M10 15h5m-2-2 2 2-2 2"/>',
+  /* «Когда» в шторке дела (WHEN_IC в app/js/task-card.js) */
+  whenToday:
+    '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.6"/>',
+  whenNone: '<rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-dasharray="3 2.6"/>',
+  whenCustom:
+    '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 12.5v5M9.5 15h5"/>',
+  whenMorning: '<path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 3v5m-2.5-2.5L12 3l2.5 2.5"/>',
+  whenDay:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  whenEvening: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  whenAny: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.2"/>',
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
   upload:
     '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',

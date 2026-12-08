@@ -4,9 +4,10 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { appDb } from "~/db/client";
-import { taskSpheres, timeEntries } from "~/db/schema";
+import { projectSpheres, taskSpheres, timeEntries } from "~/db/schema";
 import { isDay } from "~/lib/dates";
 import type { TimeEntry } from "~/lib/today-board";
+import { recordId } from "~/data/collections";
 
 const shortErrors = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
@@ -24,6 +25,7 @@ const dayInput = z
   .transform((d) => d);
 
 export type TaskSphereLink = { taskId: string; sphereId: string; position: number };
+export type ProjectSphereLink = { projectId: string; sphereId: string; position: number };
 
 /** Все связи дел и сфер (порядок — position). */
 export const listTaskSphereLinks = createServerFn({ method: "GET" })
@@ -38,6 +40,48 @@ export const listTaskSphereLinks = createServerFn({ method: "GET" })
       .from(taskSpheres)
       .orderBy(asc(taskSpheres.position), asc(taskSpheres.taskId));
     return rows;
+  });
+
+/** Связи проектов и сфер — подписи в выборе проекта шторки дела. */
+export const listProjectSphereLinks = createServerFn({ method: "GET" })
+  .middleware([shortErrors])
+  .handler(async (): Promise<ProjectSphereLink[]> => {
+    return appDb()
+      .select({
+        projectId: projectSpheres.projectId,
+        sphereId: projectSpheres.sphereId,
+        position: projectSpheres.position,
+      })
+      .from(projectSpheres)
+      .orderBy(asc(projectSpheres.position), asc(projectSpheres.projectId));
+  });
+
+/** Заменить сферы дела целиком (как sphereIds в прототипе). */
+export const setTaskSphereLinks = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(
+    z
+      .object({
+        taskId: recordId,
+        sphereIds: z.array(recordId).max(40),
+      })
+      .strict(),
+  )
+  .handler(async ({ data }) => {
+    const db = appDb();
+    await db.transaction(async (tx) => {
+      await tx.delete(taskSpheres).where(eq(taskSpheres.taskId, data.taskId));
+      const ids = [...new Set(data.sphereIds)];
+      if (!ids.length) return;
+      await tx.insert(taskSpheres).values(
+        ids.map((sphereId, position) => ({
+          taskId: data.taskId,
+          sphereId,
+          position,
+        })),
+      );
+    });
+    return { ok: true as const };
   });
 
 /** Минуты за выбранный день (включая записи к уже удалённым делам — для #118). */
