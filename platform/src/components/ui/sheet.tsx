@@ -3,7 +3,7 @@
 // Тянется как в прототипе (app/js/nav.js): вниз — за пальцем, вверх — туго, как резинка;
 // отпустила дальше порога — закрывается, иначе мягко возвращается.
 import { Dialog } from "radix-ui";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { cn } from "~/lib/utils";
 import { Round } from "./button";
@@ -17,11 +17,25 @@ type SheetProps = {
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
+  onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
 };
 
-export function Sheet({ open, onOpenChange, title, actions, children, className }: SheetProps) {
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  actions,
+  children,
+  className,
+  onEscapeKeyDown,
+}: SheetProps) {
   return (
-    <SheetFrame open={open} onOpenChange={onOpenChange} className={className}>
+    <SheetFrame
+      open={open}
+      onOpenChange={onOpenChange}
+      className={className}
+      onEscapeKeyDown={onEscapeKeyDown}
+    >
       <div className="mb-sp-7 flex items-center gap-sp-5">
         <Dialog.Title asChild>
           <h3 data-grab className="m-0 flex-1 text-h2 font-extrabold">
@@ -48,6 +62,7 @@ export function SheetFrame({
   children,
   role,
   describedBy,
+  onEscapeKeyDown,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -56,6 +71,7 @@ export function SheetFrame({
   role?: "dialog" | "alertdialog";
   /** id текста-пояснения, если он есть (подтверждение) */
   describedBy?: string;
+  onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useSheetDrag(el, () => onOpenChange(false));
@@ -66,6 +82,7 @@ export function SheetFrame({
         <Dialog.Overlay className="fixed inset-0 z-8 bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in" />
         <Dialog.Content
           ref={setEl}
+          onEscapeKeyDown={onEscapeKeyDown}
           {...(role ? { role } : {})}
           aria-describedby={describedBy}
           data-slot="sheet"

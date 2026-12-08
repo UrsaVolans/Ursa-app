@@ -1,9 +1,10 @@
 // Шторка настроек проекта (#projEd) — app/js/projects.js openProjEd / paintPe.
-// Вехи в шторке — П5.10, здесь не показываем.
-import { useId, useMemo, useState } from "react";
+// Вехи для существующего проекта — MilestoneEditor (П5.10 / #198).
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
 import type { PickIconName } from "~/components/icons/paths";
+import { MilestoneEditor } from "~/components/projects/milestone-editor";
 import { ProjectLinksEditor, linksCopy } from "~/components/projects/project-links";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
@@ -37,6 +38,7 @@ export function ProjectEdit({
   spheres,
   defaultYear,
   onSavedYear,
+  scrollToMilestones = false,
 }: {
   target: ProjectEditTarget;
   onOpenChange: (open: boolean) => void;
@@ -44,6 +46,7 @@ export function ProjectEdit({
   spheres: Row<"spheres">[];
   defaultYear: number;
   onSavedYear?: (year: number) => void;
+  scrollToMilestones?: boolean;
 }) {
   const open = target !== null;
   const editing = target && target !== "new" ? projects.find((p) => p.id === target.id) : null;
@@ -55,7 +58,16 @@ export function ProjectEdit({
         : `${target.id}:${editing?.updatedAt?.getTime() ?? 0}`;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Проект" : "Новый проект"}>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={editing ? "Проект" : "Новый проект"}
+      onEscapeKeyDown={(event) => {
+        if (document.activeElement?.matches('[data-slot="milestone-input"]')) {
+          event.preventDefault();
+        }
+      }}
+    >
       {open ? (
         <ProjectEditForm
           key={formKey}
@@ -65,6 +77,7 @@ export function ProjectEdit({
           defaultYear={defaultYear}
           onClose={() => onOpenChange(false)}
           onSavedYear={onSavedYear}
+          scrollToMilestones={scrollToMilestones}
         />
       ) : null}
     </Sheet>
@@ -78,6 +91,7 @@ function ProjectEditForm({
   defaultYear,
   onClose,
   onSavedYear,
+  scrollToMilestones,
 }: {
   editing: ProjectRow | null;
   projects: ProjectRow[];
@@ -85,6 +99,7 @@ function ProjectEditForm({
   defaultYear: number;
   onClose: () => void;
   onSavedYear?: (year: number) => void;
+  scrollToMilestones: boolean;
 }) {
   const { save, remove } = useRecords("projects");
   const cy = currentYear();
@@ -106,6 +121,16 @@ function ProjectEditForm({
   const nameId = useId();
   const visionId = useId();
   const noteId = useId();
+  const milestoneSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!scrollToMilestones || !editing) return;
+    const timer = window.setTimeout(
+      () => milestoneSectionRef.current?.scrollIntoView({ block: "center" }),
+      350,
+    );
+    return () => window.clearTimeout(timer);
+  }, [editing, scrollToMilestones]);
 
   const nameRef = (el: HTMLInputElement | null) => {
     if (el && !editing) window.setTimeout(() => el.focus(), 350);
@@ -355,6 +380,8 @@ function ProjectEditForm({
           );
         })}
       </div>
+
+      {editing ? <MilestoneEditor projectId={editing.id} sectionRef={milestoneSectionRef} /> : null}
 
       <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={noteId}>
         Заметка в Obsidian

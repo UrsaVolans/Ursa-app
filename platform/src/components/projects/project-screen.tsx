@@ -7,6 +7,7 @@ import { CloudNotice } from "~/components/cloud-notice";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
+import { MilestoneBar } from "~/components/projects/milestone-bar";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
 import {
   type ProjectDragResult,
@@ -78,10 +79,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const timeQ = useQuery(projectTimeQuery(projectId));
   const projects = useRecords("projects");
   const tasksRec = useRecords("tasks");
-  const cloud = useCloud(["projects", "tasks", "spheres"]);
+  const cloud = useCloud(["projects", "tasks", "spheres", "milestones"]);
 
   const [doneOpen, setDoneOpen] = useState(false);
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
+  const [scrollToMilestones, setScrollToMilestones] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -206,7 +208,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     // Нет проекта (удалили / битый id вроде /projects/demo) — шапка с «Назад», как заглушка П5.1.
     return (
       <section aria-label="Проект">
-        <CloudNotice colls={["projects", "tasks", "spheres"]} />
+        <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
         <div data-slot="phead">
           <Round asChild aria-label="Назад">
             <Link to="/projects">
@@ -272,7 +274,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
 
   return (
     <section aria-label="Проект" data-project-screen>
-      <CloudNotice colls={["projects", "tasks", "spheres"]} />
+      <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
       <div data-slot="phead">
         <Round asChild aria-label="Назад">
           <Link to="/projects">
@@ -383,7 +385,14 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           </Round>
         </div>
 
-        {/* Место под полосу вех (#198) — без заглушки */}
+        <MilestoneBar
+          projectId={project.id}
+          sphereColor={color}
+          onAddMilestones={() => {
+            setScrollToMilestones(true);
+            setEdit({ id: project.id });
+          }}
+        />
 
         <div data-slot="pjsec" className="pjsec">
           <div className="parthead">
@@ -494,11 +503,15 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       <ProjectEdit
         target={edit}
         onOpenChange={(o) => {
-          if (!o) setEdit(null);
+          if (!o) {
+            setEdit(null);
+            setScrollToMilestones(false);
+          }
         }}
         projects={allProjects}
         spheres={spheres}
         defaultYear={project.year || currentYear()}
+        scrollToMilestones={scrollToMilestones}
       />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>
