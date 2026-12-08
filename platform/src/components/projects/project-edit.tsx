@@ -1,0 +1,405 @@
+// Шторка настроек проекта (#projEd) — app/js/projects.js openProjEd / paintPe.
+// Вехи в шторке — П5.10, здесь не показываем.
+import { useId, useMemo, useState } from "react";
+import { Icon, PickIcon } from "~/components/icons/icon";
+import { IconPick } from "~/components/icons/icon-pick";
+import type { PickIconName } from "~/components/icons/paths";
+import { ProjectLinksEditor, linksCopy } from "~/components/projects/project-links";
+import { Button } from "~/components/ui/button";
+import { confirm } from "~/components/ui/confirm";
+import { Input, Textarea } from "~/components/ui/field";
+import { Sheet } from "~/components/ui/sheet";
+import { toast } from "~/components/ui/toast";
+import type { ProjectLink, ProjectRow, ProjectStatus, Row } from "~/data/collections";
+import { useRecords } from "~/data/use-data";
+import { shrinkCover } from "~/lib/cover";
+import { newId } from "~/lib/id";
+import { linkAutoTitle, linksInText } from "~/lib/links";
+import {
+  PROJECT_STATUSES,
+  currentYear,
+  defaultDeadline,
+  formatDeadlineChip,
+  liveProjects,
+  okCover,
+  projectYear,
+  statusOf,
+} from "~/lib/projects";
+import { liveSpheres } from "~/lib/spheres";
+import { cn } from "~/lib/utils";
+
+export type ProjectEditTarget = { id: string } | "new" | null;
+
+export function ProjectEdit({
+  target,
+  onOpenChange,
+  projects,
+  spheres,
+  defaultYear,
+  onSavedYear,
+}: {
+  target: ProjectEditTarget;
+  onOpenChange: (open: boolean) => void;
+  projects: ProjectRow[];
+  spheres: Row<"spheres">[];
+  defaultYear: number;
+  onSavedYear?: (year: number) => void;
+}) {
+  const open = target !== null;
+  const editing = target && target !== "new" ? projects.find((p) => p.id === target.id) : null;
+  const formKey =
+    target === null
+      ? "closed"
+      : target === "new"
+        ? `new:${defaultYear}`
+        : `${target.id}:${editing?.updatedAt?.getTime() ?? 0}`;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Проект" : "Новый проект"}>
+      {open ? (
+        <ProjectEditForm
+          key={formKey}
+          editing={editing ?? null}
+          projects={projects}
+          spheres={spheres}
+          defaultYear={defaultYear}
+          onClose={() => onOpenChange(false)}
+          onSavedYear={onSavedYear}
+        />
+      ) : null}
+    </Sheet>
+  );
+}
+
+function ProjectEditForm({
+  editing,
+  projects,
+  spheres,
+  defaultYear,
+  onClose,
+  onSavedYear,
+}: {
+  editing: ProjectRow | null;
+  projects: ProjectRow[];
+  spheres: Row<"spheres">[];
+  defaultYear: number;
+  onClose: () => void;
+  onSavedYear?: (year: number) => void;
+}) {
+  const { save, remove } = useRecords("projects");
+  const cy = currentYear();
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [vision, setVision] = useState(editing?.vision ?? "");
+  const [note, setNote] = useState(editing?.obsidianNote ?? "");
+  const [icon, setIcon] = useState<PickIconName>(
+    (editing?.icon as PickIconName | undefined) || "star",
+  );
+  const [cover, setCover] = useState<string | null>(editing?.cover ?? null);
+  const [sphereIds, setSphereIds] = useState<Set<string>>(
+    () => new Set((editing?.sphereIds ?? []).filter((id) => spheres.some((s) => s.id === id))),
+  );
+  const [links, setLinks] = useState<ProjectLink[]>(() => linksCopy(editing?.links));
+  const [year, setYear] = useState(editing ? projectYear(editing, cy) : defaultYear || cy);
+  const [deadline, setDeadline] = useState<string | null>(editing?.deadline ?? null);
+  const [status, setStatus] = useState<ProjectStatus>(editing ? statusOf(editing) : "active");
+  const [iconPick, setIconPick] = useState(false);
+  const nameId = useId();
+  const visionId = useId();
+  const noteId = useId();
+
+  const nameRef = (el: HTMLInputElement | null) => {
+    if (el && !editing) window.setTimeout(() => el.focus(), 350);
+  };
+
+  const yearOptions = useMemo(() => {
+    const set = new Set([cy - 2, cy - 1, cy, cy + 1, cy + 2, year]);
+    return [...set].sort((a, b) => a - b);
+  }, [cy, year]);
+
+  const noteLinks = linksInText(note);
+
+  const onSave = () => {
+    const trimmed = title.trim();
+    if (!trimmed) {
+      toast("Нужно название");
+      document.getElementById(nameId)?.focus();
+      return;
+    }
+    const live = liveProjects(projects);
+    const nextStatus = status;
+    const closedAt =
+      nextStatus === "done" || nextStatus === "cancelled"
+        ? editing?.closedAt && (editing.status === "done" || editing.status === "cancelled")
+          ? editing.closedAt
+          : new Date()
+        : null;
+
+    if (editing) {
+      save({
+        id: editing.id,
+        title: trimmed,
+        vision: vision.trim(),
+        icon,
+        cover: cover || null,
+        sphereIds: [...sphereIds],
+        year,
+        deadline: deadline || null,
+        status: nextStatus,
+        links: links.map((l) => ({ url: l.url, title: l.title })),
+        obsidianNote: note.trim(),
+        closedAt,
+      });
+      toast("Сохранено");
+    } else {
+      const order = 1 + Math.max(0, ...live.map((p) => p.order || 0));
+      save({
+        id: newId(),
+        title: trimmed,
+        vision: vision.trim(),
+        icon,
+        cover: cover || null,
+        sphereIds: [...sphereIds],
+        year,
+        deadline: deadline || null,
+        status: nextStatus,
+        links: links.map((l) => ({ url: l.url, title: l.title })),
+        obsidianNote: note.trim(),
+        order,
+        nextTaskId: null,
+        closedAt,
+      });
+      toast("Проект добавлен ✨");
+    }
+    onSavedYear?.(year);
+    onClose();
+  };
+
+  const onDelete = async () => {
+    if (!editing) return;
+    onClose();
+    const yes = await confirm({
+      title: `Удалить «${editing.title || ""}»?`,
+      text: "Проект уйдёт из списка. Дела останутся, у них просто пропадёт проект. Вернуть можно из бэкапа или файла.",
+      yes: "Удалить",
+      danger: true,
+    });
+    if (!yes) return;
+    remove(editing.id);
+    toast("Проект удалён");
+  };
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setCover(await shrinkCover(file));
+    } catch (err) {
+      console.error(err);
+      toast("Не получилось прочитать картинку");
+    }
+  };
+
+  return (
+    <>
+      <div data-slot="perow">
+        <button
+          type="button"
+          data-slot="picbtn"
+          aria-label="Выбрать иконку"
+          onClick={() => setIconPick(true)}
+        >
+          <PickIcon name={icon} size={26} />
+          <span className="badge">
+            <Icon name="editBadge" size={12} stroke={2} />
+          </span>
+        </button>
+        <Input
+          id={nameId}
+          ref={nameRef}
+          maxLength={80}
+          autoComplete="off"
+          placeholder="Название проекта"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </div>
+
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Ссылки</p>
+      <ProjectLinksEditor links={links} onChange={setLinks} />
+
+      <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={visionId}>
+        Видение
+      </label>
+      <Textarea
+        id={visionId}
+        rows={3}
+        placeholder="Зачем этот проект и каким он будет, когда получится"
+        value={vision}
+        onChange={(e) => setVision(e.target.value)}
+      />
+
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Обложка</p>
+      <div
+        data-slot="pcover"
+        className={cn(okCover(cover) && "has")}
+        style={okCover(cover) ? { backgroundImage: `url("${cover}")` } : undefined}
+      >
+        <span>Нет картинки — будет цвет сферы</span>
+      </div>
+      <div data-slot="coveract">
+        <label data-slot="icbtn" title="Загрузить фото">
+          <Icon name="upload" size={21} stroke={1.8} />
+          <input
+            type="file"
+            accept="image/*"
+            aria-label="Загрузить фото"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              void onFile(f);
+            }}
+          />
+        </label>
+        {cover ? (
+          <button
+            type="button"
+            data-slot="icbtn"
+            aria-label="Убрать картинку"
+            title="Убрать картинку"
+            onClick={() => setCover(null)}
+          >
+            <Icon name="trash" size={21} stroke={1.8} />
+          </button>
+        ) : null}
+      </div>
+
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Сферы</p>
+      <div data-slot="chips">
+        {liveSpheres(spheres).map((sp) => (
+          <button
+            key={sp.id}
+            type="button"
+            data-slot="chip"
+            aria-pressed={sphereIds.has(sp.id)}
+            onClick={() => {
+              setSphereIds((prev) => {
+                const next = new Set(prev);
+                if (next.has(sp.id)) next.delete(sp.id);
+                else next.add(sp.id);
+                return next;
+              });
+            }}
+          >
+            <i style={{ background: sp.color }} />
+            {sp.title}
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Год и дедлайн</p>
+      <div data-slot="chips">
+        <label data-slot="chip" className="relative overflow-hidden">
+          <span>{year}</span> ▾
+          <select
+            aria-label="Год"
+            className="absolute inset-0 opacity-0"
+            value={year}
+            onChange={(e) => setYear(+e.target.value || cy)}
+          >
+            {yearOptions.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div data-slot="dlchip" className={cn(deadline && "on")}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!deadline}
+            onClick={() => setDeadline((d) => (d ? null : defaultDeadline()))}
+          >
+            Дедлайн
+            <i data-slot="sw-sm" aria-hidden="true" />
+          </button>
+          {deadline ? (
+            <label data-slot="dldate">
+              <span>{formatDeadlineChip(deadline)}</span>
+              <input
+                type="date"
+                aria-label="Дата дедлайна"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value || null)}
+              />
+            </label>
+          ) : null}
+        </div>
+      </div>
+
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Статус</p>
+      <div data-slot="stlist" role="radiogroup" aria-label="Статус">
+        {(Object.keys(PROJECT_STATUSES) as ProjectStatus[]).map((k) => {
+          const v = PROJECT_STATUSES[k];
+          return (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-pressed={status === k}
+              aria-checked={status === k}
+              onClick={() => setStatus(k)}
+            >
+              <Icon name={v.icon} size={17} stroke={2} />
+              {v.t}
+            </button>
+          );
+        })}
+      </div>
+
+      <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={noteId}>
+        Заметка в Obsidian
+      </label>
+      <Input
+        id={noteId}
+        maxLength={2048}
+        autoComplete="off"
+        placeholder="obsidian://open?file=Заметка"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      {noteLinks.length ? (
+        <div data-slot="chips" className="mt-sp-3">
+          {noteLinks.map((url) => (
+            <a
+              key={url.href}
+              data-slot="chip"
+              href={url.href}
+              title={url.href}
+              {...(url.protocol === "obsidian:"
+                ? { rel: "noopener" }
+                : { target: "_blank", rel: "noopener noreferrer" })}
+            >
+              {linkAutoTitle(url)}
+            </a>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="mt-sp-8 flex gap-sp-5">
+        {editing ? (
+          <Button variant="danger" onClick={onDelete}>
+            Удалить
+          </Button>
+        ) : null}
+        <Button onClick={onSave}>Сохранить</Button>
+      </div>
+
+      <IconPick
+        open={iconPick}
+        onOpenChange={setIconPick}
+        value={icon}
+        onPick={(k) => setIcon(k)}
+      />
+    </>
+  );
+}

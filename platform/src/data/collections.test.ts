@@ -5,7 +5,16 @@ import { isNewer } from "~/server/records";
 
 const sphere = collections.spheres.record;
 const settings = collections.settings.record;
+const project = collections.projects.record;
 const good = { id: "test-sphere-1", title: "Выдуманная сфера", color: "#7B5CFA", icon: "star" };
+const goodProject = {
+  id: "test-project-1",
+  title: "Выдуманный проект",
+  year: 2026,
+  status: "active" as const,
+  sphereIds: ["test-sphere-1"],
+  links: [{ url: "https://example.com", title: "Example" }],
+};
 
 describe("проверка записи сферы", () => {
   test("правильная запись проходит", () => {
@@ -45,6 +54,31 @@ describe("проверка записи настроек", () => {
 
   test("неверная тема — отказ", () => {
     expect(settings.safeParse({ id: "main", theme: "D" }).success).toBe(false);
+  });
+});
+
+describe("проверка записи проекта", () => {
+  test("правильная запись проходит, сферы в sphereIds", () => {
+    expect(project.parse(goodProject)).toMatchObject({
+      id: "test-project-1",
+      title: "Выдуманный проект",
+      sphereIds: ["test-sphere-1"],
+    });
+    expect(project.parse({ ...goodProject, title: "  Имя  " }).title).toBe("Имя");
+  });
+
+  test("пустой title и лишние поля — отказ", () => {
+    expect(project.safeParse({ ...goodProject, title: "   " }).success).toBe(false);
+    expect(project.safeParse({ ...goodProject, hack: 1 }).success).toBe(false);
+    expect(project.safeParse({ ...goodProject, updatedAt: new Date() }).success).toBe(false);
+  });
+
+  test("статус и ссылки", () => {
+    expect(project.safeParse({ ...goodProject, status: "frozen" }).success).toBe(true);
+    expect(project.safeParse({ ...goodProject, status: "paused" }).success).toBe(false);
+    expect(
+      project.safeParse({ ...goodProject, links: [{ url: "x", title: "t", extra: 1 }] }).success,
+    ).toBe(false);
   });
 });
 

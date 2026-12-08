@@ -46,7 +46,7 @@ export function Button({
 export const roundVariants = cva("grid flex-none place-items-center rounded-pill", {
   variants: {
     size: {
-      l: "size-btn-l bg-soft shadow-card",
+      l: "size-btn-l bg-soft shadow-card aria-pressed:bg-sel aria-pressed:text-white",
       m: "size-btn-m bg-gray-soft aria-expanded:bg-sel aria-expanded:text-white aria-pressed:bg-sel aria-pressed:text-white",
     },
   },

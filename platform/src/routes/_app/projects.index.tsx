@@ -1,17 +1,114 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { CloudNotice } from "~/components/cloud-notice";
+import { Icon } from "~/components/icons/icon";
+import { MonthBar } from "~/components/projects/month-bar";
+import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
+import { ProjectList } from "~/components/projects/project-list";
+import { YearStrip } from "~/components/projects/year-strip";
+import { AddButton } from "~/components/ui/add-button";
+import { Round } from "~/components/ui/button";
+import { collectionQuery, useCollection } from "~/data/use-data";
+import {
+  currentYear,
+  liveProjects,
+  projectYear,
+  readProjView,
+  writeProjView,
+  type ProjView,
+} from "~/lib/projects";
 
-// «Проекты» — заглушка каркаса (П5.1). Список, полоса годов и вид — П5.8.
+// «Проекты»: список, годы, шторка настроек (П5.8, #196). Образец — app/js/projects.js.
 export const Route = createFileRoute("/_app/projects/")({
   staticData: { view: "projects" },
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.prefetchQuery(collectionQuery("projects")),
+      context.queryClient.prefetchQuery(collectionQuery("spheres")),
+    ]),
   component: Projects,
 });
 
 function Projects() {
+  const { data: projectsData } = useCollection("projects");
+  const { data: spheresData } = useCollection("spheres");
+  const projects = projectsData ?? [];
+  const spheres = spheresData ?? [];
+  const cy = currentYear();
+
+  const [year, setYear] = useState(cy);
+  const [motionNonce, setMotionNonce] = useState(0);
+  const [view, setView] = useState<ProjView>(() => readProjView());
+  const [edit, setEdit] = useState<ProjectEditTarget>(null);
+
+  const yearsHint = liveProjects(projects).map((p) => projectYear(p, cy));
+
+  const selectYear = (y: number, opts?: { pop?: boolean }) => {
+    setYear(y);
+    if (opts?.pop) setMotionNonce((n) => n + 1);
+  };
+
+  const setViewMode = (v: ProjView) => {
+    setView(v);
+    writeProjView(v);
+  };
+
   return (
     <section aria-label="Проекты">
+      <CloudNotice colls={["projects", "spheres"]} />
       <div data-slot="top">
         <h1>Проекты</h1>
+        {year !== cy ? (
+          <Round aria-label="Текущий год" onClick={() => selectYear(cy, { pop: true })}>
+            <Icon name="undo" size={22} stroke={2} />
+          </Round>
+        ) : null}
+        <div data-slot="viewsw" role="group" aria-label="Вид списка">
+          <Round
+            aria-label="Крупные карточки"
+            aria-pressed={view === "big"}
+            onClick={() => setViewMode("big")}
+          >
+            <Icon name="viewBig" size={20} stroke={1.8} />
+          </Round>
+          <Round
+            aria-label="Сетка в две колонки"
+            aria-pressed={view === "grid"}
+            onClick={() => setViewMode("grid")}
+          >
+            <Icon name="viewGrid" size={20} stroke={1.8} />
+          </Round>
+        </div>
       </div>
+
+      <YearStrip
+        selected={year}
+        motionNonce={motionNonce}
+        yearsHint={yearsHint}
+        onSelect={selectYear}
+      />
+      <MonthBar year={year} />
+
+      <ProjectList projects={projects} spheres={spheres} year={year} view={view} />
+
+      <AddButton
+        className="mt-sp-4"
+        icon={<Icon name="plus" size={19} stroke={2.2} />}
+        onClick={() => setEdit("new")}
+      >
+        Добавить проект
+      </AddButton>
+
+      <ProjectEdit
+        target={edit}
+        onOpenChange={(open) => {
+          if (!open) setEdit(null);
+        }}
+        projects={projects}
+        spheres={spheres}
+        defaultYear={year}
+        onSavedYear={(y) => selectYear(y)}
+      />
     </section>
   );
 }
