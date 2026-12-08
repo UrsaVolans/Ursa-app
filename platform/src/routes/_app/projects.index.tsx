@@ -66,6 +66,7 @@ function Projects() {
         <div data-slot="viewsw" role="group" aria-label="Вид списка">
           <Round
             aria-label="Крупные карточки"
+            className="shadow-none aria-pressed:bg-ink"
             aria-pressed={view === "big"}
             onClick={() => setViewMode("big")}
           >
@@ -73,6 +74,7 @@ function Projects() {
           </Round>
           <Round
             aria-label="Сетка в две колонки"
+            className="shadow-none aria-pressed:bg-ink"
             aria-pressed={view === "grid"}
             onClick={() => setViewMode("grid")}
           >
@@ -89,15 +91,21 @@ function Projects() {
       />
       <MonthBar year={year} />
 
-      <ProjectList projects={projects} spheres={spheres} year={year} view={view} />
-
-      <AddButton
-        className="mt-sp-4"
-        icon={<Icon name="plus" size={19} stroke={2.2} />}
-        onClick={() => setEdit("new")}
-      >
-        Добавить проект
-      </AddButton>
+      <ProjectList
+        projects={projects}
+        spheres={spheres}
+        year={year}
+        view={view}
+        afterActive={
+          <AddButton
+            className="mt-sp-4"
+            icon={<Icon name="plus" size={19} stroke={2.2} />}
+            onClick={() => setEdit("new")}
+          >
+            Добавить проект
+          </AddButton>
+        }
+      />
 
       <ProjectEdit
         target={edit}

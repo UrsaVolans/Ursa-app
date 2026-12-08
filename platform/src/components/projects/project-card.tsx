@@ -97,13 +97,13 @@ export function ProjectCard({
       ) : null}
       <div className="pbot">
         <div className="pleft">
-          <b className="ptitle">{project.title || "Без названия"}</b>
           {sp ? (
             <span className="psph">
               <i style={{ background: sp.color }} />
               {sp.title}
             </span>
           ) : null}
+          <b className="ptitle">{project.title || "Без названия"}</b>
         </div>
         <span className="pnums">
           <Icon name="timer" size={15} />

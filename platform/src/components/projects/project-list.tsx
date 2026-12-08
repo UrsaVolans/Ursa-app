@@ -1,5 +1,5 @@
 // Список проектов года: активные + секции заморожены/завершены/отменены — renderProjects.
-import { useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { ProjectCard } from "~/components/projects/project-card";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
@@ -18,11 +18,14 @@ export function ProjectList({
   spheres,
   year,
   view,
+  afterActive,
 }: {
   projects: ProjectRow[];
   spheres: Row<"spheres">[];
   year: number;
   view: ProjView;
+  /** Между активными и секциями «Заморожены…» — там в прототипе стоит «Добавить проект». */
+  afterActive?: ReactNode;
 }) {
   const { save } = useRecords("projects");
   const cy = currentYear();
@@ -60,6 +63,7 @@ export function ProjectList({
         ))}
         {!active.length ? <p data-slot="nowhint">В {year} году активных проектов нет</p> : null}
       </div>
+      {afterActive}
 
       {STATUS_SECTIONS.map(({ key, name }) => {
         const items = inYear.filter((p) => p.status === key);
