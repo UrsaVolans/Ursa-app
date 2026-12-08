@@ -352,11 +352,8 @@ function HabitSheetBody({
         />
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Как считать</p>
-        <div
-          className="mb-sp-5 flex flex-wrap gap-sp-4"
-          role="radiogroup"
-          aria-label="Тип привычки"
-        >
+        {/* Без mb: расстояние до следующей подписи/строки — только её mt или padding .hm */}
+        <div className="flex flex-wrap gap-sp-4" role="radiogroup" aria-label="Тип привычки">
           {(Object.keys(HABIT_KINDS) as HabitKind[]).map((k) => (
             <button
               key={k}
@@ -377,7 +374,7 @@ function HabitSheetBody({
         </div>
 
         {kind !== "yesno" ? (
-          <div data-slot="hm-row" className="mb-sp-5">
+          <div data-slot="hm-row">
             <span data-slot="hml">{dir === "quit" ? "Не больше в день" : "Цель на день"}</span>
             <input
               ref={goalRef}
@@ -392,9 +389,11 @@ function HabitSheetBody({
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
             />
-            {kind !== "amount" ? (
-              <small className="text-tiny">{kind === "time" ? "мин" : "раз"}</small>
-            ) : (
+            {/* Пустой small при amount — как #hbUnitFix: gap+margin дают 16px до единицы */}
+            <small className="text-tiny">
+              {kind === "time" ? "мин" : kind === "count" ? "раз" : ""}
+            </small>
+            {kind === "amount" ? (
               <input
                 ref={unitRef}
                 data-slot="hbunit"
@@ -406,12 +405,12 @@ function HabitSheetBody({
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
               />
-            )}
+            ) : null}
           </div>
         ) : null}
 
         {kind !== "yesno" ? (
-          <div data-slot="hm-row" className="mb-sp-3">
+          <div data-slot="hm-row">
             <span data-slot="hml">Один тап добавляет</span>
             <input
               ref={stepRef}
@@ -432,7 +431,7 @@ function HabitSheetBody({
           </div>
         ) : null}
         {kind === "amount" ? (
-          <p className="mb-sp-5 text-small text-ink3">
+          <p className="mt-sp-3 mb-sp-5 text-small text-ink3">
             Пусто — тап по значению открывает ввод числа
           </p>
         ) : null}
@@ -440,7 +439,7 @@ function HabitSheetBody({
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Дни недели</p>
         <div
           data-slot="wdays"
-          className="mb-sp-5 grid grid-cols-7 gap-sp-3"
+          className="grid grid-cols-7 gap-sp-3"
           role="group"
           aria-label="Дни недели"
         >
@@ -468,7 +467,7 @@ function HabitSheetBody({
         </div>
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Часть дня</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-4">
+        <div className="flex flex-wrap gap-sp-4">
           {PART_KEYS.map((k) => (
             <button
               key={k}
@@ -487,7 +486,7 @@ function HabitSheetBody({
         </div>
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Цвет</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
+        <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
           {SPHERE_COLORS.map((c) => (
             <button
               key={c}
@@ -504,7 +503,7 @@ function HabitSheetBody({
         </div>
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Сферы</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-4">
+        <div className="flex flex-wrap gap-sp-4">
           {spheresLive.map((sp) => (
             <button
               key={sp.id}
@@ -531,16 +530,17 @@ function HabitSheetBody({
         </div>
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Проект</p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-4">
+        <div className="flex flex-wrap gap-sp-4">
           <label
             data-slot="datechip"
             className={cn(
-              "chip relative flex min-h-btn-m items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
+              "chip relative flex min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
               projectId && "aria-pressed",
             )}
             aria-pressed={!!projectId}
           >
-            <span>{projectTitle}</span> ▾
+            <span>{projectTitle}</span>
+            <span aria-hidden="true">▾</span>
             <select
               aria-label="Проект"
               className="absolute inset-0 cursor-pointer opacity-0"

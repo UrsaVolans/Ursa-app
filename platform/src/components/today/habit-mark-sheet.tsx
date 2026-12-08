@@ -86,7 +86,8 @@ export function HabitMarkSheet({
         <p data-slot="datainfo" className="mb-sp-2 text-small text-ink2">
           Сейчас: {nowText}
         </p>
-        <div className="mb-sp-5 flex flex-wrap gap-sp-4" data-slot="hm-quick">
+        {/* Без mb: до поля только padding-top .hm (--sp-2 = 4px), как в прототипе */}
+        <div className="flex flex-wrap gap-sp-4" data-slot="hm-quick">
           {(
             [
               [`−${fmtNum(step)}${unitShort}`, -step],

@@ -153,6 +153,19 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
   const how = ed.getByText("Как считать", { exact: true });
   expect(await how.evaluate((el) => getComputedStyle(el).marginTop)).toBe("6px");
 
+  // Между чипами типа и «Дни недели» только mt подписи (--sp-3 = 6), без mb у блока чипов.
+  const gapKindsToDays = await page.evaluate(() => {
+    const sheet = document.querySelector('[data-slot="habit-ed"]');
+    const kinds = sheet?.querySelector('[aria-label="Тип привычки"]');
+    const days = [...(sheet?.querySelectorAll("p") ?? [])].find((el) =>
+      el.textContent?.includes("Дни недели"),
+    );
+    if (!kinds || !days) return -1;
+    return days.getBoundingClientRect().top - kinds.getBoundingClientRect().bottom;
+  });
+  expect(gapKindsToDays).toBeGreaterThanOrEqual(5);
+  expect(gapKindsToDays).toBeLessThanOrEqual(7);
+
   await ed.getByRole("radio", { name: "По разам", exact: true }).click();
   const hml = ed.locator('[data-slot="hml"]').first();
   await hml.waitFor();
@@ -168,6 +181,18 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
     .first()
     .evaluate((el) => el.getBoundingClientRect().height);
   expect(hbnumH).toBeLessThan(40); // без min-height: --btn-m (прототип ~39.2)
+
+  // «По количеству»: между числом и единицей ~16px (gap + пустой small.margin-right).
+  await ed.getByRole("radio", { name: "По количеству", exact: true }).click();
+  const unitGap = await page.evaluate(() => {
+    const row = document.querySelector('[data-slot="habit-ed"] [data-slot="hm-row"]');
+    const num = row?.querySelector('[data-slot="hbnum"]');
+    const unit = row?.querySelector('[data-slot="hbunit"]');
+    if (!num || !unit) return -1;
+    return unit.getBoundingClientRect().left - num.getBoundingClientRect().right;
+  });
+  expect(unitGap).toBeGreaterThanOrEqual(14);
+  expect(unitGap).toBeLessThanOrEqual(18);
 
   await page.keyboard.press("Escape");
   // Гидратация из sessionStorage фильтра — не считаем ошибкой поведения привычек.

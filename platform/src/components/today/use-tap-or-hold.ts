@@ -1,6 +1,7 @@
 // Короткий тап vs долгий тап (app/js/habits.js → onTapOrHold).
 // Долгий тап открывает ручной ввод; после hold клик не срабатывает.
-import { type RefObject, useEffect } from "react";
+// Колбэки в ref — эффект не пересоздаётся на каждый рендер (замечание Halti).
+import { type RefObject, useEffect, useRef } from "react";
 
 const HOLD_MS = 500;
 const SLOP = 8;
@@ -10,6 +11,13 @@ export function useTapOrHold(
   tap: () => void,
   hold: (() => void) | null,
 ) {
+  const tapRef = useRef(tap);
+  const holdRef = useRef(hold);
+  useEffect(() => {
+    tapRef.current = tap;
+    holdRef.current = hold;
+  });
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -24,10 +32,10 @@ export function useTapOrHold(
       held = false;
       x = e.clientX;
       y = e.clientY;
-      if (hold && !e.button) {
+      if (holdRef.current && !e.button) {
         timer = window.setTimeout(() => {
           held = true;
-          hold();
+          holdRef.current?.();
         }, HOLD_MS);
       }
     };
@@ -45,7 +53,7 @@ export function useTapOrHold(
         held = false;
         return;
       }
-      tap();
+      tapRef.current();
     };
 
     el.addEventListener("pointerdown", onDown);
@@ -67,5 +75,5 @@ export function useTapOrHold(
       el.removeEventListener("contextmenu", onContext);
       el.removeEventListener("click", onClick);
     };
-  }, [ref, tap, hold]);
+  }, [ref]);
 }

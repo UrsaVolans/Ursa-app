@@ -59,9 +59,9 @@ export function HabitCard({
   const todayDay = today();
   const week = habitWeek(day);
   const valRef = useRef<HTMLButtonElement>(null);
-  const hold = counted ? onOpenMark : null;
   const tap = useCallback(() => onTap(), [onTap]);
-  useTapOrHold(valRef, tap, hold);
+  const hold = useCallback(() => onOpenMark(), [onOpenMark]);
+  useTapOrHold(valRef, tap, counted ? hold : null);
 
   const aria =
     (habit.dir === "quit" && !counted
