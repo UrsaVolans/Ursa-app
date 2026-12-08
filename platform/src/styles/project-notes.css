@@ -83,15 +83,20 @@
     color: var(--ink3);
     font-size: var(--fs-small);
   }
-  [data-slot="project-note-photo"] img,
-  [data-slot="project-note-photo-preview"] img {
+  [data-slot="project-note-photo"] img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  [data-slot="project-note-photo"] img {
     border-radius: inherit;
+  }
+  [data-slot="project-note-photo-preview"] img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   [data-slot="project-photo-viewer"] img {

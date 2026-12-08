@@ -211,7 +211,7 @@ function ProjectNoteCard({
           <MenuTrigger asChild>
             <Round
               size="m"
-              className="pnote-more bg-transparent shadow-none -mt-sp-3 -mr-sp-4 -mb-sp-3"
+              className="pnote-more bg-transparent shadow-none -mt-sp-3 -mr-sp-4 -mb-sp-3 aria-expanded:bg-transparent aria-expanded:text-ink3"
               aria-label="Действия с заметкой"
               onClick={(event) => event.stopPropagation()}
             >
@@ -224,9 +224,13 @@ function ProjectNoteCard({
             className="w-mspop-w -mt-sp-1 translate-x-sp-2"
             onClick={(event) => event.stopPropagation()}
           >
-            <MenuItem onSelect={onOpen}>Изменить</MenuItem>
+            <MenuItem onSelect={onOpen}>
+              <Icon name="edit" size={20} />
+              <span>Изменить</span>
+            </MenuItem>
             <MenuItem danger onSelect={onDelete}>
-              Удалить
+              <Icon name="trash" size={20} />
+              <span>Удалить</span>
             </MenuItem>
           </MenuContent>
         </Menu>

@@ -12,6 +12,11 @@ const PHOTO = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4/+IOSYhhVMOohuGrAQBsDrMf9OsywwAAAABJRU5ErkJggg==",
   "base64",
 );
+// Вертикальное фото 20×50 — чтобы проверить обрезку по центру, а не только 16:10.
+const VERTICAL_PHOTO = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAABQAAAAyCAIAAADTHmxxAAAA6UlEQVR4nJ3CMSsEAACG4e/nGAwGSpEoRaKuSNQViboiUVfeRF2RqCsSdUWiFIm6IlFXJMpgMBgMBoPB4Ef4D+/TkyZe9TTzoqeFJz2tPOhpp6Gnk3s93dzq6eVaTz91PYNc6SlwoWeEMz1jnOopcqJnkiM90xzoKVHTM8e+ngV29ZTZ1gNVPSts6amwoWedNT2bVPRUWdWzw7KePZb01CjrOWRRzzHzek6Z1XNOSc8lM3rqTOm5YULPHUU9Dcb1PDKq55lhPa8U9LwxpOedAT0f9On5pFfPFz16vunS80OHnl/a9fzRpv8DkkXeQOsDSlMAAAAASUVORK5CYII=",
+  "base64",
+);
 
 let browser: Browser;
 let context: BrowserContext;
@@ -214,9 +219,21 @@ test("создать, заменить фото, открыть фото, уда
   await editSheet.getByLabel("Загрузить фото").setInputFiles({
     name: "заменённое-фото.png",
     mimeType: "image/png",
-    buffer: PHOTO,
+    buffer: VERTICAL_PHOTO,
   });
   await editSheet.locator('[data-slot="project-note-photo-preview"] img').waitFor();
+  const previewSizes = await editSheet
+    .locator('[data-slot="project-note-photo-preview"]')
+    .evaluate((block) => {
+      const img = block.querySelector("img")!.getBoundingClientRect();
+      const box = block.getBoundingClientRect();
+      return {
+        img: { width: img.width, height: img.height },
+        box: { width: box.width, height: box.height },
+      };
+    });
+  expect(Math.abs(previewSizes.img.height - previewSizes.box.height)).toBeLessThan(1);
+  expect(Math.abs(previewSizes.img.width - previewSizes.box.width)).toBeLessThan(1);
   await editSheet.getByRole("button", { name: "Сохранить" }).click();
   await editSheet.waitFor({ state: "hidden" });
   const edited = cards().filter({ hasText: "Исправленная заметка" });
@@ -251,6 +268,20 @@ test("создать, заменить фото, открыть фото, уда
   await second.getByRole("button", { name: "Действия с заметкой" }).click();
   const menu = page.locator('[data-slot="menu"]');
   await menu.waitFor();
+  for (const name of ["Изменить", "Удалить"]) {
+    const iconBox = await page.getByRole("menuitem", { name }).locator("svg").boundingBox();
+    expect(iconBox).toBeTruthy();
+    expect(iconBox!.width).toBe(20);
+    expect(iconBox!.height).toBe(20);
+  }
+  const moreButton = second.getByRole("button", { name: "Действия с заметкой" });
+  expect(await moreButton.getAttribute("aria-expanded")).toBe("true");
+  const moreStyle = await moreButton.evaluate((button) => {
+    const style = getComputedStyle(button);
+    return { color: style.color, background: style.backgroundColor };
+  });
+  expect(moreStyle.background).toBe("rgba(0, 0, 0, 0)");
+  expect(moreStyle.color).toBe("rgb(151, 158, 167)");
   const menuBox = await menu.boundingBox();
   const secondBox = await second.boundingBox();
   expect(menuBox && secondBox).toBeTruthy();
