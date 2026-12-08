@@ -1,11 +1,54 @@
-// Скачать → стереть → загрузить на выдуманных данных. Правка идёт в транзакции и откатывается,
-// рабочая база не меняется. Нужен Postgres и DATABASE_URL.
+// Скачать → стереть → загрузить на выдуманных данных. Всё идёт в транзакции и откатывается,
+// рабочая база не меняется. Тест не зависит от того, что лежит в базе (в CI она пустая):
+// сначала он сам стирает данные внутри транзакции и вставляет свои выдуманные.
+// Нужен Postgres и DATABASE_URL.
 import { describe, expect, test } from "bun:test";
 import { appDb } from "~/db/client";
 import { applyPlan, loadSnapshot, summarize, wipeData } from "./snapshot";
-import { planImport } from "~/lib/snapshot";
+import { type SnapshotFile, planImport } from "~/lib/snapshot";
 
 const hasDb = !!process.env.DATABASE_URL;
+
+const T = "2026-12-08T10:00:00.000Z";
+const stamps = { createdAt: T, updatedAt: T, deletedAt: null };
+
+/** Выдуманные данные в формате файла «Скачать всё»: две сферы, проект, два дела, время за месяц. */
+const FIXTURE: SnapshotFile = {
+  app: "Ursa App",
+  schemaVersion: 1,
+  exportedAt: T,
+  settings: null,
+  data: {
+    spheres: [
+      { id: "fx-sphere-1", title: "Выдуманный дом", color: "#F08A3C", icon: "home", ...stamps },
+      { id: "fx-sphere-2", title: "Выдуманный отдых", color: "#4CC38A", icon: "smile", ...stamps },
+    ],
+    projects: [
+      {
+        id: "fx-project-1",
+        title: "Выдуманный огород",
+        status: "active",
+        sphereIds: ["fx-sphere-2", "fx-sphere-1"],
+        ...stamps,
+      },
+    ],
+    tasks: [
+      {
+        id: "fx-task-1",
+        title: "Выдуманная прополка",
+        note: "заметка",
+        projectId: "fx-project-1",
+        date: "2026-12-08",
+        dayPart: "morning",
+        status: "open",
+        sphereIds: ["fx-sphere-1"],
+        ...stamps,
+      },
+      { id: "fx-task-2", title: "Дело без сферы", date: null, status: "open", ...stamps },
+    ],
+    timeLogs: [{ id: "2026-12", days: { "2026-12-08": { "fx-task-1": 30 } }, ...stamps }],
+  },
+};
 
 function ids(snap: Awaited<ReturnType<typeof loadSnapshot>>, coll: string): string[] {
   const rows = snap.data[coll as keyof typeof snap.data] ?? [];
@@ -17,9 +60,16 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
     const db = appDb();
     await expect(
       db.transaction(async (tx) => {
+        // Чистый лист внутри транзакции, потом — выдуманные данные.
+        await wipeData(tx);
+        const seeded = planImport(FIXTURE, {});
+        await applyPlan(tx, seeded.items, new Date("2026-12-08T12:00:00.000Z"));
+
         const before = await loadSnapshot(tx, new Date("2026-12-08T12:00:00.000Z"));
         const summaryBefore = await summarize(tx);
         expect(summaryBefore.records).toBeGreaterThan(0);
+        expect(ids(before, "spheres")).toEqual(["fx-sphere-1", "fx-sphere-2"]);
+        expect(ids(before, "tasks")).toEqual(["fx-task-1", "fx-task-2"]);
 
         await wipeData(tx);
         const empty = await summarize(tx);
@@ -44,11 +94,12 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         ] as const) {
           expect(ids(after, coll)).toEqual(ids(before, coll));
         }
-        const garden = after.data.projects?.find((p) => p.id === "seed-project-garden");
-        expect(garden?.title).toBe("Огород на балконе");
-        expect(garden?.sphereIds).toEqual(["seed-sphere-6", "seed-sphere-5"]);
-        const task = after.data.tasks?.find((t) => t.id === "seed-task-1");
-        expect(task?.sphereIds).toEqual(["seed-sphere-6"]);
+        const garden = after.data.projects?.find((p) => p.id === "fx-project-1");
+        expect(garden?.title).toBe("Выдуманный огород");
+        expect(garden?.sphereIds).toEqual(["fx-sphere-2", "fx-sphere-1"]);
+        const task = after.data.tasks?.find((t) => t.id === "fx-task-1");
+        expect(task?.sphereIds).toEqual(["fx-sphere-1"]);
+        expect(task?.projectId).toBe("fx-project-1");
         expect(
           after.data.timeLogs?.find((m) => m.id === before.data.timeLogs?.[0]?.id)?.days,
         ).toEqual(before.data.timeLogs?.[0]?.days);
