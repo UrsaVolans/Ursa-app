@@ -12,6 +12,7 @@
 @import "./shell.css";
 @import "./today.css";
 @import "./projects.css";
+@import "./settings.css";
 
 @theme {
   --color-*: initial;

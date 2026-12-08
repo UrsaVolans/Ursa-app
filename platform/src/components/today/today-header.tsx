@@ -1,5 +1,6 @@
-// Шапка «Сегодня»: месяц, «↶ Сегодня», заглушка группировки (меню — П5.6), настройки (шторка — П5.13).
+// Шапка «Сегодня»: месяц, «↶ Сегодня», заглушка группировки (меню — П5.6), настройки (П5.13).
 import { useState } from "react";
+import { SettingsSheet } from "~/components/settings/settings-sheet";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 import { Round } from "~/components/ui/button";
@@ -33,6 +34,7 @@ export function TodayHeader({
 }) {
   const month = MONTHS[Number(selected.slice(5, 7)) - 1];
   const [mode, setMode] = useState<Mode>("parts");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const current = MODES.find((m) => m.k === mode) ?? MODES[0];
 
   return (
@@ -63,10 +65,10 @@ export function TodayHeader({
           </MenuRadioGroup>
         </MenuContent>
       </Menu>
-      {/* Шторка настроек — П5.13; кнопка уже на месте, как в прототипе */}
-      <Round aria-label="Настройки" type="button">
+      <Round aria-label="Настройки" type="button" onClick={() => setSettingsOpen(true)}>
         <Icon name="settings" size={22} />
       </Round>
+      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
     </div>
   );
 }

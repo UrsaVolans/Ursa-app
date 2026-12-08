@@ -55,6 +55,7 @@ export function useCollection<C extends CollName>(coll: C) {
 export function refreshAll(qc: QueryClient) {
   return Promise.all([
     qc.invalidateQueries({ queryKey: ["coll"] }),
+    qc.invalidateQueries({ queryKey: ["data-summary"] }),
     qc.invalidateQueries({ queryKey: ["planned-days"] }),
     qc.invalidateQueries({ queryKey: ["task-spheres"] }),
     qc.invalidateQueries({ queryKey: ["day-time"] }),
