@@ -120,9 +120,13 @@ export function useTaskDrag({
 
     const endDrag = () => {
       if (!drag) return;
-      const { wrap, target, index, others, raf, from } = drag;
+      // Последний сдвиг мог не успеть отрисоваться (rAF) — дорисовываем сразу, иначе теряется место.
+      if (drag.raf) {
+        cancelAnimationFrame(drag.raf);
+        paint();
+      }
+      const { wrap, target, index, others, from } = drag;
       drag = null;
-      if (raf) cancelAnimationFrame(raf);
       wrap.classList.remove("is-drag");
       wrap.style.transform = "";
       box.querySelectorAll('[data-slot="part"]').forEach((p) => p.classList.remove("is-dropon"));

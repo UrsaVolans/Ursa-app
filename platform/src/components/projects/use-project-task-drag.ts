@@ -142,9 +142,13 @@ export function useProjectTaskDrag({
 
     const endDrag = () => {
       if (!drag) return;
-      const { wrap, raf, fromSlot, dy, overSlot, zone, tempZone } = drag;
+      // Последний сдвиг мог не успеть отрисоваться (rAF) — дорисовываем сразу, иначе теряется слот.
+      if (drag.raf) {
+        cancelAnimationFrame(drag.raf);
+        paint();
+      }
+      const { wrap, fromSlot, dy, overSlot, zone, tempZone } = drag;
       drag = null;
-      if (raf) cancelAnimationFrame(raf);
       wrap.classList.remove("is-drag");
       wrap.style.transform = "";
       const slot = slotEl();
