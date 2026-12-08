@@ -7,11 +7,7 @@ export function calendarScrollBehavior(smooth: boolean): ScrollBehavior {
 }
 
 /** Поставить элемент в центр полосы по горизонтали. */
-export function scrollSelIntoCenter(
-  box: HTMLElement,
-  sel: HTMLElement,
-  smooth: boolean,
-): void {
+export function scrollSelIntoCenter(box: HTMLElement, sel: HTMLElement, smooth: boolean): void {
   if (!sel.offsetWidth) return;
   const br = box.getBoundingClientRect();
   const sr = sel.getBoundingClientRect();

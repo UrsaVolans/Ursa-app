@@ -1,14 +1,7 @@
 // Полоса дней «Сегодня» (П5.3): недели, переезжающая полоска, центр, догрузка у края, точки (#67).
 // Образец — app/js/today.js (renderDays, selectDay, scrollSelIntoCenter, extendDays).
 import { useQuery } from "@tanstack/react-query";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type UIEvent,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type UIEvent } from "react";
 import { listPlannedDays } from "~/data/planned-days";
 import { type Day, addDays, today as ursaToday, weekStart, weekday } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
@@ -111,36 +104,44 @@ export function DayStrip({
     return () => window.removeEventListener("resize", onResize);
   }, [moveBar]);
 
-  const extend = useCallback(function extendDays(dir: -1 | 1) {
-    if (Date.now() < motionUntil.current) {
-      extendDir.current = dir;
-      window.clearTimeout(extendTimer.current);
-      extendTimer.current = window.setTimeout(() => {
-        if (Date.now() < motionUntil.current) {
-          extendDays(extendDir.current as -1 | 1);
-          return;
-        }
-        const next = extendDir.current as -1 | 1;
-        extendDir.current = 0;
-        if (next) extendDays(next);
-      }, Math.max(120, motionUntil.current - Date.now()));
-      return;
-    }
-    const box = boxRef.current;
-    const prevLeft = box?.scrollLeft ?? 0;
-    const prevWidth = box?.scrollWidth ?? 0;
-    setRange((r) => {
-      const next =
-        dir < 0 ? { from: addDays(r.from, -7), to: r.to } : { from: r.from, to: addDays(r.to, 7) };
-      requestAnimationFrame(() => {
-        const el = boxRef.current;
-        if (!el) return;
-        if (dir < 0) el.scrollLeft = prevLeft + (el.scrollWidth - prevWidth);
-        moveBar(false);
+  const extend = useCallback(
+    function extendDays(dir: -1 | 1) {
+      if (Date.now() < motionUntil.current) {
+        extendDir.current = dir;
+        window.clearTimeout(extendTimer.current);
+        extendTimer.current = window.setTimeout(
+          () => {
+            if (Date.now() < motionUntil.current) {
+              extendDays(extendDir.current as -1 | 1);
+              return;
+            }
+            const next = extendDir.current as -1 | 1;
+            extendDir.current = 0;
+            if (next) extendDays(next);
+          },
+          Math.max(120, motionUntil.current - Date.now()),
+        );
+        return;
+      }
+      const box = boxRef.current;
+      const prevLeft = box?.scrollLeft ?? 0;
+      const prevWidth = box?.scrollWidth ?? 0;
+      setRange((r) => {
+        const next =
+          dir < 0
+            ? { from: addDays(r.from, -7), to: r.to }
+            : { from: r.from, to: addDays(r.to, 7) };
+        requestAnimationFrame(() => {
+          const el = boxRef.current;
+          if (!el) return;
+          if (dir < 0) el.scrollLeft = prevLeft + (el.scrollWidth - prevWidth);
+          moveBar(false);
+        });
+        return next;
       });
-      return next;
-    });
-  }, [moveBar]);
+    },
+    [moveBar],
+  );
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     if (scrollRaf.current) return;
@@ -181,13 +182,7 @@ export function DayStrip({
 
   return (
     <div data-slot="days-frame">
-      <div
-        ref={boxRef}
-        data-slot="days"
-        role="group"
-        aria-label="Дни недели"
-        onScroll={onScroll}
-      >
+      <div ref={boxRef} data-slot="days" role="group" aria-label="Дни недели" onScroll={onScroll}>
         {weeks.map((weekMon) => (
           <div key={weekMon} data-slot="week" className="week">
             {Array.from({ length: 7 }, (_, i) => {

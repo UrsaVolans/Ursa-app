@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { dayHasPlan, isInactiveTask, plannedDays, type PlanProject, type PlanTask } from "./day-plan";
+import {
+  dayHasPlan,
+  isInactiveTask,
+  plannedDays,
+  type PlanProject,
+  type PlanTask,
+} from "./day-plan";
 
 const today = "2026-12-08";
 const projects: PlanProject[] = [
@@ -33,17 +39,17 @@ describe("точки над днями (#67)", () => {
   });
 
   test("дело неактивного проекта точку не зажигает", () => {
-    expect(isInactiveTask(task({ projectId: "p-frozen" }), new Map(projects.map((p) => [p.id, p])))).toBe(
-      true,
-    );
-    expect(dayHasPlan(task({ projectId: "p-frozen" }), new Map(projects.map((p) => [p.id, p])))).toBe(
-      false,
-    );
     expect(
-      [...plannedDays([task({ date: "2026-12-10", projectId: "p-frozen" })], projects, today)],
-    ).toEqual([]);
+      isInactiveTask(task({ projectId: "p-frozen" }), new Map(projects.map((p) => [p.id, p]))),
+    ).toBe(true);
     expect(
-      [...plannedDays([task({ date: "2026-12-10", projectId: "p-active" })], projects, today)],
-    ).toEqual(["2026-12-10"]);
+      dayHasPlan(task({ projectId: "p-frozen" }), new Map(projects.map((p) => [p.id, p]))),
+    ).toBe(false);
+    expect([
+      ...plannedDays([task({ date: "2026-12-10", projectId: "p-frozen" })], projects, today),
+    ]).toEqual([]);
+    expect([
+      ...plannedDays([task({ date: "2026-12-10", projectId: "p-active" })], projects, today),
+    ]).toEqual(["2026-12-10"]);
   });
 });

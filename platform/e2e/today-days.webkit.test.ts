@@ -134,9 +134,7 @@ test("точка над завтрашним днём из сида (#67); се�
   await dayBtn(tomorrow).waitFor({ state: "attached" });
   // Сид: seed-task-4 на завтра
   expect(await dayBtn(tomorrow).evaluate((el) => el.classList.contains("planned"))).toBe(true);
-  expect(
-    await page.locator('[data-slot="days"] [data-slot="day"].today.planned').count(),
-  ).toBe(0);
+  expect(await page.locator('[data-slot="days"] [data-slot="day"].today.planned').count()).toBe(0);
   const dot = await dayBtn(tomorrow).evaluate((el) => {
     const cs = getComputedStyle(el, "::before");
     return { content: cs.content, w: cs.width, bg: cs.backgroundColor };
@@ -144,7 +142,8 @@ test("точка над завтрашним днём из сида (#67); се�
   expect(dot.content).not.toBe("none");
   const vars = await page.evaluate(() => {
     const probe = document.createElement("i");
-    probe.style.cssText = "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--ink3)";
+    probe.style.cssText =
+      "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--ink3)";
     document.body.append(probe);
     const cs = getComputedStyle(probe);
     const out = { size: cs.width, color: cs.backgroundColor };

@@ -28,7 +28,9 @@ export function isInactiveTask(
 
 /** Открытое дело с датой, которое зажигает точку. */
 export function dayHasPlan(task: PlanTask, projects: ReadonlyMap<string, PlanProject>): boolean {
-  return !task.deletedAt && task.status === "open" && !!task.date && !isInactiveTask(task, projects);
+  return (
+    !task.deletedAt && task.status === "open" && !!task.date && !isInactiveTask(task, projects)
+  );
 }
 
 /** Дни строго после «сегодня», на которых есть хотя бы одно такое дело. */
