@@ -111,6 +111,10 @@ test("перетаскивание мышью из «Потом» в «Сейч�
   expect(
     await page.locator('[data-slot="part"][data-g="now"]').getByText("Полить рассаду").count(),
   ).toBe(1);
+
+  // Вернуть части дня: иначе следующие e2e (today-tasks) видят «Сейчас/Потом» из settings
+  await setMode(/Утро · день · вечер/);
+  expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 60_000);
 
 test("нет ошибок страницы", () => {
