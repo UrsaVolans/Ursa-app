@@ -9,6 +9,7 @@ import {
   spheres,
   tasks,
   milestones,
+  projectNotes,
   type ProjectLink,
   type ProjectStatus,
 } from "~/db/schema";
@@ -111,12 +112,23 @@ const milestoneRecord = createInsertSchema(milestones, {
   .omit(SERVER_FIELDS)
   .strict();
 
+const projectNoteRecord = createInsertSchema(projectNotes, {
+  id: recordId,
+  projectId: recordId,
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  text: z.string().trim().min(1).max(10_000),
+  photoId: recordId.nullable().optional(),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
   settings: { table: settings, record: settingsRecord },
   tasks: { table: tasks, record: taskRecord },
   projects: { table: projects, record: projectRecord },
   milestones: { table: milestones, record: milestoneRecord },
+  projectNotes: { table: projectNotes, record: projectNoteRecord },
 };
 
 export type CollName = keyof typeof collections;

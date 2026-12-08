@@ -1,0 +1,73 @@
+// Серверные функции заметок проекта: список без фото и запрос картинки только по id.
+import { createMiddleware, createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { recordId } from "~/data/collections";
+import { isDay } from "~/lib/dates";
+import { MAX_NOTE_PHOTO_DATA } from "~/lib/project-notes";
+import {
+  deleteProjectNote,
+  getProjectPhoto,
+  listProjectNotes,
+  saveProjectNote,
+} from "~/server/project-notes";
+
+const shortErrors = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  try {
+    return await next();
+  } catch (e) {
+    if (e instanceof z.ZodError) throw new Error("invalid");
+    console.error("Заметки проекта:", e);
+    throw new Error("server_error");
+  }
+});
+
+const day = z.string().refine(isDay, "Не день");
+const note = z
+  .object({
+    id: recordId,
+    projectId: recordId,
+    date: day,
+    text: z.string().trim().min(1).max(10_000),
+    photoId: recordId.nullable(),
+  })
+  .strict();
+const photoData = z
+  .string()
+  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)
+  .max(MAX_NOTE_PHOTO_DATA);
+const saveInput = z
+  .object({
+    note,
+    knownUpdatedAt: z.date().nullable(),
+    newPhoto: z.object({ id: recordId, data: photoData }).strict().nullable(),
+  })
+  .strict()
+  .superRefine(({ note: row, newPhoto }, ctx) => {
+    if (newPhoto && row.photoId !== newPhoto.id) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["note", "photoId"],
+        message: "Номер фото не совпадает",
+      });
+    }
+  });
+
+export const listProjectNotesFn = createServerFn({ method: "GET" })
+  .middleware([shortErrors])
+  .validator(z.object({ projectId: recordId }).strict())
+  .handler(({ data }) => listProjectNotes(data.projectId));
+
+export const getProjectPhotoFn = createServerFn({ method: "GET" })
+  .middleware([shortErrors])
+  .validator(z.object({ id: recordId }).strict())
+  .handler(({ data }) => getProjectPhoto(data.id));
+
+export const saveProjectNoteFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(saveInput)
+  .handler(({ data }) => saveProjectNote(data.note, data.knownUpdatedAt, data.newPhoto));
+
+export const deleteProjectNoteFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(z.object({ id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
+  .handler(({ data }) => deleteProjectNote(data.id, data.knownUpdatedAt));
