@@ -252,9 +252,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       minutes={minutesByTask.get(task.id) ?? 0}
       spheres={boardSpheres.filter((s) => task.sphereIds.includes(s.id))}
       project={boardProject}
-      dateLabel={
-        withDate && task.date ? dayLabelShort(task.date as Day).replace(/\.$/, "") : undefined
-      }
+      dateLabel={withDate && task.date ? dayLabelShort(task.date as Day) : undefined}
       dragOpen={task.status === "open"}
       dragHasDate={!!task.date}
       onToggleDone={() => toggleDone(task)}
@@ -296,11 +294,12 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             <h2>{project.title || "Без названия"}</h2>
             {projectSpheres.length ? (
               <span data-slot="pjsph">
-                {projectSpheres.map((x) => (
+                {/* Как в прототипе: точка₁ → название (+N) → точки остальных */}
+                <i style={{ background: projectSpheres[0]!.color }} aria-hidden="true" />
+                {`${projectSpheres[0]!.title}${projectSpheres.length > 1 ? ` +${projectSpheres.length - 1}` : ""}`}
+                {projectSpheres.slice(1).map((x) => (
                   <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
                 ))}
-                {projectSpheres[0]!.title}
-                {projectSpheres.length > 1 ? ` +${projectSpheres.length - 1}` : ""}
               </span>
             ) : null}
           </div>
@@ -343,10 +342,20 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           ))}
         </div>
 
-        <div data-slot="pjact">
+        <div data-slot="pjact" data-project-status={cur}>
           <Button
             variant="ghost"
-            className={cn("pjbtn", cur === "done" && "on st-done")}
+            data-pjbtn="done"
+            className={cn("pjbtn border-2 border-transparent", cur === "done" && "on st-done")}
+            style={
+              cur === "done"
+                ? {
+                    background: "var(--st-done-bg)",
+                    color: "var(--st-done)",
+                    borderColor: "var(--st-done-line)",
+                  }
+                : undefined
+            }
             aria-pressed={cur === "done"}
             aria-label="Завершить проект"
             onClick={() => setStatus("done")}
@@ -354,7 +363,20 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             {cur === "done" ? "Завершён" : "Завершить"}
           </Button>
           <Round
-            className={cn("pjbtn shadow-none", cur === "frozen" && "on st-frozen")}
+            data-pjbtn="frozen"
+            className={cn(
+              "pjbtn border-2 border-transparent shadow-none",
+              cur === "frozen" && "on st-frozen",
+            )}
+            style={
+              cur === "frozen"
+                ? {
+                    background: "var(--st-frozen-bg)",
+                    color: "var(--st-frozen)",
+                    borderColor: "var(--st-frozen-line)",
+                  }
+                : undefined
+            }
             aria-pressed={cur === "frozen"}
             aria-label="Заморозить"
             onClick={() => setStatus("frozen")}
@@ -362,7 +384,20 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             <Icon name="statusFrozen" size={20} />
           </Round>
           <Round
-            className={cn("pjbtn shadow-none", cur === "cancelled" && "on st-cancelled")}
+            data-pjbtn="cancelled"
+            className={cn(
+              "pjbtn border-2 border-transparent shadow-none",
+              cur === "cancelled" && "on st-cancelled",
+            )}
+            style={
+              cur === "cancelled"
+                ? {
+                    background: "var(--st-cancelled-bg)",
+                    color: "var(--late)",
+                    borderColor: "var(--st-cancelled-line)",
+                  }
+                : undefined
+            }
             aria-pressed={cur === "cancelled"}
             aria-label="Отменить"
             onClick={() => setStatus("cancelled")}

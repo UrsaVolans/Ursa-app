@@ -79,7 +79,10 @@ export function TaskCard({
         </div>
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {dateLabel ? (
-          <small data-slot="ib-date" className="flex-none text-small text-ink3">
+          <small
+            data-slot="ib-date"
+            className="flex-none rounded-xs bg-chip px-sp-4 py-sp-1 text-tiny text-ink3"
+          >
             {dateLabel}
           </small>
         ) : null}

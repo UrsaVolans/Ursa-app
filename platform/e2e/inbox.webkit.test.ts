@@ -44,6 +44,32 @@ test("коробочка во фильтре открывает шторку «�
   await page.getByText("Идея: купить лампу для рассады").first().waitFor();
 }, 45_000);
 
+test("дата у дела во входящих — таблетка chip с точкой", async () => {
+  if ((await page.getByRole("heading", { name: "Входящие" }).count()) === 0) {
+    await page.locator('[data-slot="inbox-btn"]').tap();
+    await page.getByRole("heading", { name: "Входящие" }).waitFor();
+  }
+  await page.getByRole("button", { name: "Добавить задачу" }).tap();
+  await page.locator('[data-slot="task-ed"]').waitFor();
+  await page.getByPlaceholder("Что сделать?").fill("Выдуманная с датой во входящих");
+  // Из входящих дата пустая («когда-нибудь») — ставим «Сегодня», сферы сбрасываем.
+  await page
+    .locator('[data-slot="sheet"][data-state="open"]')
+    .getByRole("button", { name: "Сегодня", exact: true })
+    .tap();
+  await page.getByRole("button", { name: "Во входящие" }).tap();
+  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByRole("heading", { name: "Входящие" }).waitFor({ timeout: 10_000 });
+  const chip = page
+    .locator('[data-slot="sheet"] [data-slot="twrap"]')
+    .filter({ hasText: "Выдуманная с датой во входящих" })
+    .locator('[data-slot="ib-date"]');
+  await chip.waitFor();
+  expect(await chip.textContent()).toMatch(/\./);
+  const bg = await chip.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe("rgb(226, 228, 230)");
+}, 45_000);
+
 test("добавить из входящих → шторка дела без «Дело / Привычка», возврат во входящие", async () => {
   if ((await page.getByRole("heading", { name: "Входящие" }).count()) === 0) {
     await page.locator('[data-slot="inbox-btn"]').tap();

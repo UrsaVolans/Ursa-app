@@ -62,9 +62,89 @@ test("открыть проект из списка: обложка 180px, ви�
   expect(coverBox && appBox).toBeTruthy();
   expect(coverBox!.x).toBeGreaterThanOrEqual(appBox!.x - 1);
   expect(coverBox!.x + coverBox!.width).toBeLessThanOrEqual(appBox!.x + appBox!.width + 1);
+
+  // «Назад» — цвет ink, не синяя ссылка браузера
+  const backColor = await page.getByRole("link", { name: "Назад" }).evaluate((el) => {
+    return getComputedStyle(el).color;
+  });
+  expect(backColor).toBe("rgb(18, 20, 22)");
+
+  // Дата в карточке — таблетка chip + точка в «дек.»
+  const dateChip = page.locator('[data-slot="pjslot"] [data-slot="ib-date"]');
+  expect(await dateChip.count()).toBe(1);
+  expect(await dateChip.textContent()).toMatch(/\d+\s+дек\./);
+  const chipStyle = await dateChip.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, fs: s.fontSize, radius: s.borderRadius };
+  });
+  // --chip в теме B: #e2e4e6; --fs-tiny: 11px; --r-xs: 10px
+  expect(chipStyle.bg).toBe("rgb(226, 228, 230)");
+  expect(chipStyle.fs).toBe("11px");
+  expect(chipStyle.radius).toBe("10px");
+
+  // Сферы: точка₁ → название → точки остальных (у сада две сферы)
+  const sphOrder = await page
+    .locator('[data-slot="pjsph"]')
+    .evaluate((el) =>
+      [...el.childNodes].map((n) =>
+        n.nodeType === 1 ? "dot" : (n.textContent ?? "").trim() ? "text" : "ws",
+      ),
+    );
+  expect(sphOrder.filter((x) => x !== "ws")).toEqual(["dot", "text", "dot"]);
 }, 45_000);
 
+const PRESSED: Record<"done" | "frozen" | "cancelled", { bg: string; color: string }> = {
+  // #e5f5ea / #2f9e5b
+  done: { bg: "rgb(229, 245, 234)", color: "rgb(47, 158, 91)" },
+  // #e8f0fd / #3e7be0
+  frozen: { bg: "rgb(232, 240, 253)", color: "rgb(62, 123, 224)" },
+  // #fcebea / #c2453a
+  cancelled: { bg: "rgb(252, 235, 234)", color: "rgb(194, 69, 58)" },
+};
+
+async function pressedColors(key: "done" | "frozen" | "cancelled") {
+  const want = PRESSED[key];
+  await page.waitForFunction(
+    ({ k, bg, color }) => {
+      const node = document.querySelector(`[data-pjbtn="${k}"]`);
+      if (!node || node.getAttribute("aria-pressed") !== "true") return false;
+      const s = getComputedStyle(node);
+      return s.backgroundColor === bg && s.color === color;
+    },
+    { k: key, bg: want.bg, color: want.color },
+    { timeout: 5000 },
+  );
+  return want;
+}
+
+async function openGarden() {
+  if (!page.url().includes("/projects/seed-project-garden")) {
+    await page.goto(BASE + "/projects");
+    await page.waitForLoadState("networkidle");
+    await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).click();
+    await page.waitForURL(/\/projects\/seed-project-garden/);
+  }
+  await page.getByRole("heading", { level: 2, name: "Огород на балконе" }).waitFor();
+  // Вернуть в «В процессе», если прошлый тест оставил другой статус
+  for (const [cls, label] of [
+    ["st-frozen", "Заморозить"],
+    ["st-done", "Завершить проект"],
+    ["st-cancelled", "Отменить"],
+  ] as const) {
+    if ((await page.locator('[data-slot="pjst"]').getAttribute("class"))?.includes(cls)) {
+      await page.getByRole("button", { name: label }).click();
+      await page.waitForFunction(
+        (c) => !(document.querySelector('[data-slot="pjst"]')?.className.includes(c) ?? false),
+        cls,
+        { timeout: 5000 },
+      );
+    }
+  }
+}
+
 test("смена статуса без подтверждения и обратно", async () => {
+  await openGarden();
+
   await page.getByRole("button", { name: "Заморозить" }).click();
   await page.waitForFunction(
     () => document.querySelector('[data-slot="pjst"].st-frozen') != null,
@@ -72,6 +152,8 @@ test("смена статуса без подтверждения и обрат�
     { timeout: 5000 },
   );
   expect(await page.locator('[data-slot="pjst"]').textContent()).toContain("Заморожен");
+  expect(await page.locator('[data-pjbtn="frozen"]').getAttribute("aria-pressed")).toBe("true");
+  expect(await pressedColors("frozen")).toEqual(PRESSED.frozen);
 
   await page.getByRole("button", { name: "Заморозить" }).click();
   await page.waitForFunction(
@@ -85,10 +167,16 @@ test("смена статуса без подтверждения и обрат�
   expect(await page.getByRole("button", { name: "Завершить проект" }).textContent()).toContain(
     "Завершён",
   );
+  expect(await pressedColors("done")).toEqual(PRESSED.done);
   await page.getByRole("button", { name: "Завершить проект" }).click();
   expect(await page.getByRole("button", { name: "Завершить проект" }).textContent()).toContain(
     "Завершить",
   );
+
+  await page.getByRole("button", { name: "Отменить" }).click();
+  expect(await pressedColors("cancelled")).toEqual(PRESSED.cancelled);
+  await page.getByRole("button", { name: "Отменить" }).click();
+  expect(await page.locator('[data-slot="pjst"]').textContent()).toContain("В процессе");
 }, 45_000);
 
 async function sheetMore() {

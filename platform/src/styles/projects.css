@@ -919,3 +919,24 @@
     }
   }
 }
+
+/* Вне @layer + !important: утилиты Round (aria-pressed:bg-sel) иначе перебивают.
+   transition: none — иначе e2e/скрин ловят промежуточный цвет за 0.2s. */
+[data-slot="pjact"] [data-pjbtn="done"][aria-pressed="true"] {
+  background: var(--st-done-bg) !important;
+  border-color: var(--st-done-line) !important;
+  color: var(--st-done) !important;
+  transition: none !important;
+}
+[data-slot="pjact"] [data-pjbtn="frozen"][aria-pressed="true"] {
+  background: var(--st-frozen-bg) !important;
+  border-color: var(--st-frozen-line) !important;
+  color: var(--st-frozen) !important;
+  transition: none !important;
+}
+[data-slot="pjact"] [data-pjbtn="cancelled"][aria-pressed="true"] {
+  background: var(--st-cancelled-bg) !important;
+  border-color: var(--st-cancelled-line) !important;
+  color: var(--late) !important;
+  transition: none !important;
+}
