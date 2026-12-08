@@ -1,12 +1,9 @@
 // Блоки частей дня — fillTasks() в режиме parts (app/js/today.js).
-// Сворачивание в замороженном прототипе у частей дня нет (шеврон декоративный);
-// по тексту #192 — тап по заголовку сворачивает блок.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
 import { TaskCard } from "~/components/today/task-card";
-import { toast } from "~/components/ui/toast";
 import type { Day } from "~/lib/dates";
 import {
   partGroups,
@@ -17,10 +14,6 @@ import {
   type PartKey,
 } from "~/lib/today-board";
 
-function soonSheet() {
-  toast("Шторка дела — в П5.5");
-}
-
 export function DayParts({
   day,
   filter,
@@ -29,7 +22,8 @@ export function DayParts({
   spheres,
   minutesByTask,
   onToggleDone,
-  onAdjustSpent,
+  onOpenTask,
+  onNewTask,
 }: {
   day: Day;
   filter: "all" | "tasks" | "habits";
@@ -38,7 +32,8 @@ export function DayParts({
   spheres: BoardSphere[];
   minutesByTask: Map<string, number>;
   onToggleDone: (task: BoardTask) => void;
-  onAdjustSpent: (taskId: string, current: number, delta: number) => void;
+  onOpenTask: (task: BoardTask) => void;
+  onNewTask: (part: PartKey) => void;
 }) {
   const showTasks = filter !== "habits";
   const habitOnly = filter === "habits";
@@ -46,7 +41,6 @@ export function DayParts({
 
   const items = showTasks ? tasksForDay(tasks, projects, day) : [];
   const groups = partGroups(items);
-  // Привычки — П5.12; в «Привычках» пока пусто.
   const visible = habitOnly ? [] : groups;
 
   const sphereOf = (id: string) => spheres.find((s) => s.id === id && !s.deletedAt && !s.archived);
@@ -56,7 +50,7 @@ export function DayParts({
       <div data-slot="parts" data-mode="parts">
         <div data-slot="part">
           <p data-slot="nowhint">На этот день привычек нет</p>
-          <AddButton onClick={soonSheet}>Добавить привычку</AddButton>
+          <AddButton onClick={() => onNewTask("any")}>Добавить привычку</AddButton>
         </div>
       </div>
     );
@@ -90,14 +84,14 @@ export function DayParts({
                 size="m"
                 className="bg-transparent shadow-none"
                 aria-label={`Добавить в «${g.title}»`}
-                onClick={soonSheet}
+                onClick={() => onNewTask(g.key)}
               >
                 <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
             {!isClosed ? (
               <>
-                <AddButton onClick={soonSheet}>Добавить задачу</AddButton>
+                <AddButton onClick={() => onNewTask(g.key)}>Добавить задачу</AddButton>
                 <div data-slot="tasks" data-list={g.key}>
                   {g.items.map((t) => {
                     const sps = t.sphereIds.map(sphereOf).filter((s): s is BoardSphere => !!s);
@@ -112,7 +106,7 @@ export function DayParts({
                         spheres={sps}
                         project={liveProject}
                         onToggleDone={() => onToggleDone(t)}
-                        onAdjustSpent={(delta) => onAdjustSpent(t.id, mins, delta)}
+                        onOpen={() => onOpenTask(t)}
                       />
                     );
                   })}
