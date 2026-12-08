@@ -393,7 +393,7 @@ function HabitSheetBody({
               onChange={(e) => setGoal(e.target.value)}
             />
             {kind !== "amount" ? (
-              <small>{kind === "time" ? "мин" : "раз"}</small>
+              <small className="text-tiny">{kind === "time" ? "мин" : "раз"}</small>
             ) : (
               <input
                 ref={unitRef}
@@ -426,7 +426,9 @@ function HabitSheetBody({
               value={step}
               onChange={(e) => setStep(e.target.value)}
             />
-            <small>{kind === "time" ? "мин" : kind === "count" ? "раз" : unit.trim()}</small>
+            <small className="text-tiny">
+              {kind === "time" ? "мин" : kind === "count" ? "раз" : unit.trim()}
+            </small>
           </div>
         ) : null}
         {kind === "amount" ? (

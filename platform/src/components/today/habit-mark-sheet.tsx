@@ -127,8 +127,9 @@ export function HabitMarkSheet({
             }}
             className="hbnum"
           />
-          {/* Размер единицы: Halti спросила Марину (--fs-tiny vs новый токен); пока не меняем. */}
-          <small data-slot="hm-unit">{unit}</small>
+          <small data-slot="hm-unit" className="text-tiny">
+            {unit}
+          </small>
         </div>
         <div className="mt-sp-8 flex gap-sp-5">
           <Button className="flex-1" onClick={() => void save(true)}>

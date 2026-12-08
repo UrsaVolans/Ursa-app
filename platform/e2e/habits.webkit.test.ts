@@ -157,6 +157,12 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
   const hml = ed.locator('[data-slot="hml"]').first();
   await hml.waitFor();
   expect(await hml.evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  expect(
+    await ed
+      .locator('[data-slot="hm-row"] small')
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSize),
+  ).toBe("11px"); // --fs-tiny, решение Марины
   const hbnumH = await ed
     .locator('[data-slot="hbnum"]')
     .first()
