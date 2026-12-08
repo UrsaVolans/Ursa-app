@@ -127,16 +127,16 @@ export function MilestoneEditor({
               <Menu>
                 <MenuTrigger asChild>
                   <Round
-                    className="size-[calc(var(--btn-m)-var(--sp-5))] bg-transparent text-ink3 shadow-none"
+                    className="size-ms-more bg-transparent text-ink3 shadow-none"
                     aria-label="Действия с вехой"
                   >
-                    <Icon name="more" size={20} stroke={2} />
+                    <Icon name="moreThin" size={20} stroke={2} />
                   </Round>
                 </MenuTrigger>
                 <MenuContent
                   label="Действия с вехой"
                   size="s"
-                  className="mt-[calc(var(--sp-1)/2)] translate-x-sp-1 w-[calc(var(--menu-w-s)-var(--sp-9)-var(--sp-3))]"
+                  className="mt-mspop-offset-y translate-x-mspop-offset-x w-mspop-w"
                 >
                   <MenuItem onSelect={() => setRenameId(milestone.id)}>Переименовать</MenuItem>
                   <MenuItem
@@ -160,8 +160,6 @@ export function MilestoneEditor({
         ) : null}
       </div>
       <AddButton
-        data-slot="pjaddv"
-        className="min-h-btn-l"
         onClick={() => {
           if (!cloud.ok) {
             toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);

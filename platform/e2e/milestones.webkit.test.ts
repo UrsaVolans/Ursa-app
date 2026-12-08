@@ -86,12 +86,44 @@ test("создать, отметить, переименовать, удалит
     };
     const check = row.querySelector('[data-slot="milestone-check"]');
     const more = row.querySelector('[data-slot="round"]');
-    return { row: box(row), check: box(check), more: box(more) };
+    const icon = more!.querySelector("svg")!;
+    return {
+      row: box(row),
+      check: box(check),
+      more: box(more),
+      moreIcon: {
+        radii: [...icon.querySelectorAll("circle")].map((circle) => circle.getAttribute("r")),
+        fill: icon.getAttribute("fill"),
+        stroke: icon.getAttribute("stroke"),
+        strokeWidth: icon.getAttribute("stroke-width"),
+        linecap: icon.getAttribute("stroke-linecap"),
+      },
+    };
   });
   expect(rowMetrics.row.height).toBe(40);
   expect(rowMetrics.check).toEqual({ width: 22, height: 22 });
   expect(rowMetrics.more).toEqual({ width: 30, height: 30 });
+  expect(rowMetrics.moreIcon).toEqual({
+    radii: ["1.4", "1.4", "1.4"],
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    linecap: "round",
+  });
   expect(await editor.getByRole("textbox", { name: "Название вехи" }).count()).toBe(0);
+  const addStyle = await editor
+    .getByRole("button", { name: "Добавить веху" })
+    .evaluate((button) => {
+      const style = getComputedStyle(button);
+      return {
+        height: button.getBoundingClientRect().height,
+        fontWeight: style.fontWeight,
+        fontSize: style.fontSize,
+      };
+    });
+  expect(addStyle.height).toBe(48);
+  expect(addStyle.fontWeight).toBe("400");
+  expect(addStyle.fontSize).toBe("15px");
 
   const betaRow = rows.filter({ hasText: "Выдуманная веха Бета" });
   await betaRow.getByRole("checkbox").click();

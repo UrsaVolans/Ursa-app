@@ -122,7 +122,7 @@ export function MilestoneBar({
               ref={cardRef}
               data-slot="milestone-card"
               data-card-positioned={position ? "true" : "false"}
-              className="w-[calc(var(--menu-w-s)-var(--sp-5))]"
+              className="w-mscard-w"
               style={
                 {
                   "--milestone-card-left": `${position?.leftPercent ?? 0}%`,

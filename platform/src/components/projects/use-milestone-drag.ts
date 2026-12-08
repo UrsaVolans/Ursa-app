@@ -103,8 +103,9 @@ export function useMilestoneDrag({
 
     const endDrag = () => {
       if (!drag) return;
-      const { index, to, raf, rows: items } = drag;
+      const { index, dy, step, raf, rows: items } = drag;
       if (raf) cancelAnimationFrame(raf);
+      const to = Math.max(0, Math.min(items.length - 1, index + Math.round(dy / step)));
       const ids = items.map((item) => item.dataset.milestoneId ?? "");
       const [moved] = ids.splice(index, 1);
       if (moved) ids.splice(to, 0, moved);

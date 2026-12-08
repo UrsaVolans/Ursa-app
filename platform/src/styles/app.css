@@ -73,6 +73,11 @@
   --spacing-grab-h: var(--grab-h);
   --spacing-menu-w: var(--menu-w);
   --spacing-menu-w-s: var(--menu-w-s);
+  --spacing-ms-more: var(--ms-more);
+  --spacing-mspop-w: var(--mspop-w);
+  --spacing-mscard-w: var(--mscard-w);
+  --spacing-mspop-offset-x: var(--mspop-offset-x);
+  --spacing-mspop-offset-y: var(--mspop-offset-y);
   --spacing-add-dot: var(--add-dot);
   --spacing-chk: var(--chk);
   --radius-grab: var(--grab-r);
