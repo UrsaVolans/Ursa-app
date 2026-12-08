@@ -56,6 +56,8 @@ export function refreshAll(qc: QueryClient) {
   return Promise.all([
     qc.invalidateQueries({ queryKey: ["coll"] }),
     qc.invalidateQueries({ queryKey: ["planned-days"] }),
+    qc.invalidateQueries({ queryKey: ["task-spheres"] }),
+    qc.invalidateQueries({ queryKey: ["day-time"] }),
   ]);
 }
 

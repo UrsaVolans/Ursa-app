@@ -109,6 +109,7 @@ try {
         {
           id: "seed-task-1",
           title: "Полить рассаду",
+          note: "Сверить полив с https://example.com/garden",
           date: today,
           dayPart: "morning",
           order: 1,
