@@ -4,8 +4,14 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { appDb } from "~/db/client";
-import { type CollName, type ProjectRow, type Row, collections } from "~/data/collections";
-import { projectSpheres, projects } from "~/db/schema";
+import {
+  type CollName,
+  type HabitRow,
+  type ProjectRow,
+  type Row,
+  collections,
+} from "~/data/collections";
+import { habitSpheres, habits, projectSpheres, projects } from "~/db/schema";
 
 export type SaveResult<C extends CollName> =
   | { ok: true; record: Row<C> }
@@ -34,23 +40,49 @@ type Db = {
   insert: ReturnType<typeof appDb>["insert"];
 };
 
-async function sphereIdsByProject(tx: Db, projectIds: string[]): Promise<Map<string, string[]>> {
+type SphereLinkKind = "projectId" | "habitId";
+
+async function sphereIdsByParent(
+  tx: Db,
+  kind: SphereLinkKind,
+  parentIds: string[],
+): Promise<Map<string, string[]>> {
   const map = new Map<string, string[]>();
-  if (!projectIds.length) return map;
+  if (!parentIds.length) return map;
+  if (kind === "projectId") {
+    const rows = await tx
+      .select()
+      .from(projectSpheres)
+      .where(inArray(projectSpheres.projectId, parentIds))
+      .orderBy(asc(projectSpheres.position));
+    for (const r of rows) {
+      const list = map.get(r.projectId) ?? [];
+      list.push(r.sphereId);
+      map.set(r.projectId, list);
+    }
+    return map;
+  }
   const rows = await tx
     .select()
-    .from(projectSpheres)
-    .where(inArray(projectSpheres.projectId, projectIds))
-    .orderBy(asc(projectSpheres.position));
+    .from(habitSpheres)
+    .where(inArray(habitSpheres.habitId, parentIds))
+    .orderBy(asc(habitSpheres.position));
   for (const r of rows) {
-    const list = map.get(r.projectId) ?? [];
+    const list = map.get(r.habitId) ?? [];
     list.push(r.sphereId);
-    map.set(r.projectId, list);
+    map.set(r.habitId, list);
   }
   return map;
 }
 
-function withSpheres(row: typeof projects.$inferSelect, ids: Map<string, string[]>): ProjectRow {
+function withProjectSpheres(
+  row: typeof projects.$inferSelect,
+  ids: Map<string, string[]>,
+): ProjectRow {
+  return { ...row, sphereIds: ids.get(row.id) ?? [] };
+}
+
+function withHabitSpheres(row: typeof habits.$inferSelect, ids: Map<string, string[]>): HabitRow {
   return { ...row, sphereIds: ids.get(row.id) ?? [] };
 }
 
@@ -62,15 +94,34 @@ async function replaceProjectSpheres(tx: Db, projectId: string, sphereIds: strin
     .values(sphereIds.map((sphereId, position) => ({ projectId, sphereId, position })));
 }
 
+async function replaceHabitSpheres(tx: Db, habitId: string, sphereIds: string[]) {
+  await tx.delete(habitSpheres).where(eq(habitSpheres.habitId, habitId));
+  if (!sphereIds.length) return;
+  await tx
+    .insert(habitSpheres)
+    .values(sphereIds.map((sphereId, position) => ({ habitId, sphereId, position })));
+}
+
 export async function listRecords<C extends CollName>(coll: C): Promise<Row<C>[]> {
   if (coll === "projects") {
     const db = appDb();
     const rows = await db.select().from(projects).orderBy(asc(projects.id));
-    const ids = await sphereIdsByProject(
+    const ids = await sphereIdsByParent(
       db,
+      "projectId",
       rows.map((r) => r.id),
     );
-    return rows.map((r) => withSpheres(r, ids)) as Row<C>[];
+    return rows.map((r) => withProjectSpheres(r, ids)) as Row<C>[];
+  }
+  if (coll === "habits") {
+    const db = appDb();
+    const rows = await db.select().from(habits).orderBy(asc(habits.id));
+    const ids = await sphereIdsByParent(
+      db,
+      "habitId",
+      rows.map((r) => r.id),
+    );
+    return rows.map((r) => withHabitSpheres(r, ids)) as Row<C>[];
   }
   const table = tableOf(coll);
   const rows = await appDb().select().from(table).orderBy(asc(table.id));
@@ -97,8 +148,8 @@ export async function saveRecord<C extends CollName>(
         .where(eq(projects.id, draft.id))
         .for("update");
       if (current && isNewer(current.updatedAt, knownUpdatedAt)) {
-        const ids = await sphereIdsByProject(tx, [current.id]);
-        return { ok: false, code: "conflict", record: withSpheres(current, ids) as Row<C> };
+        const ids = await sphereIdsByParent(tx, "projectId", [current.id]);
+        return { ok: false, code: "conflict", record: withProjectSpheres(current, ids) as Row<C> };
       }
       const [saved] = await tx
         .insert(projects)
@@ -109,8 +160,34 @@ export async function saveRecord<C extends CollName>(
         })
         .returning();
       if (spheres) await replaceProjectSpheres(tx, saved!.id, spheres);
-      const ids = await sphereIdsByProject(tx, [saved!.id]);
-      return { ok: true, record: withSpheres(saved!, ids) as Row<C> };
+      const ids = await sphereIdsByParent(tx, "projectId", [saved!.id]);
+      return { ok: true, record: withProjectSpheres(saved!, ids) as Row<C> };
+    });
+  }
+
+  if (coll === "habits") {
+    const { sphereIds, ...rest } = draft as { id: string; sphereIds?: string[] } & Record<
+      string,
+      unknown
+    >;
+    const spheres = Array.isArray(sphereIds) ? sphereIds : undefined;
+    return appDb().transaction(async (tx) => {
+      const [current] = await tx.select().from(habits).where(eq(habits.id, draft.id)).for("update");
+      if (current && isNewer(current.updatedAt, knownUpdatedAt)) {
+        const ids = await sphereIdsByParent(tx, "habitId", [current.id]);
+        return { ok: false, code: "conflict", record: withHabitSpheres(current, ids) as Row<C> };
+      }
+      const [saved] = await tx
+        .insert(habits)
+        .values({ ...rest, createdAt: now, updatedAt: now } as typeof habits.$inferInsert)
+        .onConflictDoUpdate({
+          target: habits.id,
+          set: { ...rest, updatedAt: now } as Partial<typeof habits.$inferInsert>,
+        })
+        .returning();
+      if (spheres) await replaceHabitSpheres(tx, saved!.id, spheres);
+      const ids = await sphereIdsByParent(tx, "habitId", [saved!.id]);
+      return { ok: true, record: withHabitSpheres(saved!, ids) as Row<C> };
     });
   }
 
@@ -145,16 +222,34 @@ export async function removeRecord<C extends CollName>(
       const [current] = await tx.select().from(projects).where(eq(projects.id, id)).for("update");
       if (!current) return { ok: false, code: "not_found" };
       if (isNewer(current.updatedAt, knownUpdatedAt)) {
-        const ids = await sphereIdsByProject(tx, [current.id]);
-        return { ok: false, code: "conflict", record: withSpheres(current, ids) as Row<C> };
+        const ids = await sphereIdsByParent(tx, "projectId", [current.id]);
+        return { ok: false, code: "conflict", record: withProjectSpheres(current, ids) as Row<C> };
       }
       const [saved] = await tx
         .update(projects)
         .set({ deletedAt: now, updatedAt: now })
         .where(eq(projects.id, id))
         .returning();
-      const ids = await sphereIdsByProject(tx, [saved!.id]);
-      return { ok: true, record: withSpheres(saved!, ids) as Row<C> };
+      const ids = await sphereIdsByParent(tx, "projectId", [saved!.id]);
+      return { ok: true, record: withProjectSpheres(saved!, ids) as Row<C> };
+    });
+  }
+
+  if (coll === "habits") {
+    return appDb().transaction(async (tx) => {
+      const [current] = await tx.select().from(habits).where(eq(habits.id, id)).for("update");
+      if (!current) return { ok: false, code: "not_found" };
+      if (isNewer(current.updatedAt, knownUpdatedAt)) {
+        const ids = await sphereIdsByParent(tx, "habitId", [current.id]);
+        return { ok: false, code: "conflict", record: withHabitSpheres(current, ids) as Row<C> };
+      }
+      const [saved] = await tx
+        .update(habits)
+        .set({ deletedAt: now, updatedAt: now })
+        .where(eq(habits.id, id))
+        .returning();
+      const ids = await sphereIdsByParent(tx, "habitId", [saved!.id]);
+      return { ok: true, record: withHabitSpheres(saved!, ids) as Row<C> };
     });
   }
 

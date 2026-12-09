@@ -1,16 +1,22 @@
-// Блоки «Сегодня» во всех режимах группировки — fillTasks() в app/js/today.js (П5.6).
+// Блоки «Сегодня» во всех режимах группировки — fillTasks() в app/js/today.js (П5.6 / П5.12).
 import { useCallback, useRef, useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Round, roundVariants } from "~/components/ui/button";
+import { HabitCard } from "~/components/today/habit-card";
 import { TaskCard } from "~/components/today/task-card";
 import { useTaskDrag, type TaskDropResult } from "~/components/today/use-task-drag";
 import type { Day } from "~/lib/dates";
 import type { GroupMode } from "~/lib/group-mode";
+import type { HabitMarkRecord } from "~/lib/habits";
 import {
+  isBoardHabit,
+  itemDoneForCount,
   prepareGroups,
   tasksForDay,
   type BoardGroupAdd,
+  type BoardHabit,
+  type BoardItem,
   type BoardProject,
   type BoardSphere,
   type BoardTask,
@@ -23,35 +29,52 @@ export function TodayGroups({
   mode,
   filter,
   tasks,
+  habits,
+  habitMarks,
   projects,
   spheres,
   minutesByTask,
   dragEnabled,
   onToggleDone,
   onOpenTask,
+  onOpenHabit,
+  onHabitTap,
+  onHabitMinus,
+  onHabitMark,
   onNewTask,
+  onNewHabit,
   onDrop,
 }: {
   day: Day;
   mode: GroupMode;
   filter: "all" | "tasks" | "habits";
   tasks: BoardTask[];
+  habits: BoardHabit[];
+  habitMarks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
   projects: Map<string, BoardProject>;
   spheres: BoardSphere[];
   minutesByTask: Map<string, number>;
   dragEnabled: boolean;
   onToggleDone: (task: BoardTask) => void;
   onOpenTask: (task: BoardTask) => void;
+  onOpenHabit: (habit: BoardHabit) => void;
+  onHabitTap: (habit: BoardHabit) => void;
+  onHabitMinus: (habit: BoardHabit, step: number) => void;
+  onHabitMark: (habit: BoardHabit) => void;
   onNewTask: (add: BoardGroupAdd) => void;
+  onNewHabit: (add: BoardGroupAdd) => void;
   onDrop: (result: TaskDropResult) => void;
 }) {
   const showTasks = filter !== "habits";
+  const showHabits = filter !== "tasks";
   const habitOnly = filter === "habits";
   const [closed, setClosed] = useState<Partial<Record<string, boolean>>>({});
   const boxRef = useRef<HTMLDivElement>(null);
 
-  const items = showTasks ? tasksForDay(tasks, projects, day) : [];
-  const groups = habitOnly ? [] : prepareGroups(mode, items, day, spheres, projects, false);
+  const dayTasks = showTasks ? tasksForDay(tasks, projects, day) : [];
+  const dayHabits = showHabits ? habits : [];
+  const items: BoardItem[] = [...dayTasks, ...dayHabits];
+  const groups = prepareGroups(mode, items, day, spheres, projects, habitOnly, habitMarks);
 
   const sphereOf = (id: string) => spheres.find((s) => s.id === id && !s.deletedAt && !s.archived);
 
@@ -62,14 +85,14 @@ export function TodayGroups({
     [onDrop],
   );
 
-  useTaskDrag({ boxRef, enabled: dragEnabled && !habitOnly, onDrop: handleDrop });
+  useTaskDrag({ boxRef, enabled: dragEnabled, onDrop: handleDrop });
 
   if (!groups.length && habitOnly) {
     return (
       <div data-slot="parts" data-mode={mode}>
         <div data-slot="part">
           <p data-slot="nowhint">На этот день привычек нет</p>
-          <AddButton onClick={() => onNewTask({ part: "any" })}>Добавить привычку</AddButton>
+          <AddButton onClick={() => onNewHabit({ part: "any" })}>Добавить привычку</AddButton>
         </div>
       </div>
     );
@@ -79,10 +102,11 @@ export function TodayGroups({
     <div ref={boxRef} data-slot="parts" data-mode={mode}>
       {groups.map((g) => {
         const total = g.items.length;
-        const doneTotal = g.items.filter((t) => t.status === "done").length;
+        const doneTotal = g.items.filter((t) => itemDoneForCount(t, day, habitMarks)).length;
         const isClosed = !!closed[g.key];
         const canCollapse = !!g.chev;
         const addLabel = habitOnly ? `Добавить привычку в «${g.title}»` : `Добавить в «${g.title}»`;
+        const onAdd = () => (habitOnly ? onNewHabit(g.add) : onNewTask(g.add));
 
         return (
           <div key={g.key} data-slot="part" data-g={g.key} className={cn(g.dim && "is-later")}>
@@ -110,17 +134,34 @@ export function TodayGroups({
                   </h2>
                 </>
               )}
-              <Round size="m" aria-label={addLabel} onClick={() => onNewTask(g.add)}>
+              <Round size="m" aria-label={addLabel} onClick={onAdd}>
                 <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
             {!isClosed ? (
               <>
-                <AddButton onClick={() => onNewTask(g.add)}>
+                <AddButton onClick={onAdd}>
                   {habitOnly ? "Добавить привычку" : "Добавить задачу"}
                 </AddButton>
                 <div data-slot="tasks" data-list={g.key}>
                   {g.items.map((t) => {
+                    if (isBoardHabit(t)) {
+                      const project = t.projectId ? projects.get(t.projectId) : undefined;
+                      const liveProject = project && !project.deletedAt ? project : undefined;
+                      return (
+                        <HabitCard
+                          key={t.id}
+                          habit={t}
+                          day={day}
+                          marks={habitMarks}
+                          project={liveProject}
+                          onOpen={() => onOpenHabit(t)}
+                          onTap={() => onHabitTap(t)}
+                          onMinus={(step) => onHabitMinus(t, step)}
+                          onOpenMark={() => onHabitMark(t)}
+                        />
+                      );
+                    }
                     const sps = t.sphereIds.map(sphereOf).filter((s): s is BoardSphere => !!s);
                     const project = t.projectId ? projects.get(t.projectId) : undefined;
                     const liveProject = project && !project.deletedAt ? project : undefined;
@@ -166,7 +207,6 @@ function GroupIcon({
   };
   closed: boolean;
 }) {
-  // Сферы (Glow) и проекты — как в прототипе, не трогаем (замечание Халти к #228).
   if (g.sphere) {
     return (
       <span data-slot="part-ic" aria-hidden="true">
@@ -181,7 +221,6 @@ function GroupIcon({
       </span>
     );
   }
-  // Шеврон / Сейчас / Потом / «Без …» — .round в .parthead: btn-m (40), soft, без тени (прототип)
   const soft = roundVariants({ size: "m" });
   if (g.icon === "none" || g.icon === "now" || g.icon === "later") {
     return (
@@ -197,5 +236,4 @@ function GroupIcon({
   );
 }
 
-/** Совместимость: старый вызов onNewTask(part) → add.part. */
 export type { BoardGroupAdd, PartKey };

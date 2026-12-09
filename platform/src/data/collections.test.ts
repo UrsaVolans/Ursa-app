@@ -99,6 +99,50 @@ describe("проверка записи дела", () => {
   });
 });
 
+describe("проверка записи привычки", () => {
+  const habit = collections.habits.record;
+  const mark = collections.habitMarks.record;
+  const good = {
+    id: "test-habit-1",
+    title: "Выдуманная вода",
+    kind: "count" as const,
+    dir: "build" as const,
+    goal: 8,
+    color: "#4CC38A",
+    weekdays: [0, 1, 2, 3, 4],
+    sphereIds: ["test-sphere-1"],
+  };
+
+  test("привычка проходит с sphereIds", () => {
+    expect(habit.parse(good)).toMatchObject({
+      id: "test-habit-1",
+      kind: "count",
+      sphereIds: ["test-sphere-1"],
+    });
+    expect(habit.safeParse({ ...good, kind: "timer" }).success).toBe(false);
+    expect(habit.safeParse({ ...good, weekdays: [] }).success).toBe(false);
+  });
+
+  test("отметка привычки", () => {
+    expect(
+      mark.parse({
+        id: "test-habit-1_2026-12-08",
+        habitId: "test-habit-1",
+        day: "2026-12-08",
+        value: 3,
+        slip: false,
+      }),
+    ).toMatchObject({ value: 3, slip: false });
+    expect(
+      mark.safeParse({
+        id: "x",
+        habitId: "test-habit-1",
+        day: "08-12-2026",
+      }).success,
+    ).toBe(false);
+  });
+});
+
 describe("сверка «изменено»", () => {
   const t = new Date("2026-12-06T10:00:00.000Z");
   test("на сервере новее — конфликт", () => {

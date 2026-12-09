@@ -47,7 +47,8 @@ test("открыть проект из списка: обложка 180px, ви�
   expect(Math.abs(h - 180)).toBeLessThan(1.5);
 
   expect(await page.getByText("Свежая зелень к лету").count()).toBe(1);
-  expect(await page.getByText("Появятся вместе с привычками").count()).toBe(1);
+  expect(await page.locator('[data-slot="pjsec"][data-sec="habits"]').count()).toBe(1);
+  expect(await page.getByText("Появятся вместе с привычками").count()).toBe(0);
   expect(await page.getByRole("button", { name: "Добавить задачу" }).count()).toBe(1);
 
   const slot = page.locator('[data-slot="pjslot"]');

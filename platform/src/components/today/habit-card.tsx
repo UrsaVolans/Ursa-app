@@ -1,0 +1,207 @@
+// Карточка привычки на «Сегодня» — habitCard() в app/js/habits.js (11.2).
+import { useCallback, useRef } from "react";
+import { Icon } from "~/components/icons/icon";
+import { Card } from "~/components/ui/card";
+import { useTapOrHold } from "~/components/today/use-tap-or-hold";
+import type { Day } from "~/lib/dates";
+import { today } from "~/lib/dates";
+import { fmtNum } from "~/lib/format";
+import {
+  habitCount,
+  habitCounted,
+  habitDayPercent,
+  habitDone,
+  habitSlip,
+  habitStep,
+  habitValue,
+  habitWeek,
+  type HabitMarkRecord,
+} from "~/lib/habits";
+import type { BoardHabit, BoardProject } from "~/lib/today-board";
+import { cn } from "~/lib/utils";
+
+export function HabitCard({
+  habit,
+  day,
+  marks,
+  project,
+  onOpen,
+  onTap,
+  onMinus,
+  onOpenMark,
+}: {
+  habit: BoardHabit;
+  day: Day;
+  marks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
+  project?: BoardProject;
+  onOpen: () => void;
+  onTap: () => void;
+  onMinus: (step: number) => void;
+  onOpenMark: () => void;
+}) {
+  const done = habit.dir !== "quit" && habitDone(habitAsDone(habit), day, marks);
+  const slip = habit.dir === "quit" && habitSlip(marks, habit.id, day);
+  const step = habitStep({ kind: habit.habitKind, step: habit.step });
+  const value = habitValue(marks, habit.id, day);
+  const counted = habitCounted({ kind: habit.habitKind });
+  const showMinus = counted && step > 0 && value > 0;
+  const countText = habitCount(
+    {
+      id: habit.id,
+      kind: habit.habitKind,
+      dir: habit.dir,
+      goal: habit.goal,
+      unit: habit.unit,
+    },
+    day,
+    marks,
+  );
+  const todayDay = today();
+  const week = habitWeek(day);
+  const valRef = useRef<HTMLButtonElement>(null);
+  const tap = useCallback(() => onTap(), [onTap]);
+  const hold = useCallback(() => onOpenMark(), [onOpenMark]);
+  useTapOrHold(valRef, tap, counted ? hold : null);
+
+  const aria =
+    (habit.dir === "quit" && !counted
+      ? slip
+        ? "Снять срыв"
+        : "Отметить срыв"
+      : done && habit.habitKind === "yesno"
+        ? "Снять отметку"
+        : "Отметить") +
+    ": " +
+    countText;
+
+  return (
+    <div data-slot="twrap" data-id={habit.id} className={cn(done && "done")}>
+      <Card
+        kind="task"
+        data-habit=""
+        data-id={habit.id}
+        className={cn(
+          "habit-card flex cursor-pointer flex-wrap items-center gap-sp-6 px-sp-7 py-sp-4",
+          done && "is-done",
+          slip && "is-slip",
+        )}
+        style={{ borderColor: habit.color, ["--hc" as string]: habit.color }}
+        onClick={onOpen}
+      >
+        <span data-slot="hic" aria-hidden="true">
+          <Icon name="repeat" size={13} stroke={2.4} />
+        </span>
+        <button
+          type="button"
+          data-slot="tbody"
+          className="min-w-0 flex-1 gap-sp-2"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen();
+          }}
+        >
+          <span data-slot="tt">{habit.title.trim() || "Без названия"}</span>
+          {project && !project.deletedAt ? (
+            <span data-slot="meta">{project.title.trim() || "Без названия"}</span>
+          ) : null}
+        </button>
+        <span data-slot="hright">
+          {showMinus ? (
+            <button
+              type="button"
+              data-slot="hminus"
+              aria-label={
+                habit.habitKind === "count" && step === 1
+                  ? "Убрать один раз"
+                  : `Убрать ${fmtNum(step)}${
+                      habit.habitKind === "time" ? " мин" : habit.unit ? ` ${habit.unit}` : ""
+                    }`
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                onMinus(step);
+              }}
+            >
+              <i>
+                <Icon name="minus" size={14} stroke={2.2} />
+              </i>
+            </button>
+          ) : null}
+          <button
+            ref={valRef}
+            type="button"
+            data-slot="hval"
+            aria-label={aria}
+            aria-pressed={done || slip}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span data-slot="hcount">{countText}</span>
+          </button>
+        </span>
+        <span
+          data-slot="hweek"
+          aria-label="Прогресс по дням недели"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen();
+          }}
+        >
+          {week.map((d) => {
+            const p = habitDayPercent(habitAsFull(habit), d, marks, todayDay);
+            return (
+              <span
+                key={d}
+                data-slot="hday"
+                data-d={d}
+                className={cn(
+                  p === null && "is-off",
+                  d === day && "is-sel",
+                  d === todayDay && "is-today",
+                )}
+              >
+                <i
+                  style={{
+                    width: `${p || 0}%`,
+                    background:
+                      habit.dir === "quit" && habitSlip(marks, habit.id, d)
+                        ? "var(--late)"
+                        : habit.color,
+                  }}
+                />
+              </span>
+            );
+          })}
+        </span>
+      </Card>
+    </div>
+  );
+}
+
+function habitAsDone(h: BoardHabit) {
+  return { id: h.id, dir: h.dir, goal: h.goal, kind: h.habitKind };
+}
+
+function habitAsFull(h: BoardHabit) {
+  return {
+    id: h.id,
+    title: h.title,
+    kind: h.habitKind,
+    dir: h.dir,
+    goal: h.goal,
+    unit: h.unit,
+    step: h.step,
+    weekdays: h.weekdays,
+    dayPart: h.dayPart,
+    color: h.color,
+    sphereIds: h.sphereIds,
+    projectId: h.projectId,
+    archived: h.archived,
+    order: h.order,
+    nowDay: h.nowDay,
+    startDate: h.startDate,
+    endDate: h.endDate,
+    createdAt: h.createdAt,
+    updatedAt: h.updatedAt,
+    deletedAt: h.deletedAt,
+  };
+}

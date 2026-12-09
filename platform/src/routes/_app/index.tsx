@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
+import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
+import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { TodayGroups } from "~/components/today/today-groups";
@@ -12,10 +14,10 @@ import type { TaskDropResult } from "~/components/today/use-task-drag";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
-import type { BoardGroupAdd, BoardTask } from "~/lib/today-board";
+import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // «Сегодня»: шапка, полоса дней (П5.3), группировки и drag (П5.6), шторка дела (П5.5),
-// входящие и автоперенос (П5.7).
+// входящие и автоперенос (П5.7), привычки (П5.12).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -26,6 +28,8 @@ function Today() {
   const [motionNonce, setMotionNonce] = useState(0);
   const [filter, setFilter] = useDayFilter();
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
+  const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
+  const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
   const now = today();
@@ -47,7 +51,18 @@ function Today() {
       projectId: add.projectId,
       now: add.now,
     });
+  const openNewHabit = (add: BoardGroupAdd) =>
+    setHabitSheet({
+      mode: "new",
+      day: selected,
+      part: add.part ?? "any",
+      sphereIds: add.sphereIds,
+      projectId: add.projectId,
+      fromToday: true,
+    });
   const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
+  const openHabit = (habit: BoardHabit) =>
+    setHabitSheet({ mode: "edit", habitId: habit.id, day: selected });
 
   const onDrop = useCallback(
     (result: TaskDropResult) => {
@@ -57,10 +72,10 @@ function Today() {
         fromKey: result.fromKey,
         toKey: result.toKey,
         orderedIds: result.orderedIds,
-        boardTasks: board.tasks,
+        boardItems: [...board.tasks, ...board.habits],
       });
     },
-    [actions, mode, board.tasks],
+    [actions, mode, board.tasks, board.habits],
   );
 
   const openInboxAdd = () => {
@@ -75,6 +90,11 @@ function Today() {
       day: (task.date as Day | null) || now,
       from: "inbox",
     });
+  };
+
+  const onHabitTap = (habit: BoardHabit) => {
+    const res = actions.tapHabit(habit, board.habitMarksById);
+    if (res.openMark) setHabitMark({ habit, day: selected });
   };
 
   return (
@@ -93,13 +113,20 @@ function Today() {
         mode={mode}
         filter={filter}
         tasks={board.tasks}
+        habits={board.habits}
+        habitMarks={board.habitMarksById}
         projects={board.projects}
         spheres={board.spheres}
         minutesByTask={board.minutesByTask}
         dragEnabled={actions.cloud.ok}
         onToggleDone={actions.toggleDone}
         onOpenTask={openEdit}
+        onOpenHabit={openHabit}
+        onHabitTap={onHabitTap}
+        onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+        onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
         onNewTask={openNew}
+        onNewHabit={openNewHabit}
         onDrop={onDrop}
       />
       <DayTotal
@@ -119,9 +146,42 @@ function Today() {
       <TaskSheet
         target={sheet}
         onOpenChange={(o) => !o && setSheet(null)}
+        onOpenHabit={(preset) => {
+          setSheet(null);
+          setHabitSheet({
+            mode: "new",
+            day: selected,
+            part: preset.part,
+            sphereIds: preset.sphereIds,
+            projectId: preset.projectId,
+            title: preset.title,
+            fromToday: true,
+          });
+        }}
         onSaved={(info) => {
           if (info.from === "inbox") setInboxOpen(true);
         }}
+      />
+      <HabitSheet
+        target={habitSheet}
+        onOpenChange={(o) => !o && setHabitSheet(null)}
+        onSwitchToTask={(preset) => {
+          setHabitSheet(null);
+          setSheet({
+            mode: "new",
+            day: selected,
+            part: preset.part,
+            sphereIds: preset.sphereIds,
+            projectId: preset.projectId,
+          });
+        }}
+      />
+      <HabitMarkSheet
+        target={habitMark}
+        marks={board.habitMarksById}
+        cloudOk={actions.cloud.ok}
+        onOpenChange={(o) => !o && setHabitMark(null)}
+        onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
       />
     </section>
   );
