@@ -1,0 +1,13 @@
+node_modules
+dist
+.output
+.tanstack
+.vinxi
+.env
+.env.*
+!.env.example
+e2e
+compare
+Dockerfile
+.dockerignore
+*.md
