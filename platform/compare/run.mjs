@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { open, S, THEMES, APPS } from "./lib.mjs";
-import { SCENARIOS } from "./scenarios.mjs";
+import { NOT_COMPARED, SCENARIOS } from "./scenarios.mjs";
+import { collectMetrics } from "./metrics.mjs";
 const [which, only] = process.argv.slice(2);
 const filter = only ? new RegExp(only) : null;
 const { b, p, errs } = await open(which);
@@ -41,12 +42,17 @@ async function reset() {
   if (await today.count())
     await today.tap({ timeout: 4000 }).catch(() => today.click({ timeout: 4000 }));
   await setSkin("B");
+  // Новая версия при возврате на «Сегодня» возвращает прежнюю прокрутку, прототип — наверх (расхождение
+  // заведено отдельной задачей). Чтобы сценарии начинались с одного и того же места, ставим наверх сами.
+  await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(900);
 }
 
 for (const dir of THEMES) fs.mkdirSync(`${S}/out/${which}/${dir}`, { recursive: true });
 for (const [name, steps, after] of SCENARIOS) {
   if (filter && !filter.test(name)) continue;
+  // Не сравниваются и не снимаются: тап по привычке меняет данные, а повторные прогоны накапливали бы правки.
+  if (NOT_COMPARED.has(name)) continue;
   let failed = "";
   try {
     await reset();
@@ -62,6 +68,12 @@ for (const [name, steps, after] of SCENARIOS) {
     await setSkin(t);
     await p.waitForTimeout(250);
     await p.screenshot({ path: `${S}/out/${which}/${t}/${name}${failed ? "-FAIL" : ""}.png` });
+    // Метрики DOM — в тот же момент, что и снимок: diff.mjs сравнивает их для всех сценариев.
+    if (!failed)
+      fs.writeFileSync(
+        `${S}/out/${which}/${t}/${name}.json`,
+        JSON.stringify(await collectMetrics(p)),
+      );
   }
   await setSkin("B");
   if (after && !failed) {
