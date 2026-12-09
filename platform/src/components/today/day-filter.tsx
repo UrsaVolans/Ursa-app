@@ -1,5 +1,5 @@
 // «Все / Задачи / Привычки» + коробочка входящих (#117, #195).
-import { useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { useInboxCount } from "~/components/today/inbox-sheet";
 import { Segmented } from "~/components/ui/segmented";
@@ -51,7 +51,10 @@ export function DayFilterBar({
 
 /** Состояние фильтра с записью в sessionStorage. */
 export function useDayFilter() {
-  const [filter, setFilter] = useState<DayFilter>(() => readDayFilter());
+  const [filter, setFilter] = useState<DayFilter>("all");
+  useEffect(() => {
+    startTransition(() => setFilter(readDayFilter()));
+  }, []);
   const change = (v: DayFilter) => {
     setFilter(v);
     writeDayFilter(v);

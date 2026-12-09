@@ -1,7 +1,7 @@
 // П5.3 / #191: шапка и полоса дней на «Сегодня». WebKit, iPhone 390×844.
 // Точки (#67), центр и без обрезки по краям (#89). Данные — db:seed (выдуманные).
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Browser, type ConsoleMessage, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { MONTHS } from "../src/lib/format";
 
@@ -181,4 +181,38 @@ test("после прокрутки к краю дни догружаются, �
   await checkCentered(edge!);
   await waitEdgesInside();
   expect(errors).toEqual([]);
+}, 30_000);
+
+test("после перезагрузки сохраняется фильтр без предупреждения гидратации", async () => {
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  const filters = page.getByRole("group", { name: "Фильтр дел и привычек" });
+  await filters.getByRole("button", { name: "Задачи", exact: true }).click();
+
+  const hydrationWarnings: string[] = [];
+  const collectConsoleError = (message: ConsoleMessage) => {
+    if (message.type() !== "error") return;
+    if (/hydrat|didn't match/i.test(message.text())) hydrationWarnings.push(message.text());
+  };
+  page.on("console", collectConsoleError);
+  try {
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+
+    const reloadedFilters = page.getByRole("group", { name: "Фильтр дел и привычек" });
+    await reloadedFilters.waitFor();
+    expect(
+      await reloadedFilters
+        .getByRole("button", { name: "Задачи", exact: true })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      await reloadedFilters
+        .getByRole("button", { name: "Все", exact: true })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+    expect(hydrationWarnings).toEqual([]);
+  } finally {
+    page.off("console", collectConsoleError);
+  }
 }, 30_000);
