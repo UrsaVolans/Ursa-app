@@ -12,7 +12,7 @@ MCP — общий стандарт, по которому агенты (Claude,
 
 Где вставлять адрес:
 
-- **Claude** (сайт и приложение): настройки → Connectors → Add custom connector.
+- **Claude** (сайт и приложение): открыть [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → Add → Custom → Web.
 - **Claude Code:** `claude mcp add --transport http ursa https://ursa.sansart.me/mcp`, потом в сессии `/mcp` → Authenticate.
 - **ChatGPT:** `chatgpt.com/plugins` → Add.
 - **Codex:** `codex mcp add ursa --url https://ursa.sansart.me/mcp`, потом `codex mcp login ursa`.
