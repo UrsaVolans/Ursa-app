@@ -1,0 +1,32 @@
+// Всё, что нужно инструментам /mcp (#177), одним чтением. Только select.
+import { appDb } from "~/db/client";
+import { taskSpheres, timeEntries } from "~/db/schema";
+import type { AgentData } from "~/lib/agent-view";
+import { listRecords } from "~/server/records";
+
+export async function loadAgentData(): Promise<AgentData> {
+  const db = appDb();
+  const [tasks, habits, habitMarks, projects, spheres, milestones, notes, links, times] =
+    await Promise.all([
+      listRecords("tasks"),
+      listRecords("habits"),
+      listRecords("habitMarks"),
+      listRecords("projects"),
+      listRecords("spheres"),
+      listRecords("milestones"),
+      listRecords("projectNotes"),
+      db.select().from(taskSpheres),
+      db.select().from(timeEntries),
+    ]);
+  return {
+    tasks,
+    habits,
+    habitMarks,
+    projects,
+    spheres,
+    milestones,
+    notes,
+    taskSpheres: links,
+    timeEntries: times,
+  };
+}

@@ -35,17 +35,31 @@ function withSecurityHeaders(response: Response): Response {
   return res;
 }
 
+// Вход для агентов (#177): свой пропуск — ключ в заголовке, cookie там не действуют,
+// поэтому ни вход по паролю, ни защита от чужих сайтов к нему не относятся.
+const AGENT_PATH = "/mcp";
+
 // Серверные функции и любые изменения (POST и т. п.) — только со своей страницы.
 const csrfMiddleware = createCsrfMiddleware({
   filter: ({ handlerType, request }) =>
-    handlerType === "serverFn" || (request.method !== "GET" && request.method !== "HEAD"),
+    handlerType === "serverFn" ||
+    (request.method !== "GET" &&
+      request.method !== "HEAD" &&
+      new URL(request.url).pathname !== AGENT_PATH),
 });
 
 const authMiddleware = createMiddleware().server(
   async ({ request, pathname, handlerType, next }) => {
-    const signedIn = await sessionIsValid(requestToken(request));
     const isPage = handlerType === "router";
     const isRead = request.method === "GET" || request.method === "HEAD";
+
+    if (isPage && pathname === AGENT_PATH) return withSecurityHeaders((await next()).response);
+    // Агенты ищут здесь вход через OAuth. Его нет — честное «не найдено», а не страница входа.
+    if (isPage && pathname.startsWith("/.well-known/")) {
+      return new Response("Not found", { status: 404, headers: SECURITY_HEADERS });
+    }
+
+    const signedIn = await sessionIsValid(requestToken(request));
 
     // Уже вошли — страница входа не нужна.
     if (signedIn && isPage && isRead && pathname === "/login") return redirect("/");

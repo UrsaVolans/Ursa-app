@@ -107,3 +107,42 @@
   color: var(--ink2);
   line-height: 1.5;
 }
+
+/* Раздел «Агенты» (#177): строка ключа и показ нового ключа. */
+[data-slot="agent-row"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-7);
+  border-radius: var(--r-m);
+  background: var(--gray-soft);
+}
+
+[data-slot="agent-row"] span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-slot="agent-row"] small {
+  display: block;
+  color: var(--ink3);
+  font-size: var(--fs-small);
+}
+
+[data-slot="agent-row"] button {
+  background: transparent;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+[data-slot="agent-code"] {
+  display: block;
+  padding: var(--sp-7);
+  border-radius: var(--r-m);
+  background: var(--gray-soft);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}

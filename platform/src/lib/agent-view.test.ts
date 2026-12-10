@@ -1,0 +1,132 @@
+import { describe, expect, test } from "bun:test";
+import {
+  type AgentData,
+  dayView,
+  inboxView,
+  projectView,
+  searchTasks,
+  spheresView,
+} from "./agent-view";
+
+// Всё выдуманное. Лишние поля записей тестам не нужны, поэтому приводим типы.
+const at = new Date("2026-12-01T10:00:00Z");
+const base = { createdAt: at, updatedAt: at, deletedAt: null };
+
+function task(id: string, extra: Record<string, unknown> = {}) {
+  return {
+    ...base,
+    id,
+    title: id,
+    note: "",
+    projectId: null,
+    date: "2026-12-10",
+    dayPart: "any",
+    order: null,
+    status: "open",
+    carriedCount: 0,
+    nowDay: null,
+    ...extra,
+  };
+}
+
+function project(id: string, extra: Record<string, unknown> = {}) {
+  return {
+    ...base,
+    id,
+    title: id,
+    vision: "",
+    cover: "data:image/png;base64,SECRETPICTURE",
+    year: 2026,
+    deadline: null,
+    status: "active",
+    nextTaskId: null,
+    links: [],
+    order: null,
+    sphereIds: [],
+    ...extra,
+  };
+}
+
+const data = {
+  tasks: [
+    task("вечером", { dayPart: "evening" }),
+    task("утром", { dayPart: "morning" }),
+    task("удалено", { deletedAt: at }),
+    task("отменено", { status: "cancelled" }),
+    task("из замороженного", { projectId: "замороженный" }),
+    task("без даты", { date: null }),
+    task("в проекте", { projectId: "сад", date: "2026-12-11", note: "купить семена" }),
+  ],
+  projects: [project("сад"), project("замороженный", { status: "frozen" })],
+  habits: [
+    {
+      ...base,
+      id: "вода",
+      title: "вода",
+      kind: "count",
+      dir: "build",
+      goal: 3,
+      unit: "стакана",
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      dayPart: "any",
+      projectId: null,
+      archived: false,
+      startDate: "2026-12-01",
+      endDate: null,
+      sphereIds: ["здоровье"],
+    },
+  ],
+  habitMarks: [{ ...base, id: "вода_2026-12-10", habitId: "вода", day: "2026-12-10", value: 3 }],
+  spheres: [
+    { ...base, id: "здоровье", title: "Здоровье", includes: "сон", vision: "", order: 1 },
+    { ...base, id: "старая", title: "Старая", includes: "", vision: "", order: 2, archived: true },
+  ],
+  milestones: [
+    { ...base, id: "м1", projectId: "сад", title: "посадить", order: 1, achieved: null },
+  ],
+  notes: [
+    { ...base, id: "з1", projectId: "сад", date: "2026-12-09", text: "взошло", photoId: "ф1" },
+  ],
+  taskSpheres: [{ taskId: "утром", sphereId: "здоровье", position: 0 }],
+  timeEntries: [{ taskId: "в проекте", day: "2026-12-09", minutes: 45, deletedAt: null }],
+} as unknown as AgentData;
+
+describe("что видит агент", () => {
+  test("день: те же дела, что на «Сегодня», по частям дня, и привычки с отметками", () => {
+    const view = dayView(data, "2026-12-10", "2026-12-10");
+    expect(view.isToday).toBe(true);
+    expect(view.tasks.map((t) => t.title)).toEqual(["утром", "вечером"]);
+    expect(view.tasks[0]).toMatchObject({ part: "Утро", spheres: ["Здоровье"] });
+    expect(view.habits).toEqual([
+      expect.objectContaining({ title: "вода", done: true, value: 3, goal: 3 }),
+    ]);
+  });
+
+  test("входящие и «когда-нибудь»", () => {
+    const view = inboxView(data);
+    expect(view.someday.map((t) => t.title)).toEqual(["без даты"]);
+    expect(view.inbox.map((t) => t.title)).toContain("вечером");
+    // со сферой — уже не во входящих
+    expect(view.inbox.map((t) => t.title)).not.toContain("утром");
+  });
+
+  test("поиск по заметке и по периоду; отменённые — только если спросить", () => {
+    expect(searchTasks(data, { query: "СЕМЕНА" }).tasks.map((t) => t.title)).toEqual(["в проекте"]);
+    expect(searchTasks(data, { from: "2026-12-11", to: "2026-12-11" }).total).toBe(1);
+    expect(searchTasks(data, {}).tasks.map((t) => t.title)).not.toContain("отменено");
+    expect(searchTasks(data, { status: "cancelled" }).total).toBe(1);
+  });
+
+  test("проект целиком — без картинок", () => {
+    const view = projectView(data, "сад")!;
+    expect(view).toMatchObject({ title: "сад", openTasks: 1, minutesSpent: 45 });
+    expect(view.milestones.map((m) => m.title)).toEqual(["посадить"]);
+    expect(view.notes).toEqual([{ date: "2026-12-09", text: "взошло", hasPhoto: true }]);
+    expect(JSON.stringify(view)).not.toContain("SECRETPICTURE");
+    expect(projectView(data, "нет такого")).toBeNull();
+  });
+
+  test("сферы — без архивных", () => {
+    expect(spheresView(data).spheres.map((s) => s.title)).toEqual(["Здоровье"]);
+  });
+});

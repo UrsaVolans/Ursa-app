@@ -1,0 +1,216 @@
+// Что видит агент через /mcp (#177). Правила «что показывать» берём те же, что у экранов,
+// чтобы агент и приложение отвечали одинаково. Картинки (обложки, фото) не отдаём.
+import type { HabitRow, ProjectRow, Row } from "~/data/collections";
+import { type Day, today } from "./dates";
+import {
+  habitDone,
+  habitOnDay,
+  habitSlip,
+  habitValue,
+  liveHabits,
+  type HabitMarkRecord,
+} from "./habits";
+import { isInboxTask, isSomedayTask } from "./inbox";
+import { liveProjects, projectStats, projectTaskBuckets, projectYear, statusOf } from "./projects";
+import { isNow, PART_KEYS, PARTS, tasksForDay } from "./today-board";
+
+export type AgentData = {
+  tasks: Row<"tasks">[];
+  habits: HabitRow[];
+  habitMarks: Row<"habitMarks">[];
+  projects: ProjectRow[];
+  spheres: Row<"spheres">[];
+  milestones: Row<"milestones">[];
+  notes: Row<"projectNotes">[];
+  taskSpheres: { taskId: string; sphereId: string; position: number }[];
+  timeEntries: { taskId: string; day: string; minutes: number; deletedAt: Date | null }[];
+};
+
+export const SEARCH_LIMIT = 100;
+const PROJECT_LIST_LIMIT = 50;
+
+type Task = Row<"tasks"> & { sphereIds: string[] };
+
+function index(data: AgentData) {
+  const spheres = new Map(data.spheres.map((s) => [s.id, s]));
+  const projects = new Map(data.projects.map((p) => [p.id, p]));
+
+  const sphereIds = new Map<string, string[]>();
+  for (const l of data.taskSpheres.slice().sort((a, b) => a.position - b.position)) {
+    sphereIds.set(l.taskId, [...(sphereIds.get(l.taskId) ?? []), l.sphereId]);
+  }
+  const tasks: Task[] = data.tasks.map((t) => ({ ...t, sphereIds: sphereIds.get(t.id) ?? [] }));
+
+  const minutes = new Map<string, number>();
+  for (const e of data.timeEntries) {
+    if (!e.deletedAt) minutes.set(e.taskId, (minutes.get(e.taskId) ?? 0) + e.minutes);
+  }
+
+  const sphereTitles = (ids: readonly string[]) => {
+    const titles = ids.flatMap((id) => {
+      const s = spheres.get(id);
+      return s && !s.deletedAt ? [s.title] : [];
+    });
+    return titles.length ? titles : undefined;
+  };
+  const projectTitle = (id: string | null) => {
+    const p = id ? projects.get(id) : undefined;
+    return p && !p.deletedAt ? p.title : undefined;
+  };
+
+  const task = (t: Task) => ({
+    id: t.id,
+    title: t.title,
+    note: t.note || undefined,
+    date: t.date ?? undefined,
+    part: partName(t.dayPart),
+    status: t.status,
+    now: isNow(t) || undefined,
+    project: projectTitle(t.projectId),
+    spheres: sphereTitles(t.sphereIds),
+    minutesSpent: minutes.get(t.id) || undefined,
+    timesMoved: t.carriedCount || undefined,
+  });
+
+  return { spheres, projects, tasks, minutes, task, sphereTitles, projectTitle };
+}
+
+function partName(key: string): string {
+  const i = (PART_KEYS as readonly string[]).indexOf(key);
+  return PARTS[i < 0 ? PARTS.length - 1 : i]!;
+}
+
+const partRank = (key: string) => {
+  const i = (PART_KEYS as readonly string[]).indexOf(key);
+  return i < 0 ? PART_KEYS.length : i;
+};
+
+/** Дела и привычки одного дня — то же, что на экране «Сегодня». */
+export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
+  const ix = index(data);
+  const tasks = (tasksForDay(ix.tasks, ix.projects, day) as Task[]).sort(
+    (a, b) => partRank(a.dayPart) - partRank(b.dayPart) || (a.order ?? 1000) - (b.order ?? 1000),
+  );
+  const marks: HabitMarkRecord[] = data.habitMarks;
+  const habits = (liveHabits(data.habits) as HabitRow[])
+    .filter((h) => habitOnDay(h, day, marks))
+    .map((h) => ({
+      id: h.id,
+      title: h.title,
+      part: partName(h.dayPart),
+      // «Бросить»: сделанного не бывает, бывает срыв.
+      ...(h.dir === "quit"
+        ? { quitting: true, slipped: habitSlip(marks, h.id, day) }
+        : { done: habitDone(h, day, marks) }),
+      ...(h.kind === "yesno"
+        ? {}
+        : {
+            value: habitValue(marks, h.id, day),
+            goal: h.goal,
+            unit: h.kind === "time" ? "мин" : h.unit || undefined,
+          }),
+      project: ix.projectTitle(h.projectId),
+      spheres: ix.sphereTitles(h.sphereIds),
+    }));
+  return { day, isToday: day === nowDay, tasks: tasks.map(ix.task), habits };
+}
+
+/** «Входящие» и «Когда-нибудь» — как в шторке приложения. */
+export function inboxView(data: AgentData) {
+  const ix = index(data);
+  return {
+    inbox: ix.tasks.filter((t) => isInboxTask(t, ix.spheres)).map(ix.task),
+    someday: ix.tasks.filter((t) => isSomedayTask(t, ix.projects)).map(ix.task),
+  };
+}
+
+export type TaskSearch = {
+  query?: string;
+  from?: Day;
+  to?: Day;
+  status?: "open" | "done" | "cancelled";
+};
+
+/** Поиск по делам: слова, период, статус. Без статуса — всё, кроме отменённых. */
+export function searchTasks(data: AgentData, search: TaskSearch) {
+  const ix = index(data);
+  const q = search.query?.trim().toLowerCase();
+  const found = ix.tasks
+    .filter(
+      (t) =>
+        !t.deletedAt &&
+        (search.status ? t.status === search.status : t.status !== "cancelled") &&
+        (!search.from || (!!t.date && t.date >= search.from)) &&
+        (!search.to || (!!t.date && t.date <= search.to)) &&
+        (!q || `${t.title}\n${t.note}`.toLowerCase().includes(q)),
+    )
+    .sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+  return { total: found.length, tasks: found.slice(0, SEARCH_LIMIT).map(ix.task) };
+}
+
+function projectSummary(ix: ReturnType<typeof index>, p: ProjectRow) {
+  const stats = projectStats(p.id, ix.tasks, ix.minutes);
+  return {
+    id: p.id,
+    title: p.title,
+    status: statusOf(p),
+    year: projectYear(p),
+    deadline: p.deadline ?? undefined,
+    spheres: ix.sphereTitles(p.sphereIds),
+    openTasks: ix.tasks.filter((t) => !t.deletedAt && t.projectId === p.id && t.status === "open")
+      .length,
+    doneTasks: stats.done,
+    minutesSpent: stats.min,
+  };
+}
+
+export function projectsView(data: AgentData) {
+  const ix = index(data);
+  return { projects: liveProjects(data.projects).map((p) => projectSummary(ix, p)) };
+}
+
+/** Один проект целиком: видение, дела, вехи, заметки. null — нет такого. */
+export function projectView(data: AgentData, id: string) {
+  const ix = index(data);
+  const p = liveProjects(data.projects).find((x) => x.id === id);
+  if (!p) return null;
+  const buckets = projectTaskBuckets(
+    p,
+    ix.tasks.filter((t) => t.projectId === p.id),
+  );
+  return {
+    ...projectSummary(ix, p),
+    vision: p.vision || undefined,
+    links: p.links.length ? p.links : undefined,
+    nextStep: buckets.next ? ix.task(buckets.next) : undefined,
+    planned: buckets.dated.map(ix.task),
+    someday: buckets.someday.map(ix.task),
+    recentlyDone: buckets.done.slice(0, PROJECT_LIST_LIMIT).map(ix.task),
+    milestones: data.milestones
+      .filter((m) => !m.deletedAt && m.projectId === p.id)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((m) => ({ title: m.title, achieved: m.achieved ?? undefined })),
+    notes: data.notes
+      .filter((n) => !n.deletedAt && n.projectId === p.id)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, PROJECT_LIST_LIMIT)
+      .map((n) => ({ date: n.date, text: n.text, hasPhoto: !!n.photoId || undefined })),
+    habits: liveHabits(data.habits)
+      .filter((h) => h.projectId === p.id && !h.archived)
+      .map((h) => h.title),
+  };
+}
+
+export function spheresView(data: AgentData) {
+  return {
+    spheres: data.spheres
+      .filter((s) => !s.deletedAt && !s.archived)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((s) => ({
+        id: s.id,
+        title: s.title,
+        includes: s.includes || undefined,
+        vision: s.vision || undefined,
+      })),
+  };
+}
