@@ -4,11 +4,13 @@ import { Icon } from "~/components/icons/icon";
 import { ProjectCard } from "~/components/projects/project-card";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
-import { useRecords } from "~/data/use-data";
+import { useCollection, useRecords } from "~/data/use-data";
+import { useProjectMinutes } from "~/data/use-project-time";
 import {
   STATUS_SECTIONS,
   currentYear,
   liveProjects,
+  projectStats,
   projectYear,
   statusOf,
   type ProjView,
@@ -28,6 +30,8 @@ export function ProjectList({
   afterActive?: ReactNode;
 }) {
   const { save } = useRecords("projects");
+  const tasks = useCollection("tasks").data ?? [];
+  const minutesByTask = useProjectMinutes();
   const cy = currentYear();
   const inYear = liveProjects(projects).filter((p) => projectYear(p, cy) === year);
   const active = inYear.filter((p) => statusOf(p) === "active");
@@ -54,13 +58,20 @@ export function ProjectList({
 
   const grid = view === "grid";
   const listSlot = grid ? "pgrid" : "plist";
+  const card = (p: ProjectRow) => (
+    <ProjectCard
+      key={p.id}
+      project={p}
+      spheres={spheres}
+      stats={projectStats(p.id, tasks, minutesByTask)}
+      grid={grid}
+    />
+  );
 
   return (
     <>
       <div ref={listRef} data-slot={listSlot}>
-        {active.map((p) => (
-          <ProjectCard key={p.id} project={p} spheres={spheres} grid={grid} />
-        ))}
+        {active.map(card)}
         {!active.length ? <p data-slot="nowhint">В {year} году активных проектов нет</p> : null}
       </div>
       {afterActive}
@@ -97,9 +108,7 @@ export function ProjectList({
             </button>
             {open ? (
               <div data-slot={listSlot} className="mt-sp-2">
-                {items.map((p) => (
-                  <ProjectCard key={p.id} project={p} spheres={spheres} grid={grid} />
-                ))}
+                {items.map(card)}
               </div>
             ) : null}
           </div>

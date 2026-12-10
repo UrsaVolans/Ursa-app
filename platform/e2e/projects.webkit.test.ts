@@ -46,6 +46,25 @@ test("шапка, виды, активный проект из seed", async () =
   await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).waitFor();
 }, 30_000);
 
+test("на карточке те же время и число дел, что на экране проекта (#256)", async () => {
+  const nums = page
+    .locator("[data-project-card]")
+    .filter({ hasText: "Огород на балконе" })
+    .locator(".pnums em");
+  // Минуты приезжают отдельным запросом: ждём, пока вместо «--» появится время.
+  await nums.first().filter({ hasText: /\d/ }).waitFor();
+  const [time, done] = await nums.allTextContents();
+
+  await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).click();
+  const stats = page.locator('[data-slot="pjstats"] b');
+  await stats.first().filter({ hasText: /\d/ }).waitFor();
+  expect((await stats.allTextContents()).slice(0, 2)).toEqual([time!, done!]);
+
+  await page.goto(BASE + "/projects");
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="yrs"] button[aria-pressed="true"]').waitFor();
+}, 30_000);
+
 test("переключатель вида: крупные ↔ сетка", async () => {
   await page.getByRole("button", { name: "Сетка в две колонки" }).click();
   expect(await page.locator('[data-slot="pgrid"] [data-project-card]').count()).toBeGreaterThan(0);

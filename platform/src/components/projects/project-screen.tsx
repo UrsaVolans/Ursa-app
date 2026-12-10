@@ -25,9 +25,9 @@ import { Button, Round } from "~/components/ui/button";
 import { Segmented } from "~/components/ui/segmented";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
-import { listProjectTimeMinutes } from "~/data/today-data";
 import { requestAutoshiftAgain } from "~/data/use-autoshift";
-import { RELOAD_MS, useCloud, useCollection, useRecords } from "~/data/use-data";
+import { useCloud, useCollection, useRecords } from "~/data/use-data";
+import { useProjectMinutes } from "~/data/use-project-time";
 import { taskSpheresQuery, useTodayActions } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { dayLabelShort, fmtMin } from "~/lib/format";
@@ -52,7 +52,6 @@ import type { BoardProject, BoardSphere, BoardTask } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
-const LOAD_TIMEOUT_MS = 10_000;
 
 /** Нажатая кнопка статуса: фон, рамка и цвет статуса. Через aria-pressed:, чтобы перебить
  * aria-pressed:bg-sel у Round и bg-gray-soft у Button (tailwind-merge оставит наше). */
@@ -64,20 +63,6 @@ const PRESSED = {
     "border-2 border-transparent aria-pressed:border-st-cancelled-line aria-pressed:bg-st-cancelled-bg aria-pressed:text-late",
 } as const;
 
-function projectTimeQuery(projectId: string) {
-  return {
-    queryKey: ["project-time", projectId] as const,
-    queryFn: ({ signal }: { signal: AbortSignal }) =>
-      listProjectTimeMinutes({
-        data: { projectId },
-        signal: AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]),
-      }),
-    staleTime: RELOAD_MS,
-    refetchOnWindowFocus: true,
-    retry: false,
-  };
-}
-
 export function ProjectScreen({ projectId }: { projectId: string }) {
   const projectsQ = useCollection("projects");
   const spheresQ = useCollection("spheres");
@@ -86,7 +71,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const marksQ = useCollection("habitMarks");
   const linksQ = useQuery(taskSpheresQuery);
   const habitActions = useTodayActions(today());
-  const timeQ = useQuery(projectTimeQuery(projectId));
+  const minutesByTask = useProjectMinutes(projectId);
   const projects = useRecords("projects");
   const tasksRec = useRecords("tasks");
   const cloud = useCloud(["projects", "tasks", "habits", "habitMarks", "spheres", "milestones"]);
@@ -145,14 +130,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
         sphereIds: spheresByTask.get(t.id) ?? [],
       }));
   }, [tasksQ.data, projectId, spheresByTask]);
-
-  const minutesByTask = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const e of timeQ.data ?? []) {
-      if (e.minutes > 0) map.set(e.taskId, e.minutes);
-    }
-    return map;
-  }, [timeQ.data]);
 
   const boardSpheres: BoardSphere[] = useMemo(
     () =>

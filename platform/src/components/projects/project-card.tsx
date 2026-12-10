@@ -9,11 +9,11 @@ import {
   PROJECT_STATUSES,
   deadlineDaysWord,
   deadlineRing,
-  emptyStats,
   mainSphere,
   okCover,
   pastelGradient,
   statusOf,
+  type ProjectStats,
 } from "~/lib/projects";
 import { SPHERE_COLORS } from "~/lib/spheres";
 import { cn } from "~/lib/utils";
@@ -25,10 +25,12 @@ const C = 2 * Math.PI * 22.5;
 export function ProjectCard({
   project,
   spheres,
+  stats,
   grid,
 }: {
   project: ProjectRow;
   spheres: Row<"spheres">[];
+  stats: ProjectStats;
   grid: boolean;
 }) {
   const navigate = useNavigate();
@@ -39,7 +41,6 @@ export function ProjectCard({
   const tone = useCoverTone(hasCover ? project.cover : null);
   const usePastel = !hasCover || tone.failed;
   const ring = deadlineRing(project);
-  const stats = emptyStats();
   const bg = usePastel ? pastelGradient(color) : `url("${project.cover}")`;
 
   return (
