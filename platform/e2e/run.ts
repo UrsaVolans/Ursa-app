@@ -9,6 +9,8 @@ import postgres from "postgres";
 const TEST_DB = "ursa_e2e";
 const PORT = 3100;
 const PASSWORD = "ursa-e2e-password";
+// Выдуманный секрет для подключения агентов, только для тестов.
+const AUTH_SECRET = "ursa-e2e-auth-secret-not-a-real-one-0000";
 
 async function main() {
   if (process.env.E2E_URL) return runTests(process.env.E2E_URL, process.env);
@@ -28,7 +30,13 @@ async function main() {
   await test.unsafe("drop schema if exists ursa cascade");
   await test.end();
 
-  const env = { ...process.env, DATABASE_URL: testUrl, URSA_PASSWORD: PASSWORD };
+  const env = {
+    ...process.env,
+    DATABASE_URL: testUrl,
+    URSA_PASSWORD: PASSWORD,
+    URSA_AUTH_SECRET: AUTH_SECRET,
+    URSA_URL: `http://127.0.0.1:${PORT}`,
+  };
   for (const script of ["db:migrate", "db:seed"]) await run(["bun", "run", script], env);
 
   const server = Bun.spawn(

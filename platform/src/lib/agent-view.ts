@@ -85,6 +85,13 @@ const partRank = (key: string) => {
   return i < 0 ? PART_KEYS.length : i;
 };
 
+/** Одно дело так, как его видит агент, — чтобы показать результат после изменения. */
+export function taskView(data: AgentData, id: string) {
+  const ix = index(data);
+  const found = ix.tasks.find((t) => t.id === id && !t.deletedAt);
+  return found ? ix.task(found) : null;
+}
+
 /** Дела и привычки одного дня — то же, что на экране «Сегодня». */
 export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
   const ix = index(data);

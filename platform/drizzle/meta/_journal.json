@@ -15,6 +15,13 @@
       "when": 1796921287518,
       "tag": "0001_slimy_bishop",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796924761901,
+      "tag": "0002_agent_oauth",
+      "breakpoints": true
     }
   ]
 }

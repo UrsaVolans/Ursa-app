@@ -18,6 +18,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDiaryRouteImport } from './routes/_app/diary'
 import { Route as AppSpheresRouteImport } from './routes/_app/spheres'
+import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects.index'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects.$projectId'
 
@@ -65,6 +66,11 @@ const AppSpheresRoute = AppSpheresRouteImport.update({
   path: '/spheres',
   getParentRoute: () => AppRoute,
 } as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/diary': typeof AppDiaryRoute
   '/spheres': typeof AppSpheresRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/projects/': typeof AppProjectsIndexRoute
 }
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/diary': typeof AppDiaryRoute
   '/spheres': typeof AppSpheresRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/projects': typeof AppProjectsIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/_app/diary': typeof AppDiaryRoute
   '/_app/spheres': typeof AppSpheresRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/diary'
     | '/spheres'
+    | '/oauth/consent'
     | '/projects/$projectId'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/diary'
     | '/spheres'
+    | '/oauth/consent'
     | '/'
     | '/projects/$projectId'
     | '/projects'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/_app/diary'
     | '/_app/spheres'
+    | '/oauth/consent'
     | '/_app/'
     | '/_app/projects/$projectId'
     | '/_app/projects/'
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   LogoutRoute: typeof LogoutRoute
   McpRoute: typeof McpRoute
+  OauthConsentRoute: typeof OauthConsentRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSpheresRouteImport
       parentRoute: typeof AppRoute
     }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/projects/': {
       id: '/_app/projects/'
       path: '/projects'
@@ -270,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   LogoutRoute: LogoutRoute,
   McpRoute: McpRoute,
+  OauthConsentRoute: OauthConsentRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

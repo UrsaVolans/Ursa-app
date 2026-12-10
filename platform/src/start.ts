@@ -7,6 +7,7 @@ import {
   createStart,
 } from "@tanstack/react-start";
 import { requestToken, sessionIsValid } from "~/server/auth";
+import { handleConsentRequest, handleOAuth, handleOAuthLogin } from "~/server/oauth";
 
 // Без входа доступны только вход, выход, проверка «жив ли сервер», иконки и манифест —
 // телефон берёт иконки сам, без cookie (как в прототипе).
@@ -35,9 +36,15 @@ function withSecurityHeaders(response: Response): Response {
   return res;
 }
 
-// Вход для агентов (#177): свой пропуск — ключ в заголовке, cookie там не действуют,
-// поэтому ни вход по паролю, ни защита от чужих сайтов к нему не относятся.
+// Вход для агентов (#177). Сюда обращаются серверы агентов: свой пропуск — токен, cookie
+// там не действуют, поэтому ни вход по паролю, ни защита от чужих сайтов к ним не относятся.
 const AGENT_PATH = "/mcp";
+const AGENT_POSTS = new Set([
+  AGENT_PATH,
+  "/auth/oauth2/token",
+  "/auth/oauth2/revoke",
+  "/auth/oauth2/register",
+]);
 
 // Серверные функции и любые изменения (POST и т. п.) — только со своей страницы.
 const csrfMiddleware = createCsrfMiddleware({
@@ -45,7 +52,7 @@ const csrfMiddleware = createCsrfMiddleware({
     handlerType === "serverFn" ||
     (request.method !== "GET" &&
       request.method !== "HEAD" &&
-      new URL(request.url).pathname !== AGENT_PATH),
+      !AGENT_POSTS.has(new URL(request.url).pathname)),
 });
 
 const authMiddleware = createMiddleware().server(
@@ -53,10 +60,18 @@ const authMiddleware = createMiddleware().server(
     const isPage = handlerType === "router";
     const isRead = request.method === "GET" || request.method === "HEAD";
 
-    if (isPage && pathname === AGENT_PATH) return withSecurityHeaders((await next()).response);
-    // Агенты ищут здесь вход через OAuth. Его нет — честное «не найдено», а не страница входа.
-    if (isPage && pathname.startsWith("/.well-known/")) {
-      return new Response("Not found", { status: 404, headers: SECURITY_HEADERS });
+    if (isPage) {
+      if (pathname === AGENT_PATH) return withSecurityHeaders((await next()).response);
+      // Подключение агента по OAuth: где вход, выдача и обновление токенов.
+      if (pathname.startsWith("/auth/") || pathname.startsWith("/.well-known/")) {
+        return withSecurityHeaders(await handleOAuth(request));
+      }
+      if (pathname === "/oauth/login") {
+        return withSecurityHeaders(await handleOAuthLogin(request));
+      }
+      if (pathname === "/oauth/consent-request") {
+        return withSecurityHeaders(handleConsentRequest(request));
+      }
     }
 
     const signedIn = await sessionIsValid(requestToken(request));

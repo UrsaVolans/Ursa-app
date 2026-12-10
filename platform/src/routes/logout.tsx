@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { clearedCookie, deleteSession, isHttps, requestToken } from "~/server/auth";
+import { endOwnerSessions } from "~/server/oauth";
 
 // Выход: стираем сессию в базе и cookie в браузере, дальше — снова вход.
 // Только POST, как в прототипе: обычная ссылка не должна выкидывать из приложения.
@@ -8,6 +9,7 @@ export const Route = createFileRoute("/logout")({
     handlers: {
       POST: async ({ request }) => {
         await deleteSession(requestToken(request));
+        await endOwnerSessions();
         return new Response(null, {
           status: 303,
           headers: {

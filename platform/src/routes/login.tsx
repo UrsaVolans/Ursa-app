@@ -22,10 +22,17 @@ type MessageCode = keyof typeof MESSAGES;
 const MAX_BODY = 10_000;
 const FAIL_PAUSE_MS = 800;
 
-function back(code: MessageCode): Response {
+// Куда вернуться после входа. Только на подключение агента (#177) — на чужой адрес нельзя.
+const NEXT = /^\/oauth\/login\?[\x21-\x7e]*$/;
+const safeNext = (value: unknown): string | undefined =>
+  typeof value === "string" && NEXT.test(value) ? value : undefined;
+const nextParam = (next: string | undefined) => (next ? `next=${encodeURIComponent(next)}` : "");
+
+function back(code: MessageCode, next: string | undefined): Response {
+  const location = ["/login?e=" + code, nextParam(next)].filter(Boolean).join("&");
   return new Response(null, {
     status: 303,
-    headers: { Location: `/login?e=${code}`, "Cache-Control": "no-store" },
+    headers: { Location: location, "Cache-Control": "no-store" },
   });
 }
 
@@ -40,8 +47,9 @@ async function readPassword(request: Request): Promise<string | null> {
 }
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>): { e?: MessageCode } => ({
+  validateSearch: (search: Record<string, unknown>): { e?: MessageCode; next?: string } => ({
     e: typeof search.e === "string" && search.e in MESSAGES ? (search.e as MessageCode) : undefined,
+    next: safeNext(search.next),
   }),
   head: () => ({
     meta: [{ title: "Ursa App" }],
@@ -50,21 +58,22 @@ export const Route = createFileRoute("/login")({
     handlers: {
       POST: async ({ request }) => {
         const ip = clientIp(request);
-        if (loginGuard().blocked(ip)) return back("many");
+        const next = safeNext(new URL(request.url).searchParams.get("next"));
+        if (loginGuard().blocked(ip)) return back("many", next);
 
         const expected = configuredPassword();
         if (!expected) {
           console.error("URSA_PASSWORD не задан или короче 10 символов — вход закрыт.");
-          return back("off");
+          return back("off", next);
         }
 
         const password = await readPassword(request);
-        if (password === null) return back("fail");
+        if (password === null) return back("fail", next);
 
         if (!passwordMatches(password, expected)) {
           loginGuard().fail(ip);
           await new Promise((r) => setTimeout(r, FAIL_PAUSE_MS));
-          return back("wrong");
+          return back("wrong", next);
         }
 
         loginGuard().success(ip);
@@ -72,7 +81,7 @@ export const Route = createFileRoute("/login")({
         return new Response(null, {
           status: 303,
           headers: {
-            Location: "/",
+            Location: next ?? "/",
             "Set-Cookie": sessionCookie(token, isHttps(request)),
             "Cache-Control": "no-store",
           },
@@ -84,7 +93,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const { e } = Route.useSearch();
+  const { e, next } = Route.useSearch();
   // Страница входа в прототипе своя, отдельная — всегда в цветах темы B, какая бы тема ни была.
   return (
     <main
@@ -93,7 +102,7 @@ function LoginPage() {
     >
       <form
         method="post"
-        action="/login"
+        action={next ? `/login?${nextParam(next)}` : "/login"}
         className="w-full max-w-login-width rounded-card bg-card px-sp-9 py-login-pad text-center shadow-card"
       >
         <img src="/icon-192.png?v=4" alt="" className="size-login-icon rounded-md" />
