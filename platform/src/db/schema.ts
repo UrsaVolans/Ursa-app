@@ -8,18 +8,15 @@ import {
   index,
   integer,
   jsonb,
-  pgSchema,
   primaryKey,
   smallint,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { stamp, ursa } from "./pg";
 
-export const ursa = pgSchema("ursa");
-
-const stamp = (name?: string) =>
-  name ? timestamp(name, { withTimezone: true }) : timestamp({ withTimezone: true });
+export { ursa };
+export * from "./oauth-schema";
 
 /** Общие поля каждой записи: постоянный номер, создано / изменено, удаление — пометкой. */
 const record = {
@@ -281,7 +278,7 @@ export const sessions = ursa.table(
   (t) => [index().on(t.expiresAt)],
 );
 
-/** Ключи агентов для /mcp (#177). Сам ключ не храним — только его SHA-256. Отозвать = удалить строку. */
+/** Больше не используется: вход агентов по ключам заменён на OAuth (#177). Таблицу не удаляем без «да» Марины. */
 export const agentKeys = ursa.table("agent_keys", {
   id: text().primaryKey(),
   name: text().notNull(),

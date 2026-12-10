@@ -8,6 +8,7 @@ import { projectSpheres, tasks, taskSpheres, timeEntries } from "~/db/schema";
 import { isDay } from "~/lib/dates";
 import type { TimeEntry } from "~/lib/today-board";
 import { recordId } from "~/data/collections";
+import { replaceTaskSpheres } from "~/server/task-spheres";
 
 const shortErrors = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
@@ -68,19 +69,7 @@ export const setTaskSphereLinks = createServerFn({ method: "POST" })
       .strict(),
   )
   .handler(async ({ data }) => {
-    const db = appDb();
-    await db.transaction(async (tx) => {
-      await tx.delete(taskSpheres).where(eq(taskSpheres.taskId, data.taskId));
-      const ids = [...new Set(data.sphereIds)];
-      if (!ids.length) return;
-      await tx.insert(taskSpheres).values(
-        ids.map((sphereId, position) => ({
-          taskId: data.taskId,
-          sphereId,
-          position,
-        })),
-      );
-    });
+    await replaceTaskSpheres(data.taskId, data.sphereIds);
     return { ok: true as const };
   });
 

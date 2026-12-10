@@ -1,6 +1,6 @@
 # Ursa App (новая версия): TanStack Start на Bun. Корневой Dockerfile — прототипа, его не трогаем.
 # Сборка идёт из папки platform/ (Dokploy: путь сборки `platform`, Dockerfile — `Dockerfile`).
-# Секреты (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN) в образ не попадают: только в настройках Dokploy.
+# Секреты (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN, URSA_AUTH_SECRET) в образ не попадают: только в настройках Dokploy.
 
 FROM oven/bun:1.4.5-alpine AS build
 WORKDIR /app

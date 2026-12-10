@@ -31,7 +31,7 @@
 | [platform/](platform) | **Сама Урса** (TanStack Start + Bun + Drizzle + Postgres) |
 | [app/](app), [server/](server) | Прототип — образец. Заморожен целиком: ни функций, ни багфиксов |
 | [docs/deploy.md](docs/deploy.md) | Как Урса выкачена на сервер и как откатиться |
-| [docs/mcp.md](docs/mcp.md) | Как подключить агента к Урсе (пока только чтение) |
+| [docs/mcp.md](docs/mcp.md) | Как подключить агента к Урсе |
 | [docs/local-setup.md](docs/local-setup.md) | Как запустить новую платформу у себя на маке |
 | [docs/tech-plan.md](docs/tech-plan.md) | Технический план по шагам — **главная версия здесь** |
 | [docs/stack-decisions.md](docs/stack-decisions.md) | Почему выбран именно этот стек |
