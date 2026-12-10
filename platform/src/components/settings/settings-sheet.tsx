@@ -18,6 +18,7 @@ import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
+import { AgentsSection } from "./agents-section";
 
 /** Тема уже стоит на <html> (её отдаёт сервер), поэтому читаем её, а не мигаем на B. */
 function initialSkin(): Skin {
@@ -254,6 +255,7 @@ export function SettingsSheet({
           Стереть всё
         </Button>
       </div>
+      <AgentsSection closeSheet={() => onOpenChange(false)} />
       <p className="mt-sp-8 text-small leading-[1.5] text-ink3">{status}</p>
     </Sheet>
   );

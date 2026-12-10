@@ -281,6 +281,15 @@ export const sessions = ursa.table(
   (t) => [index().on(t.expiresAt)],
 );
 
+/** Ключи агентов для /mcp (#177). Сам ключ не храним — только его SHA-256. Отозвать = удалить строку. */
+export const agentKeys = ursa.table("agent_keys", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  tokenHash: text().notNull().unique(),
+  createdAt: stamp().notNull().defaultNow(),
+  lastUsedAt: stamp(),
+});
+
 /** Всё из файла «Скачать всё», чему нет своей таблицы (старые ящики notes, habitLogs) — чтобы перенос ничего не терял (#174). */
 export const leftovers = ursa.table(
   "leftovers",
