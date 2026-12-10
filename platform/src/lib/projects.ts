@@ -159,11 +159,6 @@ export function statusOf(p: { status?: ProjectStatus | null }): ProjectStatus {
 
 export type ProjectStats = { min: number; done: number };
 
-/** Пока дел нет в слое данных — пустые счётчики (-- на карточке списка). */
-export function emptyStats(): ProjectStats {
-  return { min: 0, done: 0 };
-}
-
 const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
 
 /**

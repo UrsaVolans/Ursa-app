@@ -1,7 +1,7 @@
 // Данные экрана «Сегодня» (П5.4): связи дело↔сфера и минуты за день.
 // time_entries — составной ключ, поэтому запись минут — отдельная функция, не коллекция.
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { appDb } from "~/db/client";
 import { projectSpheres, tasks, taskSpheres, timeEntries } from "~/db/schema";
@@ -145,10 +145,11 @@ export const setTaskSpent = createServerFn({ method: "POST" })
     return { ok: true as const, minutes };
   });
 
-/** Сумма минут по делам проекта за все дни (плашки «Затрачено» / «Завершено»). */
+/** Сумма минут по делам за все дни: одного проекта (плашки «Затрачено» / «Завершено»)
+ * или, без projectId, всех проектов сразу (числа на карточках списка). */
 export const listProjectTimeMinutes = createServerFn({ method: "GET" })
   .middleware([shortErrors])
-  .validator(z.object({ projectId: recordId }).strict())
+  .validator(z.object({ projectId: recordId.optional() }).strict())
   .handler(async ({ data }): Promise<{ taskId: string; minutes: number }[]> => {
     const rows = await appDb()
       .select({
@@ -159,7 +160,7 @@ export const listProjectTimeMinutes = createServerFn({ method: "GET" })
       .innerJoin(tasks, eq(tasks.id, timeEntries.taskId))
       .where(
         and(
-          eq(tasks.projectId, data.projectId),
+          data.projectId ? eq(tasks.projectId, data.projectId) : isNotNull(tasks.projectId),
           isNull(timeEntries.deletedAt),
           isNull(tasks.deletedAt),
         ),
