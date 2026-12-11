@@ -1,5 +1,6 @@
 // Карточка дела на «Сегодня» — taskCard() в app/js/today.js.
 // −15м / +15м / «…» — в шторке (П5.5); тап по карточке открывает шторку.
+// Повтор (#84): ⟳ рядом с названием; пропущенный раз — бледный, без зачёркивания.
 import { Icon } from "~/components/icons/icon";
 import { Card } from "~/components/ui/card";
 import { NoteText } from "~/components/today/note-text";
@@ -46,7 +47,7 @@ export function TaskCard({
       data-id={task.id}
       data-open={dragOpen === undefined ? undefined : dragOpen ? "1" : "0"}
       data-has-date={dragHasDate === undefined ? undefined : dragHasDate ? "1" : "0"}
-      className={cn(done && "done", task.note.trim() && "hasnote")}
+      className={cn(done && "done", task.missed && "missed", task.note.trim() && "hasnote")}
     >
       <Card
         kind="task"
@@ -74,7 +75,14 @@ export function TaskCard({
           {done ? <Icon name="check" size={11} stroke={3.2} /> : null}
         </button>
         <div data-slot="tbody" className="min-w-0 flex-1">
-          <span data-slot="tt">{title}</span>
+          <span data-slot="tt">
+            {title}
+            {task.repeat ? (
+              <span data-slot="trep" role="img" aria-label="повторяется">
+                <Icon name="repeat" size={14} stroke={2} />
+              </span>
+            ) : null}
+          </span>
           <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
         </div>
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}

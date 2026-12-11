@@ -1,5 +1,6 @@
 // Шторка дела (#taskEd) — создание и правка (П5.5 / #193).
 // Образец: app/js/task-card.js. Календарь «С датой» — showPicker (#94).
+// Повтор (#84): «Повторять» в «…»; правка серии меняет только будущие разы (src/lib/repeat.ts).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,12 +20,14 @@ import {
 import { Segmented } from "~/components/ui/segmented";
 import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
-import type { Draft } from "~/data/collections";
+import { RepeatPicker } from "~/components/today/repeat-picker";
+import type { Draft, Row } from "~/data/collections";
 import { saveRecordFn } from "~/data/server-fns";
 import { listProjectSphereLinks, setTaskSpent, setTaskSphereLinks } from "~/data/today-data";
 import {
   CONFLICT_TEXT,
   collectionQuery,
+  draftOf,
   errorCode,
   RELOAD_MS,
   useCloud,
@@ -39,6 +42,15 @@ import { linkAutoTitle, linksInText } from "~/lib/links";
 import { openDatePicker } from "~/lib/show-picker";
 import { liveSpheres } from "~/lib/spheres";
 import { inInboxSheet } from "~/lib/inbox";
+import {
+  cleanRule,
+  editFromDay,
+  planRepeatEdit,
+  repeatLabel,
+  type RepeatRule,
+  sameRule,
+  toggleDay,
+} from "~/lib/repeat";
 import {
   dateForWhen,
   nextOrderInPart,
@@ -67,6 +79,9 @@ export type TaskSheetTarget =
       from?: "inbox";
     }
   | { mode: "edit"; taskId: string; day: Day; from?: "inbox" };
+
+/** Дело с повтором: есть правило и начало серии. */
+type SeriesRow = Row<"tasks"> & { repeat: RepeatRule; date: Day };
 
 export type TaskSheetSaveInfo = {
   from?: "inbox";
@@ -226,8 +241,12 @@ function TaskSheetForm({
   const [order, setOrder] = useState(() => ordered0.order);
   const [timeOpen, setTimeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [repeat, setRepeat] = useState<RepeatRule | null>(editing?.repeat ?? null);
+  const [view, setView] = useState<"form" | "repeat">("form");
+  // Уже повторяющееся дело: его дата — начало серии, а шторка открыта на одном разе (day).
+  const series = editing?.repeat && editing.date ? (editing as SeriesRow) : null;
 
-  const spentDay = (editing?.date || date || day) as Day;
+  const spentDay = (series ? day : editing?.date || date || day) as Day;
   const timeEntries =
     (qc.getQueryData(dayTimeQuery(spentDay).queryKey) as
       | { taskId: string; minutes: number; deletedAt?: unknown }[]
@@ -338,6 +357,10 @@ function TaskSheetForm({
     }
     if (busy) return;
     setBusy(true);
+    if (series) {
+      await saveSeries(series, trimmed);
+      return;
+    }
     const id = editing?.id ?? newId();
     const dayPart = part;
     const needOrder = !editing || editing.dayPart !== dayPart || editing.date !== date;
@@ -363,6 +386,18 @@ function TaskSheetForm({
       orderP: editing?.orderP ?? null,
       orderN: editing?.orderN ?? null,
     };
+    if (repeat) {
+      // Дело становится повторяющимся: начало серии — его дата (без даты — этот день).
+      draft.repeat = cleanRule(repeat);
+      draft.date = date ?? day;
+      draft.firstPlannedDate = draft.date;
+      if (editing?.status === "done") {
+        // Сделанное дело — сделанный первый раз серии.
+        draft.status = "open";
+        draft.doneAt = null;
+        draft.repeatDone = editing.date ? [editing.date] : [];
+      }
+    }
 
     try {
       const known = editing?.updatedAt ?? null;
@@ -427,13 +462,165 @@ function TaskSheetForm({
     }
   };
 
+  /** Сохранить запись дела; false — не получилось (тост уже показан). */
+  const put = async (record: Draft<"tasks">, known: Date | null) => {
+    const res = await saveRecordFn({ data: { coll: "tasks", record, knownUpdatedAt: known } });
+    if (res.ok) return true;
+    if (res.code === "conflict") toast(CONFLICT_TEXT);
+    else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+    await refreshBoard();
+    return false;
+  };
+
+  /**
+   * Правка дела с повтором (#84): название, заметка, часть дня, проект, сферы и повтор меняются
+   * у будущих разов. Если у серии есть прошлое, она делится: старое дело заканчивается накануне
+   * и остаётся с прошлыми и сделанными разами, будущее — новое дело с правкой.
+   */
+  const saveSeries = async (task: SeriesRow, trimmed: string) => {
+    try {
+      const rule = repeat ? cleanRule(repeat) : null;
+      const fields = {
+        title: trimmed || task.title,
+        note: note.trim(),
+        dayPart: part,
+        projectId: projectId || null,
+      };
+      const sameSpheres =
+        spheres.size === initialSelected.length && initialSelected.every((sid) => spheres.has(sid));
+      const changed =
+        fields.title !== task.title ||
+        fields.note !== task.note ||
+        fields.dayPart !== task.dayPart ||
+        fields.projectId !== task.projectId ||
+        !sameSpheres ||
+        !sameRule(rule, task.repeat);
+
+      let timeTaskId = task.id;
+      if (changed) {
+        const todayTime = (
+          (qc.getQueryData(dayTimeQuery(now).queryKey) as
+            | { taskId: string; minutes: number; deletedAt?: unknown }[]
+            | undefined) ?? []
+        ).some((e) => e.taskId === task.id && !e.deletedAt && e.minutes > 0);
+        const todayTouched = todayTime || (spentDay === now && delta !== 0);
+        const plan = planRepeatEdit(task, rule, editFromDay(task, now, todayTouched));
+
+        if (plan.kind === "inPlace") {
+          const ok = await put(
+            {
+              ...draftOf<"tasks">(task),
+              ...fields,
+              repeat: rule,
+              status: "open",
+              doneAt: null,
+              order:
+                part !== task.dayPart
+                  ? nextOrderInPart(tasksQ.data ?? [], task.date, part, task.id)
+                  : task.order,
+            },
+            task.updatedAt,
+          );
+          if (!ok) return;
+          await setTaskSphereLinks({ data: { taskId: task.id, sphereIds: [...spheres] } });
+        } else {
+          // Прошлое — у старого дела: серия кончилась, дело «сделано» целиком.
+          const okOld = await put(
+            {
+              ...draftOf<"tasks">(task),
+              repeat: plan.old.repeat,
+              repeatDone: plan.old.repeatDone,
+              repeatSkip: plan.old.repeatSkip,
+              status: "done",
+              doneAt: task.doneAt ?? new Date(),
+            },
+            task.updatedAt,
+          );
+          if (!okOld) return;
+          const nextId = newId();
+          const okNew = await put(
+            {
+              ...draftOf<"tasks">(task),
+              ...fields,
+              id: nextId,
+              date: plan.next.date,
+              repeat: plan.next.repeat,
+              repeatDone: plan.next.repeatDone,
+              repeatSkip: plan.next.repeatSkip,
+              status: "open",
+              doneAt: null,
+              rating: null,
+              nowDay: null,
+              firstPlannedDate: plan.next.date,
+              carriedCount: 0,
+              order: nextOrderInPart(tasksQ.data ?? [], plan.next.date, part, nextId),
+            },
+            null,
+          );
+          if (!okNew) return;
+          await setTaskSphereLinks({ data: { taskId: nextId, sphereIds: [...spheres] } });
+          if (spentDay >= plan.from) timeTaskId = nextId;
+        }
+      }
+      if (delta) {
+        await setTaskSpent({
+          data: { taskId: timeTaskId, day: spentDay, minutes: baseSpent + delta },
+        });
+      }
+      await refreshBoard();
+      onClose();
+      onSaved?.({ from: target.from, editing: true, stillInInbox: false });
+    } catch (e) {
+      console.error(e);
+      toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** «Перенести на завтра» у раза повтора: раз уходит из своего дня, на завтра — разовое дело. */
+  const moveOccurrence = async (task: Row<"tasks">) => {
+    const tom = addDays(now, 1);
+    const copyId = newId();
+    const okCopy = await put(
+      {
+        ...draftOf<"tasks">(task),
+        id: copyId,
+        date: tom,
+        repeat: null,
+        repeatDone: [],
+        repeatSkip: [],
+        status: "open",
+        doneAt: null,
+        rating: null,
+        nowDay: null,
+        firstPlannedDate: tom,
+        carriedCount: 0,
+        order: nextOrderInPart(tasksQ.data ?? [], tom, task.dayPart, copyId),
+      },
+      null,
+    );
+    if (!okCopy) return;
+    await setTaskSphereLinks({ data: { taskId: copyId, sphereIds: sphereIdsOf(task.id) } });
+    const okSkip = await put(
+      { ...draftOf<"tasks">(task), repeatSkip: toggleDay(task.repeatSkip, day) },
+      task.updatedAt,
+    );
+    if (!okSkip) return;
+    await refreshBoard();
+    onClose();
+    toast("Этот раз перенесён на завтра");
+  };
+
   const onDelete = async () => {
     if (!editing) return;
     const snapshot = editing;
     onClose();
     const ok = await confirm({
       title: `Удалить «${snapshot.title || ""}»?`,
-      text: "Дело уйдёт из всех списков. Вернуть можно из бэкапа или файла.",
+      text: snapshot.repeat
+        ? "Дело с повтором уйдёт из всех дней, и из прошлых тоже. Вернуть можно из бэкапа или файла."
+        : "Дело уйдёт из всех списков. Вернуть можно из бэкапа или файла.",
       yes: "Удалить",
       danger: true,
     });
@@ -444,6 +631,10 @@ function TaskSheetForm({
 
   const onTomorrow = async () => {
     if (!editing || !cloud.ok) return;
+    if (series) {
+      await moveOccurrence(series);
+      return;
+    }
     const tom = addDays(now, 1);
     const res = await saveRecordFn({
       data: {
@@ -477,6 +668,20 @@ function TaskSheetForm({
       toast(CONFLICT_TEXT);
     }
   };
+
+  if (view === "repeat") {
+    return (
+      <RepeatPicker
+        value={repeat}
+        day={series ? day : (date ?? day)}
+        onDone={(rule) => {
+          setRepeat(rule);
+          if (rule && !date) setDate(day);
+          setView("form");
+        }}
+      />
+    );
+  }
 
   return (
     <div data-slot="task-ed">
@@ -565,10 +770,16 @@ function TaskSheetForm({
                   </span>
                 </MenuItem>
               ) : null}
-              <MenuItem onSelect={() => void onTomorrow()}>
-                <Icon name="tomorrow" size={20} />
-                <span>Перенести на завтра</span>
+              <MenuItem onSelect={() => setView("repeat")}>
+                <Icon name="repeat" size={20} />
+                <span>Повторять</span>
               </MenuItem>
+              {!series || day <= now ? (
+                <MenuItem onSelect={() => void onTomorrow()}>
+                  <Icon name="tomorrow" size={20} />
+                  <span>{series ? "Перенести этот раз на завтра" : "Перенести на завтра"}</span>
+                </MenuItem>
+              ) : null}
               <MenuItem danger onSelect={() => void onDelete()}>
                 <Icon name="trash" size={20} />
                 <span>Удалить</span>
@@ -662,7 +873,26 @@ function TaskSheetForm({
       ) : null}
 
       <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Когда</p>
-      <div data-slot="whenrow" className="mb-sp-4 flex flex-wrap gap-sp-4">
+      {repeat ? (
+        <div data-slot="whenrow" className="mb-sp-4 flex flex-wrap gap-sp-4">
+          <button
+            type="button"
+            data-slot="repeat-chip"
+            aria-label={`Повтор: ${repeatLabel(repeat, series ? series.date : (date ?? day))}`}
+            className="flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-sel px-sp-7 text-ui font-semibold text-white"
+            onClick={() => setView("repeat")}
+          >
+            <Icon name="repeat" size={20} className="text-white" />
+            <span className="truncate">
+              {repeatLabel(repeat, series ? series.date : (date ?? day))}
+            </span>
+          </button>
+        </div>
+      ) : null}
+      <div
+        data-slot="whenrow"
+        className={cn("mb-sp-4 flex flex-wrap gap-sp-4", series && "hidden")}
+      >
         {(
           [
             ["today", "Сегодня"],

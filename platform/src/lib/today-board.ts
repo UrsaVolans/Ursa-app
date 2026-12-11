@@ -1,11 +1,12 @@
 // Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194, #200).
 // Образец — fillTasks / groupsFor / dropPatch / renderTotal в app/js/today.js.
 // #118: время у дел вне списка дня — бледные строки под итогом (решение Марины 05.12).
-import type { Day } from "./dates";
+import { type Day, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
 import type { HabitDir, HabitKind } from "./habits";
 import { habitDone } from "./habits";
+import { type RepeatRule, repeatShownOn, repeatStateOn } from "./repeat";
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
@@ -30,6 +31,16 @@ export type BoardTask = {
   deletedAt: Date | string | null;
   createdAt: Date | string;
   sphereIds: string[];
+  /** Повтор (#84): правило, сделанные и перенесённые разы. */
+  repeat?: RepeatRule | null;
+  repeatDone?: readonly Day[] | null;
+  repeatSkip?: readonly Day[] | null;
+  /** Раз повтора на доске: его день. date и status у такой карточки — этого раза. */
+  repeatDay?: Day;
+  /** Раз повтора на доске: начало серии (date самого дела). */
+  repeatStart?: Day;
+  /** Раз повтора прошёл и не сделан — карточка гаснет, но без зачёркивания. */
+  missed?: boolean;
 };
 
 /** Привычка на доске «Сегодня» — в тех же группах, что и дела (11.2). */
@@ -101,15 +112,33 @@ export function isInactiveTask(
 }
 
 /** Дела выбранного дня для списка (без удалённых, отменённых и неактивных проектов). */
-export function tasksForDay(
-  tasks: readonly BoardTask[],
+/**
+ * Дела дня. Дело с повтором (#84) — своим разом в каждый день по расписанию: дата — этот день,
+ * статус — сделан ли этот раз (статус самой серии не важен).
+ */
+export function tasksForDay<T extends BoardTask>(
+  tasks: readonly T[],
   projects: ReadonlyMap<string, BoardProject>,
   day: Day,
-): BoardTask[] {
-  return tasks.filter(
-    (t) =>
-      !t.deletedAt && t.status !== "cancelled" && t.date === day && !isInactiveTask(t, projects),
-  );
+  now: Day = todayDay(),
+): T[] {
+  const out: T[] = [];
+  for (const t of tasks) {
+    if (t.deletedAt || t.status === "cancelled" || isInactiveTask(t, projects)) continue;
+    if (t.repeat) {
+      if (!repeatShownOn(t, day)) continue;
+      const state = repeatStateOn(t, day, now);
+      out.push({
+        ...t,
+        date: day,
+        status: state === "done" ? "done" : "open",
+        repeatDay: day,
+        repeatStart: t.date!,
+        missed: state === "missed" || undefined,
+      });
+    } else if (t.date === day) out.push(t);
+  }
+  return out;
 }
 
 export type PartGroup = {

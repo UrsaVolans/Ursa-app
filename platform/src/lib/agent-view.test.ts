@@ -56,6 +56,12 @@ const data = {
     task("из замороженного", { projectId: "замороженный" }),
     task("без даты", { date: null }),
     task("в проекте", { projectId: "сад", date: "2026-12-11", note: "купить семена" }),
+    task("зарядка", {
+      date: "2026-12-01",
+      dayPart: "any",
+      repeat: { unit: "day", every: 1, count: 30 },
+      repeatDone: ["2026-12-10"],
+    }),
   ],
   projects: [project("сад"), project("замороженный", { status: "frozen" })],
   habits: [
@@ -95,11 +101,23 @@ describe("что видит агент", () => {
   test("день: те же дела, что на «Сегодня», по частям дня, и привычки с отметками", () => {
     const view = dayView(data, "2026-12-10", "2026-12-10");
     expect(view.isToday).toBe(true);
-    expect(view.tasks.map((t) => t.title)).toEqual(["утром", "вечером"]);
+    expect(view.tasks.map((t) => t.title)).toEqual(["утром", "вечером", "зарядка"]);
     expect(view.tasks[0]).toMatchObject({ part: "Утро", spheres: ["Здоровье"] });
     expect(view.habits).toEqual([
       expect.objectContaining({ title: "вода", done: true, value: 3, goal: 3 }),
     ]);
+  });
+
+  test("дело с повтором (#84): в каждый день своим разом, с подписью повтора", () => {
+    const on = (d: string) =>
+      dayView(data, d, "2026-12-10").tasks.find((t) => t.title === "зарядка");
+    expect(on("2026-12-10")).toMatchObject({
+      date: "2026-12-10",
+      status: "done",
+      repeat: "Каждый день · 30 раз",
+    });
+    expect(on("2026-12-12")).toMatchObject({ date: "2026-12-12", status: "open" });
+    expect(on("2026-11-30")).toBeUndefined();
   });
 
   test("входящие и «когда-нибудь»", () => {

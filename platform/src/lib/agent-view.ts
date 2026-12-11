@@ -12,6 +12,7 @@ import {
 } from "./habits";
 import { isInboxTask, isSomedayTask } from "./inbox";
 import { liveProjects, projectStats, projectTaskBuckets, projectYear, statusOf } from "./projects";
+import { repeatLabel } from "./repeat";
 import { isNow, PART_KEYS, PARTS, tasksForDay } from "./today-board";
 
 export type AgentData = {
@@ -29,7 +30,7 @@ export type AgentData = {
 export const SEARCH_LIMIT = 100;
 const PROJECT_LIST_LIMIT = 50;
 
-type Task = Row<"tasks"> & { sphereIds: string[] };
+type Task = Row<"tasks"> & { sphereIds: string[]; repeatStart?: string };
 
 function index(data: AgentData) {
   const spheres = new Map(data.spheres.map((s) => [s.id, s]));
@@ -70,6 +71,8 @@ function index(data: AgentData) {
     spheres: sphereTitles(t.sphereIds),
     minutesSpent: minutes.get(t.id) || undefined,
     timesMoved: t.carriedCount || undefined,
+    // Повтор (#84): «Каждый день · 21 раз». В get_day у такого дела статус — этого дня.
+    repeat: t.repeat ? repeatLabel(t.repeat, t.repeatStart ?? t.date) : undefined,
   });
 
   return { spheres, projects, tasks, minutes, task, sphereTitles, projectTitle };

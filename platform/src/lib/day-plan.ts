@@ -1,6 +1,7 @@
 // Точка над будущим днём с открытыми делами (#67 / П5.3).
 // Как paintDayDots / dayHasPlan / inactiveTask в app/js/today.js: привычки не считаются;
 // сделанные, отменённые, удалённые и дела неактивного проекта — тоже.
+// Повторы дел (#84) точку не зажигают — решение Марины 02.12.
 import type { Day } from "./dates";
 
 export type PlanTask = {
@@ -8,6 +9,8 @@ export type PlanTask = {
   status: string;
   date: string | null | undefined;
   projectId?: string | null;
+  /** Правило повтора (#84): дело с повтором точку не зажигает. */
+  repeat?: unknown;
 };
 
 export type PlanProject = {
@@ -29,7 +32,11 @@ export function isInactiveTask(
 /** Открытое дело с датой, которое зажигает точку. */
 export function dayHasPlan(task: PlanTask, projects: ReadonlyMap<string, PlanProject>): boolean {
   return (
-    !task.deletedAt && task.status === "open" && !!task.date && !isInactiveTask(task, projects)
+    !task.deletedAt &&
+    task.status === "open" &&
+    !!task.date &&
+    !task.repeat &&
+    !isInactiveTask(task, projects)
   );
 }
 

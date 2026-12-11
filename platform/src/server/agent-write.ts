@@ -8,6 +8,7 @@ import { habitMarks, habits, projects, spheres, tasks } from "~/db/schema";
 import { type Day, today } from "~/lib/dates";
 import { habitMarkId, markPatch } from "~/lib/habits";
 import { newId } from "~/lib/id";
+import { repeatShownOn, seriesOver, toggleDay } from "~/lib/repeat";
 import { nextOrderInPart } from "~/lib/task-sheet";
 import type { PartKey } from "~/lib/today-board";
 import { listRecords, saveRecord } from "~/server/records";
@@ -94,10 +95,25 @@ export async function addTask(input: NewTask): Promise<string> {
 
 export async function setTaskDone(id: string, done: boolean, now = new Date()) {
   const row = await liveTask(id);
+  if (row.repeat) return setRepeatDoneToday(row, done, now);
   if ((row.status === "done") === done) return;
   await save(
     "tasks",
     { ...draftOf(row), status: done ? "done" : "open", doneAt: done ? now : null },
+    row.updatedAt,
+  );
+}
+
+/** Дело с повтором (#84): отмечается сегодняшний раз, как тап по кружку в приложении. */
+async function setRepeatDoneToday(row: Row<"tasks">, done: boolean, now: Date) {
+  const day = today(now);
+  if (!repeatShownOn(row, day)) throw new Refusal("У этого дела с повтором сегодня нет раза.");
+  if (row.repeatDone.includes(day) === done) return;
+  const repeatDone = toggleDay(row.repeatDone, day);
+  const over = seriesOver({ ...row, repeatDone }, day);
+  await save(
+    "tasks",
+    { ...draftOf(row), repeatDone, status: over ? "done" : "open", doneAt: over ? now : null },
     row.updatedAt,
   );
 }
@@ -112,6 +128,11 @@ export type TaskMove = {
 /** Перенести: на другой день или часть дня, в другой проект, в другие сферы. */
 export async function moveTask(id: string, move: TaskMove) {
   const row = await liveTask(id);
+  if (row.repeat) {
+    throw new Refusal(
+      "Это дело с повтором: перенести один раз или поменять повтор можно только в приложении.",
+    );
+  }
   await checkProject(move.projectId);
   await checkSpheres(move.sphereIds);
 
