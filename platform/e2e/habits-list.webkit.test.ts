@@ -1,7 +1,7 @@
 // 11.3 / #6: «Все привычки» и архив — кнопка в фильтре «Привычки», список, архив и «Вернуть».
 // WebKit, iPhone 390×844. Данные — db:seed (выдуманные). E2E_SHOTS=<папка> — снимки экрана.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -12,6 +12,13 @@ const NAME = "Выдуманная растяжка e2e";
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
+
+/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+async function sheetSettled(ed: Locator) {
+  await ed.evaluate((el) =>
+    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
+  );
+}
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -128,6 +135,7 @@ test("добавить привычку из списка", async () => {
   await page.locator('[data-g="active"] [data-slot="add"]').click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   expect(await ed.locator('[data-slot="kindsw"]').count()).toBe(0);
   await ed.getByPlaceholder("Название привычки").fill(NAME);
   await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
@@ -145,6 +153,7 @@ test("«В архив» в шторке убирает привычку в ар�
   await page.getByRole("button", { name: "Настройки привычки" }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   const sw = ed.getByRole("switch", { name: /В архив/ });
   await sw.click();
   expect(await sw.getAttribute("aria-checked")).toBe("true");
