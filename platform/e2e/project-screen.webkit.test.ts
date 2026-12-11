@@ -94,16 +94,20 @@ test("открыть проект из списка: обложка 180px, ви�
   expect(sphOrder.filter((x) => x !== "ws")).toEqual(["dot", "text", "dot"]);
 }, 45_000);
 
-const PRESSED: Record<"done" | "frozen" | "cancelled", { bg: string; color: string }> = {
+type StatusKey = "done" | "frozen" | "closed" | "cancelled";
+
+const PRESSED: Record<StatusKey, { bg: string; color: string }> = {
   // #e5f5ea / #2f9e5b
   done: { bg: "rgb(229, 245, 234)", color: "rgb(47, 158, 91)" },
   // #e8f0fd / #3e7be0
   frozen: { bg: "rgb(232, 240, 253)", color: "rgb(62, 123, 224)" },
+  // тема B: chip #e2e4e6 / ink2 #596069 (#76)
+  closed: { bg: "rgb(226, 228, 230)", color: "rgb(89, 96, 105)" },
   // #fcebea / #c2453a
   cancelled: { bg: "rgb(252, 235, 234)", color: "rgb(194, 69, 58)" },
 };
 
-async function pressedColors(key: "done" | "frozen" | "cancelled") {
+async function pressedColors(key: StatusKey) {
   const want = PRESSED[key];
   await page.waitForFunction(
     ({ k, bg, color }) => {
@@ -130,6 +134,7 @@ async function openGarden() {
   for (const [cls, label] of [
     ["st-frozen", "Заморозить"],
     ["st-done", "Завершить проект"],
+    ["st-closed", "Закрыть проект"],
     ["st-cancelled", "Отменить"],
   ] as const) {
     if ((await page.locator('[data-slot="pjst"]').getAttribute("class"))?.includes(cls)) {
@@ -178,6 +183,54 @@ test("смена статуса без подтверждения и обрат�
   expect(await pressedColors("cancelled")).toEqual(PRESSED.cancelled);
   await page.getByRole("button", { name: "Отменить" }).click();
   expect(await page.locator('[data-slot="pjst"]').textContent()).toContain("В процессе");
+}, 45_000);
+
+test("«Закрыт» (#76): значок, без дедлайна, раздел «Закрыты» в списке, обратно в работу", async () => {
+  await openGarden();
+  const pjst = page.locator('[data-slot="pjst"]');
+  expect(await page.locator('[data-slot="pjdl"]').count()).toBe(1);
+
+  const closeBtn = page.getByRole("button", { name: "Закрыть проект", exact: true });
+  await closeBtn.click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot="pjst"].st-closed') != null,
+    undefined,
+    { timeout: 5000 },
+  );
+  expect(await pjst.textContent()).toContain("Закрыт");
+  expect(await pressedColors("closed")).toEqual(PRESSED.closed);
+  expect(await page.locator('[data-slot="pjdl"]').count()).toBe(0);
+  // Значок — наполовину закрашенный кружок: обводка круга и закрашенная половина.
+  expect(await closeBtn.locator('svg path[fill="currentColor"]').count()).toBe(1);
+
+  await page.goto(BASE + "/projects");
+  await page.waitForLoadState("networkidle");
+  const heads = page.locator('[data-slot="psec"] h2');
+  await heads.first().waitFor();
+  const names = (await heads.allTextContents()).map((t) => t.replace(/\d+$/, ""));
+  expect(names).toContain("ЗАКРЫТЫ");
+  // Раздел «Закрыты» — после «Заморожены» и «Завершены», перед «Отменены».
+  const order = ["ЗАМОРОЖЕНЫ", "ЗАВЕРШЕНЫ", "ЗАКРЫТЫ", "ОТМЕНЕНЫ"];
+  const seen = names.filter((n) => order.includes(n));
+  expect(seen).toEqual(order.filter((n) => seen.includes(n)));
+
+  const sec = page.locator('[data-slot="psec"]').filter({ has: page.getByText("ЗАКРЫТЫ") });
+  await sec.locator(".parthead").click();
+  const card = sec.locator("[data-project-card]").filter({ hasText: "Огород на балконе" });
+  await card.waitFor();
+  expect(await card.getAttribute("aria-label")).toBe("Огород на балконе, закрыт");
+
+  await card.click();
+  await page.waitForURL(/\/projects\/seed-project-garden/);
+  await page.getByRole("heading", { level: 2, name: "Огород на балконе" }).waitFor();
+  await closeBtn.click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot="pjst"].st-closed') == null,
+    undefined,
+    { timeout: 5000 },
+  );
+  expect(await pjst.textContent()).toContain("В процессе");
+  expect(await page.locator('[data-slot="pjdl"]').count()).toBe(1);
 }, 45_000);
 
 async function sheetMore() {

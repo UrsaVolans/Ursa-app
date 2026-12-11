@@ -133,6 +133,9 @@
   --color-st-frozen-line: var(--st-frozen-line);
   --color-st-cancelled-bg: var(--st-cancelled-bg);
   --color-st-cancelled-line: var(--st-cancelled-line);
+  --color-st-closed: var(--st-closed);
+  --color-st-closed-bg: var(--st-closed-bg);
+  --color-st-closed-line: var(--st-closed-line);
   --color-sphere-1: var(--sphere-1);
   --color-sphere-2: var(--sphere-2);
   --color-sphere-3: var(--sphere-3);

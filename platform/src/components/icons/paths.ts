@@ -1,6 +1,7 @@
 // Значки прототипа — один в один (П3.2, #188), перенесены из app/ без правок:
 // содержимое <svg viewBox="0 0 24 24"> как строка. Рисуют их <Icon> и <PickIcon> (icon.tsx).
-// Новые значки из библиотеки Lucide (#95) — в lucide.ts, рядом с источником и лицензией.
+// Новые значки из библиотеки Lucide (#95) — в lucide.ts, рядом с источником и лицензией;
+// «Закрыт» у проекта — #76.
 
 import { LUCIDE_ICONS, LUCIDE_IN_GROUPS, type LucideIconName } from "./lucide";
 
@@ -133,6 +134,9 @@ export const UI_ICONS = {
   statusFrozen:
     '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
   statusDone: '<path d="m5 12 5 5 9-10"/>',
+  // «Закрыт» (#76): наполовину закрашенный кружок — работа была, но не до конца.
+  statusClosed:
+    '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
   statusCancelled: '<circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/>',
 } as const;
 
