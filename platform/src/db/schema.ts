@@ -183,6 +183,8 @@ export const habits = ursa.table("habits", {
   color: text().notNull(),
   projectId: text().references(() => projects.id),
   archived: boolean().notNull().default(false),
+  // «Учитывать в балансе» (#151). Пусто — по типу: «создать» — да, «бросить» — нет.
+  inBalance: boolean(),
   ...orders,
   nowDay: day(),
   // Видна с startDate по endDate включительно.

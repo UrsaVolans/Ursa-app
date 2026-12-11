@@ -142,6 +142,14 @@ describe("проверка записи привычки", () => {
     expect(habit.safeParse({ ...good, weekdays: [] }).success).toBe(false);
   });
 
+  test("«Учитывать в балансе» (#151): да, нет или пусто", () => {
+    expect(habit.parse({ ...good, inBalance: false }).inBalance).toBe(false);
+    expect(habit.parse({ ...good, inBalance: true }).inBalance).toBe(true);
+    expect(habit.parse({ ...good, inBalance: null }).inBalance).toBeNull();
+    expect(habit.parse(good).inBalance).toBeUndefined();
+    expect(habit.safeParse({ ...good, inBalance: "нет" }).success).toBe(false);
+  });
+
   test("отметка привычки", () => {
     expect(
       mark.parse({
