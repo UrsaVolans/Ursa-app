@@ -478,6 +478,7 @@
   [data-slot="dlchip"] {
     display: flex;
     align-items: center;
+    gap: var(--sp-4);
     padding: 0 var(--sp-3) 0 var(--sp-7);
     transition: background 0.2s;
     border-radius: var(--r-pill);
