@@ -725,6 +725,10 @@
     color: var(--st-frozen);
     font-weight: 700;
   }
+  [data-slot="pjst"].st-closed {
+    color: var(--st-closed);
+    font-weight: 700;
+  }
   [data-slot="pjst"].st-cancelled {
     color: var(--late);
     font-weight: 700;
