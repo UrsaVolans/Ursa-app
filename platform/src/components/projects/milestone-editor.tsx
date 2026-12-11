@@ -71,27 +71,27 @@ export function MilestoneEditor({
       return;
     }
     const yes = await confirm({
-      title: `Удалить веху «${title}»?`,
-      text: "Веха уйдёт из списка. Вернуть можно из бэкапа или файла.",
+      title: `Удалить этап «${title}»?`,
+      text: "Этап уйдёт из списка. Вернуть можно из бэкапа или файла.",
       yes: "Удалить",
       danger: true,
     });
     if (yes) {
       remove(id);
-      toast("Веха удалена");
+      toast("Этап удалён");
     }
   };
 
   return (
     <div ref={sectionRef} data-slot="milestone-editor">
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Вехи</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Этапы</p>
       <div ref={listRef} data-slot="milestone-list">
         {milestones.map((milestone) =>
           renameId === milestone.id ? (
             <MilestoneNameInput
               key={milestone.id}
               initialTitle={milestone.title}
-              label="Название вехи"
+              label="Название этапа"
               onSave={(title) => rename(milestone.id, title)}
               onCancel={() => setRenameId(null)}
             />
@@ -108,7 +108,7 @@ export function MilestoneEditor({
                 data-slot="milestone-check"
                 aria-checked={!!milestone.achieved}
                 aria-label={
-                  milestone.achieved ? "Снять отметку «достигнута»" : "Отметить веху достигнутой"
+                  milestone.achieved ? "Снять отметку «достигнут»" : "Отметить этап достигнутым"
                 }
                 onClick={() => toggle(milestone.id, milestone.achieved)}
               >
@@ -128,13 +128,13 @@ export function MilestoneEditor({
                 <MenuTrigger asChild>
                   <Round
                     className="size-ms-more bg-transparent text-ink3 shadow-none"
-                    aria-label="Действия с вехой"
+                    aria-label="Действия с этапом"
                   >
                     <Icon name="moreThin" size={20} stroke={2} />
                   </Round>
                 </MenuTrigger>
                 <MenuContent
-                  label="Действия с вехой"
+                  label="Действия с этапом"
                   size="s"
                   className="mt-mspop-offset-y translate-x-mspop-offset-x w-mspop-w"
                 >
@@ -153,7 +153,7 @@ export function MilestoneEditor({
         {adding ? (
           <MilestoneNameInput
             initialTitle=""
-            label="Название вехи"
+            label="Название этапа"
             onSave={create}
             onCancel={() => setAdding(false)}
           />
@@ -168,7 +168,7 @@ export function MilestoneEditor({
           setAdding(true);
         }}
       >
-        Добавить веху
+        Добавить этап
       </AddButton>
     </div>
   );
@@ -202,7 +202,7 @@ function MilestoneNameInput({
         autoComplete="off"
         maxLength={200}
         aria-label={label}
-        placeholder="Название вехи"
+        placeholder="Название этапа"
         defaultValue={initialTitle}
         onChange={(event) => {
           valueRef.current = event.target.value;
