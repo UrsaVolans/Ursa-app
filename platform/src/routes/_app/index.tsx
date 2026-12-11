@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
@@ -63,8 +63,10 @@ function Today() {
       fromToday: true,
     });
   const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
+  // Тап по привычке — её страница (11.4); настройки там, в «…».
+  const navigate = useNavigate();
   const openHabit = (habit: BoardHabit) =>
-    setHabitSheet({ mode: "edit", habitId: habit.id, day: selected });
+    void navigate({ to: "/habits/$habitId", params: { habitId: habit.id } });
 
   const onDrop = useCallback(
     (result: TaskDropResult) => {
