@@ -42,12 +42,15 @@ export function Button({
   );
 }
 
-/** Круглая кнопка со значком. size="m" — поменьше, в шторках и у частей дня (.round.sm). */
+/** Круглая кнопка со значком.
+ * size="m" — поменьше у частей дня (.parthead .round): фон --soft, без тени.
+ * size="sm" — .round.sm в шторках: фон --gray-soft. */
 export const roundVariants = cva("grid flex-none place-items-center rounded-pill", {
   variants: {
     size: {
       l: "size-btn-l bg-soft shadow-card aria-pressed:bg-sel aria-pressed:text-white",
-      m: "size-btn-m bg-gray-soft aria-expanded:bg-sel aria-expanded:text-white aria-pressed:bg-sel aria-pressed:text-white",
+      m: "size-btn-m bg-soft aria-expanded:bg-sel aria-expanded:text-white aria-pressed:bg-sel aria-pressed:text-white",
+      sm: "size-btn-m bg-gray-soft aria-expanded:bg-sel aria-expanded:text-white aria-pressed:bg-sel aria-pressed:text-white",
     },
   },
   defaultVariants: { size: "l" },
