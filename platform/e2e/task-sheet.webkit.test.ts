@@ -33,6 +33,12 @@ afterAll(async () => {
   await browser?.close();
 });
 
+// Ждём всю шторку, а не только форму: форма пропадает сразу, затемнение — через 0,25 с,
+// сама шторка — через 0,32 с. Тап в этот зазор открывает новую шторку и тут же её закрывает.
+async function sheetClosed() {
+  await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
+}
+
 async function openCard(title: string) {
   const wrap = page.locator(`[data-slot="twrap"]`).filter({ hasText: title }).first();
   await wrap.scrollIntoViewIfNeeded();
@@ -48,7 +54,7 @@ test("создать дело из «Добавить задачу»", async () 
   expect(await page.getByRole("button", { name: "Дело", pressed: true }).count()).toBe(1);
   await page.getByPlaceholder("Что сделать?").fill("Выдуманная прополка");
   await page.getByRole("button", { name: "Готово" }).tap();
-  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  await sheetClosed();
   await page.getByText("Выдуманная прополка").first().waitFor();
 }, 45_000);
 
@@ -64,7 +70,7 @@ test("заметка новой шторки: фокус не прыгает в 
   expect(await note.evaluate((el) => el === document.activeElement)).toBe(true);
   expect(await note.inputValue()).toBe("выдуманная заметка");
   await page.keyboard.press("Escape");
-  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  await sheetClosed();
 }, 45_000);
 
 test("править время −15м/+15м в шторке и сохранить", async () => {
@@ -73,7 +79,7 @@ test("править время −15м/+15м в шторке и сохрани�
   await page.getByRole("button", { name: "+15м" }).tap();
   expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(45));
   await page.getByRole("button", { name: "Готово" }).tap();
-  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  await sheetClosed();
   await page.waitForFunction(
     (want) =>
       [...document.querySelectorAll('[data-slot="twrap"]')]
@@ -97,7 +103,7 @@ test("календарь «С датой»: поле есть и showPicker до
   await page.waitForTimeout(150);
   expect(await page.locator('[data-slot="whenline"]').count()).toBe(1);
   await page.keyboard.press("Escape");
-  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  await sheetClosed();
 }, 45_000);
 
 test("удалить дело из меню «…»", async () => {
