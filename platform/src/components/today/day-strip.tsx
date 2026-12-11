@@ -144,6 +144,9 @@ export function DayStrip({
   };
 
   // После жеста/плавной прокрутки — довести выбранный ровно в центр (#89).
+  // Пока ждёт отложенная догрузка (extendDir), не доводим: своя прокрутка к центру
+  // отменила бы её, и недели у края не появились бы (#282). После догрузки полоса
+  // всё равно встаёт по центру — это делает перерисовка по смене range.
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -151,7 +154,7 @@ export function DayStrip({
     const onScrollEnd = () => {
       window.clearTimeout(settle);
       settle = window.setTimeout(() => {
-        if (Date.now() < motionUntil.current) return;
+        if (Date.now() < motionUntil.current || extendDir.current) return;
         paint(false);
       }, 80);
     };
