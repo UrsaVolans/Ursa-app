@@ -1,9 +1,10 @@
 /* «Проекты» (П5.8) — как app/css/base.css (.yrs, .months, .pcard, шторка) и project-links.css.
    Полоса годов: рамка с overflow, внутри ровно 5 лет (#89). Высота месяцев фиксирована (#77). */
 @layer components {
+  /* Как .yrs в прототипе: на всю ширину колонки (−sp-8), клип по краю паддинга (#89, #258). */
   [data-slot="yrs-frame"] {
-    margin: var(--sp-1) calc(-1 * var(--sp-4)) 0;
-    padding: 0 var(--sp-4);
+    margin: var(--sp-1) calc(-1 * var(--sp-8)) 0;
+    padding: 0 var(--sp-8);
     overflow: hidden;
   }
 
