@@ -59,6 +59,8 @@ const PRESSED = {
   done: "border-2 border-transparent aria-pressed:border-st-done-line aria-pressed:bg-st-done-bg aria-pressed:text-st-done",
   frozen:
     "border-2 border-transparent aria-pressed:border-st-frozen-line aria-pressed:bg-st-frozen-bg aria-pressed:text-st-frozen",
+  closed:
+    "border-2 border-transparent aria-pressed:border-st-closed-line aria-pressed:bg-st-closed-bg aria-pressed:text-st-closed",
   cancelled:
     "border-2 border-transparent aria-pressed:border-st-cancelled-line aria-pressed:bg-st-cancelled-bg aria-pressed:text-late",
 } as const;
@@ -157,7 +159,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     [projectId, boardTasks, minutesByTask],
   );
 
-  const setStatus = (pressed: "done" | "frozen" | "cancelled") => {
+  const setStatus = (pressed: "done" | "frozen" | "closed" | "cancelled") => {
     if (!project || !cloud.ok) {
       if (!cloud.ok) toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
       return;
@@ -445,6 +447,15 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 onClick={() => setStatus("frozen")}
               >
                 <Icon name="statusFrozen" size={20} />
+              </Round>
+              <Round
+                data-pjbtn="closed"
+                className={cn("pjbtn shadow-none", PRESSED.closed)}
+                aria-pressed={cur === "closed"}
+                aria-label="Закрыть проект"
+                onClick={() => setStatus("closed")}
+              >
+                <Icon name="statusClosed" size={20} />
               </Round>
               <Round
                 data-pjbtn="cancelled"

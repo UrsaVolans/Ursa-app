@@ -113,7 +113,7 @@ const projectRecord = createInsertSchema(projects, {
   cover: z.string().max(COVER_MAX).nullable().optional(),
   year: z.number().int().nullable().optional(),
   deadline: dayStr,
-  status: z.enum(["active", "frozen", "done", "cancelled"]).optional(),
+  status: z.enum(["active", "frozen", "done", "closed", "cancelled"]).optional(),
   nextTaskId: recordId.nullable().optional(),
   links: z.array(projectLink).optional(),
   obsidianNote: z.string().max(2048).optional(),

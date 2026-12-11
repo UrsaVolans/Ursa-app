@@ -42,7 +42,7 @@ const orders = {
 };
 
 export type DayPart = "morning" | "day" | "evening" | "any";
-export type ProjectStatus = "active" | "frozen" | "done" | "cancelled";
+export type ProjectStatus = "active" | "frozen" | "done" | "closed" | "cancelled";
 export type TaskStatus = "open" | "done" | "cancelled";
 export type HabitKind = "yesno" | "time" | "count" | "amount";
 export type HabitDir = "build" | "quit";
