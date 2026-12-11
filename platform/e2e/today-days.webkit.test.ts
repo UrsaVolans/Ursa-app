@@ -155,6 +155,9 @@ test("точка над завтрашним днём из сида (#67); се�
 }, 30_000);
 
 test("после прокрутки к краю дни догружаются, тап без обрезки", async () => {
+  // После тапа по дню полоса 450 мс «в движении» (day-strip.tsx). Прокрутка в конце этого
+  // окна не догружает недели: полоса успевает вернуться к выбранному дню (#279).
+  await page.waitForTimeout(500);
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
   );
