@@ -58,6 +58,34 @@ test("создать дело из «Добавить задачу»", async () 
   await page.getByText("Выдуманная прополка").first().waitFor();
 }, 45_000);
 
+test("«Когда»: у выбранного чипа отступ как у остальных, название не жирное (#294)", async () => {
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  const ed = page.locator('[data-slot="task-ed"]');
+  await ed.waitFor();
+  const m = await ed.evaluate((root) => {
+    const css = getComputedStyle(document.documentElement);
+    const chips = root.querySelector('[data-slot="whenrow"]')!.children;
+    const today = chips[0] as HTMLElement;
+    const tomorrow = chips[1] as HTMLElement;
+    return {
+      pressed: today.getAttribute("aria-pressed"),
+      pad: getComputedStyle(today).paddingLeft,
+      sp5: css.getPropertyValue("--sp-5").trim(),
+      gap: tomorrow.getBoundingClientRect().left - today.getBoundingClientRect().right,
+      sp4: parseFloat(css.getPropertyValue("--sp-4")),
+      title: getComputedStyle(root.querySelector('[placeholder="Что сделать?"]')!).fontWeight,
+    };
+  });
+  expect(m.pressed).toBe("true");
+  // В прототипе .chips .chip.icchip (padding --sp-5) сильнее .icchip[aria-pressed] — «Сегодня» 106,9 px, не 118,9.
+  expect(m.pad).toBe(m.sp5);
+  expect(Math.abs(m.gap - m.sp4)).toBeLessThan(0.5);
+  // В прототипе .field { font: inherit } перебивает .tt-in { font-weight: 600 }.
+  expect(m.title).toBe("400");
+  await page.keyboard.press("Escape");
+  await sheetClosed();
+}, 45_000);
+
 test("тап по «Добавить задачу», пока прошлая шторка уезжает: новая не закрывается (#277)", async () => {
   await openCard("Полить рассаду");
   // Зазор, когда затемнения уже нет, а шторка ещё уезжает, — 0,07 с, и тяжёлая отрисовка
