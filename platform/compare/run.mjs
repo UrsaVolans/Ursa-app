@@ -42,9 +42,6 @@ async function reset() {
   if (await today.count())
     await today.tap({ timeout: 4000 }).catch(() => today.click({ timeout: 4000 }));
   await setSkin("B");
-  // Новая версия при возврате на «Сегодня» возвращает прежнюю прокрутку, прототип — наверх (расхождение
-  // заведено отдельной задачей). Чтобы сценарии начинались с одного и того же места, ставим наверх сами.
-  await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(900);
 }
 
