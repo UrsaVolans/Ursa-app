@@ -90,3 +90,57 @@ test("открытый экран переживает перезагрузку 
   expect(await current()).toBe("Дневник");
   expect(errors).toEqual([]);
 }, 30_000);
+
+/** Прокрутить вниз: при коротком контенте временно удлиняем страницу, чтобы проверить сброс. */
+async function scrollPageDown() {
+  await page.evaluate(() => {
+    const pad = document.createElement("div");
+    pad.setAttribute("data-e2e-scroll-pad", "");
+    pad.style.height = "2000px";
+    document.querySelector('[data-slot="view"]')?.appendChild(pad);
+    window.scrollTo(0, 99999);
+  });
+  await page.waitForFunction(() => window.scrollY > 100);
+}
+
+test("нижняя панель открывает раздел сверху (#253)", async () => {
+  const nav = page.getByRole("navigation", { name: "Разделы" });
+
+  // «Сегодня»: вниз → другой раздел → снова «Сегодня» — наверху
+  await nav.getByRole("link", { name: "Сегодня" }).click();
+  await page.waitForURL(BASE + "/");
+  await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
+  await scrollPageDown();
+  await nav.getByRole("link", { name: "Проекты" }).click();
+  await page.waitForURL(BASE + "/projects");
+  await shown("Проекты");
+  await nav.getByRole("link", { name: "Сегодня" }).click();
+  await page.waitForURL(BASE + "/");
+  await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // «Проекты»: вниз → уйти → вернуться — наверху
+  await nav.getByRole("link", { name: "Проекты" }).click();
+  await page.waitForURL(BASE + "/projects");
+  await shown("Проекты");
+  await scrollPageDown();
+  await nav.getByRole("link", { name: "Сферы" }).click();
+  await page.waitForURL(BASE + "/spheres");
+  await shown("Сферы");
+  await nav.getByRole("link", { name: "Проекты" }).click();
+  await page.waitForURL(BASE + "/projects");
+  await shown("Проекты");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // «Сферы»: вниз → уйти → вернуться — наверх
+  await nav.getByRole("link", { name: "Сферы" }).click();
+  await page.waitForURL(BASE + "/spheres");
+  await shown("Сферы");
+  await scrollPageDown();
+  await nav.getByRole("link", { name: "Сегодня" }).click();
+  await page.waitForURL(BASE + "/");
+  await nav.getByRole("link", { name: "Сферы" }).click();
+  await page.waitForURL(BASE + "/spheres");
+  await shown("Сферы");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+}, 60_000);
