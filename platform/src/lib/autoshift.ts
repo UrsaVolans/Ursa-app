@@ -22,6 +22,8 @@ export type AutoshiftTask = {
   nowDay: Day | null;
   doneAt: Date | string | null;
   rating: number | null;
+  /** Повтор (#84): такие дела автоперенос не трогает — пропущенный раз гаснет на своём дне. */
+  repeat?: unknown;
 };
 
 export type AutoshiftPatch = {
@@ -47,6 +49,7 @@ export function planAutoshift(
   const out: AutoshiftPatch[] = [];
   for (const t of tasks) {
     if (t.deletedAt || t.status !== "open" || !t.date || t.date >= today) continue;
+    if (t.repeat) continue;
     if (isInactiveTask(t, projects)) continue;
 
     const since = t.firstPlannedDate && t.firstPlannedDate <= t.date ? t.firstPlannedDate : t.date;

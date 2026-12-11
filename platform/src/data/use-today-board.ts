@@ -17,7 +17,8 @@ import {
   useRecords,
 } from "~/data/use-data";
 import { toast } from "~/components/ui/toast";
-import type { Day } from "~/lib/dates";
+import { type Day, today } from "~/lib/dates";
+import { seriesOver, toggleDay } from "~/lib/repeat";
 import { ORDER_KEY, type GroupMode } from "~/lib/group-mode";
 import { habitMarkId, habitOnDay, liveHabits, markPatch, type HabitMarkRecord } from "~/lib/habits";
 import {
@@ -105,6 +106,9 @@ export function useTodayBoard(day: Day): TodayBoardView {
       deletedAt: t.deletedAt,
       createdAt: t.createdAt,
       sphereIds: spheresByTask.get(t.id) ?? [],
+      repeat: t.repeat,
+      repeatDone: t.repeatDone,
+      repeatSkip: t.repeatSkip,
     }));
 
     const markRows: HabitMarkRecord[] = (marksQ.data ?? []).map((m) => ({
@@ -271,6 +275,19 @@ export function useTodayActions(day: Day) {
   });
 
   const toggleDone = (task: BoardTask) => {
+    // Раз повтора (#84): отмечается только этот день, в том числе задним числом.
+    if (task.repeat && task.repeatDay && task.repeatStart) {
+      const repeatDone = toggleDay(task.repeatDone, task.repeatDay);
+      const series = { date: task.repeatStart, repeat: task.repeat, repeatDone };
+      const over = seriesOver(series, today());
+      tasks.save({
+        id: task.id,
+        repeatDone,
+        status: over ? "done" : "open",
+        doneAt: over ? new Date() : null,
+      });
+      return;
+    }
     const done = task.status !== "done";
     tasks.save({
       id: task.id,

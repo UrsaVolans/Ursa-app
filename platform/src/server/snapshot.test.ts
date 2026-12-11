@@ -45,6 +45,16 @@ const FIXTURE: SnapshotFile = {
         ...stamps,
       },
       { id: "fx-task-2", title: "Дело без сферы", date: null, status: "open", ...stamps },
+      {
+        id: "fx-task-3",
+        title: "Выдуманные витамины",
+        date: "2026-12-01",
+        status: "open",
+        repeat: { unit: "week", every: 1, weekdays: [0, 3], count: 6 },
+        repeatDone: ["2026-12-07", "2026-12-03"],
+        repeatSkip: ["2026-12-10"],
+        ...stamps,
+      },
     ],
     timeLogs: [{ id: "2026-12", days: { "2026-12-08": { "fx-task-1": 30 } }, ...stamps }],
   },
@@ -69,7 +79,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         const summaryBefore = await summarize(tx);
         expect(summaryBefore.records).toBeGreaterThan(0);
         expect(ids(before, "spheres")).toEqual(["fx-sphere-1", "fx-sphere-2"]);
-        expect(ids(before, "tasks")).toEqual(["fx-task-1", "fx-task-2"]);
+        expect(ids(before, "tasks")).toEqual(["fx-task-1", "fx-task-2", "fx-task-3"]);
 
         await wipeData(tx);
         const empty = await summarize(tx);
@@ -100,6 +110,16 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         const task = after.data.tasks?.find((t) => t.id === "fx-task-1");
         expect(task?.sphereIds).toEqual(["fx-sphere-1"]);
         expect(task?.projectId).toBe("fx-project-1");
+        // Повтор (#84) возвращается целиком; разы — по порядку.
+        expect(after.data.tasks?.find((t) => t.id === "fx-task-3")).toMatchObject({
+          repeat: { unit: "week", every: 1, weekdays: [0, 3], count: 6 },
+          repeatDone: ["2026-12-03", "2026-12-07"],
+          repeatSkip: ["2026-12-10"],
+        });
+        expect(after.data.tasks?.find((t) => t.id === "fx-task-1")).toMatchObject({
+          repeat: null,
+          repeatDone: [],
+        });
         expect(
           after.data.timeLogs?.find((m) => m.id === before.data.timeLogs?.[0]?.id)?.days,
         ).toEqual(before.data.timeLogs?.[0]?.days);

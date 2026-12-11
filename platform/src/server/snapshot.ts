@@ -5,7 +5,9 @@
 import { count, eq, isNull } from "drizzle-orm";
 import { appDb } from "~/db/client";
 import * as t from "~/db/schema";
+import { repeatRule } from "~/data/collections";
 import { isDay } from "~/lib/dates";
+import { cleanRule, type RepeatRule } from "~/lib/repeat";
 import {
   COLLS,
   type Coll,
@@ -101,6 +103,18 @@ function weekdaysOf(v: unknown): number[] {
   if (!Array.isArray(v)) return [0, 1, 2, 3, 4, 5, 6];
   const out = v.filter((n): n is number => typeof n === "number" && n >= 0 && n <= 6);
   return out.length ? out : [0, 1, 2, 3, 4, 5, 6];
+}
+
+/** Правило повтора (#84); неверное — без повтора. */
+function repeatOf(v: unknown): RepeatRule | null {
+  const parsed = repeatRule.safeParse(v);
+  return parsed.success ? cleanRule(parsed.data) : null;
+}
+
+/** Список дней (разы повтора): только настоящие даты, без повторов, по порядку. */
+function daysOf(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.filter(isDay))].sort();
 }
 
 function base(row: { id: string; createdAt: Date; updatedAt: Date; deletedAt: Date | null }) {
@@ -264,6 +278,9 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         firstPlannedDate: r.firstPlannedDate,
         carriedCount: r.carriedCount,
         nowDay: r.nowDay,
+        repeat: r.repeat,
+        repeatDone: r.repeatDone,
+        repeatSkip: r.repeatSkip,
         sphereIds: taskSpheres.get(r.id) ?? [],
       })),
       notes: leftovers("notes"),
@@ -582,6 +599,9 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       firstPlannedDate: dayOrNull(record.firstPlannedDate),
       carriedCount: num(record.carriedCount) == null ? 0 : Math.round(num(record.carriedCount)!),
       nowDay: dayOrNull(record.nowDay),
+      repeat: repeatOf(record.repeat),
+      repeatDone: daysOf(record.repeatDone),
+      repeatSkip: daysOf(record.repeatSkip),
       ...times(record, now),
     };
     const { id: _id, ...set } = row;

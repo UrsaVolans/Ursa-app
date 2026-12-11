@@ -86,7 +86,8 @@ function upsert<T extends { id: string }>(rows: T[] | undefined, row: T): T[] {
 }
 
 const SERVER_KEYS = ["createdAt", "updatedAt", "deletedAt"] as const;
-function draftOf<C extends CollName>(row: Row<C>): Draft<C> {
+/** Запись без полей, которые ставит сервер, — чтобы сохранить её целиком. */
+export function draftOf<C extends CollName>(row: Row<C>): Draft<C> {
   const out: Record<string, unknown> = { ...row };
   for (const k of SERVER_KEYS) delete out[k];
   return out as Draft<C>;

@@ -97,6 +97,25 @@ describe("проверка записи дела", () => {
     expect(task.safeParse({ id: "x", title: "а", dayPart: "night" }).success).toBe(false);
     expect(task.safeParse({ id: "x", title: "а", status: "waiting" }).success).toBe(false);
   });
+
+  test("дело с повтором (#84): правило, сделанные и перенесённые разы", () => {
+    const ok = {
+      id: "x",
+      title: "Выдуманные лекарства",
+      date: "2026-12-07",
+      repeat: { unit: "day", every: 1, count: 21 },
+      repeatDone: ["2026-12-07"],
+      repeatSkip: [],
+    };
+    expect(task.parse(ok)).toMatchObject({ repeat: { unit: "day", count: 21 } });
+    expect(task.parse({ ...ok, repeat: null }).repeat).toBeNull();
+    const bad = (repeat: unknown) => task.safeParse({ ...ok, repeat }).success;
+    expect(bad({ unit: "hour", every: 1 })).toBe(false);
+    expect(bad({ unit: "day", every: 0 })).toBe(false);
+    expect(bad({ unit: "week", every: 1, weekdays: [7] })).toBe(false);
+    expect(bad({ unit: "day", every: 1, extra: true })).toBe(false);
+    expect(task.safeParse({ ...ok, repeatDone: ["завтра"] }).success).toBe(false);
+  });
 });
 
 describe("проверка записи привычки", () => {

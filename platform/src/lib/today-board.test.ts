@@ -64,6 +64,41 @@ describe("список дел дня", () => {
     expect(list.map((t) => t.id)).toEqual(["ok"]);
   });
 
+  test("дело с повтором (#84): раз в каждый день по расписанию, со своим статусом", () => {
+    const daily = task({
+      id: "pills",
+      date: "2026-12-01",
+      repeat: { unit: "day", every: 1 },
+      repeatDone: ["2026-12-07"],
+      repeatSkip: ["2026-12-09"],
+    });
+    const on = (d: string) => tasksForDay([daily], projectMap, d, day);
+    // Сделанный раз в прошлом — сделан; пропущенный — гаснет; сегодня — открыт.
+    expect(on("2026-12-07")[0]).toMatchObject({ date: "2026-12-07", status: "done" });
+    expect(on("2026-12-07")[0]!.missed).toBeUndefined();
+    expect(on("2026-12-06")[0]).toMatchObject({ status: "open", missed: true });
+    expect(on(day)[0]).toMatchObject({ date: day, status: "open", repeatDay: day });
+    expect(on(day)[0]!.missed).toBeUndefined();
+    // Перенесённый раз — не в свой день; до начала серии — нет.
+    expect(on("2026-12-09")).toEqual([]);
+    expect(on("2026-11-30")).toEqual([]);
+    // Статус самой серии не важен: разы считаются по отметкам.
+    expect(tasksForDay([{ ...daily, status: "done" }], projectMap, day, day)).toHaveLength(1);
+  });
+
+  test("время раза повтора идёт в сферу дня (time_entries по делу и дню)", () => {
+    const weekly = task({
+      id: "yoga",
+      date: "2026-12-01",
+      repeat: { unit: "week", every: 1 },
+      sphereIds: ["s1"],
+    });
+    const entries: TimeEntry[] = [{ taskId: "yoga", day, minutes: 40 }];
+    const out = dayTotal(day, entries, [weekly], spheres, projectMap);
+    expect(out.bySphere).toEqual([{ id: "s1", title: "Здоровье", color: "#4CC38A", minutes: 40 }]);
+    expect(out.orphans).toEqual([]);
+  });
+
   test("части дня и порядок", () => {
     const groups = partGroups([
       task({ id: "e1", dayPart: "evening", order: 2 }),

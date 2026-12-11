@@ -30,6 +30,18 @@ function task(partial: Partial<AutoshiftTask> & { id: string; date: string }): A
 }
 
 describe("автоперенос на подставных датах (день с 4:00)", () => {
+  test("дело с повтором (#84) не переносится: пропущенный раз гаснет на своём дне", () => {
+    const patches = planAutoshift(
+      [
+        task({ id: "pills", date: "2026-12-01", repeat: { unit: "day", every: 1 } }),
+        task({ id: "plain", date: "2026-12-01", firstPlannedDate: "2026-12-01" }),
+      ],
+      projects,
+      "2026-12-03",
+    );
+    expect(patches.map((p) => p.id)).toEqual(["plain"]);
+  });
+
   test("до 4:00 по Финляндии «сегодня» ещё вчера — перенос не трогает вчерашние как просроченные", () => {
     // 2026-12-08 03:30 EET = 01:30Z → день Урсы ещё 2026-12-07
     const today = dayOf("2026-12-08T01:30:00Z");
