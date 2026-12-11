@@ -13,6 +13,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { RepeatRule } from "~/lib/repeat";
 import { stamp, ursa } from "./pg";
 
 export { ursa };
@@ -127,6 +128,11 @@ export const tasks = ursa.table(
     carriedCount: integer().notNull().default(0),
     // День «Сейчас»: дело в «Сейчас», пока он совпадает с датой дела.
     nowDay: day(),
+    // Повтор (#84): правило; разы считаются от date, копиями не хранятся.
+    repeat: jsonb().$type<RepeatRule>(),
+    // Сделанные разы повтора и перенесённые (в свой день не показываются).
+    repeatDone: day().array().notNull().default([]),
+    repeatSkip: day().array().notNull().default([]),
   },
   (t) => [index().on(t.date), index().on(t.projectId)],
 );

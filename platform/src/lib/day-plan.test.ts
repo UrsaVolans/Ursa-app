@@ -24,6 +24,14 @@ function task(extra: Partial<PlanTask> & { date?: string | null }): PlanTask {
 }
 
 describe("точки над днями (#67)", () => {
+  test("дело с повтором (#84) точку не зажигает — ни в начале серии, ни в разы", () => {
+    const tasks = [
+      task({ date: "2026-12-10", repeat: { unit: "day", every: 1 } }),
+      task({ date: "2026-12-12" }),
+    ];
+    expect([...plannedDays(tasks, projects, today)]).toEqual(["2026-12-12"]);
+  });
+
   test("открытое дело на будущем дне — точка; сегодня, прошлое, сделано, отменено, удалено — нет", () => {
     const tasks = [
       task({ date: "2026-12-10" }),
