@@ -186,6 +186,40 @@ test("после прокрутки к краю дни догружаются, �
   expect(errors).toEqual([]);
 }, 30_000);
 
+test("прокрутка к краю сразу после тапа по дню догружает дни (#282)", async () => {
+  await page.waitForTimeout(500);
+  const target = await page.evaluate(() => {
+    const strip = document.querySelector('[data-slot="days"]')!;
+    const br = strip.getBoundingClientRect();
+    const el = [...strip.querySelectorAll('[data-slot="day"]:not(.sel)')].find((day) => {
+      const r = day.getBoundingClientRect();
+      return r.width > 0 && r.left >= br.left && r.right <= br.right;
+    });
+    return (el as HTMLElement | undefined)?.dataset.d;
+  });
+  expect(target).toBeTruthy();
+  const before = await page.evaluate(
+    () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
+  );
+  // Тап, а через 0,4 с — прокрутка к краю: конец окна «движения» полосы (450 мс), где
+  // доводка до центра раньше отменяла отложенную догрузку. Время держим в самой странице.
+  await page.evaluate(async (d) => {
+    const strip = document.querySelector('[data-slot="days"]')!;
+    strip.querySelector<HTMLElement>(`[data-slot="day"][data-d="${d}"]`)!.click();
+    await new Promise((r) => setTimeout(r, 410));
+    strip.scrollLeft = strip.scrollWidth;
+  }, target!);
+  await page.waitForFunction(
+    (n) => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length > n,
+    before,
+    { timeout: 3000 },
+  );
+  await page.waitForSelector(`[data-slot="days"] [data-d="${target}"].sel`);
+  await checkCentered(target!);
+  await waitEdgesInside();
+  expect(errors).toEqual([]);
+}, 30_000);
+
 test("после перезагрузки сохраняется фильтр без предупреждения гидратации", async () => {
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
