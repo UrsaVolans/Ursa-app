@@ -31,84 +31,86 @@ export function ProjectLinksEditor({
   const [editing, setEditing] = useState<{ index: number | null; title?: string } | null>(null);
 
   return (
-    <div data-slot="pe-links">
-      {links.map((link, index) =>
-        editing && editing.index === index ? (
+    <>
+      <div data-slot="pe-links">
+        {links.map((link, index) =>
+          editing && editing.index === index ? (
+            <LinkEditor
+              key={`edit-${index}`}
+              initial={editing.title ?? link.title}
+              placeholder="Имя ссылки"
+              maxLength={120}
+              onCancel={() => setEditing(null)}
+              onSave={(value) => {
+                if (value) {
+                  const next = links.slice();
+                  next[index] = { ...link, title: value };
+                  onChange(next);
+                }
+                setEditing(null);
+              }}
+            />
+          ) : (
+            <div key={`${link.url}-${index}`} data-slot="plink-row">
+              <a
+                data-slot="chip"
+                href={link.url}
+                {...(link.url.startsWith("obsidian:")
+                  ? { rel: "noopener" }
+                  : { target: "_blank", rel: "noopener noreferrer" })}
+                aria-label={`Открыть ссылку «${link.title}»`}
+              >
+                <Icon
+                  name={link.url.startsWith("obsidian:") ? "linkObsidian" : "linkWeb"}
+                  size={18}
+                  stroke={1.8}
+                />
+                <span>{link.title}</span>
+              </a>
+              <Menu>
+                <MenuTrigger asChild>
+                  <Round
+                    className="size-ms-more bg-transparent text-ink3 shadow-none"
+                    aria-label={`Действия со ссылкой «${link.title}»`}
+                  >
+                    <Icon name="moreThin" size={20} stroke={2} />
+                  </Round>
+                </MenuTrigger>
+                <MenuContent label="Ссылка" size="s" align="end">
+                  <MenuItem onSelect={() => setEditing({ index, title: link.title })}>
+                    Переименовать
+                  </MenuItem>
+                  <MenuItem danger onSelect={() => onChange(links.filter((_, i) => i !== index))}>
+                    Удалить
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            </div>
+          ),
+        )}
+        {editing && editing.index === null ? (
           <LinkEditor
-            key={`edit-${index}`}
-            initial={editing.title ?? link.title}
-            placeholder="Имя ссылки"
-            maxLength={120}
+            initial=""
+            placeholder="Адрес ссылки"
+            maxLength={2048}
+            url
             onCancel={() => setEditing(null)}
             onSave={(value) => {
-              if (value) {
-                const next = links.slice();
-                next[index] = { ...link, title: value };
-                onChange(next);
+              if (!value) {
+                setEditing(null);
+                return;
               }
+              const url = linkParse(value);
+              if (!url) {
+                toast("Нужна ссылка http(s) или obsidian://");
+                return;
+              }
+              onChange([...links, { url: url.href, title: linkAutoTitle(url) }]);
               setEditing(null);
             }}
           />
-        ) : (
-          <div key={`${link.url}-${index}`} data-slot="plink-row">
-            <a
-              data-slot="chip"
-              href={link.url}
-              {...(link.url.startsWith("obsidian:")
-                ? { rel: "noopener" }
-                : { target: "_blank", rel: "noopener noreferrer" })}
-              aria-label={`Открыть ссылку «${link.title}»`}
-            >
-              <Icon
-                name={link.url.startsWith("obsidian:") ? "linkObsidian" : "linkWeb"}
-                size={18}
-                stroke={1.8}
-              />
-              <span>{link.title}</span>
-            </a>
-            <Menu>
-              <MenuTrigger asChild>
-                <Round
-                  className="size-ms-more bg-transparent text-ink3 shadow-none"
-                  aria-label={`Действия со ссылкой «${link.title}»`}
-                >
-                  <Icon name="moreThin" size={20} stroke={2} />
-                </Round>
-              </MenuTrigger>
-              <MenuContent label="Ссылка" size="s" align="end">
-                <MenuItem onSelect={() => setEditing({ index, title: link.title })}>
-                  Переименовать
-                </MenuItem>
-                <MenuItem danger onSelect={() => onChange(links.filter((_, i) => i !== index))}>
-                  Удалить
-                </MenuItem>
-              </MenuContent>
-            </Menu>
-          </div>
-        ),
-      )}
-      {editing && editing.index === null ? (
-        <LinkEditor
-          initial=""
-          placeholder="Адрес ссылки"
-          maxLength={2048}
-          url
-          onCancel={() => setEditing(null)}
-          onSave={(value) => {
-            if (!value) {
-              setEditing(null);
-              return;
-            }
-            const url = linkParse(value);
-            if (!url) {
-              toast("Нужна ссылка http(s) или obsidian://");
-              return;
-            }
-            onChange([...links, { url: url.href, title: linkAutoTitle(url) }]);
-            setEditing(null);
-          }}
-        />
-      ) : null}
+        ) : null}
+      </div>
       {!editing || editing.index !== null ? (
         <button
           type="button"
@@ -120,7 +122,7 @@ export function ProjectLinksEditor({
           Добавить ссылку
         </button>
       ) : null}
-    </div>
+    </>
   );
 }
 
