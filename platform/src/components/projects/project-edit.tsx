@@ -39,6 +39,7 @@ export function ProjectEdit({
   defaultYear,
   onSavedYear,
   scrollToMilestones = false,
+  defaultSphereIds,
 }: {
   target: ProjectEditTarget;
   onOpenChange: (open: boolean) => void;
@@ -47,6 +48,8 @@ export function ProjectEdit({
   defaultYear: number;
   onSavedYear?: (year: number) => void;
   scrollToMilestones?: boolean;
+  /** Сферы нового проекта сразу — «+» на экране сферы (#5) */
+  defaultSphereIds?: string[];
 }) {
   const open = target !== null;
   const editing = target && target !== "new" ? projects.find((p) => p.id === target.id) : null;
@@ -78,6 +81,7 @@ export function ProjectEdit({
           onClose={() => onOpenChange(false)}
           onSavedYear={onSavedYear}
           scrollToMilestones={scrollToMilestones}
+          defaultSphereIds={defaultSphereIds}
         />
       ) : null}
     </Sheet>
@@ -92,6 +96,7 @@ function ProjectEditForm({
   onClose,
   onSavedYear,
   scrollToMilestones,
+  defaultSphereIds,
 }: {
   editing: ProjectRow | null;
   projects: ProjectRow[];
@@ -100,6 +105,7 @@ function ProjectEditForm({
   onClose: () => void;
   onSavedYear?: (year: number) => void;
   scrollToMilestones: boolean;
+  defaultSphereIds?: string[];
 }) {
   const { save, remove } = useRecords("projects");
   const cy = currentYear();
@@ -111,7 +117,12 @@ function ProjectEditForm({
   );
   const [cover, setCover] = useState<string | null>(editing?.cover ?? null);
   const [sphereIds, setSphereIds] = useState<Set<string>>(
-    () => new Set((editing?.sphereIds ?? []).filter((id) => spheres.some((s) => s.id === id))),
+    () =>
+      new Set(
+        (editing?.sphereIds ?? defaultSphereIds ?? []).filter((id) =>
+          spheres.some((s) => s.id === id),
+        ),
+      ),
   );
   const [links, setLinks] = useState<ProjectLink[]>(() => linksCopy(editing?.links));
   const [year, setYear] = useState(editing ? projectYear(editing, cy) : defaultYear || cy);

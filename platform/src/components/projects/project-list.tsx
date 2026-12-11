@@ -21,6 +21,7 @@ export function ProjectList({
   year,
   view,
   afterActive,
+  reorder = true,
 }: {
   projects: ProjectRow[];
   spheres: Row<"spheres">[];
@@ -28,6 +29,8 @@ export function ProjectList({
   view: ProjView;
   /** Между активными и секциями «Заморожены…» — там в прототипе стоит «Добавить проект». */
   afterActive?: ReactNode;
+  /** Долгий тап меняет общий порядок проектов; на экране сферы (часть проектов, #5) — выключен. */
+  reorder?: boolean;
 }) {
   const { save } = useRecords("projects");
   const tasks = useCollection("tasks").data ?? [];
@@ -51,7 +54,7 @@ export function ProjectList({
   useLongPressReorder({
     listRef,
     itemSelector: "[data-project-card]",
-    enabled: view === "big",
+    enabled: reorder && view === "big",
     gapPx: 12,
     onReorder,
   });
