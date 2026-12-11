@@ -481,7 +481,7 @@ function TaskSheetForm({
   return (
     <div data-slot="task-ed">
       {showKind ? (
-        <div className="mb-sp-5">
+        <div className="mb-sp-7" data-slot="kindsw">
           <Segmented
             label="Что создать"
             value={kind}
