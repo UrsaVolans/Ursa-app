@@ -69,9 +69,8 @@ export function ProjectLinksEditor({
             <Menu>
               <MenuTrigger asChild>
                 <Round
-                  size="m"
+                  className="size-ms-more bg-transparent text-ink3 shadow-none"
                   aria-label={`Действия со ссылкой «${link.title}»`}
-                  className="shadow-none"
                 >
                   <Icon name="moreThin" size={20} stroke={2} />
                 </Round>
