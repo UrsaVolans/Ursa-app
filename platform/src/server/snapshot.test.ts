@@ -57,6 +57,18 @@ const FIXTURE: SnapshotFile = {
       },
     ],
     timeLogs: [{ id: "2026-12", days: { "2026-12-08": { "fx-task-1": 30 } }, ...stamps }],
+    habits: [
+      // «Учитывать в балансе» (#151): выключено явно и пусто (старая привычка)
+      {
+        id: "fx-habit-1",
+        title: "Выдуманные таблетки",
+        kind: "yesno",
+        color: "#4CC38A",
+        inBalance: false,
+        ...stamps,
+      },
+      { id: "fx-habit-2", title: "Выдуманная зарядка", kind: "yesno", color: "#F08A3C", ...stamps },
+    ],
   },
 };
 
@@ -120,6 +132,9 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           repeat: null,
           repeatDone: [],
         });
+        // «Учитывать в балансе» (#151): выключенное остаётся выключенным, пустое — пустым.
+        expect(after.data.habits?.find((h) => h.id === "fx-habit-1")?.inBalance).toBe(false);
+        expect(after.data.habits?.find((h) => h.id === "fx-habit-2")?.inBalance).toBeNull();
         expect(
           after.data.timeLogs?.find((m) => m.id === before.data.timeLogs?.[0]?.id)?.days,
         ).toEqual(before.data.timeLogs?.[0]?.days);
