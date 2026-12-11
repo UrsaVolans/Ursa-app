@@ -350,7 +350,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           className={cn(usePastel && "nocover light", !usePastel && tone.light && "lightcover")}
           style={{ backgroundImage: bg }}
         >
-          <i className="pshade" aria-hidden="true" />
           <div className="pside tl">
             <span className="ppill">
               <PickIcon name={(project.icon as PickIconName) || "star"} size={20} />
