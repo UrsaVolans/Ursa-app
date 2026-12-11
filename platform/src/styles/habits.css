@@ -55,6 +55,7 @@ input.hbunit {
   align-items: center;
   flex-wrap: wrap;
 }
+/* Как в прототипе: .habit .tbody меняет gap/min-height, padding --sp-2 0 остаётся от .tbody */
 [data-slot="card"].habit-card [data-slot="tbody"] {
   display: flex;
   flex-direction: column;
@@ -62,7 +63,7 @@ input.hbunit {
   min-height: 0;
   background: transparent;
   border: 0;
-  padding: 0;
+  padding: var(--sp-2) 0;
   text-align: left;
   font: inherit;
   color: inherit;
