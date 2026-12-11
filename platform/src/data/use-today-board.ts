@@ -392,7 +392,12 @@ export function useTodayActions(day: Day) {
     return true;
   };
 
-  const tapHabit = (habit: BoardHabit, marks: ReadonlyMap<string, HabitMarkRecord>) => {
+  /** Тап по отметке. markDay — другой день (клетка месяца на странице привычки, 11.4). */
+  const tapHabit = (
+    habit: BoardHabit,
+    marks: ReadonlyMap<string, HabitMarkRecord>,
+    markDay: Day = day,
+  ) => {
     if (!cloud.ok) {
       toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
       return { openMark: false };
@@ -405,13 +410,13 @@ export function useTodayActions(day: Day) {
       step: habit.step,
     };
     if (habit.dir === "quit" && habit.habitKind === "yesno") {
-      const slip = !!marks.get(habitMarkId(habit.id, day))?.slip;
-      setMark(habit.id, day, { value: slip ? 0 : 1, slip: !slip });
+      const slip = !!marks.get(habitMarkId(habit.id, markDay))?.slip;
+      setMark(habit.id, markDay, { value: slip ? 0 : 1, slip: !slip });
       return { openMark: false };
     }
     if (habit.habitKind === "yesno") {
-      const v = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
-      setMark(habit.id, day, { value: v ? 0 : habit.goal || 1, slip: false });
+      const v = marks.get(habitMarkId(habit.id, markDay))?.value ?? 0;
+      setMark(habit.id, markDay, { value: v ? 0 : habit.goal || 1, slip: false });
       return { openMark: false };
     }
     const step =
@@ -423,8 +428,8 @@ export function useTodayActions(day: Day) {
             ? 1
             : 0;
     if (!step) return { openMark: true };
-    const cur = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
-    setMark(habit.id, day, markPatch(h, Math.max(0, Math.round((cur + step) * 1000) / 1000)));
+    const cur = marks.get(habitMarkId(habit.id, markDay))?.value ?? 0;
+    setMark(habit.id, markDay, markPatch(h, Math.max(0, Math.round((cur + step) * 1000) / 1000)));
     return { openMark: false };
   };
 

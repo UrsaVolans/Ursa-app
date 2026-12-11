@@ -1,0 +1,261 @@
+// Страница привычки (11.4, #6): название и значок, сфера, проект; серия, «N из M дней»,
+// тепловая карта «Год / Месяц / Оба»; настройки — шторка привычки по «…», как у проекта.
+import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CloudNotice } from "~/components/cloud-notice";
+import { HeatMonths, HeatYear } from "~/components/habits/habit-heatmap";
+import { Icon } from "~/components/icons/icon";
+import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
+import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
+import { Round } from "~/components/ui/button";
+import { Segmented } from "~/components/ui/segmented";
+import { toast } from "~/components/ui/toast";
+import type { Row } from "~/data/collections";
+import { useCollection } from "~/data/use-data";
+import { useTodayActions } from "~/data/use-today-board";
+import { today } from "~/lib/dates";
+import {
+  type HabitMarkRecord,
+  habitMonthPeriod,
+  habitMonths,
+  habitStreak,
+  habitWeekPeriod,
+  periodText,
+  streakText,
+} from "~/lib/habits";
+import { HEAT_VIEW_DEFAULT, type HeatView, readHeatView, writeHeatView } from "~/lib/heat-view";
+import type { BoardHabit } from "~/lib/today-board";
+
+const VIEWS: { value: HeatView; label: string }[] = [
+  { value: "year", label: "Год" },
+  { value: "month", label: "Месяц" },
+  { value: "both", label: "Оба" },
+];
+
+export function HabitPage({ habitId }: { habitId: string }) {
+  const habitsQ = useCollection("habits");
+  const marksQ = useCollection("habitMarks");
+  const spheresQ = useCollection("spheres");
+  const projectsQ = useCollection("projects");
+  const nowDay = today();
+  const actions = useTodayActions(nowDay);
+  const goBack = useGoBack();
+  const [view, setView] = useHeatView();
+  const [sheet, setSheet] = useState<HabitSheetTarget>(null);
+  const [markTarget, setMarkTarget] = useState<HabitMarkTarget>(null);
+
+  const habit = (habitsQ.data ?? []).find((h) => h.id === habitId && !h.deletedAt);
+
+  const marks = useMemo(() => {
+    const map = new Map<string, HabitMarkRecord>();
+    for (const m of marksQ.data ?? []) {
+      if (m.habitId !== habitId) continue;
+      map.set(m.id, {
+        id: m.id,
+        habitId: m.habitId,
+        day: m.day,
+        value: m.value,
+        slip: m.slip,
+        deletedAt: m.deletedAt,
+      });
+    }
+    return map;
+  }, [marksQ.data, habitId]);
+
+  // Привычку удалили (из «…» здесь или на другом устройстве) — уходим назад.
+  const seen = useRef(false);
+  useEffect(() => {
+    if (habit) seen.current = true;
+    else if (seen.current && habitsQ.data) {
+      seen.current = false;
+      goBack();
+    }
+  }, [habit, habitsQ.data, goBack]);
+
+  const stats = useMemo(() => {
+    if (!habit) return null;
+    return {
+      streak: habitStreak(habit, marks, nowDay),
+      week: habitWeekPeriod(habit, marks, nowDay),
+      month: habitMonthPeriod(habit, marks, nowDay),
+      months: habitMonths(habit, marks, nowDay),
+    };
+  }, [habit, marks, nowDay]);
+
+  const head = (settings: boolean) => (
+    <div data-slot="phead">
+      <Round aria-label="Назад" onClick={goBack}>
+        <Icon name="back" stroke={2} />
+      </Round>
+      <span data-slot="phtitle" />
+      {settings ? (
+        <Round
+          aria-label="Настройки привычки"
+          onClick={() => setSheet({ mode: "edit", habitId, day: nowDay })}
+        >
+          <Icon name="more" size={20} />
+        </Round>
+      ) : null}
+    </div>
+  );
+
+  if (!habit || !stats) {
+    // Нет привычки (удалили / битый адрес) — шапка с «Назад», как у экрана проекта.
+    return (
+      <section aria-label="Привычка">
+        <CloudNotice colls={["habits", "habitMarks"]} />
+        {head(false)}
+      </section>
+    );
+  }
+
+  const spheres = (habit.sphereIds ?? [])
+    .map((id) => (spheresQ.data ?? []).find((s) => s.id === id && !s.deletedAt))
+    .filter(Boolean) as Row<"spheres">[];
+  const project = habit.projectId
+    ? (projectsQ.data ?? []).find((p) => p.id === habit.projectId && !p.deletedAt)
+    : undefined;
+  const [streakMain, streakBest] = streakText(stats.streak, habit.dir).split(" · ");
+  const board = toBoardHabit(habit);
+
+  const tapDay = (day: string) => {
+    if (!actions.cloud.ok) {
+      toast(`Облако не на связи (${actions.cloud.reason}) — ничего не сохраняю`);
+      return;
+    }
+    // Да / нет и «бросить» да / нет — тап ставит и снимает, как на «Сегодня»;
+    // по времени, разам и количеству — шторка ручного ввода на этот день.
+    if (habit.kind === "yesno") actions.tapHabit(board, marks, day);
+    else setMarkTarget({ habit: board, day });
+  };
+
+  return (
+    <section
+      aria-label="Привычка"
+      data-habit-page
+      style={{ ["--hc" as string]: habit.color }}
+      className={habit.archived ? "is-archived" : undefined}
+    >
+      <CloudNotice colls={["habits", "habitMarks", "spheres", "projects"]} />
+      {head(true)}
+
+      <div data-slot="pjtitle">
+        <span data-slot="hpic" aria-hidden="true">
+          <Icon name="repeat" size={22} stroke={2.2} />
+        </span>
+        <div data-slot="pjmeta">
+          <h2>{habit.title.trim() || "Без названия"}</h2>
+          {spheres.length ? (
+            <span data-slot="pjsph">
+              {/* Как на экране проекта: точка₁ → название (+N) → точки остальных */}
+              <i style={{ background: spheres[0]!.color }} aria-hidden="true" />
+              {`${spheres[0]!.title}${spheres.length > 1 ? ` +${spheres.length - 1}` : ""}`}
+              {spheres.slice(1).map((x) => (
+                <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
+              ))}
+            </span>
+          ) : null}
+          {project ? (
+            <Link to="/projects/$projectId" params={{ projectId: project.id }} data-slot="hpproj">
+              {project.title.trim() || "Без названия"}
+            </Link>
+          ) : null}
+        </div>
+        {habit.archived ? <span data-slot="hparch">В архиве</span> : null}
+      </div>
+
+      <div data-slot="hpstats">
+        <div data-slot="hpstreak">
+          <small>Серия</small>
+          <b>{streakMain}</b>
+          <span>· {streakBest}</span>
+        </div>
+        <div data-slot="hpweek">
+          <small>За неделю</small>
+          <b>{periodText(stats.week)}</b>
+        </div>
+        <div data-slot="hpmonth">
+          <small>За месяц</small>
+          <b>{periodText(stats.month)}</b>
+        </div>
+      </div>
+
+      <div data-slot="hpheat">
+        <Segmented label="Вид тепловой карты" options={VIEWS} value={view} onChange={setView} />
+        {view !== "month" ? <HeatYear habit={habit} marks={marks} todayDay={nowDay} /> : null}
+        {view !== "year" ? (
+          <HeatMonths
+            habit={habit}
+            marks={marks}
+            months={stats.months}
+            todayDay={nowDay}
+            onTap={tapDay}
+          />
+        ) : null}
+      </div>
+
+      <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
+      <HabitMarkSheet
+        target={markTarget}
+        marks={marks}
+        cloudOk={actions.cloud.ok}
+        onOpenChange={(o) => !o && setMarkTarget(null)}
+        onSave={async (id, day, patch) => actions.setMark(id, day, patch)}
+      />
+    </section>
+  );
+}
+
+/** «Назад»: по истории, а если открыли адрес сразу — на «Сегодня». */
+function useGoBack() {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
+  return useCallback(() => {
+    if (canGoBack) router.history.back();
+    else void navigate({ to: "/" });
+  }, [canGoBack, router, navigate]);
+}
+
+/** Вид тепловой карты: на сервере — по умолчанию, в браузере — как выбрала в прошлый раз. */
+function useHeatView() {
+  const [view, setView] = useState<HeatView>(HEAT_VIEW_DEFAULT);
+  useEffect(() => {
+    startTransition(() => setView(readHeatView()));
+  }, []);
+  const change = useCallback((v: HeatView) => {
+    setView(v);
+    writeHeatView(v);
+  }, []);
+  return [view, change] as const;
+}
+
+/** Привычка в виде карточки «Сегодня» — для отметки и шторки ручного ввода. */
+function toBoardHabit(h: Row<"habits">): BoardHabit {
+  return {
+    itemKind: "habit",
+    id: h.id,
+    title: h.title,
+    habitKind: h.kind,
+    dir: h.dir,
+    goal: h.goal,
+    unit: h.unit ?? "",
+    step: h.step ?? null,
+    weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
+    dayPart: h.dayPart || "any",
+    color: h.color,
+    order: h.order ?? null,
+    orderS: h.orderS ?? null,
+    orderP: h.orderP ?? null,
+    orderN: h.orderN ?? null,
+    nowDay: h.nowDay ?? null,
+    projectId: h.projectId ?? null,
+    archived: !!h.archived,
+    startDate: h.startDate ?? null,
+    endDate: h.endDate ?? null,
+    deletedAt: h.deletedAt ?? null,
+    createdAt: h.createdAt ?? new Date(0),
+    updatedAt: h.updatedAt ?? null,
+    sphereIds: h.sphereIds ?? [],
+  };
+}

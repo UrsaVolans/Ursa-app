@@ -1,5 +1,5 @@
 // «Все привычки» и архив (11.3, #6): открываются кнопкой внизу фильтра «Привычки» на «Сегодня».
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { HabitList } from "~/components/habits/habit-list";
@@ -27,8 +27,10 @@ function Habits() {
   const { save, cloud } = useRecords("habits");
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
 
-  // Тап по привычке — пока шторка правки; страница привычки — шаг 11.4.
-  const open = (h: HabitRecord) => setSheet({ mode: "edit", habitId: h.id, day: today() });
+  // Тап по привычке — её страница (11.4); настройки там, в «…».
+  const navigate = useNavigate();
+  const open = (h: HabitRecord) =>
+    void navigate({ to: "/habits/$habitId", params: { habitId: h.id } });
   const create = () => setSheet({ mode: "new", day: today(), part: "any" });
 
   // «Вернуть» — то же, что выключить «В архив» в шторке.
