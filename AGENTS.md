@@ -54,7 +54,7 @@
 | `src/components/settings/` | Шторка настроек, раздел «Агенты» |
 | `src/components/feedback/` | Шторка «Идея или баг» |
 | `src/components/shell/` | Нижняя панель, «потянуть вниз» |
-| `src/components/icons/` | Значки (`paths.ts`), компонент `Icon`, выбор значка |
+| `src/components/icons/` | Значки (`paths.ts`; новые из Lucide — `lucide.ts`, #95), компонент `Icon`, выбор значка |
 | `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `habits` (и серия, клетки тепловой карты), `heat-view` (вид карты), `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `calendar` (месяцы календаря, сетка с понедельника), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм) |
 | `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Таблицы (`schema.ts`, `oauth-schema.ts`), подключение, выдуманные данные `seed.ts` (`bun run db:seed`) |

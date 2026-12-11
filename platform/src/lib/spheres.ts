@@ -2,7 +2,6 @@
 // Цвет в данных — #RRGGBB (как в прототипе и seed); палитра выбора совпадает с --sphere-1…10.
 
 import type { SphereIconName } from "~/components/icons/paths";
-import { SPHERE_ICONS } from "~/components/icons/paths";
 
 export const SPHERE_COLORS = [
   "#F08A3C",
@@ -33,9 +32,6 @@ export const CLASSIC_SPHERES = [
   icon: SphereIconName;
   includes: string;
 }>;
-
-/** Значки, которые можно выбрать в шторке сферы (Object.keys(ICONS) в прототипе). */
-export const SPHERE_ICON_KEYS = Object.keys(SPHERE_ICONS) as SphereIconName[];
 
 export type LiveSphere = {
   id: string;

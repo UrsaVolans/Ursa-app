@@ -1,6 +1,8 @@
 // Значки прототипа — один в один (П3.2, #188), перенесены из app/ без правок:
 // содержимое <svg viewBox="0 0 24 24"> как строка. Рисуют их <Icon> и <PickIcon> (icon.tsx).
-// Новые значки — задача #95, после переезда.
+// Новые значки из библиотеки Lucide (#95) — в lucide.ts, рядом с источником и лицензией.
+
+import { LUCIDE_ICONS, LUCIDE_IN_GROUPS, type LucideIconName } from "./lucide";
 
 /** Значки сфер (app/js/spheres.js, ICONS) — их же можно поставить проекту. */
 export const SPHERE_ICONS = {
@@ -144,11 +146,11 @@ export const SPINNER_ICON =
 export type SphereIconName = keyof typeof SPHERE_ICONS;
 export type ProjectIconName = keyof typeof PROJECT_ICONS;
 /** Значок сферы или проекта — то, что хранится в поле icon. */
-export type PickIconName = SphereIconName | ProjectIconName;
+export type PickIconName = SphereIconName | ProjectIconName | LucideIconName;
 export type UiIconName = keyof typeof UI_ICONS;
 
-/** Группы в шторке «Выбор иконки» (app/js/projects.js, PIC_GROUPS). */
-export const ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] = [
+/** Группы прототипа (app/js/projects.js, PIC_GROUPS) — без изменений, автотест сверяет. */
+export const PROTO_ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] = [
   ["Здоровье", ["leaf", "heart", "bed", "apple", "dumbbell", "moon"]],
   ["Люди", ["people", "smile", "chat", "gift", "phone", "paw"]],
   ["Работа", ["case", "laptop", "chart", "target", "pen", "star"]],
@@ -158,3 +160,12 @@ export const ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[
   ["Деньги", ["coin", "wallet", "card"]],
   ["Отдых", ["sun", "plane", "mountain", "game"]],
 ];
+
+export { LUCIDE_ICONS };
+
+/**
+ * Группы в шторке «Выбор иконки» — у проекта и у сферы (#95): значки прототипа, следом
+ * новые из Lucide в тех же группах. Старые ключи не меняются — ничего не слетит у сохранённых.
+ */
+export const ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] =
+  PROTO_ICON_GROUPS.map(([group, keys]) => [group, [...keys, ...(LUCIDE_IN_GROUPS[group] ?? [])]]);
