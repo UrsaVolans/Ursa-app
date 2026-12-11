@@ -61,12 +61,12 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
         <Round aria-label="Круглая кнопка">
           <Icon name="plus" size={19} stroke={2.2} />
         </Round>
-        <Round size="m" aria-label="Поменьше">
+        <Round size="m" aria-label="Поменьше у части дня">
           <Icon name="plus" size={19} stroke={2.2} />
         </Round>
         <Round
-          size="m"
-          aria-label="Нажатая"
+          size="sm"
+          aria-label="Поменьше в шторке"
           aria-pressed={pressed}
           onClick={() => setPressed((p) => !p)}
         >

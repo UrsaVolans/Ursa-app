@@ -538,7 +538,7 @@ function TaskSheetForm({
         </button>
         <span className="flex-1" />
         <Round
-          size="m"
+          size="sm"
           aria-label="Во входящие"
           aria-pressed={!spheres.size && !projectId}
           onClick={() => {
@@ -552,7 +552,7 @@ function TaskSheetForm({
         {editing ? (
           <Menu>
             <MenuTrigger asChild>
-              <Round size="m" aria-label="Ещё" aria-haspopup="menu">
+              <Round size="sm" aria-label="Ещё" aria-haspopup="menu">
                 <Icon name="more" size={20} />
               </Round>
             </MenuTrigger>

@@ -162,7 +162,7 @@
 |---|---|---|---|
 | `Card` | `card.tsx` | `.card` | `<Card>`; карточка дела, сферы, проекта — `<Card kind="task">` |
 | `Button` | `button.tsx` | `.btn` | `variant`: `primary` (главная), `ghost`, `danger` («Удалить»), `destructive` (красная заливка) |
-| `Round` | `button.tsx` | `.round`, `.round.sm` | круглая кнопка со значком; `size="m"` — поменьше, нажатая — `aria-pressed` / `aria-expanded` |
+| `Round` | `button.tsx` | `.round`, `.parthead .round`, `.round.sm` | круглая кнопка со значком; `size="m"` — у частей дня (`--soft`); `size="sm"` — в шторках (`--gray-soft`); нажатая — `aria-pressed` / `aria-expanded` |
 | `Pill` | `button.tsx` | `.pill` | таблетка — действие с текстом |
 | `Segmented` | `segmented.tsx` | `.seg` | «Все / Задачи / Привычки»: `options`, `value`, `onChange`, `label` |
 | `Input`, `Textarea` | `field.tsx` | `.field` | поле ввода и заметка; текст 16 px |
