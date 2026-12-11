@@ -158,6 +158,7 @@ const habitRecord = createInsertSchema(habits, {
   color: z.string().max(50),
   projectId: recordId.nullable().optional(),
   archived: z.boolean().optional(),
+  inBalance: z.boolean().nullable().optional(),
   order: z.number().finite().nullable().optional(),
   orderS: z.number().finite().nullable().optional(),
   orderP: z.number().finite().nullable().optional(),

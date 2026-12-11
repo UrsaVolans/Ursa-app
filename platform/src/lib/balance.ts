@@ -32,7 +32,7 @@ export type BalanceTask = {
   sphereIds: readonly string[];
 };
 
-/** Привычка; inBalance — переключатель «Учитывать в балансе» из #151 (пока поля может не быть). */
+/** Привычка; inBalance — переключатель «Учитывать в балансе» (#151), пусто — по направлению. */
 export type BalanceHabit = HabitRecord & { inBalance?: boolean | null };
 
 export type BalanceSphere = {
