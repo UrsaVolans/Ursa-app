@@ -43,10 +43,12 @@ async function shot(name: string) {
 }
 
 const allHabits = () => page.getByRole("link", { name: "Все привычки" });
+// Название — точно: «Вода» без exact нашла бы и «Выдуманная вода e2e» из habits.webkit.test.ts.
+const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name, { exact: true });
 const row = (list: "active" | "archive", name: string) =>
-  page.locator(`[data-list="${list}"] [data-habit-row]`).filter({ hasText: name });
+  page.locator(`[data-list="${list}"] [data-habit-row]`).filter({ has: title(name) });
 const todayCard = (name: string) =>
-  page.locator('[data-slot="card"].habit-card').filter({ hasText: name });
+  page.locator('[data-slot="card"].habit-card').filter({ has: title(name) });
 
 async function openList() {
   await allHabits().click();
