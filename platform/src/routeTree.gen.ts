@@ -19,6 +19,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDiaryRouteImport } from './routes/_app/diary'
 import { Route as AppSpheresRouteImport } from './routes/_app/spheres'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
+import { Route as AppHabitsIndexRouteImport } from './routes/_app/habits.index'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects.index'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects.$projectId'
 
@@ -71,6 +72,11 @@ const OauthConsentRoute = OauthConsentRouteImport.update({
   path: '/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppHabitsIndexRoute = AppHabitsIndexRouteImport.update({
+  id: '/habits/',
+  path: '/habits/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/spheres': typeof AppSpheresRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/habits/': typeof AppHabitsIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/habits': typeof AppHabitsIndexRoute
   '/projects': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesById {
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/_app/habits/': typeof AppHabitsIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/spheres'
     | '/oauth/consent'
     | '/projects/$projectId'
+    | '/habits/'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/oauth/consent'
     | '/'
     | '/projects/$projectId'
+    | '/habits'
     | '/projects'
   id:
     | '__root__'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/oauth/consent'
     | '/_app/'
     | '/_app/projects/$projectId'
+    | '/_app/habits/'
     | '/_app/projects/'
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/habits/': {
+      id: '/_app/habits/'
+      path: '/habits'
+      fullPath: '/habits/'
+      preLoaderRoute: typeof AppHabitsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/projects/': {
       id: '/_app/projects/'
       path: '/projects'
@@ -270,6 +289,7 @@ interface AppRouteChildren {
   AppSpheresRoute: typeof AppSpheresRoute
   AppIndexRoute: typeof AppIndexRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
+  AppHabitsIndexRoute: typeof AppHabitsIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
 }
 
@@ -278,6 +298,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSpheresRoute: AppSpheresRoute,
   AppIndexRoute: AppIndexRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
+  AppHabitsIndexRoute: AppHabitsIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
 }
 

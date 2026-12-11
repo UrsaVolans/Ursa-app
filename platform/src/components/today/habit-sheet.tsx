@@ -25,7 +25,7 @@ import {
   HABIT_GOALS,
   HABIT_KINDS,
   HABIT_STEPS,
-  habitEnd,
+  habitArchiveFields,
   habitStep,
   liveHabits,
   nextHabitColor,
@@ -235,13 +235,7 @@ function HabitSheetBody({
     const live = liveHabits(habitsQ.data ?? []);
     const id = editing?.id ?? newId();
     const startDate = editing?.startDate ?? (target.mode === "new" ? target.day : today());
-    const lastDay = [today(), startDate || ""].sort()[1]!;
-    const nextArchived = archived;
-    const endDate = !nextArchived
-      ? null
-      : editing && editing.archived
-        ? habitEnd(editing) || lastDay
-        : lastDay;
+    const archive = habitArchiveFields(editing, archived, startDate);
 
     const draft: Draft<"habits"> = {
       id,
@@ -256,9 +250,9 @@ function HabitSheetBody({
       color,
       sphereIds: [...spheres],
       projectId: projectId || null,
-      archived: nextArchived,
+      archived: archive.archived,
       startDate,
-      endDate,
+      endDate: archive.endDate,
       order: editing?.order ?? 1 + Math.max(0, ...live.map((h) => h.order || 0)),
       nowDay: editing?.nowDay ?? null,
       orderS: editing?.orderS ?? null,
