@@ -120,6 +120,47 @@ test("привычка по времени: тап +15 и ручной ввод"
   await mark.waitFor({ state: "detached" });
 }, 60_000);
 
+test("«Учитывать в балансе» (#151): по типу привычки, выключенное — и после перезагрузки", async () => {
+  const BALANCE_NAME = "Выдуманные таблетки e2e";
+  // Фильтр «Привычки» остался от прошлого теста: «+» сразу открывает шторку привычки.
+  await page.locator('[data-slot="part"] [data-slot="add"]').first().click();
+  const ed = page.locator('[data-slot="habit-ed"]');
+  await ed.waitFor();
+  await sheetSettled(ed);
+  const sw = ed.getByRole("switch", { name: /^Учитывать в балансе/ });
+  const dirBtn = (name: string) =>
+    ed.getByRole("group", { name: "Направление" }).getByRole("button", { name, exact: true });
+  expect(await sw.getAttribute("aria-checked")).toBe("true"); // «создать» — включено
+  await dirBtn("Бросить").click();
+  expect(await sw.getAttribute("aria-checked")).toBe("false"); // «бросить» — выключено
+  await dirBtn("Создать").click();
+  expect(await sw.getAttribute("aria-checked")).toBe("true");
+  await sw.click();
+  expect(await sw.getAttribute("aria-checked")).toBe("false");
+  await ed.getByPlaceholder("Название привычки").fill(BALANCE_NAME);
+  await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await ed.waitFor({ state: "detached", timeout: 15_000 });
+
+  // Перезагрузка — в фильтре «Все» (у «Привычек» из sessionStorage SSR расходится с клиентом).
+  await page.getByRole("button", { name: "Все", exact: true }).click();
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="parts"]').waitFor();
+  const card = page.locator('[data-slot="card"].habit-card').filter({
+    has: page.locator('[data-slot="tt"]').getByText(BALANCE_NAME, { exact: true }),
+  });
+  await card.locator('[data-slot="tbody"]').click();
+  await page.waitForURL(/\/habits\/[^/]+$/);
+  const habitPage = page.locator("[data-habit-page]");
+  await habitPage.waitFor();
+  await habitPage.getByRole("button", { name: "Настройки привычки" }).click();
+  await ed.waitFor();
+  await sheetSettled(ed);
+  expect(await sw.getAttribute("aria-checked")).toBe("false");
+  await page.keyboard.press("Escape");
+  await ed.waitFor({ state: "detached" });
+}, 60_000);
+
 test("блок привычек на экране проекта", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
