@@ -306,7 +306,7 @@ function buildServer(agent: string, mode: AccessMode) {
     "get_project",
     {
       title: "Один проект",
-      description: "Проект целиком: видение, следующий шаг, дела, вехи и заметки.",
+      description: "Проект целиком: видение, следующий шаг, дела, этапы и заметки.",
       inputSchema: z.object({ id: z.string().max(120).describe("id из list_projects") }),
       annotations: READ_ONLY,
     },

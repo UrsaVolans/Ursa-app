@@ -93,10 +93,10 @@ export function MilestoneBar({
           type="button"
           data-slot="pjaddv"
           onClick={onAddMilestones}
-          aria-label="Добавить вехи"
+          aria-label="Добавить этапы"
         >
           <Icon name="plus" size={18} stroke={2} />
-          Добавить вехи
+          Добавить этапы
         </button>
       ) : (
         <div ref={wrapRef} data-slot="milestone-bar-wrap">
@@ -108,7 +108,7 @@ export function MilestoneBar({
                 data-slot="milestone-tick"
                 data-milestone-tick={milestone.id}
                 aria-pressed={!!milestone.achieved}
-                aria-label={`${milestone.title}${milestone.achieved ? " — достигнута" : ""}`}
+                aria-label={`${milestone.title}${milestone.achieved ? " — достигнут" : ""}`}
                 className="h-chk min-w-0 flex-1 rounded-xs border border-line bg-transparent transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--milestone-color)]"
                 style={{ "--milestone-color": sphereColor } as CSSProperties}
                 onClick={() =>
@@ -144,7 +144,7 @@ export function MilestoneBar({
                 className="min-h-btn-m text-ui"
                 onClick={() => toggleAchievement(selected)}
               >
-                {selected.achieved ? "Снять отметку" : "✓ Достигнута"}
+                {selected.achieved ? "Снять отметку" : "✓ Достигнут"}
               </Button>
             </div>
           ) : null}
