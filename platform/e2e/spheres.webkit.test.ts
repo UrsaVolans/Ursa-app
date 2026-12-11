@@ -1,4 +1,5 @@
-// П5.2.1 (#218): клик мышью открывает шторку сферы; долгое нажатие + перетаскивание меняет порядок.
+// П5.2.1 (#218): клик мышью открывает экран сферы (#5), долгое нажатие + перетаскивание меняет порядок.
+// Экран сферы (#5): шапка, ‹ › к соседним сферам, правка в «…», видение.
 // Запуск — bun run test:e2e (e2e/run.ts поднимает приложение на тестовой базе).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
@@ -35,7 +36,7 @@ async function loginAndOpenSpheres() {
   await page.locator("[data-sphere-card]").first().waitFor();
 }
 
-test("клик мышью по карточке сферы открывает шторку «Сфера»", async () => {
+test("клик мышью по карточке сферы открывает её экран, правка — в «…»", async () => {
   await loginAndOpenSpheres();
 
   // Явно мышью: короткий click, без долгого нажатия
@@ -44,15 +45,28 @@ test("клик мышью по карточке сферы открывает ш
   expect(box).toBeTruthy();
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
 
-  await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).waitFor();
-  expect(await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).count()).toBe(1);
-  // В шторке — название выбранной сферы
-  expect(await page.locator('input[value="Карьера"]').count()).toBe(1);
+  // Экран сферы (#5): название, «что входит» серым, светящийся значок
+  await page.waitForURL(/\/spheres\/[^/]+$/);
+  const screen = page.locator("[data-sphere-screen]");
+  await screen.getByRole("heading", { level: 1, name: "Карьера", exact: true }).waitFor();
+  expect(await screen.locator('[data-slot="sphinc"]').textContent()).toBe(
+    "работа, поиск работы, учёба для работы",
+  );
+  expect(await screen.locator('[data-slot="glow"]').count()).toBe(1);
 
+  // «…» — шторка «Сфера» с названием этой сферы
+  await screen.getByRole("button", { name: "Настройки сферы" }).click();
+  await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).waitFor();
+  expect(await page.locator('input[value="Карьера"]').count()).toBe(1);
   await page.getByRole("button", { name: "Закрыть" }).click();
   await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).waitFor({
     state: "hidden",
   });
+
+  // «Назад» — в список
+  await screen.getByRole("link", { name: "Назад" }).click();
+  await page.waitForURL(BASE + "/spheres");
+  await page.getByRole("heading", { level: 1, name: "Сферы", exact: true }).waitFor();
 }, 45_000);
 
 test("долгое нажатие мышью и перетаскивание меняют порядок и сохраняют его", async () => {
@@ -112,3 +126,58 @@ test("долгое нажатие мышью и перетаскивание м�
   expect(titlesAfter[0]).toBe("Партнёр");
   expect(titlesAfter[1]).toBe("Семья и друзья");
 }, 60_000);
+
+test("‹ › на экране сферы листают сферы по порядку, «Назад» — сразу в список", async () => {
+  await loginAndOpenSpheres();
+  const titles = await page.locator("[data-sphere-card] b").allTextContents();
+  expect(titles.length).toBeGreaterThanOrEqual(3);
+
+  const screen = page.locator("[data-sphere-screen]");
+  const title = () => screen.getByRole("heading", { level: 1 });
+  await page.locator("[data-sphere-card]").nth(1).locator("button").first().click();
+  await page.waitForURL(/\/spheres\/[^/]+$/);
+  await screen.getByRole("heading", { level: 1, name: titles[1], exact: true }).waitFor();
+
+  await screen.getByRole("button", { name: /^Следующая сфера/ }).click();
+  await screen.getByRole("heading", { level: 1, name: titles[2], exact: true }).waitFor();
+  await screen.getByRole("button", { name: /^Предыдущая сфера/ }).click();
+  await screen.getByRole("heading", { level: 1, name: titles[1], exact: true }).waitFor();
+  await screen.getByRole("button", { name: /^Предыдущая сфера/ }).click();
+  await screen.getByRole("heading", { level: 1, name: titles[0], exact: true }).waitFor();
+  expect(await title().textContent()).toBe(titles[0]);
+  // У первой сферы «‹» нет: кнопка скрыта (место под неё остаётся)
+  expect(await screen.getByRole("button", { name: /^Предыдущая сфера/ }).count()).toBe(0);
+
+  // Листание не копит историю: «Назад» — в список
+  await screen.getByRole("link", { name: "Назад" }).click();
+  await page.waitForURL(BASE + "/spheres");
+  await page.locator("[data-sphere-card]").first().waitFor();
+}, 45_000);
+
+test("видение сферы: «Добавить видение» → шторка → текст на экране", async () => {
+  const VISION = "Выдуманное видение сферы e2e";
+  await loginAndOpenSpheres();
+  await page.locator("[data-sphere-card]").filter({ hasText: "Финансы" }).locator("button").click();
+  await page.waitForURL(/\/spheres\/[^/]+$/);
+  const screen = page.locator("[data-sphere-screen]");
+  await screen.getByRole("heading", { level: 1, name: "Финансы", exact: true }).waitFor();
+
+  await screen.getByRole("button", { name: "Добавить видение" }).click();
+  await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).waitFor();
+  const vision = page.getByLabel("Видение", { exact: true });
+  await vision.fill(VISION);
+  expect(
+    await vision.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(16);
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).waitFor({
+    state: "hidden",
+  });
+  await screen.locator('[data-slot="pjvision"]').getByText(VISION, { exact: true }).waitFor();
+  expect(await screen.getByRole("button", { name: "Добавить видение" }).count()).toBe(0);
+
+  // После перезагрузки — на месте
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await screen.locator('[data-slot="pjvision"]').getByText(VISION, { exact: true }).waitFor();
+}, 45_000);

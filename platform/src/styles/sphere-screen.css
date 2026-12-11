@@ -1,0 +1,64 @@
+/* Экран сферы (#5): ореол цвета сферы сверху, крупный светящийся значок, название с ‹ ›,
+   «что входит» серым. Шапка «Назад / …» и видение — общие с экраном проекта (projects.css).
+   Размеры только токенами; цвет сферы — данные (--sc, ставит экран). */
+@layer components {
+  [data-sphere-screen] {
+    --sph-halo-h: calc(var(--btn-xl) * 5);
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Ореол: цвет сферы мягко заливает верх экрана и тает к краям */
+  [data-sphere-screen]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--sph-halo-h);
+    background: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--sc) 30%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  [data-slot="sphhead"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-5);
+    margin-bottom: var(--sp-7);
+    text-align: center;
+  }
+
+  [data-slot="sphname"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    width: 100%;
+    margin-top: var(--sp-4);
+  }
+  [data-slot="sphname"] h1 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  /* У крайней сферы стрелки нет, но место остаётся — название не съезжает */
+  [data-slot="sphname"] [data-slot="round"]:disabled {
+    visibility: hidden;
+  }
+  /* › — тот же значок, что ‹, зеркально */
+  [data-slot="sphnext"] svg {
+    transform: scaleX(-1);
+  }
+
+  [data-slot="sphinc"] {
+    margin: 0;
+    color: var(--ink2);
+    font-size: var(--fs-ui);
+  }
+}

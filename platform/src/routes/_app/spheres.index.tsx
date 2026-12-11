@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { OnboardSheet } from "~/components/spheres/onboard";
@@ -7,7 +7,8 @@ import { SphereList } from "~/components/spheres/sphere-list";
 import { collectionQuery, useCollection } from "~/data/use-data";
 
 // «Сферы» и первый запуск (П5.2, #190). Образец — app/js/spheres.js, шторки #onboard / #sphereEd.
-export const Route = createFileRoute("/_app/spheres")({
+// Тап по сфере открывает её экран (#5), правка — там, в «…»; здесь шторка — только «Добавить сферу».
+export const Route = createFileRoute("/_app/spheres/")({
   staticData: { view: "spheres" },
   loader: ({ context }) =>
     Promise.all([
@@ -22,6 +23,7 @@ function Spheres() {
   const spheres = data ?? [];
   const [edit, setEdit] = useState<SphereEditTarget>(null);
   const [onboard, setOnboard] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <section aria-label="Сферы">
@@ -31,7 +33,8 @@ function Spheres() {
       </div>
       <SphereList
         spheres={spheres}
-        onEdit={(id) => setEdit(id ? { id } : "new")}
+        onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
+        onNew={() => setEdit("new")}
         onOpenOnboard={() => setOnboard(true)}
       />
       <SphereEdit
