@@ -230,7 +230,7 @@ export function SettingsSheet({
       <Toggle
         checked={msFill}
         onClick={toggleMsFill}
-        title="Вехи: заливка слева направо"
+        title="Этапы: заливка слева направо"
         hint="Вариант б — подряд по количеству; выключено — вариант а, по делениям с «дырками»"
       />
       <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Данные</p>
