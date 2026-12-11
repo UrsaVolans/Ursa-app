@@ -30,6 +30,9 @@ beforeAll(async () => {
   await page.waitForURL(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="days"] [data-slot="day"].today').waitFor();
+  // Кружки дней приходят с сервера сразу, а по центру полоса встаёт только после гидратации:
+  // без этого первый тест мог искать соседний день в неподвижной ленте с начала (#308).
+  await stripSettled();
 }, 60_000);
 
 afterAll(async () => {
@@ -76,6 +79,25 @@ async function waitEdgesInside() {
     undefined,
     { timeout: 3000 },
   );
+}
+
+/** Полоса встала: пульс дня и переезд полоски закончились, выбранный день — по центру,
+ *  крайние дни целые. Вместо паузы на глаз (#270): на медленном CI 500 мс могло не хватить. */
+async function stripSettled() {
+  await page.waitForFunction(
+    () => {
+      const strip = document.querySelector('[data-slot="days"]');
+      return (
+        !!strip?.querySelector('[data-slot="day"].sel') &&
+        strip.getAnimations({ subtree: true }).length === 0
+      );
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  const sel = await page.locator('[data-slot="days"] [data-slot="day"].sel').getAttribute("data-d");
+  await checkCentered(sel!);
+  await waitEdgesInside();
 }
 
 test("шапка: месяц, группировка, настройки; ↶ скрыта на сегодня", async () => {
@@ -155,9 +177,9 @@ test("точка над завтрашним днём из сида (#67); се�
 }, 30_000);
 
 test("после прокрутки к краю дни догружаются, тап без обрезки", async () => {
-  // После тапа по дню полоса 450 мс «в движении» (day-strip.tsx). Прокрутка в конце этого
-  // окна не догружает недели: полоса успевает вернуться к выбранному дню (#279).
-  await page.waitForTimeout(500);
+  // Предыдущий тест кончается тапом: ждём, пока полоса встанет, и только потом прокручиваем
+  // к краю (#279, #270). Прокрутку в конце «движения» после тапа проверяет тест #282 ниже.
+  await stripSettled();
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
   );
@@ -187,7 +209,7 @@ test("после прокрутки к краю дни догружаются, �
 }, 30_000);
 
 test("прокрутка к краю сразу после тапа по дню догружает дни (#282)", async () => {
-  await page.waitForTimeout(500);
+  await stripSettled();
   const target = await page.evaluate(() => {
     const strip = document.querySelector('[data-slot="days"]')!;
     const br = strip.getBoundingClientRect();
