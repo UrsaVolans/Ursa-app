@@ -149,7 +149,7 @@ test("«…» открывает шторку настроек привычки"
   await ed.waitFor();
   await sheetSettled(ed);
   expect(await ed.getByPlaceholder("Название привычки").inputValue()).toBe(TITLE);
-  expect(await ed.getByRole("switch").count()).toBe(1); // «В архив» — только в правке
+  expect(await ed.getByRole("switch", { name: /^В архив/ }).count()).toBe(1); // только в правке
   await page.keyboard.press("Escape");
   await ed.waitFor({ state: "detached" });
 }, 30_000);
