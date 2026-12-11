@@ -18,6 +18,8 @@ type SheetProps = {
   children?: ReactNode;
   className?: string;
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
+  scrim?: boolean;
+  onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 };
 
 export function Sheet({
@@ -28,6 +30,8 @@ export function Sheet({
   children,
   className,
   onEscapeKeyDown,
+  scrim,
+  onPointerDownOutside,
 }: SheetProps) {
   return (
     <SheetFrame
@@ -35,6 +39,8 @@ export function Sheet({
       onOpenChange={onOpenChange}
       className={className}
       onEscapeKeyDown={onEscapeKeyDown}
+      scrim={scrim}
+      onPointerDownOutside={onPointerDownOutside}
     >
       <div className="mb-sp-7 flex items-center gap-sp-5">
         <Dialog.Title asChild>
@@ -63,6 +69,8 @@ export function SheetFrame({
   role,
   describedBy,
   onEscapeKeyDown,
+  scrim = true,
+  onPointerDownOutside,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -72,6 +80,9 @@ export function SheetFrame({
   /** id текста-пояснения, если он есть (подтверждение) */
   describedBy?: string;
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
+  /** false — шторка поверх шторки: затемнение уже есть у нижней, второго слоя не нужно */
+  scrim?: boolean;
+  onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useSheetDrag(el, () => onOpenChange(false));
@@ -79,10 +90,13 @@ export function SheetFrame({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-8 bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in" />
+        {scrim ? (
+          <Dialog.Overlay className="fixed inset-0 z-8 bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in" />
+        ) : null}
         <Dialog.Content
           ref={setEl}
           onEscapeKeyDown={onEscapeKeyDown}
+          onPointerDownOutside={onPointerDownOutside}
           {...(role ? { role } : {})}
           aria-describedby={describedBy}
           data-slot="sheet"
