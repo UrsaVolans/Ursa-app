@@ -191,7 +191,8 @@
   --pjcover-h: 180px;
   --pic-badge: 22px;
   --months-fill: rgba(120, 128, 140, 0.18);
-  --months-line: 1.25;
+  /* Как у body (1.45): в прототипе у .months span нет своего line-height (#258). */
+  --months-line: 1.45;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
   --sw-sm-knob: 16px;
