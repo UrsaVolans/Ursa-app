@@ -73,6 +73,8 @@ function index(data: AgentData) {
     timesMoved: t.carriedCount || undefined,
     // Повтор (#84): «Каждый день · 21 раз». В get_day у такого дела статус — этого дня.
     repeat: t.repeat ? repeatLabel(t.repeat, t.repeatStart ?? t.date) : undefined,
+    // Только у дел из архива (#272): когда убрано.
+    archivedAt: t.deletedAt ? new Date(t.deletedAt).toISOString() : undefined,
   });
 
   return { spheres, projects, tasks, minutes, task, sphereTitles, projectTitle };
@@ -88,10 +90,11 @@ const partRank = (key: string) => {
   return i < 0 ? PART_KEYS.length : i;
 };
 
-/** Одно дело так, как его видит агент, — чтобы показать результат после изменения. */
-export function taskView(data: AgentData, id: string) {
+/** Одно дело так, как его видит агент, — чтобы показать результат после изменения.
+ * Дело из архива — только с archived: true (ответ archive_task). */
+export function taskView(data: AgentData, id: string, { archived = false } = {}) {
   const ix = index(data);
-  const found = ix.tasks.find((t) => t.id === id && !t.deletedAt);
+  const found = ix.tasks.find((t) => t.id === id && !!t.deletedAt === archived);
   return found ? ix.task(found) : null;
 }
 
@@ -139,22 +142,32 @@ export type TaskSearch = {
   from?: Day;
   to?: Day;
   status?: "open" | "done" | "cancelled";
+  /** true — искать только в архиве (#272). */
+  archived?: boolean;
 };
 
-/** Поиск по делам: слова, период, статус. Без статуса — всё, кроме отменённых. */
+const stamp = (d: Date | string | null) => (d ? new Date(d).getTime() : 0);
+
+/** Поиск по делам: слова, период, статус. Без статуса — всё, кроме отменённых.
+ * Архив — отдельно, по archived: true; там сначала то, что убрали последним. */
 export function searchTasks(data: AgentData, search: TaskSearch) {
   const ix = index(data);
   const q = search.query?.trim().toLowerCase();
+  const archived = search.archived === true;
   const found = ix.tasks
     .filter(
       (t) =>
-        !t.deletedAt &&
+        !!t.deletedAt === archived &&
         (search.status ? t.status === search.status : t.status !== "cancelled") &&
         (!search.from || (!!t.date && t.date >= search.from)) &&
         (!search.to || (!!t.date && t.date <= search.to)) &&
         (!q || `${t.title}\n${t.note}`.toLowerCase().includes(q)),
     )
-    .sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+    .sort((a, b) =>
+      archived
+        ? stamp(b.deletedAt) - stamp(a.deletedAt)
+        : String(b.date ?? "").localeCompare(String(a.date ?? "")),
+    );
   return { total: found.length, tasks: found.slice(0, SEARCH_LIMIT).map(ix.task) };
 }
 
