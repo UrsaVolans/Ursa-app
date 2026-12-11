@@ -52,6 +52,21 @@ test("создать дело из «Добавить задачу»", async () 
   await page.getByText("Выдуманная прополка").first().waitFor();
 }, 45_000);
 
+test("заметка новой шторки: фокус не прыгает в название (#273)", async () => {
+  const morning = page.locator('[data-slot="part"][data-g="morning"]');
+  await morning.locator('[data-slot="add"]').first().tap();
+  await page.locator('[data-slot="task-ed"]').waitFor();
+  const note = page.getByPlaceholder("Заметка — ссылка, подробности…");
+  await page.waitForTimeout(500); // первый фокус в название уже случился
+  await note.tap();
+  await note.pressSequentially("выдуманная заметка", { delay: 40 });
+  await page.waitForTimeout(500); // дольше задержки первого фокуса
+  expect(await note.evaluate((el) => el === document.activeElement)).toBe(true);
+  expect(await note.inputValue()).toBe("выдуманная заметка");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+}, 45_000);
+
 test("править время −15м/+15м в шторке и сохранить", async () => {
   const wrap = await openCard("Полить рассаду");
   expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(30));
