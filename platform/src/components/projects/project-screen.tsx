@@ -1,7 +1,7 @@
 // Экран проекта: данные, статусы, дела (П5.9 / #197). Образец — app/js/project.js.
 // Заметки и фото проекта — отдельный режим (П5.11 / #199).
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Icon, PickIcon } from "~/components/icons/icon";
@@ -87,6 +87,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const showingNotes = notesView.projectId === projectId && notesView.selected;
   const nowDay = today();
 
@@ -496,7 +497,9 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                       day={nowDay}
                       marks={habitMarksById}
                       project={boardProject}
-                      onOpen={() => setHabitSheet({ mode: "edit", habitId: h.id, day: nowDay })}
+                      onOpen={() =>
+                        void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })
+                      }
                       onTap={() => {
                         const res = habitActions.tapHabit(h, habitMarksById);
                         if (res.openMark) setHabitMark({ habit: h, day: nowDay });
