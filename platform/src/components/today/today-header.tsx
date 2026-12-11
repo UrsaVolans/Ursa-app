@@ -1,4 +1,5 @@
-// Шапка «Сегодня»: месяц, «↶ Сегодня», группировка (П5.6), настройки (П5.13).
+// Шапка «Сегодня»: месяц (тап — календарь месяца, #110), «↶ Сегодня», группировка (П5.6),
+// настройки (П5.13).
 import { useState } from "react";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
 import { Icon } from "~/components/icons/icon";
@@ -27,12 +28,16 @@ export function TodayHeader({
   mode,
   onModeChange,
   onBackToday,
+  calendarOpen,
+  onOpenCalendar,
 }: {
   selected: Day;
   today: Day;
   mode: GroupMode;
   onModeChange: (m: GroupMode) => void;
   onBackToday: () => void;
+  calendarOpen: boolean;
+  onOpenCalendar: () => void;
 }) {
   const month = MONTHS[Number(selected.slice(5, 7)) - 1];
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -43,7 +48,15 @@ export function TodayHeader({
   return (
     <div data-slot="top">
       <h1>
-        <span>{month}</span>
+        <button
+          type="button"
+          data-slot="month-btn"
+          aria-haspopup="dialog"
+          aria-expanded={calendarOpen}
+          onClick={onOpenCalendar}
+        >
+          {month}
+        </button>
       </h1>
       {selected !== today ? (
         <Round aria-label="Сегодня" onClick={onBackToday}>

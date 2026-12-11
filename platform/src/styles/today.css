@@ -29,7 +29,8 @@
     gap: var(--sp-3);
   }
 
-  [data-slot="days"] .day {
+  /* Кружок дня — общий с календарём месяца (day-circle.tsx, #110) */
+  :is([data-slot="days"], [data-slot="cal"]) .day {
     aspect-ratio: 1;
     border-radius: 50%;
     display: flex;
@@ -44,18 +45,18 @@
       box-shadow 0.2s;
     scroll-snap-align: center;
   }
-  [data-slot="days"] .day b {
+  :is([data-slot="days"], [data-slot="cal"]) .day b {
     font-size: var(--fs-body);
     font-weight: 800;
   }
-  [data-slot="days"] .day small {
+  :is([data-slot="days"], [data-slot="cal"]) .day small {
     font-size: var(--fs-tiny);
   }
-  [data-slot="days"] .day.past {
+  :is([data-slot="days"], [data-slot="cal"]) .day.past {
     background: var(--chip);
     color: var(--ink2);
   }
-  [data-slot="days"] .day.today {
+  :is([data-slot="days"], [data-slot="cal"]) .day.today {
     background: var(--sel-strong);
     color: var(--white);
   }
@@ -75,7 +76,7 @@
   }
 
   /* Точка над будущим днём с делами (#67) */
-  [data-slot="days"] .day.planned::before {
+  :is([data-slot="days"], [data-slot="cal"]) .day.planned::before {
     content: "";
     position: absolute;
     top: calc(var(--sp-1) - var(--sp-1));

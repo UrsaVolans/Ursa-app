@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
+import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
@@ -19,7 +20,8 @@ import { type Day, today } from "~/lib/dates";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // «Сегодня»: шапка, полоса дней (П5.3), группировки и drag (П5.6), шторка дела (П5.5),
-// входящие и автоперенос (П5.7), привычки (П5.12), кнопка «Все привычки» (11.3).
+// входящие и автоперенос (П5.7), привычки (П5.12), кнопка «Все привычки» (11.3),
+// календарь месяца (#110).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -34,6 +36,7 @@ function Today() {
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
+  const calendar = useCalendarSlide();
   const now = today();
   const board = useTodayBoard(selected);
   const actions = useTodayActions(selected);
@@ -43,6 +46,16 @@ function Today() {
     setSelected(day);
     if (opts?.pop) setMotionNonce((n) => n + 1);
   }, []);
+
+  // Календарь: тап по дню — этот день, значок календарика — сегодня; экран возвращается.
+  const closeCalendar = calendar.close;
+  const pickCalendarDay = useCallback(
+    (day: Day) => {
+      selectDay(day, { pop: true });
+      closeCalendar();
+    },
+    [selectDay, closeCalendar],
+  );
 
   const openNew = (add: BoardGroupAdd) =>
     setSheet({
@@ -102,13 +115,20 @@ function Today() {
   };
 
   return (
-    <section aria-label="Сегодня">
+    <section
+      aria-label="Сегодня"
+      data-slot="today-screen"
+      data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
+      inert={calendar.phase !== "closed"}
+    >
       <TodayHeader
         selected={selected}
         today={now}
         mode={mode}
         onModeChange={setMode}
         onBackToday={() => selectDay(now, { pop: true })}
+        calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
+        onOpenCalendar={calendar.open}
       />
       <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
       <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
@@ -196,6 +216,14 @@ function Today() {
         cloudOk={actions.cloud.ok}
         onOpenChange={(o) => !o && setHabitMark(null)}
         onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
+      />
+      {/* Панель календаря — в document.body (портал): transform и inert экрана её не задевают */}
+      <Calendar
+        slide={calendar}
+        selected={selected}
+        today={now}
+        onPick={pickCalendarDay}
+        onToday={() => pickCalendarDay(now)}
       />
     </section>
   );

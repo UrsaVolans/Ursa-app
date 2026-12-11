@@ -1,0 +1,117 @@
+/* Календарь месяца (#110): панель на весь экран выезжает слева, «Сегодня» уезжает вправо.
+   Переезд — только transform, с длительностью и плавностью шторки (0.32 s, --ease);
+   при prefers-reduced-motion переходы выключает app.css. Кружок дня — today.css (.day). */
+@layer components {
+  /* «Сегодня» уезжает вправо на ширину экрана, пока открыт календарь */
+  [data-slot="today-screen"][data-cal] {
+    transition: transform 0.32s var(--ease);
+    will-change: transform;
+  }
+  [data-slot="today-screen"][data-cal="open"] {
+    transform: translate3d(100vw, 0, 0);
+  }
+
+  /* Под нижней панелью (z 5) и шторками; фон — как у экрана, в теме C — тот же градиент */
+  [data-slot="cal"] {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: var(--bg);
+    transform: translate3d(-100%, 0, 0);
+    transition: transform 0.32s var(--ease);
+    will-change: transform;
+    outline: none;
+  }
+  [data-slot="cal"][data-state="open"] {
+    transform: translate3d(0, 0, 0);
+  }
+
+  [data-slot="cal-col"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: var(--app-width);
+    margin: 0 auto;
+    padding-top: calc(env(safe-area-inset-top) + var(--sp-8));
+  }
+  /* Шапка и подписи не листаются: жест с них не должен прокручивать страницу под календарём */
+  [data-slot="cal-col"] > [data-slot="top"] {
+    padding: 0 var(--sp-8);
+    touch-action: none;
+  }
+
+  /* Подписи дней недели — в тех же 7 столбцах, что и сетка месяца */
+  [data-slot="cal-wd"],
+  [data-slot="cal-grid"] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: var(--sp-3);
+  }
+  [data-slot="cal-wd"] {
+    margin-top: var(--sp-7);
+    padding: 0 var(--sp-8) var(--sp-4);
+    font-size: var(--fs-tiny);
+    color: var(--ink3);
+    text-align: center;
+    touch-action: none;
+  }
+
+  /* Лента месяцев. position — чтобы offsetTop месяца считался от начала ленты */
+  [data-slot="cal-scroll"] {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 var(--sp-8) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
+  }
+  [data-slot="cal-scroll"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Отступ сверху — паддингом, а не полем заголовка: у первого месяца и у месяца,
+     прокрученного наверх, он одинаковый */
+  [data-slot="cal-month"] {
+    padding-top: var(--sp-7);
+  }
+  [data-slot="cal-month"] h2 {
+    margin: 0 0 var(--sp-5);
+    font-size: var(--fs-h2);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  /* Между строками — место под штрих выбранного дня */
+  [data-slot="cal-grid"] {
+    row-gap: var(--sp-7);
+  }
+  [data-slot="cal-grid"] > * {
+    width: 100%;
+  }
+  /* Заготовка месяца: одна пустая клетка на строку — та же высота, что у кружка */
+  [data-slot="cal-gap"] {
+    grid-column: 1;
+    aspect-ratio: 1;
+  }
+
+  /* Выбранный день — штрих под кружком, как полоска под выбранным в полосе дней */
+  [data-slot="cal"] .day.sel::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + var(--sp-3));
+    left: 50%;
+    width: var(--daybar-w);
+    height: var(--daybar-h);
+    margin-left: calc(var(--daybar-w) / -2);
+    border-radius: var(--daybar-r);
+    background: var(--sel-strong);
+    pointer-events: none;
+  }
+
+  /* Название месяца в шапке «Сегодня» — кнопка, вид как у заголовка */
+  [data-slot="month-btn"] {
+    text-align: left;
+  }
+}

@@ -1,27 +1,17 @@
 // Полоса дней «Сегодня» (П5.3): недели, переезжающая полоска, центр, догрузка у края, точки (#67).
+// Кружок дня — общий с календарём месяца (day-circle.tsx, #110).
 // Образец — app/js/today.js (renderDays, selectDay, scrollSelIntoCenter, extendDays).
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type UIEvent } from "react";
-import { listPlannedDays } from "~/data/planned-days";
-import { type Day, addDays, today as ursaToday, weekStart, weekday } from "~/lib/dates";
-import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
-import { cn } from "~/lib/utils";
+import { plannedDaysQuery } from "~/data/planned-days";
+import { type Day, addDays, today as ursaToday, weekStart } from "~/lib/dates";
+import { DayCircle } from "./day-circle";
 import { scrollSelIntoCenter } from "./scroll-center";
-
-const RELOAD_MS = 15_000;
 
 function weeksBetween(from: Day, to: Day): Day[] {
   const out: Day[] = [];
   for (let d = from; d <= to; d = addDays(d, 7)) out.push(d);
   return out;
-}
-
-function dayNum(day: Day): number {
-  return Number(day.slice(8, 10));
-}
-
-function dayLabel(day: Day): string {
-  return `${dayNum(day)} ${MONTHS[Number(day.slice(5, 7)) - 1]!.toLowerCase()}`;
 }
 
 export function DayStrip({
@@ -46,13 +36,7 @@ export function DayStrip({
     setRange({ from: addDays(mon, -14), to: addDays(mon, 14) });
   }
 
-  const plannedQ = useQuery({
-    queryKey: ["planned-days"],
-    queryFn: () => listPlannedDays(),
-    staleTime: RELOAD_MS,
-    refetchOnWindowFocus: true,
-    retry: false,
-  });
+  const plannedQ = useQuery(plannedDaysQuery);
   const planned = new Set(plannedQ.data ?? []);
 
   const boxRef = useRef<HTMLDivElement>(null);
@@ -187,34 +171,21 @@ export function DayStrip({
           <div key={weekMon} data-slot="week" className="week">
             {Array.from({ length: 7 }, (_, i) => {
               const day = addDays(weekMon, i);
-              const isToday = day === today;
               const isSel = day === selected;
-              const isPast = day < today;
               return (
-                <button
+                <DayCircle
                   key={day}
-                  type="button"
+                  day={day}
+                  today={today}
+                  selected={isSel}
+                  planned={planned.has(day)}
+                  pulse={pulse === day}
                   ref={isSel ? selRef : undefined}
-                  data-slot="day"
-                  data-d={day}
-                  aria-label={dayLabel(day)}
-                  aria-pressed={isSel}
-                  className={cn(
-                    "day",
-                    isToday && "today",
-                    isPast && "past",
-                    isSel && "sel",
-                    planned.has(day) && "planned",
-                    pulse === day && "dpulse",
-                  )}
-                  onClick={() => onSelect(day, { pop: true })}
-                  onAnimationEnd={() => {
+                  onSelect={() => onSelect(day, { pop: true })}
+                  onPulseEnd={() => {
                     if (pulse === day) setPulse(null);
                   }}
-                >
-                  <b>{dayNum(day)}</b>
-                  <small>{WEEKDAYS_SHORT[weekday(day)]}</small>
-                </button>
+                />
               );
             })}
           </div>
