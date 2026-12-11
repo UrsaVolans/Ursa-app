@@ -1,0 +1,173 @@
+// Активность сферы на её экране (#5): «N из M дней» крупно, период неделя · месяц · год, график.
+// Высота столбика и точка линии — вложенные минуты, цвет — цвет сферы (--sc), сплошной.
+// Вид графика — ВРЕМЕННЫЙ переключатель (столбики · линия · тепловая карта) для каждого периода:
+// Марина выберет на живых данных, потом лишнее убираем — см. ACTIVITY_VIEWS в lib/sphere-activity.ts.
+import { type CSSProperties, useMemo, useState } from "react";
+import { Card } from "~/components/ui/card";
+import { Segmented } from "~/components/ui/segmented";
+import { useBalanceData } from "~/data/sphere-activity";
+import { type Day, today, weekday } from "~/lib/dates";
+import { dayLabelShort, fmtMin, WEEKDAYS_SHORT } from "~/lib/format";
+import {
+  ACTIVITY_PERIODS,
+  ACTIVITY_VIEWS,
+  type ActivityDay,
+  type ActivityPeriod,
+  type ActivityView,
+  activityLoadRange,
+  activityText,
+  type SphereActivity as Activity,
+  sphereActivity,
+} from "~/lib/sphere-activity";
+
+export function SphereActivity({ sphereId }: { sphereId: string }) {
+  const range = activityLoadRange(today());
+  const data = useBalanceData(range.from, range.to);
+  const [period, setPeriod] = useState<ActivityPeriod>("week");
+  // Временный выбор вида — свой у каждого периода (#5)
+  const [views, setViews] = useState<Record<ActivityPeriod, ActivityView>>({
+    week: "bars",
+    month: "bars",
+    year: "bars",
+  });
+  const view = views[period];
+  const activity = useMemo(() => sphereActivity(sphereId, period, data), [sphereId, period, data]);
+  const text = activityText(activity.active, activity.total);
+
+  return (
+    <Card data-slot="sphact" className="mt-sp-7">
+      <p data-slot="sphnum" aria-label={text}>
+        <b>{activity.active}</b>
+        {text.slice(String(activity.active).length)}
+      </p>
+      <Segmented
+        label="Период активности"
+        value={period}
+        onChange={setPeriod}
+        options={ACTIVITY_PERIODS}
+      />
+      <ActivityChart activity={activity} period={period} view={view} />
+      {/* ВРЕМЕННО (#5): выбор вида графика, снять после выбора Марины */}
+      <Segmented
+        label="Вид графика"
+        className="mt-sp-6"
+        value={view}
+        onChange={(v) => setViews((s) => ({ ...s, [period]: v }))}
+        options={ACTIVITY_VIEWS}
+      />
+    </Card>
+  );
+}
+
+const dayTitle = (d: ActivityDay) =>
+  `${dayLabelShort(d.day)}: ${d.minutes ? fmtMin(d.minutes) : "без минут"}${d.active ? " · активный день" : ""}`;
+
+/** Пометки дня для стилей и тестов: активный, впереди. */
+const dayAttrs = (d: ActivityDay) => ({
+  "data-day": d.day,
+  "data-active": d.active ? "" : undefined,
+  "data-future": d.future ? "" : undefined,
+  title: dayTitle(d),
+});
+
+function ActivityChart({
+  activity,
+  period,
+  view,
+}: {
+  activity: Activity;
+  period: ActivityPeriod;
+  view: ActivityView;
+}) {
+  const label = `Активность: ${activityText(activity.active, activity.total)}`;
+  if (view === "map") return <ActivityMap activity={activity} period={period} label={label} />;
+  return (
+    <div data-slot="actchart" data-period={period}>
+      {view === "line" ? (
+        <ActivityLine activity={activity} period={period} label={label} />
+      ) : (
+        <ActivityBars activity={activity} label={label} />
+      )}
+      {period === "week" ? (
+        <div data-slot="actlabels" aria-hidden="true">
+          {WEEKDAYS_SHORT.map((w) => (
+            <span key={w}>{w}</span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Доля дня от самого большого — высота столбика и точки (0…1). */
+const ratio = (d: ActivityDay, max: number) => (max > 0 ? d.minutes / max : 0);
+
+function ActivityBars({ activity, label }: { activity: Activity; label: string }) {
+  return (
+    <div data-slot="actbars" role="img" aria-label={label}>
+      {activity.days.map((d) => (
+        <span
+          key={d.day}
+          {...dayAttrs(d)}
+          style={{ "--h": ratio(d, activity.maxMinutes) } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ActivityLine({
+  activity,
+  period,
+  label,
+}: {
+  activity: Activity;
+  period: ActivityPeriod;
+  label: string;
+}) {
+  const n = activity.days.length;
+  const x = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 50);
+  const y = (d: ActivityDay) => 100 - ratio(d, activity.maxMinutes) * 100;
+  const points = activity.days.map((d, i) => `${x(i)},${y(d)}`).join(" ");
+  return (
+    <div data-slot="actline" role="img" aria-label={label}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points={points} />
+      </svg>
+      {/* Точки — у недели и месяца; у года 365 точек сливаются в линию */}
+      {period !== "year"
+        ? activity.days.map((d, i) => (
+            <span
+              key={d.day}
+              {...dayAttrs(d)}
+              style={{ "--x": x(i) / 100, "--y": 1 - y(d) / 100 } as CSSProperties}
+            />
+          ))
+        : null}
+    </div>
+  );
+}
+
+/** Тепловая карта как у GitHub: столбец — неделя с понедельника, у недели — одна строка. */
+function ActivityMap({
+  activity,
+  period,
+  label,
+}: {
+  activity: Activity;
+  period: ActivityPeriod;
+  label: string;
+}) {
+  // Пустые клетки до первого дня — чтобы дни встали под свои дни недели
+  const lead = period === "week" ? 0 : weekday(activity.from as Day);
+  return (
+    <div data-slot="actmap" data-period={period} role="img" aria-label={label}>
+      {Array.from({ length: lead }, (_, i) => (
+        <i key={`lead-${i}`} aria-hidden="true" />
+      ))}
+      {activity.days.map((d) => (
+        <span key={d.day} {...dayAttrs(d)} />
+      ))}
+    </div>
+  );
+}
