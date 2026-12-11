@@ -52,7 +52,7 @@
 | `src/components/feedback/` | Шторка «Идея или баг» |
 | `src/components/shell/` | Нижняя панель, «потянуть вниз» |
 | `src/components/icons/` | Значки (`paths.ts`), компонент `Icon`, выбор значка |
-| `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `habits`, `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `links`, `format`, `snapshot`, `agent-view` / `agent-access` |
+| `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `habits`, `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм) |
 | `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Таблицы (`schema.ts`, `oauth-schema.ts`), подключение, выдуманные данные `seed.ts` (`bun run db:seed`) |
 | `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
