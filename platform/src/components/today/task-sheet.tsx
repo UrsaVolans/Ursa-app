@@ -801,7 +801,8 @@ function TaskSheetForm({
         <div
           id="task-time"
           data-slot="ttime"
-          className="mb-sp-3 flex items-center gap-sp-3 px-sp-1 py-sp-2"
+          // Как .hm в прототипе: снизу 6 px отступа внутри строки и без внешнего (#295).
+          className="flex items-center gap-sp-3 px-sp-1 pt-sp-2 pb-sp-3"
         >
           <input
             type="number"
