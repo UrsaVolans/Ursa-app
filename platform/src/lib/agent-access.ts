@@ -16,7 +16,8 @@ export const MODE_TEXT: Record<AccessMode, { title: string; description: string 
   },
   write: {
     title: "Читать и менять",
-    description: "Ещё добавляет дела, отмечает сделанное и переносит. Удалять не может.",
+    description:
+      "Ещё добавляет дела, отмечает сделанное, переносит и убирает в архив. Стереть не может.",
   },
 };
 

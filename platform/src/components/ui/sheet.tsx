@@ -86,6 +86,7 @@ export function SheetFrame({
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useSheetDrag(el, () => onOpenChange(false));
+  const closingTap = useClosingTap(el, open);
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -96,7 +97,10 @@ export function SheetFrame({
         <Dialog.Content
           ref={setEl}
           onEscapeKeyDown={onEscapeKeyDown}
-          onPointerDownOutside={onPointerDownOutside}
+          onPointerDownOutside={(e) => {
+            if (e.detail.originalEvent === closingTap.current) return e.preventDefault();
+            onPointerDownOutside?.(e);
+          }}
           {...(role ? { role } : {})}
           aria-describedby={describedBy}
           data-slot="sheet"
@@ -121,6 +125,23 @@ export function SheetFrame({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+/**
+ * Тап, начатый, пока шторка уезжает (#277). Radix держит её на странице до конца анимации
+ * и ловит «тап мимо», но срабатывает он только на клике — когда кнопка под пальцем уже
+ * открыла шторку снова. Такой тап запоминаем, чтобы не закрыть только что открытую.
+ */
+function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
+  const tap = useRef<PointerEvent | null>(null);
+  useEffect(() => {
+    if (open || !sh) return; // шторка на странице, но уже закрыта — значит, уезжает
+    const doc = sh.ownerDocument;
+    const remember = (e: PointerEvent) => void (tap.current = e);
+    doc.addEventListener("pointerdown", remember, true);
+    return () => doc.removeEventListener("pointerdown", remember, true);
+  }, [sh, open]);
+  return tap;
 }
 
 // Порог «отпустила — закрыть»: 160 px или 28 % высоты шторки, что меньше (как в прототипе).

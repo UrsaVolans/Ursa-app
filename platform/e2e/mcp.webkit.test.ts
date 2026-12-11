@@ -20,7 +20,14 @@ const READ_TOOLS = [
   "list_spheres",
   "search_tasks",
 ];
-const WRITE_TOOLS = ["add_task", "mark_habit", "move_task", "set_task_done"];
+const WRITE_TOOLS = [
+  "add_task",
+  "archive_task",
+  "mark_habit",
+  "move_task",
+  "restore_task",
+  "set_task_done",
+];
 
 let browser: Browser;
 let page: Page;
@@ -263,6 +270,31 @@ test("«читать и менять»: добавляет, отмечает, п
   expect((await agent.read("set_task_done", { id: added.id, done: true })).status).toBe("done");
   expect((await agent.read("set_task_done", { id: added.id, done: false })).status).toBe("open");
 
+  // #272: в архив — пропадает и у агента, и на «Сегодня» в приложении; вернуть — снова на месте.
+  const dayIds = async () => (await agent.read("get_day")).tasks.map((t: { id: string }) => t.id);
+  const onToday = async () => {
+    await page.goto(BASE + "/");
+    await page.waitForLoadState("networkidle");
+    return page.getByText(title, { exact: true }).count();
+  };
+  expect(await onToday()).toBe(1);
+  const archived = await agent.read("archive_task", { id: added.id });
+  expect(archived).toMatchObject({ id: added.id, title });
+  expect(archived.archivedAt).toBeTruthy();
+  expect(await dayIds()).not.toContain(added.id);
+  expect((await agent.read("search_tasks", { query: title })).total).toBe(0);
+  expect(await onToday()).toBe(0);
+  const archive = await agent.read("search_tasks", { archived: true, query: title });
+  expect(archive.tasks.map((t: { id: string }) => t.id)).toEqual([added.id]);
+  expect((await agent.call("archive_task", { id: added.id })).isError).toBe(true);
+
+  const restored = await agent.read("restore_task", { id: added.id });
+  expect(restored).toMatchObject({ id: added.id, title, date: today, spheres: [sphere.title] });
+  expect(restored.archivedAt).toBeUndefined();
+  expect(await dayIds()).toContain(added.id);
+  expect(await onToday()).toBe(1);
+  expect((await agent.call("restore_task", { id: added.id })).isError).toBe(true);
+
   const moved = await agent.read("move_task", {
     id: added.id,
     date: "2030-01-15",
@@ -286,7 +318,7 @@ test("«читать и менять»: добавляет, отмечает, п
   });
   expect(future.isError).toBe(true);
   await agent.client.close();
-}, 60_000);
+}, 90_000);
 
 test("токен обновляется и после выхода из приложения", async () => {
   await page.request.post(BASE + "/logout", { headers: { Origin: BASE } });

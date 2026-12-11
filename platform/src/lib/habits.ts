@@ -1,7 +1,7 @@
-// Логика привычек (11.1–11.2): типы, срок, отметки, прогресс, подписи.
-// Образец — app/js/habits.js. Тепловая карта (11.3+) сюда не входит.
+// Логика привычек (11.1–11.3): типы, срок, отметки, прогресс, подписи, архив.
+// Образец — app/js/habits.js. Тепловая карта (11.4) сюда не входит.
 import { addDays, type Day, dayOf, today, weekday, weekStart } from "./dates";
-import { fmtMin, fmtNum } from "./format";
+import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format";
 import { SPHERE_COLORS } from "./spheres";
 
 export const HABIT_KINDS = {
@@ -143,6 +143,20 @@ export function habitStart(
 export const habitEnd = (h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">): Day | "" =>
   h.archived ? h.endDate || habitDayOf(h.updatedAt) : "";
 
+/** Поля архива при сохранении — шторка («В архив») и «Вернуть» в «Все привычки» (11.3).
+ * В архив — привычка видна по сегодня включительно, но не раньше дня старта;
+ * уже архивная хранит свой последний день; из архива — конца нет. */
+export function habitArchiveFields(
+  h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt"> | null | undefined,
+  archived: boolean,
+  startDate: string | null | undefined,
+  todayDay: Day = today(),
+): { archived: boolean; endDate: Day | null } {
+  if (!archived) return { archived: false, endDate: null };
+  const lastDay = startDate && startDate > todayDay ? startDate : todayDay;
+  return { archived: true, endDate: (h?.archived && habitEnd(h)) || lastDay };
+}
+
 export function habitOnDay(
   h: HabitRecord,
   day: Day,
@@ -243,4 +257,59 @@ export function projectHabits(
   return liveHabits(habits).filter(
     (h) => h.projectId === projectId && (opts?.includeArchived || !h.archived),
   );
+}
+
+/** «Все привычки» (11.3): активные — по порядку; архив — сначала недавно законченные. */
+export function habitListGroups(habits: readonly HabitRecord[]): {
+  active: HabitRecord[];
+  archived: HabitRecord[];
+} {
+  const live = liveHabits(habits);
+  return {
+    active: live.filter((h) => !h.archived),
+    archived: live.filter((h) => h.archived).sort((a, b) => habitEnd(b).localeCompare(habitEnd(a))),
+  };
+}
+
+/** Дни недели: «каждый день», «по будням», «по выходным», «пн, ср, пт». */
+export function habitDaysText(days: readonly number[] | null | undefined): string {
+  const list = [...new Set(days ?? [])].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
+  if (!list.length || list.length === 7) return "каждый день";
+  const key = list.join("");
+  if (key === "01234") return "по будням";
+  if (key === "56") return "по выходным";
+  return list.map((d) => WEEKDAYS_SHORT[d]).join(", ");
+}
+
+/** Цель на день: «8 раз», «30м», «10 км»; у «бросить» — «не больше 3 раз»; у да/нет — пусто. */
+export function habitGoalText(h: Pick<HabitRecord, "kind" | "dir" | "goal" | "unit">): string {
+  if (h.kind === "yesno") return "";
+  const g = h.goal || 0;
+  const quit = h.dir === "quit";
+  if (h.kind === "time") return quit ? `не больше ${fmtMin(g)}` : fmtMin(g);
+  if (h.kind === "count") {
+    return quit
+      ? `не больше ${fmtNum(g)} ${plural(g, ["раза", "раз", "раз"])}`
+      : `${fmtNum(g)} ${plural(g, ["раз", "раза", "раз"])}`;
+  }
+  const v = `${fmtNum(g)}${h.unit ? ` ${h.unit}` : ""}`;
+  return quit ? `не больше ${v}` : v;
+}
+
+/** Подпись строки в «Все привычки»: «8 раз · по будням», «Бросить · каждый день». */
+export function habitPlanText(
+  h: Pick<HabitRecord, "kind" | "dir" | "goal" | "unit" | "weekdays">,
+): string {
+  const goal = habitGoalText(h);
+  const parts = [h.dir === "quit" && !goal ? HABIT_DIRS.quit : "", goal, habitDaysText(h.weekdays)];
+  const text = parts.filter(Boolean).join(" · ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Подпись архивной привычки: «Закончена 5 дек.». */
+export function habitArchivedText(
+  h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">,
+): string {
+  const end = habitEnd(h);
+  return end ? `Закончена ${dayLabelShort(end)}` : "В архиве";
 }
