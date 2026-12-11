@@ -1,5 +1,6 @@
 // MCP для агентов (#177): /mcp. Что агенту можно, решает режим подключения: «только читать»
-// или «читать и менять» (права агентов — в задаче #43, удаления нет вовсе).
+// или «читать и менять» (права агентов — в задаче #43). Стереть агент не может ничего;
+// дело можно убрать в архив и вернуть (#272).
 //
 // Пропуск — токен, который выдала сама Урса после согласия владельца (src/server/oauth.ts).
 // Cookie приложения здесь не действуют, поэтому чужой сайт не может обратиться сюда
@@ -22,7 +23,15 @@ import {
 } from "~/lib/agent-view";
 import { PART_KEYS } from "~/lib/today-board";
 import { loadAgentData } from "~/server/agent-data";
-import { addTask, markHabit, moveTask, Refusal, setTaskDone } from "~/server/agent-write";
+import {
+  addTask,
+  archiveTask,
+  markHabit,
+  moveTask,
+  Refusal,
+  restoreTask,
+  setTaskDone,
+} from "~/server/agent-write";
 import { findConnection, recordUse } from "~/server/connections";
 import { ursaOAuth } from "~/server/oauth";
 import { RateLimit } from "~/server/rate-limit";
@@ -32,7 +41,9 @@ const MAX_BODY = 64 * 1024;
 const ACCESS: Record<AccessMode, string> = {
   read: "Доступ только на чтение: добавить, изменить или удалить ничего нельзя. ",
   write:
-    "Можно добавлять дела, отмечать их и привычки, переносить дела. Удалять нельзя. " +
+    "Можно добавлять дела, отмечать их и привычки, переносить дела. " +
+    "Лишнее дело можно убрать в архив (archive_task) и вернуть оттуда (restore_task); " +
+    "стереть насовсем нельзя. " +
     "Меняй что-то, только когда об этом попросил человек. ",
 };
 
@@ -58,8 +69,15 @@ function refusal(text: string) {
 }
 
 // Подробности ошибки (текст запроса к базе и т. п.) — только в лог сервера.
-async function safely(agent: string, tool: string, run: () => Promise<ReturnType<typeof answer>>) {
-  console.log(`MCP: «${agent}» → ${tool}`);
+// target — номер записи, которую меняет инструмент: в логе видно, кто что тронул.
+async function safely(
+  agent: string,
+  tool: string,
+  run: () => Promise<ReturnType<typeof answer>>,
+  target?: string,
+) {
+  // Номер присылает агент: в кавычках JSON, чтобы перевод строки в нём не подделал строку лога.
+  console.log(`MCP: «${agent}» → ${tool}${target ? ` ${JSON.stringify(target)}` : ""}`);
   try {
     return await run();
   } catch (e) {
@@ -107,10 +125,15 @@ function registerWriteTools(server: McpServer, agent: string) {
       annotations: { ...WRITES, idempotentHint: true },
     },
     (args) =>
-      safely(agent, "set_task_done", async () => {
-        await setTaskDone(args.id, args.done);
-        return changedTask(args.id);
-      }),
+      safely(
+        agent,
+        "set_task_done",
+        async () => {
+          await setTaskDone(args.id, args.done);
+          return changedTask(args.id);
+        },
+        args.id,
+      ),
   );
 
   server.registerTool(
@@ -131,10 +154,60 @@ function registerWriteTools(server: McpServer, agent: string) {
       annotations: { ...WRITES, idempotentHint: true },
     },
     ({ id: taskId, project_id, sphere_ids, ...when }) =>
-      safely(agent, "move_task", async () => {
-        await moveTask(taskId, { ...when, projectId: project_id, sphereIds: sphere_ids });
-        return changedTask(taskId);
-      }),
+      safely(
+        agent,
+        "move_task",
+        async () => {
+          await moveTask(taskId, { ...when, projectId: project_id, sphereIds: sphere_ids });
+          return changedTask(taskId);
+        },
+        taskId,
+      ),
+  );
+
+  server.registerTool(
+    "archive_task",
+    {
+      title: "Убрать дело в архив",
+      description:
+        "Убрать дело в архив — как «Удалить» в приложении: оно пропадёт из дня, «Входящих», " +
+        "проекта и поиска. Насовсем не стирается: вернуть — restore_task, " +
+        "посмотреть архив — search_tasks с archived: true.",
+      inputSchema: z.object({ id }),
+      annotations: WRITES,
+    },
+    (args) =>
+      safely(
+        agent,
+        "archive_task",
+        async () => {
+          await archiveTask(args.id);
+          return answer(taskView(await loadAgentData(), args.id, { archived: true }));
+        },
+        args.id,
+      ),
+  );
+
+  server.registerTool(
+    "restore_task",
+    {
+      title: "Вернуть дело из архива",
+      description:
+        "Вернуть дело из архива на прежнее место: тот же день, проект и сферы. " +
+        "id — из search_tasks с archived: true.",
+      inputSchema: z.object({ id }),
+      annotations: WRITES,
+    },
+    (args) =>
+      safely(
+        agent,
+        "restore_task",
+        async () => {
+          await restoreTask(args.id);
+          return changedTask(args.id);
+        },
+        args.id,
+      ),
   );
 
   server.registerTool(
@@ -154,10 +227,15 @@ function registerWriteTools(server: McpServer, agent: string) {
       annotations: { ...WRITES, idempotentHint: true },
     },
     ({ habit_id, ...mark }) =>
-      safely(agent, "mark_habit", async () => {
-        await markHabit({ habitId: habit_id, ...mark });
-        return answer(dayView(await loadAgentData(), mark.date ?? today()));
-      }),
+      safely(
+        agent,
+        "mark_habit",
+        async () => {
+          await markHabit({ habitId: habit_id, ...mark });
+          return answer(dayView(await loadAgentData(), mark.date ?? today()));
+        },
+        habit_id,
+      ),
   );
 }
 
@@ -198,12 +276,14 @@ function buildServer(agent: string, mode: AccessMode) {
       title: "Поиск дел",
       description:
         "Дела по словам в названии или заметке, за период и по статусу. " +
-        "Отдаёт не больше 100, сначала самые поздние; total — сколько нашлось всего.",
+        "Отдаёт не больше 100, сначала самые поздние; total — сколько нашлось всего. " +
+        "archived: true — искать только в архиве, сначала убранные последними.",
       inputSchema: z.object({
         query: z.string().max(200).optional(),
         from: day.optional(),
         to: day.optional(),
         status: z.enum(["open", "done", "cancelled"]).optional(),
+        archived: z.boolean().optional().describe("true — только дела из архива"),
       }),
       annotations: READ_ONLY,
     },
