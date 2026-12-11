@@ -188,6 +188,27 @@
     text-decoration: line-through;
     color: var(--ink3);
   }
+  /* Повтор (#84): значок ⟳ после названия */
+  [data-slot="trep"] {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-left: var(--sp-3);
+    color: var(--ink3);
+  }
+  /* Пропущенный раз повтора: бледный, как сделанное, но без зачёркивания */
+  [data-slot="twrap"].missed [data-slot="tt"] {
+    color: var(--ink3);
+  }
+  [data-slot="twrap"].missed [data-slot="meta"],
+  [data-slot="twrap"].missed [data-slot="tm"] {
+    color: var(--line);
+  }
+  [data-slot="twrap"].missed [data-slot="meta"] i {
+    filter: saturate(0.35) brightness(1.25);
+  }
+  [data-slot="twrap"].missed [data-slot="tnote"] {
+    color: var(--ink4);
+  }
   [data-slot="tbody"] {
     display: flex;
     flex-direction: column;

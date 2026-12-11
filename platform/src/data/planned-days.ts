@@ -31,6 +31,7 @@ export const listPlannedDays = createServerFn({ method: "GET" })
         status: tasks.status,
         date: tasks.date,
         projectId: tasks.projectId,
+        repeat: tasks.repeat,
       })
       .from(tasks)
       .where(and(isNull(tasks.deletedAt), eq(tasks.status, "open"), gt(tasks.date, day)));

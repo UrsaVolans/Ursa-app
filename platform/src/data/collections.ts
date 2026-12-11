@@ -15,6 +15,7 @@ import {
   type ProjectLink,
   type ProjectStatus,
 } from "~/db/schema";
+import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
 
 // Номер записи — как okId в прототипе (app/js/store.js).
 export const recordId = z
@@ -60,6 +61,23 @@ const settingsRecord = createInsertSchema(settings, {
   .omit(SERVER_FIELDS)
   .strict();
 
+const dayList = z
+  .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+  .max(5000)
+  .optional();
+
+// Правило повтора дела (#84): src/lib/repeat.ts. Его же проверяет «Загрузить» (snapshot.ts).
+export const repeatRule = z
+  .object({
+    unit: z.enum(["day", "week", "month", "year"]),
+    every: z.number().int().min(1).max(REPEAT_MAX_EVERY),
+    weekdays: z.array(z.number().int().min(0).max(6)).max(7).nullable().optional(),
+    monthDay: z.number().int().min(1).max(31).nullable().optional(),
+    until: dayStr,
+    count: z.number().int().min(1).max(REPEAT_MAX_COUNT).nullable().optional(),
+  })
+  .strict();
+
 const taskRecord = createInsertSchema(tasks, {
   id: recordId,
   title: z.string().trim().min(1).max(200),
@@ -77,6 +95,9 @@ const taskRecord = createInsertSchema(tasks, {
   firstPlannedDate: dayStr,
   carriedCount: z.number().int().optional(),
   nowDay: dayStr,
+  repeat: repeatRule.nullable().optional(),
+  repeatDone: dayList,
+  repeatSkip: dayList,
 })
   .omit(SERVER_FIELDS)
   .strict();
