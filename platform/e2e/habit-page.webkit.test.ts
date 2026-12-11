@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Browser, type Locator, type Page, webkit } from "playwright";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
@@ -27,6 +27,13 @@ const viewBtn = (name: string) =>
   page
     .getByRole("group", { name: "Вид тепловой карты" })
     .getByRole("button", { name, exact: true });
+
+/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+async function sheetSettled(ed: Locator) {
+  await ed.evaluate((el) =>
+    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
+  );
+}
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -57,6 +64,7 @@ test("тап по названию привычки на «Сегодня» от
   await page.getByRole("button", { name: "Привычка", exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   await ed.getByPlaceholder("Название привычки").fill(TITLE);
   await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
@@ -139,6 +147,7 @@ test("«…» открывает шторку настроек привычки"
   await habitPage().getByRole("button", { name: "Настройки привычки" }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   expect(await ed.getByPlaceholder("Название привычки").inputValue()).toBe(TITLE);
   expect(await ed.getByRole("switch").count()).toBe(1); // «В архив» — только в правке
   await page.keyboard.press("Escape");
@@ -239,13 +248,14 @@ test("карточка привычки на экране проекта отк�
   await sec.getByRole("button", { name: "Добавить привычку" }).first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
-  await ed.getByPlaceholder("Название привычки").fill("Выдуманная растяжка e2e");
+  await sheetSettled(ed);
+  await ed.getByPlaceholder("Название привычки").fill("Выдуманная растяжка проекта e2e");
   await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = sec
     .locator('[data-slot="card"].habit-card')
-    .filter({ hasText: "Выдуманная растяжка e2e" });
+    .filter({ hasText: "Выдуманная растяжка проекта e2e" });
   await card.waitFor();
   await card.locator('[data-slot="tbody"]').click();
   await page.waitForURL(/\/habits\/[^/]+$/);
@@ -260,12 +270,13 @@ test("удалить из «…» на странице — возврат на�
   const sec = page.locator('[data-slot="pjsec"][data-sec="habits"]');
   const card = sec
     .locator('[data-slot="card"].habit-card')
-    .filter({ hasText: "Выдуманная растяжка e2e" });
+    .filter({ hasText: "Выдуманная растяжка проекта e2e" });
   await card.locator('[data-slot="tbody"]').click();
   await habitPage().waitFor();
   await habitPage().getByRole("button", { name: "Настройки привычки" }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   await ed.getByRole("button", { name: "Удалить", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Удалить", exact: true }).click();
   await page.waitForURL(/\/projects\/[^/]+$/);
