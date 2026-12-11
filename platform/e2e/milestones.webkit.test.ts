@@ -1,10 +1,10 @@
-// П5.10 / #198: вехи проекта. WebKit, iPhone 390×844; все записи выдуманные.
+// П5.10 / #198: этапы проекта (в коде — milestones, #96). WebKit, iPhone 390×844; все записи выдуманные.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
-const PROJECT = "Проект для проверки вех";
+const PROJECT = "Проект для проверки этапов";
 const HOLD_MS = 500;
 
 let browser: Browser;
@@ -33,7 +33,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("создать, отметить, переименовать, удалить и перетащить вехи; карточка на полосе", async () => {
+test("создать, отметить, переименовать, удалить и перетащить этапы; карточка на полосе", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
@@ -47,35 +47,35 @@ test("создать, отметить, переименовать, удалит
   await page.getByRole("heading", { level: 2, name: PROJECT, exact: true }).waitFor();
 
   const section = page.locator("[data-milestone-section]");
-  await section.getByRole("button", { name: "Добавить вехи" }).click();
+  await section.getByRole("button", { name: "Добавить этапы" }).click();
   const editor = page.locator('[data-slot="milestone-editor"]');
   await page.waitForTimeout(400);
   const drawer = page.locator('[data-slot="sheet"][data-state="open"]');
   expect(await drawer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  await editor.getByText("Вехи", { exact: true }).waitFor({ state: "visible" });
+  await editor.getByText("Этапы", { exact: true }).waitFor({ state: "visible" });
 
   const addMilestone = async (title: string) => {
-    await editor.getByRole("button", { name: "Добавить веху" }).click();
-    const input = editor.getByRole("textbox", { name: "Название вехи" });
+    await editor.getByRole("button", { name: "Добавить этап" }).click();
+    const input = editor.getByRole("textbox", { name: "Название этапа" });
     await input.fill(title);
     await input.press("Enter");
     await editor.getByText(title, { exact: true }).waitFor();
   };
-  await editor.getByRole("button", { name: "Добавить веху" }).click();
-  const cancelledInput = editor.getByRole("textbox", { name: "Название вехи" });
-  await cancelledInput.fill("Отменённая выдуманная веха");
+  await editor.getByRole("button", { name: "Добавить этап" }).click();
+  const cancelledInput = editor.getByRole("textbox", { name: "Название этапа" });
+  await cancelledInput.fill("Отменённый выдуманный этап");
   await cancelledInput.press("Escape");
   expect(await editor.locator("[data-milestone-id]").count()).toBe(0);
 
-  await editor.getByRole("button", { name: "Добавить веху" }).click();
-  const emptyInput = editor.getByRole("textbox", { name: "Название вехи" });
+  await editor.getByRole("button", { name: "Добавить этап" }).click();
+  const emptyInput = editor.getByRole("textbox", { name: "Название этапа" });
   await emptyInput.fill("   ");
   await emptyInput.press("Enter");
   expect(await editor.locator("[data-milestone-id]").count()).toBe(0);
 
-  await addMilestone("Выдуманная веха Альфа");
-  await addMilestone("Выдуманная веха Бета");
-  await addMilestone("Выдуманная веха Гамма");
+  await addMilestone("Выдуманный этап Альфа");
+  await addMilestone("Выдуманный этап Бета");
+  await addMilestone("Выдуманный этап Гамма");
 
   let rows = editor.locator("[data-milestone-id]");
   expect(await rows.count()).toBe(3);
@@ -110,9 +110,9 @@ test("создать, отметить, переименовать, удалит
     strokeWidth: "2",
     linecap: "round",
   });
-  expect(await editor.getByRole("textbox", { name: "Название вехи" }).count()).toBe(0);
+  expect(await editor.getByRole("textbox", { name: "Название этапа" }).count()).toBe(0);
   const addStyle = await editor
-    .getByRole("button", { name: "Добавить веху" })
+    .getByRole("button", { name: "Добавить этап" })
     .evaluate((button) => {
       const style = getComputedStyle(button);
       return {
@@ -125,7 +125,7 @@ test("создать, отметить, переименовать, удалит
   expect(addStyle.fontWeight).toBe("400");
   expect(addStyle.fontSize).toBe("15px");
 
-  const betaRow = rows.filter({ hasText: "Выдуманная веха Бета" });
+  const betaRow = rows.filter({ hasText: "Выдуманный этап Бета" });
   await betaRow.getByRole("checkbox").click();
   expect(await betaRow.textContent()).toMatch(/\d+ дек\./);
   expect(
@@ -135,8 +135,8 @@ test("создать, отметить, переименовать, удалит
   ).not.toContain("line-through");
 
   // Перетаскивание мышью: захват начинается только после долгого нажатия.
-  const gammaRow = rows.filter({ hasText: "Выдуманная веха Гамма" });
-  const alphaRow = rows.filter({ hasText: "Выдуманная веха Альфа" });
+  const gammaRow = rows.filter({ hasText: "Выдуманный этап Гамма" });
+  const alphaRow = rows.filter({ hasText: "Выдуманный этап Альфа" });
   const gammaBox = await gammaRow.boundingBox();
   const alphaBox = await alphaRow.boundingBox();
   expect(gammaBox && alphaBox).toBeTruthy();
@@ -180,15 +180,15 @@ test("создать, отметить, переименовать, удалит
     () =>
       document
         .querySelector<HTMLElement>("[data-milestone-id]")
-        ?.textContent?.includes("Выдуманная веха Гамма") ?? false,
+        ?.textContent?.includes("Выдуманный этап Гамма") ?? false,
     undefined,
     { timeout: 5000 },
   );
 
   // Переименовать — строка инлайн, Enter сохраняет.
   rows = editor.locator("[data-milestone-id]");
-  const betaAfterDrag = rows.filter({ hasText: "Выдуманная веха Бета" });
-  await betaAfterDrag.getByRole("button", { name: "Действия с вехой" }).click();
+  const betaAfterDrag = rows.filter({ hasText: "Выдуманный этап Бета" });
+  await betaAfterDrag.getByRole("button", { name: "Действия с этапом" }).click();
   const menuBox = await page.locator('[data-slot="menu"]').boundingBox();
   const rowBox = await betaAfterDrag.boundingBox();
   expect(menuBox).toBeTruthy();
@@ -197,27 +197,27 @@ test("создать, отметить, переименовать, удалит
   expect(Math.abs(menuBox!.x - (rowBox!.x + rowBox!.width - menuBox!.width))).toBeLessThan(1);
   expect(Math.abs(menuBox!.y - rowBox!.y - 36)).toBeLessThan(1);
   await page.getByRole("menuitem", { name: "Переименовать" }).click();
-  const renameInput = editor.getByRole("textbox", { name: "Название вехи" });
-  await renameInput.fill("Выдуманная веха Дельта");
+  const renameInput = editor.getByRole("textbox", { name: "Название этапа" });
+  await renameInput.fill("Выдуманный этап Дельта");
   await renameInput.press("Enter");
-  await editor.getByText("Выдуманная веха Дельта", { exact: true }).waitFor();
+  await editor.getByText("Выдуманный этап Дельта", { exact: true }).waitFor();
 
   // Удаление подтверждается, затем мягко исчезает из списка.
   const alphaAfterRename = editor.locator("[data-milestone-id]").filter({
-    hasText: "Выдуманная веха Альфа",
+    hasText: "Выдуманный этап Альфа",
   });
-  await alphaAfterRename.getByRole("button", { name: "Действия с вехой" }).click();
+  await alphaAfterRename.getByRole("button", { name: "Действия с этапом" }).click();
   await page.getByRole("menuitem", { name: "Удалить" }).click();
   const confirm = page.getByRole("alertdialog");
   await confirm
-    .getByRole("heading", { name: "Удалить веху «Выдуманная веха Альфа»?" })
+    .getByRole("heading", { name: "Удалить этап «Выдуманный этап Альфа»?" })
     .waitFor({ state: "visible" });
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
   expect(Math.abs(confirmBox!.height - 239)).toBeLessThan(0.5);
   await confirm.getByRole("button", { name: "Удалить" }).click();
-  await editor.getByText("Выдуманная веха Альфа", { exact: true }).waitFor({ state: "hidden" });
+  await editor.getByText("Выдуманный этап Альфа", { exact: true }).waitFor({ state: "hidden" });
 
   await page.getByRole("button", { name: "Закрыть" }).click();
   await page.locator('[data-slot="sheet"][data-state="open"]').waitFor({ state: "hidden" });
@@ -226,11 +226,11 @@ test("создать, отметить, переименовать, удалит
   expect(await section.locator(".count").textContent()).toBe("1 из 2");
 
   // Тап по делению показывает карточку, достижение toggles с полосы.
-  const completedTick = section.getByRole("button", { name: /Выдуманная веха Дельта/ });
+  const completedTick = section.getByRole("button", { name: /Выдуманный этап Дельта/ });
   await completedTick.click();
   const card = section.locator('[data-slot="milestone-card"]');
   await card.waitFor({ state: "visible" });
-  expect(await card.textContent()).toContain("Выдуманная веха Дельта");
+  expect(await card.textContent()).toContain("Выдуманный этап Дельта");
   const cardBox = await card.boundingBox();
   const barBox = await section.locator('[data-slot="milestone-bar-wrap"]').boundingBox();
   expect(cardBox && barBox).toBeTruthy();
@@ -258,7 +258,7 @@ test("создать, отметить, переименовать, удалит
   expect(await section.locator(".count").textContent()).toBe("0 из 2");
   await expectTickPressed(completedTick, "false");
   expect(await card.textContent()).not.toMatch(/\d+ декабря 20\d\d/);
-  await card.getByRole("button", { name: "✓ Достигнута" }).click();
+  await card.getByRole("button", { name: "✓ Достигнут" }).click();
   await expectTickPressed(completedTick, "true");
   expect(await card.textContent()).toMatch(/\d+ декабря 20\d\d/);
   await card.getByRole("button", { name: "Снять отметку" }).click();
@@ -272,8 +272,8 @@ test("создать, отметить, переименовать, удалит
 
   // Ещё раз открыть настройки с полосы и убедиться, что список сохранён.
   await page.getByRole("button", { name: "Настройки проекта" }).click();
-  await editor.getByText("Выдуманная веха Дельта", { exact: true }).waitFor({ state: "visible" });
-  await editor.getByText("Выдуманная веха Гамма", { exact: true }).waitFor({ state: "visible" });
+  await editor.getByText("Выдуманный этап Дельта", { exact: true }).waitFor({ state: "visible" });
+  await editor.getByText("Выдуманный этап Гамма", { exact: true }).waitFor({ state: "visible" });
 }, 60_000);
 
 async function expectTickPressed(tick: import("playwright").Locator, value: string) {
