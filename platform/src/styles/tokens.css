@@ -63,6 +63,10 @@
   --st-frozen-line: #a9c4f5;
   --st-cancelled-bg: #fcebea;
   --st-cancelled-line: #f2b3ae;
+  /* «Закрыт» (#76): серые темы, без новых цветов — работа была, но не до конца */
+  --st-closed: var(--ink2);
+  --st-closed-bg: var(--chip);
+  --st-closed-line: var(--line);
 
   /* Цвета сфер — палитра выбора цвета (app/js/spheres.js, COLORS) */
   --sphere-1: #f08a3c;
