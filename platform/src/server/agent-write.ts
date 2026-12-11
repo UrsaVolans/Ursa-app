@@ -1,7 +1,8 @@
 // Что агент может менять (#43, решение 02.12): добавить дело, отметить сделанным, перенести
-// на другой день, в другой проект или сферу, отметить привычку. Удалять нельзя вовсе.
+// на другой день, в другой проект или сферу, отметить привычку. С #272 (решение 10.12) — ещё
+// убрать дело в архив и вернуть оттуда. Стереть насовсем агент не может.
 // Пишем теми же функциями, что и экраны, чтобы дело от агента ничем не отличалось.
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { type CollName, collections, type Draft, type Row } from "~/data/collections";
 import { appDb } from "~/db/client";
 import { habitMarks, habits, projects, spheres, tasks } from "~/db/schema";
@@ -10,7 +11,7 @@ import { habitMarkId, markPatch } from "~/lib/habits";
 import { newId } from "~/lib/id";
 import { nextOrderInPart } from "~/lib/task-sheet";
 import type { PartKey } from "~/lib/today-board";
-import { listRecords, saveRecord } from "~/server/records";
+import { listRecords, removeRecord, saveRecord } from "~/server/records";
 import { replaceTaskSpheres } from "~/server/task-spheres";
 
 /** Отказ, который агенту можно показать словами. */
@@ -134,6 +135,28 @@ export async function moveTask(id: string, move: TaskMove) {
     row.updatedAt,
   );
   if (move.sphereIds) await replaceTaskSpheres(id, move.sphereIds);
+}
+
+/** В архив — та же пометка «удалено», что ставит «Удалить» в приложении. Запись остаётся. */
+export async function archiveTask(id: string, now = new Date()) {
+  const [row] = await appDb().select().from(tasks).where(eq(tasks.id, id));
+  if (!row) throw new Refusal("Нет дела с таким id.");
+  if (row.deletedAt) throw new Refusal("Это дело уже в архиве.");
+  const result = await removeRecord("tasks", id, row.updatedAt, now);
+  if (!result.ok) throw new Refusal("Это дело только что изменили. Прочитай заново и повтори.");
+}
+
+/** Вернуть из архива: снять пометку «удалено». Остальное в деле — как было до архива. */
+export async function restoreTask(id: string, now = new Date()) {
+  const db = appDb();
+  const [restored] = await db
+    .update(tasks)
+    .set({ deletedAt: null, updatedAt: now })
+    .where(and(eq(tasks.id, id), isNotNull(tasks.deletedAt)))
+    .returning({ id: tasks.id });
+  if (restored) return;
+  const [live] = await db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, id));
+  throw new Refusal(live ? "Это дело не в архиве." : "Нет дела с таким id.");
 }
 
 export type HabitAnswer = { habitId: string; date?: Day; done?: boolean; value?: number };

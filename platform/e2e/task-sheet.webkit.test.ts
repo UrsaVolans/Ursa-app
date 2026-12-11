@@ -34,7 +34,7 @@ afterAll(async () => {
 });
 
 // Ждём всю шторку, а не только форму: форма пропадает сразу, затемнение — через 0,25 с,
-// сама шторка — через 0,32 с. Тап в этот зазор открывает новую шторку и тут же её закрывает.
+// сама шторка — через 0,32 с. Тап в этот зазор проверяет отдельный тест (#277).
 async function sheetClosed() {
   await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 }
@@ -56,6 +56,27 @@ test("создать дело из «Добавить задачу»", async () 
   await page.getByRole("button", { name: "Готово" }).tap();
   await sheetClosed();
   await page.getByText("Выдуманная прополка").first().waitFor();
+}, 45_000);
+
+test("тап по «Добавить задачу», пока прошлая шторка уезжает: новая не закрывается (#277)", async () => {
+  await openCard("Полить рассаду");
+  // Зазор, когда затемнения уже нет, а шторка ещё уезжает, — 0,07 с, и тяжёлая отрисовка
+  // его то открывает, то склеивает. Поэтому останавливаем шторку в самом конце закрытия
+  // (0,3 с из 0,32): она уже внизу, но ещё на странице, и тап точно попадает в зазор.
+  const freeze = await page.addStyleTag({
+    content:
+      '[data-slot="sheet"][data-state="closed"] { animation-delay: -0.3s; animation-play-state: paused; }',
+  });
+  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
+  const morning = page.locator('[data-slot="part"][data-g="morning"]');
+  await morning.locator('[data-slot="add"]').first().tap();
+  await page.waitForTimeout(600); // дольше, чем уезжает шторка
+  const opened = await page.locator('[data-slot="task-ed"]').count();
+  await freeze.evaluate((el) => (el as HTMLStyleElement).remove());
+  expect(opened).toBe(1);
+  await page.keyboard.press("Escape");
+  await sheetClosed();
 }, 45_000);
 
 test("заметка новой шторки: фокус не прыгает в название (#273)", async () => {

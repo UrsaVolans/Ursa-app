@@ -1,6 +1,6 @@
 // П5.12 / #200: привычки — шторка, карточки на «Сегодня», отметки, блок на проекте.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Browser, type Locator, type Page, webkit } from "playwright";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
@@ -31,6 +31,15 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
 });
+
+// Шторка выезжает 0,32 с (sheet-in), а waitFor ждёт только её появления. WebKit пересчитывает
+// сдвиг шторки между замерами даже внутри одного evaluate, поэтому расстояние между двумя
+// элементами, снятое на ходу, гуляет на несколько px (#281). Меряем, когда шторка встала.
+async function sheetSettled(ed: Locator) {
+  await ed.evaluate((el) =>
+    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
+  );
+}
 
 test("создать привычку из «+» и увидеть карточку", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
@@ -137,6 +146,7 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
   await page.getByRole("button", { name: "Привычка", exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   const sizes = await page.evaluate(() => {
     const inputs = [...document.querySelectorAll('[data-slot="habit-ed"] input')];
     return inputs.map((el) => parseFloat(getComputedStyle(el).fontSize));
