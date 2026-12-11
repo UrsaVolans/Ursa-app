@@ -1,6 +1,6 @@
 // Нижняя панель и круглая кнопка «Идея или баг» рядом (.navdock в app/index.html).
 // Разделы — ссылки: выбранный (aria-current="page") шире и с подписью, остальные — только значок.
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon } from "~/components/icons/icon";
@@ -15,6 +15,8 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/diary"; label: string; icon
 
 export function NavDock() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // «Все привычки» (/habits, 11.3) открываются с «Сегодня» — там подсвечено «Сегодня»
+  const inHabits = useLocation({ select: (l) => l.pathname.startsWith("/habits") });
 
   return (
     <div data-slot="navdock">
@@ -25,6 +27,7 @@ export function NavDock() {
             to={t.to}
             // «Сегодня» — только на главной; «Проекты» — и на экране проекта
             activeOptions={{ exact: t.to === "/" }}
+            inactiveProps={t.to === "/" && inHabits ? { "aria-current": "page" } : undefined}
             // Как в прототипе: переход по разделам — всегда наверх страницы
             resetScroll
           >

@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
+import { Icon } from "~/components/icons/icon";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
@@ -11,13 +12,14 @@ import { TodayGroups } from "~/components/today/today-groups";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
 import type { TaskDropResult } from "~/components/today/use-task-drag";
+import { Pill } from "~/components/ui/button";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // «Сегодня»: шапка, полоса дней (П5.3), группировки и drag (П5.6), шторка дела (П5.5),
-// входящие и автоперенос (П5.7), привычки (П5.12).
+// входящие и автоперенос (П5.7), привычки (П5.12), кнопка «Все привычки» (11.3).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -129,6 +131,16 @@ function Today() {
         onNewHabit={openNewHabit}
         onDrop={onDrop}
       />
+      {filter === "habits" ? (
+        <div className="mt-sp-3 flex justify-center">
+          <Pill asChild className="text-ink no-underline">
+            <Link to="/habits" data-all-habits="">
+              <Icon name="repeat" size={18} stroke={2} />
+              Все привычки
+            </Link>
+          </Pill>
+        </div>
+      ) : null}
       <DayTotal
         day={selected}
         tasks={board.tasks}
