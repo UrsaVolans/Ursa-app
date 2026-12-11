@@ -125,7 +125,9 @@ function SphereEditForm({
 
   return (
     <>
-      <label className="mt-sp-3 mb-sp-5 block text-small text-ink2" htmlFor={nameId}>
+      {/* Как .label в прототипе: без display:block — у inline подписи вертикальные
+          отступы не действуют, подпись почти касается поля (#260). */}
+      <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={nameId}>
         Название
       </label>
       <Input
@@ -137,7 +139,7 @@ function SphereEditForm({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <label className="mt-sp-3 mb-sp-5 block text-small text-ink2" htmlFor={incId}>
+      <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={incId}>
         Что входит
       </label>
       <Input
