@@ -2,7 +2,7 @@
 // Образец: app/js/task-card.js. Календарь «С датой» — showPicker (#94).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "radix-ui";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 import { Button, Round } from "~/components/ui/button";
@@ -239,9 +239,15 @@ function TaskSheetForm({
   const spent = Math.max(0, baseSpent + delta);
 
   const dateRef = useRef<HTMLInputElement>(null);
-  const titleRef = (el: HTMLInputElement | null) => {
-    if (el && !editing) window.setTimeout(() => el.focus(), 320);
-  };
+  // Фокус в название — один раз при открытии новой шторки (#273). Раньше ref был новой
+  // функцией на каждый рисунок: каждая буква в заметке снова ставила фокус в название.
+  const titleRef = useRef<HTMLInputElement>(null);
+  const isNew = !editing;
+  useEffect(() => {
+    if (!isNew) return;
+    const t = window.setTimeout(() => titleRef.current?.focus(), 320);
+    return () => window.clearTimeout(t);
+  }, [isNew]);
 
   const now = today();
   const when = whenKeyOf(date, now);
