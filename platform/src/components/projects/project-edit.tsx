@@ -426,6 +426,7 @@ function ProjectEditForm({
         onOpenChange={setIconPick}
         value={icon}
         onPick={(k) => setIcon(k)}
+        onCloseAll={onClose}
       />
     </>
   );

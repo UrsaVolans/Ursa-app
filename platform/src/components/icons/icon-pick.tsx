@@ -9,15 +9,28 @@ export function IconPick({
   onOpenChange,
   value,
   onPick,
+  onCloseAll,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Значок, который стоит сейчас */
   value: string | null | undefined;
   onPick: (icon: PickIconName) => void;
+  /** Тап по затемнению закрывает и шторку, из которой открыт выбор (как closeSheets в прототипе) */
+  onCloseAll?: () => void;
 }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Выбор иконки" className="z-10">
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Выбор иконки"
+      className="z-10"
+      scrim={false}
+      onPointerDownOutside={() => {
+        onOpenChange(false);
+        onCloseAll?.();
+      }}
+    >
       {ICON_GROUPS.map(([group, keys]) => (
         <div key={group}>
           <p className="mt-sp-3 mb-sp-5 text-small text-ink2">{group}</p>
