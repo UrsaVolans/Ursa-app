@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
   addStep,
+  habitArchiveFields,
+  habitArchivedText,
   habitCount,
+  habitDaysText,
+  habitGoalText,
+  habitListGroups,
+  habitPlanText,
   habitDayPercent,
   habitDone,
   habitMarkId,
@@ -17,6 +23,7 @@ import {
   type HabitMarkRecord,
   type HabitRecord,
 } from "./habits";
+import { dayLabelShort, fmtNum } from "./format";
 import { SPHERE_COLORS } from "./spheres";
 
 const day = "2026-12-07"; // пн
@@ -148,5 +155,92 @@ describe("привычки: список и цвет", () => {
       "p2",
       "p1",
     ]);
+  });
+});
+
+describe("привычки: архив и «Все привычки» (11.3)", () => {
+  test("habitArchiveFields: в архив — по сегодня, не раньше старта", () => {
+    const h = H("a", "A");
+    expect(habitArchiveFields(h, true, "2026-11-20", day)).toEqual({
+      archived: true,
+      endDate: day,
+    });
+    // Старт в будущем: конец — день старта, чтобы привычка не «закончилась» раньше начала.
+    expect(habitArchiveFields(h, true, "2026-12-20", day)).toEqual({
+      archived: true,
+      endDate: "2026-12-20",
+    });
+    // Новая привычка (без записи) в архив не идёт из шторки, но функция это переживает.
+    expect(habitArchiveFields(null, true, null, day)).toEqual({ archived: true, endDate: day });
+  });
+
+  test("habitArchiveFields: уже архивная хранит свой последний день", () => {
+    const h = H("a", "A", { archived: true, endDate: "2026-12-01" });
+    expect(habitArchiveFields(h, true, "2026-11-01", day)).toEqual({
+      archived: true,
+      endDate: "2026-12-01",
+    });
+    // Старая запись без endDate — конец по дню последней правки.
+    const old = H("o", "O", { archived: true, endDate: null, updatedAt: "2026-12-03T10:00:00Z" });
+    expect(habitArchiveFields(old, true, null, day).endDate).toBe("2026-12-03");
+  });
+
+  test("habitArchiveFields: «Вернуть» — как выключить «В архив» в шторке", () => {
+    const h = H("a", "A", { archived: true, endDate: "2026-12-01" });
+    const back = habitArchiveFields(h, false, h.startDate, day);
+    expect(back).toEqual({ archived: false, endDate: null });
+    // После возврата привычка снова видна и после бывшего последнего дня.
+    const restored = { ...h, ...back };
+    expect(habitOnDay(h, "2026-12-08")).toBe(false);
+    expect(habitOnDay(restored, "2026-12-08")).toBe(true);
+  });
+
+  test("habitListGroups: активные по порядку, архив — свежие сверху, удалённых нет", () => {
+    const groups = habitListGroups([
+      H("b", "B", { order: 2 }),
+      H("old", "Old", { archived: true, endDate: "2026-10-01", order: 1 }),
+      H("a", "A", { order: 1 }),
+      H("gone", "Gone", { deletedAt: stamp }),
+      H("new", "New", { archived: true, endDate: "2026-12-05", order: 5 }),
+    ]);
+    expect(groups.active.map((h) => h.id)).toEqual(["a", "b"]);
+    expect(groups.archived.map((h) => h.id)).toEqual(["new", "old"]);
+  });
+
+  test("habitDaysText", () => {
+    expect(habitDaysText([0, 1, 2, 3, 4, 5, 6])).toBe("каждый день");
+    expect(habitDaysText([])).toBe("каждый день");
+    expect(habitDaysText(null)).toBe("каждый день");
+    expect(habitDaysText([4, 3, 2, 1, 0])).toBe("по будням");
+    expect(habitDaysText([6, 5])).toBe("по выходным");
+    expect(habitDaysText([0, 2, 4])).toBe("пн, ср, пт");
+  });
+
+  test("habitGoalText и habitPlanText", () => {
+    expect(habitGoalText({ kind: "yesno", dir: "build", goal: 1 })).toBe("");
+    expect(habitGoalText({ kind: "count", dir: "build", goal: 1 })).toBe("1 раз");
+    expect(habitGoalText({ kind: "count", dir: "build", goal: 3 })).toBe("3 раза");
+    expect(habitGoalText({ kind: "count", dir: "build", goal: 8 })).toBe("8 раз");
+    expect(habitGoalText({ kind: "count", dir: "quit", goal: 1 })).toBe("не больше 1 раза");
+    expect(habitGoalText({ kind: "count", dir: "quit", goal: 3 })).toBe("не больше 3 раз");
+    expect(habitGoalText({ kind: "time", dir: "build", goal: 90 })).toBe("1ч 30м");
+    expect(habitGoalText({ kind: "amount", dir: "build", goal: 10000, unit: "шагов" })).toBe(
+      fmtNum(10000) + " шагов",
+    );
+
+    expect(habitPlanText(H("w", "W", { kind: "count", goal: 8 }))).toBe("8 раз · каждый день");
+    expect(habitPlanText(H("y", "Y"))).toBe("Каждый день");
+    expect(habitPlanText(H("q", "Q", { dir: "quit", weekdays: [0, 1, 2, 3, 4] }))).toBe(
+      "Бросить · по будням",
+    );
+    expect(habitPlanText(H("qc", "QC", { dir: "quit", kind: "count", goal: 2 }))).toBe(
+      "Не больше 2 раз · каждый день",
+    );
+  });
+
+  test("habitArchivedText", () => {
+    const h = H("a", "A", { archived: true, endDate: "2026-12-05" });
+    expect(habitArchivedText(h)).toBe(`Закончена ${dayLabelShort("2026-12-05")}`);
+    expect(habitArchivedText(H("b", "B"))).toBe("В архиве");
   });
 });
