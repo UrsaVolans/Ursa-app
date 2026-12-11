@@ -6,6 +6,7 @@ import {
   projectView,
   searchTasks,
   spheresView,
+  taskView,
 } from "./agent-view";
 
 // Всё выдуманное. Лишние поля записей тестам не нужны, поэтому приводим типы.
@@ -52,6 +53,7 @@ const data = {
     task("вечером", { dayPart: "evening" }),
     task("утром", { dayPart: "morning" }),
     task("удалено", { deletedAt: at }),
+    task("убрано позже", { deletedAt: new Date("2026-12-05T10:00:00Z"), date: null }),
     task("отменено", { status: "cancelled" }),
     task("из замороженного", { projectId: "замороженный" }),
     task("без даты", { date: null }),
@@ -115,6 +117,31 @@ describe("что видит агент", () => {
     expect(searchTasks(data, { from: "2026-12-11", to: "2026-12-11" }).total).toBe(1);
     expect(searchTasks(data, {}).tasks.map((t) => t.title)).not.toContain("отменено");
     expect(searchTasks(data, { status: "cancelled" }).total).toBe(1);
+  });
+
+  test("архив (#272): обычное чтение его не видит, поиск с archived — только его", () => {
+    const shown = [
+      ...dayView(data, "2026-12-10", "2026-12-10").tasks,
+      ...inboxView(data).inbox,
+      ...inboxView(data).someday,
+      ...searchTasks(data, {}).tasks,
+    ].map((t) => t.title);
+    expect(shown).not.toContain("удалено");
+    expect(shown).not.toContain("убрано позже");
+
+    const archive = searchTasks(data, { archived: true });
+    // Сначала то, что убрали последним.
+    expect(archive.tasks.map((t) => t.title)).toEqual(["убрано позже", "удалено"]);
+    expect(archive.tasks[0]!.archivedAt).toBe("2026-12-05T10:00:00.000Z");
+    expect(searchTasks(data, { archived: true, query: "позже" }).total).toBe(1);
+    expect(searchTasks(data, {}).tasks.every((t) => t.archivedAt === undefined)).toBe(true);
+  });
+
+  test("одно дело: живое — как есть, из архива — только если попросить", () => {
+    expect(taskView(data, "утром")).toMatchObject({ title: "утром", spheres: ["Здоровье"] });
+    expect(taskView(data, "удалено")).toBeNull();
+    expect(taskView(data, "удалено", { archived: true })?.archivedAt).toBe(at.toISOString());
+    expect(taskView(data, "утром", { archived: true })).toBeNull();
   });
 
   test("проект целиком — без картинок", () => {
