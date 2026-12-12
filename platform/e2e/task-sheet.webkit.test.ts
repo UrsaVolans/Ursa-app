@@ -139,6 +139,31 @@ test("править время −15м/+15м в шторке и сохрани�
   expect(await wrap.locator('[data-slot="tm"]').textContent()).toBe(fmtMin(45));
 }, 45_000);
 
+test("ручной ввод времени: под «ч / мин» отступ как в прототипе (#295)", async () => {
+  await openCard("Полить рассаду");
+  await page.getByRole("button", { name: /Затрачено/ }).tap();
+  const row = page.locator('[data-slot="ttime"]');
+  await row.waitFor();
+  const m = await row.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      padTop: s.paddingTop,
+      padBottom: s.paddingBottom,
+      marginBottom: s.marginBottom,
+      sp2: getComputedStyle(document.documentElement).getPropertyValue("--sp-2").trim(),
+      sp3: getComputedStyle(document.documentElement).getPropertyValue("--sp-3").trim(),
+      gap: el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+    };
+  });
+  // .hm в прототипе: padding --sp-2 сверху, --sp-3 снизу, без внешнего отступа — иначе шторка выше на 4 px.
+  expect(m.padTop).toBe(m.sp2);
+  expect(m.padBottom).toBe(m.sp3);
+  expect(m.marginBottom).toBe("0px");
+  expect(Math.abs(m.gap)).toBeLessThan(0.5);
+  await page.keyboard.press("Escape");
+  await sheetClosed();
+}, 45_000);
+
 test("календарь «С датой»: поле есть и showPicker доступен (#94)", async () => {
   // Карточка утром — не кнопка «добавить» вечером под нижней панелью (замечание Халти).
   await openCard("Полить рассаду");
