@@ -1,5 +1,6 @@
 // «Входящие» и «Когда-нибудь» — вычисляются, не хранятся (#123, #195).
 // Образец: isInbox / isSomeday / inboxGroups в app/js/nav.js.
+import { timeOf } from "./dates";
 import { isInactiveTask, type BoardProject } from "./today-board";
 
 export const IB_SORTS = [
@@ -84,8 +85,7 @@ export function readIbSort(raw: string | null | undefined): IbSort {
   return IB_SORTS.some(([k]) => k === raw) ? (raw as IbSort) : "new";
 }
 
-const newest = (a: InboxTask, b: InboxTask) =>
-  String(b.createdAt).localeCompare(String(a.createdAt));
+const newest = (a: InboxTask, b: InboxTask) => timeOf(b.createdAt) - timeOf(a.createdAt);
 
 export type InboxGroup = { title?: string; items: InboxTask[] };
 

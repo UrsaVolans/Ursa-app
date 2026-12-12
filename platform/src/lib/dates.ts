@@ -82,3 +82,13 @@ export function clockTime(moment: Date | number = Date.now()): string {
   const parts = Object.fromEntries(clock.formatToParts(moment).map((p) => [p.type, p.value]));
   return `${parts.hour}:${parts.minute}`;
 }
+
+/**
+ * Момент записи (createdAt, doneAt, updatedAt…) как число для сортировки.
+ * С сервера время приходит объектом Date, а String(date) — это «Sat Dec 12 …»:
+ * такое сравнение шло бы по дню недели. Пусто или непонятно — 0.
+ */
+export function timeOf(moment: Date | string | null | undefined): number {
+  if (!moment) return 0;
+  return new Date(moment).getTime() || 0;
+}

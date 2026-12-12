@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   addDays,
   clockTime,
+  timeOf,
   dayOf,
   diffDays,
   isDay,
@@ -80,5 +81,24 @@ describe("время по часам Финляндии (#48)", () => {
   });
   test("после полуночи — 00:xx, а не 24:xx", () => {
     expect(clockTime(new Date("2026-12-05T22:07:00Z"))).toBe("00:07");
+  });
+});
+
+describe("момент записи для сортировки", () => {
+  test("Date и ISO-строка дают одно и то же число", () => {
+    const iso = "2026-12-14T10:00:00.000Z";
+    expect(timeOf(new Date(iso))).toBe(timeOf(iso));
+  });
+  test("понедельник позже субботы — не по названию дня недели", () => {
+    const sat = new Date("2026-12-12T10:00:00Z");
+    const mon = new Date("2026-12-14T10:00:00Z");
+    expect(timeOf(mon) > timeOf(sat)).toBe(true);
+    expect(String(mon).localeCompare(String(sat)) < 0).toBe(true); // так было: «Mon» < «Sat»
+  });
+  test("пусто и мусор — 0", () => {
+    expect(timeOf(null)).toBe(0);
+    expect(timeOf(undefined)).toBe(0);
+    expect(timeOf("")).toBe(0);
+    expect(timeOf("не дата")).toBe(0);
   });
 });

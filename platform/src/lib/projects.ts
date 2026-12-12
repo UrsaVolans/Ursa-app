@@ -1,7 +1,7 @@
 // Проекты: статусы, живой список, цвет обложки, кольцо дедлайна — app/js/projects.js.
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
-import { type Day, addDays, diffDays, today } from "~/lib/dates";
+import { type Day, addDays, diffDays, timeOf, today } from "~/lib/dates";
 import { MONTHS, daysLeft, plural } from "~/lib/format";
 
 export const PROJECT_STATUSES = {
@@ -233,7 +233,7 @@ export function projectTaskBuckets<T extends ProjectTaskLike>(
   const done = live
     .filter((t) => t.status === "done")
     .slice()
-    .sort((a, b) => String(b.doneAt ?? "").localeCompare(String(a.doneAt ?? "")));
+    .sort((a, b) => timeOf(b.doneAt) - timeOf(a.doneAt));
   const next = (project.nextTaskId && open.find((t) => t.id === project.nextTaskId)) || null;
   const rest = open.filter((t) => t !== next);
   const dated = rest
@@ -245,7 +245,7 @@ export function projectTaskBuckets<T extends ProjectTaskLike>(
   const someday = rest
     .filter((t) => !t.date)
     .slice()
-    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    .sort((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt));
   return { next, dated, someday, done };
 }
 
