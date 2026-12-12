@@ -5,6 +5,7 @@ import {
   liveSpheres,
   nextSphereColor,
   sphereNeighbors,
+  sphereProjects,
 } from "./spheres";
 
 describe("классический набор", () => {
@@ -59,5 +60,24 @@ describe("sphereNeighbors (#5)", () => {
   test("сферы нет среди живых — соседей нет", () => {
     expect(sphereNeighbors(list, "old")).toEqual({ prev: null, next: null });
     expect(sphereNeighbors(undefined, "a")).toEqual({ prev: null, next: null });
+  });
+});
+
+describe("sphereProjects (#5)", () => {
+  const projects = [
+    { id: "p1", sphereIds: ["s1"] },
+    { id: "p2", sphereIds: ["s1", "s2"] },
+    { id: "p3", sphereIds: [] },
+    { id: "p4" },
+  ];
+
+  test("проект в нескольких сферах — в каждой", () => {
+    expect(sphereProjects(projects, "s1").map((p) => p.id)).toEqual(["p1", "p2"]);
+    expect(sphereProjects(projects, "s2").map((p) => p.id)).toEqual(["p2"]);
+  });
+
+  test("без сфер и без списка — пусто", () => {
+    expect(sphereProjects(projects, "s3")).toEqual([]);
+    expect(sphereProjects(undefined, "s1")).toEqual([]);
   });
 });
