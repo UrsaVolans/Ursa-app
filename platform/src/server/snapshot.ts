@@ -161,6 +161,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     noteRows,
     photoRows,
     outboxRows,
+    dayLogRows,
     leftoverRows,
     settingsRows,
   ] = await Promise.all([
@@ -177,6 +178,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     db.select().from(t.projectNotes),
     db.select().from(t.photos),
     db.select().from(t.outbox),
+    db.select().from(t.dayLogs),
     db.select().from(t.leftovers),
     db.select().from(t.settings),
   ]);
@@ -333,6 +335,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         day: r.day,
         deliveredAt: iso(r.deliveredAt),
       })),
+      dayLogs: dayLogRows.map((r) => ({ ...base(r), day: r.day, time: r.time, text: r.text })),
     },
   };
 }
@@ -349,6 +352,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
     notes,
     photos,
     outbox,
+    dayLogs,
     timeRows,
     leftoverRows,
     settingsRows,
@@ -362,6 +366,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
     n(db.select({ n: count() }).from(t.projectNotes).where(isNull(t.projectNotes.deletedAt))),
     n(db.select({ n: count() }).from(t.photos).where(isNull(t.photos.deletedAt))),
     n(db.select({ n: count() }).from(t.outbox).where(isNull(t.outbox.deletedAt))),
+    n(db.select({ n: count() }).from(t.dayLogs).where(isNull(t.dayLogs.deletedAt))),
     db.select({ day: t.timeEntries.day, deletedAt: t.timeEntries.deletedAt }).from(t.timeEntries),
     db.select({ data: t.leftovers.data }).from(t.leftovers),
     db
@@ -391,6 +396,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
       notes +
       photos +
       outbox +
+      dayLogs +
       months.size +
       leftoverLive,
     lastExportAt: iso(settingsRows[0]?.lastExportAt ?? null),
@@ -410,6 +416,7 @@ export async function wipeData(tx: Tx) {
   await tx.delete(t.photos);
   await tx.delete(t.milestones);
   await tx.delete(t.outbox);
+  await tx.delete(t.dayLogs);
   await tx.delete(t.projectSpheres);
   await tx.delete(t.projects);
   await tx.delete(t.spheres);
@@ -706,6 +713,20 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     };
     const { id: _id, ...set } = row;
     await tx.insert(t.outbox).values(row).onConflictDoUpdate({ target: t.outbox.id, set });
+    done++;
+  }
+
+  for (const { record } of by("dayLogs")) {
+    const day = dayOrNull(record.day);
+    const time =
+      typeof record.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(record.time)
+        ? record.time
+        : null;
+    const text = str(record.text);
+    if (!day || !time || !text) continue;
+    const row = { id: record.id, day, time, text, ...times(record, now) };
+    const { id: _id, ...set } = row;
+    await tx.insert(t.dayLogs).values(row).onConflictDoUpdate({ target: t.dayLogs.id, set });
     done++;
   }
 

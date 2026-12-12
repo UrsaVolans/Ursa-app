@@ -69,3 +69,16 @@ export const weekStart = (day: Day): Day => addDays(day, -weekday(day));
 
 /** Месяц дня: «2026-11». */
 export const monthOf = (day: Day): string => day.slice(0, 7);
+
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Время по часам Финляндии: «14:32» (заметки дня, #48). */
+export function clockTime(moment: Date | number = Date.now()): string {
+  const parts = Object.fromEntries(clock.formatToParts(moment).map((p) => [p.type, p.value]));
+  return `${parts.hour}:${parts.minute}`;
+}

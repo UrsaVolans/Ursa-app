@@ -19,6 +19,8 @@ export const COLLS = [
   "habitMarks",
   "timeLogs",
   "outbox",
+  // Заметки дня (#48) — своя таблица day_logs; в прототипе такого ящика не было.
+  "dayLogs",
 ] as const;
 
 export type Coll = (typeof COLLS)[number];
