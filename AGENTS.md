@@ -41,7 +41,8 @@
 | `src/routes/_app/projects.index.tsx` | «Проекты»: список, годы, шторка настроек |
 | `src/routes/_app/projects.$projectId.tsx` | Экран проекта |
 | `src/routes/_app/habits.$habitId.tsx` | Страница привычки (11.4): серия, «N из M дней», тепловая карта, настройки по «…» |
-| `src/routes/_app/spheres.tsx` | «Сферы» и первый запуск |
+| `src/routes/_app/spheres.index.tsx` | «Сферы» и первый запуск |
+| `src/routes/_app/spheres.$sphereId.tsx` | Экран сферы (#5): шапка, видение; правка — в «…» |
 | `src/routes/_app/diary.tsx` | «Дневник» — пока заглушка (#158) |
 | `src/routes/login.tsx`, `logout.tsx` | Вход и выход |
 | `src/routes/mcp.ts`, `oauth.consent.tsx` | Вход для агентов (MCP, OAuth), страница согласия |
@@ -50,7 +51,7 @@
 | `src/components/today/` | «Сегодня»: полоса дней (`day-strip`), кружок дня — общий с календарём (`day-circle`), календарь месяца (`calendar`, стили — `calendar.css`), шапка, фильтр, группировки (`today-groups`), карточки и шторки дела и привычки, входящие, итог дня, перетаскивание |
 | `src/components/habits/` | «Все привычки»: список активных и архив (`habit-list`); страница привычки (`habit-page`), тепловая карта «Год / Месяц» (`habit-heatmap`) |
 | `src/components/projects/` | «Проекты» и экран проекта: карточка, список, полоса годов (`year-strip`) и месяцев, настройки, ссылки, вехи, заметки и фото |
-| `src/components/spheres/` | «Сферы»: список, шторка сферы, первый запуск, порядок долгим тапом |
+| `src/components/spheres/` | «Сферы»: список, шторка сферы, первый запуск, порядок долгим тапом; экран сферы (`sphere-screen`, стили — `sphere-screen.css`) |
 | `src/components/settings/` | Шторка настроек, раздел «Агенты» |
 | `src/components/feedback/` | Шторка «Идея или баг» |
 | `src/components/shell/` | Нижняя панель, «потянуть вниз» |

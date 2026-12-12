@@ -26,7 +26,15 @@ function useView(): string {
 }
 
 // «Потянуть вниз» работает везде, кроме «Дневника» (как PTR_VIEWS в прототипе)
-const PULL_VIEWS = new Set(["today", "habits", "habit", "projects", "project", "spheres"]);
+const PULL_VIEWS = new Set([
+  "today",
+  "habits",
+  "habit",
+  "projects",
+  "project",
+  "spheres",
+  "sphere",
+]);
 
 function Shell() {
   const view = useView();
@@ -56,6 +64,6 @@ function Shell() {
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     /** Раздел приложения — для появления и «потянуть вниз» */
-    view?: "today" | "habits" | "habit" | "projects" | "project" | "spheres" | "diary";
+    view?: "today" | "habits" | "habit" | "projects" | "project" | "spheres" | "sphere" | "diary";
   }
 }
