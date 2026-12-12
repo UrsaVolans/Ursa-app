@@ -1,8 +1,9 @@
 // Шторка сферы (#sphereEd) — название, что входит, видение (экран сферы, #5), цвет, значок,
 // сохранить / убрать.
 import { useId, useState } from "react";
-import { PickIcon } from "~/components/icons/icon";
-import type { SphereIconName } from "~/components/icons/paths";
+import { Icon, PickIcon } from "~/components/icons/icon";
+import { IconPick } from "~/components/icons/icon-pick";
+import type { PickIconName } from "~/components/icons/paths";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Input, Textarea } from "~/components/ui/field";
@@ -11,7 +12,7 @@ import { toast } from "~/components/ui/toast";
 import type { Row } from "~/data/collections";
 import { useRecords } from "~/data/use-data";
 import { newId } from "~/lib/id";
-import { SPHERE_COLORS, SPHERE_ICON_KEYS, liveSpheres, nextSphereColor } from "~/lib/spheres";
+import { SPHERE_COLORS, liveSpheres, nextSphereColor } from "~/lib/spheres";
 import { cn } from "~/lib/utils";
 
 export type SphereEditTarget = { id: string } | "new" | null;
@@ -70,9 +71,10 @@ function SphereEditForm({
   const [includes, setIncludes] = useState(editing?.includes ?? "");
   const [vision, setVision] = useState(editing?.vision ?? "");
   const [color, setColor] = useState(editing?.color || nextSphereColor(spheres));
-  const [icon, setIcon] = useState<SphereIconName>(
-    (editing?.icon as SphereIconName | undefined) || "star",
+  const [icon, setIcon] = useState<PickIconName>(
+    (editing?.icon as PickIconName | undefined) || "star",
   );
+  const [iconPick, setIconPick] = useState(false);
   const nameId = useId();
   const incId = useId();
   const visionId = useId();
@@ -187,24 +189,26 @@ function SphereEditForm({
         ))}
       </div>
       <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Значок</p>
-      <div className="mb-sp-3 flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Значок">
-        {SPHERE_ICON_KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={k === icon}
-            aria-label="Значок"
-            onClick={() => setIcon(k)}
-            className={cn(
-              "grid size-btn-l place-items-center rounded-pill bg-gray-soft text-ink2",
-              k === icon && "bg-sel-strong text-white",
-            )}
-          >
-            <PickIcon name={k} />
-          </button>
-        ))}
-      </div>
+      {/* Весь набор значков проектов по тем же группам (#95) — та же шторка, что у проекта */}
+      <button
+        type="button"
+        data-slot="picbtn"
+        aria-label="Выбрать иконку"
+        onClick={() => setIconPick(true)}
+        className="mb-sp-3"
+      >
+        <PickIcon name={icon} size={26} />
+        <span className="badge">
+          <Icon name="editBadge" size={12} stroke={2} />
+        </span>
+      </button>
+      <IconPick
+        open={iconPick}
+        onOpenChange={setIconPick}
+        value={icon}
+        onPick={setIcon}
+        onCloseAll={onClose}
+      />
       <div className="mt-sp-8 flex gap-sp-5">
         {editing ? (
           <Button variant="danger" onClick={onDelete}>

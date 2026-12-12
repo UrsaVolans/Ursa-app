@@ -1,9 +1,10 @@
-// Образцы значков (П3.2) для страницы /design: все значки прототипа, свечение цветом сферы
-// и шторка «Выбор иконки». Сверка — с прототипом на ширине 390 px.
+// Образцы значков (П3.2) для страницы /design: все значки прототипа, новые из Lucide (#95),
+// свечение цветом сферы и шторка «Выбор иконки». Сверка — с прототипом на ширине 390 px.
 import { useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
 import {
+  LUCIDE_ICONS,
   type PickIconName,
   PROJECT_ICONS,
   SPHERE_ICONS,
@@ -16,6 +17,7 @@ import { type Skin, applySkin } from "~/lib/skin";
 const UI = Object.keys(UI_ICONS) as UiIconName[];
 const SPHERE = Object.keys(SPHERE_ICONS) as PickIconName[];
 const PROJECT = Object.keys(PROJECT_ICONS) as PickIconName[];
+const LUCIDE = Object.keys(LUCIDE_ICONS) as PickIconName[];
 // Цвета сфер берём токенами: в данных они будут #RRGGBB из сферы
 const COLORS = Array.from({ length: 10 }, (_, i) => `var(--sphere-${i + 1})`);
 
@@ -59,6 +61,15 @@ export function IconsDemo({ skin }: { skin: Skin }) {
       <p className="m-0 text-small text-ink2">Проекты</p>
       <Grid>
         {PROJECT.map((k) => (
+          <Cell key={k} name={k}>
+            <PickIcon name={k} />
+          </Cell>
+        ))}
+      </Grid>
+
+      <p className="m-0 text-small text-ink2">Новые — из Lucide (#95), для сфер и проектов</p>
+      <Grid>
+        {LUCIDE.map((k) => (
           <Cell key={k} name={k}>
             <PickIcon name={k} />
           </Cell>
