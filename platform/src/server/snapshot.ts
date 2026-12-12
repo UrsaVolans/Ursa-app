@@ -36,7 +36,7 @@ const HABIT_DIRS = ["build", "quit"] as const;
 type HabitDir = (typeof HABIT_DIRS)[number];
 const OUTBOX_KINDS = ["task_done", "task_cancelled", "milestone", "note"] as const;
 type OutboxKind = (typeof OUTBOX_KINDS)[number];
-const PROJECT_STATUSES = ["active", "frozen", "done", "cancelled"] as const;
+const PROJECT_STATUSES = ["active", "frozen", "done", "closed", "cancelled"] as const;
 type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 const TASK_STATUSES = ["open", "done", "cancelled"] as const;
 type TaskStatus = (typeof TASK_STATUSES)[number];
@@ -305,6 +305,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         color: r.color,
         projectId: r.projectId,
         archived: r.archived,
+        inBalance: r.inBalance,
         order: r.order,
         orderS: r.orderS,
         orderP: r.orderP,
@@ -637,6 +638,8 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       color,
       projectId: ref(record.projectId, have.projects),
       archived: bool(record.archived, false),
+      // «Учитывать в балансе» (#151): пусто — по типу привычки, не выдумываем
+      inBalance: typeof record.inBalance === "boolean" ? record.inBalance : null,
       order: num(record.order),
       orderS: num(record.orderS),
       orderP: num(record.orderP),

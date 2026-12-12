@@ -42,7 +42,7 @@ const orders = {
 };
 
 export type DayPart = "morning" | "day" | "evening" | "any";
-export type ProjectStatus = "active" | "frozen" | "done" | "cancelled";
+export type ProjectStatus = "active" | "frozen" | "done" | "closed" | "cancelled";
 export type TaskStatus = "open" | "done" | "cancelled";
 export type HabitKind = "yesno" | "time" | "count" | "amount";
 export type HabitDir = "build" | "quit";
@@ -183,6 +183,8 @@ export const habits = ursa.table("habits", {
   color: text().notNull(),
   projectId: text().references(() => projects.id),
   archived: boolean().notNull().default(false),
+  // «Учитывать в балансе» (#151). Пусто — по типу: «создать» — да, «бросить» — нет.
+  inBalance: boolean(),
   ...orders,
   nowDay: day(),
   // Видна с startDate по endDate включительно.

@@ -5,6 +5,7 @@ import {
   deadlineRing,
   doneMinutes,
   formatDeadlineChip,
+  isEndedStatus,
   lighten,
   liveProjects,
   monthClass,
@@ -148,6 +149,39 @@ describe("проекты: дедлайн и список", () => {
     const kept = new Date("2026-01-01T00:00:00.000Z");
     expect(closedAtForStatus("done", { status: "done", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("active", { status: "done", closedAt: kept })).toBeNull();
+  });
+
+  test("«Закрыт» (#76): closedAt ставится, при смене на другой «закрытый» статус дата та же", () => {
+    expect(closedAtForStatus("closed")).toBeInstanceOf(Date);
+    const kept = new Date("2026-01-01T00:00:00.000Z");
+    expect(closedAtForStatus("closed", { status: "done", closedAt: kept })).toEqual(kept);
+    expect(closedAtForStatus("cancelled", { status: "closed", closedAt: kept })).toEqual(kept);
+    expect(closedAtForStatus("active", { status: "closed", closedAt: kept })).toBeNull();
+    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).toBeNull();
+    expect(toggleProjectStatus("active", "closed")).toBe("closed");
+    expect(toggleProjectStatus("closed", "closed")).toBe("active");
+  });
+
+  test("«Закрыт» (#76): без дедлайна — ни кольца, ни текста", () => {
+    expect(
+      deadlineRing(
+        { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "closed" },
+        "2026-07-05",
+      ),
+    ).toBeNull();
+    expect(
+      projectDeadlineText({ deadline: "2026-07-10", status: "closed" }, "2026-07-05"),
+    ).toBeNull();
+  });
+
+  test("проект закрыт так или иначе: завершён, закрыт, отменён — да; идёт, заморожен — нет", () => {
+    expect(isEndedStatus("done")).toBe(true);
+    expect(isEndedStatus("closed")).toBe(true);
+    expect(isEndedStatus("cancelled")).toBe(true);
+    expect(isEndedStatus("active")).toBe(false);
+    expect(isEndedStatus("frozen")).toBe(false);
+    expect(isEndedStatus(null)).toBe(false);
+    expect(isEndedStatus(undefined)).toBe(false);
   });
 
   test("корзины дел проекта", () => {

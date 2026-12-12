@@ -58,6 +58,34 @@ test("создать дело из «Добавить задачу»", async () 
   await page.getByText("Выдуманная прополка").first().waitFor();
 }, 45_000);
 
+test("«Когда»: у выбранного чипа отступ как у остальных, название не жирное (#294)", async () => {
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  const ed = page.locator('[data-slot="task-ed"]');
+  await ed.waitFor();
+  const m = await ed.evaluate((root) => {
+    const css = getComputedStyle(document.documentElement);
+    const chips = root.querySelector('[data-slot="whenrow"]')!.children;
+    const today = chips[0] as HTMLElement;
+    const tomorrow = chips[1] as HTMLElement;
+    return {
+      pressed: today.getAttribute("aria-pressed"),
+      pad: getComputedStyle(today).paddingLeft,
+      sp5: css.getPropertyValue("--sp-5").trim(),
+      gap: tomorrow.getBoundingClientRect().left - today.getBoundingClientRect().right,
+      sp4: parseFloat(css.getPropertyValue("--sp-4")),
+      title: getComputedStyle(root.querySelector('[placeholder="Что сделать?"]')!).fontWeight,
+    };
+  });
+  expect(m.pressed).toBe("true");
+  // В прототипе .chips .chip.icchip (padding --sp-5) сильнее .icchip[aria-pressed] — «Сегодня» 106,9 px, не 118,9.
+  expect(m.pad).toBe(m.sp5);
+  expect(Math.abs(m.gap - m.sp4)).toBeLessThan(0.5);
+  // В прототипе .field { font: inherit } перебивает .tt-in { font-weight: 600 }.
+  expect(m.title).toBe("400");
+  await page.keyboard.press("Escape");
+  await sheetClosed();
+}, 45_000);
+
 test("тап по «Добавить задачу», пока прошлая шторка уезжает: новая не закрывается (#277)", async () => {
   await openCard("Полить рассаду");
   // Зазор, когда затемнения уже нет, а шторка ещё уезжает, — 0,07 с, и тяжёлая отрисовка
@@ -109,6 +137,31 @@ test("править время −15м/+15м в шторке и сохрани�
     fmtMin(45),
   );
   expect(await wrap.locator('[data-slot="tm"]').textContent()).toBe(fmtMin(45));
+}, 45_000);
+
+test("ручной ввод времени: под «ч / мин» отступ как в прототипе (#295)", async () => {
+  await openCard("Полить рассаду");
+  await page.getByRole("button", { name: /Затрачено/ }).tap();
+  const row = page.locator('[data-slot="ttime"]');
+  await row.waitFor();
+  const m = await row.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      padTop: s.paddingTop,
+      padBottom: s.paddingBottom,
+      marginBottom: s.marginBottom,
+      sp2: getComputedStyle(document.documentElement).getPropertyValue("--sp-2").trim(),
+      sp3: getComputedStyle(document.documentElement).getPropertyValue("--sp-3").trim(),
+      gap: el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+    };
+  });
+  // .hm в прототипе: padding --sp-2 сверху, --sp-3 снизу, без внешнего отступа — иначе шторка выше на 4 px.
+  expect(m.padTop).toBe(m.sp2);
+  expect(m.padBottom).toBe(m.sp3);
+  expect(m.marginBottom).toBe("0px");
+  expect(Math.abs(m.gap)).toBeLessThan(0.5);
+  await page.keyboard.press("Escape");
+  await sheetClosed();
 }, 45_000);
 
 test("календарь «С датой»: поле есть и showPicker доступен (#94)", async () => {

@@ -18,6 +18,7 @@ import { newId } from "~/lib/id";
 import { linkAutoTitle, linksInText } from "~/lib/links";
 import {
   PROJECT_STATUSES,
+  closedAtForStatus,
   currentYear,
   defaultDeadline,
   formatDeadlineChip,
@@ -163,12 +164,7 @@ function ProjectEditForm({
     }
     const live = liveProjects(projects);
     const nextStatus = status;
-    const closedAt =
-      nextStatus === "done" || nextStatus === "cancelled"
-        ? editing?.closedAt && (editing.status === "done" || editing.status === "cancelled")
-          ? editing.closedAt
-          : new Date()
-        : null;
+    const closedAt = closedAtForStatus(nextStatus, editing ?? undefined);
 
     if (editing) {
       save({

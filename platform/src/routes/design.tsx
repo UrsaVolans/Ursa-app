@@ -39,6 +39,9 @@ const COLORS: [string, string][] = [
   ["st-frozen-line", "bg-st-frozen-line"],
   ["st-cancelled-bg", "bg-st-cancelled-bg"],
   ["st-cancelled-line", "bg-st-cancelled-line"],
+  ["st-closed", "bg-st-closed"],
+  ["st-closed-bg", "bg-st-closed-bg"],
+  ["st-closed-line", "bg-st-closed-line"],
   ["notice-bg", "bg-notice-bg"],
 ];
 

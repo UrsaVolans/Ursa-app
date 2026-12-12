@@ -801,7 +801,8 @@ function TaskSheetForm({
         <div
           id="task-time"
           data-slot="ttime"
-          className="mb-sp-3 flex items-center gap-sp-3 px-sp-1 py-sp-2"
+          // Как .hm в прототипе: снизу 6 px отступа внутри строки и без внешнего (#295).
+          className="flex items-center gap-sp-3 px-sp-1 pt-sp-2 pb-sp-3"
         >
           <input
             type="number"
@@ -836,7 +837,6 @@ function TaskSheetForm({
 
       <Input
         ref={titleRef}
-        className="font-semibold"
         placeholder="Что сделать?"
         maxLength={200}
         autoComplete="off"
@@ -913,7 +913,7 @@ function TaskSheetForm({
           data-slot="datechip"
           className={cn(
             "relative inline-flex min-h-btn-m flex-none items-center justify-center overflow-hidden rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-            custom && "bg-sel px-sp-7 text-white",
+            custom && "bg-sel text-white",
           )}
         >
           <Icon name="whenCustom" size={20} className={custom ? "text-white" : undefined} />
@@ -1100,7 +1100,8 @@ function IconChip({
       aria-label={label}
       className={cn(
         "flex min-h-btn-m flex-none items-center justify-center gap-0 rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-        pressed && "bg-sel px-sp-7 text-white",
+        // Отступ у выбранного тот же, px-sp-5: в прототипе .chips .chip.icchip сильнее .icchip[aria-pressed] (#294).
+        pressed && "bg-sel text-white",
         grow && pressed && "data-grow",
         className,
       )}
