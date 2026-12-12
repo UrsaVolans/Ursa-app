@@ -5,6 +5,7 @@ import type { ComponentProps, CSSProperties } from "react";
 import { cn } from "~/lib/utils";
 import {
   FILLED,
+  LUCIDE_ICONS,
   type PickIconName,
   PROJECT_ICONS,
   SPHERE_ICONS,
@@ -62,6 +63,8 @@ export function pickIconInner(name: string | null | undefined): string {
     return SPHERE_ICONS[name as keyof typeof SPHERE_ICONS];
   if (name && Object.hasOwn(PROJECT_ICONS, name))
     return PROJECT_ICONS[name as keyof typeof PROJECT_ICONS];
+  if (name && Object.hasOwn(LUCIDE_ICONS, name))
+    return LUCIDE_ICONS[name as keyof typeof LUCIDE_ICONS];
   return SPHERE_ICONS.star;
 }
 
