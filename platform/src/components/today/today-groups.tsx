@@ -139,10 +139,18 @@ export function TodayGroups({
                 size="m"
                 data-slot="part-new"
                 aria-label={addLabel}
-                className="border-2 border-dashed border-line bg-transparent text-ink3"
+                className="bg-transparent text-ink3"
                 onClick={onAdd}
               >
-                <Icon name="plus" size={18} stroke={2} />
+                {/* Нажимать — по всей кнопке 40 px (Round M), а видно только пунктирный
+                    кружок 19 px, как у прежней строки «Добавить …» (size-add-dot) */}
+                <span
+                  aria-hidden="true"
+                  data-slot="part-new-dot"
+                  className="grid size-add-dot place-items-center rounded-pill border-2 border-dashed border-line"
+                >
+                  <Icon name="plus" size={11} stroke={2.5} />
+                </span>
               </Round>
             </div>
             {!isClosed ? (
