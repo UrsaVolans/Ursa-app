@@ -1,0 +1,64 @@
+/* Дневник (#158): лента дней и карточка «дата · ♡ · текст». Вид — как у заметок проекта. */
+@layer components {
+  [data-slot="diary-feed"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    margin: var(--sp-7) 0 var(--sp-2);
+  }
+
+  [data-slot="diary-card"] {
+    border: 1px solid var(--edge);
+    border-radius: var(--r);
+    background: var(--card);
+    padding: var(--sp-6) var(--sp-7) var(--sp-7);
+    box-shadow: var(--sh);
+    overflow-wrap: anywhere;
+  }
+  [data-slot="diary-top"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: var(--btn-m);
+    margin-bottom: var(--sp-2);
+  }
+  [data-slot="diary-date"] {
+    flex: 1;
+    color: var(--ink2);
+    font-size: var(--fs-small);
+    font-weight: 700;
+  }
+  [data-slot="diary-fav"] {
+    display: grid;
+    place-items: center;
+    width: var(--btn-m);
+    height: var(--btn-m);
+    border-radius: var(--r-pill);
+    color: var(--ink3);
+  }
+  /* ♡ поставлен — сердечко закрашено */
+  [data-slot="diary-fav"][aria-pressed="true"] {
+    color: var(--late);
+  }
+  [data-slot="diary-fav"][aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+  [data-slot="diary-top"] .diary-more {
+    color: var(--ink3);
+  }
+
+  [data-slot="diary-text"] {
+    display: block;
+    width: 100%;
+    text-align: left;
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* Пустая запись — подсказка серым */
+  [data-slot="diary-text"].empty {
+    color: var(--ink3);
+  }
+}
