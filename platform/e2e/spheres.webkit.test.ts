@@ -1,8 +1,11 @@
 // П5.2.1 (#218): клик мышью открывает экран сферы (#5), долгое нажатие + перетаскивание меняет порядок.
-// Экран сферы (#5): шапка, ‹ › к соседним сферам, правка в «…», видение.
+// Экран сферы (#5): шапка, ‹ › к соседним сферам, правка в «…», видение, активность.
 // Запуск — bun run test:e2e (e2e/run.ts поднимает приложение на тестовой базе).
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import postgres from "postgres";
 import { type Browser, type Page, webkit } from "playwright";
+import { addDays, diffDays, today, weekStart } from "../src/lib/dates";
+import { activityRange, activityText } from "../src/lib/sphere-activity";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
@@ -181,3 +184,81 @@ test("видение сферы: «Добавить видение» → што�
   await page.waitForLoadState("networkidle");
   await screen.locator('[data-slot="pjvision"]').getByText(VISION, { exact: true }).waitFor();
 }, 45_000);
+
+test("активность сферы: день с делом и день с 15+ минутами — активные, 10 минут без дела — нет", async () => {
+  // Выдуманная сфера и дела этой недели — прямо в тестовую базу (e2e/run.ts даёт её DATABASE_URL),
+  // в конце теста убираются, чтобы не мешать другим тестам.
+  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+  const SPHERE = "e2e-sphere-activity";
+  const tasks = ["e2e-act-done", "e2e-act-20", "e2e-act-10"];
+  const mon = weekStart(today());
+  const [d1, d2, d3] = [mon, addDays(mon, 1), addDays(mon, 2)];
+  try {
+    await db`insert into ursa.spheres (id, title, color, icon, "order")
+      values (${SPHERE}, 'Выдуманная сфера активности e2e', '#2FB8A6', 'star', 99)`;
+    // Сделанное дело в понедельник; у двух отменённых — только минуты (20 и 10)
+    await db`insert into ursa.tasks (id, title, status, date)
+      values (${tasks[0]!}, 'Выдуманное дело e2e', 'done', ${d1}),
+             (${tasks[1]!}, 'Выдуманные минуты e2e', 'cancelled', null),
+             (${tasks[2]!}, 'Выдуманные десять минут e2e', 'cancelled', null)`;
+    await db`insert into ursa.task_spheres (task_id, sphere_id)
+      values (${tasks[0]!}, ${SPHERE}), (${tasks[1]!}, ${SPHERE}), (${tasks[2]!}, ${SPHERE})`;
+    await db`insert into ursa.time_entries (task_id, day, minutes)
+      values (${tasks[1]!}, ${d2}, 20), (${tasks[2]!}, ${d3}, 10)`;
+
+    await loginAndOpenSpheres();
+    await page.goto(BASE + "/spheres/" + SPHERE);
+    await page.waitForLoadState("networkidle");
+    const screen = page.locator("[data-sphere-screen]");
+    const act = screen.locator('[data-slot="sphact"]');
+    await act.waitFor();
+    const num = act.locator('[data-slot="sphnum"]');
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-slot="sphnum"]')?.getAttribute("aria-label") ===
+        "2 из 7 дней",
+    );
+    expect(await num.textContent()).toBe("2 из 7 дней");
+
+    // Столбики: активные — понедельник и вторник; у вторника столбик выше, чем у среды
+    const bar = (d: string) => act.locator(`[data-slot="actbars"] [data-day="${d}"]`);
+    expect(await act.locator('[data-slot="actbars"] [data-day]').count()).toBe(7);
+    expect(await bar(d1).getAttribute("data-active")).toBe("");
+    expect(await bar(d2).getAttribute("data-active")).toBe("");
+    expect(await bar(d3).getAttribute("data-active")).toBeNull();
+    const h = (d: string) => bar(d).evaluate((el) => el.getBoundingClientRect().height);
+    expect(await h(d2)).toBeGreaterThan(await h(d3));
+
+    // Временный переключатель вида: линия и тепловая карта
+    const views = act.getByRole("group", { name: "Вид графика" });
+    await views.getByRole("button", { name: "Линия", exact: true }).click();
+    await act.locator('[data-slot="actline"] polyline').waitFor({ state: "attached" });
+    expect(await act.locator('[data-slot="actline"] [data-active]').count()).toBe(2);
+    await views.getByRole("button", { name: "Карта", exact: true }).click();
+    await act.locator('[data-slot="actmap"]').waitFor();
+    expect(await act.locator('[data-slot="actmap"] [data-active]').count()).toBe(2);
+
+    // Месяц и год: «N из M» по дням периода
+    const periods = act.getByRole("group", { name: "Период активности" });
+    for (const [label, period] of [
+      ["Месяц", "month"],
+      ["Год", "year"],
+    ] as const) {
+      await periods.getByRole("button", { name: label, exact: true }).click();
+      const r = activityRange(period, today());
+      const total = diffDays(r.from, r.to) + 1;
+      const active = [d1, d2].filter((d) => d >= r.from && d <= r.to).length;
+      await page.waitForFunction(
+        (want) =>
+          document.querySelector('[data-slot="sphnum"]')?.getAttribute("aria-label") === want,
+        activityText(active, total),
+      );
+    }
+  } finally {
+    await db`delete from ursa.time_entries where task_id in ${db(tasks)}`;
+    await db`delete from ursa.task_spheres where task_id in ${db(tasks)}`;
+    await db`delete from ursa.tasks where id in ${db(tasks)}`;
+    await db`delete from ursa.spheres where id = ${SPHERE}`;
+    await db.end();
+  }
+}, 60_000);

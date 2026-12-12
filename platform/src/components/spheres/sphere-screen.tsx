@@ -1,11 +1,13 @@
 // Экран сферы (#5): шапка — ореол цвета сферы, светящийся значок, крупное название, ‹ › к соседним
-// сферам по порядку, «что входит» серым; ниже — видение. Правка сферы — шторка по «…», как у проекта
-// (решение Марины 11.12). Образец — «Экран сферы» образца А (дизайн-спек 27.11, 02.12).
+// сферам по порядку, «что входит» серым; ниже — видение и активность. Правка сферы — шторка
+// по «…», как у проекта (решение Марины 11.12).
+// Образец — «Экран сферы» образца А (дизайн-спек 27.11, 02.12).
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Glow, Icon } from "~/components/icons/icon";
 import { VisionText } from "~/components/projects/vision-text";
+import { SphereActivity } from "~/components/spheres/sphere-activity";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
 import { Round } from "~/components/ui/button";
 import { useCollection } from "~/data/use-data";
@@ -92,6 +94,8 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
           Добавить видение
         </button>
       )}
+
+      <SphereActivity sphereId={sphere.id} />
 
       <SphereEdit
         target={edit}
