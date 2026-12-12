@@ -1,0 +1,183 @@
+/* Экран сферы (#5): ореол цвета сферы сверху, крупный светящийся значок, название с ‹ ›, активность,
+   «что входит» серым. Шапка «Назад / …» и видение — общие с экраном проекта (projects.css).
+   Размеры только токенами; цвет сферы — данные (--sc, ставит экран). */
+@layer components {
+  [data-sphere-screen] {
+    --sph-halo-h: calc(var(--btn-xl) * 5);
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Ореол: цвет сферы мягко заливает верх экрана и тает к краям */
+  [data-sphere-screen]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--sph-halo-h);
+    background: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--sc) 30%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  [data-slot="sphhead"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-5);
+    margin-bottom: var(--sp-7);
+    text-align: center;
+  }
+
+  [data-slot="sphname"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    width: 100%;
+    margin-top: var(--sp-4);
+  }
+  [data-slot="sphname"] h1 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  /* У крайней сферы стрелки нет, но место остаётся — название не съезжает */
+  [data-slot="sphname"] [data-slot="round"]:disabled {
+    visibility: hidden;
+  }
+  /* › — тот же значок, что ‹, зеркально */
+  [data-slot="sphnext"] svg {
+    transform: scaleX(-1);
+  }
+
+  [data-slot="sphinc"] {
+    margin: 0;
+    color: var(--ink2);
+    font-size: var(--fs-ui);
+  }
+
+  /* ── Активность (#5): «N из M дней», график по дням. Цвет — --sc, сплошной ── */
+  [data-sphere-screen] {
+    --act-h: calc(var(--btn-xl) * 2);
+  }
+  [data-slot="sphnum"] {
+    margin: 0 0 var(--sp-6);
+    color: var(--ink2);
+    font-size: var(--fs-body);
+  }
+  [data-slot="sphnum"] b {
+    margin-right: var(--sp-3);
+    color: var(--ink);
+    font-size: var(--fs-display);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  [data-slot="actchart"] {
+    margin-top: var(--sp-7);
+  }
+
+  /* Столбики: высота — доля от самого большого дня; у активного дня без минут — риска */
+  [data-slot="actbars"] {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sp-4);
+    height: var(--act-h);
+    border-bottom: 1px solid var(--soft);
+  }
+  [data-period="month"] [data-slot="actbars"] {
+    gap: 2px;
+  }
+  [data-period="year"] [data-slot="actbars"] {
+    gap: 0;
+  }
+  [data-slot="actbars"] span {
+    flex: 1;
+    height: calc(var(--h) * 100%);
+    border-radius: 2px 2px 0 0;
+    background: var(--sc);
+  }
+  [data-slot="actbars"] span[data-active] {
+    min-height: var(--sp-2);
+  }
+
+  /* Линия: точки — минуты дня; активный день — закрашенная точка */
+  [data-slot="actline"] {
+    position: relative;
+    height: var(--act-h);
+    border-bottom: 1px solid var(--soft);
+  }
+  [data-slot="actline"] svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  [data-slot="actline"] polyline {
+    fill: none;
+    stroke: var(--sc);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  [data-slot="actline"] span {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    bottom: calc(var(--y) * 100%);
+    width: var(--sp-4);
+    height: var(--sp-4);
+    border: 2px solid var(--sc);
+    border-radius: 50%;
+    background: var(--card);
+    transform: translate(-50%, 50%);
+  }
+  [data-slot="actline"] span[data-active] {
+    background: var(--sc);
+  }
+
+  [data-slot="actlabels"] {
+    display: flex;
+    gap: var(--sp-4);
+    margin-top: var(--sp-3);
+    color: var(--ink3);
+    font-size: var(--fs-tiny);
+  }
+  [data-slot="actlabels"] span {
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Тепловая карта: активный день — цвет сферы, остальные — серые, впереди — пустые с рамкой */
+  [data-slot="actmap"] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--sp-3);
+    margin-top: var(--sp-7);
+  }
+  [data-slot="actmap"][data-period="year"] {
+    grid-template-columns: none;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+  [data-slot="actmap"] span {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--soft);
+  }
+  [data-slot="actmap"] span[data-active] {
+    background: var(--sc);
+  }
+  [data-slot="actmap"] span[data-future] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--soft);
+  }
+}

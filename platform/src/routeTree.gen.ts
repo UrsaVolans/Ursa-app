@@ -17,12 +17,13 @@ import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDiaryRouteImport } from './routes/_app/diary'
-import { Route as AppSpheresRouteImport } from './routes/_app/spheres'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppHabitsIndexRouteImport } from './routes/_app/habits.index'
 import { Route as AppHabitsHabitIdRouteImport } from './routes/_app/habits.$habitId'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects.index'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects.$projectId'
+import { Route as AppSpheresIndexRouteImport } from './routes/_app/spheres.index'
+import { Route as AppSpheresSphereIdRouteImport } from './routes/_app/spheres.$sphereId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -63,11 +64,6 @@ const AppDiaryRoute = AppDiaryRouteImport.update({
   path: '/diary',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSpheresRoute = AppSpheresRouteImport.update({
-  id: '/spheres',
-  path: '/spheres',
-  getParentRoute: () => AppRoute,
-} as any)
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
@@ -93,6 +89,16 @@ const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
   path: '/projects/$projectId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSpheresIndexRoute = AppSpheresIndexRouteImport.update({
+  id: '/spheres/',
+  path: '/spheres/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpheresSphereIdRoute = AppSpheresSphereIdRouteImport.update({
+  id: '/spheres/$sphereId',
+  path: '/spheres/$sphereId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -102,12 +108,13 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
   '/diary': typeof AppDiaryRoute
-  '/spheres': typeof AppSpheresRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/habits/$habitId': typeof AppHabitsHabitIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/spheres/$sphereId': typeof AppSpheresSphereIdRoute
   '/habits/': typeof AppHabitsIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
+  '/spheres/': typeof AppSpheresIndexRoute
 }
 export interface FileRoutesByTo {
   '/design': typeof DesignRoute
@@ -116,13 +123,14 @@ export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
   '/diary': typeof AppDiaryRoute
-  '/spheres': typeof AppSpheresRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/habits/$habitId': typeof AppHabitsHabitIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/spheres/$sphereId': typeof AppSpheresSphereIdRoute
   '/habits': typeof AppHabitsIndexRoute
   '/projects': typeof AppProjectsIndexRoute
+  '/spheres': typeof AppSpheresIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,13 +141,14 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
   '/_app/diary': typeof AppDiaryRoute
-  '/_app/spheres': typeof AppSpheresRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/habits/$habitId': typeof AppHabitsHabitIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/_app/spheres/$sphereId': typeof AppSpheresSphereIdRoute
   '/_app/habits/': typeof AppHabitsIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
+  '/_app/spheres/': typeof AppSpheresIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,12 +160,13 @@ export interface FileRouteTypes {
     | '/logout'
     | '/mcp'
     | '/diary'
-    | '/spheres'
     | '/oauth/consent'
     | '/habits/$habitId'
     | '/projects/$projectId'
+    | '/spheres/$sphereId'
     | '/habits/'
     | '/projects/'
+    | '/spheres/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/design'
@@ -165,13 +175,14 @@ export interface FileRouteTypes {
     | '/logout'
     | '/mcp'
     | '/diary'
-    | '/spheres'
     | '/oauth/consent'
     | '/'
     | '/habits/$habitId'
     | '/projects/$projectId'
+    | '/spheres/$sphereId'
     | '/habits'
     | '/projects'
+    | '/spheres'
   id:
     | '__root__'
     | '/_app'
@@ -181,13 +192,14 @@ export interface FileRouteTypes {
     | '/logout'
     | '/mcp'
     | '/_app/diary'
-    | '/_app/spheres'
     | '/oauth/consent'
     | '/_app/'
     | '/_app/habits/$habitId'
     | '/_app/projects/$projectId'
+    | '/_app/spheres/$sphereId'
     | '/_app/habits/'
     | '/_app/projects/'
+    | '/_app/spheres/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -258,13 +270,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDiaryRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/spheres': {
-      id: '/_app/spheres'
-      path: '/spheres'
-      fullPath: '/spheres'
-      preLoaderRoute: typeof AppSpheresRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/oauth/consent': {
       id: '/oauth/consent'
       path: '/oauth/consent'
@@ -300,27 +305,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsProjectIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/spheres/': {
+      id: '/_app/spheres/'
+      path: '/spheres'
+      fullPath: '/spheres/'
+      preLoaderRoute: typeof AppSpheresIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spheres/$sphereId': {
+      id: '/_app/spheres/$sphereId'
+      path: '/spheres/$sphereId'
+      fullPath: '/spheres/$sphereId'
+      preLoaderRoute: typeof AppSpheresSphereIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppDiaryRoute: typeof AppDiaryRoute
-  AppSpheresRoute: typeof AppSpheresRoute
   AppIndexRoute: typeof AppIndexRoute
   AppHabitsHabitIdRoute: typeof AppHabitsHabitIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
+  AppSpheresSphereIdRoute: typeof AppSpheresSphereIdRoute
   AppHabitsIndexRoute: typeof AppHabitsIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
+  AppSpheresIndexRoute: typeof AppSpheresIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDiaryRoute: AppDiaryRoute,
-  AppSpheresRoute: AppSpheresRoute,
   AppIndexRoute: AppIndexRoute,
   AppHabitsHabitIdRoute: AppHabitsHabitIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
+  AppSpheresSphereIdRoute: AppSpheresSphereIdRoute,
   AppHabitsIndexRoute: AppHabitsIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
+  AppSpheresIndexRoute: AppSpheresIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
