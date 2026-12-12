@@ -1,6 +1,6 @@
 // Логика привычек (11.1–11.4): типы, срок, отметки, прогресс, подписи, архив,
 // страница привычки (клетки тепловой карты, серия, «N из M дней»). Образец — app/js/habits.js.
-import { addDays, type Day, dayOf, monthOf, today, weekday, weekStart } from "./dates";
+import { addDays, type Day, dayOf, monthOf, timeOf, today, weekday, weekStart } from "./dates";
 import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format";
 import { SPHERE_COLORS } from "./spheres";
 
@@ -77,11 +77,7 @@ export const liveHabits = (habits: readonly HabitRecord[]): HabitRecord[] =>
   habits
     .filter((h) => !h.deletedAt)
     .slice()
-    .sort(
-      (a, b) =>
-        (a.order || 0) - (b.order || 0) ||
-        String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? "")),
-    );
+    .sort((a, b) => (a.order || 0) - (b.order || 0) || timeOf(a.createdAt) - timeOf(b.createdAt));
 
 export const habitOf = (
   habits: ReadonlyMap<string, HabitRecord> | readonly HabitRecord[],

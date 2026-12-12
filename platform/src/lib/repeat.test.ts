@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   cleanRule,
   editFromDay,
+  editedSeriesState,
   lastOccurrence,
   nextOccurrence,
   occurrencesBetween,
@@ -115,6 +116,36 @@ describe("конец повтора", () => {
     expect(seriesOver({ ...pills, repeatDone: ["2026-12-09"] }, "2026-12-09")).toBe(true);
     expect(seriesOver(pills, "2026-12-10")).toBe(true);
     expect(seriesOver({ date: MON, repeat: daily }, "2030-01-01")).toBe(false);
+  });
+
+  test("правка на месте: кончившаяся серия остаётся сделанной, продлённая — открывается", () => {
+    const doneAt = new Date("2026-12-09T18:00:00Z");
+    const now = new Date("2026-12-12T09:00:00Z");
+    const pills = {
+      date: MON,
+      repeat: { unit: "day", every: 1, count: 3 } as RepeatRule,
+      repeatDone: [MON, "2026-12-08", "2026-12-09"],
+      doneAt,
+    };
+    // Поменяли только название — правило то же: серия кончилась, «сделано» и прежнее время.
+    expect(editedSeriesState(pills, pills.repeat, "2026-12-12", now)).toEqual({
+      status: "done",
+      doneAt,
+    });
+    // Продлили до 5 раз — последний раз впереди: открыта, без времени «сделано».
+    const longer: RepeatRule = { unit: "day", every: 1, count: 5 };
+    expect(editedSeriesState(pills, longer, "2026-12-10", now)).toEqual({
+      status: "open",
+      doneAt: null,
+    });
+    // Повтор сняли у кончившейся серии — остаётся сделанной.
+    expect(editedSeriesState(pills, null, "2026-12-12", now).status).toBe("done");
+    // Серия ещё идёт — после правки открыта.
+    const running = { date: MON, repeat: daily, doneAt: null };
+    expect(editedSeriesState(running, daily, "2026-12-12", now)).toEqual({
+      status: "open",
+      doneAt: null,
+    });
   });
 
   test("без конца — lastOccurrence null, следующий раз всегда есть", () => {

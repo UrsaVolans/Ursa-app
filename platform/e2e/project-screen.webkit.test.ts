@@ -260,6 +260,9 @@ test("убрать следующий шаг через меню «…»", async
 
 test("добавить задачу в проект без даты → «Когда-нибудь»", async () => {
   await page.getByRole("button", { name: "Добавить задачу" }).click();
+  await page.getByPlaceholder("Что сделать?").waitFor();
+  // «Дело / Привычка» — только из «+» на «Сегодня» (#80): здесь «Привычке» некуда открыться.
+  expect(await page.locator('[data-slot="task-ed"] [data-slot="kindsw"]').count()).toBe(0);
   await page.getByPlaceholder("Что сделать?").fill("Выдуманный инвентарь");
   await page.getByRole("button", { name: "Готово" }).click();
   await page

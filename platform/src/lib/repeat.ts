@@ -174,6 +174,21 @@ export function seriesOver(task: RepeatTask, today: Day): boolean {
   return last !== null && (last < today || !!task.repeatDone?.includes(last));
 }
 
+/**
+ * Статус серии после правки «на месте» (#84): кончилась по новому правилу — сделана,
+ * иначе открыта. Правка названия у кончившейся серии не открывает её снова,
+ * а продлённая серия (последний раз впереди) — открывается. Повтор сняли — по старому правилу.
+ */
+export function editedSeriesState<T>(
+  task: RepeatTask & { doneAt: T | null },
+  rule: RepeatRule | null,
+  today: Day,
+  now: T,
+): { status: "open" | "done"; doneAt: T | null } {
+  const over = seriesOver({ ...task, repeat: rule ?? task.repeat }, today);
+  return over ? { status: "done", doneAt: task.doneAt ?? now } : { status: "open", doneAt: null };
+}
+
 // ---------- Подписи ----------
 
 const MONTHS_GEN = [

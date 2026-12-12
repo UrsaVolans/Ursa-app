@@ -36,7 +36,7 @@ import {
   useRecords,
 } from "~/data/use-data";
 import { dayTimeQuery, taskSpheresQuery } from "~/data/use-today-board";
-import { addDays, type Day, today } from "~/lib/dates";
+import { addDays, type Day, timeOf, today } from "~/lib/dates";
 import { fmtMin } from "~/lib/format";
 import { newId } from "~/lib/id";
 import { linkAutoTitle, linksInText } from "~/lib/links";
@@ -46,6 +46,7 @@ import { inInboxSheet } from "~/lib/inbox";
 import {
   cleanRule,
   editFromDay,
+  editedSeriesState,
   planRepeatEdit,
   repeatLabel,
   type RepeatRule,
@@ -213,7 +214,7 @@ function TaskSheetForm({
   const seen = new Set<string>();
   for (const t of [...(tasksQ.data ?? [])]
     .filter((x) => !x.deletedAt)
-    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))) {
+    .sort((a, b) => timeOf(b.updatedAt) - timeOf(a.updatedAt))) {
     for (const id of sphereIdsOf(t.id)) {
       if (seen.has(id)) continue;
       seen.add(id);
@@ -279,8 +280,9 @@ function TaskSheetForm({
   const now = today();
   const when = whenKeyOf(date, now);
   const custom = when === "custom";
-  // «Дело / Привычка» — только в «+» на «Сегодня», не из входящих (#80).
-  const showKind = !editing && target.from !== "inbox";
+  // «Дело / Привычка» — только из «+» на «Сегодня», не из входящих (#80): там экран даёт onOpenHabit.
+  // На экране проекта переключателя нет — «Привычка» там ничего бы не открыла.
+  const showKind = !editing && target.from !== "inbox" && !!onOpenHabit;
   const fromInbox = target.from === "inbox";
 
   const projects = useMemo(() => {
@@ -349,6 +351,7 @@ function TaskSheetForm({
       qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey }),
       qc.invalidateQueries({ queryKey: ["day-time"] }),
       qc.invalidateQueries({ queryKey: ["project-time"] }),
+      qc.invalidateQueries({ queryKey: ["time-range"] }), // минуты активности сферы (#5)
       qc.invalidateQueries({ queryKey: ["planned-days"] }),
     ]);
   };
@@ -520,8 +523,8 @@ function TaskSheetForm({
               ...draftOf<"tasks">(task),
               ...fields,
               repeat: rule,
-              status: "open",
-              doneAt: null,
+              // Кончившаяся серия после правки названия не открывается снова.
+              ...editedSeriesState(task, rule, now, new Date()),
               order:
                 part !== task.dayPart
                   ? nextOrderInPart(tasksQ.data ?? [], task.date, part, task.id)
@@ -590,34 +593,41 @@ function TaskSheetForm({
   const moveOccurrence = async (task: Row<"tasks">) => {
     const tom = addDays(now, 1);
     const copyId = newId();
-    const okCopy = await put(
-      {
-        ...draftOf<"tasks">(task),
-        id: copyId,
-        date: tom,
-        repeat: null,
-        repeatDone: [],
-        repeatSkip: [],
-        status: "open",
-        doneAt: null,
-        rating: null,
-        nowDay: null,
-        firstPlannedDate: tom,
-        carriedCount: 0,
-        order: nextOrderInPart(tasksQ.data ?? [], tom, task.dayPart, copyId),
-      },
-      null,
-    );
-    if (!okCopy) return;
-    await setTaskSphereLinks({ data: { taskId: copyId, sphereIds: sphereIdsOf(task.id) } });
-    const okSkip = await put(
-      { ...draftOf<"tasks">(task), repeatSkip: toggleDay(task.repeatSkip, day) },
-      task.updatedAt,
-    );
-    if (!okSkip) return;
-    await refreshBoard();
-    onClose();
-    toast("Этот раз перенесён на завтра");
+    try {
+      // Сначала раз уходит из своего дня, потом — копия на завтра: если серию уже поменяли
+      // на другом устройстве (конфликт), копии нет и раз не виден дважды.
+      const okSkip = await put(
+        { ...draftOf<"tasks">(task), repeatSkip: toggleDay(task.repeatSkip, day) },
+        task.updatedAt,
+      );
+      if (!okSkip) return;
+      const okCopy = await put(
+        {
+          ...draftOf<"tasks">(task),
+          id: copyId,
+          date: tom,
+          repeat: null,
+          repeatDone: [],
+          repeatSkip: [],
+          status: "open",
+          doneAt: null,
+          rating: null,
+          nowDay: null,
+          firstPlannedDate: tom,
+          carriedCount: 0,
+          order: nextOrderInPart(tasksQ.data ?? [], tom, task.dayPart, copyId),
+        },
+        null,
+      );
+      if (!okCopy) return;
+      await setTaskSphereLinks({ data: { taskId: copyId, sphereIds: sphereIdsOf(task.id) } });
+      await refreshBoard();
+      onClose();
+      toast("Этот раз перенесён на завтра");
+    } catch (e) {
+      console.error(e);
+      toast(`Не получилось перенести (код: ${errorCode(e)})`);
+    }
   };
 
   const onDelete = async () => {
@@ -644,36 +654,43 @@ function TaskSheetForm({
       return;
     }
     const tom = addDays(now, 1);
-    const res = await saveRecordFn({
-      data: {
-        coll: "tasks",
-        record: {
-          id: editing.id,
-          title: editing.title,
-          note: editing.note,
-          projectId: editing.projectId,
-          dayPart: editing.dayPart,
-          date: tom,
-          order: editing.order,
-          status: editing.status,
-          firstPlannedDate: tom,
-          carriedCount: 0,
-          doneAt: editing.doneAt,
-          rating: editing.rating,
-          nowDay: editing.nowDay,
-          orderS: editing.orderS,
-          orderP: editing.orderP,
-          orderN: editing.orderN,
+    try {
+      const res = await saveRecordFn({
+        data: {
+          coll: "tasks",
+          record: {
+            id: editing.id,
+            title: editing.title,
+            note: editing.note,
+            projectId: editing.projectId,
+            dayPart: editing.dayPart,
+            date: tom,
+            order: editing.order,
+            status: editing.status,
+            firstPlannedDate: tom,
+            carriedCount: 0,
+            doneAt: editing.doneAt,
+            rating: editing.rating,
+            nowDay: editing.nowDay,
+            orderS: editing.orderS,
+            orderP: editing.orderP,
+            orderN: editing.orderN,
+          },
+          knownUpdatedAt: editing.updatedAt,
         },
-        knownUpdatedAt: editing.updatedAt,
-      },
-    });
-    if (res.ok) {
-      await refreshBoard();
-      onClose();
-      toast("Перенесено на завтра");
-    } else if (res.code === "conflict") {
-      toast(CONFLICT_TEXT);
+      });
+      if (res.ok) {
+        await refreshBoard();
+        onClose();
+        toast("Перенесено на завтра");
+      } else if (res.code === "conflict") {
+        toast(CONFLICT_TEXT);
+      } else {
+        toast(`Не получилось перенести (код: ${res.code})`);
+      }
+    } catch (e) {
+      console.error(e);
+      toast(`Не получилось перенести (код: ${errorCode(e)})`);
     }
   };
 

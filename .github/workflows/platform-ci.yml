@@ -7,6 +7,10 @@ on:
   pull_request:
     paths: ["platform/**", ".github/workflows/platform-ci.yml"]
 
+# Токену GitHub в проверке нужно только читать код.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

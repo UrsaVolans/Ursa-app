@@ -1,7 +1,7 @@
 // Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194, #200).
 // Образец — fillTasks / groupsFor / dropPatch / renderTotal в app/js/today.js.
 // #118: время у дел вне списка дня — бледные строки под итогом (решение Марины 05.12).
-import { type Day, today as todayDay } from "./dates";
+import { type Day, timeOf, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
 import type { HabitDir, HabitKind } from "./habits";
@@ -157,8 +157,7 @@ export function partGroups(items: readonly BoardTask[]): PartGroup[] {
       .slice()
       .sort(
         (a, b) =>
-          (a.order ?? 1000) - (b.order ?? 1000) ||
-          String(a.createdAt).localeCompare(String(b.createdAt)),
+          (a.order ?? 1000) - (b.order ?? 1000) || timeOf(a.createdAt) - timeOf(b.createdAt),
       ),
   }));
 }
@@ -255,7 +254,7 @@ function sortInGroup(
   return (
     doneFirst ||
     orderValueItem(a, ok) - orderValueItem(b, ok) ||
-    String(a.createdAt).localeCompare(String(b.createdAt))
+    timeOf(a.createdAt) - timeOf(b.createdAt)
   );
 }
 
