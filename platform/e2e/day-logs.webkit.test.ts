@@ -36,7 +36,7 @@ const row = (text: string) =>
 
 /** «+» в «Утро» → шторка дела → «Заметка». */
 async function openNewNote() {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
   await sheetSettled(taskEd);
@@ -79,7 +79,7 @@ afterAll(async () => {
 });
 
 test("в «+» три кнопки: «Дело / Привычка / Заметка»; в привычке — тоже", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
   await sheetSettled(taskEd);
@@ -169,7 +169,7 @@ test("тап — правка в той же шторке, «…» — удал�
 }, 60_000);
 
 test("дело из «+» создаётся как раньше", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
   await sheetSettled(taskEd);

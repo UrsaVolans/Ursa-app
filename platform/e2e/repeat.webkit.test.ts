@@ -92,7 +92,7 @@ async function shot(name: string) {
 
 test("дело становится повторяющимся: «…» → «Повторять» → «Каждый день»", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="add"]').first().tap();
+  await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByPlaceholder("Что сделать?").fill(TITLE);
   await page.locator('[data-slot="date-input"]').fill(D2);
