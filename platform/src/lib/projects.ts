@@ -8,12 +8,20 @@ export const PROJECT_STATUSES = {
   active: { t: "В процессе", icon: "statusActive" as UiIconName },
   frozen: { t: "Заморожен", icon: "statusFrozen" as UiIconName },
   done: { t: "Завершён", icon: "statusDone" as UiIconName },
+  closed: { t: "Закрыт", icon: "statusClosed" as UiIconName },
   cancelled: { t: "Отменён", icon: "statusCancelled" as UiIconName },
 } as const satisfies Record<ProjectStatus, { t: string; icon: UiIconName }>;
+
+/** Проект закрыт так или иначе — завершён, закрыт (#76) или отменён: ставится closedAt,
+ * дедлайн не показывается. Заморозка сюда не входит — к замороженному возвращаются. */
+export function isEndedStatus(status: ProjectStatus | null | undefined): boolean {
+  return status === "done" || status === "closed" || status === "cancelled";
+}
 
 export const STATUS_SECTIONS: readonly { key: ProjectStatus; name: string }[] = [
   { key: "frozen", name: "Заморожены" },
   { key: "done", name: "Завершены" },
+  { key: "closed", name: "Закрыты" },
   { key: "cancelled", name: "Отменены" },
 ];
 
@@ -120,7 +128,7 @@ export function deadlineRing(
   p: { deadline: Day | null; createdAt: Date | string | null; status?: ProjectStatus | null },
   nowDay: Day = today(),
 ): { n: number; frac: number; label: string; late: boolean } | null {
-  if (!p.deadline || p.status === "done" || p.status === "cancelled") return null;
+  if (!p.deadline || isEndedStatus(p.status)) return null;
   const n = diffDays(nowDay, p.deadline);
   const start =
     (typeof p.createdAt === "string" ? p.createdAt : (p.createdAt?.toISOString() ?? "")).slice(
@@ -164,13 +172,13 @@ const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
 /**
  * Текст дедлайна на экране проекта (app/js/project.js):
  * «осталось N дней» / «дедлайн сегодня» / «просрочен на N дней».
- * У завершённого и отменённого — не показывать.
+ * У завершённого, закрытого и отменённого — не показывать.
  */
 export function projectDeadlineText(
   p: { deadline: Day | null; status?: ProjectStatus | null },
   nowDay: Day = today(),
 ): { text: string; late: boolean } | null {
-  if (!p.deadline || p.status === "done" || p.status === "cancelled") return null;
+  if (!p.deadline || isEndedStatus(p.status)) return null;
   const n = diffDays(nowDay, p.deadline);
   if (n === 0) return { text: "дедлайн сегодня", late: false };
   if (n > 0) return { text: `осталось ${n} ${plural(n, DAY_FORMS)}`, late: false };
@@ -244,18 +252,19 @@ export function projectTaskBuckets<T extends ProjectTaskLike>(
 /** Повторный тап по активной кнопке статуса → «В процессе». */
 export function toggleProjectStatus(
   current: ProjectStatus,
-  pressed: "done" | "frozen" | "cancelled",
+  pressed: "done" | "frozen" | "closed" | "cancelled",
 ): ProjectStatus {
   return current === pressed ? "active" : pressed;
 }
 
-/** closedAt: ставится при завершении/отмене, сбрасывается при возврате в работу. */
+/** closedAt: ставится, когда проект закрыт так или иначе (завершён, закрыт, отменён), сбрасывается
+ * при возврате в работу и заморозке. Переход между такими статусами дату не меняет. */
 export function closedAtForStatus(
   status: ProjectStatus,
   previous?: { status?: ProjectStatus | null; closedAt?: Date | null },
 ): Date | null {
-  if (status === "done" || status === "cancelled") {
-    if (previous?.closedAt && (previous.status === "done" || previous.status === "cancelled")) {
+  if (isEndedStatus(status)) {
+    if (previous?.closedAt && isEndedStatus(previous.status)) {
       return previous.closedAt;
     }
     return new Date();

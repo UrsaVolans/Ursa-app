@@ -160,6 +160,10 @@ function HabitSheetBody({
     return null;
   });
   const [archived, setArchived] = useState(() => !!editing?.archived);
+  // «Учитывать в балансе» (#151): null — не трогали, тогда по типу, как habitInBalance в lib/balance.ts:
+  // «создать» — да, «бросить» — нет. Старой привычке пустое поле не переписываем.
+  const [inBalance, setInBalance] = useState<boolean | null>(() => editing?.inBalance ?? null);
+  const balanceOn = inBalance ?? dir !== "quit";
 
   const changeKind = (next: HabitKind) => {
     if (kind === next) return;
@@ -251,6 +255,7 @@ function HabitSheetBody({
       sphereIds: [...spheres],
       projectId: projectId || null,
       archived: archive.archived,
+      inBalance: editing ? inBalance : balanceOn,
       startDate,
       endDate: archive.endDate,
       order: editing?.order ?? 1 + Math.max(0, ...live.map((h) => h.order || 0)),
@@ -522,6 +527,21 @@ function HabitSheetBody({
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          data-slot="toggle"
+          role="switch"
+          aria-checked={balanceOn}
+          className="mb-sp-5"
+          onClick={() => setInBalance(!balanceOn)}
+        >
+          <span>
+            Учитывать в балансе
+            <small>Выключите для привычек-обязанностей, например таблеток</small>
+          </span>
+          <i data-slot="sw" aria-hidden="true" />
+        </button>
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Проект</p>
         <div className="flex flex-wrap gap-sp-4">
