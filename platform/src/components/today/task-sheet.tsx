@@ -472,10 +472,14 @@ function TaskSheetForm({
     }
   };
 
+  /** Минуты дела за день прямо с сервера: в кэше они могли отстать. */
+  const freshSpent = async (d: Day, taskId: string) =>
+    spentOf(await qc.fetchQuery({ ...dayTimeQuery(d), staleTime: 0 }), taskId);
+
   /** Записать время: добавка — к тому, что уже есть за этот день, а не поверх (#335). */
   const saveSpent = async (taskId: string) => {
     if (!delta) return;
-    const had = editing ? spentOf(await qc.fetchQuery(dayTimeQuery(spentDay)), editing.id) : 0;
+    const had = editing ? await freshSpent(spentDay, editing.id) : 0;
     const minutes = Math.min(24 * 60, Math.max(0, had + delta));
     await setTaskSpent({ data: { taskId, day: spentDay, minutes } });
     // Серию разделили: минуты этого дня переехали к новому делу, у старого их не остаётся.
@@ -520,7 +524,7 @@ function TaskSheetForm({
 
       let timeTaskId = task.id;
       if (changed) {
-        const todayTime = spentOf(await qc.fetchQuery(dayTimeQuery(now)), task.id) > 0;
+        const todayTime = (await freshSpent(now, task.id)) > 0;
         const todayTouched = todayTime || (spentDay === now && delta !== 0);
         const plan = planRepeatEdit(task, rule, editFromDay(task, now, todayTouched));
 
