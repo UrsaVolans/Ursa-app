@@ -56,7 +56,11 @@ test("части дня с делами из seed; добавить — толь
   const plus = morning.locator('[data-slot="parthead"] [data-slot="part-new"]');
   expect(await plus.count()).toBe(1);
   expect(await plus.getAttribute("aria-label")).toBe("Добавить в «Утро»");
-  expect(await plus.evaluate((el) => getComputedStyle(el).borderStyle)).toBe("dashed");
+  // Видимый кружок — пунктирный 19 px (--add-dot), а нажимать можно по всей кнопке 40 px
+  const dot = plus.locator('[data-slot="part-new-dot"]');
+  expect(await dot.evaluate((el) => getComputedStyle(el).borderStyle)).toBe("dashed");
+  expect((await dot.boundingBox())?.width).toBe(19);
+  expect((await plus.boundingBox())?.width).toBe(40);
 }, 30_000);
 
 test("сделанное зачёркнуто; заметка со ссылкой; итог за день", async () => {
