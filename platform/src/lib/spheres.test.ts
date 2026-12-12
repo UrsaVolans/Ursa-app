@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { CLASSIC_SPHERES, SPHERE_COLORS, liveSpheres, nextSphereColor } from "./spheres";
+import {
+  CLASSIC_SPHERES,
+  SPHERE_COLORS,
+  liveSpheres,
+  nextSphereColor,
+  sphereNeighbors,
+} from "./spheres";
 
 describe("классический набор", () => {
   test("восемь сфер и десять цветов, как в прототипе", () => {
@@ -29,5 +35,29 @@ describe("liveSpheres и nextSphereColor", () => {
         { id: "2", color: SPHERE_COLORS[2], order: 2 },
       ]),
     ).toBe(SPHERE_COLORS[1]);
+  });
+});
+
+describe("sphereNeighbors (#5)", () => {
+  const list = [
+    { id: "b", color: "#000000", order: 2 },
+    { id: "a", color: "#000000", order: 1 },
+    { id: "gone", color: "#000000", order: 1.5, deletedAt: new Date() },
+    { id: "old", color: "#000000", order: 2.5, archived: true },
+    { id: "c", color: "#000000", order: 3 },
+  ];
+
+  test("соседи по порядку, удалённые и архивные пропускаются", () => {
+    expect(sphereNeighbors(list, "b")).toMatchObject({ prev: { id: "a" }, next: { id: "c" } });
+  });
+
+  test("по краям соседа нет", () => {
+    expect(sphereNeighbors(list, "a").prev).toBeNull();
+    expect(sphereNeighbors(list, "c").next).toBeNull();
+  });
+
+  test("сферы нет среди живых — соседей нет", () => {
+    expect(sphereNeighbors(list, "old")).toEqual({ prev: null, next: null });
+    expect(sphereNeighbors(undefined, "a")).toEqual({ prev: null, next: null });
   });
 });

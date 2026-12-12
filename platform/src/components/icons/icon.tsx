@@ -90,10 +90,12 @@ export function Glow({
   /** Цвет сферы из данных (#RRGGBB) */
   color: string;
   icon: string | null | undefined;
-  size?: "l" | "m" | "s";
+  /** xl — крупный значок на экране сферы (#5) */
+  size?: "xl" | "l" | "m" | "s";
   className?: string;
 }) {
   const box = {
+    xl: { cls: "size-btn-xl glow", px: 30 },
     l: { cls: "size-btn-l glow", px: 24 },
     m: { cls: "size-btn-m glow glow-m", px: 21 },
     s: { cls: "size-btn-m glow glow-s", px: 18 },

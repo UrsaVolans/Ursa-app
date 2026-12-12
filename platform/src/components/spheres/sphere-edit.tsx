@@ -1,11 +1,12 @@
-// Шторка сферы (#sphereEd) — название, что входит, цвет, значок, сохранить / убрать.
+// Шторка сферы (#sphereEd) — название, что входит, видение (экран сферы, #5), цвет, значок,
+// сохранить / убрать.
 import { useId, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
 import type { PickIconName } from "~/components/icons/paths";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
-import { Input } from "~/components/ui/field";
+import { Input, Textarea } from "~/components/ui/field";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import type { Row } from "~/data/collections";
@@ -20,10 +21,13 @@ export function SphereEdit({
   target,
   onOpenChange,
   spheres,
+  onRemoved,
 }: {
   target: SphereEditTarget;
   onOpenChange: (open: boolean) => void;
   spheres: Row<"spheres">[];
+  /** Сферу убрали — экран сферы уходит в список (#5). */
+  onRemoved?: () => void;
 }) {
   const open = target !== null;
   const editing = target && target !== "new" ? spheres.find((s) => s.id === target.id) : null;
@@ -43,6 +47,7 @@ export function SphereEdit({
           editing={editing ?? null}
           spheres={spheres}
           onClose={() => onOpenChange(false)}
+          onRemoved={onRemoved}
         />
       ) : null}
     </Sheet>
@@ -53,15 +58,18 @@ function SphereEditForm({
   editing,
   spheres,
   onClose,
+  onRemoved,
 }: {
   editing: Row<"spheres"> | null;
   spheres: Row<"spheres">[];
   onClose: () => void;
+  onRemoved?: () => void;
 }) {
   const { save, remove } = useRecords("spheres");
   const { save: saveSettings } = useRecords("settings");
   const [title, setTitle] = useState(editing?.title ?? "");
   const [includes, setIncludes] = useState(editing?.includes ?? "");
+  const [vision, setVision] = useState(editing?.vision ?? "");
   const [color, setColor] = useState(editing?.color || nextSphereColor(spheres));
   const [icon, setIcon] = useState<PickIconName>(
     (editing?.icon as PickIconName | undefined) || "star",
@@ -69,6 +77,7 @@ function SphereEditForm({
   const [iconPick, setIconPick] = useState(false);
   const nameId = useId();
   const incId = useId();
+  const visionId = useId();
 
   // Фокус на название у новой сферы — как setTimeout 350 в прототипе
   const nameRef = (el: HTMLInputElement | null) => {
@@ -90,6 +99,7 @@ function SphereEditForm({
         id: editing.id,
         title: trimmed,
         includes: includes.trim(),
+        vision: vision.trim(),
         color,
         icon,
       });
@@ -102,7 +112,7 @@ function SphereEditForm({
         color,
         icon,
         order: live.length + 1,
-        vision: "",
+        vision: vision.trim(),
         archived: false,
       });
       toast("Сфера добавлена 🌿");
@@ -123,6 +133,7 @@ function SphereEditForm({
     if (!yes) return;
     remove(editing.id);
     toast("Сфера убрана");
+    onRemoved?.();
   };
 
   return (
@@ -151,6 +162,16 @@ function SphereEditForm({
         placeholder="например: хобби, творчество, игры"
         value={includes}
         onChange={(e) => setIncludes(e.target.value)}
+      />
+      <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={visionId}>
+        Видение
+      </label>
+      <Textarea
+        id={visionId}
+        rows={3}
+        placeholder="Какой хочется видеть эту часть жизни"
+        value={vision}
+        onChange={(e) => setVision(e.target.value)}
       />
       <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Цвет</p>
       <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
