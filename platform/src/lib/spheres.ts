@@ -52,6 +52,17 @@ export function liveSpheres<T extends LiveSphere>(list: T[] | undefined): T[] {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+/** Соседние сферы для ‹ › на экране сферы (#5): по порядку живых, по краям — нет (без круга). */
+export function sphereNeighbors<T extends LiveSphere>(
+  list: T[] | undefined,
+  id: string,
+): { prev: T | null; next: T | null } {
+  const live = liveSpheres(list);
+  const i = live.findIndex((s) => s.id === id);
+  if (i < 0) return { prev: null, next: null };
+  return { prev: live[i - 1] ?? null, next: live[i + 1] ?? null };
+}
+
 /** Следующий свободный цвет из палитры, как nextColor() в прототипе. */
 export function nextSphereColor(list: LiveSphere[]): string {
   const used = new Set(liveSpheres(list).map((s) => s.color));

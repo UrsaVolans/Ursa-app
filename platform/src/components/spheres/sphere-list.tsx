@@ -1,4 +1,5 @@
 // Список карточек сфер — как renderSpheres() в app/js/spheres.js: свечение, порядок долгим тапом.
+// Тап по карточке открывает экран сферы (#5).
 import { useRef } from "react";
 import { Glow } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -11,11 +12,13 @@ import { useLongPressReorder } from "./use-long-press-reorder";
 
 export function SphereList({
   spheres,
-  onEdit,
+  onOpen,
+  onNew,
   onOpenOnboard,
 }: {
   spheres: Row<"spheres">[];
-  onEdit: (id: string | null) => void;
+  onOpen: (id: string) => void;
+  onNew: () => void;
   onOpenOnboard: () => void;
 }) {
   const list = liveSpheres(spheres);
@@ -42,7 +45,7 @@ export function SphereList({
             Показать классический набор
           </Button>
         </Card>
-        <AddButton onClick={() => onEdit(null)}>Добавить сферу</AddButton>
+        <AddButton onClick={onNew}>Добавить сферу</AddButton>
       </div>
     );
   }
@@ -61,7 +64,7 @@ export function SphereList({
             <button
               type="button"
               className="flex flex-1 items-center gap-sp-7 rounded-md py-sp-2 text-left"
-              onClick={() => onEdit(sp.id)}
+              onClick={() => onOpen(sp.id)}
             >
               <Glow color={sp.color} icon={sp.icon} className="m-sp-2" />
               <span className="flex min-w-0 flex-1 flex-col gap-sp-1">
@@ -73,7 +76,7 @@ export function SphereList({
           </Card>
         ))}
       </div>
-      <AddButton className="mt-sp-3" onClick={() => onEdit(null)}>
+      <AddButton className="mt-sp-3" onClick={onNew}>
         Добавить сферу
       </AddButton>
     </div>
