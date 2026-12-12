@@ -59,7 +59,7 @@ afterAll(async () => {
 });
 
 test("тап по названию привычки на «Сегодня» открывает её страницу", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().click();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByRole("button", { name: "Привычка", exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');

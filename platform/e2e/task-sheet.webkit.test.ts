@@ -49,7 +49,7 @@ async function openCard(title: string) {
 
 test("создать дело из «Добавить задачу»", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="add"]').first().tap();
+  await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
   expect(await page.getByRole("button", { name: "Дело", pressed: true }).count()).toBe(1);
   await page.getByPlaceholder("Что сделать?").fill("Выдуманная прополка");
@@ -59,7 +59,7 @@ test("создать дело из «Добавить задачу»", async () 
 }, 45_000);
 
 test("«Когда»: у выбранного чипа отступ как у остальных, название не жирное (#294)", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const ed = page.locator('[data-slot="task-ed"]');
   await ed.waitFor();
   const m = await ed.evaluate((root) => {
@@ -98,7 +98,7 @@ test("тап по «Добавить задачу», пока прошлая ш�
   await page.getByRole("button", { name: "Готово" }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="add"]').first().tap();
+  await morning.locator('[data-slot="part-new"]').first().tap();
   await page.waitForTimeout(600); // дольше, чем уезжает шторка
   const opened = await page.locator('[data-slot="task-ed"]').count();
   await freeze.evaluate((el) => (el as HTMLStyleElement).remove());
@@ -109,7 +109,7 @@ test("тап по «Добавить задачу», пока прошлая ш�
 
 test("заметка новой шторки: фокус не прыгает в название (#273)", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="add"]').first().tap();
+  await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
   const note = page.getByPlaceholder("Заметка — ссылка, подробности…");
   await page.waitForTimeout(500); // первый фокус в название уже случился

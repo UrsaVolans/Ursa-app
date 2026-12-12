@@ -34,7 +34,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("части дня с делами из seed и «Добавить задачу» первой", async () => {
+test("части дня с делами из seed; добавить — только плюсиком в шапке (#145)", async () => {
   // Чужой e2e мог оставить другой режим в settings — возвращаем части дня
   const mode = await page.locator('[data-slot="parts"]').getAttribute("data-mode");
   if (mode !== "parts") {
@@ -51,11 +51,12 @@ test("части дня с делами из seed и «Добавить зада
   expect(await page.getByText("Полить рассаду").count()).toBeGreaterThan(0);
 
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  const add = morning.locator('[data-slot="add"]').first();
-  const tasks = morning.locator('[data-slot="tasks"]');
-  const addBox = await add.boundingBox();
-  const tasksBox = await tasks.boundingBox();
-  expect(addBox && tasksBox && addBox.y < tasksBox.y).toBe(true);
+  // Строки «Добавить задачу» в частях дня нет, есть плюсик в пунктирном кружке
+  expect(await page.locator('[data-slot="parts"] [data-slot="add"]').count()).toBe(0);
+  const plus = morning.locator('[data-slot="parthead"] [data-slot="part-new"]');
+  expect(await plus.count()).toBe(1);
+  expect(await plus.getAttribute("aria-label")).toBe("Добавить в «Утро»");
+  expect(await plus.evaluate((el) => getComputedStyle(el).borderStyle)).toBe("dashed");
 }, 30_000);
 
 test("сделанное зачёркнуто; заметка со ссылкой; итог за день", async () => {

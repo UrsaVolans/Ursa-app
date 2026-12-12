@@ -43,7 +43,7 @@ async function sheetSettled(ed: Locator) {
 
 test("создать привычку из «+» и увидеть карточку", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="add"]').first().click();
+  await morning.locator('[data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByRole("button", { name: "Привычка", exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
@@ -80,7 +80,7 @@ test("отметка да/нет и фильтр Привычки", async () => 
 
 test("привычка по времени: тап +15 и ручной ввод", async () => {
   await page.getByRole("button", { name: "Привычки", exact: true }).click();
-  await page.locator('[data-slot="part"] [data-slot="add"]').first().click();
+  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await ed.getByPlaceholder("Название привычки").fill("Выдуманный дзен e2e");
@@ -123,7 +123,7 @@ test("привычка по времени: тап +15 и ручной ввод"
 test("«Учитывать в балансе» (#151): по типу привычки, выключенное — и после перезагрузки", async () => {
   const BALANCE_NAME = "Выдуманные таблетки e2e";
   // Фильтр «Привычки» остался от прошлого теста: «+» сразу открывает шторку привычки.
-  await page.locator('[data-slot="part"] [data-slot="add"]').first().click();
+  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
@@ -182,7 +182,7 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
   await page.getByRole("button", { name: "Все", exact: true }).click();
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().click();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByRole("button", { name: "Привычка", exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');

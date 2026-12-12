@@ -108,7 +108,7 @@ async function tick(wrap: Locator) {
 
 /** Новое дело на «Сегодня»: в проекте сада или без проекта и сфер (тогда оно во «Входящих»). */
 async function newTask(title: string, date: string, inGarden: boolean) {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="add"]').first().tap();
+  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByPlaceholder("Что сделать?").fill(title);
   await page.locator('[data-slot="date-input"]').fill(date);

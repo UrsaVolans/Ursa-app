@@ -134,15 +134,19 @@ export function TodayGroups({
                   </h2>
                 </>
               )}
-              <Round size="m" aria-label={addLabel} onClick={onAdd}>
+              {/* Добавить — только этим плюсиком в пунктирном кружке, строки «Добавить задачу» нет (#145) */}
+              <Round
+                size="m"
+                data-slot="part-new"
+                aria-label={addLabel}
+                className="border-2 border-dashed border-line bg-transparent text-ink3"
+                onClick={onAdd}
+              >
                 <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
             {!isClosed ? (
               <>
-                <AddButton onClick={onAdd}>
-                  {habitOnly ? "Добавить привычку" : "Добавить задачу"}
-                </AddButton>
                 <div data-slot="tasks" data-list={g.key}>
                   {g.items.map((t) => {
                     if (isBoardHabit(t)) {
