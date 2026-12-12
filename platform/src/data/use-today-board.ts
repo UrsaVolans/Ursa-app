@@ -18,7 +18,7 @@ import {
 } from "~/data/use-data";
 import { toast } from "~/components/ui/toast";
 import { type Day, today } from "~/lib/dates";
-import { seriesOver, toggleDay } from "~/lib/repeat";
+import { reopenedSeries, seriesOver, toggleDay } from "~/lib/repeat";
 import { ORDER_KEY, type GroupMode } from "~/lib/group-mode";
 import { habitMarkId, habitOnDay, liveHabits, markPatch, type HabitMarkRecord } from "~/lib/habits";
 import {
@@ -286,6 +286,16 @@ export function useTodayActions(day: Day) {
         status: over ? "done" : "open",
         doneAt: over ? new Date() : null,
       });
+      return;
+    }
+    // Серия в «Завершено» (#334): открыть снова, историю не трогать.
+    if (task.repeat) {
+      const reopened = reopenedSeries(task, today());
+      if (!reopened) {
+        toast("Эта серия уже закончилась");
+        return;
+      }
+      tasks.save({ id: task.id, ...reopened, status: "open", doneAt: null });
       return;
     }
     const done = task.status !== "done";

@@ -6,7 +6,7 @@ import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
 import type { HabitDir, HabitKind } from "./habits";
 import { habitDone } from "./habits";
-import { type RepeatRule, repeatShownOn, repeatStateOn } from "./repeat";
+import { currentOccurrence, type RepeatRule, repeatShownOn, repeatStateOn } from "./repeat";
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
@@ -111,7 +111,29 @@ export function isInactiveTask(
   return !!p && !p.deletedAt && !!p.status && p.status !== "active";
 }
 
-/** Дела выбранного дня для списка (без удалённых, отменённых и неактивных проектов). */
+/**
+ * Карточка для списков без выбранного дня — проект и «Входящие» (#334). Открытая серия —
+ * сегодняшним или ближайшим разом: дата и день раза — его. Статус остаётся статусом серии,
+ * чтобы списки раскладывали дело как обычно; отмечен ли раз, говорит cardDone.
+ */
+export function listCard<T extends BoardTask>(t: T, now: Day): T {
+  if (!t.repeat || t.status !== "open") return t;
+  const day = currentOccurrence(t, now);
+  if (!day) return t;
+  return {
+    ...t,
+    date: day,
+    repeatDay: day,
+    repeatStart: t.date!,
+    missed: repeatStateOn(t, day, now) === "missed" || undefined,
+  };
+}
+
+/** Зачёркнута ли карточка: у раза повтора — отмечен ли этот раз, у остальных — статус. */
+export function cardDone(t: Pick<BoardTask, "status" | "repeatDay" | "repeatDone">): boolean {
+  return t.repeatDay ? !!t.repeatDone?.includes(t.repeatDay) : t.status === "done";
+}
+
 /**
  * Дела дня. Дело с повтором (#84) — своим разом в каждый день по расписанию: дата — этот день,
  * статус — сделан ли этот раз (статус самой серии не важен).

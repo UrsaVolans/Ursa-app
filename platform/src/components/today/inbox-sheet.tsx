@@ -24,7 +24,7 @@ import {
   readIbSort,
   type IbSort,
 } from "~/lib/inbox";
-import type { BoardTask } from "~/lib/today-board";
+import { type BoardTask, listCard } from "~/lib/today-board";
 
 function readSort(): IbSort {
   try {
@@ -76,9 +76,13 @@ export function InboxSheet({
     [spheresQ.data],
   );
 
+  // Дело с повтором — своим сегодняшним или ближайшим разом (#334).
   const items = useMemo(
-    () => board.tasks.filter((t) => inInboxSheet(t, sphereMap, board.projects)),
-    [board.tasks, board.projects, sphereMap],
+    () =>
+      board.tasks
+        .filter((t) => inInboxSheet(t, sphereMap, board.projects))
+        .map((t) => listCard(t, day)),
+    [board.tasks, board.projects, sphereMap, day],
   );
 
   const groups = useMemo(() => {

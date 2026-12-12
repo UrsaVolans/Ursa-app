@@ -6,7 +6,7 @@ import { Card } from "~/components/ui/card";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
 import type { GroupMode } from "~/lib/group-mode";
-import type { BoardProject, BoardSphere, BoardTask } from "~/lib/today-board";
+import { type BoardProject, type BoardSphere, type BoardTask, cardDone } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
 export function TaskCard({
@@ -37,7 +37,7 @@ export function TaskCard({
   onToggleDone: () => void;
   onOpen: () => void;
 }) {
-  const done = task.status === "done";
+  const done = cardDone(task);
   const title = task.title.trim() || "Без названия";
   const live = spheres.filter((s) => !s.deletedAt && !s.archived);
 

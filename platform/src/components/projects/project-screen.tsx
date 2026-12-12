@@ -48,7 +48,7 @@ import {
   toggleProjectStatus,
 } from "~/lib/projects";
 import { SPHERE_COLORS } from "~/lib/spheres";
-import type { BoardProject, BoardSphere, BoardTask } from "~/lib/today-board";
+import { type BoardProject, type BoardSphere, type BoardTask, listCard } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
@@ -72,10 +72,9 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const habitsQ = useCollection("habits");
   const marksQ = useCollection("habitMarks");
   const linksQ = useQuery(taskSpheresQuery);
-  const habitActions = useTodayActions(today());
+  const actions = useTodayActions(today());
   const minutesByTask = useProjectMinutes(projectId);
   const projects = useRecords("projects");
-  const tasksRec = useRecords("tasks");
   const cloud = useCloud(["projects", "tasks", "habits", "habitMarks", "spheres", "milestones"]);
 
   const [doneOpen, setDoneOpen] = useState(false);
@@ -131,6 +130,9 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
         deletedAt: t.deletedAt,
         createdAt: t.createdAt,
         sphereIds: spheresByTask.get(t.id) ?? [],
+        repeat: t.repeat,
+        repeatDone: t.repeatDone,
+        repeatSkip: t.repeatSkip,
       }));
   }, [tasksQ.data, projectId, spheresByTask]);
 
@@ -148,11 +150,12 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     [spheres],
   );
 
-  const buckets = useMemo(
-    () =>
-      project ? projectTaskBuckets(project, boardTasksWithDone(boardTasks, tasksQ.data)) : null,
-    [project, boardTasks, tasksQ.data],
-  );
+  // Дело с повтором в списках — своим сегодняшним или ближайшим разом (#334).
+  const buckets = useMemo(() => {
+    if (!project) return null;
+    const cards = boardTasks.map((t) => listCard(t, nowDay));
+    return projectTaskBuckets(project, boardTasksWithDone(cards, tasksQ.data));
+  }, [project, boardTasks, tasksQ.data, nowDay]);
 
   const stats = useMemo(
     () => projectStats(projectId, boardTasks, minutesByTask),
@@ -308,15 +311,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const openTask = (task: BoardTask) =>
     setSheet({ mode: "edit", taskId: task.id, day: (task.date as Day | null) || now });
 
-  const toggleDone = (task: BoardTask) => {
-    const done = task.status !== "done";
-    tasksRec.save({
-      id: task.id,
-      status: done ? "done" : "open",
-      doneAt: done ? new Date() : null,
-    });
-  };
-
   const card = (task: BoardTask & { doneAt?: Date | string | null }, withDate: boolean) => (
     <TaskCard
       key={task.id}
@@ -327,7 +321,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       dateLabel={withDate && task.date ? dayLabelShort(task.date as Day) : undefined}
       dragOpen={task.status === "open"}
       dragHasDate={!!task.date}
-      onToggleDone={() => toggleDone(task)}
+      onToggleDone={() => actions.toggleDone(task)}
       onOpen={() => openTask(task)}
     />
   );
@@ -512,10 +506,10 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                         void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })
                       }
                       onTap={() => {
-                        const res = habitActions.tapHabit(h, habitMarksById);
+                        const res = actions.tapHabit(h, habitMarksById);
                         if (res.openMark) setHabitMark({ habit: h, day: nowDay });
                       }}
-                      onMinus={(step) => habitActions.minusHabit(h, step, habitMarksById)}
+                      onMinus={(step) => actions.minusHabit(h, step, habitMarksById)}
                       onOpenMark={() => setHabitMark({ habit: h, day: nowDay })}
                     />
                   ))}
@@ -656,9 +650,9 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       <HabitMarkSheet
         target={habitMark}
         marks={habitMarksById}
-        cloudOk={habitActions.cloud.ok}
+        cloudOk={actions.cloud.ok}
         onOpenChange={(o) => !o && setHabitMark(null)}
-        onSave={async (habitId, day, patch) => habitActions.setMark(habitId, day, patch)}
+        onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
       />
     </section>
   );
