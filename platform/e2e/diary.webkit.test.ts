@@ -30,6 +30,18 @@ async function sheetSettled(el: Locator) {
   );
 }
 
+/** Ответ сервера на запись дневника. Ждём его перед перезагрузкой: экран показывает правку сразу,
+ * а до сервера она доходит чуть позже — без ожидания перезагрузка может её обогнать. */
+function diarySaved() {
+  return page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      r.url().includes("/_serverFn/") &&
+      (r.request().postData() ?? "").includes("diary"),
+    { timeout: 15_000 },
+  );
+}
+
 async function openDiary() {
   await page.goto(BASE + "/diary");
   await page.waitForLoadState("networkidle");
@@ -43,8 +55,10 @@ async function writeToday(text: string) {
   await form.waitFor();
   await sheetSettled(form);
   await form.getByRole("textbox", { name: "Запись дня" }).fill(text);
+  const saved = diarySaved();
   await form.getByRole("button", { name: "Сохранить", exact: true }).click();
   await form.waitFor({ state: "detached", timeout: 15_000 });
+  expect((await saved).ok()).toBe(true);
   await page.waitForFunction(
     ({ day, want }) =>
       document.querySelector(`[data-slot="diary-card"][data-day="${day}"] [data-slot="diary-text"]`)
@@ -126,6 +140,7 @@ test("вторая запись в тот же день правит перву�
 }, 45_000);
 
 test("♡ ставится и снимается, после перезагрузки — как поставили", async () => {
+  let saved = diarySaved();
   await favBtn().click();
   await page.waitForFunction(
     (day) =>
@@ -135,11 +150,12 @@ test("♡ ставится и снимается, после перезагру�
     now,
     { timeout: 5000 },
   );
-  await page.waitForLoadState("networkidle");
+  expect((await saved).ok()).toBe(true);
   await openDiary();
   expect(await favBtn().getAttribute("aria-pressed")).toBe("true");
   expect(await todayText().textContent()).toBe(SECOND);
 
+  saved = diarySaved();
   await favBtn().click();
   await page.waitForFunction(
     (day) =>
@@ -149,7 +165,7 @@ test("♡ ставится и снимается, после перезагру�
     now,
     { timeout: 5000 },
   );
-  await page.waitForLoadState("networkidle");
+  expect((await saved).ok()).toBe(true);
   await openDiary();
   expect(await favBtn().getAttribute("aria-pressed")).toBe("false");
 }, 45_000);
@@ -157,7 +173,9 @@ test("♡ ставится и снимается, после перезагру�
 test("удалить из «…» — снова пустая карточка; новая запись в этот день сохраняется", async () => {
   await todayCard().getByRole("button", { name: "Действия с записью" }).click();
   await page.getByRole("menuitem", { name: "Удалить" }).click();
+  const removed = diarySaved();
   await page.getByRole("alertdialog").getByRole("button", { name: "Удалить", exact: true }).click();
+  expect((await removed).ok()).toBe(true);
   await page.waitForFunction(
     (day) =>
       !!document.querySelector(
@@ -169,7 +187,6 @@ test("удалить из «…» — снова пустая карточка; 
   expect(await todayCard().getByRole("button", { name: "Действия с записью" }).count()).toBe(0);
 
   await writeToday(AFTER_DELETE);
-  await page.waitForLoadState("networkidle");
   await openDiary();
   expect(await todayText().textContent()).toBe(AFTER_DELETE);
 }, 45_000);
