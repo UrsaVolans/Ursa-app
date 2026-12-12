@@ -4,6 +4,7 @@
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import {
+  diary,
   habits,
   habitMarks,
   projects,
@@ -181,6 +182,20 @@ const habitMarkRecord = createInsertSchema(habitMarks, {
   .omit(SERVER_FIELDS)
   .strict();
 
+// Дневник (#158): номер записи — сам день, поэтому вторая запись в тот же день правит первую.
+const diaryDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const diaryRecord = createInsertSchema(diary, {
+  id: diaryDay,
+  day: diaryDay,
+  text: text.optional(),
+  mood: z.number().int().min(1).max(5).nullable().optional(),
+  fav: z.boolean().optional(),
+  photoId: recordId.nullable().optional(),
+})
+  .omit(SERVER_FIELDS)
+  .strict()
+  .refine((r) => r.id === r.day, { message: "номер записи дневника — её день", path: ["id"] });
+
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
   settings: { table: settings, record: settingsRecord },
@@ -190,6 +205,7 @@ export const collections = {
   projectNotes: { table: projectNotes, record: projectNoteRecord },
   habits: { table: habits, record: habitRecord },
   habitMarks: { table: habitMarks, record: habitMarkRecord },
+  diary: { table: diary, record: diaryRecord },
 };
 
 export type CollName = keyof typeof collections;

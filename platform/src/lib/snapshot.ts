@@ -5,7 +5,7 @@
 
 export const SCHEMA = 1;
 
-/** Ящики прототипа, кроме бэкапов. Порядок — как COLLS в app/js/store.js. */
+/** Ящики прототипа, кроме бэкапов (порядок — как COLLS в app/js/store.js), и новые ящики платформы. */
 export const COLLS = [
   "spheres",
   "projects",
@@ -19,6 +19,8 @@ export const COLLS = [
   "habitMarks",
   "timeLogs",
   "outbox",
+  // Новые ящики платформы — после ящиков прототипа.
+  "diary",
 ] as const;
 
 export type Coll = (typeof COLLS)[number];

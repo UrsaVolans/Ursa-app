@@ -69,6 +69,11 @@ const FIXTURE: SnapshotFile = {
       },
       { id: "fx-habit-2", title: "Выдуманная зарядка", kind: "yesno", color: "#F08A3C", ...stamps },
     ],
+    // Дневник (#158): номер записи — сам день; запись с чужим номером не загружается.
+    diary: [
+      { id: "2026-12-07", day: "2026-12-07", text: "Выдуманный вечер", fav: true, ...stamps },
+      { id: "fx-diary-bad", day: "2026-12-06", text: "Чужой номер", ...stamps },
+    ],
   },
 };
 
@@ -113,6 +118,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           "habitMarks",
           "projectNotes",
           "timeLogs",
+          "diary",
         ] as const) {
           expect(ids(after, coll)).toEqual(ids(before, coll));
         }
@@ -131,6 +137,15 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         expect(after.data.tasks?.find((t) => t.id === "fx-task-1")).toMatchObject({
           repeat: null,
           repeatDone: [],
+        });
+        // Дневник (#158): запись дня возвращается целиком, с чужим номером — не загрузилась.
+        expect(ids(after, "diary")).toEqual(["2026-12-07"]);
+        expect(after.data.diary?.[0]).toMatchObject({
+          day: "2026-12-07",
+          text: "Выдуманный вечер",
+          fav: true,
+          mood: null,
+          photoId: null,
         });
         // «Учитывать в балансе» (#151): выключенное остаётся выключенным, пустое — пустым.
         expect(after.data.habits?.find((h) => h.id === "fx-habit-1")?.inBalance).toBe(false);

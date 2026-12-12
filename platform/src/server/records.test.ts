@@ -1,9 +1,9 @@
 // Запись в настоящую базу. Нужен Postgres и DATABASE_URL (на маке — из .env, в CI — сервис).
 // Записи только выдуманные, с номерами test-…; после теста стираются.
 import { afterAll, describe, expect, test } from "bun:test";
-import { like } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { appDb } from "~/db/client";
-import { spheres } from "~/db/schema";
+import { diary, spheres } from "~/db/schema";
 import { listRecords, removeRecord, saveRecord } from "./records";
 
 const hasDb = !!process.env.DATABASE_URL;
@@ -67,5 +67,35 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
   test("удаление несуществующей — not_found", async () => {
     const res = await removeRecord("spheres", `${id}-nope`, null);
     expect(res).toEqual({ ok: false, code: "not_found" });
+  });
+});
+
+// Дневник (#158): номер записи — сам день. Выдуманный день далеко в прошлом, после теста стирается.
+describe.skipIf(!hasDb)("дневник: запись в день, чью запись удалили", () => {
+  const day = "1900-01-02";
+  afterAll(async () => {
+    await appDb().delete(diary).where(eq(diary.id, day));
+  });
+
+  test("удалённая запись возвращается новой правкой, а не остаётся удалённой", async () => {
+    const first = await saveRecord("diary", { id: day, day, text: "Выдуманный день" }, null);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const removed = await removeRecord("diary", day, first.record.updatedAt);
+    expect(removed.ok).toBe(true);
+    if (!removed.ok) return;
+    expect(removed.record.deletedAt).not.toBeNull();
+
+    const again = await saveRecord(
+      "diary",
+      { id: day, day, text: "Новая выдуманная запись", fav: false },
+      removed.record.updatedAt,
+    );
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.record.deletedAt).toBeNull();
+    expect(again.record.text).toBe("Новая выдуманная запись");
+    const rows = (await listRecords("diary")).filter((r) => r.id === day);
+    expect(rows).toHaveLength(1);
   });
 });
