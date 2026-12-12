@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { addDays, dayOf, diffDays, isDay, monthOf, today, weekday, weekStart } from "./dates";
+import {
+  addDays,
+  clockTime,
+  dayOf,
+  diffDays,
+  isDay,
+  monthOf,
+  today,
+  weekday,
+  weekStart,
+} from "./dates";
 
 describe("новый день с 4:00 по Финляндии", () => {
   test("зимой (UTC+2): 03:59 — ещё вчера, 04:00 — сегодня", () => {
@@ -60,5 +70,15 @@ describe("арифметика дней", () => {
     expect(isDay("2026-2-1")).toBe(false);
     expect(isDay(20261206)).toBe(false);
     expect(() => addDays("2026-13-01", 1)).toThrow();
+  });
+});
+
+describe("время по часам Финляндии (#48)", () => {
+  test("зимой UTC+2, летом UTC+3; часы и минуты — двумя цифрами", () => {
+    expect(clockTime(Date.UTC(2026, 11, 6, 12, 32))).toBe("14:32");
+    expect(clockTime(Date.UTC(2026, 6, 1, 6, 5))).toBe("09:05");
+  });
+  test("после полуночи — 00:xx, а не 24:xx", () => {
+    expect(clockTime(new Date("2026-12-05T22:07:00Z"))).toBe("00:07");
   });
 });

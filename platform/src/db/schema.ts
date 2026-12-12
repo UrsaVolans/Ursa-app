@@ -243,6 +243,19 @@ export const projectNotes = ursa.table(
   (t) => [index().on(t.projectId, t.date)],
 );
 
+/** Заметки дня (#48): короткие записи в течение дня, отдельно от дневника (#158). */
+export const dayLogs = ursa.table(
+  "day_logs",
+  {
+    ...record,
+    day: day().notNull(),
+    // Момент записи по часам Финляндии, «14:32».
+    time: text().notNull(),
+    text: text().notNull(),
+  },
+  (t) => [index().on(t.day)],
+);
+
 /**
  * Дневник (#158): одна запись на день, номер записи — сам день `YYYY-MM-DD`.
  * mood (1–5) и photoId — на будущее (#159, #160), пока пустые.

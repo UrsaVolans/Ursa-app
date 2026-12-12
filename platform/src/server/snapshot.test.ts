@@ -69,6 +69,17 @@ const FIXTURE: SnapshotFile = {
       },
       { id: "fx-habit-2", title: "Выдуманная зарядка", kind: "yesno", color: "#F08A3C", ...stamps },
     ],
+    // Заметки дня (#48): вторая — с неверным временем, её загрузка пропускает.
+    dayLogs: [
+      {
+        id: "fx-log-1",
+        day: "2026-12-08",
+        time: "14:32",
+        text: "Выдуманная заметка дня",
+        ...stamps,
+      },
+      { id: "fx-log-2", day: "2026-12-08", time: "25:00", text: "Битое время", ...stamps },
+    ],
     // Дневник (#158): номер записи — сам день; запись с чужим номером не загружается.
     diary: [
       { id: "2026-12-07", day: "2026-12-07", text: "Выдуманный вечер", fav: true, ...stamps },
@@ -97,6 +108,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         expect(summaryBefore.records).toBeGreaterThan(0);
         expect(ids(before, "spheres")).toEqual(["fx-sphere-1", "fx-sphere-2"]);
         expect(ids(before, "tasks")).toEqual(["fx-task-1", "fx-task-2", "fx-task-3"]);
+        expect(ids(before, "dayLogs")).toEqual(["fx-log-1"]);
 
         await wipeData(tx);
         const empty = await summarize(tx);
@@ -117,6 +129,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           "habits",
           "habitMarks",
           "projectNotes",
+          "dayLogs",
           "timeLogs",
           "diary",
         ] as const) {
@@ -150,6 +163,11 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         // «Учитывать в балансе» (#151): выключенное остаётся выключенным, пустое — пустым.
         expect(after.data.habits?.find((h) => h.id === "fx-habit-1")?.inBalance).toBe(false);
         expect(after.data.habits?.find((h) => h.id === "fx-habit-2")?.inBalance).toBeNull();
+        expect(after.data.dayLogs?.find((l) => l.id === "fx-log-1")).toMatchObject({
+          day: "2026-12-08",
+          time: "14:32",
+          text: "Выдуманная заметка дня",
+        });
         expect(
           after.data.timeLogs?.find((m) => m.id === before.data.timeLogs?.[0]?.id)?.days,
         ).toEqual(before.data.timeLogs?.[0]?.days);

@@ -13,6 +13,7 @@ import {
   tasks,
   milestones,
   projectNotes,
+  dayLogs,
   type ProjectLink,
   type ProjectStatus,
 } from "~/db/schema";
@@ -146,6 +147,16 @@ const projectNoteRecord = createInsertSchema(projectNotes, {
   .omit(SERVER_FIELDS)
   .strict();
 
+// Заметка дня (#48): день и время записи («14:32») ставит экран, текст — короткий.
+const dayLogRecord = createInsertSchema(dayLogs, {
+  id: recordId,
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  text: z.string().trim().min(1).max(10_000),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 const habitRecord = createInsertSchema(habits, {
   id: recordId,
   title: z.string().trim().min(1).max(80),
@@ -203,6 +214,7 @@ export const collections = {
   projects: { table: projects, record: projectRecord },
   milestones: { table: milestones, record: milestoneRecord },
   projectNotes: { table: projectNotes, record: projectNoteRecord },
+  dayLogs: { table: dayLogs, record: dayLogRecord },
   habits: { table: habits, record: habitRecord },
   habitMarks: { table: habitMarks, record: habitMarkRecord },
   diary: { table: diary, record: diaryRecord },

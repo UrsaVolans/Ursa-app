@@ -170,6 +170,21 @@ describe("проверка записи привычки", () => {
   });
 });
 
+describe("проверка заметки дня (#48)", () => {
+  const log = collections.dayLogs.record;
+  const ok = { id: "fx-log", day: "2026-12-10", time: "14:32", text: "Выдуманная заметка" };
+  test("день, время «ЧЧ:ММ» и текст — принимается", () => {
+    expect(log.safeParse(ok).success).toBe(true);
+    expect(log.safeParse({ ...ok, time: "00:05" }).success).toBe(true);
+  });
+  test("неверное время, пустой текст и лишние поля — нет", () => {
+    expect(log.safeParse({ ...ok, time: "24:00" }).success).toBe(false);
+    expect(log.safeParse({ ...ok, time: "9:05" }).success).toBe(false);
+    expect(log.safeParse({ ...ok, text: "   " }).success).toBe(false);
+    expect(log.safeParse({ ...ok, projectId: "p" }).success).toBe(false);
+  });
+});
+
 describe("проверка записи дневника (#158)", () => {
   const diary = collections.diary.record;
   const good = { id: "2026-12-08", day: "2026-12-08", text: "Выдуманный день", fav: true };

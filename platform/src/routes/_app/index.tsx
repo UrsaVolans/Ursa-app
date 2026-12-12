@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
+import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-logs";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
@@ -33,6 +34,7 @@ function Today() {
   const [filter, setFilter] = useDayFilter();
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
+  const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
@@ -171,6 +173,11 @@ function Today() {
         timeEntries={board.timeEntries}
         hidden={filter === "habits"}
       />
+      <DayLogs
+        day={selected}
+        hidden={filter === "habits"}
+        onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+      />
       <InboxSheet
         open={inboxOpen}
         onOpenChange={setInboxOpen}
@@ -192,6 +199,10 @@ function Today() {
             fromToday: true,
           });
         }}
+        onOpenNote={(preset) => {
+          setSheet(null);
+          setNoteSheet({ mode: "new", day: selected, ...preset });
+        }}
         onSaved={(info) => {
           if (info.from === "inbox") setInboxOpen(true);
         }}
@@ -208,6 +219,37 @@ function Today() {
             sphereIds: preset.sphereIds,
             projectId: preset.projectId,
           });
+        }}
+        onSwitchToNote={(preset) => {
+          setHabitSheet(null);
+          setNoteSheet({ mode: "new", day: selected, ...preset });
+        }}
+      />
+      <DayLogSheet
+        target={noteSheet}
+        onOpenChange={(o) => !o && setNoteSheet(null)}
+        onSwitchKind={(kind, preset) => {
+          setNoteSheet(null);
+          const part = preset.part ?? "any";
+          if (kind === "task") {
+            setSheet({
+              mode: "new",
+              day: selected,
+              part,
+              sphereIds: preset.sphereIds,
+              projectId: preset.projectId,
+            });
+          } else {
+            setHabitSheet({
+              mode: "new",
+              day: selected,
+              part,
+              sphereIds: preset.sphereIds,
+              projectId: preset.projectId,
+              title: preset.title.slice(0, 80),
+              fromToday: true,
+            });
+          }
         }}
       />
       <HabitMarkSheet
