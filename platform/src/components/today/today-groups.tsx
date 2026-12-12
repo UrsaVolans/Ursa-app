@@ -134,23 +134,9 @@ export function TodayGroups({
                   </h2>
                 </>
               )}
-              {/* Добавить — только этим плюсиком в пунктирном кружке, строки «Добавить задачу» нет (#145) */}
-              <Round
-                size="m"
-                data-slot="part-new"
-                aria-label={addLabel}
-                className="bg-transparent text-ink3"
-                onClick={onAdd}
-              >
-                {/* Нажимать — по всей кнопке 40 px (Round M), а видно только пунктирный
-                    кружок 19 px, как у прежней строки «Добавить …» (size-add-dot) */}
-                <span
-                  aria-hidden="true"
-                  data-slot="part-new-dot"
-                  className="grid size-add-dot place-items-center rounded-pill border-2 border-dashed border-line"
-                >
-                  <Icon name="plus" size={11} stroke={2.5} />
-                </span>
+              {/* Добавить — только этим плюсиком (#145): Round M 40 px, как в гайде и в Figma */}
+              <Round size="m" data-slot="part-new" aria-label={addLabel} onClick={onAdd}>
+                <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
             {!isClosed ? (

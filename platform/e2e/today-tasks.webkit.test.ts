@@ -51,16 +51,14 @@ test("части дня с делами из seed; добавить — толь
   expect(await page.getByText("Полить рассаду").count()).toBeGreaterThan(0);
 
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  // Строки «Добавить задачу» в частях дня нет, есть плюсик в пунктирном кружке
+  // Строки «Добавить задачу» в частях дня нет, есть плюсик в шапке
   expect(await page.locator('[data-slot="parts"] [data-slot="add"]').count()).toBe(0);
   const plus = morning.locator('[data-slot="parthead"] [data-slot="part-new"]');
   expect(await plus.count()).toBe(1);
   expect(await plus.getAttribute("aria-label")).toBe("Добавить в «Утро»");
-  // Видимый кружок — пунктирный 19 px (--add-dot), а нажимать можно по всей кнопке 40 px
-  const dot = plus.locator('[data-slot="part-new-dot"]');
-  expect(await dot.evaluate((el) => getComputedStyle(el).borderStyle)).toBe("dashed");
-  expect((await dot.boundingBox())?.width).toBe(19);
+  // Плюсик — обычная круглая кнопка Round M 40 px, без пунктира
   expect((await plus.boundingBox())?.width).toBe(40);
+  expect(await plus.evaluate((el) => getComputedStyle(el).borderStyle)).not.toBe("dashed");
 }, 30_000);
 
 test("сделанное зачёркнуто; заметка со ссылкой; итог за день", async () => {
