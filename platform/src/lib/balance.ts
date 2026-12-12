@@ -177,6 +177,24 @@ export function balanceRhythm(sphereId: string, from: Day, to: Day, data: Balanc
   return balanceActiveDays(sphereId, from, to, data).length;
 }
 
+/**
+ * Вложенные минуты сферы по дням (экран сферы, #5): минуты на её дела и привычки «по времени».
+ * Дело в двух сферах — каждой целиком, как в активном дне. Дней без минут в ответе нет.
+ */
+export function balanceMinutesByDay(
+  sphereId: string,
+  from: Day,
+  to: Day,
+  data: BalanceData,
+): Map<Day, number> {
+  const out = new Map<Day, number>();
+  for (const u of units(from, to, data)) {
+    if (u.minutes > 0 && u.sphereIds.includes(sphereId))
+      out.set(u.day, (out.get(u.day) ?? 0) + u.minutes);
+  }
+  return out;
+}
+
 // ---------- Доли ----------
 
 /** Целые проценты с суммой ровно 100: округляем вниз, остаток — самым большим дробным частям. */
