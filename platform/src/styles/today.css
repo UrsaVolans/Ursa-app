@@ -348,6 +348,38 @@
     flex: none;
   }
 
+  /* #48: заметки дня — тихий блок под итогом дня, строки «14:32 текст» серым */
+  [data-slot="daylogs"] {
+    margin: var(--sp-8) var(--sp-2) 0;
+  }
+  [data-slot="daylogs-title"] {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--fs-small);
+    color: var(--ink3);
+  }
+  [data-slot="daylog"] {
+    display: flex;
+    gap: var(--sp-4);
+    width: 100%;
+    padding: var(--sp-2) 0;
+    text-align: left;
+    font-size: var(--fs-ui);
+    line-height: 1.4;
+    color: var(--ink2);
+    cursor: pointer;
+  }
+  [data-slot="daylog-time"] {
+    flex: none;
+    color: var(--ink3);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="daylog-text"] {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   /* Шторка дела (П5.5) — app/css/base.css .datechip / .icchip / .hm */
   [data-slot="sheet-title-hidden"] {
     position: absolute;

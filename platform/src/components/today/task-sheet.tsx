@@ -18,6 +18,7 @@ import {
   MenuTrigger,
 } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
+import { CREATE_KINDS } from "~/components/today/day-logs";
 import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { RepeatPicker } from "~/components/today/repeat-picker";
@@ -127,6 +128,7 @@ export function TaskSheet({
   onOpenChange,
   onSaved,
   onOpenHabit,
+  onOpenNote,
 }: {
   target: TaskSheetTarget;
   onOpenChange: (open: boolean) => void;
@@ -134,6 +136,8 @@ export function TaskSheet({
   onSaved?: (info: TaskSheetSaveInfo) => void;
   /** Переключатель «Дело / Привычка» при создании на Сегодня (П5.12). */
   onOpenHabit?: (preset: TaskSheetHabitSwitch) => void;
+  /** Третья кнопка «Заметка» в том же переключателе (#48). */
+  onOpenNote?: (preset: TaskSheetHabitSwitch) => void;
 }) {
   const open = target !== null;
   const formKey =
@@ -153,6 +157,7 @@ export function TaskSheet({
           onClose={() => onOpenChange(false)}
           onSaved={onSaved}
           onOpenHabit={onOpenHabit}
+          onOpenNote={onOpenNote}
         />
       ) : null}
     </SheetFrame>
@@ -164,11 +169,14 @@ function TaskSheetForm({
   onClose,
   onSaved,
   onOpenHabit,
+  onOpenNote,
 }: {
   target: Exclude<TaskSheetTarget, null>;
   onClose: () => void;
   onSaved?: (info: TaskSheetSaveInfo) => void;
   onOpenHabit?: (preset: TaskSheetHabitSwitch) => void;
+  /** Третья кнопка «Заметка» в том же переключателе (#48). */
+  onOpenNote?: (preset: TaskSheetHabitSwitch) => void;
 }) {
   const qc = useQueryClient();
   const tasksQ = useCollection("tasks");
@@ -691,21 +699,13 @@ function TaskSheetForm({
             label="Что создать"
             value={kind}
             onChange={(v) => {
-              if (v === "habit") {
-                onOpenHabit?.({
-                  title: title.trim(),
-                  part,
-                  sphereIds: [...spheres],
-                  projectId,
-                });
-                return;
-              }
-              setKind(v);
+              const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
+              if (v === "habit") onOpenHabit?.(preset);
+              else if (v === "note") onOpenNote?.(preset);
+              else setKind(v);
             }}
-            options={[
-              { value: "task", label: "Дело" },
-              { value: "habit", label: "Привычка" },
-            ]}
+            // «Заметка» — только там, где её есть куда открыть (из «+» на «Сегодня»).
+            options={onOpenNote ? CREATE_KINDS : CREATE_KINDS.filter((k) => k.value !== "note")}
           />
         </div>
       ) : null}

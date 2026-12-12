@@ -4,6 +4,7 @@ import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Input } from "~/components/ui/field";
 import { Segmented } from "~/components/ui/segmented";
+import { CREATE_KINDS } from "~/components/today/day-logs";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import type { Draft } from "~/data/collections";
@@ -56,12 +57,20 @@ export function HabitSheet({
   target,
   onOpenChange,
   onSwitchToTask,
+  onSwitchToNote,
   onSaved,
 }: {
   target: HabitSheetTarget;
   onOpenChange: (open: boolean) => void;
   /** Из «Привычка» → «Дело» при создании. */
   onSwitchToTask?: (preset: {
+    title: string;
+    part: PartKey;
+    sphereIds: string[];
+    projectId: string | null;
+  }) => void;
+  /** Из «Привычка» → «Заметка» при создании (#48). */
+  onSwitchToNote?: (preset: {
     title: string;
     part: PartKey;
     sphereIds: string[];
@@ -83,6 +92,7 @@ export function HabitSheet({
       open={open}
       onOpenChange={onOpenChange}
       onSwitchToTask={onSwitchToTask}
+      onSwitchToNote={onSwitchToNote}
       onSaved={onSaved}
     />
   );
@@ -93,12 +103,20 @@ function HabitSheetBody({
   open,
   onOpenChange,
   onSwitchToTask,
+  onSwitchToNote,
   onSaved,
 }: {
   target: NonNullable<HabitSheetTarget>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSwitchToTask?: (preset: {
+    title: string;
+    part: PartKey;
+    sphereIds: string[];
+    projectId: string | null;
+  }) => void;
+  /** Из «Привычка» → «Заметка» при создании (#48). */
+  onSwitchToNote?: (preset: {
     title: string;
     part: PartKey;
     sphereIds: string[];
@@ -311,18 +329,11 @@ function HabitSheetBody({
               label="Что создать"
               value="habit"
               onChange={(v) => {
-                if (v !== "task" || !onSwitchToTask) return;
-                onSwitchToTask({
-                  title: title.trim(),
-                  part,
-                  sphereIds: [...spheres],
-                  projectId,
-                });
+                const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
+                if (v === "task") onSwitchToTask?.(preset);
+                else if (v === "note") onSwitchToNote?.(preset);
               }}
-              options={[
-                { value: "task", label: "Дело" },
-                { value: "habit", label: "Привычка" },
-              ]}
+              options={CREATE_KINDS}
             />
           </div>
         ) : null}
