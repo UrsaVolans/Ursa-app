@@ -61,6 +61,8 @@ export function refreshAll(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: ["project-spheres"] }),
     qc.invalidateQueries({ queryKey: ["day-time"] }),
     qc.invalidateQueries({ queryKey: ["project-time"] }),
+    qc.invalidateQueries({ queryKey: ["time-range"] }), // минуты активности сферы (#5)
+    qc.invalidateQueries({ queryKey: ["project-notes"] }),
   ]);
 }
 
