@@ -1,10 +1,11 @@
 // П5.2.1 (#218): клик мышью открывает экран сферы (#5), долгое нажатие + перетаскивание меняет порядок.
-// Экран сферы (#5): шапка, ‹ › к соседним сферам, правка в «…», видение, активность.
+// Экран сферы (#5): шапка, ‹ › к соседним сферам, правка в «…», видение, активность, проекты по годам.
 // Запуск — bun run test:e2e (e2e/run.ts поднимает приложение на тестовой базе).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import postgres from "postgres";
 import { type Browser, type Page, webkit } from "playwright";
 import { addDays, diffDays, today, weekStart } from "../src/lib/dates";
+import { currentYear } from "../src/lib/projects";
 import { activityRange, activityText } from "../src/lib/sphere-activity";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -259,6 +260,83 @@ test("активность сферы: день с делом и день с 15+
     await db`delete from ursa.task_spheres where task_id in ${db(tasks)}`;
     await db`delete from ursa.tasks where id in ${db(tasks)}`;
     await db`delete from ursa.spheres where id = ${SPHERE}`;
+    await db.end();
+  }
+}, 60_000);
+
+test("проекты сферы: по годам, проект двух сфер — в обеих, «Добавить проект» даёт эту сферу", async () => {
+  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+  const [A, B] = ["e2e-sphere-proj-a", "e2e-sphere-proj-b"];
+  const cy = currentYear();
+  const BOTH = "Выдуманный проект двух сфер e2e";
+  const OLD = "Выдуманный прошлогодний проект e2e";
+  const FROM_PLUS = "Выдуманный проект из плюса e2e";
+  try {
+    await db`insert into ursa.spheres (id, title, color, icon, "order")
+      values (${A}, 'Выдуманная сфера А e2e', '#2FB8A6', 'star', 97),
+             (${B}, 'Выдуманная сфера Б e2e', '#8B6CF0', 'star', 98)`;
+    await db`insert into ursa.projects (id, title, year, status, "order")
+      values ('e2e-proj-both', ${BOTH}, ${cy}, 'active', 990),
+             ('e2e-proj-old', ${OLD}, ${cy - 1}, 'active', 991)`;
+    await db`insert into ursa.project_spheres (project_id, sphere_id, position)
+      values ('e2e-proj-both', ${A}, 0), ('e2e-proj-both', ${B}, 1), ('e2e-proj-old', ${A}, 0)`;
+
+    await loginAndOpenSpheres();
+    const cards = page.locator('[data-sphere-screen] [data-sec="projects"] [data-project-card]');
+    const card = (title: string) => cards.filter({ hasText: title });
+
+    // Сфера Б: проект двух сфер виден и здесь, прошлогоднего (он только в А) нет
+    await page.goto(BASE + "/spheres/" + B);
+    await page.waitForLoadState("networkidle");
+    await card(BOTH).waitFor();
+    expect(await cards.count()).toBe(1);
+
+    // Сфера А: в этом году — проект двух сфер; прошлогодний — на полосе годов
+    await page.goto(BASE + "/spheres/" + A);
+    await page.waitForLoadState("networkidle");
+    await card(BOTH).waitFor();
+    expect(await card(OLD).count()).toBe(0);
+    const sec = page.locator('[data-sec="projects"]');
+    await sec.locator(`[data-slot="yrs"] button[data-y="${cy - 1}"]`).click();
+    await card(OLD).waitFor();
+    expect(await card(BOTH).count()).toBe(0);
+    await sec.getByRole("button", { name: "Текущий год" }).click();
+    await card(BOTH).waitFor();
+
+    // «Добавить проект»: сфера А уже выбрана в шторке, новый проект — на экране сферы А
+    await sec.getByRole("button", { name: "Добавить проект" }).click();
+    await page.getByRole("heading", { level: 3, name: "Новый проект", exact: true }).waitFor();
+    const chipA = page.locator('[data-slot="chip"]', { hasText: "Выдуманная сфера А e2e" });
+    expect(await chipA.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      await page
+        .locator('[data-slot="chip"]', { hasText: "Выдуманная сфера Б e2e" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+    await page.getByPlaceholder("Название проекта").fill(FROM_PLUS);
+    await page.getByRole("button", { name: "Сохранить" }).click();
+    await card(FROM_PLUS).waitFor();
+    await page.waitForLoadState("networkidle");
+
+    const saved = await db<{ sphere_id: string }[]>`select ps.sphere_id from ursa.project_spheres ps
+      join ursa.projects p on p.id = ps.project_id where p.title = ${FROM_PLUS}`;
+    expect(saved.map((r) => r.sphere_id)).toEqual([A]);
+
+    // В сфере Б нового проекта нет
+    await page.goto(BASE + "/spheres/" + B);
+    await page.waitForLoadState("networkidle");
+    await card(BOTH).waitFor();
+    expect(await card(FROM_PLUS).count()).toBe(0);
+  } finally {
+    const ids = (
+      await db<{ id: string }[]>`select id from ursa.projects
+        where id in ('e2e-proj-both', 'e2e-proj-old') or title = ${FROM_PLUS}`
+    ).map((r) => r.id);
+    if (ids.length) {
+      await db`delete from ursa.project_spheres where project_id in ${db(ids)}`;
+      await db`delete from ursa.projects where id in ${db(ids)}`;
+    }
+    await db`delete from ursa.spheres where id in ${db([A, B])}`;
     await db.end();
   }
 }, 60_000);

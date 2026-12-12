@@ -63,6 +63,14 @@ export function sphereNeighbors<T extends LiveSphere>(
   return { prev: live[i - 1] ?? null, next: live[i + 1] ?? null };
 }
 
+/** Проекты сферы (#5): проект в нескольких сферах — в каждой из них. */
+export function sphereProjects<T extends { sphereIds?: string[] | null }>(
+  projects: T[] | undefined,
+  sphereId: string,
+): T[] {
+  return (projects ?? []).filter((p) => (p.sphereIds ?? []).includes(sphereId));
+}
+
 /** Следующий свободный цвет из палитры, как nextColor() в прототипе. */
 export function nextSphereColor(list: LiveSphere[]): string {
   const used = new Set(liveSpheres(list).map((s) => s.color));
