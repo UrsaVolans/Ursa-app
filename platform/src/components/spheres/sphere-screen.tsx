@@ -1,6 +1,6 @@
 // Экран сферы (#5): шапка — ореол цвета сферы, светящийся значок, крупное название, ‹ › к соседним
-// сферам по порядку, «что входит» серым; ниже — видение и активность. Правка сферы — шторка
-// по «…», как у проекта (решение Марины 11.12).
+// сферам по порядку, «что входит» серым; ниже — видение, активность и проекты сферы по годам.
+// Правка сферы — шторка по «…», как у проекта (решение Марины 11.12).
 // Образец — «Экран сферы» образца А (дизайн-спек 27.11, 02.12).
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, useState } from "react";
@@ -9,6 +9,7 @@ import { Glow, Icon } from "~/components/icons/icon";
 import { VisionText } from "~/components/projects/vision-text";
 import { SphereActivity } from "~/components/spheres/sphere-activity";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
+import { SphereProjects } from "~/components/spheres/sphere-projects";
 import { Round } from "~/components/ui/button";
 import { useCollection } from "~/data/use-data";
 import { sphereNeighbors } from "~/lib/spheres";
@@ -54,7 +55,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
       data-sphere-screen
       style={{ "--sc": sphere.color } as CSSProperties}
     >
-      <CloudNotice colls={["spheres"]} />
+      <CloudNotice colls={["spheres", "projects"]} />
       <div data-slot="phead">
         {back}
         <span data-slot="phtitle" />
@@ -96,6 +97,8 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
       )}
 
       <SphereActivity sphereId={sphere.id} />
+
+      <SphereProjects sphereId={sphere.id} spheres={spheres} />
 
       <SphereEdit
         target={edit}
