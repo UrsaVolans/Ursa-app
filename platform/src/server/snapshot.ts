@@ -164,6 +164,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     dayLogRows,
     leftoverRows,
     settingsRows,
+    diaryRows,
   ] = await Promise.all([
     db.select().from(t.spheres),
     db.select().from(t.projects),
@@ -181,6 +182,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     db.select().from(t.dayLogs),
     db.select().from(t.leftovers),
     db.select().from(t.settings),
+    db.select().from(t.diary),
   ]);
 
   const projectSpheres = byParent(
@@ -336,6 +338,15 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         deliveredAt: iso(r.deliveredAt),
       })),
       dayLogs: dayLogRows.map((r) => ({ ...base(r), day: r.day, time: r.time, text: r.text })),
+      // Дневник (#158): одна запись на день, номер — сам день.
+      diary: diaryRows.map((r) => ({
+        ...base(r),
+        day: r.day,
+        text: r.text,
+        mood: r.mood,
+        fav: r.fav,
+        photoId: r.photoId,
+      })),
     },
   };
 }
@@ -353,6 +364,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
     photos,
     outbox,
     dayLogs,
+    diaryCount,
     timeRows,
     leftoverRows,
     settingsRows,
@@ -367,6 +379,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
     n(db.select({ n: count() }).from(t.photos).where(isNull(t.photos.deletedAt))),
     n(db.select({ n: count() }).from(t.outbox).where(isNull(t.outbox.deletedAt))),
     n(db.select({ n: count() }).from(t.dayLogs).where(isNull(t.dayLogs.deletedAt))),
+    n(db.select({ n: count() }).from(t.diary).where(isNull(t.diary.deletedAt))),
     db.select({ day: t.timeEntries.day, deletedAt: t.timeEntries.deletedAt }).from(t.timeEntries),
     db.select({ data: t.leftovers.data }).from(t.leftovers),
     db
@@ -397,6 +410,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
       photos +
       outbox +
       dayLogs +
+      diaryCount +
       months.size +
       leftoverLive,
     lastExportAt: iso(settingsRows[0]?.lastExportAt ?? null),
@@ -413,6 +427,7 @@ export async function wipeData(tx: Tx) {
   await tx.update(t.projects).set({ nextTaskId: null });
   await tx.delete(t.tasks);
   await tx.delete(t.projectNotes);
+  await tx.delete(t.diary);
   await tx.delete(t.photos);
   await tx.delete(t.milestones);
   await tx.delete(t.outbox);
@@ -534,6 +549,25 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     const { id: _id, ...set } = row;
     await tx.insert(t.photos).values(row).onConflictDoUpdate({ target: t.photos.id, set });
     have.photos.add(record.id);
+    done++;
+  }
+
+  // Дневник (#158): номер записи — сам день; запись, у которой они расходятся, пропускаем.
+  for (const { record } of by("diary")) {
+    const day = dayOrNull(record.day);
+    if (!day || record.id !== day) continue;
+    const mood = num(record.mood);
+    const row = {
+      id: day,
+      day,
+      text: str(record.text) ?? "",
+      mood: mood != null && Number.isInteger(mood) && mood >= 1 && mood <= 5 ? mood : null,
+      fav: bool(record.fav, false),
+      photoId: ref(record.photoId, have.photos),
+      ...times(record, now),
+    };
+    const { id: _id, ...set } = row;
+    await tx.insert(t.diary).values(row).onConflictDoUpdate({ target: t.diary.id, set });
     done++;
   }
 

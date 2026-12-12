@@ -185,6 +185,27 @@ describe("проверка заметки дня (#48)", () => {
   });
 });
 
+describe("проверка записи дневника (#158)", () => {
+  const diary = collections.diary.record;
+  const good = { id: "2026-12-08", day: "2026-12-08", text: "Выдуманный день", fav: true };
+
+  test("правильная запись проходит; текст может быть пустым, настроение и фото — пустые", () => {
+    expect(diary.parse(good)).toMatchObject(good);
+    expect(diary.parse({ ...good, text: "" }).text).toBe("");
+    expect(diary.parse({ ...good, mood: null, photoId: null })).toMatchObject({ mood: null });
+    expect(diary.parse({ ...good, mood: 5 }).mood).toBe(5);
+  });
+
+  test("номер записи — её день; неверные поля — отказ", () => {
+    expect(diary.safeParse({ ...good, id: "2026-12-09" }).success).toBe(false);
+    expect(diary.safeParse({ ...good, id: "test-1", day: "test-1" }).success).toBe(false);
+    expect(diary.safeParse({ ...good, mood: 0 }).success).toBe(false);
+    expect(diary.safeParse({ ...good, mood: 6 }).success).toBe(false);
+    expect(diary.safeParse({ ...good, fav: "да" }).success).toBe(false);
+    expect(diary.safeParse({ ...good, deletedAt: null }).success).toBe(false);
+  });
+});
+
 describe("сверка «изменено»", () => {
   const t = new Date("2026-12-06T10:00:00.000Z");
   test("на сервере новее — конфликт", () => {

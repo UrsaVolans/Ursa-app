@@ -201,10 +201,12 @@ export async function saveRecord<C extends CollName>(
     if (current && isNewer(current.updatedAt, knownUpdatedAt)) {
       return { ok: false, code: "conflict", record: current as Row<C> };
     }
+    // Дневник (#158): номер записи — сам день, поэтому запись в день, чью запись удалили, её возвращает.
+    const revive = coll === "diary" ? { deletedAt: null } : {};
     const [saved] = await tx
       .insert(table)
       .values({ ...draft, createdAt: now, updatedAt: now })
-      .onConflictDoUpdate({ target: table.id, set: { ...draft, updatedAt: now } })
+      .onConflictDoUpdate({ target: table.id, set: { ...draft, ...revive, updatedAt: now } })
       .returning();
     return { ok: true, record: saved as Row<C> };
   });

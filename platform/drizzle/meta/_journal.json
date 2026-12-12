@@ -43,6 +43,13 @@
       "when": 1797033465207,
       "tag": "0005_square_silverclaw",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797035421063,
+      "tag": "0006_little_garia",
+      "breakpoints": true
     }
   ]
 }

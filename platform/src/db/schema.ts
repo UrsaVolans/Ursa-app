@@ -256,6 +256,20 @@ export const dayLogs = ursa.table(
   (t) => [index().on(t.day)],
 );
 
+/**
+ * Дневник (#158): одна запись на день, номер записи — сам день `YYYY-MM-DD`.
+ * mood (1–5) и photoId — на будущее (#159, #160), пока пустые.
+ */
+export const diary = ursa.table("diary", {
+  ...record,
+  day: day().notNull(),
+  text: text().notNull().default(""),
+  mood: smallint(),
+  // ♡ — любимый день.
+  fav: boolean().notNull().default(false),
+  photoId: text().references(() => photos.id),
+});
+
 /** Настройки — одна строка с id = 'main'. */
 export const settings = ursa.table("settings", {
   ...record,
