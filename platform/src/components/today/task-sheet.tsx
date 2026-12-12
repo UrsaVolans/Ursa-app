@@ -63,7 +63,7 @@ import {
   whenKeyOf,
   type WhenKey,
 } from "~/lib/task-sheet";
-import type { PartKey } from "~/lib/today-board";
+import type { PartKey, TimeEntry } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
 export type TaskSheetTarget =
@@ -81,6 +81,11 @@ export type TaskSheetTarget =
       from?: "inbox";
     }
   | { mode: "edit"; taskId: string; day: Day; from?: "inbox" };
+
+/** Сколько минут записано у дела среди записей одного дня. */
+function spentOf(rows: TimeEntry[] | undefined, taskId: string): number {
+  return rows?.find((e) => e.taskId === taskId && !e.deletedAt)?.minutes ?? 0;
+}
 
 /** Дело с повтором: есть правило и начало серии. */
 type SeriesRow = Row<"tasks"> & { repeat: RepeatRule; date: Day };
@@ -256,13 +261,11 @@ function TaskSheetForm({
   const series = editing?.repeat && editing.date ? (editing as SeriesRow) : null;
 
   const spentDay = (series ? day : editing?.date || date || day) as Day;
-  const timeEntries =
-    (qc.getQueryData(dayTimeQuery(spentDay).queryKey) as
-      | { taskId: string; minutes: number; deletedAt?: unknown }[]
-      | undefined) ?? [];
-  const [baseSpent] = useState(() =>
-    editing ? (timeEntries.find((e) => e.taskId === editing.id && !e.deletedAt)?.minutes ?? 0) : 0,
-  );
+  // Минуты этого дня. Из проекта и «Входящих» их в кэше может не быть, поэтому загружаем,
+  // а до загрузки время не правится — иначе «+15м» записался бы поверх записанного (#335).
+  const timeQ = useQuery({ ...dayTimeQuery(spentDay), enabled: !!editing });
+  const timeReady = !editing || timeQ.data !== undefined;
+  const baseSpent = editing ? spentOf(timeQ.data, editing.id) : 0;
   const [delta, setDelta] = useState(0);
   const spent = Math.max(0, baseSpent + delta);
 
@@ -423,11 +426,7 @@ function TaskSheetForm({
       }
 
       await setTaskSphereLinks({ data: { taskId: id, sphereIds: [...spheres] } });
-      if (delta) {
-        await setTaskSpent({
-          data: { taskId: id, day: spentDay, minutes: baseSpent + delta },
-        });
-      }
+      await saveSpent(id);
       await refreshBoard();
 
       const sphereMap = new Map(
@@ -473,6 +472,22 @@ function TaskSheetForm({
     }
   };
 
+  /** Минуты дела за день прямо с сервера: в кэше они могли отстать. */
+  const freshSpent = async (d: Day, taskId: string) =>
+    spentOf(await qc.fetchQuery({ ...dayTimeQuery(d), staleTime: 0 }), taskId);
+
+  /** Записать время: добавка — к тому, что уже есть за этот день, а не поверх (#335). */
+  const saveSpent = async (taskId: string) => {
+    if (!delta) return;
+    const had = editing ? await freshSpent(spentDay, editing.id) : 0;
+    const minutes = Math.min(24 * 60, Math.max(0, had + delta));
+    await setTaskSpent({ data: { taskId, day: spentDay, minutes } });
+    // Серию разделили: минуты этого дня переехали к новому делу, у старого их не остаётся.
+    if (editing && taskId !== editing.id && had > 0) {
+      await setTaskSpent({ data: { taskId: editing.id, day: spentDay, minutes: 0 } });
+    }
+  };
+
   /** Сохранить запись дела; false — не получилось (тост уже показан). */
   const put = async (record: Draft<"tasks">, known: Date | null) => {
     const res = await saveRecordFn({ data: { coll: "tasks", record, knownUpdatedAt: known } });
@@ -509,11 +524,7 @@ function TaskSheetForm({
 
       let timeTaskId = task.id;
       if (changed) {
-        const todayTime = (
-          (qc.getQueryData(dayTimeQuery(now).queryKey) as
-            | { taskId: string; minutes: number; deletedAt?: unknown }[]
-            | undefined) ?? []
-        ).some((e) => e.taskId === task.id && !e.deletedAt && e.minutes > 0);
+        const todayTime = (await freshSpent(now, task.id)) > 0;
         const todayTouched = todayTime || (spentDay === now && delta !== 0);
         const plan = planRepeatEdit(task, rule, editFromDay(task, now, todayTouched));
 
@@ -573,11 +584,7 @@ function TaskSheetForm({
           if (spentDay >= plan.from) timeTaskId = nextId;
         }
       }
-      if (delta) {
-        await setTaskSpent({
-          data: { taskId: timeTaskId, day: spentDay, minutes: baseSpent + delta },
-        });
-      }
+      await saveSpent(timeTaskId);
       await refreshBoard();
       onClose();
       onSaved?.({ from: target.from, editing: true, stillInInbox: false });
@@ -731,7 +738,8 @@ function TaskSheetForm({
         <button
           type="button"
           data-slot="chip"
-          className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold"
+          className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3"
+          disabled={!timeReady}
           onClick={() => setDelta((d) => Math.max(-baseSpent, d - 15))}
         >
           −15м
@@ -741,19 +749,27 @@ function TaskSheetForm({
           data-slot="chip"
           aria-expanded={timeOpen}
           aria-controls="task-time"
-          aria-label={`Затрачено ${fmtMin(spent)}, ввести вручную`}
+          aria-label={
+            timeReady
+              ? `Затрачено ${fmtMin(spent)}, ввести вручную`
+              : timeQ.isError
+                ? "Время не загрузилось"
+                : "Время загружается"
+          }
+          disabled={!timeReady}
           className={cn(
-            "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
+            "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3",
             timeOpen && "bg-sel text-white",
           )}
           onClick={() => setTimeOpen((o) => !o)}
         >
-          {fmtMin(spent)}
+          {timeReady ? fmtMin(spent) : timeQ.isError ? "—" : "…"}
         </button>
         <button
           type="button"
           data-slot="chip"
-          className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold"
+          className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3"
+          disabled={!timeReady}
           onClick={() => setDelta((d) => d + 15)}
         >
           +15м
@@ -814,7 +830,7 @@ function TaskSheetForm({
         </Button>
       </div>
 
-      {timeOpen ? (
+      {timeOpen && timeReady ? (
         <div
           id="task-time"
           data-slot="ttime"

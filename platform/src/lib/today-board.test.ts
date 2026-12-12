@@ -4,9 +4,11 @@ import {
   dayTotal,
   dropPatch,
   groupsFor,
+  cardDone,
   isNow,
   itemDoneForCount,
   itemDoneOn,
+  listCard,
   partGroups,
   prepareGroups,
   tasksForDay,
@@ -299,5 +301,39 @@ describe("счётчик группы vs itemDoneOn (П5.12 / #200)", () => {
     expect(itemDoneForCount(sugar, day, marks)).toBe(false);
     const items = [sugar, water];
     expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(0);
+  });
+});
+
+describe("карточка серии в проекте и «Входящих» (#334)", () => {
+  const series = task({
+    id: "r",
+    date: "2026-12-01",
+    repeat: { unit: "day", every: 1 },
+    repeatDone: ["2026-12-01"],
+  });
+
+  test("дата — сегодняшний раз, статус остаётся статусом серии", () => {
+    const card = listCard(series, day);
+    expect([card.date, card.repeatDay, card.repeatStart, card.status]).toEqual([
+      day,
+      day,
+      "2026-12-01",
+      "open",
+    ]);
+    expect(cardDone(card)).toBe(false);
+  });
+
+  test("сегодняшний раз отмечен — карточка зачёркнута, серия открыта", () => {
+    const card = listCard({ ...series, repeatDone: [day] }, day);
+    expect(cardDone(card)).toBe(true);
+    expect(card.status).toBe("open");
+  });
+
+  test("разовое дело и кончившаяся серия — как есть", () => {
+    const one = task({ id: "o" });
+    expect(listCard(one, day)).toBe(one);
+    const over = { ...series, status: "done" };
+    expect(listCard(over, day)).toBe(over);
+    expect(cardDone(over)).toBe(true);
   });
 });

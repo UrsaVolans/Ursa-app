@@ -141,6 +141,37 @@ export function nextOccurrence(rule: RepeatRule, start: Day, from: Day): Day | n
   return null;
 }
 
+/**
+ * Раз серии для списков без выбранного дня — проект и «Входящие» (#334): сегодняшний,
+ * а если сегодня раза нет — ближайший впереди; впереди пусто — последний (серия дошла
+ * до конца). Перенесённые разы пропускаются. null — разов нет вовсе.
+ */
+export function currentOccurrence(task: RepeatTask, today: Day): Day | null {
+  if (!task.repeat || !task.date) return null;
+  const skip = new Set(task.repeatSkip ?? []);
+  let day = nextOccurrence(task.repeat, task.date, today);
+  while (day && skip.has(day)) day = nextOccurrence(task.repeat, task.date, addDays(day, 1));
+  if (day) return day;
+  const last = lastOccurrence(task.repeat, task.date);
+  if (last === null) return null;
+  for (let d = last; d >= task.date; d = addDays(d, -1)) {
+    if (onSchedule(task.repeat, task.date, d) && !skip.has(d)) return d;
+  }
+  return null;
+}
+
+/**
+ * Снять «сделано» с серии в «Завершено» (#334). Серия, которую правило ещё не закончило
+ * (или чей последний раз — сегодня и позже), открывается снова, а отметка последнего раза
+ * снимается. null — серия целиком в прошлом: это история, её не трогаем.
+ */
+export function reopenedSeries(task: RepeatTask, today: Day): { repeatDone: Day[] } | null {
+  if (!task.repeat || !task.date) return null;
+  const last = lastOccurrence(task.repeat, task.date);
+  if (last !== null && last < today) return null;
+  return { repeatDone: (task.repeatDone ?? []).filter((d) => d !== last) };
+}
+
 /** Показывать ли дело с повтором в этот день: раз есть и его не перенесли. */
 export function repeatShownOn(task: RepeatTask, day: Day): boolean {
   if (!task.repeat || !task.date) return false;

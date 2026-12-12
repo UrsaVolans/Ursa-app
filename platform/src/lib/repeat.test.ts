@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   cleanRule,
+  currentOccurrence,
   editFromDay,
   editedSeriesState,
   lastOccurrence,
@@ -10,6 +11,7 @@ import {
   planRepeatEdit,
   presetOf,
   presetRule,
+  reopenedSeries,
   repeatLabel,
   seriesOver,
   repeatShownOn,
@@ -286,5 +288,52 @@ describe("правка серии: прошлое остаётся, меняет
       repeat: { unit: "day", every: 1, until: "2026-12-08" },
     };
     expect(planRepeatEdit(over, over.repeat, TODAY)).toEqual({ kind: "inPlace" });
+  });
+});
+
+describe("раз серии в списках без выбранного дня (#334)", () => {
+  const weekly: RepeatRule = { unit: "week", every: 1, weekdays: [0] };
+
+  test("сегодня есть раз — он; нет — ближайший впереди", () => {
+    expect(currentOccurrence({ date: MON, repeat: daily }, "2026-12-12")).toBe("2026-12-12");
+    expect(currentOccurrence({ date: MON, repeat: weekly }, "2026-12-12")).toBe("2026-12-14");
+  });
+
+  test("серия ещё не началась — первый раз", () => {
+    expect(currentOccurrence({ date: "2026-12-20", repeat: daily }, "2026-12-12")).toBe(
+      "2026-12-20",
+    );
+  });
+
+  test("перенесённый раз пропускается", () => {
+    const task = { date: MON, repeat: daily, repeatSkip: ["2026-12-12"] };
+    expect(currentOccurrence(task, "2026-12-12")).toBe("2026-12-13");
+  });
+
+  test("впереди пусто — последний не перенесённый; без повтора — нет", () => {
+    const repeat: RepeatRule = { unit: "day", every: 1, until: "2026-12-10" };
+    expect(currentOccurrence({ date: MON, repeat }, "2026-12-12")).toBe("2026-12-10");
+    expect(currentOccurrence({ date: MON, repeat, repeatSkip: ["2026-12-10"] }, "2026-12-12")).toBe(
+      "2026-12-09",
+    );
+    expect(currentOccurrence({ date: MON, repeat: null }, "2026-12-12")).toBeNull();
+  });
+});
+
+describe("снять «сделано» с серии из «Завершено» (#334)", () => {
+  test("бесконечная серия открывается снова, отметки не трогаются", () => {
+    const task = { date: MON, repeat: daily, repeatDone: [MON, "2026-12-08"] };
+    expect(reopenedSeries(task, "2026-12-12")).toEqual({ repeatDone: [MON, "2026-12-08"] });
+  });
+
+  test("последний раз сегодня — с него снимается отметка", () => {
+    const repeat: RepeatRule = { unit: "day", every: 1, until: "2026-12-12" };
+    const task = { date: MON, repeat, repeatDone: [MON, "2026-12-12"] };
+    expect(reopenedSeries(task, "2026-12-12")).toEqual({ repeatDone: [MON] });
+  });
+
+  test("серия целиком в прошлом — это история, не трогаем", () => {
+    const repeat: RepeatRule = { unit: "day", every: 1, until: "2026-12-10" };
+    expect(reopenedSeries({ date: MON, repeat, repeatDone: [MON] }, "2026-12-12")).toBeNull();
   });
 });
