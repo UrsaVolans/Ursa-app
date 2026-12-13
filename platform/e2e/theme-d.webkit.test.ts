@@ -69,6 +69,32 @@ test("тема D: небо над шапкой, панель — стекло в
   expect(look.sky).toContain("frost-sky");
 });
 
+test("тема D: вариант «картинка на фоне» — небо на весь экран под стеклом", async () => {
+  const look = () =>
+    page.evaluate(() => ({
+      back: getComputedStyle(document.body, "::before").backgroundImage,
+      sky: getComputedStyle(
+        document.querySelector('[data-slot="today-screen"] [data-slot="sky"]')!,
+        "::before",
+      ).display,
+    }));
+  const pick = async (value: string) => {
+    await page.evaluate((v) => {
+      localStorage.setItem("lifeapp.v.frostBack", v);
+      window.dispatchEvent(new CustomEvent("ursa:variant"));
+    }, value);
+    await page.locator(`[data-slot="today-screen"][data-back="${value}"]`).waitFor();
+  };
+
+  await pick("full");
+  expect((await look()).back).toContain("frost-sky");
+  expect((await look()).sky).toBe("none");
+
+  await pick("top");
+  expect((await look()).back).toBe("none");
+  expect((await look()).sky).not.toBe("none");
+});
+
 test("тема B снова прежняя: без неба и панели-стекла", async () => {
   await chooseTheme("Тема B");
   await page.locator("html[data-skin=B]").waitFor();
