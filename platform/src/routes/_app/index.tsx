@@ -1,11 +1,14 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
+import { useVariant } from "~/components/settings/use-variant";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/components/today/day-logs";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
+import { DaySummary } from "~/components/today/day-summary";
+import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
@@ -38,6 +41,7 @@ function Today() {
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [frostBack] = useVariant("frostBack");
   const { mode, setMode } = useGroupMode();
   const calendar = useCalendarSlide();
   const now = today();
@@ -121,6 +125,7 @@ function Today() {
     <section
       aria-label="Сегодня"
       data-slot="today-screen"
+      data-back={frostBack}
       data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
       inert={calendar.phase !== "closed"}
     >
@@ -138,6 +143,16 @@ function Today() {
         />
         <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
       </div>
+      <SummaryPulldown>
+        <DaySummary
+          day={selected}
+          tasks={board.tasks}
+          habits={board.habits}
+          marks={board.habitMarksById}
+          projects={board.projects}
+          spheres={board.spheres}
+        />
+      </SummaryPulldown>
       <div data-slot="panel">
         <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
         {filter === "notes" ? (

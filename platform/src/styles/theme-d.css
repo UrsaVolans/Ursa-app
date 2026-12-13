@@ -105,6 +105,30 @@
   backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
 }
+/* Вариант «картинка на весь фон» (Настройки → «Фон «Сегодня» в теме D», src/lib/variants.ts).
+   Картинка — отдельным слоем position: fixed: background-attachment: fixed iPhone не умеет.
+   :where() не поднимает вес правила, поэтому запасной вид внизу файла по-прежнему сильнее. */
+[data-skin="D"] body:has([data-slot="today-screen"][data-back="full"])::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
+  pointer-events: none;
+}
+[data-skin="D"] [data-slot="today-screen"][data-back="full"] [data-slot="sky"]::before {
+  display: none;
+}
+[data-skin="D"] :where([data-slot="today-screen"][data-back="full"]) [data-slot="panel"] {
+  background: var(--frost-full-fill);
+  border-color: var(--frost-full-edge);
+  box-shadow: var(--frost-full-card);
+  backdrop-filter: var(--frost-full-glass);
+  -webkit-backdrop-filter: var(--frost-full-glass);
+}
 /* Пока идёт таймер (timer.css), место под пилюлю — внизу панели: у колонки отступ здесь снят */
 html[data-timing][data-skin="D"] [data-slot="panel"] {
   padding-bottom: calc(
