@@ -15,7 +15,7 @@ function browserStore(): Store | null {
 }
 
 export function parseDayFilter(raw: string | null | undefined): DayFilter {
-  if (raw === "tasks" || raw === "habits" || raw === "all") return raw;
+  if (raw === "tasks" || raw === "habits" || raw === "notes" || raw === "all") return raw;
   return "all";
 }
 

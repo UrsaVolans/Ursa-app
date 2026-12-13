@@ -1,11 +1,14 @@
 // Тост — короткая надпись внизу экрана на 2,4 секунды, как toast() в прототипе (app/js/today.js).
 // Звать можно откуда угодно: toast("Текст").
+// С отменой: toast("Заметка удалена", { action: { label: "Вернуть", run } }) — висит дольше.
 import { useSyncExternalStore } from "react";
 import { cn } from "~/lib/utils";
 
 const SHOW_MS = 2400;
+const ACTION_MS = 4800;
 
-type State = { text: string; on: boolean };
+type ToastAction = { label: string; run: () => void };
+type State = { text: string; on: boolean; action?: ToastAction };
 let state: State = { text: "", on: false };
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -15,10 +18,17 @@ function set(next: State) {
   for (const l of listeners) l();
 }
 
-export function toast(text: string) {
-  set({ text, on: true });
+export function toast(text: string, opts?: { action?: ToastAction }) {
+  set({ text, on: true, action: opts?.action });
   clearTimeout(timer);
-  timer = setTimeout(() => set({ ...state, on: false }), SHOW_MS);
+  timer = setTimeout(() => set({ ...state, on: false }), opts?.action ? ACTION_MS : SHOW_MS);
+}
+
+function runAction() {
+  const a = state.action;
+  clearTimeout(timer);
+  set({ ...state, on: false, action: undefined });
+  a?.run();
 }
 
 const subscribe = (l: () => void) => {
@@ -44,6 +54,17 @@ export function Toaster() {
       )}
     >
       {s.text}
+      {s.action ? (
+        <button
+          type="button"
+          data-slot="toast-action"
+          tabIndex={s.on ? 0 : -1}
+          className={cn("ml-sp-6 font-bold text-white underline", s.on && "pointer-events-auto")}
+          onClick={runAction}
+        >
+          {s.action.label}
+        </button>
+      ) : null}
     </div>
   );
 }

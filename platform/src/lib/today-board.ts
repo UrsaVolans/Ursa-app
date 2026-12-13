@@ -12,7 +12,8 @@ export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
 export const PARTS = ["Утро", "День", "Вечер", "Любое время"] as const;
 
-export type DayFilter = "all" | "tasks" | "habits";
+/** «Заметки» — заметки дня вместо дел и привычек (Variant 2). */
+export type DayFilter = "all" | "tasks" | "habits" | "notes";
 
 export type BoardTask = {
   itemKind?: "task";

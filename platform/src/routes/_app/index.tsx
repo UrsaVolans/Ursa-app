@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
-import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-logs";
+import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/components/today/day-logs";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
@@ -135,50 +135,60 @@ function Today() {
       />
       <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
       <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
-      <TodayGroups
-        day={selected}
-        mode={mode}
-        filter={filter}
-        tasks={board.tasks}
-        habits={board.habits}
-        habitMarks={board.habitMarksById}
-        projects={board.projects}
-        spheres={board.spheres}
-        minutesByTask={board.minutesByTask}
-        dragEnabled={actions.cloud.ok}
-        onToggleDone={actions.toggleDone}
-        onOpenTask={openEdit}
-        onOpenHabit={openHabit}
-        onHabitTap={onHabitTap}
-        onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-        onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-        onNewTask={openNew}
-        onNewHabit={openNewHabit}
-        onDrop={onDrop}
-      />
-      {filter === "habits" ? (
-        <div className="mt-sp-3 flex justify-center">
-          <Pill asChild className="text-ink no-underline">
-            <Link to="/habits" data-all-habits="">
-              <Icon name="repeat" size={18} stroke={2} />
-              Все привычки
-            </Link>
-          </Pill>
-        </div>
-      ) : null}
-      <DayTotal
-        day={selected}
-        tasks={board.tasks}
-        projects={board.projects}
-        spheres={board.spheres}
-        timeEntries={board.timeEntries}
-        hidden={filter === "habits"}
-      />
-      <DayLogs
-        day={selected}
-        hidden={filter === "habits"}
-        onOpen={(id) => setNoteSheet({ mode: "edit", id })}
-      />
+      {filter === "notes" ? (
+        <DayNotesList
+          day={selected}
+          onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+          onNew={() => setNoteSheet({ mode: "new", day: selected })}
+        />
+      ) : (
+        <>
+          <TodayGroups
+            day={selected}
+            mode={mode}
+            filter={filter}
+            tasks={board.tasks}
+            habits={board.habits}
+            habitMarks={board.habitMarksById}
+            projects={board.projects}
+            spheres={board.spheres}
+            minutesByTask={board.minutesByTask}
+            dragEnabled={actions.cloud.ok}
+            onToggleDone={actions.toggleDone}
+            onOpenTask={openEdit}
+            onOpenHabit={openHabit}
+            onHabitTap={onHabitTap}
+            onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+            onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+            onNewTask={openNew}
+            onNewHabit={openNewHabit}
+            onDrop={onDrop}
+          />
+          {filter === "habits" ? (
+            <div className="mt-sp-3 flex justify-center">
+              <Pill asChild className="text-ink no-underline">
+                <Link to="/habits" data-all-habits="">
+                  <Icon name="repeat" size={18} stroke={2} />
+                  Все привычки
+                </Link>
+              </Pill>
+            </div>
+          ) : null}
+          <DayTotal
+            day={selected}
+            tasks={board.tasks}
+            projects={board.projects}
+            spheres={board.spheres}
+            timeEntries={board.timeEntries}
+            hidden={filter === "habits"}
+          />
+          <DayLogs
+            day={selected}
+            hidden={filter === "habits"}
+            onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+          />
+        </>
+      )}
       <InboxSheet
         open={inboxOpen}
         onOpenChange={setInboxOpen}

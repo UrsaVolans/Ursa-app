@@ -380,6 +380,38 @@
     overflow-wrap: anywhere;
   }
 
+  /* Variant 2: фильтр «Заметки» — строки «14:32 первая строка» на карточке */
+  [data-slot="daynotes"] {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--r);
+    background: var(--card);
+    box-shadow: var(--sh);
+    overflow: hidden;
+  }
+  [data-slot="daynote"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    width: 100%;
+    min-height: var(--btn-l);
+    padding: var(--sp-4) var(--sp-7);
+    text-align: left;
+    font-size: var(--fs-body);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  [data-slot="daynote"] + [data-slot="daynote"] {
+    border-top: 1px solid var(--soft);
+  }
+  [data-slot="daynote-text"] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Шторка дела (П5.5) — app/css/base.css .datechip / .icchip / .hm */
   [data-slot="sheet-title-hidden"] {
     position: absolute;

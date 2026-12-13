@@ -4,7 +4,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Button, Round } from "~/components/ui/button";
-import { confirm } from "~/components/ui/confirm";
 import { Textarea } from "~/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
@@ -12,7 +11,7 @@ import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
 import { clockTime, type Day } from "~/lib/dates";
-import { dayLogsOf } from "~/lib/day-logs";
+import { dayLogsOf, firstLine, hasMore } from "~/lib/day-logs";
 import { newId } from "~/lib/id";
 
 /** Что создать из «+» на «Сегодня» — общий переключатель трёх шторок. */
@@ -59,6 +58,59 @@ export function DayLogs({
         </button>
       ))}
     </section>
+  );
+}
+
+/**
+ * Фильтр «Заметки» на «Сегодня» (Variant 2): заметки дня вместо дел и привычек.
+ * Шапка как у части дня с «+»; строка — время и первая строка; тап открывает шторку заметки.
+ */
+export function DayNotesList({
+  day,
+  onOpen,
+  onNew,
+}: {
+  day: Day;
+  onOpen: (id: string) => void;
+  onNew: () => void;
+}) {
+  const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
+  return (
+    <div data-slot="parts" data-mode="notes">
+      <div data-slot="part" data-g="notes">
+        <div data-slot="parthead">
+          <h2>
+            ЗАМЕТКИ ДНЯ
+            <span data-slot="count">{logs.length || ""}</span>
+          </h2>
+          <Round size="m" data-slot="part-new" aria-label="Новая заметка" onClick={onNew}>
+            <Icon name="plus" size={18} stroke={2} />
+          </Round>
+        </div>
+        {logs.length ? (
+          <div data-slot="daynotes" role="list">
+            {logs.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                role="listitem"
+                data-slot="daynote"
+                onClick={() => onOpen(l.id)}
+              >
+                <span data-slot="daylog-time">{l.time}</span>
+                <span data-slot="daynote-text">
+                  {firstLine(l.text)}
+                  {hasMore(l.text) ? "…" : ""}
+                </span>
+                <Icon name="chevronDown" size={16} className="-rotate-90 text-ink3" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p data-slot="nowhint">Заметок за этот день нет — добавь через «+»</p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -128,18 +180,19 @@ function DayLogForm({
     onClose();
   };
 
-  const onDelete = async () => {
+  // Удаление сразу, с «Вернуть» в тосте (Variant 2): заметка возвращается копией с тем же
+  // днём, временем и текстом — сервер удалённые записи заметок не оживляет.
+  const onDelete = () => {
     if (!editing) return;
     onClose();
-    const ok = await confirm({
-      title: "Удалить заметку?",
-      text: "Заметка уйдёт из дня. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
-      danger: true,
-    });
-    if (!ok) return;
+    const { day, time, text: was } = editing;
     logs.remove(editing.id);
-    toast("Заметка удалена");
+    toast("Заметка удалена", {
+      action: {
+        label: "Вернуть",
+        run: () => logs.save({ id: newId(), day, time, text: was }),
+      },
+    });
   };
 
   return (
@@ -175,7 +228,7 @@ function DayLogForm({
               </Round>
             </MenuTrigger>
             <MenuContent label="Ещё" size="s" align="end">
-              <MenuItem danger onSelect={() => void onDelete()}>
+              <MenuItem danger onSelect={onDelete}>
                 <Icon name="trash" size={20} />
                 <span>Удалить</span>
               </MenuItem>
