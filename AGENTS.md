@@ -55,7 +55,7 @@
 | `src/components/diary/` | «Дневник»: лента дней, карточка дня с ♡, шторка записи |
 | `src/components/settings/` | Шторка настроек, раздел «Агенты» |
 | `src/components/feedback/` | Шторка «Идея или баг» |
-| `src/components/shell/` | Нижняя панель, «потянуть вниз» |
+| `src/components/shell/` | Нижняя панель, «потянуть вниз», таймер с плавающей пилюлей (`timer`, логика — `lib/timer.ts`) |
 | `src/components/icons/` | Значки (`paths.ts`; новые из Lucide — `lucide.ts`, #95), компонент `Icon`, выбор значка |
 | `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `habits` (и серия, клетки тепловой карты), `heat-view` (вид карты), `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `day-logs` (заметки дня), `calendar` (месяцы календаря, сетка с понедельника), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм), `sphere-activity` (периоды и «N из M дней» экрана сферы), `diary` (лента и подсказки дневника), `row-info` (подписи строк «Сегодня»: «перенесено N×», серия), `variants` (спорные варианты Variant 2 на устройстве, переключатели в «Настройках»), `day-summary` (сводка дня: серия, неделя, пружина шторки), `sphere-wheel` (колесо баланса и звёзды за неделю) |
 | `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
