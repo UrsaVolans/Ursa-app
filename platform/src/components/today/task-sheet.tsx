@@ -79,6 +79,9 @@ export type TaskSheetTarget =
       /** null — «когда-нибудь» (из входящих). */
       date?: Day | null;
       from?: "inbox";
+      /** Текст из другой шторки при переключении на «Дело» (#338). */
+      title?: string;
+      note?: string;
     }
   | { mode: "edit"; taskId: string; day: Day; from?: "inbox" };
 
@@ -225,8 +228,12 @@ function TaskSheetForm({
   const ordered0 = orderSheetSpheres(liveIds, new Set(initialSelected), recentFromTasks);
 
   const [kind, setKind] = useState<"task" | "habit">("task");
-  const [title, setTitle] = useState(editing?.title ?? "");
-  const [note, setNote] = useState(editing?.note ?? "");
+  const [title, setTitle] = useState(
+    editing?.title ?? (target.mode === "new" ? (target.title ?? "") : ""),
+  );
+  const [note, setNote] = useState(
+    editing?.note ?? (target.mode === "new" ? (target.note ?? "") : ""),
+  );
   const [part, setPart] = useState<PartKey>(
     (editing?.dayPart as PartKey | undefined) ||
       (target.mode === "new" ? target.part : undefined) ||

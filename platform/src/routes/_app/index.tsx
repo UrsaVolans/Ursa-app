@@ -18,6 +18,7 @@ import { Pill } from "~/components/ui/button";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
+import { taskPresetFromText } from "~/lib/task-sheet";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // «Сегодня»: шапка, полоса дней (П5.3), группировки и drag (П5.6), шторка дела (П5.5),
@@ -218,6 +219,7 @@ function Today() {
             part: preset.part,
             sphereIds: preset.sphereIds,
             projectId: preset.projectId,
+            title: preset.title,
           });
         }}
         onSwitchToNote={(preset) => {
@@ -238,6 +240,7 @@ function Today() {
               part,
               sphereIds: preset.sphereIds,
               projectId: preset.projectId,
+              ...taskPresetFromText(preset.title),
             });
           } else {
             setHabitSheet({

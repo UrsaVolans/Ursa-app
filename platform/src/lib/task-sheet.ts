@@ -88,3 +88,19 @@ export function nextOrderInPart(
 }
 
 export { PART_KEYS, PARTS };
+
+/** Длина названия дела — как в Zod-схеме tasks.title. */
+export const TASK_TITLE_MAX = 200;
+
+/**
+ * Текст из другой шторки («Заметка → Дело», #338) — в название и описание дела, ничего не теряя:
+ * первая строка (до 200 знаков) — название, остальное — описание.
+ */
+export function taskPresetFromText(text: string): { title: string; note: string } {
+  const clean = text.trim();
+  const nl = clean.indexOf("\n");
+  const firstLine = (nl === -1 ? clean : clean.slice(0, nl)).trimEnd();
+  const title = firstLine.slice(0, TASK_TITLE_MAX).trimEnd();
+  const note = clean.slice(title.length).trim();
+  return { title, note };
+}

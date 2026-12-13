@@ -3,6 +3,7 @@ import {
   dateForWhen,
   nextOrderInPart,
   orderSheetSpheres,
+  taskPresetFromText,
   visibleSheetSpheres,
   whenKeyOf,
 } from "./task-sheet";
@@ -44,5 +45,26 @@ describe("порядок в части дня", () => {
     ];
     expect(nextOrderInPart(tasks, "2026-12-08", "morning")).toBe(6);
     expect(nextOrderInPart(tasks, "2026-12-08", "morning", "2")).toBe(3);
+  });
+});
+
+describe("текст из другой шторки (#338)", () => {
+  test("короткий — в название", () => {
+    expect(taskPresetFromText("  купить хлеб ")).toEqual({ title: "купить хлеб", note: "" });
+  });
+  test("несколько строк — первая в название, остальное в описание", () => {
+    expect(taskPresetFromText("позвонить\nспросить про сроки\nи цену")).toEqual({
+      title: "позвонить",
+      note: "спросить про сроки\nи цену",
+    });
+  });
+  test("длинная строка — хвост не теряется", () => {
+    const long = "а".repeat(250);
+    const { title, note } = taskPresetFromText(long);
+    expect(title).toHaveLength(200);
+    expect(title + note).toBe(long);
+  });
+  test("пусто", () => {
+    expect(taskPresetFromText("   ")).toEqual({ title: "", note: "" });
   });
 });
