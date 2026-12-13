@@ -40,15 +40,15 @@ export const VARIANTS = {
     ],
     fallback: "default",
   },
-  frostBack: {
-    key: "lifeapp.v.frostBack",
-    title: "Фон «Сегодня» в теме D",
-    hint: "Как сейчас — небо только сверху; картинка — небо на весь экран под стеклом",
+  spheresView: {
+    key: "lifeapp.v.spheresView",
+    title: "Шторка «Сфер»",
+    hint: "Какой вид открывать первым: колесо баланса или звёзды; в самой шторке тоже можно переключить",
     options: [
-      { value: "top", label: "Как сейчас" },
-      { value: "full", label: "Картинка на фоне" },
+      { value: "wheel", label: "Колесо" },
+      { value: "stars", label: "Звёзды" },
     ],
-    fallback: "top",
+    fallback: "wheel",
   },
 } as const satisfies Record<string, VariantDef>;
 

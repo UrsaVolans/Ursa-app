@@ -212,8 +212,8 @@
     height: var(--btn-l);
     border-radius: 50%;
     background: var(--pcard-glass);
-    backdrop-filter: blur(var(--pcard-blur));
     -webkit-backdrop-filter: blur(var(--pcard-blur));
+    backdrop-filter: blur(var(--pcard-blur));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -259,8 +259,8 @@
     height: var(--btn-l);
     border-radius: 50%;
     background: var(--pcard-glass);
-    backdrop-filter: blur(var(--pcard-blur));
     -webkit-backdrop-filter: blur(var(--pcard-blur));
+    backdrop-filter: blur(var(--pcard-blur));
   }
   [data-slot="pcard"] .pstat {
     display: flex;
@@ -794,8 +794,8 @@
     height: var(--btn-l);
     border-radius: 50%;
     background: var(--pcard-glass);
-    backdrop-filter: blur(var(--pcard-blur));
     -webkit-backdrop-filter: blur(var(--pcard-blur));
+    backdrop-filter: blur(var(--pcard-blur));
   }
   [data-slot="pjcover"].light .ppill,
   [data-slot="pjcover"].lightcover .ppill {

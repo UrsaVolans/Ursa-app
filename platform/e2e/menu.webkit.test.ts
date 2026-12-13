@@ -38,6 +38,10 @@ test("вкладка «Меню»: плитки и переход к привы�
   await page.waitForURL(BASE + "/habits");
   await page.getByRole("heading", { level: 1, name: "Все привычки" }).waitFor();
   expect(await nav.getByRole("link", { name: "Меню" }).getAttribute("aria-current")).toBe("page");
+
+  // «Назад» — туда, откуда пришли
+  await page.getByRole("link", { name: "Назад" }).click();
+  await page.waitForURL(BASE + "/menu");
 }, 45_000);
 
 test("«Входящие» открывают шторку; «скоро» ничего не открывают", async () => {

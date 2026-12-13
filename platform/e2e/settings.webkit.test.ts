@@ -30,8 +30,9 @@ test("шестерёнка открывает настройки: темы, св
   await page.getByRole("button", { name: "Настройки" }).click();
   await page.getByRole("heading", { level: 3, name: "Настройки" }).waitFor();
 
-  const themeB = page.getByRole("button", { name: "Тема B" });
-  expect(await themeB.getAttribute("aria-pressed")).toBe("true");
+  const themeD = page.getByRole("button", { name: "Тема D" });
+  expect(await themeD.getAttribute("aria-pressed")).toBe("true");
+  expect(await page.getByRole("button", { name: /^Тема [BC]$/ }).count()).toBe(0);
   await page.getByText(/Записей: \d+/).waitFor();
   expect(await page.getByText("Последний бэкап: ещё не было").isVisible()).toBe(true);
 
@@ -49,8 +50,8 @@ test("шестерёнка открывает настройки: темы, св
   expect(dump.app).toBe("Ursa App");
   expect(dump.data.spheres.length).toBeGreaterThan(0);
 
-  // Вернуть тему B, чтобы другие проверки смотрели привычный вид
-  await page.getByRole("button", { name: "Тема B" }).click();
-  await page.locator('html[data-skin="B"]').waitFor();
+  // Вернуть тему по умолчанию для остальных проверок
+  await page.getByRole("button", { name: "Тема D" }).click();
+  await page.locator('html[data-skin="D"]').waitFor();
   await page.getByRole("button", { name: "Закрыть" }).click();
 }, 45_000);
