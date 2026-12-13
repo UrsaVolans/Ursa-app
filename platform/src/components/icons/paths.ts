@@ -117,6 +117,8 @@ export const UI_ICONS = {
   // Таймер (Variant 2): запуск и пауза
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pause: '<path d="M9 5.5v13M15 5.5v13"/>',
+  // Заметка у дела (Variant 2, вариант Б) — sticky-note из Lucide (ISC, см. lucide.ts)
+  note: '<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/>',
   timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.5M10 3h4"/>',
   checks: '<path d="m3 13 4 4 8-9M11 16l1 1 8-9"/>',
   repeat: '<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>',

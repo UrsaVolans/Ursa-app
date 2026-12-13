@@ -7,10 +7,12 @@ import { useTapOrHold } from "~/components/today/use-tap-or-hold";
 import type { Day } from "~/lib/dates";
 import { today } from "~/lib/dates";
 import { fmtNum } from "~/lib/format";
+import { streakShort } from "~/lib/row-info";
 import {
   habitCount,
   habitCounted,
   habitDayPercent,
+  habitStreak,
   habitDone,
   habitSlip,
   habitStep,
@@ -59,6 +61,7 @@ export function HabitCard({
   );
   const todayDay = today();
   const week = habitWeek(day);
+  const streak = streakShort(habitStreak(habitAsFull(habit), marks, todayDay).current, habit.dir);
   const valRef = useRef<HTMLButtonElement>(null);
   const tap = useCallback(() => onTap(), [onTap]);
   const hold = useCallback(() => onOpenMark(), [onOpenMark]);
@@ -105,6 +108,7 @@ export function HabitCard({
           {project && !project.deletedAt ? (
             <span data-slot="meta">{project.title.trim() || "Без названия"}</span>
           ) : null}
+          {streak ? <span data-slot="tinfo">{streak}</span> : null}
         </button>
         {habit.habitKind === "time" && habit.dir !== "quit" && !done && day === todayDay ? (
           <RowTimerButton

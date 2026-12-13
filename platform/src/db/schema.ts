@@ -273,7 +273,7 @@ export const diary = ursa.table("diary", {
 /** Настройки — одна строка с id = 'main'. */
 export const settings = ursa.table("settings", {
   ...record,
-  theme: text().$type<"A" | "B" | "C">().notNull().default("B"),
+  theme: text().$type<"A" | "B" | "C" | "D">().notNull().default("B"),
   // Группировка «Сегодня» и день, когда её выбрали (утром снова части дня).
   groupMode: jsonb().$type<{ m: string; day: string; at: string }>(),
   showRating: boolean().notNull().default(false),
