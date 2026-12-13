@@ -13,7 +13,7 @@ import {
 import { refreshAll, useCloud, useCollection, useRecords } from "~/data/use-data";
 import { fmtTime } from "~/lib/format";
 import { SCHEMA, exportFileName, importConfirmText, planTotal } from "~/lib/snapshot";
-import { type Skin, applySkin, DEFAULT_SKIN, isSkin } from "~/lib/skin";
+import { type Skin, applySkin, DEFAULT_SKIN, isSkin, SKINS } from "~/lib/skin";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Sheet } from "~/components/ui/sheet";
@@ -207,7 +207,7 @@ export function SettingsSheet({
     <Sheet open={open} onOpenChange={onOpenChange} title="Настройки">
       <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Тема</p>
       <div data-slot="themes">
-        {(["A", "B", "C"] as const).map((id) => (
+        {SKINS.map((id) => (
           <button
             key={id}
             type="button"

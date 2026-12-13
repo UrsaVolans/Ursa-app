@@ -2,7 +2,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
-import { THEME_COLOR, currentSkin } from "~/lib/skin";
+import { currentSkin, themeColorOf } from "~/lib/skin";
 import { ConfirmHost } from "~/components/ui/confirm";
 import { Toaster } from "~/components/ui/toast";
 import appCss from "~/styles/app.css?url";
@@ -10,7 +10,7 @@ import appCss from "~/styles/app.css?url";
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Тема из настроек — до отрисовки, чтобы страница сразу пришла в своей теме.
   beforeLoad: async () => ({ skin: await currentSkin() }),
-  head: () => ({
+  head: ({ match }) => ({
     // Как в <head> прототипа (app/index.html): иконки, манифест, вид на экране «Домой».
     meta: [
       { charSet: "utf-8" },
@@ -19,8 +19,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Ursa" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "theme-color", content: THEME_COLOR },
+      // Тема D: сверху ночное небо — панель телефона в его цвет, на экране «Домой» небо под ней
+      {
+        name: "apple-mobile-web-app-status-bar-style",
+        content: match.context.skin === "D" ? "black-translucent" : "default",
+      },
+      { name: "theme-color", content: themeColorOf(match.context.skin) },
     ],
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },

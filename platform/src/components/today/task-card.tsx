@@ -9,6 +9,7 @@ import { useVariant } from "~/components/settings/use-variant";
 import { Card } from "~/components/ui/card";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
+import { carriedText } from "~/lib/row-info";
 import type { GroupMode } from "~/lib/group-mode";
 import { type BoardProject, type BoardSphere, type BoardTask, cardDone } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
@@ -95,6 +96,11 @@ export function TaskCard({
             ) : null}
           </span>
           <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
+          {!done && carriedText(task.carriedCount) ? (
+            <span data-slot="tinfo" title="Сколько раз дело само переехало на следующий день">
+              {carriedText(task.carriedCount)}
+            </span>
+          ) : null}
           {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
         </div>
         {note && noteMode === "icon" ? <NoteButton text={note} /> : null}
