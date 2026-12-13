@@ -102,3 +102,36 @@ export function springStep(
   const done = Math.abs(y - target) < 0.3 && Math.abs(v) < 8;
   return done ? { y: target, v: 0, done } : { y, v, done };
 }
+
+// ---------- Этап 2: чей жест на панели «Сегодня» — шторки или прокрутки списка ----------
+
+/** Что было при касании: сводка открыта, список у самого верха, палец на ручке или фильтре. */
+export type PullStart = { open: boolean; atTop: boolean; zone: boolean };
+
+/**
+ * Решение по первым пикселям: «wait» — палец ещё не сдвинулся дальше slop; «pull» — тянем
+ * шторку; «pass» — не наш жест (прокрутка списка или свайп вбок). Открытую сводку двигает
+ * любой вертикальный жест; закрытую — только вниз и только с фильтра или со списка у верха.
+ */
+export function pullClaim(
+  dx: number,
+  dy: number,
+  start: PullStart,
+  slop = 6,
+): "wait" | "pull" | "pass" {
+  if (Math.abs(dx) <= slop && Math.abs(dy) <= slop) return "wait";
+  if (Math.abs(dx) > Math.abs(dy)) return "pass";
+  if (start.open) return "pull";
+  return dy > 0 && (start.zone || start.atTop) ? "pull" : "pass";
+}
+
+/**
+ * Скорость автопрокрутки списка (px/с), пока дело тащат у края: у верхнего края — вверх
+ * (минус), у нижнего — вниз; чем ближе к краю, тем быстрее. Вне полос у краёв — 0.
+ */
+export function edgeSpeed(y: number, top: number, bottom: number, edge: number, max: number) {
+  if (bottom - top < edge * 2) return 0;
+  if (y < top + edge) return -max * Math.min(1, (top + edge - y) / edge);
+  if (y > bottom - edge) return max * Math.min(1, (y - (bottom - edge)) / edge);
+  return 0;
+}

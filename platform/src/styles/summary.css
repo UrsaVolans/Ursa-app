@@ -1,14 +1,83 @@
 /* Шторка со сводкой дня на «Сегодня» (Variant 2) — components/today/summary-pulldown.tsx,
-   day-summary.tsx. Плитки — классы .glass в теме D (PR 361), в A/B/C — карточки темы. */
+   day-summary.tsx. Плитки — классы .glass в теме D (PR 361), в A/B/C — карточки темы.
+   Этап 2: экран «Сегодня» — на высоту окна. Шапка и полоса дней стоят на месте, страница
+   не прокручивается; прокручивается список в панели ([data-slot="today-scroll"]). Сводка
+   лежит под панелью; шторка сдвигает панель transform-ом, а сводку открывает высотой
+   её обрезки (summary-box) — список при этом не перерисовывается. */
 @layer components {
+  /* Окно не прокручивается и не тянется резинкой: тянется только шторка */
+  html:has([data-slot="today-screen"]) {
+    overscroll-behavior-y: none;
+  }
+  [data-slot="app"]:has(> [data-slot="view"] > [data-slot="today-screen"]) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    padding-bottom: 0;
+    /* Сдвинутая вниз панель не удлиняет страницу */
+    overflow-y: clip;
+  }
+  [data-slot="view"]:has(> [data-slot="today-screen"]),
+  [data-slot="today-screen"] {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  [data-slot="today-screen"] > [data-slot="sky"] {
+    flex: none;
+  }
+  [data-slot="today-screen"] > [data-slot="panel"] {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  [data-slot="panel"] > [data-slot="filters"] {
+    flex: none;
+  }
+  /* Список дня: прокручивается сам. Поля по бокам — чтобы тени карточек не обрезались;
+     снизу — место под нижнюю панель (раньше это был отступ всей колонки) */
+  [data-slot="today-scroll"] {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    margin: 0 calc(-1 * var(--sp-8));
+    padding: 0 var(--sp-8) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
+  }
+  /* Пока идёт таймер — ещё место под пилюлю (timer.css) */
+  html[data-timing] [data-slot="today-scroll"] {
+    padding-bottom: calc(
+      env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
+    );
+  }
+
+  /* Сводка под панелью: в потоке места не занимает, видна в щели над сдвинутой панелью */
+  [data-slot="summary-dock"] {
+    position: relative;
+    z-index: 0;
+    flex: none;
+    height: 0;
+  }
   [data-slot="summary-box"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 0;
     overflow: hidden;
-    /* под шторкой поля нет: высоту ставит пружина */
+    /* высоту ставит пружина */
   }
   [data-slot="summary-inner"] {
     padding-bottom: var(--sp-6);
     opacity: var(--p, 0);
+    /* Выше места над нижней панелью сводка не бывает (max-height ставит шторка) — прокрутка */
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
   [data-slot="summary-grip"] {
     display: flex;
@@ -16,6 +85,7 @@
     height: var(--sp-8);
     align-items: center;
     justify-content: center;
+    flex: none;
     margin: calc(-1 * var(--sp-4)) 0 var(--sp-3);
     touch-action: none;
     cursor: grab;

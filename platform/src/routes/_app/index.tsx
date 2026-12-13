@@ -26,7 +26,8 @@ import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // «Сегодня»: шапка, полоса дней (П5.3), группировки и drag (П5.6), шторка дела (П5.5),
 // входящие и автоперенос (П5.7), привычки (П5.12), кнопка «Все привычки» (11.3),
-// календарь месяца (#110).
+// календарь месяца (#110), шторка со сводкой дня (Variant 2): шапка на месте, список
+// прокручивается в панели (summary-pulldown.tsx).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -143,18 +144,27 @@ function Today() {
         />
         <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
       </div>
-      <SummaryPulldown>
-        <DaySummary
-          day={selected}
-          tasks={board.tasks}
-          habits={board.habits}
-          marks={board.habitMarksById}
-          projects={board.projects}
-          spheres={board.spheres}
-        />
-      </SummaryPulldown>
-      <div data-slot="panel">
-        <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
+      {/* Шторка (этап 2): сводка под панелью; в панели — ручка, фильтр и список,
+          который прокручивается сам — шапка и полоса дней стоят на месте */}
+      <SummaryPulldown
+        summary={
+          <DaySummary
+            day={selected}
+            tasks={board.tasks}
+            habits={board.habits}
+            marks={board.habitMarksById}
+            projects={board.projects}
+            spheres={board.spheres}
+          />
+        }
+        filters={
+          <DayFilterBar
+            value={filter}
+            onChange={setFilter}
+            onOpenInbox={() => setInboxOpen(true)}
+          />
+        }
+      >
         {filter === "notes" ? (
           <DayNotesList
             day={selected}
@@ -209,7 +219,7 @@ function Today() {
             />
           </>
         )}
-      </div>
+      </SummaryPulldown>
       <InboxSheet
         open={inboxOpen}
         onOpenChange={setInboxOpen}
