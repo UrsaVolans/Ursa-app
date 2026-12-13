@@ -68,6 +68,18 @@ function num(v: unknown): number | null {
   return null;
 }
 
+const SMALLINT_MIN = -32768;
+const SMALLINT_MAX = 32767;
+const INT_MAX = 2147483647;
+
+/** Целое в границах колонки базы; вне границ — null (#326: такое значение база не примет). */
+function intIn(v: unknown, min: number, max: number): number | null {
+  const n = num(v);
+  if (n == null) return null;
+  const r = Math.round(n);
+  return r >= min && r <= max ? r : null;
+}
+
 function bool(v: unknown, fallback: boolean): boolean {
   return typeof v === "boolean" ? v : fallback;
 }
@@ -498,26 +510,43 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
   const have = await haveNow(tx);
   const by = (coll: Coll) => items.filter((i) => i.coll === coll);
   let done = 0;
+  // Каждая запись — в своей точке сохранения (savepoint): то, что отвергла база (#326),
+  // откатывается одно, а остальная загрузка продолжается.
+  const keep = async (write: (sp: Tx) => Promise<unknown>): Promise<boolean> => {
+    try {
+      await tx.transaction(async (sp) => {
+        await write(sp);
+      });
+      return true;
+    } catch (e) {
+      console.warn("Загрузка из файла: запись пропущена", e instanceof Error ? e.message : e);
+      return false;
+    }
+  };
 
   for (const { record } of by("notes")) {
-    await tx
-      .insert(t.leftovers)
-      .values({ collection: "notes", id: record.id, data: record })
-      .onConflictDoUpdate({
-        target: [t.leftovers.collection, t.leftovers.id],
-        set: { data: record },
-      });
-    done++;
+    const ok = await keep((sp) =>
+      sp
+        .insert(t.leftovers)
+        .values({ collection: "notes", id: record.id, data: record })
+        .onConflictDoUpdate({
+          target: [t.leftovers.collection, t.leftovers.id],
+          set: { data: record },
+        }),
+    );
+    if (ok) done++;
   }
   for (const { record } of by("habitLogs")) {
-    await tx
-      .insert(t.leftovers)
-      .values({ collection: "habitLogs", id: record.id, data: record })
-      .onConflictDoUpdate({
-        target: [t.leftovers.collection, t.leftovers.id],
-        set: { data: record },
-      });
-    done++;
+    const ok = await keep((sp) =>
+      sp
+        .insert(t.leftovers)
+        .values({ collection: "habitLogs", id: record.id, data: record })
+        .onConflictDoUpdate({
+          target: [t.leftovers.collection, t.leftovers.id],
+          set: { data: record },
+        }),
+    );
+    if (ok) done++;
   }
 
   for (const { record } of by("spheres")) {
@@ -537,7 +566,10 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.spheres).values(row).onConflictDoUpdate({ target: t.spheres.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.spheres).values(row).onConflictDoUpdate({ target: t.spheres.id, set });
+    });
+    if (!ok) continue;
     have.spheres.add(record.id);
     done++;
   }
@@ -547,7 +579,10 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     if (data == null) continue;
     const row = { id: record.id, data, ...times(record, now) };
     const { id: _id, ...set } = row;
-    await tx.insert(t.photos).values(row).onConflictDoUpdate({ target: t.photos.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.photos).values(row).onConflictDoUpdate({ target: t.photos.id, set });
+    });
+    if (!ok) continue;
     have.photos.add(record.id);
     done++;
   }
@@ -567,7 +602,10 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.diary).values(row).onConflictDoUpdate({ target: t.diary.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.diary).values(row).onConflictDoUpdate({ target: t.diary.id, set });
+    });
+    if (!ok) continue;
     done++;
   }
 
@@ -587,7 +625,7 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       vision: str(record.vision) ?? "",
       icon: str(record.icon),
       cover: str(record.cover),
-      year: num(record.year) == null ? null : Math.round(num(record.year)!),
+      year: intIn(record.year, 1, 9999),
       deadline: dayOrNull(record.deadline),
       status: oneOf<ProjectStatus>(record.status, PROJECT_STATUSES, "active"),
       nextTaskId: nextTaskId && have.tasks.has(nextTaskId) ? nextTaskId : null,
@@ -598,9 +636,12 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...when,
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.projects).values(row).onConflictDoUpdate({ target: t.projects.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.projects).values(row).onConflictDoUpdate({ target: t.projects.id, set });
+      await putLinks(sp, record.id, sphereIdsOf(record.sphereIds), have.spheres, "projectId");
+    });
+    if (!ok) continue;
     have.projects.add(record.id);
-    await putLinks(tx, record.id, sphereIdsOf(record.sphereIds), have.spheres, "projectId");
     done++;
   }
 
@@ -617,7 +658,13 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.milestones).values(row).onConflictDoUpdate({ target: t.milestones.id, set });
+    const ok = await keep(async (sp) => {
+      await sp
+        .insert(t.milestones)
+        .values(row)
+        .onConflictDoUpdate({ target: t.milestones.id, set });
+    });
+    if (!ok) continue;
     done++;
   }
 
@@ -637,9 +684,9 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       orderN: num(record.orderN),
       status: oneOf<TaskStatus>(record.status, TASK_STATUSES, "open"),
       doneAt: stamp(record.doneAt),
-      rating: num(record.rating) == null ? null : Math.round(num(record.rating)!),
+      rating: intIn(record.rating, SMALLINT_MIN, SMALLINT_MAX),
       firstPlannedDate: dayOrNull(record.firstPlannedDate),
-      carriedCount: num(record.carriedCount) == null ? 0 : Math.round(num(record.carriedCount)!),
+      carriedCount: intIn(record.carriedCount, 0, INT_MAX) ?? 0,
       nowDay: dayOrNull(record.nowDay),
       repeat: repeatOf(record.repeat),
       repeatDone: daysOf(record.repeatDone),
@@ -647,18 +694,23 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.tasks).values(row).onConflictDoUpdate({ target: t.tasks.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.tasks).values(row).onConflictDoUpdate({ target: t.tasks.id, set });
+      await putLinks(sp, record.id, sphereIdsOf(record.sphereIds), have.spheres, "taskId");
+    });
+    if (!ok) continue;
     have.tasks.add(record.id);
-    await putLinks(tx, record.id, sphereIdsOf(record.sphereIds), have.spheres, "taskId");
     done++;
   }
 
   for (const next of nextTasks) {
     if (!have.tasks.has(next.nextTaskId)) continue;
-    await tx
-      .update(t.projects)
-      .set({ nextTaskId: next.nextTaskId, updatedAt: next.updatedAt })
-      .where(eq(t.projects.id, next.id));
+    await keep((sp) =>
+      sp
+        .update(t.projects)
+        .set({ nextTaskId: next.nextTaskId, updatedAt: next.updatedAt })
+        .where(eq(t.projects.id, next.id)),
+    );
   }
 
   for (const { record } of by("habits")) {
@@ -691,9 +743,12 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.habits).values(row).onConflictDoUpdate({ target: t.habits.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.habits).values(row).onConflictDoUpdate({ target: t.habits.id, set });
+      await putLinks(sp, record.id, sphereIdsOf(record.sphereIds), have.spheres, "habitId");
+    });
+    if (!ok) continue;
     have.habits.add(record.id);
-    await putLinks(tx, record.id, sphereIdsOf(record.sphereIds), have.spheres, "habitId");
     done++;
   }
 
@@ -710,7 +765,13 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.habitMarks).values(row).onConflictDoUpdate({ target: t.habitMarks.id, set });
+    const ok = await keep(async (sp) => {
+      await sp
+        .insert(t.habitMarks)
+        .values(row)
+        .onConflictDoUpdate({ target: t.habitMarks.id, set });
+    });
+    if (!ok) continue;
     done++;
   }
 
@@ -722,10 +783,13 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     const photoId = ref(record.photoId, have.photos);
     const row = { id: record.id, projectId, date, text, photoId, ...times(record, now) };
     const { id: _id, ...set } = row;
-    await tx
-      .insert(t.projectNotes)
-      .values(row)
-      .onConflictDoUpdate({ target: t.projectNotes.id, set });
+    const ok = await keep(async (sp) => {
+      await sp
+        .insert(t.projectNotes)
+        .values(row)
+        .onConflictDoUpdate({ target: t.projectNotes.id, set });
+    });
+    if (!ok) continue;
     done++;
   }
 
@@ -746,7 +810,10 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
-    await tx.insert(t.outbox).values(row).onConflictDoUpdate({ target: t.outbox.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.outbox).values(row).onConflictDoUpdate({ target: t.outbox.id, set });
+    });
+    if (!ok) continue;
     done++;
   }
 
@@ -760,7 +827,10 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     if (!day || !time || !text) continue;
     const row = { id: record.id, day, time, text, ...times(record, now) };
     const { id: _id, ...set } = row;
-    await tx.insert(t.dayLogs).values(row).onConflictDoUpdate({ target: t.dayLogs.id, set });
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.dayLogs).values(row).onConflictDoUpdate({ target: t.dayLogs.id, set });
+    });
+    if (!ok) continue;
     done++;
   }
 
@@ -771,20 +841,22 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       const createdAt = stamp(e.createdAt) ?? now;
       const updatedAt = stamp(e.updatedAt) ?? createdAt;
       const deletedAt = stamp(e.deletedAt);
-      await tx
-        .insert(t.timeEntries)
-        .values({
-          taskId: e.taskId,
-          day: e.day,
-          minutes: e.minutes,
-          createdAt,
-          updatedAt,
-          deletedAt,
-        })
-        .onConflictDoUpdate({
-          target: [t.timeEntries.taskId, t.timeEntries.day],
-          set: { minutes: e.minutes, createdAt, updatedAt, deletedAt },
-        });
+      await keep((sp) =>
+        sp
+          .insert(t.timeEntries)
+          .values({
+            taskId: e.taskId,
+            day: e.day,
+            minutes: e.minutes,
+            createdAt,
+            updatedAt,
+            deletedAt,
+          })
+          .onConflictDoUpdate({
+            target: [t.timeEntries.taskId, t.timeEntries.day],
+            set: { minutes: e.minutes, createdAt, updatedAt, deletedAt },
+          }),
+      );
     }
     done++;
   }

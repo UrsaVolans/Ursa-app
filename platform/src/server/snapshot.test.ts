@@ -177,4 +177,68 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
       }),
     ).rejects.toThrow("rollback");
   });
+
+  test("битые записи пропускаются, остальное загружается (#326)", async () => {
+    const db = appDb();
+    const broken: SnapshotFile = {
+      ...FIXTURE,
+      data: {
+        ...FIXTURE.data,
+        tasks: [
+          ...(FIXTURE.data.tasks ?? []),
+          // Оценка и перенос вне границ колонки — не роняют загрузку, а обнуляются.
+          {
+            id: "fx-task-big",
+            title: "Выдуманное большое",
+            status: "done",
+            rating: 40000,
+            carriedCount: 1e12,
+            ...stamps,
+          },
+        ],
+        projects: [
+          ...(FIXTURE.data.projects ?? []),
+          { id: "fx-project-year", title: "Выдуманный год", year: 1e12, ...stamps },
+        ],
+        // Несуществующий день — пропускается, настоящий остаётся.
+        timeLogs: [
+          {
+            id: "2026-02",
+            days: { "2026-02-30": { "fx-task-1": 15 }, "2026-02-27": { "fx-task-1": 20 } },
+            ...stamps,
+          },
+        ],
+        // Вторая отметка на тот же день той же привычки — нарушает уникальный индекс.
+        habitMarks: [
+          { id: "fx-mark-1", habitId: "fx-habit-1", day: "2026-12-08", value: 1, ...stamps },
+          { id: "fx-mark-2", habitId: "fx-habit-1", day: "2026-12-08", value: 1, ...stamps },
+          { id: "fx-mark-3", habitId: "fx-habit-2", day: "2026-12-08", value: 1, ...stamps },
+        ],
+      },
+    };
+    await expect(
+      db.transaction(async (tx) => {
+        await wipeData(tx);
+        const plan = planImport(broken, {});
+        const done = await applyPlan(tx, plan.items, new Date("2026-12-08T12:00:00.000Z"));
+        // Пропущены конфликтующая отметка и две битые записи из FIXTURE (заметка дня, дневник).
+        expect(done).toBe(plan.items.length - 3);
+
+        const after = await loadSnapshot(tx, new Date("2026-12-08T12:00:00.000Z"));
+        expect(ids(after, "tasks")).toContain("fx-task-big");
+        expect(after.data.tasks?.find((t) => t.id === "fx-task-big")).toMatchObject({
+          rating: null,
+          carriedCount: 0,
+        });
+        expect(after.data.projects?.find((p) => p.id === "fx-project-year")?.year).toBeNull();
+        expect(ids(after, "habitMarks")).toEqual(["fx-mark-1", "fx-mark-3"]);
+        expect(after.data.timeLogs?.find((m) => m.id === "2026-02")?.days).toEqual({
+          "2026-02-27": { "fx-task-1": 20 },
+        });
+        expect(ids(after, "spheres")).toEqual(["fx-sphere-1", "fx-sphere-2"]);
+
+        throw new Error("rollback");
+      }),
+    ).rejects.toThrow("rollback");
+  });
 });
