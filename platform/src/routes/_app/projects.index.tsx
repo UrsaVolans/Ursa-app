@@ -58,58 +58,63 @@ function Projects() {
   return (
     <section aria-label="Проекты">
       <CloudNotice colls={["projects", "spheres"]} />
-      <div data-slot="top">
-        <h1>Проекты</h1>
-        {year !== cy ? (
-          <Round aria-label="Текущий год" onClick={() => selectYear(cy, { pop: true })}>
-            <Icon name="undo" size={22} stroke={2} />
-          </Round>
-        ) : null}
-        {projectCardVariant === "default" ? (
-          <div data-slot="viewsw" role="group" aria-label="Вид списка">
-            <Round
-              aria-label="Крупные карточки"
-              className="shadow-none aria-pressed:bg-ink"
-              aria-pressed={view === "big"}
-              onClick={() => setViewMode("big")}
-            >
-              <Icon name="viewBig" size={20} stroke={1.8} />
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        <div data-slot="top">
+          <h1>Проекты</h1>
+          {year !== cy ? (
+            <Round aria-label="Текущий год" onClick={() => selectYear(cy, { pop: true })}>
+              <Icon name="undo" size={22} stroke={2} />
             </Round>
-            <Round
-              aria-label="Сетка в две колонки"
-              className="shadow-none aria-pressed:bg-ink"
-              aria-pressed={view === "grid"}
-              onClick={() => setViewMode("grid")}
-            >
-              <Icon name="viewGrid" size={20} stroke={1.8} />
-            </Round>
-          </div>
-        ) : null}
+          ) : null}
+          {projectCardVariant === "default" ? (
+            <div data-slot="viewsw" role="group" aria-label="Вид списка">
+              <Round
+                aria-label="Крупные карточки"
+                className="shadow-none aria-pressed:bg-ink"
+                aria-pressed={view === "big"}
+                onClick={() => setViewMode("big")}
+              >
+                <Icon name="viewBig" size={20} stroke={1.8} />
+              </Round>
+              <Round
+                aria-label="Сетка в две колонки"
+                className="shadow-none aria-pressed:bg-ink"
+                aria-pressed={view === "grid"}
+                onClick={() => setViewMode("grid")}
+              >
+                <Icon name="viewGrid" size={20} stroke={1.8} />
+              </Round>
+            </div>
+          ) : null}
+        </div>
+
+        <YearStrip
+          selected={year}
+          motionNonce={motionNonce}
+          yearsHint={yearsHint}
+          onSelect={selectYear}
+        />
+        <MonthBar year={year} />
       </div>
 
-      <YearStrip
-        selected={year}
-        motionNonce={motionNonce}
-        yearsHint={yearsHint}
-        onSelect={selectYear}
-      />
-      <MonthBar year={year} />
-
-      <ProjectList
-        projects={projects}
-        spheres={spheres}
-        year={year}
-        view={view}
-        afterActive={
-          <AddButton
-            className="mt-sp-4"
-            icon={<Icon name="plus" size={19} stroke={2.2} />}
-            onClick={() => setEdit("new")}
-          >
-            Добавить проект
-          </AddButton>
-        }
-      />
+      <div data-slot="panel">
+        <ProjectList
+          projects={projects}
+          spheres={spheres}
+          year={year}
+          view={view}
+          afterActive={
+            <AddButton
+              className="mt-sp-4"
+              icon={<Icon name="plus" size={19} stroke={2.2} />}
+              onClick={() => setEdit("new")}
+            >
+              Добавить проект
+            </AddButton>
+          }
+        />
+      </div>
 
       <ProjectEdit
         target={edit}

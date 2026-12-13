@@ -137,61 +137,66 @@ export function HabitPage({ habitId }: { habitId: string }) {
       className={habit.archived ? "is-archived" : undefined}
     >
       <CloudNotice colls={["habits", "habitMarks", "spheres", "projects"]} />
-      {head(true)}
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        {head(true)}
 
-      <div data-slot="pjtitle">
-        <span data-slot="hpic" aria-hidden="true">
-          <Icon name="repeat" size={22} stroke={2.2} />
-        </span>
-        <div data-slot="pjmeta">
-          <h2>{habit.title.trim() || "Без названия"}</h2>
-          {spheres.length ? (
-            <span data-slot="pjsph">
-              {/* Как на экране проекта: точка₁ → название (+N) → точки остальных */}
-              <i style={{ background: spheres[0]!.color }} aria-hidden="true" />
-              {`${spheres[0]!.title}${spheres.length > 1 ? ` +${spheres.length - 1}` : ""}`}
-              {spheres.slice(1).map((x) => (
-                <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
-              ))}
-            </span>
-          ) : null}
-          {project ? (
-            <Link to="/projects/$projectId" params={{ projectId: project.id }} data-slot="hpproj">
-              {project.title.trim() || "Без названия"}
-            </Link>
-          ) : null}
-        </div>
-        {habit.archived ? <span data-slot="hparch">В архиве</span> : null}
-      </div>
-
-      <div data-slot="hpstats">
-        <div data-slot="hpstreak">
-          <small>Серия</small>
-          <b>{streakMain}</b>
-          <span>· {streakBest}</span>
-        </div>
-        <div data-slot="hpweek">
-          <small>За неделю</small>
-          <b>{periodText(stats.week)}</b>
-        </div>
-        <div data-slot="hpmonth">
-          <small>За месяц</small>
-          <b>{periodText(stats.month)}</b>
+        <div data-slot="pjtitle">
+          <span data-slot="hpic" aria-hidden="true">
+            <Icon name="repeat" size={22} stroke={2.2} />
+          </span>
+          <div data-slot="pjmeta">
+            <h2>{habit.title.trim() || "Без названия"}</h2>
+            {spheres.length ? (
+              <span data-slot="pjsph">
+                {/* Как на экране проекта: точка₁ → название (+N) → точки остальных */}
+                <i style={{ background: spheres[0]!.color }} aria-hidden="true" />
+                {`${spheres[0]!.title}${spheres.length > 1 ? ` +${spheres.length - 1}` : ""}`}
+                {spheres.slice(1).map((x) => (
+                  <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
+                ))}
+              </span>
+            ) : null}
+            {project ? (
+              <Link to="/projects/$projectId" params={{ projectId: project.id }} data-slot="hpproj">
+                {project.title.trim() || "Без названия"}
+              </Link>
+            ) : null}
+          </div>
+          {habit.archived ? <span data-slot="hparch">В архиве</span> : null}
         </div>
       </div>
 
-      <div data-slot="hpheat">
-        <Segmented label="Вид тепловой карты" options={VIEWS} value={view} onChange={setView} />
-        {view !== "month" ? <HeatYear habit={habit} marks={marks} todayDay={nowDay} /> : null}
-        {view !== "year" ? (
-          <HeatMonths
-            habit={habit}
-            marks={marks}
-            months={stats.months}
-            todayDay={nowDay}
-            onTap={tapDay}
-          />
-        ) : null}
+      <div data-slot="panel">
+        <div data-slot="hpstats">
+          <div data-slot="hpstreak">
+            <small>Серия</small>
+            <b>{streakMain}</b>
+            <span>· {streakBest}</span>
+          </div>
+          <div data-slot="hpweek">
+            <small>За неделю</small>
+            <b>{periodText(stats.week)}</b>
+          </div>
+          <div data-slot="hpmonth">
+            <small>За месяц</small>
+            <b>{periodText(stats.month)}</b>
+          </div>
+        </div>
+
+        <div data-slot="hpheat">
+          <Segmented label="Вид тепловой карты" options={VIEWS} value={view} onChange={setView} />
+          {view !== "month" ? <HeatYear habit={habit} marks={marks} todayDay={nowDay} /> : null}
+          {view !== "year" ? (
+            <HeatMonths
+              habit={habit}
+              marks={marks}
+              months={stats.months}
+              todayDay={nowDay}
+              onTap={tapDay}
+            />
+          ) : null}
+        </div>
       </div>
 
       <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />

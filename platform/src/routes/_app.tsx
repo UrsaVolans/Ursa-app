@@ -3,6 +3,7 @@
 // Открытый экран — это адрес страницы, поэтому после перезагрузки он тот же (#55),
 // а запуск с иконки на экране «Домой» открывает «Сегодня» (start_url — «/»).
 // Первый запуск «С чего начнём» (П5.2) — здесь, как boot.js: на любом разделе.
+import { useVariant } from "~/components/settings/use-variant";
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
 import { useState } from "react";
 import { OnboardGate } from "~/components/spheres/onboard";
@@ -32,6 +33,7 @@ const PULL_VIEWS = new Set(["habits", "habit", "projects", "project", "spheres",
 
 function Shell() {
   const view = useView();
+  const [frostBack] = useVariant("frostBack");
   // Анимацию появления не запускаем при первом показе после загрузки (#86):
   // она включается с первого перехода в другой раздел и остаётся включённой.
   const [prev, setPrev] = useState(view);
@@ -44,7 +46,7 @@ function Shell() {
   return (
     <>
       <PullRefresh enabled={PULL_VIEWS.has(view)} />
-      <main data-slot="app">
+      <main data-slot="app" data-back={frostBack}>
         <div key={view} data-slot="view" {...(moved ? { "data-enter": "" } : {})}>
           <Outlet />
         </div>

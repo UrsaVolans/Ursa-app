@@ -1,7 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { useVariant } from "~/components/settings/use-variant";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/components/today/day-logs";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
@@ -42,7 +41,6 @@ function Today() {
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
-  const [frostBack] = useVariant("frostBack");
   const { mode, setMode } = useGroupMode();
   const calendar = useCalendarSlide();
   const now = today();
@@ -126,7 +124,6 @@ function Today() {
     <section
       aria-label="Сегодня"
       data-slot="today-screen"
-      data-back={frostBack}
       data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
       inert={calendar.phase !== "closed"}
     >

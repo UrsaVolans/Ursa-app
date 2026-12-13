@@ -72,7 +72,8 @@ test("тема D: небо над шапкой, панель — стекло в
 test("тема D: вариант «картинка на фоне» — небо на весь экран под стеклом", async () => {
   const look = () =>
     page.evaluate(() => ({
-      back: getComputedStyle(document.body, "::before").backgroundImage,
+      back: getComputedStyle(document.querySelector('[data-slot="app"]')!, "::before")
+        .backgroundImage,
       sky: getComputedStyle(
         document.querySelector('[data-slot="today-screen"] [data-slot="sky"]')!,
         "::before",
@@ -83,7 +84,7 @@ test("тема D: вариант «картинка на фоне» — небо
       localStorage.setItem("lifeapp.v.frostBack", v);
       window.dispatchEvent(new CustomEvent("ursa:variant"));
     }, value);
-    await page.locator(`[data-slot="today-screen"][data-back="${value}"]`).waitFor();
+    await page.locator(`[data-slot="app"][data-back="${value}"]`).waitFor();
   };
 
   await pick("full");
@@ -93,6 +94,19 @@ test("тема D: вариант «картинка на фоне» — небо
   await pick("top");
   expect((await look()).back).toBe("none");
   expect((await look()).sky).not.toBe("none");
+});
+
+test("тема D: «Проекты», «Сферы» и «Все привычки» — тоже небо и стеклянная панель", async () => {
+  for (const path of ["/projects", "/spheres", "/habits"]) {
+    await page.goto(BASE + path);
+    const panel = page.locator('[data-slot="panel"]');
+    await panel.waitFor();
+    const box = await panel.boundingBox();
+    expect([path, box?.x, box?.width]).toEqual([path, 0, 390]);
+    expect(await page.locator('[data-slot="sky"] h1').isVisible()).toBe(true);
+  }
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
 });
 
 test("тема B снова прежняя: без неба и панели-стекла", async () => {
