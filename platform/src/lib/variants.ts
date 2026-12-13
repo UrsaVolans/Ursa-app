@@ -42,7 +42,7 @@ export const VARIANTS = {
   },
   frostBack: {
     key: "lifeapp.v.frostBack",
-    title: "Фон «Сегодня» в теме D",
+    title: "Фон в теме D",
     hint: "Как сейчас — небо только сверху; картинка — небо на весь экран под стеклом",
     options: [
       { value: "top", label: "Как сейчас" },

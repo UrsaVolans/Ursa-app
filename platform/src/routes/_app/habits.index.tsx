@@ -46,21 +46,26 @@ function Habits() {
   return (
     <section aria-label="Все привычки">
       <CloudNotice colls={["habits", "projects"]} />
-      <div data-slot="top">
-        <Round asChild aria-label="Назад">
-          <Link to="/">
-            <Icon name="back" stroke={2} />
-          </Link>
-        </Round>
-        <h1>Все привычки</h1>
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        <div data-slot="top">
+          <Round asChild aria-label="Назад">
+            <Link to="/">
+              <Icon name="back" stroke={2} />
+            </Link>
+          </Round>
+          <h1>Все привычки</h1>
+        </div>
       </div>
-      <HabitList
-        habits={habitsData ?? []}
-        projects={projectsData ?? []}
-        onOpen={open}
-        onNew={create}
-        onRestore={restore}
-      />
+      <div data-slot="panel">
+        <HabitList
+          habits={habitsData ?? []}
+          projects={projectsData ?? []}
+          onOpen={open}
+          onNew={create}
+          onRestore={restore}
+        />
+      </div>
       <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>
   );
