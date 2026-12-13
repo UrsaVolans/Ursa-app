@@ -124,61 +124,67 @@ function Today() {
       data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
       inert={calendar.phase !== "closed"}
     >
-      <TodayHeader
-        selected={selected}
-        today={now}
-        mode={mode}
-        onModeChange={setMode}
-        onBackToday={() => selectDay(now, { pop: true })}
-        calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
-        onOpenCalendar={calendar.open}
-      />
-      <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
-      <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
-      <TodayGroups
-        day={selected}
-        mode={mode}
-        filter={filter}
-        tasks={board.tasks}
-        habits={board.habits}
-        habitMarks={board.habitMarksById}
-        projects={board.projects}
-        spheres={board.spheres}
-        minutesByTask={board.minutesByTask}
-        dragEnabled={actions.cloud.ok}
-        onToggleDone={actions.toggleDone}
-        onOpenTask={openEdit}
-        onOpenHabit={openHabit}
-        onHabitTap={onHabitTap}
-        onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-        onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-        onNewTask={openNew}
-        onNewHabit={openNewHabit}
-        onDrop={onDrop}
-      />
-      {filter === "habits" ? (
-        <div className="mt-sp-3 flex justify-center">
-          <Pill asChild className="text-ink no-underline">
-            <Link to="/habits" data-all-habits="">
-              <Icon name="repeat" size={18} stroke={2} />
-              Все привычки
-            </Link>
-          </Pill>
-        </div>
-      ) : null}
-      <DayTotal
-        day={selected}
-        tasks={board.tasks}
-        projects={board.projects}
-        spheres={board.spheres}
-        timeEntries={board.timeEntries}
-        hidden={filter === "habits"}
-      />
-      <DayLogs
-        day={selected}
-        hidden={filter === "habits"}
-        onOpen={(id) => setNoteSheet({ mode: "edit", id })}
-      />
+      {/* sky и panel — опоры темы D (theme-d.css): шапка на небе, остальное на стекле.
+          В темах A–C это обычные блоки без своего вида. */}
+      <div data-slot="sky">
+        <TodayHeader
+          selected={selected}
+          today={now}
+          mode={mode}
+          onModeChange={setMode}
+          onBackToday={() => selectDay(now, { pop: true })}
+          calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
+          onOpenCalendar={calendar.open}
+        />
+        <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
+      </div>
+      <div data-slot="panel">
+        <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
+        <TodayGroups
+          day={selected}
+          mode={mode}
+          filter={filter}
+          tasks={board.tasks}
+          habits={board.habits}
+          habitMarks={board.habitMarksById}
+          projects={board.projects}
+          spheres={board.spheres}
+          minutesByTask={board.minutesByTask}
+          dragEnabled={actions.cloud.ok}
+          onToggleDone={actions.toggleDone}
+          onOpenTask={openEdit}
+          onOpenHabit={openHabit}
+          onHabitTap={onHabitTap}
+          onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+          onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+          onNewTask={openNew}
+          onNewHabit={openNewHabit}
+          onDrop={onDrop}
+        />
+        {filter === "habits" ? (
+          <div className="mt-sp-3 flex justify-center">
+            <Pill asChild className="text-ink no-underline">
+              <Link to="/habits" data-all-habits="">
+                <Icon name="repeat" size={18} stroke={2} />
+                Все привычки
+              </Link>
+            </Pill>
+          </div>
+        ) : null}
+        <DayTotal
+          day={selected}
+          tasks={board.tasks}
+          projects={board.projects}
+          spheres={board.spheres}
+          timeEntries={board.timeEntries}
+          hidden={filter === "habits"}
+        />
+        <DayLogs
+          day={selected}
+          hidden={filter === "habits"}
+          onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+        />
+      </div>
       <InboxSheet
         open={inboxOpen}
         onOpenChange={setInboxOpen}
