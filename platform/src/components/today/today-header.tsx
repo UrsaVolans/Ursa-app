@@ -1,8 +1,8 @@
-// Шапка «Сегодня»: месяц (тап — календарь месяца, #110), «↶ Сегодня», группировка (П5.6),
+// Шапка «Сегодня»: значок календаря и месяц (тап — календарь месяца, #110), «↶ Сегодня», группировка (П5.6),
 // настройки (П5.13).
 import { useState } from "react";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
-import { Icon } from "~/components/icons/icon";
+import { Icon, PickIcon } from "~/components/icons/icon";
 import { Round } from "~/components/ui/button";
 import {
   Menu,
@@ -55,6 +55,7 @@ export function TodayHeader({
           aria-expanded={calendarOpen}
           onClick={onOpenCalendar}
         >
+          <PickIcon name="calendar" size={24} stroke={2} />
           {month}
         </button>
       </h1>

@@ -87,6 +87,26 @@
   background: var(--frost-on-sky-ink);
 }
 
+/* Календарь выезжает поверх «Сегодня»: то же небо, месяцы — на стекле, как панель */
+[data-skin="D"] [data-slot="cal"] {
+  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="cal-wd"] {
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="D"] [data-slot="cal"] [data-slot="cal-scroll"] {
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--frost-full-fill);
+  border: 1px solid var(--frost-full-edge);
+  border-bottom: 0;
+  box-shadow: var(--frost-full-card);
+  -webkit-backdrop-filter: var(--frost-full-glass);
+  backdrop-filter: var(--frost-full-glass);
+  --gray-soft: var(--frost-track);
+  /* Числа будущих дней на стекле поверх картинки — темнее, иначе не читаются */
+  --ink3: var(--ink2);
+}
+
 /* ── Панель: одно стекло во всю ширину ────────────────────────────────── */
 [data-skin="D"] :is([data-slot="panel"], [data-panel]) {
   position: relative;

@@ -206,16 +206,19 @@ function CalendarPanel({
       }}
     >
       <div data-slot="cal-col">
-        <div data-slot="top">
-          <h1>{topMonth.slice(0, 4)}</h1>
-          <Round aria-label="Сегодня" onClick={onToday}>
-            <Icon name="navToday" size={22} />
-          </Round>
-        </div>
-        <div data-slot="cal-wd" aria-hidden="true">
-          {WEEKDAYS_SHORT.map((w) => (
-            <span key={w}>{w}</span>
-          ))}
+        {/* sky — опора темы D (theme-d.css): шапка и дни недели на ночном небе */}
+        <div data-slot="sky">
+          <div data-slot="top">
+            <h1>{topMonth.slice(0, 4)}</h1>
+            <Round aria-label="Сегодня" onClick={onToday}>
+              <Icon name="navToday" size={22} />
+            </Round>
+          </div>
+          <div data-slot="cal-wd" aria-hidden="true">
+            {WEEKDAYS_SHORT.map((w) => (
+              <span key={w}>{w}</span>
+            ))}
+          </div>
         </div>
         <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
           {months.map((m) => (

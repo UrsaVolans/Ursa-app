@@ -41,7 +41,7 @@
     padding-top: calc(env(safe-area-inset-top) + var(--sp-8));
   }
   /* Шапка и подписи не листаются: жест с них не должен прокручивать страницу под календарём */
-  [data-slot="cal-col"] > [data-slot="top"] {
+  [data-slot="cal-col"] [data-slot="top"] {
     padding: 0 var(--sp-8);
     touch-action: none;
   }
@@ -116,8 +116,13 @@
     pointer-events: none;
   }
 
-  /* Название месяца в шапке «Сегодня» — кнопка, вид как у заголовка */
+  /* Значок календаря и название месяца в шапке «Сегодня» — одна кнопка, вид как у заголовка;
+     высота — как у круглых кнопок рядом, чтобы удобно попадать пальцем */
   [data-slot="month-btn"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-4);
+    min-height: var(--btn-l);
     text-align: left;
   }
 }
