@@ -69,6 +69,19 @@ test("тема D: небо над шапкой, панель — стекло в
   expect(look.sky).toContain("frost-sky");
 });
 
+test("тема D: «Проекты», «Сферы» и «Все привычки» — тоже небо и стеклянная панель", async () => {
+  for (const path of ["/projects", "/spheres", "/habits"]) {
+    await page.goto(BASE + path);
+    const panel = page.locator('[data-slot="panel"]');
+    await panel.waitFor();
+    const box = await panel.boundingBox();
+    expect([path, box?.x, box?.width]).toEqual([path, 0, 390]);
+    expect(await page.locator('[data-slot="sky"] h1').isVisible()).toBe(true);
+  }
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+});
+
 test("тема B снова прежняя: без неба и панели-стекла", async () => {
   await chooseTheme("Тема B");
   await page.locator("html[data-skin=B]").waitFor();

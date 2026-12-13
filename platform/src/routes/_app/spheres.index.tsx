@@ -28,15 +28,20 @@ function Spheres() {
   return (
     <section aria-label="Сферы">
       <CloudNotice colls={["spheres", "settings"]} />
-      <div data-slot="top">
-        <h1>Сферы</h1>
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        <div data-slot="top">
+          <h1>Сферы</h1>
+        </div>
       </div>
-      <SphereList
-        spheres={spheres}
-        onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
-        onNew={() => setEdit("new")}
-        onOpenOnboard={() => setOnboard(true)}
-      />
+      <div data-slot="panel">
+        <SphereList
+          spheres={spheres}
+          onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
+          onNew={() => setEdit("new")}
+          onOpenOnboard={() => setOnboard(true)}
+        />
+      </div>
       <SphereEdit
         target={edit}
         onOpenChange={(open) => {

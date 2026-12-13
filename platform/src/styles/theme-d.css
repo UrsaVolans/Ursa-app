@@ -7,7 +7,7 @@
    Опоры (их же берут функции Variant 2: сводка, таймер, карточки проектов):
    - [data-slot="sky"]   — часть экрана на ночном небе (шапка, полоса дней). Небо — её ::before:
                            от верха экрана до верхнего края панели, внизу короткий переход;
-   - [data-slot="panel"] — одно стекло во всю ширину экрана, скругление сверху; на нём строки
+   - [data-slot="panel"] — одно стекло (на экране проекта — [data-panel] у pjbody) во всю ширину экрана, скругление сверху; на нём строки
                            дел и привычек без карточек, с тонкими разделителями;
    - .glass              — лёгкое стекло (плитки сводки, кнопки на панели);
    - .glass-pop          — плотное стекло поверх панели (меню, поповеры, пилюля таймера).
@@ -21,13 +21,13 @@
   background-attachment: fixed;
 }
 /* Экран с панелью: панель тянется до низа экрана, даже когда дел мало */
-[data-skin="D"] [data-slot="app"]:has([data-slot="panel"]) {
+[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) {
   display: flex;
   flex-direction: column;
   padding-bottom: 0;
 }
-[data-skin="D"] [data-slot="app"]:has([data-slot="panel"]) > [data-slot="view"],
-[data-skin="D"] [data-slot="view"] > section:has(> [data-slot="panel"]) {
+[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) > [data-slot="view"],
+[data-skin="D"] [data-slot="view"] > section:has(> :is([data-slot="panel"], [data-panel])) {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -49,8 +49,8 @@
   top: calc(-1 * (env(safe-area-inset-top) + var(--sp-8)));
   /* До верхнего края фильтра на панели: отступ панели сверху + половина перехода */
   bottom: calc(-1 * (var(--sp-6) + var(--frost-sky-fade) / 2));
-  /* Картинка по ширине экрана, низом к фильтру; выше картинки — цвет неба */
-  background: var(--frost-sky-img) center bottom / 100% auto no-repeat var(--frost-sky-tint);
+  /* Картинка на всё небо, низом к фильтру; пока грузится — цвет неба */
+  background: var(--frost-sky-img) center bottom / cover no-repeat var(--frost-sky-tint);
   -webkit-mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
   mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
   pointer-events: none;
@@ -91,7 +91,7 @@
 }
 
 /* ── Панель: одно стекло во всю ширину ────────────────────────────────── */
-[data-skin="D"] [data-slot="panel"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) {
   position: relative;
   flex: 1;
   /* Во всю ширину колонки: колонка на телефоне — весь экран */
@@ -104,13 +104,31 @@
   box-shadow: var(--frost-card);
   backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  /* Белые карточки и плитки внутри панели становятся лёгким стеклом, серые подложки — дорожкой */
+  --card: var(--frost-fill);
+  --edge: var(--frost-edge);
+  --sh: var(--frost-card);
+  --sh-lift: 0 0 0 transparent;
+  --gray-soft: var(--frost-track);
+  --seg-on: var(--frost-selected);
+  --note: var(--frost-fill);
+}
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) > :first-child {
+  margin-top: 0;
 }
 /* Внутри панели: фильтр, заголовки частей и прочее — с отступом 12 (край текста 20 от экрана) */
-[data-skin="D"] [data-slot="panel"] [data-slot="filters"],
-[data-skin="D"] [data-slot="panel"] [data-slot="parthead"],
-[data-skin="D"] [data-slot="panel"] [data-slot="nowhint"],
-[data-skin="D"] [data-slot="panel"] [data-slot="total"],
-[data-skin="D"] [data-slot="panel"] > :not([data-slot="filters"], [data-slot="parts"]) {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="filters"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="total"],
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  > :not(
+    [data-slot="filters"],
+    [data-slot="parts"],
+    [data-slot="habit-list"],
+    :has([data-sphere-card])
+  ) {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
@@ -118,18 +136,21 @@
 /* Лёгкое стекло на панели: фильтр, «Входящие», «+» частей дня, «Все привычки».
    Без своего размытия — под ним уже стекло панели. */
 [data-skin="D"] .glass,
-[data-skin="D"] [data-slot="panel"] [data-slot="segmented"],
-[data-skin="D"] [data-slot="panel"] [data-slot="inbox-btn"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="segmented"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="inbox-btn"],
 [data-skin="D"]
   [data-slot="panel"]
   [data-slot="parthead"]
   :is([data-slot="part-new"], [data-slot="part-ic"].bg-soft),
-[data-skin="D"] [data-slot="panel"] [data-slot="pill"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="pill"] {
   background: var(--frost-fill);
   border: 1px solid var(--frost-edge);
   box-shadow: var(--frost-card);
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="segmented"] [aria-pressed="true"] {
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  [data-slot="segmented"]
+  [aria-pressed="true"] {
   background: var(--frost-selected);
   box-shadow: var(--frost-card);
 }
@@ -144,10 +165,10 @@
 }
 
 /* ── Строки вместо карточек: дела и привычки ──────────────────────────── */
-[data-skin="D"] [data-slot="panel"] [data-slot="tasks"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tasks"] {
   gap: 0;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"] [data-slot="card"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"] [data-slot="card"] {
   padding: var(--sp-5) var(--sp-6);
   gap: var(--sp-6);
   border-radius: var(--r-m);
@@ -155,12 +176,18 @@
   background: transparent;
   box-shadow: none;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].hasnote [data-slot="card"],
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].is-drag [data-slot="card"] {
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  [data-slot="twrap"].hasnote
+  [data-slot="card"],
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  [data-slot="twrap"].is-drag
+  [data-slot="card"] {
   box-shadow: none;
 }
 /* Разделитель: от текста строки (кружок 22 + отступы), справа 12; у последней строки нет */
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"]::after {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]::after {
   content: "";
   position: absolute;
   left: calc(var(--sp-6) + var(--chk) + var(--sp-6));
@@ -170,12 +197,12 @@
   background: var(--frost-divider);
   pointer-events: none;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"]:last-child::after,
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].is-drag::after {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag::after {
   display: none;
 }
 /* Строку тащат — второе стекло, плотнее, вместе с заметкой; текст не сдвигается */
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].is-drag {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag {
   border-radius: var(--r-m);
   background: var(--frost-selected);
   box-shadow:
@@ -185,7 +212,7 @@
   -webkit-backdrop-filter: var(--nav-glass);
 }
 /* Заметка дела — серым текстом под строкой, на уровне текста, без отдельной плашки */
-[data-skin="D"] [data-slot="panel"] [data-slot="tnote"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
   margin: calc(-1 * var(--sp-4)) var(--sp-6) 0 calc(var(--sp-6) + var(--chk) + var(--sp-6));
   padding: 0 0 var(--sp-5);
   border-radius: 0;
@@ -195,22 +222,22 @@
 }
 
 /* Привычка: значок 22 — круг цвета привычки с белым ⟳; рамки цвета нет; неделя — тонкие полоски */
-[data-skin="D"] [data-slot="panel"] [data-slot="card"].habit-card {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="card"].habit-card {
   border-color: transparent !important; /* рамка цветом привычки идёт из style={…} */
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="hic"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
   width: var(--chk);
   height: var(--chk);
   background: var(--hc);
   color: var(--white);
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="hweek"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hweek"] {
   margin-top: calc(-1 * var(--sp-4));
   flex-basis: calc(100% - var(--chk) - var(--sp-6));
   margin-left: calc(var(--chk) + var(--sp-6));
   gap: var(--sp-2);
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="hday"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hday"] {
   height: var(--sp-2);
   background: var(--frost-track);
 }
@@ -227,6 +254,78 @@
   border: 1px solid var(--frost-edge);
 }
 
+/* Строки сфер и привычек в списках: те же строки, разделитель от текста */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
+  position: relative;
+  padding: var(--sp-5) var(--sp-6);
+  border-radius: var(--r-m);
+  border: 1px solid transparent !important; /* у привычки рамка цветом из style={…} */
+  background: transparent;
+  box-shadow: none;
+  --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
+}
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-sphere-card] {
+  /* значок сферы 48 с полями 4 и отступом 16 до текста */
+  --row-text: calc(var(--sp-6) + var(--sp-2) + var(--btn-l) + var(--sp-2) + var(--sp-7));
+}
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  :is([data-sphere-card], [data-habit-row]):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: var(--row-text);
+  right: var(--sp-6);
+  bottom: 0;
+  height: 1px;
+  background: var(--frost-divider);
+  pointer-events: none;
+}
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
+  gap: 0;
+}
+/* Порядок сфер долгим тапом: поднятая строка — плотное стекло */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
+  background: var(--frost-selected);
+  box-shadow: var(--pop-sh);
+}
+
+/* ── На небе: полоса годов и месяцев («Проекты»), сфера и привычка в шапке ── */
+[data-skin="D"] [data-slot="sky"] [data-slot="round"][aria-pressed="true"] {
+  background: var(--frost-on-sky-ink);
+  color: var(--ink);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] button {
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] button[aria-pressed="true"] {
+  color: var(--frost-on-sky-ink);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] .daybar {
+  background: var(--frost-on-sky-ink);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] {
+  background: var(--frost-on-sky);
+  border-color: var(--frost-on-sky-edge);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] .mfill {
+  background: var(--frost-on-sky);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] span {
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] span.cur {
+  color: var(--frost-on-sky-ink);
+}
+[data-skin="D"]
+  [data-slot="sky"]
+  :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
+  color: var(--frost-on-sky-ink2);
+}
+/* Нижний отступ неба: панель начинается сразу под шапкой */
+[data-skin="D"] [data-slot="sky"] > :last-child {
+  margin-bottom: var(--sp-7);
+}
+
 /* ── Нижняя панель: пилюля из стекла, выбранный раздел — «капля» внутри ── */
 [data-skin="D"] [data-slot="nav"] a[aria-current="page"] {
   background: var(--frost-selected);
@@ -235,7 +334,7 @@
 
 /* ── Запасной вид: браузер без backdrop-filter — заливка плотнее, без размытия ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-skin="D"] [data-slot="panel"],
+  [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
     background: var(--frost-fill-solid);
@@ -246,7 +345,7 @@
 }
 /* Кто попросил систему убрать прозрачность — тоже плотная заливка */
 @media (prefers-reduced-transparency: reduce) {
-  [data-skin="D"] [data-slot="panel"],
+  [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
     background: var(--frost-fill-solid);

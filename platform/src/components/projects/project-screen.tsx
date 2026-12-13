@@ -329,19 +329,22 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   return (
     <section aria-label="Проект" data-project-screen>
       <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
-      <div data-slot="phead">
-        <Round asChild aria-label="Назад">
-          <Link to="/projects">
-            <Icon name="back" stroke={2} />
-          </Link>
-        </Round>
-        <span data-slot="phtitle" />
-        <Round aria-label="Настройки проекта" onClick={() => setEdit({ id: project.id })}>
-          <Icon name="edit" size={20} />
-        </Round>
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        <div data-slot="phead">
+          <Round asChild aria-label="Назад">
+            <Link to="/projects">
+              <Icon name="back" stroke={2} />
+            </Link>
+          </Round>
+          <span data-slot="phtitle" />
+          <Round aria-label="Настройки проекта" onClick={() => setEdit({ id: project.id })}>
+            <Icon name="edit" size={20} />
+          </Round>
+        </div>
       </div>
 
-      <div ref={bodyRef} data-slot="pjbody">
+      <div ref={bodyRef} data-slot="pjbody" data-panel="">
         <div
           data-slot="pjcover"
           className={cn(usePastel && "nocover light", !usePastel && tone.light && "lightcover")}
