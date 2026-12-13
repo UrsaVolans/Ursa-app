@@ -326,6 +326,41 @@
   margin-bottom: var(--sp-7);
 }
 
+/* ── Плотное стекло поверх: меню «…», шторки, подтверждение, тост ──────── */
+/* Меню (MenuContent, в т.ч. меню этапов и заметок проекта) */
+[data-skin="D"] [data-slot="menu"] {
+  background: var(--frost-menu);
+  border: 1px solid var(--frost-edge);
+  box-shadow: var(--pop-sh);
+  backdrop-filter: var(--nav-glass);
+  -webkit-backdrop-filter: var(--nav-glass);
+}
+[data-skin="D"] [data-slot="menu"] > * {
+  border-color: var(--frost-divider);
+}
+/* Шторка и подтверждение: то же плотное стекло, внутри — лёгкие поверхности */
+[data-skin="D"] [data-slot="sheet"] {
+  background: var(--frost-menu);
+  border: 1px solid var(--frost-edge);
+  border-bottom: 0;
+  box-shadow: var(--pop-sh);
+  backdrop-filter: var(--nav-glass);
+  -webkit-backdrop-filter: var(--nav-glass);
+  /* Поля и чипы — светлее подложки: стекло на стекле */
+  --gray-soft: var(--frost-selected);
+  --sheet-task-bg: var(--frost-selected);
+  --sheet-task-edge: var(--frost-edge);
+  --sheet-task-sh: var(--frost-card);
+}
+[data-skin="D"] [data-slot="sheet"] > [data-grab][aria-hidden="true"] {
+  background: var(--frost-track);
+}
+/* Тост — тёмная пилюля, как в макете */
+[data-skin="D"] [data-slot="toast"] {
+  border-radius: var(--r-pill);
+  background: var(--sel-strong);
+}
+
 /* ── Нижняя панель: пилюля из стекла, выбранный раздел — «капля» внутри ── */
 [data-skin="D"] [data-slot="nav"] a[aria-current="page"] {
   background: var(--frost-selected);
@@ -334,6 +369,9 @@
 
 /* ── Запасной вид: браузер без backdrop-filter — заливка плотнее, без размытия ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
+    background: var(--frost-fill-solid);
+  }
   [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
@@ -345,6 +383,9 @@
 }
 /* Кто попросил систему убрать прозрачность — тоже плотная заливка */
 @media (prefers-reduced-transparency: reduce) {
+  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
+    background: var(--frost-fill-solid);
+  }
   [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
