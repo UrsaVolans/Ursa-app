@@ -2,7 +2,9 @@
 // −15м / +15м / «…» — в шторке (П5.5); тап по карточке открывает шторку.
 // Повтор (#84): ⟳ рядом с названием; пропущенный раз — бледный, без зачёркивания.
 import { Icon } from "~/components/icons/icon";
+import { RowTimerButton } from "~/components/shell/timer";
 import { Card } from "~/components/ui/card";
+import { today } from "~/lib/dates";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
 import type { GroupMode } from "~/lib/group-mode";
@@ -85,6 +87,17 @@ export function TaskCard({
           </span>
           <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
         </div>
+        {!done && !dateLabel ? (
+          <RowTimerButton
+            item={{
+              kind: "task",
+              id: task.id,
+              title,
+              color: live[0]?.color ?? "",
+              day: today(),
+            }}
+          />
+        ) : null}
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {dateLabel ? (
           <small

@@ -1,6 +1,7 @@
 // Карточка привычки на «Сегодня» — habitCard() в app/js/habits.js (11.2).
 import { useCallback, useRef } from "react";
 import { Icon } from "~/components/icons/icon";
+import { RowTimerButton } from "~/components/shell/timer";
 import { Card } from "~/components/ui/card";
 import { useTapOrHold } from "~/components/today/use-tap-or-hold";
 import type { Day } from "~/lib/dates";
@@ -105,6 +106,18 @@ export function HabitCard({
             <span data-slot="meta">{project.title.trim() || "Без названия"}</span>
           ) : null}
         </button>
+        {habit.habitKind === "time" && habit.dir !== "quit" && !done && day === todayDay ? (
+          <RowTimerButton
+            item={{
+              kind: "habit",
+              id: habit.id,
+              title: habit.title.trim(),
+              color: habit.color,
+              day: todayDay,
+              leftMin: Math.max(1, habit.goal - value),
+            }}
+          />
+        ) : null}
         <span data-slot="hright">
           {showMinus ? (
             <button
