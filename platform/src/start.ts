@@ -6,6 +6,7 @@ import {
   createMiddleware,
   createStart,
 } from "@tanstack/react-start";
+import { securityHeaders } from "~/lib/security-headers";
 import { requestToken, sessionIsValid } from "~/server/auth";
 import { handleConsentRequest, handleOAuth, handleOAuthLogin } from "~/server/oauth";
 
@@ -23,16 +24,10 @@ const PUBLIC = new Set([
   "/favicon.png",
 ]);
 
-const SECURITY_HEADERS: Record<string, string> = {
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "same-origin",
-  "X-Frame-Options": "DENY",
-};
-
-function withSecurityHeaders(response: Response): Response {
+function withSecurityHeaders(request: Request, response: Response): Response {
   // У ответов-перенаправлений заголовки бывают неизменяемыми — тогда делаем копию.
   const res = new Response(response.body, response);
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
+  for (const [k, v] of Object.entries(securityHeaders(request))) res.headers.set(k, v);
   return res;
 }
 
@@ -61,38 +56,42 @@ const authMiddleware = createMiddleware().server(
     const isRead = request.method === "GET" || request.method === "HEAD";
 
     if (isPage) {
-      if (pathname === AGENT_PATH) return withSecurityHeaders((await next()).response);
+      if (pathname === AGENT_PATH) return withSecurityHeaders(request, (await next()).response);
       // Подключение агента по OAuth: где вход, выдача и обновление токенов.
       if (pathname.startsWith("/auth/") || pathname.startsWith("/.well-known/")) {
-        return withSecurityHeaders(await handleOAuth(request));
+        return withSecurityHeaders(request, await handleOAuth(request));
       }
       if (pathname === "/oauth/login") {
-        return withSecurityHeaders(await handleOAuthLogin(request));
+        return withSecurityHeaders(request, await handleOAuthLogin(request));
       }
       if (pathname === "/oauth/consent-request") {
-        return withSecurityHeaders(handleConsentRequest(request));
+        return withSecurityHeaders(request, handleConsentRequest(request));
       }
     }
 
     const signedIn = await sessionIsValid(requestToken(request));
 
     // Уже вошли — страница входа не нужна.
-    if (signedIn && isPage && isRead && pathname === "/login") return redirect("/");
+    if (signedIn && isPage && isRead && pathname === "/login") return redirect(request, "/");
 
     if (signedIn || (isPage && PUBLIC.has(pathname))) {
-      return withSecurityHeaders((await next()).response);
+      return withSecurityHeaders(request, (await next()).response);
     }
 
     if (!isPage) return Response.json({ code: "unauthenticated" }, { status: 401 });
-    if (isRead) return redirect("/login");
+    if (isRead) return redirect(request, "/login");
     return new Response("Нужно войти", { status: 401 });
   },
 );
 
-function redirect(location: string): Response {
+function redirect(request: Request, location: string): Response {
   return new Response(null, {
     status: 303,
-    headers: { Location: location, "Cache-Control": "no-store", ...SECURITY_HEADERS },
+    headers: {
+      Location: location,
+      "Cache-Control": "no-store",
+      ...securityHeaders(request),
+    },
   });
 }
 
