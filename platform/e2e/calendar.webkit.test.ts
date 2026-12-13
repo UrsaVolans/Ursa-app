@@ -155,7 +155,9 @@ test("тап по месяцу: экран уезжает вправо, слев
       for (const e of document.querySelectorAll("body *")) {
         const r = e.getBoundingClientRect();
         if (r.right > W + 1 && r.width > 0 && !scr.contains(e))
-          out.push(`${e.tagName} ${e.getAttribute("data-slot") ?? ""} ${Math.round(r.left)}-${Math.round(r.right)}`);
+          out.push(
+            `${e.tagName} ${e.getAttribute("data-slot") ?? ""} ${Math.round(r.left)}-${Math.round(r.right)}`,
+          );
       }
       const cs = (el: Element) => getComputedStyle(el).overflowX;
       return `sw=${document.documentElement.scrollWidth} bw=${document.body.scrollWidth} W=${W} html=${cs(document.documentElement)} body=${cs(document.body)} hint=${localStorage.getItem("lifeapp.summaryHint")} box=${(document.querySelector('[data-slot="summary-box"]') as HTMLElement)?.offsetHeight} | ${out.slice(0, 15).join(" ; ")}`;
