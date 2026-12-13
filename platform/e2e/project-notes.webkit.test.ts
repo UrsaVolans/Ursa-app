@@ -313,13 +313,27 @@ test("создать, заменить фото, открыть фото, уда
       // Соединение может закрыться при завершении навигации.
     }
   });
+  // Фото в ленте — ленивые (IntersectionObserver): networkidle может наступить до запроса (#322).
+  const photoLoaded = secondPage.waitForResponse(
+    async (response) => {
+      try {
+        return (await response.text()).includes("data:image/jpeg;base64,");
+      } catch {
+        return false;
+      }
+    },
+    { timeout: 15_000 },
+  );
   await secondPage.goto(page.url());
   await secondPage.waitForLoadState("networkidle");
   await secondPage.getByRole("button", { name: "Заметки", exact: true }).click();
   const secondFeed = secondPage.locator('[data-slot="project-notes-feed"]');
   await secondFeed.waitFor();
   await secondFeed.scrollIntoViewIfNeeded();
-  await secondPage.waitForLoadState("networkidle");
+  const lazyPhoto = secondFeed.locator('[data-slot="project-note-photo"]').first();
+  await lazyPhoto.waitFor();
+  await lazyPhoto.scrollIntoViewIfNeeded();
+  await photoLoaded;
   const visiblePhotos = await secondFeed.locator('[data-slot="project-note-photo"]').evaluateAll(
     (els) =>
       els.filter((el) => {
