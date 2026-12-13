@@ -37,6 +37,15 @@ afterAll(async () => {
 
 const dash = () => page.getByRole("region", { name: "Баланс сфер за неделю" });
 
+/** Ждём, пока оценка дошла до сервера (а не только нарисовалась сразу). */
+const ratingSaved = () =>
+  page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      r.url().includes("/_serverFn/") &&
+      (r.request().postData() ?? "").includes("rating"),
+  );
+
 test("ручка открывает колесо: по сектору на каждую сферу", async () => {
   await page.getByRole("button", { name: "Показать колесо баланса" }).click();
   await dash().waitFor();
@@ -76,7 +85,9 @@ test("самооценка 1–10: тап по сфере → шкала, оце
   const name = ((await hit.getAttribute("aria-label")) ?? "").split(":")[0]!;
   await hit.click();
   const scale = dash().getByRole("group", { name: `Оценка сферы «${name}»` });
+  const saved = ratingSaved();
   await scale.getByRole("button", { name: "7", exact: true }).click();
+  await saved;
   await scale.locator('[aria-pressed="true"]', { hasText: "7" }).waitFor();
   await dash().locator('[data-slot="wheel-rate"]').first().waitFor();
   await page.waitForLoadState("networkidle");
@@ -88,7 +99,9 @@ test("самооценка 1–10: тап по сфере → шкала, оце
   expect(await dash().locator('[data-slot="wheel-rate"]').count()).toBe(1);
   expect(await dash().locator("[data-slot=sum-head] small").textContent()).toContain("оценка 7");
   await dash().locator('[data-slot="wheel-hit"]').first().click();
+  const cleared = ratingSaved();
   await scale.getByRole("button", { name: "7", exact: true }).click();
+  await cleared;
   await page.waitForFunction(() => !document.querySelector('[data-slot="wheel-rate"]'));
   await page.waitForLoadState("networkidle");
   await page.reload();
