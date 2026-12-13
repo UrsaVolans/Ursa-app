@@ -84,7 +84,8 @@ beforeAll(async () => {
   await page.getByRole("button", { name: "Войти" }).click();
   await page.waitForURL(BASE + "/");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("link", { name: "Дневник" }).click();
+  // Вкладки «Дневник» больше нет (#332) — открываем по адресу
+  await page.goto(BASE + "/diary");
   await page.waitForURL(BASE + "/diary");
   await todayCard().waitFor();
 }, 60_000);

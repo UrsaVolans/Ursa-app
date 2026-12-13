@@ -109,6 +109,9 @@ export const UI_ICONS = {
   navProjects: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/>',
   navSpheres:
     '<circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/>',
+  // Сетка 2×2 — вкладка «Меню» (#332); тот же рисунок, что у viewGrid
+  navMenu:
+    '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   diary:
     '<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/>',
   feedback:

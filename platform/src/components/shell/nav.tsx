@@ -6,16 +6,16 @@ import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 
-const TABS: { to: "/" | "/projects" | "/spheres" | "/diary"; label: string; icon: UiIconName }[] = [
+const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon: UiIconName }[] = [
   { to: "/", label: "Сегодня", icon: "navToday" },
   { to: "/projects", label: "Проекты", icon: "navProjects" },
   { to: "/spheres", label: "Сферы", icon: "navSpheres" },
-  { to: "/diary", label: "Дневник", icon: "diary" },
+  { to: "/menu", label: "Меню", icon: "navMenu" },
 ];
 
 export function NavDock() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  // «Все привычки» (/habits, 11.3) открываются с «Сегодня» — там подсвечено «Сегодня»
+  // «Все привычки» (/habits) открываются из «Меню» — там подсвечено «Меню» (#332)
   const inHabits = useLocation({ select: (l) => l.pathname.startsWith("/habits") });
 
   return (
@@ -27,7 +27,7 @@ export function NavDock() {
             to={t.to}
             // «Сегодня» — только на главной; «Проекты» — и на экране проекта
             activeOptions={{ exact: t.to === "/" }}
-            inactiveProps={t.to === "/" && inHabits ? { "aria-current": "page" } : undefined}
+            inactiveProps={t.to === "/menu" && inHabits ? { "aria-current": "page" } : undefined}
             // Как в прототипе: переход по разделам — всегда наверх страницы
             resetScroll
           >

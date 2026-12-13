@@ -101,7 +101,7 @@ test("кнопка «Все привычки» — только в фильтр�
   await shot("1-today-all-habits");
 }, 45_000);
 
-test("открывает список: активные привычки, «Сегодня» в панели подсвечено", async () => {
+test("открывает список: активные привычки, «Меню» в панели подсвечено", async () => {
   await openList();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(await page.getByRole("heading", { name: "Все привычки" }).count()).toBe(1);
@@ -126,9 +126,8 @@ test("открывает список: активные привычки, «Се
   expect(await page.locator('[data-g="archive"]').count()).toBe(0);
 
   const nav = page.getByRole("navigation", { name: "Разделы" });
-  expect(await nav.getByRole("link", { name: "Сегодня" }).getAttribute("aria-current")).toBe(
-    "page",
-  );
+  // На /habits в панели подсвечено «Меню» (#332), даже если зашли с «Сегодня»
+  expect(await nav.getByRole("link", { name: "Меню" }).getAttribute("aria-current")).toBe("page");
 }, 45_000);
 
 test("добавить привычку из списка", async () => {
