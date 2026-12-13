@@ -52,8 +52,9 @@ describe("проверка записи настроек", () => {
     });
   });
 
-  test("неверная тема — отказ", () => {
-    expect(settings.safeParse({ id: "main", theme: "D" }).success).toBe(false);
+  test("тема D есть, неверная тема — отказ", () => {
+    expect(settings.safeParse({ id: "main", theme: "D" }).success).toBe(true);
+    expect(settings.safeParse({ id: "main", theme: "E" }).success).toBe(false);
   });
 });
 

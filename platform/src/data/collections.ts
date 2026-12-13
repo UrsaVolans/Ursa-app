@@ -53,7 +53,7 @@ const sphereRecord = createInsertSchema(spheres, {
 
 const settingsRecord = createInsertSchema(settings, {
   id: recordId,
-  theme: z.enum(["A", "B", "C"]).optional(),
+  theme: z.enum(["A", "B", "C", "D"]).optional(),
   groupMode: z.object({ m: z.string(), day: z.string(), at: z.string() }).nullable().optional(),
   showRating: z.boolean().optional(),
   spheresSetup: z.boolean().optional(),

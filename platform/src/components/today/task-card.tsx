@@ -1,10 +1,15 @@
 // Карточка дела на «Сегодня» — taskCard() в app/js/today.js.
 // −15м / +15м / «…» — в шторке (П5.5); тап по карточке открывает шторку.
 // Повтор (#84): ⟳ рядом с названием; пропущенный раз — бледный, без зачёркивания.
+// Заметка — три вида на выбор в «Настройках» (Variant 2, lib/variants.ts → taskNotes):
+// «как сейчас» — язычок под карточкой; А — две строки внутри дела; Б — значок, заметка по тапу.
+import { Popover } from "radix-ui";
 import { Icon } from "~/components/icons/icon";
+import { useVariant } from "~/components/settings/use-variant";
 import { Card } from "~/components/ui/card";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
+import { carriedText } from "~/lib/row-info";
 import type { GroupMode } from "~/lib/group-mode";
 import { type BoardProject, type BoardSphere, type BoardTask, cardDone } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
@@ -40,6 +45,8 @@ export function TaskCard({
   const done = cardDone(task);
   const title = task.title.trim() || "Без названия";
   const live = spheres.filter((s) => !s.deletedAt && !s.archived);
+  const [noteMode] = useVariant("taskNotes");
+  const note = task.note.trim() ? task.note : "";
 
   return (
     <div
@@ -47,7 +54,12 @@ export function TaskCard({
       data-id={task.id}
       data-open={dragOpen === undefined ? undefined : dragOpen ? "1" : "0"}
       data-has-date={dragHasDate === undefined ? undefined : dragHasDate ? "1" : "0"}
-      className={cn(done && "done", task.missed && "missed", task.note.trim() && "hasnote")}
+      data-note-mode={note ? noteMode : undefined}
+      className={cn(
+        done && "done",
+        task.missed && "missed",
+        note && noteMode === "tab" && "hasnote",
+      )}
     >
       <Card
         kind="task"
@@ -84,7 +96,14 @@ export function TaskCard({
             ) : null}
           </span>
           <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
+          {!done && carriedText(task.carriedCount) ? (
+            <span data-slot="tinfo" title="Сколько раз дело само переехало на следующий день">
+              {carriedText(task.carriedCount)}
+            </span>
+          ) : null}
+          {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
         </div>
+        {note && noteMode === "icon" ? <NoteButton text={note} /> : null}
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {dateLabel ? (
           <small
@@ -95,8 +114,40 @@ export function TaskCard({
           </small>
         ) : null}
       </Card>
-      {task.note.trim() ? <NoteText text={task.note} /> : null}
+      {note && noteMode === "tab" ? <NoteText text={note} /> : null}
     </div>
+  );
+}
+
+/** Вариант Б: значок заметки у дела, по тапу — всплывашка с текстом (тап мимо закрывает). */
+function NoteButton({ text }: { text: string }) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          data-slot="tnote-btn"
+          aria-label="Заметка"
+          className="grid size-btn-m flex-none place-items-center rounded-pill text-ink3"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <Icon name="note" size={18} />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={0}
+          data-slot="tnote-pop"
+          aria-label="Заметка"
+          className="z-10 mt-sp-3 w-menu-w-s rounded-md bg-white p-sp-6 shadow-pop outline-none"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <NoteText text={text} inline />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 
