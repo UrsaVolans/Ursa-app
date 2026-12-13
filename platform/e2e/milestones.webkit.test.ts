@@ -255,14 +255,14 @@ test("создать, отметить, переименовать, удалит
   expect(completedColor.actual).toBe(completedColor.expected);
 
   await card.getByRole("button", { name: "Снять отметку" }).click();
-  expect(await section.locator(".count").textContent()).toBe("0 из 2");
+  await section.locator(".count").filter({ hasText: "0 из 2" }).waitFor();
   await expectTickPressed(completedTick, "false");
   expect(await card.textContent()).not.toMatch(/\d+ декабря 20\d\d/);
   await card.getByRole("button", { name: "✓ Достигнут" }).click();
   await expectTickPressed(completedTick, "true");
   expect(await card.textContent()).toMatch(/\d+ декабря 20\d\d/);
   await card.getByRole("button", { name: "Снять отметку" }).click();
-  expect(await section.locator(".count").textContent()).toBe("0 из 2");
+  await section.locator(".count").filter({ hasText: "0 из 2" }).waitFor();
   await completedTick.click();
   await card.waitFor({ state: "hidden" });
   await completedTick.click();

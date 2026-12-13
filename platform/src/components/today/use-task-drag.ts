@@ -1,10 +1,17 @@
 // Долгий тап / мышь: перетаскивание дел между блоками (startTaskDrag в app/js/today.js).
 // Захват на карточке ([data-slot=card]), не на заметке — долгий тап по заметке выделяет текст (#46).
+// Список «Сегодня» прокручивается сам ([data-slot="today-scroll"], шторка сводки, этап 2):
+// у его краёв список докручивается, а дело остаётся под пальцем. Если жест забрала шторка
+// (touchmove уже отменён), долгое нажатие не срабатывает.
 import { type RefObject, useEffect, useRef } from "react";
+import { edgeSpeed } from "~/lib/day-summary";
 
 const HOLD_MS = 420;
 const TOUCH_SLOP = 8;
 const MOUSE_SLOP = 6;
+/** Полоса у края списка, где он докручивается, и самая большая скорость (px/с) */
+const EDGE_PX = 64;
+const EDGE_SPEED = 900;
 
 export type TaskDropResult = {
   taskId: string;
@@ -17,12 +24,20 @@ export type TaskDropResult = {
 type Drag = {
   wrap: HTMLElement;
   y0: number;
+  /** где сейчас палец (clientY) */
+  y: number;
   dy: number;
   raf: number;
   target: HTMLElement | null;
   index: number;
   from: string | null;
   others: HTMLElement[];
+  /** прокручиваемый список и его прокрутка в начале */
+  scroller: HTMLElement | null;
+  s0: number;
+  /** кадр автопрокрутки и время прошлого кадра */
+  auto: number;
+  autoT: number;
 };
 
 export function useTaskDrag({
@@ -89,17 +104,54 @@ export function useTaskDrag({
       }
     };
 
+    /** Дело под пальцем: сдвиг пальца плюс то, на сколько докрутился список. */
+    const follow = (d: Drag) => {
+      d.dy = d.y - d.y0 + (d.scroller ? d.scroller.scrollTop - d.s0 : 0);
+    };
+
+    /** Палец у края списка — докручиваем его каждый кадр, пока палец там. */
+    const autoScroll = (now: number) => {
+      const d = drag;
+      if (!d?.scroller) return;
+      const r = d.scroller.getBoundingClientRect();
+      // Низ списка закрыт нижней панелью — край там, где она начинается
+      const dock = document.querySelector('[data-slot="navdock"]')?.getBoundingClientRect();
+      const bottom = dock ? Math.min(r.bottom, dock.top) : r.bottom;
+      const v = edgeSpeed(d.y, r.top, bottom, EDGE_PX, EDGE_SPEED);
+      const dt = d.autoT ? Math.min(0.05, (now - d.autoT) / 1000) : 0;
+      d.autoT = now;
+      if (!v) {
+        d.auto = 0;
+        d.autoT = 0;
+        return;
+      }
+      const before = d.scroller.scrollTop;
+      d.scroller.scrollTop = before + v * dt;
+      if (d.scroller.scrollTop !== before) {
+        follow(d);
+        if (d.raf) cancelAnimationFrame(d.raf);
+        paint();
+      }
+      d.auto = requestAnimationFrame(autoScroll);
+    };
+
     const startDrag = (y: number, wrap: HTMLElement) => {
       const fromPart = wrap.closest<HTMLElement>('[data-slot="part"]');
+      const scroller = wrap.closest<HTMLElement>('[data-slot="today-scroll"]');
       drag = {
         wrap,
         y0: y,
+        y,
         dy: 0,
         raf: 0,
         target: null,
         index: 0,
         from: fromPart?.dataset.g ?? null,
         others: [],
+        scroller,
+        s0: scroller?.scrollTop ?? 0,
+        auto: 0,
+        autoT: 0,
       };
       wrap.classList.add("is-drag");
       if (mousePointerId != null && captureEl) {
@@ -114,8 +166,10 @@ export function useTaskDrag({
 
     const moveDrag = (y: number) => {
       if (!drag) return;
-      drag.dy = y - drag.y0;
+      drag.y = y;
+      follow(drag);
       if (!drag.raf) drag.raf = requestAnimationFrame(paint);
+      if (!drag.auto && drag.scroller) drag.auto = requestAnimationFrame(autoScroll);
     };
 
     const endDrag = () => {
@@ -125,6 +179,7 @@ export function useTaskDrag({
         cancelAnimationFrame(drag.raf);
         paint();
       }
+      if (drag.auto) cancelAnimationFrame(drag.auto);
       const { wrap, target, index, others, from } = drag;
       drag = null;
       wrap.classList.remove("is-drag");
@@ -199,6 +254,8 @@ export function useTaskDrag({
         moveDrag(t.clientY);
         return;
       }
+      // Жест уже забрала шторка сводки (summary-pulldown) — это не долгое нажатие
+      if (timer && e.defaultPrevented) return cancelTimer();
       if (
         timer &&
         (Math.abs(t.clientX - sx) > TOUCH_SLOP || Math.abs(t.clientY - sy) > TOUCH_SLOP)
@@ -251,6 +308,7 @@ export function useTaskDrag({
     box.addEventListener("contextmenu", onContextMenu);
     return () => {
       cancelTimer();
+      if (drag?.auto) cancelAnimationFrame(drag.auto);
       box.removeEventListener("touchstart", onTouchStart);
       box.removeEventListener("touchmove", onTouchMove);
       box.removeEventListener("touchend", fin);

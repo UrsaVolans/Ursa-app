@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   activeDays,
+  edgeSpeed,
+  pullClaim,
   rubber,
   settleTarget,
   springStep,
@@ -71,5 +73,44 @@ describe("сводка дня", () => {
     let s = { y: 0, v: 0, done: false };
     for (let i = 0; i < 200 && !s.done; i++) s = springStep(s.y, s.v, 100, 1 / 60);
     expect(s).toEqual({ y: 100, v: 0, done: true });
+  });
+});
+
+describe("pullClaim: чей жест на панели", () => {
+  const closedTop = { open: false, atTop: true, zone: false };
+  test("пока палец почти на месте — ждём", () => {
+    expect(pullClaim(2, 5, closedTop)).toBe("wait");
+  });
+  test("вбок — не наш (полоса дней, свайп)", () => {
+    expect(pullClaim(20, 10, closedTop)).toBe("pass");
+  });
+  test("список у верха, вниз — шторка; вверх — прокрутка", () => {
+    expect(pullClaim(0, 10, closedTop)).toBe("pull");
+    expect(pullClaim(0, -10, closedTop)).toBe("pass");
+  });
+  test("список прокручен — вниз это прокрутка, но с фильтра — шторка", () => {
+    expect(pullClaim(0, 10, { open: false, atTop: false, zone: false })).toBe("pass");
+    expect(pullClaim(0, 10, { open: false, atTop: false, zone: true })).toBe("pull");
+  });
+  test("открытая сводка — любой вертикальный жест двигает шторку", () => {
+    const open = { open: true, atTop: false, zone: false };
+    expect(pullClaim(0, -10, open)).toBe("pull");
+    expect(pullClaim(0, 10, open)).toBe("pull");
+    expect(pullClaim(15, -10, open)).toBe("pass");
+  });
+});
+
+describe("edgeSpeed: автопрокрутка у краёв", () => {
+  test("в середине — стоим", () => {
+    expect(edgeSpeed(300, 100, 700, 60, 900)).toBe(0);
+  });
+  test("у верха — вверх, у низа — вниз, у самого края — быстрее", () => {
+    expect(edgeSpeed(130, 100, 700, 60, 900)).toBe(-450);
+    expect(edgeSpeed(90, 100, 700, 60, 900)).toBe(-900);
+    expect(edgeSpeed(670, 100, 700, 60, 900)).toBe(450);
+    expect(edgeSpeed(800, 100, 700, 60, 900)).toBe(900);
+  });
+  test("список ниже двух полос — без автопрокрутки", () => {
+    expect(edgeSpeed(110, 100, 200, 60, 900)).toBe(0);
   });
 });

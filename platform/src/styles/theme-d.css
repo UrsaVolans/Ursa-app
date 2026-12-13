@@ -20,18 +20,7 @@
   background: var(--frost-bg);
   background-attachment: fixed;
 }
-/* Экран с панелью: панель тянется до низа экрана, даже когда дел мало */
-[data-skin="D"] [data-slot="app"]:has([data-slot="panel"]) {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 0;
-}
-[data-skin="D"] [data-slot="app"]:has([data-slot="panel"]) > [data-slot="view"],
-[data-skin="D"] [data-slot="view"] > section:has(> [data-slot="panel"]) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
+/* Панель тянется до низа экрана во всех темах: «Сегодня» на высоту окна (summary.css) */
 
 /* ── Небо ─────────────────────────────────────────────────────────────── */
 [data-skin="D"] [data-slot="sky"] {
@@ -47,8 +36,8 @@
   margin-left: -50vw;
   /* От верха экрана (над колонкой — её отступ и вырез) */
   top: calc(-1 * (env(safe-area-inset-top) + var(--sp-8)));
-  /* До верхнего края фильтра на панели: отступ панели сверху + половина перехода */
-  bottom: calc(-1 * (var(--sp-6) + var(--frost-sky-fade) / 2));
+  /* До верхнего края фильтра на панели: ручка шторки сверху панели + половина перехода */
+  bottom: calc(-1 * (var(--sp-8) + var(--frost-sky-fade) / 2));
   /* Картинка по ширине экрана, низом к фильтру; выше картинки — цвет неба */
   background: var(--frost-sky-img) center bottom / 100% auto no-repeat var(--frost-sky-tint);
   -webkit-mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
@@ -94,9 +83,10 @@
 [data-skin="D"] [data-slot="panel"] {
   position: relative;
   flex: 1;
-  /* Во всю ширину колонки: колонка на телефоне — весь экран */
+  /* Во всю ширину колонки: колонка на телефоне — весь экран. Сверху — ручка шторки,
+     место под нижнюю панель — внизу списка (today-scroll, summary.css) */
   margin: 0 calc(-1 * var(--sp-8));
-  padding: var(--sp-6) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
+  padding: 0 var(--sp-4);
   border-radius: var(--r-l) var(--r-l) 0 0;
   background: var(--frost-fill);
   border: 1px solid var(--frost-edge);
@@ -129,18 +119,25 @@
   backdrop-filter: var(--frost-full-glass);
   -webkit-backdrop-filter: var(--frost-full-glass);
 }
-/* Пока идёт таймер (timer.css), место под пилюлю — внизу панели: у колонки отступ здесь снят */
-html[data-timing][data-skin="D"] [data-slot="panel"] {
-  padding-bottom: calc(
-    env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
-  );
+/* «Картинка на фоне»: заголовок открытой сводки лежит прямо на тёмном небе */
+[data-skin="D"] [data-slot="today-screen"][data-back="full"] [data-slot="sum-head"] :is(h2, small) {
+  color: var(--frost-on-sky-ink);
+}
+/* Ручка шторки — вместо отступа панели сверху; список — до краёв стекла (тени строк целы) */
+[data-skin="D"] [data-slot="panel"] [data-slot="summary-grip"] {
+  margin: 0;
+}
+[data-skin="D"] [data-slot="panel"] [data-slot="today-scroll"] {
+  margin: 0 calc(-1 * var(--sp-4));
+  padding-left: var(--sp-4);
+  padding-right: var(--sp-4);
 }
 /* Внутри панели: фильтр, заголовки частей и прочее — с отступом 12 (край текста 20 от экрана) */
 [data-skin="D"] [data-slot="panel"] [data-slot="filters"],
 [data-skin="D"] [data-slot="panel"] [data-slot="parthead"],
 [data-skin="D"] [data-slot="panel"] [data-slot="nowhint"],
 [data-skin="D"] [data-slot="panel"] [data-slot="total"],
-[data-skin="D"] [data-slot="panel"] > :not([data-slot="filters"], [data-slot="parts"]) {
+[data-skin="D"] [data-slot="today-scroll"] > :not([data-slot="parts"]) {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
