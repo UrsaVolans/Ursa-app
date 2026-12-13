@@ -21,6 +21,7 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
   const innerRef = useRef<HTMLDivElement>(null);
   const yRef = useRef(0);
   const anim = useRef(0);
+  const full = useRef(false);
   const drag = useRef<{
     startY: number;
     base: number;
@@ -43,6 +44,8 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
   const springTo = useCallback((target: number, velocity = 0, k?: number) => {
     cancelAnimationFrame(anim.current);
     const goingOpen = target > 0;
+    // Подстраиваться под высоту сводки — только у раскрытой целиком (не у подсказки-приоткрытия)
+    full.current = goingOpen && target >= max() - 1;
     setOpen(goingOpen);
     if (reduced()) {
       apply(target);
@@ -69,7 +72,7 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
     const inner = innerRef.current;
     if (!inner || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => {
-      if (open && !drag.current) apply(max());
+      if (open && full.current && !drag.current) apply(max());
     });
     ro.observe(inner);
     return () => ro.disconnect();
@@ -92,7 +95,8 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
         // не запомнится — покажется ещё раз
       }
       toast("Потяни полоску вниз — там сводка дня");
-      if (reduced() || drag.current) return;
+      // Экран уже ушёл (календарь месяца открыт) — без приоткрытия, только подсказка
+      if (reduced() || drag.current || boxRef.current?.closest("[data-cal]")) return;
       const peek =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--btn-xl")) || 0;
       await springTo(peek, 700, 260);
