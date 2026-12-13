@@ -1,6 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import type { BalanceData } from "./balance";
-import { arcPath, sectorPath, starPoints, wheelAverage, wheelRows } from "./sphere-wheel";
+import {
+  arcPath,
+  nextRating,
+  ratingAverage,
+  sectorPath,
+  starPoints,
+  validRating,
+  wheelAverage,
+  wheelRows,
+} from "./sphere-wheel";
 
 const spheres = [
   { id: "s1", title: "Здоровье", color: "#0f0" },
@@ -37,5 +46,26 @@ describe("колесо сфер", () => {
     const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
     const [a, b] = starPoints(rows);
     expect(a!.r).toBeGreaterThan(b!.r);
+  });
+});
+
+describe("самооценка сфер", () => {
+  const s = (id: string, rating?: number | null) => ({ id, title: id, color: "#000", rating });
+  test("среднее — только по оценённым, с запятой", () => {
+    expect(ratingAverage([s("a", 6), s("b", 7), s("c", null), s("d")])).toBe("6,5");
+    expect(ratingAverage([s("a", null)])).toBeNull();
+  });
+  test("годится только целое 1–10", () => {
+    expect(validRating(1)).toBe(true);
+    expect(validRating(10)).toBe(true);
+    expect(validRating(0)).toBe(false);
+    expect(validRating(11)).toBe(false);
+    expect(validRating(5.5)).toBe(false);
+    expect(validRating("5")).toBe(false);
+  });
+  test("тап по той же оценке снимает её", () => {
+    expect(nextRating(7, 7)).toBeNull();
+    expect(nextRating(7, 3)).toBe(3);
+    expect(nextRating(null, 3)).toBe(3);
   });
 });

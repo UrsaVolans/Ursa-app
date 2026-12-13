@@ -20,8 +20,24 @@ const FIXTURE: SnapshotFile = {
   settings: null,
   data: {
     spheres: [
-      { id: "fx-sphere-1", title: "Выдуманный дом", color: "#F08A3C", icon: "home", ...stamps },
-      { id: "fx-sphere-2", title: "Выдуманный отдых", color: "#4CC38A", icon: "smile", ...stamps },
+      {
+        id: "fx-sphere-1",
+        title: "Выдуманный дом",
+        color: "#F08A3C",
+        icon: "home",
+        rating: 7,
+        ratedAt: "2026-12-13T10:00:00.000Z",
+        ...stamps,
+      },
+      {
+        id: "fx-sphere-2",
+        title: "Выдуманный отдых",
+        color: "#4CC38A",
+        icon: "smile",
+        // Оценка вне 1–10 не попадает в базу — пусто
+        rating: 12,
+        ...stamps,
+      },
     ],
     projects: [
       {
@@ -236,6 +252,10 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           "2026-02-27": { "fx-task-1": 20 },
         });
         expect(ids(after, "spheres")).toEqual(["fx-sphere-1", "fx-sphere-2"]);
+        const sp = (id: string) => after.data.spheres?.find((r) => r.id === id);
+        expect(sp("fx-sphere-1")?.rating).toBe(7);
+        expect(sp("fx-sphere-1")?.ratedAt).toBe("2026-12-13T10:00:00.000Z");
+        expect(sp("fx-sphere-2")?.rating).toBeNull();
 
         throw new Error("rollback");
       }),

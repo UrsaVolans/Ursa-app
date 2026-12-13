@@ -50,6 +50,13 @@
       "when": 1797035421063,
       "tag": "0006_little_garia",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797172811427,
+      "tag": "0007_chief_baron_strucker",
+      "breakpoints": true
     }
   ]
 }

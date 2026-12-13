@@ -37,6 +37,15 @@ afterAll(async () => {
 
 const dash = () => page.getByRole("region", { name: "Баланс сфер за неделю" });
 
+/** Ждём, пока оценка дошла до сервера (а не только нарисовалась сразу). */
+const ratingSaved = () =>
+  page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      r.url().includes("/_serverFn/") &&
+      (r.request().postData() ?? "").includes("rating"),
+  );
+
 test("ручка открывает колесо: по сектору на каждую сферу", async () => {
   await page.getByRole("button", { name: "Показать колесо баланса" }).click();
   await dash().waitFor();
@@ -66,3 +75,39 @@ test("«Звёзды» — второй вид, выбор сохраняетс�
   expect(await page.evaluate(() => localStorage.getItem("lifeapp.v.spheresView"))).toBeNull();
   expect(errors).toEqual([]);
 }, 30_000);
+
+test("самооценка 1–10: тап по сфере → шкала, оценка сохраняется в базе, повторный тап снимает", async () => {
+  await page.goto(BASE + "/spheres");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Показать колесо баланса" }).click();
+  await dash().waitFor();
+  const hit = dash().locator('[data-slot="wheel-hit"]').first();
+  const name = ((await hit.getAttribute("aria-label")) ?? "").split(":")[0]!;
+  await hit.click();
+  const scale = dash().getByRole("group", { name: `Оценка сферы «${name}»` });
+  const saved = ratingSaved();
+  await scale.getByRole("button", { name: "7", exact: true }).click();
+  await saved;
+  await scale.locator('[aria-pressed="true"]', { hasText: "7" }).waitFor();
+  await dash().locator('[data-slot="wheel-rate"]').first().waitFor();
+  await page.waitForLoadState("networkidle");
+  // После перезагрузки оценка на месте — пришла из базы
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Показать колесо баланса" }).click();
+  await dash().waitFor();
+  expect(await dash().locator('[data-slot="wheel-rate"]').count()).toBe(1);
+  expect(await dash().locator("[data-slot=sum-head] small").textContent()).toContain("оценка 7");
+  await dash().locator('[data-slot="wheel-hit"]').first().click();
+  const cleared = ratingSaved();
+  await scale.getByRole("button", { name: "7", exact: true }).click();
+  await cleared;
+  await page.waitForFunction(() => !document.querySelector('[data-slot="wheel-rate"]'));
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Показать колесо баланса" }).click();
+  await dash().waitFor();
+  expect(await dash().locator('[data-slot="wheel-rate"]').count()).toBe(0);
+  expect(errors).toEqual([]);
+}, 60_000);

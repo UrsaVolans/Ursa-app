@@ -315,4 +315,44 @@
     stroke: var(--accent);
     stroke-width: var(--sp-1);
   }
+  /* Самооценка сферы 1–10: пунктир на колесе, число у звезды, шкала под колесом */
+  [data-slot="wheel-rate"] {
+    fill: none;
+    stroke: var(--ink2);
+    stroke-width: var(--sp-1);
+    stroke-dasharray: var(--sp-2) var(--sp-2);
+    pointer-events: none;
+  }
+  [data-slot="star-rate"] {
+    font-weight: 800;
+    fill: var(--ink);
+  }
+  [data-slot="rate"] {
+    display: grid;
+    gap: var(--sp-3);
+    justify-items: center;
+    font-size: var(--fs-small);
+    color: var(--ink2);
+  }
+  [data-slot="rate-row"] {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: var(--sp-2);
+    width: 100%;
+  }
+  [data-slot="rate-n"] {
+    height: var(--btn-m);
+    border-radius: var(--r-pill);
+    background: var(--soft);
+    color: var(--ink2);
+    font-size: var(--fs-small);
+    font-weight: 700;
+  }
+  [data-slot="rate-n"][aria-pressed="true"] {
+    background: var(--c);
+    color: var(--card);
+  }
+  [data-slot="rate-n"]:focus-visible {
+    outline: var(--sp-1) solid var(--accent);
+  }
 }

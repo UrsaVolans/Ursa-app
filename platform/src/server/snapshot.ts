@@ -68,6 +68,11 @@ function num(v: unknown): number | null {
   return null;
 }
 
+/** Самооценка сферы: целое 1–10, иначе пусто (база не примет другое). */
+function ratingOf(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10 ? v : null;
+}
+
 const SMALLINT_MIN = -32768;
 const SMALLINT_MAX = 32767;
 const INT_MAX = 2147483647;
@@ -253,6 +258,8 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         icon: r.icon,
         order: r.order,
         archived: r.archived,
+        rating: r.rating,
+        ratedAt: iso(r.ratedAt),
       })),
       projects: projectRows.map((r) => ({
         ...base(r),
@@ -563,6 +570,8 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       icon,
       order: num(record.order),
       archived: bool(record.archived, false),
+      rating: ratingOf(record.rating),
+      ratedAt: stamp(record.ratedAt),
       ...times(record, now),
     };
     const { id: _id, ...set } = row;
