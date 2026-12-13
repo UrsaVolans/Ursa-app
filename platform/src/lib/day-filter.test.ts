@@ -20,6 +20,7 @@ describe("фильтр дня (#117)", () => {
     expect(parseDayFilter(null)).toBe("all");
     expect(parseDayFilter("tasks")).toBe("tasks");
     expect(parseDayFilter("habits")).toBe("habits");
+    expect(parseDayFilter("notes")).toBe("notes");
     expect(parseDayFilter("weird")).toBe("all");
   });
 
