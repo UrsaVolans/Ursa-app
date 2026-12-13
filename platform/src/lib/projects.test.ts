@@ -12,7 +12,10 @@ import {
   mute,
   okCover,
   pastelGradient,
+  projectCardDateLabel,
+  projectCardTaskProgress,
   projectDeadlineText,
+  projectStartLabel,
   projectStats,
   projectTaskBuckets,
   projectYear,
@@ -62,6 +65,24 @@ describe("проекты: год и месяцы", () => {
 });
 
 describe("проекты: дедлайн и список", () => {
+  test("прогресс дел в компактной карточке не считает отменённые и удалённые", () => {
+    const tasks = [
+      { projectId: "p1", status: "done" },
+      { projectId: "p1", status: "open" },
+      { projectId: "p1", status: "cancelled" },
+      { projectId: "p1", status: "done", deletedAt: new Date() },
+      { projectId: "p2", status: "open" },
+    ];
+    expect(projectCardTaskProgress("p1", tasks)).toEqual({ done: 1, total: 2, remaining: 1 });
+    expect(projectCardTaskProgress("p3", tasks)).toEqual({ done: 0, total: 0, remaining: 0 });
+  });
+
+  test("короткая дата и дата старта в часовом поясе Урсы", () => {
+    expect(projectCardDateLabel("2026-12-01")).toBe("1 дек");
+    expect(projectStartLabel("2026-12-01T10:00:00.000Z")).toBe("1 дек");
+    expect(projectStartLabel(null)).toBe("—");
+  });
+
   test("кольцо дедлайна", () => {
     const r = deadlineRing(
       { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "active" },
