@@ -98,6 +98,61 @@ test("фильтр Задачи / Привычки и отметка сдела�
   );
 }, 30_000);
 
+test("ошибка второй правки откатывает только её — без ложного «уже поменяли» (#325)", async () => {
+  const title = "Полить рассаду";
+  const wrap = page.locator('[data-slot="twrap"]').filter({ hasText: title });
+  const isDone = () => wrap.first().evaluate((el) => el.classList.contains("done"));
+  const waitDone = (done: boolean) =>
+    page.waitForFunction(
+      ([t, d]) =>
+        [...document.querySelectorAll('[data-slot="twrap"]')].some(
+          (el) => el.textContent?.includes(t as string) && el.classList.contains("done") === d,
+        ),
+      [title, done] as const,
+    );
+  const start = await isDone();
+
+  // Первая запись этого дела идёт медленно и доходит, вторая (уже в очереди) падает по сети.
+  let n = 0;
+  const firstDone = Promise.withResolvers<void>();
+  await page.route("**/_serverFn/**", async (route) => {
+    const body = route.request().postData() ?? "";
+    if (route.request().method() !== "POST" || !body.includes(title)) return route.continue();
+    n++;
+    if (n === 1) {
+      await new Promise((r) => setTimeout(r, 800));
+      await route.continue();
+      firstDone.resolve();
+    } else if (n === 2) {
+      await firstDone.promise;
+      await route.abort("failed");
+    } else {
+      await route.continue();
+    }
+  });
+  const errorToast = page.locator('[data-slot="toast"]').filter({ hasText: "Не получилось" });
+  await wrap.locator('[data-slot="ring"]').click();
+  await wrap.locator('[data-slot="ring"]').click();
+  await errorToast.waitFor();
+  // Вернулось то, что подтвердил сервер после первой правки.
+  await waitDone(!start);
+  await page.unroute("**/_serverFn/**");
+
+  // Следующая правка уходит со свежим «изменено» — без тоста «уже поменяли».
+  const saved = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      r.url().includes("/_serverFn/") &&
+      (r.request().postData() ?? "").includes(title),
+  );
+  await wrap.locator('[data-slot="ring"]').click();
+  await saved;
+  await waitDone(start);
+  expect(
+    await page.locator('[data-slot="toast"]').filter({ hasText: "уже поменяли" }).count(),
+  ).toBe(0);
+}, 30_000);
+
 test("нет ошибок страницы", () => {
   expect(errors).toEqual([]);
 });
