@@ -117,7 +117,8 @@ const monthOffset = (m: string) =>
   page.evaluate((month) => {
     const box = document.querySelector('[data-slot="cal-scroll"]')!;
     const el = box.querySelector(`[data-month="${month}"]`)!;
-    return el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    // clientTop — тонкая рамка стекла в теме D: ленту считаем внутри неё
+    return el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop;
   }, m);
 
 test("тап по месяцу: экран уезжает вправо, слева календарь на месяце сегодня, без скачка", async () => {
@@ -287,4 +288,22 @@ test("при «уменьшить движение» календарь откр
     await page.emulateMedia({ reducedMotion: "no-preference" });
   }
   expect(errors).toEqual([]);
+}, 30_000);
+
+test("значок календаря стоит слева от месяца и открывает календарь", async () => {
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  const button = page.locator('[data-slot="month-btn"]');
+  const icon = button.locator("svg");
+  const iconBox = (await icon.boundingBox())!;
+  const textLeft = await button.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.lastChild!);
+    return range.getBoundingClientRect().left;
+  });
+  expect(iconBox.x + iconBox.width).toBeLessThan(textLeft);
+  await icon.tap();
+  await waitOpened();
+  await page.locator('[data-slot="cal"]').getByRole("button", { name: "Сегодня" }).tap();
+  await waitClosed();
 }, 30_000);
