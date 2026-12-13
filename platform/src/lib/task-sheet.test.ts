@@ -3,6 +3,10 @@ import {
   dateForWhen,
   nextOrderInPart,
   orderSheetSpheres,
+  recentSphereIds,
+  sameSphereSet,
+  sheetProjects,
+  spentOf,
   taskPresetFromText,
   visibleSheetSpheres,
   whenKeyOf,
@@ -66,5 +70,67 @@ describe("текст из другой шторки (#338)", () => {
   });
   test("пусто", () => {
     expect(taskPresetFromText("   ")).toEqual({ title: "", note: "" });
+  });
+});
+
+describe("время дела за день", () => {
+  test("минуты своего дела, удалённые не считаются", () => {
+    const rows = [
+      { taskId: "t1", day: "2026-12-08", minutes: 30, deletedAt: new Date() },
+      { taskId: "t2", day: "2026-12-08", minutes: 45 },
+    ];
+    expect(spentOf(rows, "t2")).toBe(45);
+    expect(spentOf(rows, "t1")).toBe(0);
+    expect(spentOf(undefined, "t2")).toBe(0);
+  });
+});
+
+describe("недавние сферы", () => {
+  test("сначала из последних изменённых дел, без повторов и без удалённых", () => {
+    const tasks = [
+      { id: "old", updatedAt: new Date("2026-12-01T10:00:00Z"), deletedAt: null },
+      { id: "new", updatedAt: new Date("2026-12-07T10:00:00Z"), deletedAt: null },
+      { id: "gone", updatedAt: new Date("2026-12-08T10:00:00Z"), deletedAt: new Date() },
+    ];
+    const links: Record<string, string[]> = { old: ["a", "b"], new: ["b", "c"], gone: ["z"] };
+    expect(recentSphereIds(tasks, (id) => links[id] ?? [])).toEqual(["b", "c", "a"]);
+  });
+});
+
+describe("сферы не менялись", () => {
+  test("тот же набор в любом порядке", () => {
+    expect(sameSphereSet(["a", "b"], new Set(["b", "a"]))).toBe(true);
+    expect(sameSphereSet(["a", "b"], new Set(["a"]))).toBe(false);
+    expect(sameSphereSet(["a"], new Set(["a", "c"]))).toBe(false);
+    expect(sameSphereSet([], new Set())).toBe(true);
+  });
+});
+
+describe("проекты в меню дела", () => {
+  const p = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    status: "active",
+    year: 2026,
+    order: 1,
+    deletedAt: null as Date | null,
+    ...extra,
+  });
+
+  test("активные этого года или без года, по порядку", () => {
+    const all = [
+      p("b", { order: 2 }),
+      p("a", { order: 1 }),
+      p("noyear", { year: null, order: 3 }),
+      p("other", { year: 2025 }),
+      p("frozen", { status: "frozen" }),
+      p("gone", { deletedAt: new Date() }),
+    ];
+    expect(sheetProjects(all, null, "2026-12-08").map((x) => x.id)).toEqual(["a", "b", "noyear"]);
+  });
+
+  test("выбранный проект остаётся в конце, даже если он не подходит", () => {
+    const all = [p("a"), p("other", { year: 2025 }), p("gone", { deletedAt: new Date() })];
+    expect(sheetProjects(all, "other", "2026-12-08").map((x) => x.id)).toEqual(["a", "other"]);
+    expect(sheetProjects(all, "gone", "2026-12-08").map((x) => x.id)).toEqual(["a"]);
   });
 });
