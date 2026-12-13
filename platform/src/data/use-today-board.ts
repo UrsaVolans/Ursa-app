@@ -109,6 +109,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
       repeat: t.repeat,
       repeatDone: t.repeatDone,
       repeatSkip: t.repeatSkip,
+      carriedCount: t.carriedCount,
     }));
 
     const markRows: HabitMarkRecord[] = (marksQ.data ?? []).map((m) => ({
