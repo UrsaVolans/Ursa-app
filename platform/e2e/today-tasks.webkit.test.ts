@@ -156,3 +156,12 @@ test("ошибка второй правки откатывает только �
 test("нет ошибок страницы", () => {
   expect(errors).toEqual([]);
 });
+
+test("инфографика: у дела, что само переехало, — «перенесено 2×» (Variant 2)", async () => {
+  await page.getByRole("button", { name: "Все" }).click();
+  const call = page.locator('[data-slot="twrap"]').filter({ hasText: "Позвонить другу" });
+  expect(await call.locator('[data-slot="tinfo"]').textContent()).toBe("перенесено 2×");
+  // У дела без переносов подписи нет
+  const water = page.locator('[data-slot="twrap"]').filter({ hasText: "Полить рассаду" });
+  expect(await water.locator('[data-slot="tinfo"]').count()).toBe(0);
+}, 30_000);

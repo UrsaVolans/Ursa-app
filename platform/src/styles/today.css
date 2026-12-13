@@ -223,6 +223,14 @@
     font: inherit;
     cursor: pointer;
   }
+  /* Variant 2: «перенесено N×», серия привычки — тихая строка под мета */
+  [data-slot="tinfo"] {
+    font-size: var(--fs-tiny);
+    color: var(--ink3);
+  }
+  [data-slot="twrap"].missed [data-slot="tinfo"] {
+    color: var(--line);
+  }
   [data-slot="meta"] {
     display: flex;
     align-items: center;
