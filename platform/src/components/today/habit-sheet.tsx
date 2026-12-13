@@ -27,6 +27,7 @@ import {
   HABIT_KINDS,
   HABIT_STEPS,
   habitArchiveFields,
+  habitStartToSave,
   habitStep,
   liveHabits,
   nextHabitColor,
@@ -126,6 +127,7 @@ function HabitSheetBody({
 }) {
   const qc = useQueryClient();
   const habitsQ = useCollection("habits");
+  const marksQ = useCollection("habitMarks");
   const projectsQ = useCollection("projects");
   const spheresQ = useCollection("spheres");
   const habitsRec = useRecords("habits");
@@ -256,7 +258,11 @@ function HabitSheetBody({
 
     const live = liveHabits(habitsQ.data ?? []);
     const id = editing?.id ?? newId();
-    const startDate = editing?.startDate ?? (target.mode === "new" ? target.day : today());
+    const startDate = habitStartToSave(
+      editing,
+      marksQ.data ?? [],
+      target.mode === "new" ? target.day : today(),
+    );
     const archive = habitArchiveFields(editing, archived, startDate);
 
     const draft: Draft<"habits"> = {

@@ -136,6 +136,20 @@ export function habitStart(
   return s;
 }
 
+/**
+ * День старта, который шторка пишет при сохранении (#305). У привычки без него (из прототипа,
+ * из файла) — тот же старт, что видят экраны (habitStart), а не «сегодня»: иначе она пропадёт
+ * из прошлых дней. Новая привычка — день, на который её создают.
+ */
+export function habitStartToSave(
+  editing: Pick<HabitRecord, "startDate" | "createdAt" | "id"> | null | undefined,
+  marks: readonly HabitMarkRecord[],
+  newDay: Day,
+): Day {
+  if (!editing) return newDay;
+  return habitStart(editing, marks) || newDay;
+}
+
 export const habitEnd = (h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">): Day | "" =>
   h.archived ? h.endDate || habitDayOf(h.updatedAt) : "";
 
