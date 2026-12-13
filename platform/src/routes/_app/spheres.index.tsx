@@ -3,7 +3,9 @@ import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { OnboardSheet } from "~/components/spheres/onboard";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
+import { SphereDash } from "~/components/spheres/sphere-dash";
 import { SphereList } from "~/components/spheres/sphere-list";
+import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
 
 // «Сферы» и первый запуск (П5.2, #190). Образец — app/js/spheres.js, шторки #onboard / #sphereEd.
@@ -31,6 +33,15 @@ function Spheres() {
       <div data-slot="top">
         <h1>Сферы</h1>
       </div>
+      {spheres.some((s) => !s.deletedAt && !s.archived) ? (
+        <SummaryPulldown
+          hintKey="lifeapp.spheresHint"
+          hint="Потяни полоску вниз — там колесо баланса"
+          what="колесо баланса"
+        >
+          <SphereDash spheres={spheres} />
+        </SummaryPulldown>
+      ) : null}
       <SphereList
         spheres={spheres}
         onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}

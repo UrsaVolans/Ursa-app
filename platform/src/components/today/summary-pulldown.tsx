@@ -1,4 +1,5 @@
-// Шторка со сводкой дня на «Сегодня» (Variant 2), этап 1: тянется за ручку под полосой дней.
+// Шторка со сводкой (Variant 2): «Сегодня» — сводка дня, «Сферы» — колесо баланса.
+// Этап 1: тянется за ручку под шапкой экрана.
 // Список дел остаётся в прокрутке всей страницы: сводка раскрывается между полосой дней
 // и фильтром, всё ниже просто едет вниз. Ручка помечена data-no-ptr — «потянуть вниз,
 // чтобы обновить» её не перехватывает. Пружина и резинка — lib/day-summary.ts.
@@ -7,7 +8,6 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "~/components/ui/toast";
 import { rubber, settleTarget, springStep } from "~/lib/day-summary";
 
-const HINT_KEY = "lifeapp.summaryHint";
 const MOVE_PX = 6;
 
 function reduced() {
@@ -16,7 +16,19 @@ function reduced() {
   );
 }
 
-export function SummaryPulldown({ children }: { children: ReactNode }) {
+export function SummaryPulldown({
+  children,
+  hintKey = "lifeapp.summaryHint",
+  hint = "Потяни полоску вниз — там сводка дня",
+  what = "сводку дня",
+}: {
+  children: ReactNode;
+  /** Ключ «подсказку уже показали» в localStorage — у каждого экрана свой */
+  hintKey?: string;
+  hint?: string;
+  /** Что в шторке — для подписи ручки: «Показать …» */
+  what?: string;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const yRef = useRef(0);
@@ -79,7 +91,7 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
   useEffect(() => {
     let seen = false;
     try {
-      seen = localStorage.getItem(HINT_KEY) === "1";
+      seen = localStorage.getItem(hintKey) === "1";
     } catch {
       seen = true;
     }
@@ -87,11 +99,11 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
     // Отмечаем, только когда подсказка правда показана (в dev эффект запускается дважды)
     const t = window.setTimeout(async () => {
       try {
-        localStorage.setItem(HINT_KEY, "1");
+        localStorage.setItem(hintKey, "1");
       } catch {
         // не запомнится — покажется ещё раз
       }
-      toast("Потяни полоску вниз — там сводка дня");
+      toast(hint);
       if (reduced() || drag.current) return;
       const peek =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--btn-xl")) || 0;
@@ -101,7 +113,7 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
       if (!drag.current) await springTo(0, 0, 260);
     }, 900);
     return () => window.clearTimeout(t);
-  }, [springTo]);
+  }, [springTo, hintKey, hint]);
 
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
 
@@ -169,7 +181,7 @@ export function SummaryPulldown({ children }: { children: ReactNode }) {
         data-slot="summary-grip"
         data-no-ptr=""
         aria-expanded={open}
-        aria-label={open ? "Скрыть сводку дня" : "Показать сводку дня"}
+        aria-label={open ? `Скрыть ${what}` : `Показать ${what}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

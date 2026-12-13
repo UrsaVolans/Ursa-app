@@ -178,3 +178,141 @@
     font-size: var(--fs-small);
   }
 }
+
+/* Шторка «Сфер» (Variant 2): колесо баланса и «Звёзды» — components/spheres/sphere-dash.tsx */
+@layer components {
+  [data-slot="sphere-dash"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    padding-top: var(--sp-6);
+  }
+  [data-slot="sphere-dash"] [data-slot="segmented"] {
+    flex: none;
+  }
+  [data-slot="wheel"],
+  [data-slot="stars"] {
+    position: relative;
+    width: 100%;
+    max-width: var(--menu-w-s);
+    margin: 0 auto;
+  }
+  [data-slot="wheel"] svg,
+  [data-slot="stars"] svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  [data-slot="wheel-grid"] {
+    fill: none;
+    stroke: var(--soft);
+    stroke-width: var(--sp-1);
+  }
+  [data-slot="wheel-bg"] {
+    fill: var(--soft);
+    opacity: 0.5;
+  }
+  [data-slot="wheel-sec"] {
+    fill: var(--c);
+    opacity: 0.55;
+    transition: opacity 0.2s var(--ease);
+  }
+  [data-slot="wheel-arc"] {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: var(--sp-2);
+    stroke-linecap: round;
+  }
+  [data-slot="wheel"].has [data-slot="wheel-sec"] {
+    opacity: 0.25;
+  }
+  [data-slot="wheel"].has [data-slot="wheel-sec"][data-on] {
+    opacity: 0.9;
+  }
+  [data-slot="wheel-hit"] {
+    fill: transparent;
+    cursor: pointer;
+    outline: none;
+  }
+  [data-slot="wheel-hit"]:focus-visible {
+    stroke: var(--accent);
+    stroke-width: var(--sp-1);
+  }
+  [data-slot="wheel-core"] {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+  }
+  [data-slot="wheel-core"] b {
+    font-size: var(--fs-h2);
+    font-weight: 800;
+    color: var(--ink);
+  }
+  [data-slot="wheel-core"] span {
+    max-width: var(--btn-xl);
+    font-size: var(--fs-tiny);
+    line-height: 1.2;
+    color: var(--ink3);
+  }
+  [data-slot="wheel-note"],
+  [data-slot="wheel-picked"] {
+    margin: 0;
+    font-size: var(--fs-tiny);
+    color: var(--ink3);
+    text-align: center;
+  }
+  [data-slot="wheel-picked"] {
+    font-size: var(--fs-small);
+    color: var(--ink2);
+  }
+  [data-slot="wheel-name"] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    min-width: 0;
+    font-size: var(--fs-body) !important;
+  }
+  [data-slot="wheel-name"] i {
+    flex: none;
+    width: var(--sp-4);
+    height: var(--sp-4);
+    margin-top: calc((1lh - var(--sp-4)) / 2);
+    border-radius: var(--r-pill);
+  }
+  [data-slot="star-ln"] {
+    stroke: var(--c);
+    stroke-width: var(--sp-1);
+    opacity: 0.5;
+  }
+  [data-slot="star-core"] {
+    fill: var(--ink3);
+  }
+  [data-slot="star"] {
+    cursor: pointer;
+    outline: none;
+  }
+  [data-slot="star-glow"] {
+    fill: var(--c);
+    opacity: 0.18;
+  }
+  [data-slot="star-dot"] {
+    fill: var(--c);
+  }
+  [data-slot="star-lb"] {
+    font-size: var(--fs-tiny);
+    fill: var(--ink2);
+  }
+  [data-slot="stars"].has [data-slot="star"]:not([data-on]) {
+    opacity: 0.35;
+  }
+  [data-slot="star"]:focus-visible [data-slot="star-dot"] {
+    stroke: var(--accent);
+    stroke-width: var(--sp-1);
+  }
+}
