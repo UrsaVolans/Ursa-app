@@ -4,6 +4,7 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { COLL_NAMES, collections, recordId } from "~/data/collections";
 import { listRecords, removeRecord, saveRecord } from "~/server/records";
+import { splitTaskSeries } from "~/server/task-series";
 
 const coll = z.enum(COLL_NAMES);
 
@@ -48,3 +49,20 @@ export const removeRecordFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(z.object({ coll, id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
   .handler(({ data }) => removeRecord(data.coll, data.id, data.knownUpdatedAt));
+
+/** Деление серии дела с повтором одной транзакцией (#336): старое закрыть, будущее создать. */
+export const splitTaskSeriesFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(
+    z
+      .object({
+        old: collections.tasks.record,
+        oldKnownUpdatedAt: z.date().nullable(),
+        next: collections.tasks.record,
+        nextSphereIds: z.array(recordId).max(40),
+      })
+      .strict(),
+  )
+  .handler(({ data }) =>
+    splitTaskSeries(data.old, data.oldKnownUpdatedAt, data.next, data.nextSphereIds),
+  );
