@@ -47,9 +47,7 @@
         "agent_keys_tokenHash_unique": {
           "name": "agent_keys_tokenHash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -199,12 +197,8 @@
           "tableFrom": "diary",
           "tableTo": "photos",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -316,12 +310,8 @@
           "tableFrom": "habit_marks",
           "tableTo": "habits",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "habit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["habit_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -379,12 +369,8 @@
           "tableFrom": "habit_spheres",
           "tableTo": "habits",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "habit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["habit_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -393,12 +379,8 @@
           "tableFrom": "habit_spheres",
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "sphere_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sphere_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -406,10 +388,7 @@
       "compositePrimaryKeys": {
         "habit_spheres_habit_id_sphere_id_pk": {
           "name": "habit_spheres_habit_id_sphere_id_pk",
-          "columns": [
-            "habit_id",
-            "sphere_id"
-          ]
+          "columns": ["habit_id", "sphere_id"]
         }
       },
       "uniqueConstraints": {},
@@ -575,12 +554,8 @@
           "tableFrom": "habits",
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -626,10 +601,7 @@
       "compositePrimaryKeys": {
         "leftovers_collection_id_pk": {
           "name": "leftovers_collection_id_pk",
-          "columns": [
-            "collection",
-            "id"
-          ]
+          "columns": ["collection", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -715,12 +687,8 @@
           "tableFrom": "milestones",
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -910,12 +878,8 @@
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -924,12 +888,8 @@
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_session",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -938,12 +898,8 @@
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -952,12 +908,8 @@
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_refresh_token",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "refresh_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["refresh_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -967,9 +919,7 @@
         "oauth_access_token_token_unique": {
           "name": "oauth_access_token_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -1084,12 +1034,8 @@
           "tableFrom": "oauth_account",
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1205,12 +1151,8 @@
           "tableFrom": "oauth_client_resource",
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1219,12 +1161,8 @@
           "tableFrom": "oauth_client_resource",
           "tableTo": "oauth_resource",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "resource_id"
-          ],
-          "columnsTo": [
-            "identifier"
-          ],
+          "columnsFrom": ["resource_id"],
+          "columnsTo": ["identifier"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1483,12 +1421,8 @@
           "tableFrom": "oauth_client",
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1498,9 +1432,7 @@
         "oauth_client_clientId_unique": {
           "name": "oauth_client_clientId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "client_id"
-          ]
+          "columns": ["client_id"]
         }
       },
       "policies": {},
@@ -1612,12 +1544,8 @@
           "tableFrom": "oauth_consent",
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1626,12 +1554,8 @@
           "tableFrom": "oauth_consent",
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1880,12 +1804,8 @@
           "tableFrom": "oauth_refresh_token",
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1894,12 +1814,8 @@
           "tableFrom": "oauth_refresh_token",
           "tableTo": "oauth_session",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1908,12 +1824,8 @@
           "tableFrom": "oauth_refresh_token",
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1923,9 +1835,7 @@
         "oauth_refresh_token_token_unique": {
           "name": "oauth_refresh_token_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -2039,9 +1949,7 @@
         "oauth_resource_identifier_unique": {
           "name": "oauth_resource_identifier_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "identifier"
-          ]
+          "columns": ["identifier"]
         }
       },
       "policies": {},
@@ -2126,12 +2034,8 @@
           "tableFrom": "oauth_session",
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2141,9 +2045,7 @@
         "oauth_session_token_unique": {
           "name": "oauth_session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -2207,9 +2109,7 @@
         "oauth_user_email_unique": {
           "name": "oauth_user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -2373,12 +2273,8 @@
           "tableFrom": "outbox",
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2518,12 +2414,8 @@
           "tableFrom": "project_notes",
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2532,12 +2424,8 @@
           "tableFrom": "project_notes",
           "tableTo": "photos",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2595,12 +2483,8 @@
           "tableFrom": "project_spheres",
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2609,12 +2493,8 @@
           "tableFrom": "project_spheres",
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "sphere_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sphere_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2622,10 +2502,7 @@
       "compositePrimaryKeys": {
         "project_spheres_project_id_sphere_id_pk": {
           "name": "project_spheres_project_id_sphere_id_pk",
-          "columns": [
-            "project_id",
-            "sphere_id"
-          ]
+          "columns": ["project_id", "sphere_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2763,12 +2640,8 @@
           "tableFrom": "projects",
           "tableTo": "tasks",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "next_task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["next_task_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3060,12 +2933,8 @@
           "tableFrom": "task_spheres",
           "tableTo": "tasks",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["task_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3074,12 +2943,8 @@
           "tableFrom": "task_spheres",
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "sphere_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sphere_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3087,10 +2952,7 @@
       "compositePrimaryKeys": {
         "task_spheres_task_id_sphere_id_pk": {
           "name": "task_spheres_task_id_sphere_id_pk",
-          "columns": [
-            "task_id",
-            "sphere_id"
-          ]
+          "columns": ["task_id", "sphere_id"]
         }
       },
       "uniqueConstraints": {},
@@ -3281,12 +3143,8 @@
           "tableFrom": "tasks",
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3363,12 +3221,8 @@
           "tableFrom": "time_entries",
           "tableTo": "tasks",
           "schemaTo": "ursa",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["task_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3376,10 +3230,7 @@
       "compositePrimaryKeys": {
         "time_entries_task_id_day_pk": {
           "name": "time_entries_task_id_day_pk",
-          "columns": [
-            "task_id",
-            "day"
-          ]
+          "columns": ["task_id", "day"]
         }
       },
       "uniqueConstraints": {},
