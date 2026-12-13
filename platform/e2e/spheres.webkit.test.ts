@@ -328,14 +328,19 @@ test("проекты сферы: по годам, проект двух сфер
     await card(BOTH).waitFor();
     expect(await card(FROM_PLUS).count()).toBe(0);
   } finally {
-    const ids = (
-      await db<{ id: string }[]>`select id from ursa.projects
-        where id in ('e2e-proj-both', 'e2e-proj-old') or title = ${FROM_PLUS}`
-    ).map((r) => r.id);
-    if (ids.length) {
-      await db`delete from ursa.project_spheres where project_id in ${db(ids)}`;
-      await db`delete from ursa.projects where id in ${db(ids)}`;
+    // Уходим со экрана сферы: живой UI мог ещё писать project_spheres после «Сохранить».
+    // Иначе удаление сферы падает по FK, если связь появилась после select по project_id (#369).
+    try {
+      await page.goto(BASE + "/spheres");
+      await page.waitForLoadState("networkidle");
+    } catch {
+      // страница уже закрыта или сервер остановился — уборка базы всё равно нужна
     }
+    // Сначала связи по сфере (ловит и проект из UI, и позднюю запись), потом проекты и сферы.
+    await db`delete from ursa.project_spheres where sphere_id in ${db([A, B])}`;
+    await db`delete from ursa.projects
+      where id in ('e2e-proj-both', 'e2e-proj-old') or title = ${FROM_PLUS}`;
+    await db`delete from ursa.project_spheres where sphere_id in ${db([A, B])}`;
     await db`delete from ursa.spheres where id in ${db([A, B])}`;
     await db.end();
   }

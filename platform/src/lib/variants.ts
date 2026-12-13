@@ -30,6 +30,26 @@ export const VARIANTS = {
     ],
     fallback: "tab",
   },
+  projectCards: {
+    key: "lifeapp.v.projectCards",
+    title: "Карточки проектов",
+    hint: "Как сейчас — обложки крупно или сеткой; компактные — горизонтальный список",
+    options: [
+      { value: "default", label: "Как сейчас" },
+      { value: "compact", label: "Компактные" },
+    ],
+    fallback: "default",
+  },
+  frostBack: {
+    key: "lifeapp.v.frostBack",
+    title: "Фон «Сегодня» в теме D",
+    hint: "Как сейчас — небо только сверху; картинка — небо на весь экран под стеклом",
+    options: [
+      { value: "top", label: "Как сейчас" },
+      { value: "full", label: "Картинка на фоне" },
+    ],
+    fallback: "top",
+  },
 } as const satisfies Record<string, VariantDef>;
 
 export type VariantName = keyof typeof VARIANTS;
