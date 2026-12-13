@@ -280,6 +280,27 @@
   [data-slot="twrap"].done [data-slot="tnote"] {
     color: var(--ink4);
   }
+  /* Variant 2: заметка внутри дела (вариант А — две строки) и во всплывашке (вариант Б) */
+  [data-slot="tnote-in"] {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+    color: var(--ink2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  [data-slot="tbody"] > [data-slot="tnote-in"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  [data-slot="twrap"].done [data-slot="tnote-in"] {
+    color: var(--ink4);
+  }
+  [data-slot="tnote-in"] a,
   [data-slot="tnote"] a {
     color: var(--accent);
     text-decoration: underline;

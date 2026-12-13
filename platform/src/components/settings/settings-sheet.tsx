@@ -18,7 +18,10 @@ import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
+import { Segmented } from "~/components/ui/segmented";
+import { VARIANTS, type VariantName } from "~/lib/variants";
 import { AgentsSection } from "./agents-section";
+import { useVariant } from "./use-variant";
 
 /** Тема уже стоит на <html> (её отдаёт сервер), поэтому читаем её, а не мигаем на B. */
 function initialSkin(): Skin {
@@ -233,6 +236,10 @@ export function SettingsSheet({
         title="Этапы: заливка слева направо"
         hint="Вариант б — подряд по количеству; выключено — вариант а, по делениям с «дырками»"
       />
+      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Варианты — пока выбираем</p>
+      {(Object.keys(VARIANTS) as VariantName[]).map((name) => (
+        <VariantRow key={name} name={name} />
+      ))}
       <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Данные</p>
       <div data-slot="datacard">
         <p data-slot="datainfo">{info}</p>
@@ -280,6 +287,24 @@ function Toggle({
       </span>
       <i data-slot="sw" aria-hidden="true" />
     </button>
+  );
+}
+
+/** Спорный вариант из Variant 2: хранится на этом устройстве (src/lib/variants.ts). */
+function VariantRow({ name }: { name: VariantName }) {
+  const [value, setValue] = useVariant(name);
+  const def = VARIANTS[name];
+  return (
+    <div data-slot="variant" data-variant={name} className="mb-sp-7">
+      <p className="text-ui text-ink">{def.title}</p>
+      <small className="mb-sp-4 block text-small text-ink3">{def.hint}</small>
+      <Segmented
+        label={def.title}
+        options={def.options.map((o) => ({ value: o.value, label: o.label }))}
+        value={value}
+        onChange={setValue}
+      />
+    </div>
   );
 }
 
