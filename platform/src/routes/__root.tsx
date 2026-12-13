@@ -28,8 +28,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
-      { rel: "icon", href: "/favicon.png?v=4" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=5" },
+      { rel: "icon", href: "/favicon.png?v=5" },
       { rel: "stylesheet", href: appCss },
     ],
   }),
