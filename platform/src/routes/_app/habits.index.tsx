@@ -1,5 +1,12 @@
-// «Все привычки» и архив (11.3, #6): открываются кнопкой внизу фильтра «Привычки» на «Сегодня».
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+// «Все привычки» и архив (11.3, #6): открываются из «Меню» (#332) и кнопкой внизу фильтра
+// «Привычки» на «Сегодня»; «Назад» возвращает туда, откуда пришли.
+import {
+  Link,
+  createFileRoute,
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { HabitList } from "~/components/habits/habit-list";
@@ -29,6 +36,8 @@ function Habits() {
 
   // Тап по привычке — её страница (11.4); настройки там, в «…».
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const open = (h: HabitRecord) =>
     void navigate({ to: "/habits/$habitId", params: { habitId: h.id } });
   const create = () => setSheet({ mode: "new", day: today(), part: "any" });
@@ -50,7 +59,15 @@ function Habits() {
       <div data-slot="sky">
         <div data-slot="top">
           <Round asChild aria-label="Назад">
-            <Link to="/">
+            {/* Открыли адрес сразу — обычная ссылка на «Сегодня» */}
+            <Link
+              to="/"
+              onClick={(e) => {
+                if (!canGoBack) return;
+                e.preventDefault();
+                router.history.back();
+              }}
+            >
               <Icon name="back" stroke={2} />
             </Link>
           </Round>

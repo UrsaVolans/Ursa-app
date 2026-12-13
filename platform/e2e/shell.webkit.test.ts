@@ -53,7 +53,7 @@ test("все разделы открываются из нижней панел�
   for (const [name, path, title] of [
     ["Проекты", "/projects", "Проекты"],
     ["Сферы", "/spheres", "Сферы"],
-    ["Дневник", "/diary", "Дневник"],
+    ["Меню", "/menu", "Меню"],
   ] as const) {
     await nav.getByRole("link", { name }).click();
     await page.waitForURL(BASE + path);
@@ -82,13 +82,21 @@ test("экран проекта: в панели подсвечены «Прое
 }, 30_000);
 
 test("открытый экран переживает перезагрузку (#55)", async () => {
-  await page.goto(BASE + "/diary");
+  await page.goto(BASE + "/menu");
   await page.waitForLoadState("networkidle");
   await page.reload();
   await page.waitForLoadState("networkidle");
-  expect(await h1()).toBe("Дневник");
-  expect(await current()).toBe("Дневник");
+  expect(await h1()).toBe("Меню");
+  expect(await current()).toBe("Меню");
   expect(errors).toEqual([]);
+}, 30_000);
+
+test("дневник по адресу остаётся (#332)", async () => {
+  await page.goto(BASE + "/diary");
+  await page.waitForLoadState("networkidle");
+  expect(await h1()).toBe("Дневник");
+  // Вкладки «Дневник» больше нет — подсветки раздела нет
+  expect(await page.locator('[data-slot="nav"] a[aria-current="page"]').count()).toBe(0);
 }, 30_000);
 
 /** Прокрутить вниз: при коротком контенте временно удлиняем страницу, чтобы проверить сброс. */

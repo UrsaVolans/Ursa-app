@@ -17,6 +17,7 @@ import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDiaryRouteImport } from './routes/_app/diary'
+import { Route as AppMenuRouteImport } from './routes/_app/menu'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppHabitsIndexRouteImport } from './routes/_app/habits.index'
 import { Route as AppHabitsHabitIdRouteImport } from './routes/_app/habits.$habitId'
@@ -64,6 +65,11 @@ const AppDiaryRoute = AppDiaryRouteImport.update({
   path: '/diary',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMenuRoute = AppMenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
+  getParentRoute: () => AppRoute,
+} as any)
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
   '/diary': typeof AppDiaryRoute
+  '/menu': typeof AppMenuRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/habits/$habitId': typeof AppHabitsHabitIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
   '/diary': typeof AppDiaryRoute
+  '/menu': typeof AppMenuRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/habits/$habitId': typeof AppHabitsHabitIdRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
   '/_app/diary': typeof AppDiaryRoute
+  '/_app/menu': typeof AppMenuRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/habits/$habitId': typeof AppHabitsHabitIdRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/mcp'
     | '/diary'
+    | '/menu'
     | '/oauth/consent'
     | '/habits/$habitId'
     | '/projects/$projectId'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/mcp'
     | '/diary'
+    | '/menu'
     | '/oauth/consent'
     | '/'
     | '/habits/$habitId'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/mcp'
     | '/_app/diary'
+    | '/_app/menu'
     | '/oauth/consent'
     | '/_app/'
     | '/_app/habits/$habitId'
@@ -270,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDiaryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/menu': {
+      id: '/_app/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof AppMenuRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/oauth/consent': {
       id: '/oauth/consent'
       path: '/oauth/consent'
@@ -324,6 +343,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppDiaryRoute: typeof AppDiaryRoute
+  AppMenuRoute: typeof AppMenuRoute
   AppIndexRoute: typeof AppIndexRoute
   AppHabitsHabitIdRoute: typeof AppHabitsHabitIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
@@ -335,6 +355,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppDiaryRoute: AppDiaryRoute,
+  AppMenuRoute: AppMenuRoute,
   AppIndexRoute: AppIndexRoute,
   AppHabitsHabitIdRoute: AppHabitsHabitIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
