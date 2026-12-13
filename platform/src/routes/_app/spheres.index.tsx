@@ -2,8 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { OnboardSheet } from "~/components/spheres/onboard";
+import { SphereDash } from "~/components/spheres/sphere-dash";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
 import { SphereList } from "~/components/spheres/sphere-list";
+import { SpherePulldown } from "~/components/spheres/sphere-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
 
 // «Сферы» и первый запуск (П5.2, #190). Образец — app/js/spheres.js, шторки #onboard / #sphereEd.
@@ -34,14 +36,18 @@ function Spheres() {
           <h1>Сферы</h1>
         </div>
       </div>
-      <div data-slot="panel">
+      <SpherePulldown
+        dash={
+          spheres.some((s) => !s.deletedAt && !s.archived) ? <SphereDash spheres={spheres} /> : null
+        }
+      >
         <SphereList
           spheres={spheres}
           onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
           onNew={() => setEdit("new")}
           onOpenOnboard={() => setOnboard(true)}
         />
-      </div>
+      </SpherePulldown>
       <SphereEdit
         target={edit}
         onOpenChange={(open) => {

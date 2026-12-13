@@ -40,6 +40,16 @@ export const VARIANTS = {
     ],
     fallback: "default",
   },
+  spheresView: {
+    key: "lifeapp.v.spheresView",
+    title: "Шторка «Сфер»",
+    hint: "Какой вид открывать первым: колесо баланса или звёзды; в самой шторке тоже можно переключить",
+    options: [
+      { value: "wheel", label: "Колесо" },
+      { value: "stars", label: "Звёзды" },
+    ],
+    fallback: "wheel",
+  },
 } as const satisfies Record<string, VariantDef>;
 
 export type VariantName = keyof typeof VARIANTS;

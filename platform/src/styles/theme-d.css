@@ -138,13 +138,18 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
 [data-skin="D"] [data-slot="app"] [data-slot="add"] {
   color: var(--ink2);
 }
-/* Заголовок открытой сводки лежит прямо на тёмном небе */
-[data-skin="D"] [data-slot="app"] [data-slot="sum-head"] :is(h2, small) {
+/* Заголовок открытой сводки и подпись под колесом лежат прямо на тёмном небе */
+[data-skin="D"] [data-slot="app"] [data-slot="sum-head"] :is(h2, small),
+[data-skin="D"] [data-slot="app"] [data-slot="wheel-picked"] {
   color: var(--frost-on-sky-ink);
 }
 /* Ручка шторки — вместо отступа панели сверху; список — до краёв стекла (тени строк целы) */
 [data-skin="D"] [data-slot="panel"] [data-slot="summary-grip"] {
   margin: 0;
+}
+/* Ручка сама даёт отступ сверху — как на «Сегодня» */
+[data-skin="D"] [data-slot="panel"]:has(> [data-slot="summary-grip"]) {
+  padding-top: 0;
 }
 [data-skin="D"] [data-slot="panel"] [data-slot="today-scroll"] {
   margin: 0 calc(-1 * var(--sp-4));
