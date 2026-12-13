@@ -8,6 +8,7 @@ import { useState } from "react";
 import { OnboardGate } from "~/components/spheres/onboard";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
+import { TimerPill } from "~/components/shell/timer";
 import { collectionQuery } from "~/data/use-data";
 
 export const Route = createFileRoute("/_app")({
@@ -55,6 +56,7 @@ function Shell() {
           <Outlet />
         </div>
       </main>
+      <TimerPill />
       <NavDock />
       <OnboardGate />
     </>
