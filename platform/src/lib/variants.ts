@@ -40,16 +40,6 @@ export const VARIANTS = {
     ],
     fallback: "default",
   },
-  frostBack: {
-    key: "lifeapp.v.frostBack",
-    title: "Фон в теме D",
-    hint: "Картинка — небо на весь экран под стеклом; можно оставить небо только сверху",
-    options: [
-      { value: "full", label: "Картинка на фоне" },
-      { value: "top", label: "Только сверху" },
-    ],
-    fallback: "full",
-  },
 } as const satisfies Record<string, VariantDef>;
 
 export type VariantName = keyof typeof VARIANTS;

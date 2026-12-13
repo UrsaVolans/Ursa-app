@@ -53,6 +53,7 @@ const sphereRecord = createInsertSchema(spheres, {
 
 const settingsRecord = createInsertSchema(settings, {
   id: recordId,
+  // B и C отключены (src/lib/skin.ts), но старые записи и бэкапы с ними принимаем
   theme: z.enum(["A", "B", "C", "D"]).optional(),
   groupMode: z.object({ m: z.string(), day: z.string(), at: z.string() }).nullable().optional(),
   showRating: z.boolean().optional(),

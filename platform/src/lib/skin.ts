@@ -1,12 +1,13 @@
-// Темы Урсы: A, B, C — как в прототипе (app/js/core.js, THEMES), по умолчанию B.
-// D — «Текст на стекле» (Variant 2): ночное небо и стеклянная панель, стили — theme-d.css.
+// Темы Урсы: A — из прототипа; D — «Текст на стекле»: ночное небо и стеклянные панели (theme-d.css),
+// она по умолчанию. Темы B и C отключены (решение Марины 13.12): в настройках их нет, а у кого
+// сохранена одна из них — увидит D. Токены B остаются в tokens.css: на них стоит D.
 // Выбранная тема хранится в настройках (settings.theme). Сервер читает её и сразу
 // отдаёт страницу с <html data-skin="…">, поэтому при загрузке ничего не мигает.
 import { createIsomorphicFn } from "@tanstack/react-start";
 
-export const SKINS = ["A", "B", "C", "D"] as const;
+export const SKINS = ["A", "D"] as const;
 export type Skin = (typeof SKINS)[number];
-export const DEFAULT_SKIN: Skin = "B";
+export const DEFAULT_SKIN: Skin = "D";
 
 export const isSkin = (v: unknown): v is Skin => SKINS.includes(v as Skin);
 

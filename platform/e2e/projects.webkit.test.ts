@@ -197,7 +197,8 @@ test("компактный вид карточек проектов включа
       cardRight: el.getBoundingClientRect().right,
     };
   });
-  expect(geometry.width).toBe(350);
+  // 348: у стеклянной панели темы D обводка по 1 px
+  expect(geometry.width).toBe(348);
   expect(geometry.titleRight).toBeLessThan(geometry.ringLeft);
   expect(geometry.countRight).toBeLessThanOrEqual(geometry.cardRight);
   const longGeometry = await card.evaluate((el) => {
