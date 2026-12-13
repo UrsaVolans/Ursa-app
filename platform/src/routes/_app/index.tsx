@@ -6,6 +6,8 @@ import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
+import { DaySummary } from "~/components/today/day-summary";
+import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
@@ -134,6 +136,16 @@ function Today() {
         onOpenCalendar={calendar.open}
       />
       <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
+      <SummaryPulldown>
+        <DaySummary
+          day={selected}
+          tasks={board.tasks}
+          habits={board.habits}
+          marks={board.habitMarksById}
+          projects={board.projects}
+          spheres={board.spheres}
+        />
+      </SummaryPulldown>
       <DayFilterBar value={filter} onChange={setFilter} onOpenInbox={() => setInboxOpen(true)} />
       <TodayGroups
         day={selected}
