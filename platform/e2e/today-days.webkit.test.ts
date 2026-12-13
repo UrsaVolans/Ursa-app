@@ -165,7 +165,7 @@ test("точка над завтрашним днём из сида (#67); се�
   const vars = await page.evaluate(() => {
     const probe = document.createElement("i");
     probe.style.cssText =
-      "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--ink3)";
+      "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--frost-on-sky-ink)";
     document.body.append(probe);
     const cs = getComputedStyle(probe);
     const out = { size: cs.width, color: cs.backgroundColor };

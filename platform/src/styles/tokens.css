@@ -173,7 +173,12 @@
   /* Небо: картинка, цвет выше картинки, короткий переход у верхнего края фильтра */
   --frost-sky-img: url("/frost-sky.webp");
   --frost-sky-tint: #1d2a6e;
-  --frost-sky-fade: 16px;
+  /* Вариант «картинка на весь фон»: стекло панели плотнее, размытие сильнее, тень снаружи и внутри */
+  --frost-full-fill: rgba(255, 255, 255, 0.62);
+  --frost-full-edge: rgba(255, 255, 255, 0.85);
+  --frost-full-glass: blur(30px) saturate(1.3);
+  --frost-full-card:
+    0 12px 24px 0 rgba(90, 80, 170, 0.2), inset 0 8px 16px 0 rgba(150, 140, 230, 0.15);
   /* Пастельный фон под стеклом: голубой → мятный → персиковый */
   --frost-bg:
     radial-gradient(ellipse 80% 40% at 95% 30%, rgba(214, 226, 250, 0.85), transparent 70%),
@@ -218,6 +223,9 @@
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+  /* Компактная карточка проекта: обложка справа, текст слева на --card */
+  --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
+  --pcard-compact-cover-wash: color-mix(in srgb, var(--card) 66%, transparent);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;

@@ -215,7 +215,8 @@ test("создать, отметить, переименовать, удалит
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
-  expect(Math.abs(confirmBox!.height - 239)).toBeLessThan(0.5);
+  // 240: в теме D у шторки сверху обводка стекла 1 px
+  expect(Math.abs(confirmBox!.height - 240)).toBeLessThan(0.5);
   await confirm.getByRole("button", { name: "Удалить" }).click();
   await editor.getByText("Выдуманный этап Альфа", { exact: true }).waitFor({ state: "hidden" });
 
@@ -255,14 +256,14 @@ test("создать, отметить, переименовать, удалит
   expect(completedColor.actual).toBe(completedColor.expected);
 
   await card.getByRole("button", { name: "Снять отметку" }).click();
-  expect(await section.locator(".count").textContent()).toBe("0 из 2");
+  await section.locator(".count").filter({ hasText: "0 из 2" }).waitFor();
   await expectTickPressed(completedTick, "false");
   expect(await card.textContent()).not.toMatch(/\d+ декабря 20\d\d/);
   await card.getByRole("button", { name: "✓ Достигнут" }).click();
   await expectTickPressed(completedTick, "true");
   expect(await card.textContent()).toMatch(/\d+ декабря 20\d\d/);
   await card.getByRole("button", { name: "Снять отметку" }).click();
-  expect(await section.locator(".count").textContent()).toBe("0 из 2");
+  await section.locator(".count").filter({ hasText: "0 из 2" }).waitFor();
   await completedTick.click();
   await card.waitFor({ state: "hidden" });
   await completedTick.click();

@@ -112,8 +112,9 @@ test("создать, заменить фото, открыть фото, уда
   const addButton = feed.getByRole("button", { name: "Записать заметку…" });
   const addBox = await addButton.boundingBox();
   expect(switchBox && addBox).toBeTruthy();
-  expect(switchBox!.width).toBe(350);
-  expect(switchBox!.height).toBe(48);
+  // 348: у стеклянной панели темы D обводка по 1 px
+  expect(switchBox!.width).toBe(348);
+  expect(switchBox!.height).toBe(50);
   expect(Math.abs(addBox!.y - switchBox!.y - switchBox!.height - 16)).toBeLessThan(1);
   const addStyle = await addButton.evaluate((button) => {
     const style = getComputedStyle(button);
@@ -143,7 +144,7 @@ test("создать, заменить фото, открыть фото, уда
     };
   });
   expect(cardBox).toBeTruthy();
-  expect(cardBox!.width).toBe(350);
+  expect(cardBox!.width).toBe(348);
   expect(cardStyle.padding).toBe("16px");
   expect(cardStyle.radius).toBe("24px");
   expect(cardStyle.more).toEqual({ width: 40, height: 40 });
@@ -202,13 +203,14 @@ test("создать, заменить фото, открыть фото, уда
       save: box(sheet.querySelector('[data-slot="button"][type="submit"]')),
     };
   });
-  expect(Math.abs(editorGeometry.sheetHeight - 672)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.date.top - 121.3)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.text.top - 206.8)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.links.top - 339.1)).toBeLessThan(1);
+  // +1 ко всему: в теме D у шторки сверху обводка стекла
+  expect(Math.abs(editorGeometry.sheetHeight - 673)).toBeLessThan(1);
+  expect(Math.abs(editorGeometry.date.top - 122.3)).toBeLessThan(1);
+  expect(Math.abs(editorGeometry.text.top - 207.8)).toBeLessThan(1);
+  expect(Math.abs(editorGeometry.links.top - 340.1)).toBeLessThan(1);
   expect(editorGeometry.photo.height).toBe(120);
-  expect(Math.abs(editorGeometry.photo.top - 416)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.save.top - 600)).toBeLessThan(1);
+  expect(Math.abs(editorGeometry.photo.top - 417)).toBeLessThan(1);
+  expect(Math.abs(editorGeometry.save.top - 601)).toBeLessThan(1);
   expect(await editSheet.getByLabel("Заметка").inputValue()).toContain(OBSIDIAN);
   const oldDate = "2025-12-08";
   await editSheet.getByLabel("Дата").fill(oldDate);
@@ -313,13 +315,27 @@ test("создать, заменить фото, открыть фото, уда
       // Соединение может закрыться при завершении навигации.
     }
   });
+  // Фото в ленте — ленивые (IntersectionObserver): networkidle может наступить до запроса (#322).
+  const photoLoaded = secondPage.waitForResponse(
+    async (response) => {
+      try {
+        return (await response.text()).includes("data:image/jpeg;base64,");
+      } catch {
+        return false;
+      }
+    },
+    { timeout: 15_000 },
+  );
   await secondPage.goto(page.url());
   await secondPage.waitForLoadState("networkidle");
   await secondPage.getByRole("button", { name: "Заметки", exact: true }).click();
   const secondFeed = secondPage.locator('[data-slot="project-notes-feed"]');
   await secondFeed.waitFor();
   await secondFeed.scrollIntoViewIfNeeded();
-  await secondPage.waitForLoadState("networkidle");
+  const lazyPhoto = secondFeed.locator('[data-slot="project-note-photo"]').first();
+  await lazyPhoto.waitFor();
+  await lazyPhoto.scrollIntoViewIfNeeded();
+  await photoLoaded;
   const visiblePhotos = await secondFeed.locator('[data-slot="project-note-photo"]').evaluateAll(
     (els) =>
       els.filter((el) => {

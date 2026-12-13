@@ -64,11 +64,11 @@ test("открыть проект из списка: обложка 180px, ви�
   expect(coverBox!.x).toBeGreaterThanOrEqual(appBox!.x - 1);
   expect(coverBox!.x + coverBox!.width).toBeLessThanOrEqual(appBox!.x + appBox!.width + 1);
 
-  // «Назад» — цвет ink, не синяя ссылка браузера
+  // «Назад» — белая (кнопка на ночном небе темы D), не синяя ссылка браузера
   const backColor = await page.getByRole("link", { name: "Назад" }).evaluate((el) => {
     return getComputedStyle(el).color;
   });
-  expect(backColor).toBe("rgb(18, 20, 22)");
+  expect(backColor).toBe("rgb(255, 255, 255)");
 
   // Дата в карточке — таблетка chip + точка в «дек.»
   const dateChip = page.locator('[data-slot="pjslot"] [data-slot="ib-date"]');

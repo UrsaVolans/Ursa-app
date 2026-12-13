@@ -1,6 +1,6 @@
 // Логика шторки дела (П5.5) — как openTaskEd / paintEd / saveTask в app/js/task-card.js.
-import { addDays, type Day, today } from "./dates";
-import type { PartKey } from "./today-board";
+import { addDays, type Day, timeOf, today } from "./dates";
+import type { PartKey, TimeEntry } from "./today-board";
 import { PART_KEYS, PARTS } from "./today-board";
 
 export type WhenKey = "today" | "tomorrow" | "none" | "custom";
@@ -88,6 +88,62 @@ export function nextOrderInPart(
 }
 
 export { PART_KEYS, PARTS };
+
+/** Сколько минут записано у дела среди записей одного дня. */
+export function spentOf(rows: readonly TimeEntry[] | undefined, taskId: string): number {
+  return rows?.find((e) => e.taskId === taskId && !e.deletedAt)?.minutes ?? 0;
+}
+
+/** Сферы недавних дел: сначала из последних изменённых, без повторов. */
+export function recentSphereIds(
+  tasks: readonly { id: string; deletedAt?: unknown; updatedAt?: Date | string | null }[],
+  sphereIdsOf: (taskId: string) => readonly string[],
+): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const t of [...tasks]
+    .filter((x) => !x.deletedAt)
+    .sort((a, b) => timeOf(b.updatedAt) - timeOf(a.updatedAt))) {
+    for (const id of sphereIdsOf(t.id)) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
+}
+
+/** Выбор сфер не менялся: те же, что были при открытии шторки. */
+export function sameSphereSet(initial: readonly string[], now: ReadonlySet<string>): boolean {
+  return now.size === initial.length && initial.every((id) => now.has(id));
+}
+
+/**
+ * Проекты для меню дела: активные этого года (или без года) по порядку;
+ * выбранный проект остаётся в списке, даже если он из другого года или закрыт.
+ */
+export function sheetProjects<
+  P extends {
+    id: string;
+    deletedAt?: unknown;
+    status?: string | null;
+    year?: number | null;
+    order?: number | null;
+  },
+>(all: readonly P[], selectedId: string | null, day: Day): P[] {
+  const year = Number(day.slice(0, 4));
+  const list = all
+    .filter(
+      (p) =>
+        !p.deletedAt && (!p.status || p.status === "active") && (p.year == null || p.year === year),
+    )
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  const selected = selectedId ? all.find((p) => p.id === selectedId) : null;
+  if (selected && !selected.deletedAt && !list.some((p) => p.id === selected.id)) {
+    list.push(selected);
+  }
+  return list;
+}
 
 /** Длина названия дела — как в Zod-схеме tasks.title. */
 export const TASK_TITLE_MAX = 200;

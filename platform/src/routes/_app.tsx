@@ -26,16 +26,9 @@ function useView(): string {
   return matches.at(-1)?.staticData?.view ?? "today";
 }
 
-// «Потянуть вниз» работает везде, кроме «Дневника» (как PTR_VIEWS в прототипе)
-const PULL_VIEWS = new Set([
-  "today",
-  "habits",
-  "habit",
-  "projects",
-  "project",
-  "spheres",
-  "sphere",
-]);
+// «Потянуть вниз» работает везде, кроме «Дневника» (как PTR_VIEWS в прототипе) и «Сегодня»:
+// там тот же жест открывает сводку дня, а данные обновляются сами (решение Марины 13.12)
+const PULL_VIEWS = new Set(["habits", "habit", "projects", "project", "spheres", "sphere"]);
 
 function Shell() {
   const view = useView();

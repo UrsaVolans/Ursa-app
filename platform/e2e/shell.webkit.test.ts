@@ -105,12 +105,20 @@ async function scrollPageDown() {
 
 test("нижняя панель открывает раздел сверху (#253)", async () => {
   const nav = page.getByRole("navigation", { name: "Разделы" });
+  const todayList = page.locator('[data-slot="today-scroll"]');
 
-  // «Сегодня»: вниз → другой раздел → снова «Сегодня» — наверху
+  // «Сегодня»: страница не прокручивается, прокручивается список в панели (шторка сводки).
+  // Список вниз → другой раздел → снова «Сегодня» — список наверху
   await nav.getByRole("link", { name: "Сегодня" }).click();
   await page.waitForURL(BASE + "/");
   await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
-  await scrollPageDown();
+  await todayList.evaluate((el) => {
+    const pad = document.createElement("div");
+    pad.style.height = "2000px";
+    el.appendChild(pad);
+    el.scrollTop = 99999;
+  });
+  expect(await todayList.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
   await nav.getByRole("link", { name: "Проекты" }).click();
   await page.waitForURL(BASE + "/projects");
   await shown("Проекты");
@@ -118,6 +126,7 @@ test("нижняя панель открывает раздел сверху (#2
   await page.waitForURL(BASE + "/");
   await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await todayList.evaluate((el) => el.scrollTop)).toBe(0);
 
   // «Проекты»: вниз → уйти → вернуться — наверху
   await nav.getByRole("link", { name: "Проекты" }).click();

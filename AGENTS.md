@@ -28,7 +28,7 @@
 
 - **Экран** — маршрут в `src/routes/_app/` → компоненты в `src/components/<раздел>/` → логика без React в `src/lib/`.
 - **Данные:** таблица в `src/db/schema.ts` → коллекция и Zod-проверка в `src/data/collections.ts` → на экране `useCollection("…")` / `useRecords("…")` (`src/data/use-data.ts`) → на сервере `src/server/records.ts`. Подробно — [data-schema.md](docs/data-schema.md), «Слой данных».
-- **Новое поле или таблица:** `src/db/schema.ts` → `bun run db:generate` (миграция в `platform/drizzle/`, руками её не пишем) → `collections.ts` → строка в `docs/data-schema.md` → проверить «Скачать всё / Загрузить» (`src/server/snapshot.ts`, `src/lib/snapshot.ts`) и агентов (`src/server/agent-*.ts`).
+- **Новое поле или таблица:** `src/db/schema.ts` → `bun run db:generate` (миграция в `platform/drizzle/`, руками её не пишем) → `collections.ts` → строка в `docs/data-schema.md` → проверить «Скачать всё / Загрузить» (`src/server/snapshot.ts` — выгрузка, `snapshot-apply.ts` — загрузка, `src/lib/snapshot.ts`) и агентов (`src/server/agent-*.ts`).
 - **Дни:** день — строка `2026-11-27` по времени Финляндии, новый день с 4:00 — только функциями из `src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`), не считать заново.
 
 ### Папки и файлы
@@ -36,7 +36,7 @@
 | Где | Что внутри |
 | --- | --- |
 | `src/routes/_app.tsx` | Каркас: колонка шириной с телефон, разделы, нижняя панель |
-| `src/routes/_app/index.tsx` | «Сегодня»: шапка, полоса дней, календарь месяца, группировки, шторки, итог дня, заметки дня |
+| `src/routes/_app/index.tsx` | «Сегодня»: шапка, полоса дней, календарь месяца, группировки, шторки, итог дня, заметки дня. Экран на высоту окна: шапка на месте, список прокручивается в панели (`[data-slot="today-scroll"]`), а не окно |
 | `src/routes/_app/habits.index.tsx` | «Все привычки» (кнопка внизу фильтра «Привычки»): активные и архив, «Вернуть» |
 | `src/routes/_app/projects.index.tsx` | «Проекты»: список, годы, шторка настроек |
 | `src/routes/_app/projects.$projectId.tsx` | Экран проекта |
@@ -48,19 +48,19 @@
 | `src/routes/mcp.ts`, `oauth.consent.tsx` | Вход для агентов (MCP, OAuth), страница согласия |
 | `src/routes/design.tsx` | Страница-образец дизайн-системы `/design`: компоненты, значки, токены |
 | `src/components/ui/` | Общие части: кнопка, карточка, шторка, меню «…», подтверждение, поле, сегмент-переключатель, «Добавить…», тост, плашка |
-| `src/components/today/` | «Сегодня»: полоса дней (`day-strip`), кружок дня — общий с календарём (`day-circle`), календарь месяца (`calendar`, стили — `calendar.css`), шапка, фильтр, группировки (`today-groups`), карточки и шторки дела и привычки, входящие, итог дня, заметки дня, их шторка и фильтр «Заметки» (`day-logs`), шторка со сводкой дня (`summary-pulldown`, плитки — `day-summary`), перетаскивание |
+| `src/components/today/` | «Сегодня»: полоса дней (`day-strip`; движение, доводка и догрузка — общий хук `use-strip-motion` с полосой годов, #330), кружок дня — общий с календарём (`day-circle`), календарь месяца (`calendar`, стили — `calendar.css`), шапка, фильтр, группировки (`today-groups`), карточки и шторки дела и привычки (шторка дела: `task-sheet` — форма, `task-sheet-actions` — сохранение, блоки `task-sheet-time` / `-when` / `-spheres`), входящие, итог дня, заметки дня, их шторка и фильтр «Заметки» (`day-logs`), шторка со сводкой дня (`summary-pulldown`: панель с фильтром и прокручиваемым списком, тяга за ручку, фильтр и список у верха; плитки — `day-summary`; стили и высота экрана — `summary.css`), перетаскивание (`use-task-drag`, с автопрокруткой списка у краёв) |
 | `src/components/habits/` | «Все привычки»: список активных и архив (`habit-list`); страница привычки (`habit-page`), тепловая карта «Год / Месяц» (`habit-heatmap`) |
 | `src/components/projects/` | «Проекты» и экран проекта: карточка, список, полоса годов (`year-strip`) и месяцев, настройки, ссылки, вехи, заметки и фото |
-| `src/components/spheres/` | «Сферы»: список, шторка сферы, первый запуск, порядок долгим тапом; экран сферы (`sphere-screen`, активность — `sphere-activity`, проекты по годам — `sphere-projects` на карточках и полосе годов из `projects/`, стили — `sphere-screen.css`); шторка над списком — колесо баланса и звёзды за неделю (`sphere-dash`, расчёт — `lib/sphere-wheel`, обёртка — `today/summary-pulldown`) |
+| `src/components/spheres/` | «Сферы»: список, шторка сферы, первый запуск, порядок долгим тапом; экран сферы (`sphere-screen`, активность — `sphere-activity`, проекты по годам — `sphere-projects` на карточках и полосе годов из `projects/`, стили — `sphere-screen.css`); шторка над списком — колесо баланса и звёзды за неделю (`sphere-dash`, расчёт — `lib/sphere-wheel`, выезжает — `sphere-pulldown`) |
 | `src/components/diary/` | «Дневник»: лента дней, карточка дня с ♡, шторка записи |
 | `src/components/settings/` | Шторка настроек, раздел «Агенты» |
 | `src/components/feedback/` | Шторка «Идея или баг» |
-| `src/components/shell/` | Нижняя панель, «потянуть вниз», таймер с плавающей пилюлей (`timer`, логика — `lib/timer.ts`) |
+| `src/components/shell/` | Нижняя панель, «потянуть вниз» (везде, кроме «Сегодня» и «Дневника»), таймер с плавающей пилюлей (`timer`, логика — `lib/timer.ts`) |
 | `src/components/icons/` | Значки (`paths.ts`; новые из Lucide — `lucide.ts`, #95), компонент `Icon`, выбор значка |
-| `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `habits` (и серия, клетки тепловой карты), `heat-view` (вид карты), `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `day-logs` (заметки дня), `calendar` (месяцы календаря, сетка с понедельника), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм), `sphere-activity` (периоды и «N из M дней» экрана сферы), `diary` (лента и подсказки дневника), `row-info` (подписи строк «Сегодня»: «перенесено N×», серия), `variants` (спорные варианты Variant 2 на устройстве, переключатели в «Настройках»), `day-summary` (сводка дня: серия, неделя, пружина шторки), `sphere-wheel` (колесо баланса и звёзды за неделю) |
+| `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `task-save` (записи шторки дела: «Готово», правка серии, перенос), `habits` (и серия, клетки тепловой карты), `heat-view` (вид карты), `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `day-logs` (заметки дня), `calendar` (месяцы календаря, сетка с понедельника), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм), `sphere-activity` (периоды и «N из M дней» экрана сферы), `diary` (лента и подсказки дневника), `row-info` (подписи строк «Сегодня»: «перенесено N×», серия), `variants` (спорные варианты Variant 2 на устройстве, переключатели в «Настройках»), `day-summary` (сводка дня: серия, неделя, пружина шторки, чей жест — шторки или прокрутки, автопрокрутка у краёв), `sphere-wheel` (колесо баланса и звёзды за неделю) |
 | `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Таблицы (`schema.ts`, `oauth-schema.ts`), подключение, выдуманные данные `seed.ts` (`bun run db:seed`) |
-| `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
+| `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`; загрузка в базу — `snapshot-apply.ts`, значения из файла — `snapshot-values.ts`), заголовки безопасности (`security-headers.ts`: HSTS за HTTPS, CSP Report-Only, #328), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
 | `src/styles/` | `tokens.css` — **все** числа и цвета дизайн-системы (темы A, B, C, D); `app.css` — подключение к Tailwind; остальные — стили разделов; `theme-d.css` — тема D «Текст на стекле» (небо `data-slot="sky"`, стекло `data-slot="panel"`) |
 | `e2e/` | Экранные тесты в WebKit, 390 px: `<раздел>.webkit.test.ts`, запуск `bun run test:e2e` |
 | `compare/` | Сверка скриншотами прототипа и новой версии (#246) |

@@ -1,9 +1,20 @@
 // Полоса годов «Проекты» (П5.8): 5 видимых лет, центр, догрузка у края, без обрезки (#89).
-// Образец — app/js/projects.js (selectYear, renderYears, extendYears). Не делит зону с П5.3.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type UIEvent } from "react";
-import { scrollSelIntoCenter } from "~/components/today/scroll-center";
+// Образец — app/js/projects.js (selectYear, renderYears, extendYears).
+// Движение, доводка и догрузка — общие с полосой дней (today/use-strip-motion.ts, #330).
+import { useState } from "react";
+import { type StripRange, useStripMotion } from "~/components/today/use-strip-motion";
 import { currentYear } from "~/lib/projects";
 import { cn } from "~/lib/utils";
+
+/** Догрузка — по году в сторону прокрутки. */
+function stepYears(r: StripRange<number>, dir: -1 | 1): StripRange<number> {
+  return dir < 0 ? { from: r.from - 1, to: r.to } : { from: r.from, to: r.to + 1 };
+}
+
+/** Догружать, когда до края меньше 24 px. */
+function yearEdgeGap(): number {
+  return 24;
+}
 
 export function YearStrip({
   selected,
@@ -41,124 +52,15 @@ export function YearStrip({
     setRange({ from: needFrom, to: needTo });
   }
 
-  const boxRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLElement>(null);
-  const selRef = useRef<HTMLButtonElement>(null);
-  const motionUntil = useRef(0);
-  const extendTimer = useRef(0);
-  const extendDir = useRef(0);
-  const scrollRaf = useRef(0);
-  const [pulse, setPulse] = useState<number | null>(null);
-  const paintedMotion = useRef(0);
-
-  const moveBar = useCallback((animate: boolean) => {
-    const bar = barRef.current;
-    const sel = selRef.current;
-    if (!bar || !sel || !sel.offsetWidth) return;
-    if (!animate) bar.style.transition = "none";
-    bar.style.transform = `translateX(${sel.offsetLeft + sel.offsetWidth / 2}px)`;
-    if (!animate) {
-      void bar.offsetWidth;
-      bar.style.transition = "";
-    }
-  }, []);
-
-  const paint = useCallback(
-    (animate: boolean) => {
-      moveBar(animate);
-      const box = boxRef.current;
-      const sel = selRef.current;
-      if (box && sel) scrollSelIntoCenter(box, sel, animate);
-    },
-    [moveBar],
-  );
-
-  useLayoutEffect(() => {
-    const animate = motionNonce > 0 && motionNonce !== paintedMotion.current;
-    if (animate) {
-      paintedMotion.current = motionNonce;
-      motionUntil.current = Date.now() + 450;
-      setPulse(selected);
-    }
-    const id = requestAnimationFrame(() => paint(animate));
-    return () => cancelAnimationFrame(id);
-  }, [selected, range.from, range.to, motionNonce, paint]);
-
-  useEffect(() => {
-    const onResize = () => moveBar(false);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [moveBar]);
-
-  const extend = useCallback(
-    function extendYears(dir: -1 | 1) {
-      if (Date.now() < motionUntil.current) {
-        extendDir.current = dir;
-        window.clearTimeout(extendTimer.current);
-        extendTimer.current = window.setTimeout(
-          () => {
-            if (Date.now() < motionUntil.current) {
-              extendYears(extendDir.current as -1 | 1);
-              return;
-            }
-            const next = extendDir.current as -1 | 1;
-            extendDir.current = 0;
-            if (next) extendYears(next);
-          },
-          Math.max(120, motionUntil.current - Date.now()),
-        );
-        return;
-      }
-      const box = boxRef.current;
-      const prevLeft = box?.scrollLeft ?? 0;
-      const prevWidth = box?.scrollWidth ?? 0;
-      setRange((r) => {
-        const next = dir < 0 ? { from: r.from - 1, to: r.to } : { from: r.from, to: r.to + 1 };
-        requestAnimationFrame(() => {
-          const el = boxRef.current;
-          if (!el) return;
-          if (dir < 0) el.scrollLeft = prevLeft + (el.scrollWidth - prevWidth);
-          moveBar(false);
-        });
-        return next;
-      });
-    },
-    [moveBar],
-  );
-
-  const onScroll = (e: UIEvent<HTMLDivElement>) => {
-    if (scrollRaf.current) return;
-    const box = e.currentTarget;
-    scrollRaf.current = requestAnimationFrame(() => {
-      scrollRaf.current = 0;
-      if (!box.querySelector("button")) return;
-      if (box.scrollLeft < 24) extend(-1);
-      else if (box.scrollLeft + box.clientWidth > box.scrollWidth - 24) extend(1);
-      else if (extendDir.current) {
-        extendDir.current = 0;
-        window.clearTimeout(extendTimer.current);
-      }
-    });
-  };
-
-  // После жеста — довести выбранный ровно в центр (#89).
-  useEffect(() => {
-    const box = boxRef.current;
-    if (!box) return;
-    let settle = 0;
-    const onScrollEnd = () => {
-      window.clearTimeout(settle);
-      settle = window.setTimeout(() => {
-        if (Date.now() < motionUntil.current) return;
-        paint(false);
-      }, 80);
-    };
-    box.addEventListener("scroll", onScrollEnd, { passive: true });
-    return () => {
-      box.removeEventListener("scroll", onScrollEnd);
-      window.clearTimeout(settle);
-    };
-  }, [paint]);
+  const { boxRef, barRef, selRef, pulse, endPulse, onScroll } = useStripMotion({
+    selected,
+    motionNonce,
+    range,
+    setRange,
+    step: stepYears,
+    itemSelector: "button",
+    edgeGap: yearEdgeGap,
+  });
 
   const years: number[] = [];
   for (let y = range.from; y <= range.to; y++) years.push(y);
@@ -180,9 +82,7 @@ export function YearStrip({
               onClick={() => {
                 if (selected !== y) onSelect(y, { pop: true });
               }}
-              onAnimationEnd={() => {
-                if (pulse === y) setPulse(null);
-              }}
+              onAnimationEnd={() => endPulse(y)}
             >
               {y}
             </button>

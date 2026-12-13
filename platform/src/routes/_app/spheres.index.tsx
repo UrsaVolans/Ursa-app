@@ -2,10 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { OnboardSheet } from "~/components/spheres/onboard";
-import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
 import { SphereDash } from "~/components/spheres/sphere-dash";
+import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
 import { SphereList } from "~/components/spheres/sphere-list";
-import { SummaryPulldown } from "~/components/today/summary-pulldown";
+import { SpherePulldown } from "~/components/spheres/sphere-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
 
 // «Сферы» и первый запуск (П5.2, #190). Образец — app/js/spheres.js, шторки #onboard / #sphereEd.
@@ -30,24 +30,24 @@ function Spheres() {
   return (
     <section aria-label="Сферы">
       <CloudNotice colls={["spheres", "settings"]} />
-      <div data-slot="top">
-        <h1>Сферы</h1>
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        <div data-slot="top">
+          <h1>Сферы</h1>
+        </div>
       </div>
-      {spheres.some((s) => !s.deletedAt && !s.archived) ? (
-        <SummaryPulldown
-          hintKey="lifeapp.spheresHint"
-          hint="Потяни полоску вниз — там колесо баланса"
-          what="колесо баланса"
-        >
-          <SphereDash spheres={spheres} />
-        </SummaryPulldown>
-      ) : null}
-      <SphereList
-        spheres={spheres}
-        onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
-        onNew={() => setEdit("new")}
-        onOpenOnboard={() => setOnboard(true)}
-      />
+      <SpherePulldown
+        dash={
+          spheres.some((s) => !s.deletedAt && !s.archived) ? <SphereDash spheres={spheres} /> : null
+        }
+      >
+        <SphereList
+          spheres={spheres}
+          onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
+          onNew={() => setEdit("new")}
+          onOpenOnboard={() => setOnboard(true)}
+        />
+      </SpherePulldown>
       <SphereEdit
         target={edit}
         onOpenChange={(open) => {

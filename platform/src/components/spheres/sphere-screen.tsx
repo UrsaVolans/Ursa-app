@@ -56,49 +56,54 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
       style={{ "--sc": sphere.color } as CSSProperties}
     >
       <CloudNotice colls={["spheres", "projects"]} />
-      <div data-slot="phead">
-        {back}
-        <span data-slot="phtitle" />
-        <Round aria-label="Настройки сферы" onClick={openEdit}>
-          <Icon name="more" size={20} />
-        </Round>
-      </div>
-
-      <div data-slot="sphhead">
-        <Glow color={sphere.color} icon={sphere.icon} size="xl" />
-        <div data-slot="sphname">
-          <Round
-            aria-label={prev ? `Предыдущая сфера: ${prev.title}` : "Предыдущая сфера"}
-            disabled={!prev}
-            onClick={() => prev && go(prev.id)}
-          >
-            <Icon name="back" stroke={2} />
-          </Round>
-          <h1>{sphere.title.trim() || "Без названия"}</h1>
-          <Round
-            data-slot="sphnext"
-            aria-label={next ? `Следующая сфера: ${next.title}` : "Следующая сфера"}
-            disabled={!next}
-            onClick={() => next && go(next.id)}
-          >
-            <Icon name="back" stroke={2} />
+      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      <div data-slot="sky">
+        <div data-slot="phead">
+          {back}
+          <span data-slot="phtitle" />
+          <Round aria-label="Настройки сферы" onClick={openEdit}>
+            <Icon name="more" size={20} />
           </Round>
         </div>
-        {sphere.includes.trim() ? <p data-slot="sphinc">{sphere.includes}</p> : null}
+
+        <div data-slot="sphhead">
+          <Glow color={sphere.color} icon={sphere.icon} size="xl" />
+          <div data-slot="sphname">
+            <Round
+              aria-label={prev ? `Предыдущая сфера: ${prev.title}` : "Предыдущая сфера"}
+              disabled={!prev}
+              onClick={() => prev && go(prev.id)}
+            >
+              <Icon name="back" stroke={2} />
+            </Round>
+            <h1>{sphere.title.trim() || "Без названия"}</h1>
+            <Round
+              data-slot="sphnext"
+              aria-label={next ? `Следующая сфера: ${next.title}` : "Следующая сфера"}
+              disabled={!next}
+              onClick={() => next && go(next.id)}
+            >
+              <Icon name="back" stroke={2} />
+            </Round>
+          </div>
+          {sphere.includes.trim() ? <p data-slot="sphinc">{sphere.includes}</p> : null}
+        </div>
       </div>
 
-      {sphere.vision.trim() ? (
-        <VisionText text={sphere.vision} onOpenSettings={openEdit} />
-      ) : (
-        <button type="button" data-slot="pjaddv" onClick={openEdit}>
-          <Icon name="plus" size={18} stroke={2} />
-          Добавить видение
-        </button>
-      )}
+      <div data-slot="panel">
+        {sphere.vision.trim() ? (
+          <VisionText text={sphere.vision} onOpenSettings={openEdit} />
+        ) : (
+          <button type="button" data-slot="pjaddv" onClick={openEdit}>
+            <Icon name="plus" size={18} stroke={2} />
+            Добавить видение
+          </button>
+        )}
 
-      <SphereActivity sphereId={sphere.id} />
+        <SphereActivity sphereId={sphere.id} />
 
-      <SphereProjects sphereId={sphere.id} spheres={spheres} />
+        <SphereProjects sphereId={sphere.id} spheres={spheres} />
+      </div>
 
       <SphereEdit
         target={edit}

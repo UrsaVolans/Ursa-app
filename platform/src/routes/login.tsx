@@ -105,7 +105,7 @@ function LoginPage() {
         action={next ? `/login?${nextParam(next)}` : "/login"}
         className="w-full max-w-login-width rounded-card bg-card px-sp-9 py-login-pad text-center shadow-card"
       >
-        <img src="/icon-192.png?v=4" alt="" className="size-login-icon rounded-md" />
+        <img src="/icon-192.png?v=5" alt="" className="size-login-icon rounded-md" />
         <h1 className="mt-sp-6 mb-sp-8 text-login-title font-bold">Ursa App</h1>
         {e ? <p className="mt-0 mb-sp-6 text-body text-login-error">{MESSAGES[e]}</p> : null}
         <input

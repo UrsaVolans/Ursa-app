@@ -2,6 +2,7 @@
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { ProjectCard } from "~/components/projects/project-card";
+import { useVariant } from "~/components/settings/use-variant";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
 import { useCollection, useRecords } from "~/data/use-data";
@@ -10,6 +11,7 @@ import {
   STATUS_SECTIONS,
   currentYear,
   liveProjects,
+  projectCardTaskProgress,
   projectStats,
   projectYear,
   statusOf,
@@ -35,6 +37,8 @@ export function ProjectList({
   const { save } = useRecords("projects");
   const tasks = useCollection("tasks").data ?? [];
   const minutesByTask = useProjectMinutes();
+  const [cardVariant] = useVariant("projectCards");
+  const compact = cardVariant === "compact";
   const cy = currentYear();
   const inYear = liveProjects(projects).filter((p) => projectYear(p, cy) === year);
   const active = inYear.filter((p) => statusOf(p) === "active");
@@ -54,12 +58,12 @@ export function ProjectList({
   useLongPressReorder({
     listRef,
     itemSelector: "[data-project-card]",
-    enabled: reorder && view === "big",
+    enabled: reorder && (compact || view === "big"),
     gapPx: 12,
     onReorder,
   });
 
-  const grid = view === "grid";
+  const grid = !compact && view === "grid";
   const listSlot = grid ? "pgrid" : "plist";
   const card = (p: ProjectRow) => (
     <ProjectCard
@@ -67,7 +71,9 @@ export function ProjectList({
       project={p}
       spheres={spheres}
       stats={projectStats(p.id, tasks, minutesByTask)}
+      taskProgress={compact ? projectCardTaskProgress(p.id, tasks) : undefined}
       grid={grid}
+      compact={compact}
     />
   );
 

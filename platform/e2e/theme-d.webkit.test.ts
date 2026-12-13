@@ -33,6 +33,9 @@ async function chooseTheme(name: string) {
 }
 
 test("тема D: выбирается в настройках и остаётся после перезагрузки", async () => {
+  // D — тема по умолчанию, поэтому сначала уходим на A и возвращаемся
+  await chooseTheme("Тема A");
+  await page.locator("html[data-skin=A]").waitFor();
   await chooseTheme("Тема D");
   await page.locator("html[data-skin=D]").waitFor();
   // Сохраняется в настройках: сервер сразу отдаёт страницу в теме D
@@ -51,10 +54,7 @@ test("тема D: небо над шапкой, панель — стекло в
   const look = await panel.evaluate((el) => {
     const s = getComputedStyle(el);
     const card = el.querySelector('[data-slot="twrap"] [data-slot="card"]');
-    const sky = getComputedStyle(
-      document.querySelector('[data-slot="today-screen"] [data-slot="sky"]')!,
-      "::before",
-    );
+    const sky = getComputedStyle(document.querySelector('[data-slot="app"]')!, "::before");
     return {
       blur:
         s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
@@ -69,11 +69,26 @@ test("тема D: небо над шапкой, панель — стекло в
   expect(look.sky).toContain("frost-sky");
 });
 
-test("тема B снова прежняя: без неба и панели-стекла", async () => {
-  await chooseTheme("Тема B");
-  await page.locator("html[data-skin=B]").waitFor();
+test("тема D: «Проекты», «Сферы» и «Все привычки» — тоже небо и стеклянная панель", async () => {
+  for (const path of ["/projects", "/spheres", "/habits"]) {
+    await page.goto(BASE + path);
+    const panel = page.locator('[data-slot="panel"]');
+    await panel.waitFor();
+    const box = await panel.boundingBox();
+    expect([path, box?.x, box?.width]).toEqual([path, 0, 390]);
+    expect(await page.locator('[data-slot="sky"] h1').isVisible()).toBe(true);
+  }
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+});
+
+test("тема A: без неба и панели-стекла", async () => {
+  await chooseTheme("Тема A");
+  await page.locator("html[data-skin=A]").waitFor();
   const blur = await page
     .locator('[data-slot="today-screen"] [data-slot="panel"]')
     .evaluate((el) => getComputedStyle(el).backdropFilter);
   expect(blur === "none" || blur === "").toBe(true);
+  // Вернуть тему по умолчанию для остальных проверок
+  await chooseTheme("Тема D");
 });
