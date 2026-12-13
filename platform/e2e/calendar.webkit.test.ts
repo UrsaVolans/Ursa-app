@@ -145,6 +145,10 @@ test("тап по месяцу: экран уезжает вправо, слев
   expect(await scrollTopNow()).toBe(first.scrollTop);
   // Год — в шапке календаря
   expect(await page.locator('[data-slot="cal"] h1').textContent()).toBe(now.slice(0, 4));
+  // Уехавший вправо экран не делает страницу шире экрана: вбок не сдвинуть (#339)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
 
   // Сегодня выделено, как в полосе: тёмный кружок и штрих выбранного
   const todayCircle = calDay(now);

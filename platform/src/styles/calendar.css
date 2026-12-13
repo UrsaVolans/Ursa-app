@@ -10,6 +10,12 @@
   [data-slot="today-screen"][data-cal="open"] {
     transform: translate3d(100vw, 0, 0);
   }
+  /* Уехавший экран не расширяет страницу: без этого её можно сдвинуть вбок (#339).
+     clip, а не hidden — не создаёт прокрутку и не ломает position: sticky. */
+  html:has([data-slot="today-screen"][data-cal]),
+  body:has([data-slot="today-screen"][data-cal]) {
+    overflow-x: clip;
+  }
 
   /* Под нижней панелью (z 5) и шторками; фон — как у экрана, в теме C — тот же градиент */
   [data-slot="cal"] {

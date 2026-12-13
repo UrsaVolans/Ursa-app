@@ -92,7 +92,7 @@
     border-bottom: 1px solid var(--soft);
   }
   [data-period="month"] [data-slot="actbars"] {
-    gap: 2px;
+    gap: var(--sp-1);
   }
   [data-period="year"] [data-slot="actbars"] {
     gap: 0;
