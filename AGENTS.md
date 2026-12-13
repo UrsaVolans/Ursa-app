@@ -61,7 +61,7 @@
 | `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Таблицы (`schema.ts`, `oauth-schema.ts`), подключение, выдуманные данные `seed.ts` (`bun run db:seed`) |
 | `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
-| `src/styles/` | `tokens.css` — **все** числа и цвета дизайн-системы (темы A, B, C); `app.css` — подключение к Tailwind; остальные — стили разделов |
+| `src/styles/` | `tokens.css` — **все** числа и цвета дизайн-системы (темы A, B, C); `app.css` — подключение к Tailwind; остальные — стили разделов; `frost.css` — пробный фрост на «Сегодня» по флагу `data-frost` (`src/lib/frost.ts`) |
 | `e2e/` | Экранные тесты в WebKit, 390 px: `<раздел>.webkit.test.ts`, запуск `bun run test:e2e` |
 | `compare/` | Сверка скриншотами прототипа и новой версии (#246) |
 | `prod/` | Боевой сервер и миграции для Docker |
