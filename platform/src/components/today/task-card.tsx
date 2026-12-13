@@ -5,8 +5,10 @@
 // «как сейчас» — язычок под карточкой; А — две строки внутри дела; Б — значок, заметка по тапу.
 import { Popover } from "radix-ui";
 import { Icon } from "~/components/icons/icon";
+import { RowTimerButton } from "~/components/shell/timer";
 import { useVariant } from "~/components/settings/use-variant";
 import { Card } from "~/components/ui/card";
+import { today } from "~/lib/dates";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
 import { carriedText } from "~/lib/row-info";
@@ -103,6 +105,17 @@ export function TaskCard({
           ) : null}
           {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
         </div>
+        {!done && !dateLabel ? (
+          <RowTimerButton
+            item={{
+              kind: "task",
+              id: task.id,
+              title,
+              color: live[0]?.color ?? "",
+              day: today(),
+            }}
+          />
+        ) : null}
         {note && noteMode === "icon" ? <NoteButton text={note} /> : null}
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {dateLabel ? (
