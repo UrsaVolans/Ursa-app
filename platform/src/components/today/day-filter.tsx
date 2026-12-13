@@ -1,4 +1,4 @@
-// «Все / Задачи / Привычки» + коробочка входящих (#117, #195).
+// «Все / Задачи / Привычки / Заметки» + коробочка входящих (#117, #195, Variant 2).
 import { startTransition, useEffect, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { useInboxCount } from "~/components/today/inbox-sheet";
@@ -11,6 +11,7 @@ const OPTIONS: { value: DayFilter; label: string }[] = [
   { value: "all", label: "Все" },
   { value: "tasks", label: "Задачи" },
   { value: "habits", label: "Привычки" },
+  { value: "notes", label: "Заметки" },
 ];
 
 export function DayFilterBar({

@@ -144,7 +144,7 @@ test("заметка завтрашнего дня — только в завт�
   expect(await row(TOMORROW_TEXT).count()).toBe(0);
 }, 60_000);
 
-test("тап — правка в той же шторке, «…» — удалить", async () => {
+test("тап — правка в той же шторке, «…» — удалить, «Вернуть» в тосте", async () => {
   await row(TEXT).tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
@@ -164,7 +164,16 @@ test("тап — правка в той же шторке, «…» — удал�
   await sheetSettled(ed);
   await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
   await page.getByRole("menuitem", { name: "Удалить" }).tap();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Удалить", exact: true }).tap();
+  await row(EDITED).waitFor({ state: "detached" });
+  // Удалено сразу, без вопроса; «Вернуть» в тосте возвращает заметку с тем же временем.
+  await page.getByRole("button", { name: "Вернуть" }).tap();
+  await row(EDITED).waitFor();
+
+  await row(EDITED).tap();
+  await ed.waitFor();
+  await sheetSettled(ed);
+  await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
+  await page.getByRole("menuitem", { name: "Удалить" }).tap();
   await row(EDITED).waitFor({ state: "detached" });
   // Сегодня заметок больше нет — блока нет.
   await block().waitFor({ state: "detached" });
@@ -184,6 +193,46 @@ test("дело из «+» создаётся как раньше", async () => {
     .first()
     .waitFor();
   expect(await block().count()).toBe(0);
+}, 60_000);
+
+test("фильтр «Заметки»: только заметки дня, «+», первая строка, тап — шторка", async () => {
+  const filters = page.getByRole("group", { name: "Фильтр дел и привычек" });
+  await filters.getByRole("button", { name: "Заметки", exact: true }).tap();
+  const list = page.locator('[data-slot="parts"][data-mode="notes"]');
+  await list.waitFor();
+  // Дел и привычек нет, итога дня и блока заметок под ним — тоже
+  expect(await page.locator('[data-slot="twrap"]').count()).toBe(0);
+  expect(await page.locator('[data-slot="total"]').count()).toBe(0);
+
+  await list.getByRole("button", { name: "Новая заметка" }).tap();
+  const ed = page.locator('[data-slot="daylog-ed"]');
+  await ed.waitFor();
+  await sheetSettled(ed);
+  await ed
+    .getByRole("textbox", { name: "Текст заметки" })
+    .fill("Выдуманная первая строка e2e\nи продолжение");
+  await ed.getByRole("button", { name: "Готово", exact: true }).tap();
+  await sheetClosed();
+  const note = list
+    .locator('[data-slot="daynote"]')
+    .filter({ hasText: "Выдуманная первая строка" });
+  await note.waitFor();
+  expect(await note.locator('[data-slot="daynote-text"]').textContent()).toBe(
+    "Выдуманная первая строка e2e…",
+  );
+  expect(await list.locator('[data-slot="count"]').textContent()).toBe("1");
+
+  await note.tap();
+  await ed.waitFor();
+  await sheetSettled(ed);
+  await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
+  await page.getByRole("menuitem", { name: "Удалить" }).tap();
+  await note.waitFor({ state: "detached" });
+  await list.locator('[data-slot="nowhint"]').waitFor();
+
+  // Фильтр помнится до перезагрузки вкладки; вернуть «Все», чтобы другим проверкам было как было
+  await filters.getByRole("button", { name: "Все", exact: true }).tap();
+  await page.locator('[data-slot="parts"]:not([data-mode="notes"])').waitFor();
 }, 60_000);
 
 test("поле заметки — не меньше 16 px; нет ошибок страницы", async () => {
