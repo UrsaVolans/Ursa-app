@@ -122,7 +122,9 @@ try {
           date: today,
           dayPart: "evening",
           order: 1,
-          firstPlannedDate: today,
+          firstPlannedDate: shift(today, -2),
+          // Дважды переехало само — «перенесено 2×» в строке (Variant 2)
+          carriedCount: 2,
         },
         {
           id: "seed-task-3",
