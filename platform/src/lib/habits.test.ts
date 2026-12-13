@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   addStep,
   habitArchiveFields,
+  habitStartToSave,
   habitArchivedText,
   habitCell,
   habitCellDone,
@@ -453,5 +454,25 @@ describe("привычки: календарь тепловой карты", () 
     expect(weeks).toHaveLength(53);
     expect(weeks.at(-1)).toBe("2026-12-07");
     expect(weeks[0]).toBe("2025-12-08");
+  });
+});
+
+describe("день старта при сохранении (#305)", () => {
+  const old = { id: "h1", startDate: null, createdAt: new Date("2026-12-05T10:00:00Z") };
+  const marks = [
+    { id: "m1", habitId: "h1", day: "2026-12-03", value: 1, slip: false, deletedAt: null },
+    { id: "m2", habitId: "h2", day: "2026-11-01", value: 1, slip: false, deletedAt: null },
+  ];
+  test("без дня старта — самая ранняя отметка или день создания, а не сегодня", () => {
+    expect(habitStartToSave(old, marks, "2026-12-13")).toBe("2026-12-03");
+    expect(habitStartToSave(old, [], "2026-12-13")).toBe("2026-12-05");
+  });
+  test("свой день старта остаётся", () => {
+    expect(habitStartToSave({ ...old, startDate: "2026-12-01" }, marks, "2026-12-13")).toBe(
+      "2026-12-01",
+    );
+  });
+  test("новая привычка — день создания в шторке", () => {
+    expect(habitStartToSave(null, marks, "2026-12-13")).toBe("2026-12-13");
   });
 });
