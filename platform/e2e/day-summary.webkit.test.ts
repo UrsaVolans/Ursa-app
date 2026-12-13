@@ -200,7 +200,9 @@ test("открытая сводка запоминается между захо
 
 test("перетаскивание дела докручивает список у краёв", async () => {
   const card = page.locator('[data-slot="twrap"] [data-slot="card"]').first();
-  const title = (await card.textContent()) ?? "";
+  // Порядок сверяем по id: проект и минуты в карточке догружаются позже названия
+  const firstId = () => page.locator('[data-slot="twrap"]').first().getAttribute("data-id");
+  const before = await firstId();
   const b = (await card.boundingBox())!;
   const x = b.x + b.width / 2;
   const y0 = b.y + b.height / 2;
@@ -229,9 +231,7 @@ test("перетаскивание дела докручивает список 
   await page.mouse.move(x, y0, { steps: 4 });
   await page.mouse.up();
   await page.waitForFunction(() => document.querySelector('[data-slot="twrap"].is-drag') == null);
-  expect(await page.locator('[data-slot="twrap"] [data-slot="card"]').first().textContent()).toBe(
-    title,
-  );
+  expect(await firstId()).toBe(before);
 }, 30_000);
 
 test("нет ошибок страницы", () => {
