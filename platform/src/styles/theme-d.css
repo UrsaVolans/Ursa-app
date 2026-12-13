@@ -5,8 +5,8 @@
    сильнее утилит Tailwind (bg-card, shadow-lift).
 
    Опоры (их же берут функции Variant 2: сводка, таймер, карточки проектов):
-   - [data-slot="sky"]   — часть экрана на ночном небе (шапка, полоса дней). Небо — её ::before:
-                           от верха экрана до верхнего края панели, внизу короткий переход;
+   - [data-slot="sky"]   — часть экрана прямо на ночном небе (шапка, полоса дней): белый текст
+                           и прозрачные кнопки. Само небо — фон всего экрана, слоем у data-slot="app";
    - [data-slot="panel"] — одно стекло (на экране проекта — [data-panel] у pjbody) во всю ширину экрана, скругление сверху; на нём строки
                            дел и привычек без карточек, с тонкими разделителями;
    - .glass              — лёгкое стекло (плитки сводки, кнопки на панели);
@@ -33,27 +33,24 @@
   flex-direction: column;
 }
 
+/* Небо — картинка за всем экраном на всех экранах с панелью. Слоем position: fixed:
+   background-attachment: fixed iPhone не умеет. */
+[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel]))::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
+  pointer-events: none;
+}
+
 /* ── Небо ─────────────────────────────────────────────────────────────── */
 [data-skin="D"] [data-slot="sky"] {
   position: relative;
   color: var(--frost-on-sky-ink);
-}
-[data-skin="D"] [data-slot="sky"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  width: 100vw;
-  margin-left: -50vw;
-  /* От верха экрана (над колонкой — её отступ и вырез) */
-  top: calc(-1 * (env(safe-area-inset-top) + var(--sp-8)));
-  /* До верхнего края фильтра на панели: отступ панели сверху + половина перехода */
-  bottom: calc(-1 * (var(--sp-6) + var(--frost-sky-fade) / 2));
-  /* Картинка на всё небо, низом к фильтру; пока грузится — цвет неба */
-  background: var(--frost-sky-img) center bottom / cover no-repeat var(--frost-sky-tint);
-  -webkit-mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
-  mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
-  pointer-events: none;
 }
 [data-skin="D"] [data-slot="sky"] h1 {
   color: var(--frost-on-sky-ink);
@@ -64,8 +61,8 @@
   border: 1px solid var(--frost-on-sky-edge);
   color: var(--frost-on-sky-ink);
   box-shadow: none;
-  backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
 }
 /* Полоса дней на небе */
 [data-skin="D"] [data-slot="sky"] [data-slot="days"] .day {
@@ -99,12 +96,12 @@
   margin: 0 calc(-1 * var(--sp-8));
   padding: var(--sp-6) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
   border-radius: var(--r-l) var(--r-l) 0 0;
-  background: var(--frost-fill);
-  border: 1px solid var(--frost-edge);
+  background: var(--frost-full-fill);
+  border: 1px solid var(--frost-full-edge);
   border-bottom: 0;
-  box-shadow: var(--frost-card);
-  backdrop-filter: var(--nav-glass);
-  -webkit-backdrop-filter: var(--nav-glass);
+  box-shadow: var(--frost-full-card);
+  -webkit-backdrop-filter: var(--frost-full-glass);
+  backdrop-filter: var(--frost-full-glass);
   /* Белые карточки и плитки внутри панели становятся лёгким стеклом, серые подложки — дорожкой */
   --card: var(--frost-fill);
   --edge: var(--frost-edge);
@@ -137,41 +134,12 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   padding-top: 0;
   padding-bottom: 0;
 }
-[data-skin="D"] [data-slot="today-screen"] [data-slot="sky"]::before {
-  bottom: calc(-1 * (var(--sp-8) + var(--frost-sky-fade) / 2));
-}
-
-/* Вариант «картинка на весь фон» (Настройки → «Фон в теме D», src/lib/variants.ts): на всех
-   экранах с панелью. Картинка — слоем position: fixed: background-attachment: fixed iPhone не умеет.
-   :where() не поднимает вес правила, поэтому запасной вид внизу файла по-прежнему сильнее. */
-[data-skin="D"]
-  [data-slot="app"][data-back="full"]:has(:is([data-slot="panel"], [data-panel]))::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100lvh;
-  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
-  pointer-events: none;
-}
-[data-skin="D"] [data-slot="app"][data-back="full"] [data-slot="sky"]::before {
-  display: none;
-}
-[data-skin="D"] :where([data-slot="app"][data-back="full"]) :is([data-slot="panel"], [data-panel]) {
-  background: var(--frost-full-fill);
-  border-color: var(--frost-full-edge);
-  box-shadow: var(--frost-full-card);
-  backdrop-filter: var(--frost-full-glass);
-  -webkit-backdrop-filter: var(--frost-full-glass);
-}
-/* «Картинка на фоне»: «Добавить…» на стекле поверх картинки — темнее */
-[data-skin="D"] [data-slot="app"][data-back="full"] [data-slot="add"] {
+/* «Добавить…» на стекле поверх картинки — темнее */
+[data-skin="D"] [data-slot="app"] [data-slot="add"] {
   color: var(--ink2);
 }
-/* «Картинка на фоне»: заголовок открытой сводки лежит прямо на тёмном небе */
-[data-skin="D"] [data-slot="app"][data-back="full"] [data-slot="sum-head"] :is(h2, small) {
+/* Заголовок открытой сводки лежит прямо на тёмном небе */
+[data-skin="D"] [data-slot="app"] [data-slot="sum-head"] :is(h2, small) {
   color: var(--frost-on-sky-ink);
 }
 /* Ручка шторки — вместо отступа панели сверху; список — до краёв стекла (тени строк целы) */
@@ -230,8 +198,8 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   background: var(--frost-menu);
   border: 1px solid var(--frost-edge);
   box-shadow: var(--pop-sh);
-  backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
 }
 
 /* ── Строки вместо карточек: дела и привычки ──────────────────────────── */
@@ -278,8 +246,8 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   box-shadow:
     var(--pop-sh),
     inset 0 0 0 1px var(--frost-edge);
-  backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
 }
 /* Заметка дела — серым текстом под строкой, на уровне текста, без отдельной плашки */
 [data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
@@ -396,6 +364,41 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   margin-bottom: var(--sp-7);
 }
 
+/* ── Плотное стекло поверх: меню «…», шторки, подтверждение, тост ──────── */
+/* Меню (MenuContent, в т.ч. меню этапов и заметок проекта) */
+[data-skin="D"] [data-slot="menu"] {
+  background: var(--frost-menu);
+  border: 1px solid var(--frost-edge);
+  box-shadow: var(--pop-sh);
+  -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
+}
+[data-skin="D"] [data-slot="menu"] > * {
+  border-color: var(--frost-divider);
+}
+/* Шторка и подтверждение: то же плотное стекло, внутри — лёгкие поверхности */
+[data-skin="D"] [data-slot="sheet"] {
+  background: var(--frost-menu);
+  border: 1px solid var(--frost-edge);
+  border-bottom: 0;
+  box-shadow: var(--pop-sh);
+  -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
+  /* Поля и чипы — светлее подложки: стекло на стекле */
+  --gray-soft: var(--frost-selected);
+  --sheet-task-bg: var(--frost-selected);
+  --sheet-task-edge: var(--frost-edge);
+  --sheet-task-sh: var(--frost-card);
+}
+[data-skin="D"] [data-slot="sheet"] > [data-grab][aria-hidden="true"] {
+  background: var(--frost-track);
+}
+/* Тост — тёмная пилюля, как в макете */
+[data-skin="D"] [data-slot="toast"] {
+  border-radius: var(--r-pill);
+  background: var(--sel-strong);
+}
+
 /* ── Нижняя панель: пилюля из стекла, выбранный раздел — «капля» внутри ── */
 [data-skin="D"] [data-slot="nav"] a[aria-current="page"] {
   background: var(--frost-selected);
@@ -404,6 +407,9 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
 
 /* ── Запасной вид: браузер без backdrop-filter — заливка плотнее, без размытия ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
+    background: var(--frost-fill-solid);
+  }
   [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
@@ -415,6 +421,9 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
 }
 /* Кто попросил систему убрать прозрачность — тоже плотная заливка */
 @media (prefers-reduced-transparency: reduce) {
+  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
+    background: var(--frost-fill-solid);
+  }
   [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {

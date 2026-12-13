@@ -215,7 +215,8 @@ test("создать, отметить, переименовать, удалит
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
-  expect(Math.abs(confirmBox!.height - 239)).toBeLessThan(0.5);
+  // 240: в теме D у шторки сверху обводка стекла 1 px
+  expect(Math.abs(confirmBox!.height - 240)).toBeLessThan(0.5);
   await confirm.getByRole("button", { name: "Удалить" }).click();
   await editor.getByText("Выдуманный этап Альфа", { exact: true }).waitFor({ state: "hidden" });
 

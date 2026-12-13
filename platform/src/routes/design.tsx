@@ -5,7 +5,7 @@ import { cn } from "~/lib/utils";
 import { ComponentsDemo } from "./-design-components";
 import { IconsDemo } from "./-design-icons";
 
-// Страница-образец дизайн-системы (П3, П3.1, П3.2): компоненты, значки и токены во всех трёх темах.
+// Страница-образец дизайн-системы (П3, П3.1, П3.2): компоненты, значки и токены в темах A и D.
 // Марина сравнивает её с прототипом. Адрес — /design, только после входа.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
@@ -112,8 +112,8 @@ function DesignPage() {
     <main className="mx-auto max-w-app-width px-sp-8 py-sp-9">
       <h1 className="m-0 text-title font-extrabold">Образцы</h1>
       <p className="text-body text-ink2">
-        Компоненты и токены дизайн-системы во всех трёх темах. Вид — один в один с прототипом.
-        Шторка, меню и подтверждение на время включают тему своего блока.
+        Компоненты и токены дизайн-системы в темах A и D. Вид — один в один с прототипом. Шторка,
+        меню и подтверждение на время включают тему своего блока.
       </p>
       {SKINS.map((s) => (
         <SkinPanel key={s} skin={s} />
