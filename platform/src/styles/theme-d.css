@@ -105,6 +105,12 @@
   backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
 }
+/* Пока идёт таймер (timer.css), место под пилюлю — внизу панели: у колонки отступ здесь снят */
+html[data-timing][data-skin="D"] [data-slot="panel"] {
+  padding-bottom: calc(
+    env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
+  );
+}
 /* Внутри панели: фильтр, заголовки частей и прочее — с отступом 12 (край текста 20 от экрана) */
 [data-skin="D"] [data-slot="panel"] [data-slot="filters"],
 [data-skin="D"] [data-slot="panel"] [data-slot="parthead"],

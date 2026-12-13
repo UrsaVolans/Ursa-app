@@ -1,0 +1,112 @@
+/* Таймер (Variant 2): кнопка в строке и плавающая пилюля над нижней панелью.
+   Классы .glass / .glass-pop приходят из темы D (PR 361); в A/B/C базовый вид — здесь. */
+@layer components {
+  [data-slot="row-timer"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-width: var(--btn-m);
+    height: var(--btn-m);
+    padding: 0 var(--sp-3);
+    border-radius: var(--r-pill);
+    color: var(--ink3);
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="row-timer"][data-state="running"],
+  [data-slot="row-timer"][data-state="paused"] {
+    background: var(--soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  [data-slot="timer-pill"] {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift));
+    width: min(var(--dock-w), calc(100% - var(--sp-8) * 2));
+    min-height: var(--btn-l);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    box-shadow: var(--pop-sh);
+    z-index: 6;
+  }
+  [data-slot="timer-go"] {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: var(--sp-4);
+    text-align: left;
+  }
+  [data-slot="timer-ring"] {
+    flex: none;
+    width: calc(var(--btn-m) - var(--sp-3));
+    height: calc(var(--btn-m) - var(--sp-3));
+    transform: rotate(-90deg);
+  }
+  [data-slot="timer-ring"] circle {
+    fill: none;
+    stroke-width: 4;
+    stroke: var(--soft);
+  }
+  [data-slot="timer-ring"] circle + circle {
+    stroke: var(--tc);
+    stroke-linecap: round;
+  }
+  [data-slot="timer-text"] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  [data-slot="timer-text"] b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-ui);
+    color: var(--ink);
+  }
+  [data-slot="timer-text"] small {
+    font-size: var(--fs-tiny);
+    color: var(--ink3);
+  }
+  [data-slot="timer-clock"] {
+    flex: none;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  [data-slot="timer-btn"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--btn-m);
+    height: var(--btn-m);
+    border-radius: var(--r-pill);
+    background: var(--soft);
+    color: var(--ink);
+  }
+  [data-slot="timer-pill"][data-state="paused"] [data-slot="timer-clock"] {
+    color: var(--ink3);
+  }
+
+  /* Пока идёт таймер — место под пилюлю внизу страницы */
+  html[data-timing] [data-slot="app"] {
+    padding-bottom: calc(
+      env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
+    );
+  }
+}
+
+/* Тост — над пилюлей. Вне слоя: перебивает утилиту Tailwind у тоста. */
+html[data-timing] [data-slot="toast"] {
+  bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift) + var(--btn-l) + var(--sp-4));
+}
