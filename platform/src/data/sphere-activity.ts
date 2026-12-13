@@ -90,6 +90,8 @@ export function useBalanceData(from: Day, to: Day): BalanceData {
         doneAt: t.doneAt,
         deletedAt: t.deletedAt,
         sphereIds: spheresByTask.get(t.id) ?? [],
+        repeat: t.repeat,
+        repeatDone: t.repeatDone,
       })),
       timeEntries: timeQ.data ?? [],
       habits: habitsQ.data ?? [],
