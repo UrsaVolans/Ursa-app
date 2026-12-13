@@ -149,6 +149,7 @@ test("компактный вид карточек проектов включа
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
   expect(await page.locator('[data-slot="pcard"].compact').count()).toBe(0);
+  expect(await page.getByRole("group", { name: "Вид списка" }).count()).toBe(1);
 
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
@@ -161,6 +162,7 @@ test("компактный вид карточек проектов включа
   await settingsForCompact.waitFor({ state: "hidden" });
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
+  expect(await page.getByRole("group", { name: "Вид списка" }).count()).toBe(0);
 
   const cards = page.locator('[data-slot="pcard"][data-card-variant="compact"]');
   await cards.first().waitFor();

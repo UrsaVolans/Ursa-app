@@ -347,6 +347,12 @@
     -webkit-mask-image: linear-gradient(to right, transparent 10%, black 70%);
     mask-image: linear-gradient(to right, transparent 10%, black 70%);
   }
+  [data-slot="pcard"].compact [data-slot="pcard-cover"]::after {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--card) 90%, transparent);
+    content: "";
+  }
   [data-slot="pcard"].compact [data-slot="pcard-compact-content"] {
     position: relative;
     z-index: 1;
@@ -402,8 +408,9 @@
     gap: var(--sp-3);
   }
   [data-slot="pcard"].compact [data-slot="pcard-compact-title"] {
-    flex: none;
-    max-width: 65%;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
     overflow: hidden;
     font-size: var(--fs-h3);
     font-weight: 800;
