@@ -153,29 +153,28 @@
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
 
-  /* Пробный фрост «Ночное небо · Frosted» (Penpot «Ursa - start screen», вариант 1).
-     Включается флагом data-frost на <html> (настройки → «Пример: матовое стекло»),
-     стили — frost.css. Только экран «Сегодня». Рефы Марины: тень blur 24 y12,
-     размытие фона ~30, внутренняя тень blur 16 y8, обводка 1 px, заливка ~50 %. */
+  /* Тема D «Текст на стекле» (Variant 2, docs/design-system.md → «Тема D»). Значения общие,
+     работают только в D (стили — theme-d.css). Имена — как в макете Penpot (frost.*). */
   --frost-fill: rgba(255, 255, 255, 0.5);
-  --frost-fill-solid: rgba(255, 255, 255, 0.86);
   --frost-edge: rgba(255, 255, 255, 0.75);
-  --frost-blur: blur(30px) saturate(1.5);
-  --frost-blur-list: blur(20px) saturate(1.4);
-  --frost-sh: 0 12px 24px rgba(70, 80, 140, 0.14), inset 0 8px 16px rgba(255, 255, 255, 0.18);
-  --frost-sh-drag: 0 16px 32px rgba(70, 80, 140, 0.24), inset 0 8px 16px rgba(255, 255, 255, 0.18);
+  --frost-selected: rgba(255, 255, 255, 0.8);
+  --frost-menu: rgba(250, 250, 252, 0.94);
+  --frost-divider: rgba(89, 96, 105, 0.16);
+  --frost-track: rgba(89, 96, 105, 0.14);
+  --frost-card: 0 6px 20px 0 rgba(40, 50, 90, 0.08);
+  /* Без размытия (старый браузер или «Уменьшить прозрачность») — заливка плотнее */
+  --frost-fill-solid: rgba(255, 255, 255, 0.86);
   /* На небе: белый текст, прозрачные кружки и кнопки */
-  --frost-on-sky: #ffffff;
-  --frost-on-sky-dim: rgba(255, 255, 255, 0.72);
-  --frost-sky-fill: rgba(255, 255, 255, 0.16);
-  --frost-sky-fill-solid: rgba(40, 50, 110, 0.72);
-  --frost-sky-edge: rgba(255, 255, 255, 0.35);
-  --frost-sky-tint: #1d2a6e;
+  --frost-on-sky: rgba(255, 255, 255, 0.18);
+  --frost-on-sky-edge: rgba(255, 255, 255, 0.35);
+  --frost-on-sky-ink: #ffffff;
+  --frost-on-sky-ink2: rgba(255, 255, 255, 0.7);
+  --frost-on-sky-solid: rgba(40, 50, 110, 0.72);
+  /* Небо: картинка, цвет выше картинки, короткий переход у верхнего края фильтра */
   --frost-sky-img: url("/frost-sky.webp");
-  /* Небо заканчивается у верхнего края фильтра «Все / Задачи / Привычки»: короткий переход */
-  --frost-sky-h: 100vh;
+  --frost-sky-tint: #1d2a6e;
   --frost-sky-fade: 16px;
-  /* Светлый фон под небом: голубой → мятный → персиковый */
+  /* Пастельный фон под стеклом: голубой → мятный → персиковый */
   --frost-bg:
     radial-gradient(ellipse 80% 40% at 95% 30%, rgba(214, 226, 250, 0.85), transparent 70%),
     radial-gradient(ellipse 75% 35% at 0% 25%, rgba(232, 224, 250, 0.8), transparent 70%),
@@ -325,4 +324,13 @@
   --sheet-task-bg: #fafafb;
   --sheet-task-edge: transparent;
   --sheet-task-sh: 0 3px 14px rgba(20, 20, 40, 0.11);
+}
+
+/* D «Текст на стекле»: серые и акценты — как в B (они в :root), меняются фон и стекло.
+   Остальное — правилами в theme-d.css. */
+[data-skin="D"] {
+  --bg: var(--frost-bg);
+  --nav: var(--frost-fill);
+  --nav-line: var(--frost-edge);
+  --seg-on: var(--frost-selected);
 }

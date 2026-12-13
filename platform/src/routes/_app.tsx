@@ -4,12 +4,11 @@
 // а запуск с иконки на экране «Домой» открывает «Сегодня» (start_url — «/»).
 // Первый запуск «С чего начнём» (П5.2) — здесь, как boot.js: на любом разделе.
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { OnboardGate } from "~/components/spheres/onboard";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
 import { collectionQuery } from "~/data/use-data";
-import { initFrost } from "~/lib/frost";
 
 export const Route = createFileRoute("/_app")({
   loader: ({ context }) =>
@@ -39,8 +38,6 @@ const PULL_VIEWS = new Set([
 
 function Shell() {
   const view = useView();
-  // Пробный фрост на «Сегодня» — флаг этого устройства (src/lib/frost.ts)
-  useEffect(initFrost, []);
   // Анимацию появления не запускаем при первом показе после загрузки (#86):
   // она включается с первого перехода в другой раздел и остаётся включённой.
   const [prev, setPrev] = useState(view);
