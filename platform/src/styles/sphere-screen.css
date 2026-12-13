@@ -100,7 +100,7 @@
   [data-slot="actbars"] span {
     flex: 1;
     height: calc(var(--h) * 100%);
-    border-radius: 2px 2px 0 0;
+    border-radius: var(--daybar-r) var(--daybar-r) 0 0;
     background: var(--sc);
   }
   [data-slot="actbars"] span[data-active] {
@@ -166,11 +166,11 @@
     grid-template-rows: repeat(7, auto);
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 1px;
+    gap: var(--act-gap);
   }
   [data-slot="actmap"] span {
     aspect-ratio: 1;
-    border-radius: 2px;
+    border-radius: var(--daybar-r);
     background: var(--soft);
   }
   [data-slot="actmap"] span[data-active] {
