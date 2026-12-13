@@ -29,11 +29,37 @@ jobs:
       run:
         working-directory: platform
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: oven-sh/setup-bun@v2
+      # Версия Bun — из platform/.bun-version (как в образе).
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: latest
+          bun-version-file: platform/.bun-version
+
+      # Dockerfile не читает .bun-version (Dokploy без --build-arg) — дефолт ARG должен совпадать.
+      - name: Check Bun version matches Dockerfile
+        run: |
+          set -euo pipefail
+          file_ver=$(tr -d '[:space:]' < .bun-version)
+          mismatch=$(grep -E '^ARG BUN_VERSION=' Dockerfile | grep -v -F "ARG BUN_VERSION=${file_ver}" || true)
+          if ! grep -qxF "ARG BUN_VERSION=${file_ver}" Dockerfile; then
+            echo "В Dockerfile нет ARG BUN_VERSION=${file_ver} (как в .bun-version)"
+            exit 1
+          fi
+          if [ -n "$mismatch" ]; then
+            echo "Расхождение с .bun-version=${file_ver}:"
+            echo "$mismatch"
+            exit 1
+          fi
+          echo "Bun $file_ver — .bun-version и Dockerfile совпадают"
+
+      - name: Cache bun install
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('platform/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -53,9 +79,23 @@ jobs:
       - name: Tests
         run: bun run test
 
+      - name: Cache Playwright WebKit
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-webkit-${{ hashFiles('platform/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-webkit-
+
       # Экранные тесты (П1.1): WebKit от Playwright, приложение на отдельной тестовой базе ursa_e2e
       - name: Install WebKit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: bunx playwright install --with-deps webkit
+
+      - name: Install WebKit system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps webkit
 
       - name: E2E tests
         run: bun run test:e2e
@@ -74,7 +114,8 @@ jobs:
           URSA_PASSWORD: ci-only-password-123
         run: |
           trap 'docker logs ursa || true; docker rm -f ursa || true' EXIT
-          docker build -t ursa-platform .
+          bun_ver=$(tr -d '[:space:]' < .bun-version)
+          docker build --build-arg "BUN_VERSION=${bun_ver}" -t ursa-platform .
           docker run -d --name ursa --network host --health-interval 5s --health-start-period 0s \
             -e DATABASE_URL -e URSA_PASSWORD ursa-platform
           curl -fsS --retry 20 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/healthz
