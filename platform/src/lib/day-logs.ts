@@ -19,3 +19,23 @@ export function dayLogsOf<T extends DayLog>(logs: readonly T[], day: Day): T[] {
     .filter((l) => !l.deletedAt && l.day === day)
     .sort((a, b) => a.time.localeCompare(b.time) || stamp(a.createdAt) - stamp(b.createdAt));
 }
+
+/** Первая непустая строка заметки — для строки в фильтре «Заметки» (Variant 2). */
+export function firstLine(text: string): string {
+  return (
+    text
+      .split("\n")
+      .map((l) => l.trim())
+      .find(Boolean) ?? ""
+  );
+}
+
+/** Есть ли у заметки ещё текст после первой строки (тогда в строке — «…»). */
+export function hasMore(text: string): boolean {
+  return (
+    text
+      .trim()
+      .split("\n")
+      .filter((l) => l.trim()).length > 1
+  );
+}

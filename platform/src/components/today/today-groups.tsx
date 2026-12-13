@@ -47,7 +47,7 @@ export function TodayGroups({
 }: {
   day: Day;
   mode: GroupMode;
-  filter: "all" | "tasks" | "habits";
+  filter: "all" | "tasks" | "habits" | "notes";
   tasks: BoardTask[];
   habits: BoardHabit[];
   habitMarks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];

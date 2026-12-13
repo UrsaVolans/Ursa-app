@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type DayLog, dayLogsOf } from "./day-logs";
+import { type DayLog, dayLogsOf, firstLine, hasMore } from "./day-logs";
 
 const log = (id: string, day: string, time: string, extra: Partial<DayLog> = {}): DayLog => ({
   id,
@@ -38,5 +38,17 @@ describe("заметки дня (#48)", () => {
 
   test("нет заметок — пустой список", () => {
     expect(dayLogsOf([], "2026-12-10")).toEqual([]);
+  });
+});
+
+describe("строка заметки в фильтре «Заметки» (Variant 2)", () => {
+  test("первая непустая строка", () => {
+    expect(firstLine("  \n Купила хлеб \nи молоко")).toBe("Купила хлеб");
+    expect(firstLine("")).toBe("");
+  });
+  test("есть ли продолжение", () => {
+    expect(hasMore("одна строка")).toBe(false);
+    expect(hasMore("первая\n\nвторая")).toBe(true);
+    expect(hasMore("первая\n  \n")).toBe(false);
   });
 });
