@@ -1,8 +1,8 @@
 // Проекты: статусы, живой список, цвет обложки, кольцо дедлайна — app/js/projects.js.
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
-import { type Day, addDays, diffDays, timeOf, today } from "~/lib/dates";
-import { MONTHS, daysLeft, plural } from "~/lib/format";
+import { type Day, addDays, dayOf, diffDays, timeOf, today } from "~/lib/dates";
+import { MONTHS, dayLabelShort, daysLeft, plural } from "~/lib/format";
 
 export const PROJECT_STATUSES = {
   active: { t: "В процессе", icon: "statusActive" as UiIconName },
@@ -166,6 +166,37 @@ export function statusOf(p: { status?: ProjectStatus | null }): ProjectStatus {
 }
 
 export type ProjectStats = { min: number; done: number };
+
+export type ProjectCardTaskProgress = { done: number; total: number; remaining: number };
+
+/** Прогресс карточки: отменённые и удалённые дела в счёт не входят. */
+export function projectCardTaskProgress(
+  projectId: string,
+  tasks: readonly {
+    projectId: string | null;
+    status: string;
+    deletedAt?: Date | string | null;
+  }[],
+): ProjectCardTaskProgress {
+  const live = tasks.filter(
+    (task) =>
+      task.projectId === projectId &&
+      !task.deletedAt &&
+      (task.status === "open" || task.status === "done"),
+  );
+  const done = live.filter((task) => task.status === "done").length;
+  return { done, total: live.length, remaining: live.length - done };
+}
+
+/** Короткая дата в карточке проекта: «1 дек», без точки после сокращённого месяца. */
+export function projectCardDateLabel(day: Day): string {
+  return dayLabelShort(day).replace(/\.$/, "");
+}
+
+/** День создания проекта в часовом поясе приложения. */
+export function projectStartLabel(createdAt: Date | string | null): string {
+  return createdAt ? projectCardDateLabel(dayOf(createdAt)) : "—";
+}
 
 const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
 
