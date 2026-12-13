@@ -28,7 +28,7 @@
 
 - **Экран** — маршрут в `src/routes/_app/` → компоненты в `src/components/<раздел>/` → логика без React в `src/lib/`.
 - **Данные:** таблица в `src/db/schema.ts` → коллекция и Zod-проверка в `src/data/collections.ts` → на экране `useCollection("…")` / `useRecords("…")` (`src/data/use-data.ts`) → на сервере `src/server/records.ts`. Подробно — [data-schema.md](docs/data-schema.md), «Слой данных».
-- **Новое поле или таблица:** `src/db/schema.ts` → `bun run db:generate` (миграция в `platform/drizzle/`, руками её не пишем) → `collections.ts` → строка в `docs/data-schema.md` → проверить «Скачать всё / Загрузить» (`src/server/snapshot.ts`, `src/lib/snapshot.ts`) и агентов (`src/server/agent-*.ts`).
+- **Новое поле или таблица:** `src/db/schema.ts` → `bun run db:generate` (миграция в `platform/drizzle/`, руками её не пишем) → `collections.ts` → строка в `docs/data-schema.md` → проверить «Скачать всё / Загрузить» (`src/server/snapshot.ts` — выгрузка, `snapshot-apply.ts` — загрузка, `src/lib/snapshot.ts`) и агентов (`src/server/agent-*.ts`).
 - **Дни:** день — строка `2026-11-27` по времени Финляндии, новый день с 4:00 — только функциями из `src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`), не считать заново.
 
 ### Папки и файлы
@@ -60,7 +60,7 @@
 | `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `habits` (и серия, клетки тепловой карты), `heat-view` (вид карты), `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `day-logs` (заметки дня), `calendar` (месяцы календаря, сетка с понедельника), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм), `sphere-activity` (периоды и «N из M дней» экрана сферы), `diary` (лента и подсказки дневника), `row-info` (подписи строк «Сегодня»: «перенесено N×», серия), `variants` (спорные варианты Variant 2 на устройстве, переключатели в «Настройках») |
 | `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Таблицы (`schema.ts`, `oauth-schema.ts`), подключение, выдуманные данные `seed.ts` (`bun run db:seed`) |
-| `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
+| `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`; загрузка в базу — `snapshot-apply.ts`, значения из файла — `snapshot-values.ts`), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
 | `src/styles/` | `tokens.css` — **все** числа и цвета дизайн-системы (темы A, B, C, D); `app.css` — подключение к Tailwind; остальные — стили разделов; `theme-d.css` — тема D «Текст на стекле» (небо `data-slot="sky"`, стекло `data-slot="panel"`) |
 | `e2e/` | Экранные тесты в WebKit, 390 px: `<раздел>.webkit.test.ts`, запуск `bun run test:e2e` |
 | `compare/` | Сверка скриншотами прототипа и новой версии (#246) |
