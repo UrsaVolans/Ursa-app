@@ -153,6 +153,37 @@
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
 
+  /* Пробный фрост «Ночное небо · Frosted» (Penpot «Ursa - start screen», вариант 1).
+     Включается флагом data-frost на <html> (настройки → «Пример: матовое стекло»),
+     стили — frost.css. Только экран «Сегодня». Рефы Марины: тень blur 24 y12,
+     размытие фона ~30, внутренняя тень blur 16 y8, обводка 1 px, заливка ~50 %. */
+  --frost-fill: rgba(255, 255, 255, 0.5);
+  --frost-fill-solid: rgba(255, 255, 255, 0.86);
+  --frost-edge: rgba(255, 255, 255, 0.75);
+  --frost-blur: blur(30px) saturate(1.5);
+  --frost-blur-list: blur(20px) saturate(1.4);
+  --frost-sh: 0 12px 24px rgba(70, 80, 140, 0.14), inset 0 8px 16px rgba(255, 255, 255, 0.18);
+  --frost-sh-drag: 0 16px 32px rgba(70, 80, 140, 0.24), inset 0 8px 16px rgba(255, 255, 255, 0.18);
+  /* На небе: белый текст, прозрачные кружки и кнопки */
+  --frost-on-sky: #ffffff;
+  --frost-on-sky-dim: rgba(255, 255, 255, 0.72);
+  --frost-sky-fill: rgba(255, 255, 255, 0.16);
+  --frost-sky-fill-solid: rgba(40, 50, 110, 0.72);
+  --frost-sky-edge: rgba(255, 255, 255, 0.35);
+  --frost-sky-tint: #1d2a6e;
+  --frost-sky-img: url("/frost-sky.webp");
+  /* Небо заканчивается у верхнего края фильтра «Все / Задачи / Привычки»: короткий переход */
+  --frost-sky-h: 100vh;
+  --frost-sky-fade: 16px;
+  /* Светлый фон под небом: голубой → мятный → персиковый */
+  --frost-bg:
+    radial-gradient(ellipse 80% 40% at 95% 30%, rgba(214, 226, 250, 0.85), transparent 70%),
+    radial-gradient(ellipse 75% 35% at 0% 25%, rgba(232, 224, 250, 0.8), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 5% 60%, rgba(214, 242, 228, 0.85), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 100% 78%, rgba(236, 244, 222, 0.8), transparent 70%),
+    radial-gradient(ellipse 85% 40% at 20% 100%, rgba(252, 226, 212, 0.9), transparent 70%),
+    linear-gradient(180deg, #f7f8fe, #f8fbfb 45%, #fdf9f7);
+
   /* «Проекты» (П5.8): карточки, полоса годов, месяцы — app/css/base.css */
   --yrbar-w: 34px;
   --yrbar-inset: 9px;

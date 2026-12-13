@@ -112,6 +112,7 @@
 | `bg-seg-on` | `--seg-on` | `card`, в теме B — `chip` | выбранный сегмент переключателя |
 | — | `--sheet-task-*` | в B и C — `#FAFAFB` и тень посильнее | карточка дела внутри шторки (правило в `app.css`) |
 | — | `--pjcover-h` | 180 px | обложка на экране проекта (П5.9); в шторке настроек обложка — `--pcover-h` 120 px |
+| — | `--frost-fill`, `--frost-fill-solid`, `--frost-edge`, `--frost-blur`, `--frost-blur-list`, `--frost-sh`, `--frost-sh-drag`, `--frost-on-sky`, `--frost-on-sky-dim`, `--frost-sky-fill`, `--frost-sky-fill-solid`, `--frost-sky-edge`, `--frost-sky-tint`, `--frost-sky-img`, `--frost-sky-h`, `--frost-sky-fade`, `--frost-bg` | заливка белым 50 % (без размытия — 86 %); обводка белым 75 %; размытие 30 px (у карточек списка 20 px); тень 0 12 24 + внутренняя 0 8 16; на небе — белый текст и кружки белым 16 %; небо — картинка `public/frost-sky.webp`, переход 16 px; фон — пастель голубой → мятный → персиковый | **пробный** фрост «Ночное небо · Frosted» на «Сегодня» (Penpot, вариант 1). Только с флагом `data-frost` на `<html>` (настройки → «Пример: матовое стекло», или `?frost=1` / `?frost=0`), стили — `src/styles/frost.css` |
 | `size-ms-more`, `w-mspop-w`, `w-mscard-w` | `--ms-more`, `--mspop-w`, `--mscard-w` | 30, 220, 240 px | кнопка «…», меню и карточка этапов проекта (П5.10) |
 | `mt-mspop-offset-y`, `translate-x-mspop-offset-x` | `--mspop-offset-y`, `--mspop-offset-x` | 1, 2 px | выравнивание меню «…» относительно строки этапа, как в прототипе (П5.10) |
 

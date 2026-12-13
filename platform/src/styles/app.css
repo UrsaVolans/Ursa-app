@@ -19,6 +19,7 @@
 @import "./project-notes.css";
 @import "./diary.css";
 @import "./settings.css";
+@import "./frost.css";
 
 @theme {
   --color-*: initial;
