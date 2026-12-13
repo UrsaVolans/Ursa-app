@@ -1,15 +1,20 @@
 # Ursa App (новая версия): TanStack Start на Bun. Корневой Dockerfile — прототипа, его не трогаем.
 # Сборка идёт из папки platform/ (Dokploy: путь сборки `platform`, Dockerfile — `Dockerfile`).
 # Секреты (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN, URSA_AUTH_SECRET) в образ не попадают: только в настройках Dokploy.
+#
+# Версия Bun — единственный источник правды: .bun-version. Dockerfile сам файл не читает
+# (Dokploy без --build-arg), поэтому дефолт ARG должен совпадать; CI падает при расхождении.
 
-FROM oven/bun:1.4.5-alpine AS build
+ARG BUN_VERSION=1.4.5
+FROM oven/bun:${BUN_VERSION}-alpine AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1.4.5-alpine
+ARG BUN_VERSION=1.4.5
+FROM oven/bun:${BUN_VERSION}-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY package.json bun.lock ./
