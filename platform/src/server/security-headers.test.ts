@@ -35,6 +35,7 @@ describe("securityHeaders", () => {
   test("CSP только Report-Only, не enforcing", () => {
     const https = securityHeaders(new Request("https://ursa.sansart.me/"));
     expect(https["Content-Security-Policy-Report-Only"]).toContain("default-src 'self'");
+    expect(https["Content-Security-Policy-Report-Only"]).toContain("font-src 'self' data:");
     expect(https["Content-Security-Policy"]).toBeUndefined();
   });
 });

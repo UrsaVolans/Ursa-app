@@ -6,7 +6,7 @@ import {
   createMiddleware,
   createStart,
 } from "@tanstack/react-start";
-import { securityHeaders } from "~/lib/security-headers";
+import { securityHeaders } from "~/server/security-headers";
 import { requestToken, sessionIsValid } from "~/server/auth";
 import { handleConsentRequest, handleOAuth, handleOAuthLogin } from "~/server/oauth";
 
