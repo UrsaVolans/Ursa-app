@@ -339,6 +339,48 @@ describe("снять «сделано» с серии из «Завершено�
   });
 });
 
+describe("редкие случаи правки серии (#327)", () => {
+  test("«каждый год» с 29.02: после правки в 2027 серия остаётся на 29-м в високосный год", () => {
+    const leap: RepeatSeries = { date: "2024-02-29", repeat: { unit: "year", every: 1 } };
+    const plan = planRepeatEdit(leap, leap.repeat, "2027-01-10");
+    if (plan.kind !== "split") throw new Error("ждали деление");
+    expect(plan.next.date).toBe("2027-02-28");
+    const { repeat, date } = plan.next;
+    expect(occursOn(repeat!, date, "2027-02-28")).toBe(true);
+    expect(occursOn(repeat!, date, "2028-02-29")).toBe(true);
+    expect(occursOn(repeat!, date, "2028-02-28")).toBe(false);
+    expect(repeatLabel(repeat!, date)).toContain("29 февраля");
+  });
+
+  test("«каждый месяц» с 31-го без числа в правиле: после правки — снова 31-е", () => {
+    const m31: RepeatSeries = { date: "2026-10-31", repeat: { unit: "month", every: 1 } };
+    const plan = planRepeatEdit(m31, m31.repeat, "2026-11-10");
+    if (plan.kind !== "split") throw new Error("ждали деление");
+    expect(plan.next.date).toBe("2026-11-30");
+    expect(occursOn(plan.next.repeat!, plan.next.date, "2026-12-31")).toBe(true);
+  });
+
+  test("новое правило у кончившейся серии — делим, прошлое не сдвигается", () => {
+    const over: RepeatSeries = {
+      date: "2026-12-01",
+      repeat: { unit: "day", every: 1, until: "2026-12-05" },
+      repeatDone: ["2026-12-02", "2026-12-04"],
+    };
+    const mondays = { unit: "week" as const, every: 1, weekdays: [0] };
+    const plan = planRepeatEdit(over, mondays, "2026-12-14");
+    expect(plan).toEqual({
+      kind: "split",
+      from: "2026-12-14",
+      old: {
+        repeat: { unit: "day", every: 1, until: "2026-12-05" },
+        repeatDone: ["2026-12-02", "2026-12-04"],
+        repeatSkip: [],
+      },
+      next: { date: "2026-12-14", repeat: mondays, repeatDone: [], repeatSkip: [] },
+    });
+  });
+});
+
 describe("смена даты после выбора повтора (#336)", () => {
   // 2026-12-14 — понедельник, 2026-12-15 — вторник.
   test("«Каждую неделю» переезжает на новый день недели", () => {

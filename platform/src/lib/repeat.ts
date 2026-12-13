@@ -13,7 +13,10 @@ export type RepeatRule = {
   every: number;
   /** Для недели: 0 = пн … 6 = вс. Пусто — день недели начала. */
   weekdays?: number[] | null;
-  /** Для месяца: число 1–31; в коротком месяце — последний день. Пусто — число начала. */
+  /**
+   * Для месяца: число 1–31; в коротком месяце — последний день. Пусто — число начала.
+   * Для года — то же число в месяце начала (#327: серия с 29.02 после правки остаётся на 29-м).
+   */
   monthDay?: number | null;
   /** Конец: до этой даты включительно. */
   until?: Day | null;
@@ -46,7 +49,7 @@ export function cleanRule(rule: RepeatRule): RepeatRule {
   if (rule.unit === "week" && rule.weekdays?.length) {
     out.weekdays = [...new Set(rule.weekdays.filter((d) => d >= 0 && d <= 6))].sort();
   }
-  if (rule.unit === "month" && rule.monthDay) {
+  if ((rule.unit === "month" || rule.unit === "year") && rule.monthDay) {
     out.monthDay = Math.min(31, Math.max(1, Math.round(rule.monthDay)));
   }
   if (rule.until) out.until = rule.until;
@@ -76,7 +79,7 @@ export function onSchedule(rule: RepeatRule, start: Day, day: Day): boolean {
       const s = ymd(start);
       const d = ymd(day);
       if ((d.y - s.y) % every !== 0 || d.m !== s.m) return false;
-      return d.dom === Math.min(s.dom, daysInMonth(d.y, d.m));
+      return d.dom === Math.min(rule.monthDay || s.dom, daysInMonth(d.y, d.m));
     }
   }
 }
@@ -273,7 +276,10 @@ export function repeatLabel(rule: RepeatRule, start: Day | null): string {
     }
     case "year":
       text = n === 1 ? "Каждый год" : `Каждые ${n} ${plural(n, "год", "года", "лет")}`;
-      if (start) text += `, ${dayMonthLabel(start)}`;
+      if (start) {
+        const dom = rule.monthDay || ymd(start).dom;
+        text += `, ${dom} ${MONTHS_GEN[ymd(start).m - 1]}`;
+      }
       break;
   }
   if (rule.until) text += ` · до ${dayMonthLabel(rule.until)}`;
@@ -386,9 +392,23 @@ export function planRepeatEdit(
   const old = task.repeat;
   const hasPast = occurrencesBetween(old, task.date, task.date, addDays(from, -1)).length > 0;
   const upcoming = nextOccurrence(old, task.date, from);
+  const before = (d: Day) => d < from;
+  // Серия кончилась, а правило новое (#327): прошлые разы остаются со старым правилом,
+  // новое — отдельной серией с сегодняшнего раза, иначе прошлое сдвинулось бы.
+  if (hasPast && !upcoming && rule && !sameRule(rule, old)) {
+    return {
+      kind: "split",
+      from,
+      old: {
+        repeat: cleanRule(old),
+        repeatDone: (task.repeatDone ?? []).filter(before),
+        repeatSkip: (task.repeatSkip ?? []).filter(before),
+      },
+      next: { date: from, repeat: cleanRule(rule), repeatDone: [], repeatSkip: [] },
+    };
+  }
   if (!hasPast || !upcoming) return { kind: "inPlace" };
 
-  const before = (d: Day) => d < from;
   const ended = cleanRule({ ...old, until: addDays(from, -1), count: null });
 
   let next: RepeatRule | null;
@@ -397,6 +417,11 @@ export function planRepeatEdit(
     // Та же серия дальше: начало — ближайший раз, «N раз» — сколько осталось.
     date = upcoming;
     next = cleanRule(old);
+    // Исходное число начала — явно (#327): у ближайшего раза оно может быть «урезано»
+    // (28.02 вместо 29.02, 30-е вместо 31-го), и новая серия осталась бы на урезанном.
+    if ((old.unit === "month" || old.unit === "year") && !old.monthDay) {
+      next = { ...next, monthDay: ymd(task.date).dom };
+    }
     if (old.count) {
       const done = occurrencesBetween(old, task.date, task.date, addDays(from, -1)).length;
       next = { ...next, count: Math.max(1, old.count - done) };
