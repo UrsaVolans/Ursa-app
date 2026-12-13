@@ -30,6 +30,9 @@ export type BalanceTask = {
   doneAt?: Date | string | null;
   deletedAt?: Date | string | null;
   sphereIds: readonly string[];
+  /** Повтор (#84): есть правило — сделанные разы считаются по repeatDone, а не по статусу. */
+  repeat?: unknown;
+  repeatDone?: readonly Day[] | null;
 };
 
 /** Привычка; inBalance — переключатель «Учитывать в балансе» (#151), пусто — по направлению. */
@@ -72,6 +75,17 @@ export function taskDoneDay(t: BalanceTask): Day | null {
   if (t.deletedAt || t.status !== "done") return null;
   if (t.date) return t.date;
   return t.doneAt ? dayOf(t.doneAt) : null;
+}
+
+/**
+ * Все дни, на которые засчитано дело (#337): у дела с повтором — каждый сделанный раз своим днём
+ * (статус серии не важен), у обычного — один день, как в taskDoneDay.
+ */
+export function taskDoneDays(t: BalanceTask): Day[] {
+  if (t.deletedAt) return [];
+  if (t.repeat && t.date) return [...new Set(t.repeatDone ?? [])];
+  const d = taskDoneDay(t);
+  return d ? [d] : [];
 }
 
 /** Учитывается ли привычка в балансе (#151): «бросить» — только если включили явно. */
@@ -127,8 +141,9 @@ function units(from: Day, to: Day, data: BalanceData): Unit[] {
 
   const tasks = new Map(data.tasks.filter((t) => !t.deletedAt).map((t) => [t.id, t]));
   for (const t of tasks.values()) {
-    const d = taskDoneDay(t);
-    if (d && inRange(d)) out.push({ day: d, sphereIds: t.sphereIds, minutes: 0, count: 1 });
+    for (const d of taskDoneDays(t)) {
+      if (inRange(d)) out.push({ day: d, sphereIds: t.sphereIds, minutes: 0, count: 1 });
+    }
   }
   // Минуты — из time_entries, как в итоге дня: день записи, а не день дела. Дело в архиве не считаем.
   for (const e of data.timeEntries) {

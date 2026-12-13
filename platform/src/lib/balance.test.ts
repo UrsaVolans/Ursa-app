@@ -12,6 +12,7 @@ import {
   habitInBalance,
   NO_SPHERE,
   taskDoneDay,
+  taskDoneDays,
 } from "./balance";
 import type { HabitMarkRecord } from "./habits";
 import type { TimeEntry } from "./today-board";
@@ -165,6 +166,28 @@ describe("активный день", () => {
     const late = task({ date: null, doneAt: "2026-12-08T23:30:00Z" });
     expect(taskDoneDay(late)).toBe(TUE);
     expect(balanceActiveDays("здоровье", MON, SUN, data({ tasks: [late] }))).toEqual([TUE]);
+  });
+});
+
+describe("дело с повтором (#337)", () => {
+  const daily = { unit: "day", every: 1 };
+  test("каждый сделанный раз — свой день, даже без минут и при открытой серии", () => {
+    const week = [MON, TUE, WED, "2026-12-10", "2026-12-11", "2026-12-12", SUN];
+    const t = task({ status: "open", date: MON, repeat: daily, repeatDone: week });
+    expect(taskDoneDays(t)).toEqual(week);
+    expect(balanceActiveDays("здоровье", MON, SUN, data({ tasks: [t] }))).toEqual(week);
+  });
+  test("статус «сделано» у серии не добавляет лишний день начала", () => {
+    const t = task({ status: "done", date: MON, repeat: daily, repeatDone: [WED] });
+    expect(balanceActiveDays("здоровье", MON, SUN, data({ tasks: [t] }))).toEqual([WED]);
+  });
+  test("в доли каждый раз идёт штукой", () => {
+    const t = task({ status: "open", date: MON, repeat: daily, repeatDone: [MON, TUE] });
+    expect(balanceShares(MON, SUN, data({ tasks: [t] }))[0]?.count).toBe(2);
+  });
+  test("удалённое дело с повтором не считается", () => {
+    const t = task({ date: MON, repeat: daily, repeatDone: [MON], deletedAt: "2026-12-10" });
+    expect(taskDoneDays(t)).toEqual([]);
   });
 });
 
