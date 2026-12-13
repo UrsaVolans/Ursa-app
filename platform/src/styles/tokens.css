@@ -224,6 +224,9 @@
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+  /* Компактная карточка проекта: обложка справа, текст слева на --card */
+  --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
+  --pcard-compact-cover-wash: color-mix(in srgb, var(--card) 66%, transparent);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;

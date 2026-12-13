@@ -344,13 +344,13 @@
     background-size: cover;
     background-position: center;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 10%, black 70%);
-    mask-image: linear-gradient(to right, transparent 10%, black 70%);
+    -webkit-mask-image: var(--pcard-compact-cover-mask);
+    mask-image: var(--pcard-compact-cover-mask);
   }
   [data-slot="pcard"].compact [data-slot="pcard-cover"]::after {
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--card) 90%, transparent);
+    background: var(--pcard-compact-cover-wash);
     content: "";
   }
   [data-slot="pcard"].compact [data-slot="pcard-compact-content"] {

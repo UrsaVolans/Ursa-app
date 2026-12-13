@@ -119,6 +119,10 @@
   backdrop-filter: var(--frost-full-glass);
   -webkit-backdrop-filter: var(--frost-full-glass);
 }
+/* «Картинка на фоне»: заголовок открытой сводки лежит прямо на тёмном небе */
+[data-skin="D"] [data-slot="today-screen"][data-back="full"] [data-slot="sum-head"] :is(h2, small) {
+  color: var(--frost-on-sky-ink);
+}
 /* Ручка шторки — вместо отступа панели сверху; список — до краёв стекла (тени строк целы) */
 [data-skin="D"] [data-slot="panel"] [data-slot="summary-grip"] {
   margin: 0;
