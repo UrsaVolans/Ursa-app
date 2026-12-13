@@ -1,11 +1,17 @@
 // Колесо баланса и «Звёзды» в шторке «Сфер» (Variant 2) — на настоящих данных недели.
-// Оценок «по ощущениям» в базе пока нет, поэтому сектор колеса — активные дни сферы за неделю
-// (дело сделано, привычка отмечена или ≥ 15 минут, как balanceActiveDays), из 7.
+// Сектор колеса — активные дни сферы за неделю (дело сделано, привычка отмечена или ≥ 15 минут,
+// как balanceActiveDays), из 7. Пунктир поверх — самооценка сферы 1–10 «по ощущениям» (spheres.rating).
 // «Звёзды»: чем дальше от центра — тем больше доля недели (balanceShares), размер — сколько сделано.
 import { balanceActiveDays, type BalanceData, balanceShares } from "./balance";
 import { type Day } from "./dates";
 
-export type WheelSphere = { id: string; title: string; color: string };
+export type WheelSphere = {
+  id: string;
+  title: string;
+  color: string;
+  /** Самооценка 1–10; пусто — не оценивала */
+  rating?: number | null;
+};
 
 export type WheelRow = WheelSphere & {
   /** Активные дни за неделю, 0…7 */
@@ -42,6 +48,24 @@ export function wheelAverage(rows: readonly WheelRow[]): string {
   if (!rows.length) return "0";
   const avg = rows.reduce((a, r) => a + r.days, 0) / rows.length;
   return (Math.round(avg * 10) / 10).toString().replace(".", ",");
+}
+
+/** Средняя самооценка оценённых сфер, с одним знаком: «6,5»; никто не оценён — null. */
+export function ratingAverage(rows: readonly WheelSphere[]): string | null {
+  const rated = rows.map((r) => r.rating).filter((v): v is number => validRating(v));
+  if (!rated.length) return null;
+  const avg = rated.reduce((a, v) => a + v, 0) / rated.length;
+  return (Math.round(avg * 10) / 10).toString().replace(".", ",");
+}
+
+/** Оценка годится в базу: целое 1–10. */
+export function validRating(v: unknown): v is number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 10;
+}
+
+/** Тап по уже выбранной оценке снимает её (null), по другой — ставит новую. */
+export function nextRating(cur: number | null | undefined, tapped: number): number | null {
+  return cur === tapped ? null : tapped;
 }
 
 const pt = (cx: number, r: number, a: number) =>

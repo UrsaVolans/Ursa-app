@@ -1,16 +1,20 @@
 // Шторка «Сфер» (Variant 2): неделя, колесо баланса и второй вид «Звёзды».
 // Колесо — активные дни сферы за неделю из 7; звёзды — доля недели (lib/sphere-wheel.ts).
 // Какой вид первым — вариант spheresView в «Настройках» (lib/variants.ts); здесь тоже можно сменить.
+// Самооценка 1–10: тап по сфере → шкала под колесом; пишется в spheres.rating / ratedAt.
 import { useMemo, useState } from "react";
 import { useVariant } from "~/components/settings/use-variant";
 import { Segmented } from "~/components/ui/segmented";
 import { useBalanceData } from "~/data/sphere-activity";
+import { useRecords } from "~/data/use-data";
 import type { Row } from "~/data/collections";
 import { addDays, type Day, today, weekStart } from "~/lib/dates";
 import { fmtMin, plural } from "~/lib/format";
 import { liveSpheres } from "~/lib/spheres";
 import {
   arcPath,
+  nextRating,
+  ratingAverage,
   sectorPath,
   starPoints,
   wheelAverage,
@@ -53,6 +57,7 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
           id: s.id,
           title: s.title || "Без названия",
           color: s.color,
+          rating: s.rating,
         })),
         from,
         to,
@@ -63,6 +68,12 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
   const minutes = rows.reduce((a, r) => a + r.minutes, 0);
   const picked = rows.find((r) => r.id === sel) ?? null;
   const pick = (id: string) => setSel((cur) => (cur === id ? null : id));
+  const { save } = useRecords("spheres");
+  const rate = (row: WheelRow, v: number) => {
+    const rating = nextRating(row.rating, v);
+    void save({ id: row.id, rating, ratedAt: rating == null ? null : new Date() });
+  };
+  const avgRating = ratingAverage(rows);
 
   if (!rows.length) return null;
   const sorted = [...rows].sort((a, b) => b.days - a.days || b.share - a.share);
@@ -73,7 +84,10 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
     <section data-slot="sphere-dash" aria-label="Баланс сфер за неделю">
       <div data-slot="sum-head">
         <h2>{weekTitle(from, to).toUpperCase()}</h2>
-        <small>{fmtMin(minutes)} за неделю</small>
+        <small>
+          {fmtMin(minutes)} за неделю
+          {avgRating ? ` · оценка ${avgRating}` : ""}
+        </small>
       </div>
       <Segmented
         label="Вид баланса"
@@ -89,8 +103,8 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
         )}
         <p data-slot="wheel-note">
           {view === "wheel"
-            ? "Сектор — сколько дней за неделю ты касалась сферы: дело, привычка или 15 минут"
-            : "Чем дальше звезда от центра — тем больше доля недели; крупнее — больше сделано"}
+            ? "Сектор — сколько дней за неделю ты касалась сферы: дело, привычка или 15 минут; пунктир — твоя оценка 1–10"
+            : "Чем дальше звезда от центра — тем больше доля недели; крупнее — больше сделано; число — твоя оценка"}
         </p>
       </div>
       <div data-slot="sum-grid">
@@ -116,11 +130,16 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
         </div>
       </div>
       {picked ? (
-        <p data-slot="wheel-picked" aria-live="polite">
-          {picked.title}: {picked.days} из 7 дней · {fmtMin(picked.minutes)} · {picked.share}%
-          недели
-        </p>
-      ) : null}
+        <>
+          <p data-slot="wheel-picked" aria-live="polite">
+            {picked.title}: {picked.days} из 7 дней · {fmtMin(picked.minutes)} · {picked.share}%
+            недели
+          </p>
+          <RatingScale row={picked} onRate={(v) => rate(picked, v)} />
+        </>
+      ) : (
+        <p data-slot="wheel-note">Тапни сферу, чтобы оценить её от 1 до 10</p>
+      )}
     </section>
   );
 }
@@ -160,12 +179,18 @@ function Wheel({
                 />
               ) : null}
               {r.days ? <path data-slot="wheel-arc" d={arcPath(100, rr, a0, a1)} /> : null}
+              {r.rating ? (
+                <path
+                  data-slot="wheel-rate"
+                  d={arcPath(100, R0 + ((R1 - R0) * r.rating) / 10, a0, a1)}
+                />
+              ) : null}
               <path
                 data-slot="wheel-hit"
                 d={sectorPath(100, R0, R1, a0, a1)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${r.title}: ${r.days} из 7 дней`}
+                aria-label={`${r.title}: ${r.days} из 7 дней${r.rating ? `, оценка ${r.rating}` : ""}`}
                 aria-pressed={on}
                 onClick={() => onPick(r.id)}
                 onKeyDown={(e) => {
@@ -255,11 +280,35 @@ function Stars({
               <circle data-slot="star-dot" cx={p.x} cy={p.y} r={p.size} />
               <text data-slot="star-lb" x={lx} y={ly} textAnchor={anchor}>
                 {r.title.split(/[ ,]/)[0]}
+                {r.rating ? <tspan data-slot="star-rate"> {r.rating}</tspan> : null}
               </text>
             </g>
           );
         })}
       </svg>
+    </div>
+  );
+}
+
+/** Шкала самооценки 1–10: тап по выбранному числу снимает оценку. */
+function RatingScale({ row, onRate }: { row: WheelRow; onRate: (v: number) => void }) {
+  return (
+    <div data-slot="rate" role="group" aria-label={`Оценка сферы «${row.title}»`}>
+      <span>Как ты её сейчас ощущаешь?</span>
+      <div data-slot="rate-row">
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((v) => (
+          <button
+            key={v}
+            type="button"
+            data-slot="rate-n"
+            aria-pressed={row.rating === v}
+            style={{ ["--c" as string]: row.color }}
+            onClick={() => onRate(v)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

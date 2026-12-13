@@ -3,6 +3,7 @@
 import {
   type AnyPgColumn,
   boolean,
+  check,
   date,
   doublePrecision,
   index,
@@ -13,6 +14,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import type { RepeatRule } from "~/lib/repeat";
 import { stamp, ursa } from "./pg";
 
@@ -48,16 +50,23 @@ export type HabitKind = "yesno" | "time" | "count" | "amount";
 export type HabitDir = "build" | "quit";
 export type ProjectLink = { url: string; title: string };
 
-export const spheres = ursa.table("spheres", {
-  ...record,
-  title: text().notNull(),
-  includes: text().notNull().default(""),
-  vision: text().notNull().default(""),
-  color: text().notNull(),
-  icon: text().notNull(),
-  order: doublePrecision(),
-  archived: boolean().notNull().default(false),
-});
+export const spheres = ursa.table(
+  "spheres",
+  {
+    ...record,
+    title: text().notNull(),
+    includes: text().notNull().default(""),
+    vision: text().notNull().default(""),
+    color: text().notNull(),
+    icon: text().notNull(),
+    order: doublePrecision(),
+    archived: boolean().notNull().default(false),
+    // Самооценка сферы 1–10 (Variant 2, колесо баланса): как я сейчас её ощущаю; пусто — не оценивала.
+    rating: smallint(),
+    ratedAt: stamp(),
+  },
+  (t) => [check("spheres_rating_range", sql`${t.rating} between 1 and 10`)],
+);
 
 export const projects = ursa.table(
   "projects",

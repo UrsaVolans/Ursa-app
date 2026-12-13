@@ -47,6 +47,9 @@ const sphereRecord = createInsertSchema(spheres, {
   icon: z.string().max(100),
   order: z.number().finite().nullable().optional(),
   archived: z.boolean().optional(),
+  // Самооценка 1–10 и когда её поставили; пусто — не оценивала.
+  rating: z.number().int().min(1).max(10).nullable().optional(),
+  ratedAt: z.coerce.date().nullable().optional(),
 })
   .omit(SERVER_FIELDS)
   .strict();
