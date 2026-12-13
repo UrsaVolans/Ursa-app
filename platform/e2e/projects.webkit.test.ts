@@ -126,3 +126,94 @@ test("добавить проект открывает шторку «Новый
     state: "hidden",
   });
 }, 30_000);
+
+test("компактный вид карточек проектов включается вариантом и не ломает ряды", async () => {
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => localStorage.removeItem("lifeapp.v.projectCards"));
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Настройки" }).click();
+  const settings = page.locator('[data-slot="sheet"][data-state="open"]');
+  const variant = settings.locator('[data-variant="projectCards"]');
+  await variant.waitFor();
+  expect(
+    await variant
+      .getByRole("button", { name: "Как сейчас", exact: true })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+
+  await settings.getByRole("button", { name: "Закрыть" }).click();
+  await settings.waitFor({ state: "hidden" });
+  await page.goto(BASE + "/projects");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
+  expect(await page.locator('[data-slot="pcard"].compact').count()).toBe(0);
+
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Настройки" }).click();
+  const settingsForCompact = page.locator('[data-slot="sheet"][data-state="open"]');
+  const compactVariant = settingsForCompact.locator('[data-variant="projectCards"]');
+  await compactVariant.waitFor();
+  await compactVariant.getByRole("button", { name: "Компактные", exact: true }).click();
+  await settingsForCompact.getByRole("button", { name: "Закрыть" }).click();
+  await settingsForCompact.waitFor({ state: "hidden" });
+  await page.goto(BASE + "/projects");
+  await page.waitForLoadState("networkidle");
+
+  const cards = page.locator('[data-slot="pcard"][data-card-variant="compact"]');
+  await cards.first().waitFor();
+  expect(await page.locator('[data-slot="pgrid"]').count()).toBe(0);
+  const card = cards.filter({ hasText: "Огород на балконе" }).first();
+  await card.waitFor();
+  for (const slot of [
+    "pcard-compact-top",
+    "pcard-compact-middle",
+    "pcard-compact-dates",
+    "pcard-compact-ring",
+  ]) {
+    expect(await card.locator(`[data-slot="${slot}"]`).count()).toBe(1);
+  }
+  expect(await card.locator('[data-slot="pcard-compact-meta"]').textContent()).toContain(
+    "осталось",
+  );
+  expect(await card.locator('[data-slot="pcard-compact-count"]').textContent()).toMatch(
+    /\d+ \/ \d+/,
+  );
+  expect(await card.locator('[data-slot="pcard-compact-dates"]').textContent()).toContain("Старт:");
+  const geometry = await card.evaluate((el) => {
+    const title = el.querySelector('[data-slot="pcard-compact-title"]')!.getBoundingClientRect();
+    const ring = el.querySelector('[data-slot="pcard-compact-ring"]')!.getBoundingClientRect();
+    const count = el.querySelector('[data-slot="pcard-compact-count"]')!.getBoundingClientRect();
+    return {
+      width: el.getBoundingClientRect().width,
+      titleRight: title.right,
+      ringLeft: ring.left,
+      countLeft: count.left,
+      countRight: count.right,
+      cardRight: el.getBoundingClientRect().right,
+    };
+  });
+  expect(geometry.width).toBe(350);
+  expect(geometry.titleRight).toBeLessThan(geometry.ringLeft);
+  expect(geometry.countRight).toBeLessThanOrEqual(geometry.cardRight);
+  const longGeometry = await card.evaluate((el) => {
+    const title = el.querySelector('[data-slot="pcard-compact-title"]')!;
+    const original = title.textContent;
+    title.textContent = "Очень длинное выдуманное название проекта для проверки ряда на телефоне";
+    const titleBox = title.getBoundingClientRect();
+    const ringBox = el.querySelector('[data-slot="pcard-compact-ring"]')!.getBoundingClientRect();
+    const style = getComputedStyle(title);
+    title.textContent = original;
+    return {
+      titleRight: titleBox.right,
+      ringLeft: ringBox.left,
+      whiteSpace: style.whiteSpace,
+      overflow: style.overflow,
+    };
+  });
+  expect(longGeometry.titleRight).toBeLessThan(longGeometry.ringLeft);
+  expect(longGeometry.whiteSpace).toBe("nowrap");
+  expect(longGeometry.overflow).toBe("hidden");
+}, 30_000);
