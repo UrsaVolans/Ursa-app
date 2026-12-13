@@ -23,7 +23,7 @@ import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { RepeatPicker } from "~/components/today/repeat-picker";
 import type { Draft, Row } from "~/data/collections";
-import { saveRecordFn } from "~/data/server-fns";
+import { saveRecordFn, splitTaskSeriesFn } from "~/data/server-fns";
 import { listProjectSphereLinks, setTaskSpent, setTaskSphereLinks } from "~/data/today-data";
 import {
   CONFLICT_TEXT,
@@ -50,6 +50,7 @@ import {
   planRepeatEdit,
   repeatLabel,
   type RepeatRule,
+  retargetRule,
   sameRule,
   toggleDay,
 } from "~/lib/repeat";
@@ -79,6 +80,9 @@ export type TaskSheetTarget =
       /** null — «когда-нибудь» (из входящих). */
       date?: Day | null;
       from?: "inbox";
+      /** Текст из другой шторки при переключении на «Дело» (#338). */
+      title?: string;
+      note?: string;
     }
   | { mode: "edit"; taskId: string; day: Day; from?: "inbox" };
 
@@ -230,8 +234,12 @@ function TaskSheetForm({
   const ordered0 = orderSheetSpheres(liveIds, new Set(initialSelected), recentFromTasks);
 
   const [kind, setKind] = useState<"task" | "habit">("task");
-  const [title, setTitle] = useState(editing?.title ?? "");
-  const [note, setNote] = useState(editing?.note ?? "");
+  const [title, setTitle] = useState(
+    editing?.title ?? (target.mode === "new" ? (target.title ?? "") : ""),
+  );
+  const [note, setNote] = useState(
+    editing?.note ?? (target.mode === "new" ? (target.note ?? "") : ""),
+  );
   const [part, setPart] = useState<PartKey>(
     (editing?.dayPart as PartKey | undefined) ||
       (target.mode === "new" ? target.part : undefined) ||
@@ -330,8 +338,14 @@ function TaskSheetForm({
     }
   };
 
+  /** Новая дата: простой повтор «как в этот день» переезжает вместе с ней (#336). */
+  const changeDate = (next: Day | null) => {
+    if (!series) setRepeat((rule) => retargetRule(rule, date, next));
+    setDate(next);
+  };
+
   const setWhen = (key: Exclude<WhenKey, "custom">) => {
-    setDate(dateForWhen(key, now));
+    changeDate(dateForWhen(key, now));
     setGrow(key);
   };
 
@@ -546,41 +560,45 @@ function TaskSheetForm({
           if (!ok) return;
           await setTaskSphereLinks({ data: { taskId: task.id, sphereIds: [...spheres] } });
         } else {
-          // Прошлое — у старого дела: серия кончилась, дело «сделано» целиком.
-          const okOld = await put(
-            {
-              ...draftOf<"tasks">(task),
-              repeat: plan.old.repeat,
-              repeatDone: plan.old.repeatDone,
-              repeatSkip: plan.old.repeatSkip,
-              status: "done",
-              doneAt: task.doneAt ?? new Date(),
-            },
-            task.updatedAt,
-          );
-          if (!okOld) return;
+          // Прошлое — у старого дела: серия кончилась, дело «сделано» целиком. Будущее — новое
+          // дело. Оба — одной транзакцией на сервере (#336): иначе при сбое будущие разы пропадут.
           const nextId = newId();
-          const okNew = await put(
-            {
-              ...draftOf<"tasks">(task),
-              ...fields,
-              id: nextId,
-              date: plan.next.date,
-              repeat: plan.next.repeat,
-              repeatDone: plan.next.repeatDone,
-              repeatSkip: plan.next.repeatSkip,
-              status: "open",
-              doneAt: null,
-              rating: null,
-              nowDay: null,
-              firstPlannedDate: plan.next.date,
-              carriedCount: 0,
-              order: nextOrderInPart(tasksQ.data ?? [], plan.next.date, part, nextId),
+          const res = await splitTaskSeriesFn({
+            data: {
+              old: {
+                ...draftOf<"tasks">(task),
+                repeat: plan.old.repeat,
+                repeatDone: plan.old.repeatDone,
+                repeatSkip: plan.old.repeatSkip,
+                status: "done",
+                doneAt: task.doneAt ?? new Date(),
+              },
+              oldKnownUpdatedAt: task.updatedAt,
+              next: {
+                ...draftOf<"tasks">(task),
+                ...fields,
+                id: nextId,
+                date: plan.next.date,
+                repeat: plan.next.repeat,
+                repeatDone: plan.next.repeatDone,
+                repeatSkip: plan.next.repeatSkip,
+                status: "open",
+                doneAt: null,
+                rating: null,
+                nowDay: null,
+                firstPlannedDate: plan.next.date,
+                carriedCount: 0,
+                order: nextOrderInPart(tasksQ.data ?? [], plan.next.date, part, nextId),
+              },
+              nextSphereIds: [...spheres],
             },
-            null,
-          );
-          if (!okNew) return;
-          await setTaskSphereLinks({ data: { taskId: nextId, sphereIds: [...spheres] } });
+          });
+          if (!res.ok) {
+            if (res.code === "conflict") toast(CONFLICT_TEXT);
+            else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+            await refreshBoard();
+            return;
+          }
           if (spentDay >= plan.from) timeTaskId = nextId;
         }
       }
@@ -672,13 +690,20 @@ function TaskSheetForm({
             projectId: editing.projectId,
             dayPart: editing.dayPart,
             date: tom,
-            order: editing.order,
+            // Как при обычной смене даты (#331): в конец своей части дня на завтра,
+            // а «сейчас» — отметка сегодняшнего дня, на завтра она не переходит.
+            order: nextOrderInPart(
+              tasksQ.data ?? [],
+              tom,
+              (editing.dayPart as PartKey) || "any",
+              editing.id,
+            ),
             status: editing.status,
             firstPlannedDate: tom,
             carriedCount: 0,
             doneAt: editing.doneAt,
             rating: editing.rating,
-            nowDay: editing.nowDay,
+            nowDay: null,
             orderS: editing.orderS,
             orderP: editing.orderP,
             orderN: editing.orderN,
@@ -967,7 +992,7 @@ function TaskSheetForm({
             onPointerDown={() => openDatePicker(dateRef.current)}
             onClick={() => openDatePicker(dateRef.current)}
             onChange={(e) => {
-              setDate(e.target.value || null);
+              changeDate(e.target.value || null);
               setGrow("custom");
             }}
           />

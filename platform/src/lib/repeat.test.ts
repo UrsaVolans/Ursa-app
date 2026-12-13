@@ -12,6 +12,7 @@ import {
   presetOf,
   presetRule,
   reopenedSeries,
+  retargetRule,
   repeatLabel,
   seriesOver,
   repeatShownOn,
@@ -377,5 +378,32 @@ describe("редкие случаи правки серии (#327)", () => {
       },
       next: { date: "2026-12-14", repeat: mondays, repeatDone: [], repeatSkip: [] },
     });
+  });
+});
+
+describe("смена даты после выбора повтора (#336)", () => {
+  // 2026-12-14 — понедельник, 2026-12-15 — вторник.
+  test("«Каждую неделю» переезжает на новый день недели", () => {
+    const rule = presetRule("week", "2026-12-14");
+    expect(retargetRule(rule, "2026-12-14", "2026-12-15")).toEqual(
+      presetRule("week", "2026-12-15"),
+    );
+  });
+  test("«Каждый месяц» переезжает на новое число", () => {
+    const rule = presetRule("month", "2026-12-14");
+    expect(retargetRule(rule, "2026-12-14", "2026-12-15")?.monthDay).toBe(15);
+  });
+  test("настроенное правило и «каждый день» не трогаем", () => {
+    const custom = { unit: "week" as const, every: 1, weekdays: [2, 4] };
+    expect(retargetRule(custom, "2026-12-14", "2026-12-15")).toBe(custom);
+    const fixed = { unit: "month" as const, every: 1, monthDay: 1 };
+    expect(retargetRule(fixed, "2026-12-14", "2026-12-15")).toBe(fixed);
+    const daily = presetRule("day", "2026-12-14");
+    expect(retargetRule(daily, "2026-12-14", "2026-12-15")).toBe(daily);
+  });
+  test("без даты или без повтора — как было", () => {
+    expect(retargetRule(null, "2026-12-14", "2026-12-15")).toBeNull();
+    const rule = presetRule("week", "2026-12-14");
+    expect(retargetRule(rule, "2026-12-14", null)).toBe(rule);
   });
 });

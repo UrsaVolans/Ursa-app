@@ -332,6 +332,21 @@ export function presetOf(
 export const sameRule = (a: RepeatRule | null | undefined, b: RepeatRule | null | undefined) =>
   JSON.stringify(a ? cleanRule(a) : null) === JSON.stringify(b ? cleanRule(b) : null);
 
+/**
+ * Дату дела поменяли после выбора повтора (#336): простой «Каждую неделю» / «Каждый месяц»
+ * «как в этот день» переезжает на новый день. Настроенное правило не трогаем.
+ */
+export function retargetRule(
+  rule: RepeatRule | null,
+  from: Day | null,
+  to: Day | null,
+): RepeatRule | null {
+  if (!rule || !from || !to || from === to) return rule;
+  const p = presetOf(rule, from);
+  if (p !== "week" && p !== "month") return rule;
+  return sameRule(rule, presetRule(p, from)) ? presetRule(p, to) : rule;
+}
+
 // ---------- Правка серии ----------
 
 export type RepeatSeries = RepeatTask & { repeat: RepeatRule; date: Day };

@@ -3,7 +3,12 @@
 // побеждает, уже существующее не стирается.
 // Разбор, который должна была дать П4 (#174), снят вместе с переносом — он живёт здесь (#201).
 
+import { isDay } from "./dates";
+
 export const SCHEMA = 1;
+
+/** Минуты в одной записи времени — в границах колонки integer. */
+const MINUTES_MAX = 2147483647;
 
 /** Ящики прототипа, кроме бэкапов (порядок — как COLLS в app/js/store.js), и новые ящики платформы. */
 export const COLLS = [
@@ -204,9 +209,11 @@ export function entriesFromTimeLog(rec: ProtoRec): TimeEntryLike[] {
   const deletedAt = typeof rec.deletedAt === "string" ? rec.deletedAt : null;
   const out: TimeEntryLike[] = [];
   for (const [day, tasks] of Object.entries(days)) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !tasks || typeof tasks !== "object") continue;
+    // Только настоящие даты: «2026-02-31» колонка date не примет (#326).
+    if (!isDay(day) || !tasks || typeof tasks !== "object") continue;
     for (const [taskId, minutes] of Object.entries(tasks)) {
       if (!okId(taskId) || typeof minutes !== "number" || !Number.isFinite(minutes)) continue;
+      if (Math.abs(Math.round(minutes)) > MINUTES_MAX) continue;
       out.push({
         taskId,
         day,

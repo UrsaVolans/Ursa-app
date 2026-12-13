@@ -18,6 +18,7 @@ import { useCallback } from "react";
 import type { CollName, Draft, Row } from "~/data/collections";
 import { listCollection, removeRecordFn, saveRecordFn } from "~/data/server-fns";
 import { toast } from "~/components/ui/toast";
+import { PendingRows } from "~/lib/pending-rows";
 
 export const RELOAD_MS = 15_000;
 const LOAD_TIMEOUT_MS = 10_000;
@@ -78,7 +79,15 @@ export function useCloud(colls: CollName[]) {
   return { ok: false as const, reason };
 }
 
-type Pending = { prev: unknown };
+/** Что вернуть при ошибке — своё на каждую коллекцию и QueryClient (очередь правок общая). */
+const pendingByClient = new WeakMap<QueryClient, Map<CollName, PendingRows<{ id: string }>>>();
+function pendingOf(qc: QueryClient, coll: CollName) {
+  let byColl = pendingByClient.get(qc);
+  if (!byColl) pendingByClient.set(qc, (byColl = new Map()));
+  let p = byColl.get(coll);
+  if (!p) byColl.set(coll, (p = new PendingRows()));
+  return p;
+}
 
 function upsert<T extends { id: string }>(rows: T[] | undefined, row: T): T[] {
   const list = rows ?? [];
@@ -108,26 +117,34 @@ export function useRecords<C extends CollName>(coll: C) {
   const rows = () => qc.getQueryData<Row<C>[]>(key) ?? [];
   const known = (id: string) => rows().find((r) => r.id === id)?.updatedAt ?? null;
 
-  const rollback = (ctx: Pending | undefined) => ctx && qc.setQueryData(key, ctx.prev as Row<C>[]);
-  const optimistic = async (row: Row<C>): Promise<Pending> => {
+  const pending = pendingOf(qc, coll) as PendingRows<Row<C>>;
+
+  // Ошибка — откатываем только свою запись, а не весь список (#325).
+  const rollback = (id: string) =>
+    qc.setQueryData<Row<C>[]>(key, (list) => PendingRows.restore(list, id, pending.fallback(id)));
+  const optimistic = async (row: Row<C>) => {
     await qc.cancelQueries({ queryKey: key });
-    const prev = qc.getQueryData(key);
+    pending.begin(
+      row.id,
+      rows().find((r) => r.id === row.id),
+    );
     qc.setQueryData<Row<C>[]>(key, (list) => upsert(list, row));
-    return { prev };
   };
-  const settle = (res: Awaited<ReturnType<typeof saveRecordFn>>, ctx: Pending | undefined) => {
+  const settle = (res: Awaited<ReturnType<typeof saveRecordFn>>, id: string) => {
     if (res.ok) {
+      pending.confirm(id, res.record as Row<C>);
       qc.setQueryData<Row<C>[]>(key, (list) => upsert(list, res.record as Row<C>));
     } else if (res.code === "conflict") {
+      pending.confirm(id, res.record as Row<C>);
       qc.setQueryData<Row<C>[]>(key, (list) => upsert(list, res.record as Row<C>));
       toast(CONFLICT_TEXT);
     } else {
-      rollback(ctx);
+      rollback(id);
       toast(`Не получилось сохранить: запись (код: ${res.code})`);
     }
   };
-  const fail = (e: unknown, ctx: Pending | undefined) => {
-    rollback(ctx);
+  const fail = (e: unknown, id: string) => {
+    rollback(id);
     console.error(e);
     toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
   };
@@ -137,8 +154,9 @@ export function useRecords<C extends CollName>(coll: C) {
     mutationFn: (row: Row<C>) =>
       saveRecordFn({ data: { coll, record: draftOf(row), knownUpdatedAt: known(row.id) } }),
     onMutate: (row) => optimistic(row),
-    onSuccess: (res, _row, ctx) => settle(res, ctx),
-    onError: (e, _row, ctx) => fail(e, ctx),
+    onSuccess: (res, row) => settle(res, row.id),
+    onError: (e, row) => fail(e, row.id),
+    onSettled: (_res, _e, row) => pending.end(row.id),
     scope: { id: `save:${coll}` },
   });
 
@@ -146,8 +164,9 @@ export function useRecords<C extends CollName>(coll: C) {
     mutationFn: (row: Row<C>) =>
       removeRecordFn({ data: { coll, id: row.id, knownUpdatedAt: known(row.id) } }),
     onMutate: (row) => optimistic({ ...row, deletedAt: new Date() }),
-    onSuccess: (res, _row, ctx) => settle(res, ctx),
-    onError: (e, _row, ctx) => fail(e, ctx),
+    onSuccess: (res, row) => settle(res, row.id),
+    onError: (e, row) => fail(e, row.id),
+    onSettled: (_res, _e, row) => pending.end(row.id),
     scope: { id: `save:${coll}` },
   });
 

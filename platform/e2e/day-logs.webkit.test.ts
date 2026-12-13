@@ -101,6 +101,8 @@ test("в «+» три кнопки: «Дело / Привычка / Заметк
   await taskEd.waitFor();
   await sheetSettled(taskEd);
   expect(await kind("Дело").getAttribute("aria-pressed")).toBe("true");
+  // Текст заметки возвращается в название дела, а не пропадает (#338).
+  expect(await page.getByPlaceholder("Что сделать?").inputValue()).toBe("Выдуманный черновик e2e");
   // Из привычки — тоже в заметку.
   await kind("Привычка").tap();
   const habitEd = page.locator('[data-slot="habit-ed"]');
