@@ -50,12 +50,13 @@ const waitOpen = () =>
       Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1
     );
   });
-/** Сводка закрыта: щели нет, панель на месте. */
+/** Сводка закрыта: щели нет, панель на месте, пружина доехала (will-change снят). */
 const waitClosed = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
     const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
-    return b.offsetHeight === 0 && panel.style.transform === "";
+    // Без will-change пружина ещё качается около нуля и на миг возвращает доли пикселя
+    return b.offsetHeight === 0 && panel.style.transform === "" && panel.style.willChange === "";
   });
 
 /** Жест пальцем от (x, y) на dy вниз (минус — вверх), шагами, как на телефоне. */
@@ -232,6 +233,21 @@ test("перетаскивание дела докручивает список 
   await page.mouse.up();
   await page.waitForFunction(() => document.querySelector('[data-slot="twrap"].is-drag') == null);
   expect(await firstId()).toBe(before);
+}, 30_000);
+
+test("открытая сводка помещается целиком, карточки не обрезаны", async () => {
+  // iPhone 16 Pro без статус-бара и полоски снизу (874 − 62 − 34)
+  await page.setViewportSize({ width: 402, height: 778 });
+  await page.getByRole("button", { name: "Показать сводку дня" }).click();
+  await waitOpen();
+  const cut = await page
+    .locator('[data-slot="summary-inner"]')
+    .evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(cut).toBeLessThanOrEqual(0);
+  await grip().focus();
+  await page.keyboard.press("Escape");
+  await waitClosed();
+  await page.setViewportSize({ width: 390, height: 844 });
 }, 30_000);
 
 test("нет ошибок страницы", () => {

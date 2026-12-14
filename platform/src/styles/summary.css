@@ -113,6 +113,7 @@
   }
   /* как заголовок части дня */
   [data-slot="sum-head"] h2 {
+    margin: 0;
     font-size: var(--fs-ui);
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -140,6 +141,8 @@
     grid-column: 1 / -1;
   }
   [data-slot="sum-tile"] h3 {
+    /* без сброса браузер даёт заголовку поля сверху и снизу — сводка не влезает */
+    margin: 0;
     font-size: var(--fs-small);
     font-weight: 600;
     color: var(--ink2);
