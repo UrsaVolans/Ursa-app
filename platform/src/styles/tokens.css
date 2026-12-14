@@ -100,6 +100,8 @@
   --scrim: rgba(20, 20, 30, 0.28);
   --photo-scrim: rgba(18, 20, 22, 0.86);
   --sheet-max-h: 88vh;
+  /* Насколько окно приложения короче экрана: обычно 0, на iPhone с «Домой» — см. конец файла */
+  --screen-gap: 0px;
   /* Шторка «Входящие» — выше обычной (#inbox в прототипе). */
   --sheet-inbox-max-h: 94vh;
   --sheet-inbox-min-h: min(92vh, 880px);
@@ -341,4 +343,12 @@
   --nav: var(--frost-fill);
   --nav-line: var(--frost-edge);
   --seg-on: var(--frost-selected);
+}
+
+/* iPhone, приложение с экрана «Домой», небо под часами (#387): dvh и окно приложения короче
+   экрана на высоту статус-бара (874 → 812), а vh считает весь экран. Где такого нет, разница 0. */
+@media (display-mode: standalone) {
+  :root {
+    --screen-gap: calc(100vh - 100dvh);
+  }
 }

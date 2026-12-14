@@ -92,7 +92,7 @@ export function SheetFrame({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         {scrim ? (
-          <Dialog.Overlay className="fixed inset-0 z-8 bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in" />
+          <Dialog.Overlay className="fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] z-8 bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in" />
         ) : null}
         <Dialog.Content
           ref={setEl}
@@ -111,7 +111,7 @@ export function SheetFrame({
             el?.focus();
           }}
           className={cn(
-            "fixed inset-x-0 bottom-0 z-9 mx-auto max-h-sheet w-[min(var(--app-width),100%)] touch-pan-y overflow-auto overscroll-contain rounded-t-sheet bg-white px-sp-8 pt-sp-7 pb-[calc(env(safe-area-inset-bottom)+var(--sp-9))] outline-none transition-transform duration-320 ease-soft data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
+            "fixed inset-x-0 bottom-[calc(-1*var(--screen-gap))] z-9 mx-auto max-h-sheet w-[min(var(--app-width),100%)] touch-pan-y overflow-auto overscroll-contain rounded-t-sheet bg-white px-sp-8 pt-sp-7 pb-[calc(env(safe-area-inset-bottom)+var(--sp-9)+var(--screen-gap))] outline-none transition-transform duration-320 ease-soft data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
             className,
           )}
         >

@@ -12,7 +12,7 @@
   [data-slot="app"]:has(> [data-slot="view"] > [data-slot="today-screen"]) {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
+    height: calc(100dvh + var(--screen-gap));
     min-height: 0;
     padding-bottom: 0;
     /* Сдвинутая вниз панель не удлиняет страницу */
