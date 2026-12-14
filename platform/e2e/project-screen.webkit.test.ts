@@ -1,5 +1,5 @@
-// П5.9 / #197: экран проекта — статусы, следующий шаг, дела. WebKit, iPhone 390×844.
-// Данные — db:seed (выдуманные).
+// P5.9 / #197: project screen — statuses, next step, tasks. WebKit, iPhone 390×844.
+// Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -37,7 +37,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("открыть проект из списка: обложка 180px, видение, следующий шаг", async () => {
+test("open project from list: 180px cover, vision, next step", async () => {
   await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).click();
   await page.waitForURL(/\/projects\/seed-project-garden/);
   await page.getByRole("heading", { level: 2, name: "Огород на балконе" }).waitFor();
@@ -56,7 +56,7 @@ test("открыть проект из списка: обложка 180px, ви�
     await slot.locator('[data-slot="twrap"]').filter({ hasText: "Полить рассаду" }).count(),
   ).toBe(1);
 
-  // Обложка и заголовок без обрезки по краям колонки
+  // Cover and title have no clipping at column edges
   const app = page.locator('[data-slot="app"]');
   const coverBox = await cover.boundingBox();
   const appBox = await app.boundingBox();
@@ -64,13 +64,13 @@ test("открыть проект из списка: обложка 180px, ви�
   expect(coverBox!.x).toBeGreaterThanOrEqual(appBox!.x - 1);
   expect(coverBox!.x + coverBox!.width).toBeLessThanOrEqual(appBox!.x + appBox!.width + 1);
 
-  // «Назад» — белая (кнопка на ночном небе темы D), не синяя ссылка браузера
+  // "Назад" is white (button on theme D night sky), not browser blue link
   const backColor = await page.getByRole("link", { name: "Назад" }).evaluate((el) => {
     return getComputedStyle(el).color;
   });
   expect(backColor).toBe("rgb(255, 255, 255)");
 
-  // Дата в карточке — таблетка chip + точка в «дек.»
+  // Date on card is a chip pill + dot in "дек."
   const dateChip = page.locator('[data-slot="pjslot"] [data-slot="ib-date"]');
   expect(await dateChip.count()).toBe(1);
   expect(await dateChip.textContent()).toMatch(/\d+\s+дек\./);
@@ -78,12 +78,12 @@ test("открыть проект из списка: обложка 180px, ви�
     const s = getComputedStyle(el);
     return { bg: s.backgroundColor, fs: s.fontSize, radius: s.borderRadius };
   });
-  // --chip в теме B: #e2e4e6; --fs-tiny: 11px; --r-xs: 10px
+  // --chip in theme B: #e2e4e6; --fs-tiny: 11px; --r-xs: 10px
   expect(chipStyle.bg).toBe("rgb(226, 228, 230)");
   expect(chipStyle.fs).toBe("11px");
   expect(chipStyle.radius).toBe("10px");
 
-  // Сферы: точка₁ → название → точки остальных (у сада две сферы)
+  // Spheres: dot₁ → title → dots for remaining spheres (garden has two spheres)
   const sphOrder = await page
     .locator('[data-slot="pjsph"]')
     .evaluate((el) =>
@@ -101,7 +101,7 @@ const PRESSED: Record<StatusKey, { bg: string; color: string }> = {
   done: { bg: "rgb(229, 245, 234)", color: "rgb(47, 158, 91)" },
   // #e8f0fd / #3e7be0
   frozen: { bg: "rgb(232, 240, 253)", color: "rgb(62, 123, 224)" },
-  // тема B: chip #e2e4e6 / ink2 #596069 (#76)
+  // theme B: chip #e2e4e6 / ink2 #596069 (#76)
   closed: { bg: "rgb(226, 228, 230)", color: "rgb(89, 96, 105)" },
   // #fcebea / #c2453a
   cancelled: { bg: "rgb(252, 235, 234)", color: "rgb(194, 69, 58)" },
@@ -130,7 +130,7 @@ async function openGarden() {
     await page.waitForURL(/\/projects\/seed-project-garden/);
   }
   await page.getByRole("heading", { level: 2, name: "Огород на балконе" }).waitFor();
-  // Вернуть в «В процессе», если прошлый тест оставил другой статус
+  // Reset to "В процессе" if a previous test left another status
   for (const [cls, label] of [
     ["st-frozen", "Заморозить"],
     ["st-done", "Завершить проект"],
@@ -148,7 +148,7 @@ async function openGarden() {
   }
 }
 
-test("смена статуса без подтверждения и обратно", async () => {
+test("status change without confirmation and back", async () => {
   await openGarden();
 
   await page.getByRole("button", { name: "Заморозить" }).click();
@@ -185,7 +185,7 @@ test("смена статуса без подтверждения и обрат�
   expect(await page.locator('[data-slot="pjst"]').textContent()).toContain("В процессе");
 }, 45_000);
 
-test("«Закрыт» (#76): значок, без дедлайна, раздел «Закрыты» в списке, обратно в работу", async () => {
+test("Closed (#76): icon, no deadline, Closed section in list, back to active", async () => {
   await openGarden();
   const pjst = page.locator('[data-slot="pjst"]');
   expect(await page.locator('[data-slot="pjdl"]').count()).toBe(1);
@@ -200,7 +200,7 @@ test("«Закрыт» (#76): значок, без дедлайна, разде�
   expect(await pjst.textContent()).toContain("Закрыт");
   expect(await pressedColors("closed")).toEqual(PRESSED.closed);
   expect(await page.locator('[data-slot="pjdl"]').count()).toBe(0);
-  // Значок — наполовину закрашенный кружок: обводка круга и закрашенная половина.
+  // Icon is a half-filled circle: circle outline and filled half.
   expect(await closeBtn.locator('svg path[fill="currentColor"]').count()).toBe(1);
 
   await page.goto(BASE + "/projects");
@@ -209,7 +209,7 @@ test("«Закрыт» (#76): значок, без дедлайна, разде�
   await heads.first().waitFor();
   const names = (await heads.allTextContents()).map((t) => t.replace(/\d+$/, ""));
   expect(names).toContain("ЗАКРЫТЫ");
-  // Раздел «Закрыты» — после «Заморожены» и «Завершены», перед «Отменены».
+  // "Закрыты" section sits after "Заморожены" and "Завершены", before "Отменены".
   const order = ["ЗАМОРОЖЕНЫ", "ЗАВЕРШЕНЫ", "ЗАКРЫТЫ", "ОТМЕНЕНЫ"];
   const seen = names.filter((n) => order.includes(n));
   expect(seen).toEqual(order.filter((n) => seen.includes(n)));
@@ -234,13 +234,13 @@ test("«Закрыт» (#76): значок, без дедлайна, разде�
 }, 45_000);
 
 async function sheetMore() {
-  // exact: иначе «ещё…» у сфер тоже попадает (без учёта регистра).
+  // exact: otherwise "ещё…" on spheres also matches (case-insensitive).
   return page
     .locator('[data-slot="sheet"][data-state="open"]')
     .getByRole("button", { name: "Ещё", exact: true });
 }
 
-test("убрать следующий шаг через меню «…»", async () => {
+test("clear next step via … menu", async () => {
   const slot = page.locator('[data-slot="pjslot"]');
   await slot.locator('[data-slot="twrap"]').filter({ hasText: "Полить рассаду" }).click();
   await page.locator('[data-slot="sheet"][data-state="open"]').waitFor();
@@ -255,13 +255,13 @@ test("убрать следующий шаг через меню «…»", async
     undefined,
     { timeout: 5000 },
   );
-  // «Сделать следующим шагом» — в тесте перетаскивания ниже.
+  // "Сделать следующим шагом" is tested in the drag test below.
 }, 45_000);
 
-test("добавить задачу в проект без даты → «Когда-нибудь»", async () => {
+test("add task to project without date → Someday", async () => {
   await page.getByRole("button", { name: "Добавить задачу" }).click();
   await page.getByPlaceholder("Что сделать?").waitFor();
-  // «Дело / Привычка» — только из «+» на «Сегодня» (#80): здесь «Привычке» некуда открыться.
+  // "Дело / Привычка" is only from "+" on Today (#80): here Habit has nowhere to open.
   expect(await page.locator('[data-slot="task-ed"] [data-slot="kindsw"]').count()).toBe(0);
   await page.getByPlaceholder("Что сделать?").fill("Выдуманный инвентарь");
   await page.getByRole("button", { name: "Готово" }).click();
@@ -271,8 +271,8 @@ test("добавить задачу в проект без даты → «Ког
     .waitFor({ timeout: 8000 });
 }, 45_000);
 
-test("свернуть и развернуть «Завершено»", async () => {
-  // Пометить выдуманное дело сделанным, чтобы появился блок
+test("collapse and expand Completed", async () => {
+  // Mark fictitious task done so the block appears
   const card = page
     .locator('[data-sec="some"] [data-slot="twrap"]')
     .filter({ hasText: "Выдуманный инвентарь" });
@@ -295,8 +295,8 @@ test("свернуть и развернуть «Завершено»", async ()
     .waitFor({ state: "hidden", timeout: 3000 });
 }, 45_000);
 
-test("перетащить дело в слот следующего шага мышью", async () => {
-  // Сначала убрать текущий next через меню, затем тащить «Полить» обратно
+test("drag task into next step slot with mouse", async () => {
+  // First clear current next via menu, then drag "Полить" back
   const slotCard = page.locator('[data-slot="pjslot"] [data-slot="twrap"]');
   if ((await slotCard.count()) > 0) {
     await slotCard.first().click();
