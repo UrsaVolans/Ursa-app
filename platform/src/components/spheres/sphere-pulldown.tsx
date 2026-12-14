@@ -1,6 +1,6 @@
-// Шторка «Сфер» (Variant 2): колесо баланса выезжает между шапкой и панелью со списком — как сводка
-// на «Сегодня», но проще: страница прокручивается целиком, тянуть можно только за ручку, поэтому
-// «потянуть вниз, чтобы обновить» остаётся. Ручка помечена data-no-ptr. Пружина и резинка —
+// Spheres sheet (Variant 2): balance wheel slides out between header and list panel — like the
+// Today summary, but simpler: the whole page scrolls and only the handle can be dragged, so
+// pull-to-refresh keeps working. Handle has data-no-ptr. Spring and rubber physics live in
 // lib/day-summary.ts.
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "~/components/ui/toast";
@@ -21,9 +21,9 @@ export function SpherePulldown({
   dash,
   children,
 }: {
-  /** Что в шторке; null — сфер ещё нет, ручки тоже нет */
+  /** Sheet content; null when no spheres exist yet (handle is hidden too). */
   dash: ReactNode;
-  /** Содержимое панели — список сфер */
+  /** Panel content — spheres list. */
   children: ReactNode;
 }) {
   const boxId = useId();
@@ -52,7 +52,7 @@ export function SpherePulldown({
     (target: number, velocity = 0, k?: number) => {
       cancelAnimationFrame(anim.current);
       const goingOpen = target > 0;
-      // Подстраиваться под высоту — только у раскрытой целиком (не у подсказки-приоткрытия)
+      // Auto-resize height only when fully expanded (not during the peek hint)
       full.current = goingOpen && target >= max() - 1;
       setOpen(goingOpen);
       if (reduced()) {
@@ -77,7 +77,7 @@ export function SpherePulldown({
     [apply],
   );
 
-  // Высота содержимого поменялась (данные пришли, другой вид) — открытая шторка подстраивается
+  // Adjust height when content changes (data loaded, view switched) while sheet is open
   useEffect(() => {
     const inner = innerRef.current;
     if (!inner || typeof ResizeObserver === "undefined") return;
@@ -88,7 +88,7 @@ export function SpherePulldown({
     return () => ro.disconnect();
   }, [open, apply, has]);
 
-  // Подсказка при первом запуске: шторка чуть приоткрывается и закрывается
+  // First-run hint: sheet peeks open slightly and closes
   useEffect(() => {
     if (!has) return;
     let seen = false;
@@ -98,12 +98,12 @@ export function SpherePulldown({
       seen = true;
     }
     if (seen) return;
-    // Отмечаем, только когда подсказка правда показана (в dev эффект запускается дважды)
+    // Mark as seen only when the hint actually plays (effects run twice in dev StrictMode)
     const t = window.setTimeout(async () => {
       try {
         localStorage.setItem(HINT_KEY, "1");
       } catch {
-        // не запомнится — покажется ещё раз
+        // will retry on next load if storage is unavailable
       }
       toast("Потяни полоску вниз — там колесо баланса");
       if (reduced() || drag.current || yRef.current > 0) return;
@@ -146,7 +146,7 @@ export function SpherePulldown({
   const onPointerUp = () => {
     const d = drag.current;
     drag.current = null;
-    if (!d || !d.moved) return; // тап — обработает onClick
+    if (!d || !d.moved) return; // tap is handled by onClick
     const a = d.samples[0]!;
     const b = d.samples[d.samples.length - 1]!;
     const dt = (b[0] - a[0]) / 1000;
@@ -179,7 +179,7 @@ export function SpherePulldown({
           </div>
         </div>
       ) : null}
-      {/* panel — опора темы D (theme-d.css); в теме A обычный блок */}
+      {/* panel is a theme D hook (theme-d.css); ordinary block in theme A */}
       <div data-slot="panel">
         {has ? (
           <button

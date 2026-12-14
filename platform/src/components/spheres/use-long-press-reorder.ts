@@ -1,5 +1,5 @@
-// Долгий тап ≈0,4 с захватывает карточку, дальше тянешь — как bindLongPress в app/js/spheres.js.
-// Палец — touch, мышь — pointer. Быстрое движение до захвата — обычная прокрутка.
+// Long press (~0.4s) grabs a card for dragging — matches bindLongPress in app/js/spheres.js.
+// Touch for fingers, pointer for mouse. Fast movement before hold triggers normal scrolling.
 import { type RefObject, useEffect, useRef } from "react";
 
 const HOLD_MS = 420;
@@ -20,14 +20,14 @@ export function useLongPressReorder({
   itemSelector,
   enabled,
   onReorder,
-  /** Зазор между карточками в px (сферы — sp-5=10, проекты — sp-6=12) */
+  /** Gap between cards in px (spheres: sp-5=10, projects: sp-6=12) */
   gapPx = 10,
 }: {
   listRef: RefObject<HTMLElement | null>;
-  /** Селектор карточек внутри списка */
+  /** Card selector within the list */
   itemSelector: string;
   enabled: boolean;
-  /** Новые id по порядку после отпускания; если место не сменилось — не зовём */
+  /** New ordered id list on drop; omitted if position did not change */
   onReorder: (ids: string[]) => void;
   gapPx?: number;
 }) {
@@ -47,7 +47,7 @@ export function useLongPressReorder({
     let armed = false;
     let card: HTMLElement | null = null;
     let suppressClick = false;
-    /** Мышь: pointerId только для setPointerCapture после долгого нажатия (не на pointerdown — иначе click уходит на карточку). */
+    /** Mouse: pointerId saved only for setPointerCapture after hold (not on pointerdown, or card clicks are swallowed). */
     let mousePointerId: number | null = null;
 
     const cards = () => [...box.querySelectorAll<HTMLElement>(itemSelector)];
@@ -85,7 +85,7 @@ export function useLongPressReorder({
       list.forEach((c) => {
         if (c !== el) c.classList.add("is-shifting");
       });
-      // Захват только когда перетаск начался — иначе мышиный click не доходит до кнопки внутри
+      // Capture only once dragging starts; otherwise mouse click fails to reach inner buttons
       if (mousePointerId != null) {
         try {
           el.setPointerCapture(mousePointerId);

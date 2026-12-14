@@ -1,6 +1,6 @@
-// Шторка «Сфер» (Variant 2): неделя, колесо баланса и второй вид «Звёзды».
-// Колесо — активные дни сферы за неделю из 7; звёзды — доля недели (lib/sphere-wheel.ts).
-// Какой вид первым — вариант spheresView в «Настройках» (lib/variants.ts); здесь тоже можно сменить.
+// Spheres sheet (Variant 2): week summary, balance wheel, and secondary "Звёзды" (Stars) view.
+// Wheel shows active days per sphere out of 7; stars show share of the week (lib/sphere-wheel.ts).
+// Default initial view is controlled by spheresView in Settings (lib/variants.ts); can also toggle here.
 import { useMemo, useState } from "react";
 import { useVariant } from "~/components/settings/use-variant";
 import { Segmented } from "~/components/ui/segmented";
@@ -28,7 +28,7 @@ function weekTitle(from: Day, to: Day): string {
     new Date(`${x}T12:00:00Z`).toLocaleDateString("ru-RU", { month: "long", timeZone: "UTC" });
   const m1 = month(from);
   const m2 = month(to);
-  // «7 – 13 декабря» / «29 ноября – 5 декабря»
+  // e.g. "7 – 13 декабря" / "29 ноября – 5 декабря"
   const g = (x: Day) =>
     new Date(`${x}T12:00:00Z`).toLocaleDateString("ru-RU", {
       day: "numeric",
