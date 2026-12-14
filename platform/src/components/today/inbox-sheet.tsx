@@ -128,8 +128,8 @@ export function InboxSheet({
             </Round>
           </MenuTrigger>
           {/*
-            size m = 270 px. align=end → правый край по кнопке сортировки;
-            отрицательный offset двигает к «Закрыть» (прототип right: sp-8) → x 100–370.
+            size m = 270 px. align=end aligns right edge to sort button;
+            negative offset shifts toward "Закрыть" (Close, prototype right: sp-8) → x 100–370.
           */}
           <MenuContent label="Сортировка" alignOffset={-alignToClose}>
             <MenuRadioGroup value={sort} onValueChange={changeSort}>
