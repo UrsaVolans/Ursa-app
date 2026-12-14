@@ -1,6 +1,6 @@
-// Заметки дня (#48): тихий блок «Заметки дня» под итогом дня и шторка заметки.
-// Заметка — только текст: день — выбранный на «Сегодня», время — момент записи по Финляндии.
-// Вход — третья кнопка «Заметка» в переключателе «Дело / Привычка» в «+» на «Сегодня».
+// Day notes (#48): subtle "Заметки дня" (Day notes) section below the day total and the note sheet.
+// Text-only entry: uses the day selected on Today and the current time in Finland.
+// Entry point: third "Заметка" (Note) option in the Task / Habit segmented switch on Today's "+".
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Button, Round } from "~/components/ui/button";
@@ -14,7 +14,7 @@ import { clockTime, type Day } from "~/lib/dates";
 import { dayLogsOf, firstLine, hasMore } from "~/lib/day-logs";
 import { newId } from "~/lib/id";
 
-/** Что создать из «+» на «Сегодня» — общий переключатель трёх шторок. */
+/** What to create from "+" on Today — shared switcher across the three sheets. */
 export type CreateKind = "task" | "habit" | "note";
 
 export const CREATE_KINDS: { value: CreateKind; label: string }[] = [
@@ -23,7 +23,7 @@ export const CREATE_KINDS: { value: CreateKind; label: string }[] = [
   { value: "note", label: "Заметка" },
 ];
 
-/** Что было в шторке дела или привычки — чтобы вернуться туда без потерь. */
+/** Draft values from the task or habit sheet, preserved when switching back. */
 export type CreatePreset = {
   title: string;
   part?: "morning" | "day" | "evening" | "any";
@@ -36,7 +36,7 @@ export type DayLogTarget =
   | ({ mode: "new"; day: Day } & Partial<CreatePreset>)
   | { mode: "edit"; id: string };
 
-/** Блок под итогом дня: строки «14:32 текст», свежая снизу. Нет заметок — блока нет. */
+/** Section below the day total: "HH:MM text" rows, newest at the bottom; hidden when empty. */
 export function DayLogs({
   day,
   hidden,
@@ -62,8 +62,8 @@ export function DayLogs({
 }
 
 /**
- * Фильтр «Заметки» на «Сегодня» (Variant 2): заметки дня вместо дел и привычек.
- * Шапка как у части дня с «+»; строка — время и первая строка; тап открывает шторку заметки.
+ * "Заметки" (Notes) filter on Today (Variant 2): shows day notes instead of tasks and habits.
+ * Section header matches day parts with "+"; rows show time and first line; tap opens note sheet.
  */
 export function DayNotesList({
   day,
@@ -121,7 +121,7 @@ export function DayLogSheet({
 }: {
   target: DayLogTarget;
   onOpenChange: (open: boolean) => void;
-  /** «Дело» или «Привычка» в переключателе новой заметки. */
+  /** Switch from "Заметка" (Note) to "Дело" (Task) or "Привычка" (Habit) when creating. */
   onSwitchKind?: (kind: Exclude<CreateKind, "note">, preset: CreatePreset) => void;
 }) {
   const open = target !== null;
@@ -157,7 +157,7 @@ function DayLogForm({
   );
   const empty = !text.trim();
 
-  // Фокус в поле — один раз при открытии новой заметки, когда шторка уже выехала (как у дела).
+  // Focus input once on opening a new note after the sheet slide-in finishes (matches task sheet).
   const textRef = useRef<HTMLTextAreaElement>(null);
   const isNew = target.mode === "new";
   useEffect(() => {
@@ -180,8 +180,8 @@ function DayLogForm({
     onClose();
   };
 
-  // Удаление сразу, с «Вернуть» в тосте (Variant 2): заметка возвращается копией с тем же
-  // днём, временем и текстом — сервер удалённые записи заметок не оживляет.
+  // Delete immediately with "Вернуть" (Undo) in the toast (Variant 2): restores as a copy with the
+  // same day, time, and text — the server does not un-delete day log records.
   const onDelete = () => {
     if (!editing) return;
     onClose();

@@ -1,4 +1,4 @@
-// Шторка ручного ввода отметки (#habitMark) — app/js/habits.js (11.2).
+// Manual habit mark input sheet (#habitMark) — app/js/habits.js (11.2).
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Sheet } from "~/components/ui/sheet";
@@ -86,7 +86,7 @@ export function HabitMarkSheet({
         <p data-slot="datainfo" className="mb-sp-2 text-small text-ink2">
           Сейчас: {nowText}
         </p>
-        {/* Без mb: до поля только padding-top .hm (--sp-2 = 4px), как в прототипе */}
+        {/* No mb: only .hm padding-top (--sp-2 = 4px) separates from input, matching prototype */}
         <div className="flex flex-wrap gap-sp-4" data-slot="hm-quick">
           {(
             [
