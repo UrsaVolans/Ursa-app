@@ -1,5 +1,5 @@
-// Активность сферы на её экране (#5): «N из M дней» крупно, период неделя · месяц · год, график.
-// Высота столбика и точка линии — вложенные минуты, цвет — цвет сферы (--sc), сплошной.
+// Sphere activity on the sphere screen (#5): large "N of M days", week/month/year periods, chart.
+// Bar height and line point represent invested minutes; color is the solid sphere color (--sc).
 // The chart view is a TEMPORARY switch (bars · line · heat map) for every period:
 // the owner will choose on live data and the surplus views will be removed; see ACTIVITY_VIEWS in lib/sphere-activity.ts.
 import { type CSSProperties, useMemo, useState } from "react";
@@ -24,7 +24,7 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
   const range = activityLoadRange(today());
   const data = useBalanceData(range.from, range.to);
   const [period, setPeriod] = useState<ActivityPeriod>("week");
-  // Временный выбор вида — свой у каждого периода (#5)
+  // Temporary view selection — per period (#5)
   const [views, setViews] = useState<Record<ActivityPeriod, ActivityView>>({
     week: "bars",
     month: "bars",
@@ -62,7 +62,7 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
 const dayTitle = (d: ActivityDay) =>
   `${dayLabelShort(d.day)}: ${d.minutes ? fmtMin(d.minutes) : "без минут"}${d.active ? " · активный день" : ""}`;
 
-/** Пометки дня для стилей и тестов: активный, впереди. */
+/** Day flags for styles and tests: active, ahead. */
 const dayAttrs = (d: ActivityDay) => ({
   "data-day": d.day,
   "data-active": d.active ? "" : undefined,
@@ -99,7 +99,7 @@ function ActivityChart({
   );
 }
 
-/** Доля дня от самого большого — высота столбика и точки (0…1). */
+/** Share of the day relative to the max — bar height and point position (0…1). */
 const ratio = (d: ActivityDay, max: number) => (max > 0 ? d.minutes / max : 0);
 
 function ActivityBars({ activity, label }: { activity: Activity; label: string }) {
@@ -134,7 +134,7 @@ function ActivityLine({
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polyline points={points} />
       </svg>
-      {/* Точки — у недели и месяца; у года 365 точек сливаются в линию */}
+      {/* Dots for week and month; 365 points for year merge into a continuous line */}
       {period !== "year"
         ? activity.days.map((d, i) => (
             <span
@@ -148,7 +148,7 @@ function ActivityLine({
   );
 }
 
-/** Тепловая карта как у GitHub: столбец — неделя с понедельника, у недели — одна строка. */
+/** GitHub-style heatmap: each column is a Monday-first week; a single week renders as one row. */
 function ActivityMap({
   activity,
   period,
@@ -158,7 +158,7 @@ function ActivityMap({
   period: ActivityPeriod;
   label: string;
 }) {
-  // Пустые клетки до первого дня — чтобы дни встали под свои дни недели
+  // Leading empty cells before the first day so days align with their weekday rows
   const lead = period === "week" ? 0 : weekday(activity.from as Day);
   return (
     <div data-slot="actmap" data-period={period} role="img" aria-label={label}>
