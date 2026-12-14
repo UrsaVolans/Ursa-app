@@ -1,6 +1,6 @@
-// «Загрузить из файла» (#201): слить план загрузки в базу — applyPlan (#330: вынесено из snapshot.ts).
-// Каждая запись — в своей точке сохранения: битую база отвергает одну, остальные остаются.
-// Значения из файла приводятся к колонкам функциями из snapshot-values.ts.
+// "Upload from file" (#201): merge the import plan into the database — applyPlan (#330: extracted from snapshot.ts).
+// Each record runs in its own savepoint: if the database rejects an invalid one, the rest remain.
+// Values from the file are converted to column values by functions in snapshot-values.ts.
 import { eq } from "drizzle-orm";
 import type { appDb } from "~/db/client";
 import * as t from "~/db/schema";
@@ -95,13 +95,13 @@ async function putLinks(
   if (rows.length) await tx.insert(table).values(rows as never);
 }
 
-/** Слить план в базу. Битая запись пропускается, остальные остаются. */
+/** Merge the plan into the database. Invalid records are skipped; the rest remain. */
 export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Promise<number> {
   const have = await haveNow(tx);
   const by = (coll: Coll) => items.filter((i) => i.coll === coll);
   let done = 0;
-  // Каждая запись — в своей точке сохранения (savepoint): то, что отвергла база (#326),
-  // откатывается одно, а остальная загрузка продолжается.
+  // Each record runs in its own savepoint: what the database rejects (#326)
+  // is rolled back individually while the rest of the import continues.
   const keep = async (write: (sp: Tx) => Promise<unknown>): Promise<boolean> => {
     try {
       await tx.transaction(async (sp) => {
@@ -177,7 +177,7 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     done++;
   }
 
-  // Дневник (#158): номер записи — сам день; запись, у которой они расходятся, пропускаем.
+  // Diary (#158): record id is the day itself; skip entries where they disagree.
   for (const { record } of by("diary")) {
     const day = dayOrNull(record.day);
     if (!day || record.id !== day) continue;
@@ -321,7 +321,7 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       color,
       projectId: ref(record.projectId, have.projects),
       archived: bool(record.archived, false),
-      // «Учитывать в балансе» (#151): пусто — по типу привычки, не выдумываем
+      // "Include in balance" (#151): empty means default by habit type; do not invent a value
       inBalance: typeof record.inBalance === "boolean" ? record.inBalance : null,
       order: num(record.order),
       orderS: num(record.orderS),

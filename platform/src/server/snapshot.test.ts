@@ -1,7 +1,7 @@
-// Скачать → стереть → загрузить на выдуманных данных. Всё идёт в транзакции и откатывается,
-// рабочая база не меняется. Тест не зависит от того, что лежит в базе (в CI она пустая):
-// сначала он сам стирает данные внутри транзакции и вставляет свои выдуманные.
-// Нужен Postgres и DATABASE_URL.
+// Download → erase → upload on fictitious data. Everything runs inside a transaction and rolls back,
+// leaving the working database unchanged. The test does not depend on what is in the database (empty in CI):
+// it erases data inside the transaction first and inserts its own fictitious data.
+// Requires Postgres and DATABASE_URL.
 import { describe, expect, test } from "bun:test";
 import { appDb } from "~/db/client";
 import { applyPlan, loadSnapshot, summarize, wipeData } from "./snapshot";
@@ -12,7 +12,7 @@ const hasDb = !!process.env.DATABASE_URL;
 const T = "2026-12-08T10:00:00.000Z";
 const stamps = { createdAt: T, updatedAt: T, deletedAt: null };
 
-/** Выдуманные данные в формате файла «Скачать всё»: две сферы, проект, два дела, время за месяц. */
+/** Fictitious data in the "Download everything" format: two spheres, a project, two tasks, monthly time. */
 const FIXTURE: SnapshotFile = {
   app: "Ursa App",
   schemaVersion: 1,
@@ -58,7 +58,7 @@ const FIXTURE: SnapshotFile = {
     ],
     timeLogs: [{ id: "2026-12", days: { "2026-12-08": { "fx-task-1": 30 } }, ...stamps }],
     habits: [
-      // «Учитывать в балансе» (#151): выключено явно и пусто (старая привычка)
+      // "Include in balance" (#151): explicitly disabled and empty (legacy habit)
       {
         id: "fx-habit-1",
         title: "Выдуманные таблетки",
@@ -69,7 +69,7 @@ const FIXTURE: SnapshotFile = {
       },
       { id: "fx-habit-2", title: "Выдуманная зарядка", kind: "yesno", color: "#F08A3C", ...stamps },
     ],
-    // Заметки дня (#48): вторая — с неверным временем, её загрузка пропускает.
+    // Day notes (#48): the second has an invalid time, so the import skips it.
     dayLogs: [
       {
         id: "fx-log-1",
@@ -80,7 +80,7 @@ const FIXTURE: SnapshotFile = {
       },
       { id: "fx-log-2", day: "2026-12-08", time: "25:00", text: "Битое время", ...stamps },
     ],
-    // Дневник (#158): номер записи — сам день; запись с чужим номером не загружается.
+    // Diary (#158): record id is the day itself; an entry with a mismatched id is not imported.
     diary: [
       { id: "2026-12-07", day: "2026-12-07", text: "Выдуманный вечер", fav: true, ...stamps },
       { id: "fx-diary-bad", day: "2026-12-06", text: "Чужой номер", ...stamps },
@@ -94,11 +94,11 @@ function ids(snap: Awaited<ReturnType<typeof loadSnapshot>>, coll: string): stri
 }
 
 describe.skipIf(!hasDb)("скачать, стереть, загрузить", () => {
-  test("выдуманные данные возвращаются целиком, база после теста та же", async () => {
+  test("fictitious data round-trips completely and leaves database unchanged", async () => {
     const db = appDb();
     await expect(
       db.transaction(async (tx) => {
-        // Чистый лист внутри транзакции, потом — выдуманные данные.
+        // Clean slate inside the transaction, then fictitious data.
         await wipeData(tx);
         const seeded = planImport(FIXTURE, {});
         await applyPlan(tx, seeded.items, new Date("2026-12-08T12:00:00.000Z"));
@@ -113,7 +113,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         await wipeData(tx);
         const empty = await summarize(tx);
         expect(empty.records).toBe(0);
-        // Настройки стирание не трогает
+        // Erasing leaves settings untouched
         expect(empty.lastExportAt).toBe(summaryBefore.lastExportAt);
 
         const plan = planImport(before, {});
@@ -141,7 +141,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         const task = after.data.tasks?.find((t) => t.id === "fx-task-1");
         expect(task?.sphereIds).toEqual(["fx-sphere-1"]);
         expect(task?.projectId).toBe("fx-project-1");
-        // Повтор (#84) возвращается целиком; разы — по порядку.
+        // Recurrence (#84) round-trips completely; occurrences are in order.
         expect(after.data.tasks?.find((t) => t.id === "fx-task-3")).toMatchObject({
           repeat: { unit: "week", every: 1, weekdays: [0, 3], count: 6 },
           repeatDone: ["2026-12-03", "2026-12-07"],
@@ -151,7 +151,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           repeat: null,
           repeatDone: [],
         });
-        // Дневник (#158): запись дня возвращается целиком, с чужим номером — не загрузилась.
+        // Diary (#158): the day entry round-trips completely; the mismatched-id entry was not imported.
         expect(ids(after, "diary")).toEqual(["2026-12-07"]);
         expect(after.data.diary?.[0]).toMatchObject({
           day: "2026-12-07",
@@ -160,7 +160,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           mood: null,
           photoId: null,
         });
-        // «Учитывать в балансе» (#151): выключенное остаётся выключенным, пустое — пустым.
+        // "Include in balance" (#151): disabled stays disabled, empty stays empty.
         expect(after.data.habits?.find((h) => h.id === "fx-habit-1")?.inBalance).toBe(false);
         expect(after.data.habits?.find((h) => h.id === "fx-habit-2")?.inBalance).toBeNull();
         expect(after.data.dayLogs?.find((l) => l.id === "fx-log-1")).toMatchObject({
@@ -178,7 +178,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
     ).rejects.toThrow("rollback");
   });
 
-  test("битые записи пропускаются, остальное загружается (#326)", async () => {
+  test("invalid records are skipped while the rest are imported (#326)", async () => {
     const db = appDb();
     const broken: SnapshotFile = {
       ...FIXTURE,
@@ -186,7 +186,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         ...FIXTURE.data,
         tasks: [
           ...(FIXTURE.data.tasks ?? []),
-          // Оценка и перенос вне границ колонки — не роняют загрузку, а обнуляются.
+          // Rating and carryover outside column bounds do not crash the import; they become null.
           {
             id: "fx-task-big",
             title: "Выдуманное большое",
@@ -200,7 +200,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
           ...(FIXTURE.data.projects ?? []),
           { id: "fx-project-year", title: "Выдуманный год", year: 1e12, ...stamps },
         ],
-        // Несуществующий день — пропускается, настоящий остаётся.
+        // Nonexistent day is skipped; valid day remains.
         timeLogs: [
           {
             id: "2026-02",
@@ -208,7 +208,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
             ...stamps,
           },
         ],
-        // Вторая отметка на тот же день той же привычки — нарушает уникальный индекс.
+        // A second mark on the same day for the same habit violates the unique index.
         habitMarks: [
           { id: "fx-mark-1", habitId: "fx-habit-1", day: "2026-12-08", value: 1, ...stamps },
           { id: "fx-mark-2", habitId: "fx-habit-1", day: "2026-12-08", value: 1, ...stamps },
@@ -221,7 +221,7 @@ describe.skipIf(!hasDb)("скачать, стереть, загрузить", ()
         await wipeData(tx);
         const plan = planImport(broken, {});
         const done = await applyPlan(tx, plan.items, new Date("2026-12-08T12:00:00.000Z"));
-        // Пропущены конфликтующая отметка и две битые записи из FIXTURE (заметка дня, дневник).
+        // Skipped: conflicting mark and two invalid records from FIXTURE (day note, diary).
         expect(done).toBe(plan.items.length - 3);
 
         const after = await loadSnapshot(tx, new Date("2026-12-08T12:00:00.000Z"));

@@ -1,6 +1,6 @@
-// Чтение и запись записей в Postgres — только на сервере.
-// Как в прототипе (app/js/store.js, put): перед записью сверяем «изменено».
-// Если на сервере запись новее той, что видел экран, — не затираем, отдаём свежую.
+// Reading and writing records in Postgres — server-only.
+// As in the prototype (app/js/store.js, put): check updatedAt before writing.
+// If the server record is newer than what the screen saw, do not overwrite and return the fresh copy.
 import { asc, eq, inArray } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { appDb } from "~/db/client";
@@ -18,13 +18,13 @@ export type SaveResult<C extends CollName> =
   | { ok: false; code: "conflict"; record: Row<C> }
   | { ok: false; code: "not_found" };
 
-/** Запись на сервере новее той, что видел экран? Экран не видел её вовсе — тоже «новее». */
+/** Is the server record newer than what the screen saw? If the screen never saw it, also treat as newer. */
 export function isNewer(server: Date, known: Date | null): boolean {
   return !known || server.getTime() > known.getTime();
 }
 
-// У всех коллекций одинаковые общие поля (id, createdAt, updatedAt, deletedAt) —
-// дальше работаем с таблицей как с «любой таблицей с этими полями».
+// All collections share common fields (id, createdAt, updatedAt, deletedAt) —
+// from here we work with the table as "any table with these fields".
 type Common = { id: string; createdAt: Date; updatedAt: Date; deletedAt: Date | null };
 function tableOf(coll: CollName) {
   const table = collections[coll].table;
@@ -128,7 +128,7 @@ export async function listRecords<C extends CollName>(coll: C): Promise<Row<C>[]
   return rows as Row<C>[];
 }
 
-/** Записать одну запись (новую или правку). draft уже проверен Zod. */
+/** Write a single record (new or edit). draft has already been validated by Zod. */
 export async function saveRecord<C extends CollName>(
   coll: C,
   draft: { id: string } & Record<string, unknown>,
@@ -201,7 +201,7 @@ export async function saveRecord<C extends CollName>(
     if (current && isNewer(current.updatedAt, knownUpdatedAt)) {
       return { ok: false, code: "conflict", record: current as Row<C> };
     }
-    // Дневник (#158): номер записи — сам день, поэтому запись в день, чью запись удалили, её возвращает.
+    // Diary (#158): record id is the day itself, so writing to a day whose entry was deleted restores it.
     const revive = coll === "diary" ? { deletedAt: null } : {};
     const [saved] = await tx
       .insert(table)
@@ -212,7 +212,7 @@ export async function saveRecord<C extends CollName>(
   });
 }
 
-/** Удалить — только пометкой «удалено», запись остаётся в базе. */
+/** Delete by marking deletedAt only; the record remains in the database. */
 export async function removeRecord<C extends CollName>(
   coll: C,
   id: string,

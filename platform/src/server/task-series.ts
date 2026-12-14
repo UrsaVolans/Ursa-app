@@ -1,6 +1,6 @@
-// Деление серии дела с повтором (#84, #336): старое дело закрывается, будущее — новое дело.
-// Всё в одной транзакции: если новое не записалось (сеть, база), старое остаётся как было,
-// и будущие разы не пропадают.
+// Splitting a recurring task series (#84, #336): the old task is closed, and the future becomes a new task.
+// All in one transaction: if the new record fails to write (network, database), the old one stays intact,
+// and future occurrences are not lost.
 import { eq } from "drizzle-orm";
 import type { Draft, Row } from "~/data/collections";
 import { appDb } from "~/db/client";
