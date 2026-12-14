@@ -1,7 +1,7 @@
-// Миграции базы перед запуском сервера: bun prod/migrate.ts.
-// Та же служебная таблица, что у drizzle-kit (схема ursa, см. drizzle.config.ts), поэтому оба способа совместимы.
-// Адрес — DATABASE_URL. Логину нужно право создавать схемы в своей базе: первая миграция
-// выполняет create schema if not exists (Postgres проверяет это право, даже если схема уже есть).
+// Database migrations run before server start: bun prod/migrate.ts.
+// Uses the same tracking table as drizzle-kit (schema ursa, see drizzle.config.ts) for compatibility.
+// Connects via DATABASE_URL. The role needs CREATE SCHEMA permission on its database because
+// the first migration executes CREATE SCHEMA IF NOT EXISTS (checked even when schema exists).
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { join } from "node:path";

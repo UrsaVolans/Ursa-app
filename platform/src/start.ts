@@ -1,5 +1,5 @@
-// Общие правила для каждого запроса к серверу: чужие сайты не могут ничего
-// поменять (CSRF), и без входа открывается только страница входа.
+// Global rules for every server request: cross-site origins cannot mutate state (CSRF),
+// and only the login screen is accessible while signed out.
 import {
   type CustomFetch,
   createCsrfMiddleware,
@@ -10,8 +10,8 @@ import { securityHeaders } from "~/server/security-headers";
 import { requestToken, sessionIsValid } from "~/server/auth";
 import { handleConsentRequest, handleOAuth, handleOAuthLogin } from "~/server/oauth";
 
-// Без входа доступны только вход, выход, проверка «жив ли сервер», иконки и манифест —
-// телефон берёт иконки сам, без cookie (как в прототипе).
+// Public routes when signed out: login, logout, health check, icons, and manifest —
+// mobile OS fetches icons without cookies (matches prototype).
 const PUBLIC = new Set([
   "/login",
   "/logout",
@@ -25,14 +25,14 @@ const PUBLIC = new Set([
 ]);
 
 function withSecurityHeaders(request: Request, response: Response): Response {
-  // У ответов-перенаправлений заголовки бывают неизменяемыми — тогда делаем копию.
+  // Redirect responses can have immutable headers — clone before mutating.
   const res = new Response(response.body, response);
   for (const [k, v] of Object.entries(securityHeaders(request))) res.headers.set(k, v);
   return res;
 }
 
-// Вход для агентов (#177). Сюда обращаются серверы агентов: свой пропуск — токен, cookie
-// там не действуют, поэтому ни вход по паролю, ни защита от чужих сайтов к ним не относятся.
+// Agent access endpoint (#177). Agent servers authenticate via bearer token rather than cookies,
+// so session login and CSRF protection do not apply to these routes.
 const AGENT_PATH = "/mcp";
 const AGENT_POSTS = new Set([
   AGENT_PATH,
@@ -41,7 +41,7 @@ const AGENT_POSTS = new Set([
   "/auth/oauth2/register",
 ]);
 
-// Серверные функции и любые изменения (POST и т. п.) — только со своей страницы.
+// Server functions and state mutations (POST, etc.) are allowed only from same-origin pages.
 const csrfMiddleware = createCsrfMiddleware({
   filter: ({ handlerType, request }) =>
     handlerType === "serverFn" ||
@@ -57,7 +57,7 @@ const authMiddleware = createMiddleware().server(
 
     if (isPage) {
       if (pathname === AGENT_PATH) return withSecurityHeaders(request, (await next()).response);
-      // Подключение агента по OAuth: где вход, выдача и обновление токенов.
+      // Agent OAuth flow: discovery, authorization, token issue and refresh.
       if (pathname.startsWith("/auth/") || pathname.startsWith("/.well-known/")) {
         return withSecurityHeaders(request, await handleOAuth(request));
       }
@@ -71,7 +71,7 @@ const authMiddleware = createMiddleware().server(
 
     const signedIn = await sessionIsValid(requestToken(request));
 
-    // Уже вошли — страница входа не нужна.
+    // Already signed in — skip login screen.
     if (signedIn && isPage && isRead && pathname === "/login") return redirect(request, "/");
 
     if (signedIn || (isPage && PUBLIC.has(pathname))) {
@@ -95,8 +95,7 @@ function redirect(request: Request, location: string): Response {
   });
 }
 
-// В браузере: сервер ответил «нужно войти» (сессия истекла или был выход
-// на другом устройстве) — уходим на страницу входа.
+// Browser client: if server returns 401 (session expired or signed out elsewhere), redirect to login.
 const serverFnFetch: CustomFetch = async (input, init) => {
   const res = await fetch(input, init);
   if (res.status === 401 && typeof window !== "undefined") window.location.assign("/login");
