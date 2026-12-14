@@ -1,5 +1,5 @@
-/* Таймер (Variant 2): кнопка в строке и плавающая пилюля над нижней панелью.
-   Классы .glass / .glass-pop приходят из темы D (PR 361); в A/B/C базовый вид — здесь. */
+/* Timer (Variant 2): row button and floating pill above the bottom bar.
+   .glass / .glass-pop classes come from theme D (PR 361); base appearance in A/B/C lives here. */
 @layer components {
   [data-slot="row-timer"] {
     display: inline-flex;
@@ -98,7 +98,7 @@
     color: var(--ink3);
   }
 
-  /* Пока идёт таймер — место под пилюлю внизу страницы */
+  /* While timer is running — space for the pill at the bottom of the page */
   html[data-timing] [data-slot="app"] {
     padding-bottom: calc(
       env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
@@ -106,7 +106,7 @@
   }
 }
 
-/* Тост — над пилюлей. Вне слоя: перебивает утилиту Tailwind у тоста. */
+/* Toast above the pill. Outside layer: overrides toast Tailwind utility. */
 html[data-timing] [data-slot="toast"] {
   bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift) + var(--btn-l) + var(--sp-4));
 }

@@ -1,7 +1,7 @@
-/* «Проекты» (П5.8) — как app/css/base.css (.yrs, .months, .pcard, шторка) и project-links.css.
-   Полоса годов: рамка с overflow, внутри ровно 5 лет (#89). Высота месяцев фиксирована (#77). */
+/* Projects (P5.8) — matches app/css/base.css (.yrs, .months, .pcard, sheet) and project-links.css.
+   Year strip: bordered with overflow, exactly 5 years inside (#89). Month row height is fixed (#77). */
 @layer components {
-  /* Как .yrs в прототипе: на всю ширину колонки (−sp-8), клип по краю паддинга (#89, #258). */
+  /* Like .yrs in the prototype: full column width (−sp-8), clipped at padding edge (#89, #258). */
   [data-slot="yrs-frame"] {
     margin: var(--sp-1) calc(-1 * var(--sp-8)) 0;
     padding: 0 var(--sp-8);
@@ -50,7 +50,7 @@
     animation: daypop var(--daypop-ms) var(--ease);
   }
 
-  /* Фиксированная высота строки месяцев — жирный текущий месяц не сдвигает блок (#77) */
+  /* Fixed height for the months row — bold current month does not shift the block (#77) */
   [data-slot="months"] {
     position: relative;
     display: grid;
@@ -504,7 +504,7 @@
     margin-top: var(--sp-4);
   }
 
-  /* Шторка настроек проекта */
+  /* Project settings sheet */
   [data-slot="perow"] {
     display: flex;
     align-items: center;
@@ -734,7 +734,7 @@
     font-size: var(--fs-ui);
   }
 
-  /* Экран проекта (П5.9) — .pjcover / .pjtitle / .pjstats / … из app/css/base.css */
+  /* Project screen (P5.9) — .pjcover / .pjtitle / .pjstats / … from app/css/base.css */
   [data-slot="phead"] {
     display: flex;
     align-items: center;
@@ -1003,7 +1003,7 @@
     }
   }
 
-  /* Вехи проекта (П5.10 / #198) — app/css/milestones.css. */
+  /* Project milestones (P5.10 / #198) — app/css/milestones.css. */
   [data-slot="milestone-list"] {
     display: flex;
     flex-direction: column;
