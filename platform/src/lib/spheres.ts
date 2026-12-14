@@ -1,5 +1,5 @@
-// Классические сферы и палитра — один в один с app/js/spheres.js (COLORS, SEED, ICONS).
-// Цвет в данных — #RRGGBB (как в прототипе и seed); палитра выбора совпадает с --sphere-1…10.
+// Classic spheres and palette — matches app/js/spheres.js (COLORS, SEED, ICONS).
+// Stored color values are #RRGGBB (matching prototype and seed); picker palette matches --sphere-1…10.
 
 import type { SphereIconName } from "~/components/icons/paths";
 
@@ -41,14 +41,14 @@ export type LiveSphere = {
   archived?: boolean | null;
 };
 
-/** Живые сферы: не удалены и не в архиве, по порядку. */
+/** Live spheres: non-deleted and non-archived, sorted by order. */
 export function liveSpheres<T extends LiveSphere>(list: T[] | undefined): T[] {
   return (list ?? [])
     .filter((s) => !s.deletedAt && !s.archived)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-/** Соседние сферы для ‹ › на экране сферы (#5): по порядку живых, по краям — нет (без круга). */
+/** Adjacent spheres for ‹ › navigation on sphere screen (#5): ordered live spheres without wrap-around. */
 export function sphereNeighbors<T extends LiveSphere>(
   list: T[] | undefined,
   id: string,
@@ -59,7 +59,7 @@ export function sphereNeighbors<T extends LiveSphere>(
   return { prev: live[i - 1] ?? null, next: live[i + 1] ?? null };
 }
 
-/** Проекты сферы (#5): проект в нескольких сферах — в каждой из них. */
+/** Projects of a sphere (#5): projects belonging to multiple spheres appear in each. */
 export function sphereProjects<T extends { sphereIds?: string[] | null }>(
   projects: T[] | undefined,
   sphereId: string,
@@ -67,7 +67,7 @@ export function sphereProjects<T extends { sphereIds?: string[] | null }>(
   return (projects ?? []).filter((p) => (p.sphereIds ?? []).includes(sphereId));
 }
 
-/** Следующий свободный цвет из палитры, как nextColor() в прототипе. */
+/** Next unused color from palette, matching nextColor() in prototype. */
 export function nextSphereColor(list: LiveSphere[]): string {
   const used = new Set(liveSpheres(list).map((s) => s.color));
   return (

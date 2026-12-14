@@ -1,6 +1,6 @@
-// Активность сферы на её экране (#5): период (неделя · месяц · год), дни с минутами и активностью,
-// «N из M дней». Что считается активным днём и минутами — только из lib/balance.ts (#150), здесь
-// лишь нарезка на периоды. Неделя календарная, с понедельника; месяц и год — календарные.
+// Sphere activity on the sphere screen (#5): periods (week · month · year), days with minutes and active
+// flags, "N of M days". Active-day and minute rules come strictly from lib/balance.ts (#150); this file
+// only slices periods. Weeks are Monday-first calendar weeks; months and years are calendar periods.
 import { balanceActiveDays, balanceMinutesByDay, type BalanceData } from "./balance";
 import { addDays, type Day, diffDays, monthOf, today, weekStart } from "./dates";
 
@@ -14,7 +14,7 @@ export const ACTIVITY_PERIODS: { value: ActivityPeriod; label: string }[] = [
 
 /**
  * The chart view is a TEMPORARY choice (#5): the owner will choose on live data and the surplus is removed.
- * Чтобы снять переключатель: оставить один вид здесь и в sphere-activity.tsx.
+ * To remove the toggle: keep a single view here and in sphere-activity.tsx.
  */
 export type ActivityView = "bars" | "line" | "map";
 
@@ -24,7 +24,7 @@ export const ACTIVITY_VIEWS: { value: ActivityView; label: string }[] = [
   { value: "map", label: "Карта" },
 ];
 
-/** Первый и последний день периода, в который попадает сегодня. */
+/** First and last day of the period containing today. */
 export function activityRange(
   period: ActivityPeriod,
   todayDay: Day = today(),
@@ -42,7 +42,7 @@ export function activityRange(
   return { from: `${year}-01-01`, to: `${year}-12-31` };
 }
 
-/** Дни, которые нужно загрузить, чтобы хватило на все три периода (неделя бывает на стыке лет). */
+/** Date range to load so all three periods have data (a week can span two years). */
 export function activityLoadRange(todayDay: Day = today()): { from: Day; to: Day } {
   const ranges = ACTIVITY_PERIODS.map((p) => activityRange(p.value, todayDay));
   return {
@@ -56,11 +56,11 @@ export function activityLoadRange(todayDay: Day = today()): { from: Day; to: Day
 
 export type ActivityDay = {
   day: Day;
-  /** Вложенные минуты — высота столбика и точка линии */
+  /** Invested minutes — determines bar height and line point */
   minutes: number;
-  /** Активный день сферы (#150): сделано дело, отмечена привычка или ≥ 15 минут */
+  /** Active sphere day (#150): completed task, marked habit, or ≥ 15 minutes */
   active: boolean;
-  /** День ещё впереди */
+  /** Future day */
   future: boolean;
 };
 
@@ -68,11 +68,11 @@ export type SphereActivity = {
   from: Day;
   to: Day;
   days: ActivityDay[];
-  /** Сколько активных дней */
+  /** Active days count */
   active: number;
-  /** Сколько дней в периоде */
+  /** Total days in period */
   total: number;
-  /** Самый большой день по минутам (0 — минут нет) — масштаб столбиков */
+  /** Peak daily minutes in period (0 if none) — bar scaling baseline */
   maxMinutes: number;
 };
 
@@ -100,7 +100,7 @@ export function sphereActivity(
   };
 }
 
-/** «3 из 7 дней», «12 из 31 дня», «40 из 365 дней» — «из» требует родительного падежа. */
+/** "3 из 7 дней", "12 из 31 дня", "40 из 365 дней" — genitive plural required by "из". */
 export function activityText(active: number, total: number): string {
   const one = total % 10 === 1 && total % 100 !== 11;
   return `${active} из ${total} ${one ? "дня" : "дней"}`;
