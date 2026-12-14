@@ -1,5 +1,5 @@
-// «Все привычки» (11.3): активные привычки и архив с «Вернуть». В прототипе такого экрана нет —
-// собрано из карточки привычки (habit-card.tsx), «Добавить…» и заголовков блоков «Сегодня».
+// "Все привычки" (All habits, 11.3): active habits and collapsible archive with Restore.
+// Built from Today habit card styling (habit-card.tsx), AddButton, and section headers.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -34,7 +34,7 @@ export function HabitList({
     <div data-slot="habit-list" className="mt-sp-8">
       <div data-slot="part" data-g="active">
         <div data-slot="parthead">
-          {/* Значок в кружке, как у групп «Сейчас» / «Потом»: заголовки обоих блоков на одной линии */}
+          {/* Circular icon matching Now/Later headers so both section headers share the same baseline */}
           <span data-slot="part-ic" className={roundVariants({ size: "m" })} aria-hidden="true">
             <Icon name="repeat" size={18} />
           </span>
@@ -101,7 +101,7 @@ export function HabitList({
   );
 }
 
-/** Строка списка: как карточка привычки на «Сегодня» (обводка цветом привычки), без отметок. */
+/** List row styled like a Today habit card (habit-colored outline) without check-in buttons. */
 function HabitRow({
   habit,
   meta,
