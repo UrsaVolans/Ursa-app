@@ -1,6 +1,6 @@
 // Правило дизайн-системы: числа в px и цвета #RRGGBB живут только в tokens.css.
 // В классах и стилях — только токены (text-body, p-sp-7, bg-card, var(--sp-4) …).
-// Нужен новый размер или цвет — сначала спросить Марину и завести токен (docs/design-system.md).
+// Нужен новый размер или цвет — first ask the owner and add a token (docs/design-system.md).
 import { expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";

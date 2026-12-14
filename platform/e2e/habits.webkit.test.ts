@@ -226,7 +226,7 @@ test("поля ввода ≥16px и нет ошибок страницы", asyn
       .locator('[data-slot="hm-row"] small')
       .first()
       .evaluate((el) => getComputedStyle(el).fontSize),
-  ).toBe("11px"); // --fs-tiny, решение Марины
+  ).toBe("11px"); // --fs-tiny, owner decision
   const hbnumH = await ed
     .locator('[data-slot="hbnum"]')
     .first()

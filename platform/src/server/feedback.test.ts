@@ -60,14 +60,14 @@ describe("отзыв в Issues", () => {
     );
     expect(calls[0]!.payload.title).toBe("Новая кнопка");
     expect(calls[0]!.payload.body).toMatch(
-      /^Первая строка\nВторая строка\n\nЭкран: Проекты, отправлено из Ursa \d{2}\.\d{2}\.\d{4}$/,
+      /^Первая строка\nВторая строка\n\nScreen: Проекты, sent from Ursa \d{2}\.\d{2}\.\d{4}$/,
     );
     expect(calls[0]!.payload.labels).toEqual([...FEEDBACK_LABELS]);
     expect(logs).toEqual([]);
     expect(JSON.stringify(result)).not.toContain("fake-test-token");
   });
 
-  test("баг: в конце текста «Тип: баг», метки те же", async () => {
+  test('bug: the text ends with "Type: bug", same labels', async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 43 }));
     const send = configured(fetch);
 
@@ -75,7 +75,7 @@ describe("отзыв в Issues", () => {
 
     expect(result).toEqual({ ok: true, number: 43 });
     expect(calls[0]!.payload.body).toMatch(
-      /^Экран: Сферы, отправлено из Ursa \d{2}\.\d{2}\.\d{4}\n\nТип: баг$/,
+      /^Screen: Сферы, sent from Ursa \d{2}\.\d{2}\.\d{4}\n\nType: bug$/,
     );
     expect(calls[0]!.payload.labels).toEqual([...FEEDBACK_LABELS]);
     expect(calls[0]!.payload.labels).not.toContain("bug");
@@ -86,7 +86,7 @@ describe("отзыв в Issues", () => {
     const send = configured(fetch);
 
     expect((await send({ kind: "idea", title: "Без экрана" })).ok).toBe(true);
-    expect(calls[0]!.payload.body).toMatch(/^Экран: не указан, отправлено из Ursa /);
+    expect(calls[0]!.payload.body).toMatch(/^Screen: not specified, sent from Ursa /);
   });
 
   test("кривой отзыв до GitHub не доходит", async () => {

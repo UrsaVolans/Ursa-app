@@ -1,88 +1,70 @@
-# 🐻 Ursa App — своё приложение для жизни
+# Ursa App
 
 ![CI](https://github.com/UrsaVolans/Ursa-app/actions/workflows/platform-ci.yml/badge.svg)
 ![Bun](https://img.shields.io/badge/runtime-Bun-fbf0df?logo=bun&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-latest-3178c6?logo=typescript&logoColor=white)
 ![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154?logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/DB-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
-![Repo](https://img.shields.io/badge/repo-private-lightgrey)
 
-Личное приложение Marmar: дела, проекты, сферы, привычки, а потом и состояние. Всё связано в одну систему и с хранилищем Obsidian (MarMar Ideaverse). Собирается вместе с Claude. 🤖💛
+A personal life-management application: tasks, projects, spheres of life, habits and a diary, connected into one system and to the author's Obsidian notes vault. The project is developed with the help of AI coding agents and reviewed by its author.
 
-- 🎉 **Сейчас работает:** новая Урса на `ursa.sansart.me` (с 10.12.2026) — TanStack Start + Bun + PostgreSQL, интерфейс один в один с прототипом ([решение от 06.12](docs/stack-decisions.md)).
-- **Прототип** остановлен, но не удалён: он образец и запасной вариант на случай отката.
+- **Production:** the application runs at `ursa.sansart.me` (since 2026-12-10) on TanStack Start, Bun and PostgreSQL ([stack decisions](docs/stack-decisions.md)).
+- **Legacy prototype:** a static front end with a small Node server, stopped and frozen. It is kept in `app/`, `server/` and `tests/` as a reference and a rollback option.
 
-## 🎯 Цели
+## Goals
 
-- Своё приложение для жизни, не копия чужого, но функционально похожее
-- Сначала базовая версия, но закладывать расширение до «+++» 🤟
-- Защита данных — с самого начала
+- A personal application that is functionally comparable to existing task and habit trackers but follows its own design.
+- A basic first version with room to grow.
+- Data protection from the start.
 
-## 🧭 Как работаем
+## Working principles
 
-- Сначала спеки, потом инженерная часть
-- Спеки заполняем по одному вопросу за раз; ответы Marmar — дословно, формулировки Claude — с пометкой 🤖
-- Всё, что не про первую версию, — в раздел «Потом», а не в работу
+- Specifications first, engineering second.
+- Anything outside the current scope goes to the backlog ("Later" in the product specification), not into work.
+- Small steps and frequent commits. Every change goes through a pull request.
 
-## 📂 Что где
+## Repository layout
 
-| Файл | Что внутри |
+| Path | Contents |
 | --- | --- |
-| [platform/](platform) | **Сама Урса** (TanStack Start + Bun + Drizzle + Postgres) |
-| [app/](app), [server/](server) | Прототип — образец. Заморожен целиком: ни функций, ни багфиксов |
-| [docs/deploy.md](docs/deploy.md) | Как Урса выкачена на сервер и как откатиться |
-| [docs/mcp.md](docs/mcp.md) | Как подключить агента к Урсе |
-| [docs/local-setup.md](docs/local-setup.md) | Как запустить новую платформу у себя на маке |
-| [docs/tech-plan.md](docs/tech-plan.md) | Технический план по шагам — **главная версия здесь** |
-| [docs/stack-decisions.md](docs/stack-decisions.md) | Почему выбран именно этот стек |
-| [AGENTS.md](AGENTS.md) | Правила для агентов: как брать задачи, сдавать работу, что нельзя без «да» Марины |
-| [Issues](../../issues) | Задачи: статус, исполнитель и приоритет — метками |
-| [docs/product-spec.md](docs/product-spec.md) | Продуктовый спек: что в первой версии и что «Потом» |
-| [docs/design-spec.md](docs/design-spec.md) | Дизайн-спек: экраны, темы, детали |
-| [docs/data-schema.md](docs/data-schema.md) | Схема данных |
-| [docs/bridge-agreement.md](docs/bridge-agreement.md) | Договорённость мостика: что из приложения попадает в хранилище и куда |
+| [platform/](platform) | The application (TanStack Start, Bun, Drizzle, PostgreSQL) |
+| [app/](app), [server/](server), [tests/](tests) | Legacy prototype. Frozen: no features, no fixes |
+| [docs/local-setup.md](docs/local-setup.md) | Running the application locally on a Mac |
+| [docs/deploy.md](docs/deploy.md) | How the application is deployed and how to roll back |
+| [docs/mcp.md](docs/mcp.md) | Connecting an AI agent to the application |
+| [docs/tech-plan.md](docs/tech-plan.md) | Technical plan; this repository holds the authoritative version |
+| [docs/stack-decisions.md](docs/stack-decisions.md) | Why this stack was chosen |
+| [docs/product-spec.md](docs/product-spec.md) | Product specification: the first version and the backlog |
+| [docs/design-spec.md](docs/design-spec.md) | Design specification: screens, themes, details |
+| [docs/design-system.md](docs/design-system.md) | Design tokens and components |
+| [docs/data-schema.md](docs/data-schema.md) | Data schema |
+| [docs/bridge-agreement.md](docs/bridge-agreement.md) | What the application writes to the notes vault, and where |
+| [AGENTS.md](AGENTS.md) | Guide for contributors and agents: picking up tasks, delivering work, review and merge |
+| [SECURITY.md](SECURITY.md) | Security policy |
+| [Issues](../../issues) | Tasks; status and priority are expressed by labels |
 
-## 🚧 Переезд на платформу — где мы сейчас
+## Status
 
-Замена состоялась 10.12.2026. Осталась проверка на живом телефоне; прототип в `app/` и `server/` — образец для сравнения.
+The prototype was replaced on 2026-12-10. One check on a real phone remains ([#203](../../issues/203)).
 
-Задачи переезда — веха [«Переезд на TanStack Start»](../../milestone/1), сводка — [#175](../../issues/175). Новые функции и идеи — в вехе [«После переезда»](../../milestone/2); с 11.12 готовые к работе задачи оттуда тоже можно брать.
+Migration tasks belong to the milestone [Migration to TanStack Start](../../milestone/1), summarized in [#175](../../issues/175). New features and ideas belong to [After migration](../../milestone/2); tasks from there that are ready for work may be taken too.
 
-- [x] **П1. Скелет и локальная установка** — TanStack Start + Bun, Postgres через DBngin ([#171](../../issues/171))
-- [x] **Основа:** автотесты (#183), таблицы (#172), даты и ссылки (#184), вход (#185), слой данных (#186)
-- [x] **Дизайн-система:** токены и три темы (#173), компоненты (#187), иконки (#188)
-- ~~**Перенос данных** (#174)~~ — снят: Урса начинается с нуля, прототип остаётся архивом
-- [x] **Экраны один в один** — каркас ✓ → сферы ✓ → «Сегодня» ✓ → шторка дела ✓ → группировки ✓ → входящие ✓ → проекты ✓ → экран проекта ✓ → вехи ✓ → заметки ✓ → привычки ✓ → настройки ✓ → «Идея или баг» ✓ (#189–#202)
-- [x] **Образ для деплоя** — Dockerfile на Bun, боевой сервер, проверка образа в CI, [инструкция](docs/deploy.md) (#176, часть 1)
-- [x] **Выкат на `ursa.sansart.me`** (10.12) — копия данных прототипа на маке, прототип остановлен, новое приложение в Dokploy, база в `shared-infra` (#176)
-- [x] **Агенты подключаются к Урсе (MCP)** (10.12) — вход по паролю, на выбор «только читать» или «читать и менять»; Claude подключён и видит дела, [как подключить](docs/mcp.md) (#177)
-- [ ] **Сверка с прототипом** — скриншоты рядом ✓ (#246), найденные расхождения чиним; проверка Мариной на телефоне (#203)
-- [ ] **Бэкапы в R2** — позже, после выката
+- [x] **Skeleton and local setup** — TanStack Start, Bun, PostgreSQL ([#171](../../issues/171))
+- [x] **Foundation** — tests (#183), tables (#172), dates and links (#184), sign-in (#185), data layer (#186)
+- [x] **Design system** — tokens and themes (#173), components (#187), icons (#188)
+- ~~**Data migration** (#174)~~ — dropped: the application started from an empty database; the prototype's data stays as an archive
+- [x] **Screens at parity with the prototype** — shell, spheres, Today, task sheet, groupings, inbox, projects, project screen, milestones, notes, habits, settings, "Idea or bug" (#189–#202)
+- [x] **Deployment image** — Dockerfile on Bun, production server, image check in CI, [instructions](docs/deploy.md) (#176)
+- [x] **Rollout to `ursa.sansart.me`** (2026-12-10) — prototype stopped, application deployed through Dokploy, database in `shared-infra` (#176)
+- [x] **Agent access (MCP)** (2026-12-10) — password sign-in; "read only" or "read and write" modes; [how to connect](docs/mcp.md) (#177)
+- [ ] **Comparison with the prototype** — side-by-side screenshots done (#246); remaining differences are fixed as separate tasks; check on a phone (#203)
+- [ ] **Backups to object storage** — later, after the rollout
 
-Подробно — [техплан, раздел 6](docs/tech-plan.md).
+Details: [technical plan, section 6](docs/tech-plan.md).
 
-### Старый прогресс (прототип, `app/` + `server/`)
+## Running locally
 
-Готово: 1. Мостик и схема данных · 2. Каркас · 3. Защита данных · 4. Сферы и первый запуск · 5. «Сегодня» · 6. Входящие / Когда-нибудь · 7. Автоперенос · 8. Группировки «Сегодня» · 9. Проекты (список, годы, настройки, вехи, заметки)
-
-## 🖥️ Сервер
-
-Урса живёт на своём сервере — `https://ursa.sansart.me`. Dokploy собирает `platform/Dockerfile` из ветки `main`, база — PostgreSQL в `shared-infra`. Секреты — только в Dokploy. Подробно — [docs/deploy.md](docs/deploy.md).
-
-## 📦 Прототип (остановлен)
-
-С 30.11 по 10.12.2026 на этом адресе работал прототип. Он остановлен; приложение и его данные на сервере пока не удалены.
-
-- `server/server.js` — маленький сервер без npm-зависимостей (Node 22.13+): отдаёт `app/`, хранит записи в SQLite (`/data/ursa.sqlite`), вход по паролю
-- `Dockerfile` — сборка для Dokploy; данные — на постоянном томе `/data`
-- Переменная окружения **`URSA_PASSWORD`** (не короче 10 символов) задаётся в секретах Dokploy и никогда не пишется в код
-- Приложение (`app/`) работает только на сервере, через `/api`
-
-Запуск у себя: `URSA_PASSWORD=любой-пароль-10+ DATA_DIR=./data node server/server.js` → `http://127.0.0.1:3000`
-
-## 🌱 Новая платформа — запуск у себя
-
-Без Docker — Bun на маке, Postgres через DBngin. Подробная инструкция — [docs/local-setup.md](docs/local-setup.md), коротко:
+No Docker: Bun and PostgreSQL (started through DBngin) run directly on a Mac. Full instructions: [docs/local-setup.md](docs/local-setup.md). In short:
 
 ```bash
 cd platform
@@ -91,22 +73,30 @@ bun install
 bun run dev
 ```
 
-Откроется `http://localhost:3000` — должна появиться надпись «✅ База подключена». Инструменты в `platform/`: только Bun (без Node), **oxlint** + **oxfmt** для линтинга и форматирования (`bun run lint`, `bun run format`), `bun audit` — проверка зависимостей на уязвимости, всегда последняя версия TypeScript.
+Open `http://localhost:3000`; the page should report that the database is connected. Tooling in `platform/`: Bun only (no Node), **oxlint** and **oxfmt** for linting and formatting (`bun run lint`, `bun run format`), `bun audit` for dependency vulnerabilities, and the latest TypeScript.
 
-## 🔒 Безопасность
+## Server
 
-- Что настроено и что нет — в [SECURITY.md](SECURITY.md)
-- Dependabot проверяет зависимости `platform/` каждую неделю
-- Секреты — только в `.env` (не в git) и в секретах Dokploy
+The application runs on a private server at `https://ursa.sansart.me`. Dokploy builds `platform/Dockerfile` from `main`; the database is PostgreSQL in `shared-infra`. Secrets live only in Dokploy. Details: [docs/deploy.md](docs/deploy.md).
 
-## 📝 Важно знать
+## Legacy prototype
 
-- **Главная версия спеков — в хранилище Obsidian.** Здесь их копия; Claude обновляет её, когда спеки меняются. Код, техплан и задачи живут здесь.
-- **Данных здесь нет.** Настоящие дела лежат на сервере, доступ только у Marmar. В репозитории — только код и документы.
-- **«Образец А, Б, В, Г»** в спеках — приложения, которые мы разбирали как референсы. Названия убраны, сами разборы остаются в хранилище.
-- **Картинок здесь нет.** Скриншоты-референсы и скетчи остаются в хранилище.
-- **Картинки для тестов** (фото в кружках дней, обложки проектов и т. п.) можно брать с [Unsplash](https://unsplash.com).
+From 2026-11-30 to 2026-12-10 the prototype served this address. It is stopped; its deployment and data have not been deleted.
 
----
+- `server/server.js` is a small server without npm dependencies (Node 22.13+). It serves `app/`, stores records in SQLite (`/data/ursa.sqlite`) and signs in by password.
+- `Dockerfile` builds it for Dokploy; data is kept on a persistent volume `/data`.
+- The environment variable **`URSA_PASSWORD`** (at least 10 characters) is set in the deployment secrets and is never written to code.
 
-Этот README садовник держит в актуальном виде при каждом заметном изменении — новой вехе техплана, смене статуса ключевой задачи, деплое. Если что-то устарело — скажи, поправим. 💛
+Running it locally: `URSA_PASSWORD=<any-password-of-10+-characters> DATA_DIR=./data node server/server.js`, then open `http://127.0.0.1:3000`.
+
+## Security
+
+- What is configured and what is not: [SECURITY.md](SECURITY.md).
+- Dependabot checks the dependencies of `platform/` every week.
+- Secrets live only in `.env` (not in git) and in the deployment secrets.
+
+## Notes
+
+- **The authoritative copies of the specifications are kept in the author's notes vault.** This repository holds copies, updated when the specifications change. Code, the technical plan and tasks live here.
+- **There is no real data in this repository.** The author's entries are stored on the server and only the author has access. The repository holds code and documents; tests use fictitious data.
+- **There are no images in this repository.** Screenshots and sketches stay in the notes vault. For test fixtures (photos in day circles, project covers) any royalty-free image source may be used.

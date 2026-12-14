@@ -18,7 +18,7 @@ const BASE_HEADERS: Record<string, string> = {
 export const CSP_REPORT_ONLY =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'";
 
-/** HSTS на год, без includeSubDomains и preload (решение Марины, #328). */
+/** HSTS на год, без includeSubDomains и preload (owner decision, #328). */
 export const HSTS_VALUE = "max-age=31536000";
 
 /** Заголовки для ответа: HSTS только за HTTPS (локальный http не трогаем). */

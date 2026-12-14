@@ -132,13 +132,13 @@ try {
   assert.equal(calls[0].headers.Authorization, 'Bearer fake-test-token');
   assert.equal(calls[0].payload.title, 'Новая кнопка', 'Заголовок обрезан по краям');
   assert.match(calls[0].payload.body, /^Первая строка\nВторая строка\n\nЭкран: Проекты, отправлено из Ursa \d{2}\.\d{2}\.\d{4}$/);
-  assert.deepEqual(calls[0].payload.labels, ['идея', 'садовник', 'приоритет: средний']);
+  assert.deepEqual(calls[0].payload.labels, ['priority: medium']);
   console.log('OK: GitHub подменён; trim, экран, дата и метки идеи');
 
   result = await post(base, cookie, { kind: 'bug', title: 'Выдуманный сбой', text: '', screen: 'Сферы' });
   assert.equal(result.status, 201);
   calls = githubCalls();
-  assert.deepEqual(calls[1].payload.labels, ['идея', 'садовник', 'приоритет: средний', 'bug']);
+  assert.deepEqual(calls[1].payload.labels, ['priority: medium', 'bug']);
   assert.match(calls[1].payload.body, /^Экран: Сферы, отправлено из Ursa /);
   console.log('OK: у бага добавляется метка bug');
 

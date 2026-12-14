@@ -1,7 +1,7 @@
 // Экран сферы (#5): шапка — ореол цвета сферы, светящийся значок, крупное название, ‹ › к соседним
 // сферам по порядку, «что входит» серым; ниже — видение, активность и проекты сферы по годам.
-// Правка сферы — шторка по «…», как у проекта (решение Марины 11.12).
-// Образец — «Экран сферы» образца А (дизайн-спек 27.11, 02.12).
+// Editing a sphere is a sheet opened by "…", as with a project (owner decision of 2026-12-11).
+// Design: see the sphere screen in docs/design-spec.md.
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";

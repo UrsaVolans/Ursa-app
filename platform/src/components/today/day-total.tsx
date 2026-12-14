@@ -1,4 +1,4 @@
-// Итог «за день» + бледные строки #118 (решение Марины 05.12).
+// Day total plus the pale rows of #118 (owner decision of 2026-12-05).
 import {
   dayTotal,
   fmtMin,

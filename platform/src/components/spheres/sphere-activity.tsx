@@ -1,7 +1,7 @@
 // Активность сферы на её экране (#5): «N из M дней» крупно, период неделя · месяц · год, график.
 // Высота столбика и точка линии — вложенные минуты, цвет — цвет сферы (--sc), сплошной.
-// Вид графика — ВРЕМЕННЫЙ переключатель (столбики · линия · тепловая карта) для каждого периода:
-// Марина выберет на живых данных, потом лишнее убираем — см. ACTIVITY_VIEWS в lib/sphere-activity.ts.
+// The chart view is a TEMPORARY switch (bars · line · heat map) for every period:
+// the owner will choose on live data and the surplus views will be removed; see ACTIVITY_VIEWS in lib/sphere-activity.ts.
 import { type CSSProperties, useMemo, useState } from "react";
 import { Card } from "~/components/ui/card";
 import { Segmented } from "~/components/ui/segmented";
@@ -47,7 +47,7 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
         options={ACTIVITY_PERIODS}
       />
       <ActivityChart activity={activity} period={period} view={view} />
-      {/* ВРЕМЕННО (#5): выбор вида графика, снять после выбора Марины */}
+      {/* TEMPORARY (#5): chart view switch, remove after the owner chooses */}
       <Segmented
         label="Вид графика"
         className="mt-sp-6"

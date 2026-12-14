@@ -1,50 +1,50 @@
-# Выбор стека — решения и уроки (06.12.2026)
+# Stack Decisions and Lessons (2026-12-06)
 
-> **Зачем этот файл**
-> Итог разговора Марины и садовника о серверной части, базе и платформе Урсы. Что решили, почему, и что стоит повторить (или не повторять) в следующем приложении.
+> **Purpose of this file**
+> The outcome of the discussion on the server side, the database and the platform of Ursa App: what was decided, why, and what is worth repeating (or not repeating) in the next application.
 >
-> Решения и слова Марины — её; строки с 🤖 — доводы и выводы садовника (Claude), не решения.
+> Decisions are the project owner's. Lessons are the maintainers' conclusions, not decisions.
 
-## Что решили
+## Decisions
 
-| Что | Решение | Почему |
-|---|---|---|
-| Платформа | **TanStack Start** (React) — экраны и сервер в одном приложении | Марина: прототип отладил интерфейс, пора заменить его полноценной версией, а не латать |
-| Запуск | **Bun** | Марина |
-| База | **PostgreSQL с настоящими таблицами** (1б), не JSON-ящики | Будут другие приложения, Postgres можно использовать и для них; совет Дениса 30.11 — уходить с SQLite, пока приложение маленькое |
-| Таблицы и проверки | **Drizzle** (схема и миграции), **Zod** (что приходит в API и MCP) | 🤖 таблицы описаны в коде = живая схема; одни правила для приложения и для агентов |
-| Сколько баз | **Один сервер Postgres на все приложения**, у каждого своя схема и свой логин | Марина: «сервер базы общий, а серверные части для приложений разные» |
-| Серверная часть | **У каждого приложения своя** | Марина. Как связать следующее приложение (общий код, один репозиторий или нет) — решим, когда оно появится |
-| Дизайн-система | **Tailwind + shadcn/ui**, собранные из **наших** переменных | Марина: интерфейс отлажен на прототипе — перенести его **один в один**; shadcn подгоняется под вид Урсы, а не наоборот |
-| Бэкапы | **Cloudflare R2** (встроенные бэкапы Dokploy), вторая копия — на мак; настроить ближе к релизу | Марина выбрала из R2 / Backblaze B2 / Hetzner Storage Box / мак. 🤖 R2: бесплатный объём, Dokploy умеет сам; копия на маке — «три копии, два места, одна дома» |
-| Локальная разработка | **Без Docker:** Postgres через DBngin, Bun на маке. **Docker — только для деплоя** | Совет Дениса — поднимать всё локально; Марина — Docker тяжёлый для её компа |
-| Сервер | netcup VPS: 4 ГБ, 2 ARM, 64 ГБ — хватает | 🤖 оценка ~1,7–2 ГБ занято (система, Dokploy, Postgres, приложения). Оптимизации — ближе к продакшну, по инструкциям садовника; цифры Docker разбирают Марина и садовник, Денис советует |
-| Прототип | **Заморожен**: только баги, функции — в вехе «После переезда» | 🤖 иначе переписывание догоняет движущуюся цель |
-| Тестовый адрес | **Не нужен** — это замена, а не новая версия | Марина. Значит, всё проверяем локально; перед заменой «Скачать всё», старую базу не удалять до сверки |
+| Topic | Decision | Reason |
+| --- | --- | --- |
+| Platform | **TanStack Start** (React): screens and server in one application | The prototype stabilized the interface; it is time to replace it with a full version instead of patching it |
+| Runtime | **Bun** | Owner's choice |
+| Database | **PostgreSQL with real tables**, not JSON boxes | Other applications are planned and can use the same Postgres; moving away from SQLite while the application is small |
+| Tables and validation | **Drizzle** (schema and migrations), **Zod** (what arrives in the API and MCP) | A schema described in code is a living schema; one set of rules for the application and for agents |
+| Number of databases | **One Postgres server for all applications**, with a schema and a login per application | The database server is shared; the server parts of applications are separate |
+| Server part | **Separate for each application** | How to connect a next application (shared code, one repository or not) will be decided when it appears |
+| Design system | **Tailwind + shadcn/ui**, built from **our own** variables | The interface was refined on the prototype and is ported **one to one**; shadcn is adapted to the look of Ursa, not the other way round |
+| Backups | **Cloudflare R2** (built-in Dokploy backups), a second copy on the owner's computer; to be set up closer to the release | Chosen among R2, Backblaze B2, Hetzner Storage Box and a local copy. R2 has a free tier and Dokploy supports it; a local copy gives "three copies, two places, one at home" |
+| Local development | **No Docker:** PostgreSQL through DBngin, Bun directly on the Mac. **Docker only for deployment** | Docker is heavy on the owner's computer |
+| Server | VPS with 4 GB RAM, 2 ARM cores, 64 GB disk — sufficient | About 1.7–2 GB is used (system, Dokploy, Postgres, applications). Optimizations come closer to production |
+| Prototype | **Frozen**: features go to the "After migration" milestone | Otherwise the rewrite chases a moving target |
+| Test address | **Not needed** — this is a replacement, not a new version | Everything is verified locally; before the replacement "Download everything" is taken, and the old database is kept until comparison is finished |
 
-## Что рассматривали и почему не взяли
+## Considered and rejected
 
-- **Остаться на SQLite + бэкапы (Litestream)** — меньше всего работы, но другие приложения не подключатся к базе сами; против решения 30.11
-- **Postgres с JSON-ящиками** — быстрый переезд, но считать баланс, время по сферам и анализ дневника неудобно; связи между таблицами без проверки базой
-- **PocketBase / Supabase** — чужие правила доступа вместо наших (#43); Supabase тяжёлый для маленького ARM-сервера
-- **Hono / Fastify / NestJS / FastAPI отдельным сервером** — 🤖 садовник предлагал Hono как лёгкий сервер для общего ядра; Марина выбрала полностековый TanStack Start. Честные минусы выбора, которые надо держать в голове: агенты знают Start хуже, чем Express/Hono; отрисовка на сервере личному приложению за паролем почти не нужна
-- **Общее ядро (один сервис API + MCP для всех приложений)** — не выбрано: серверные части раздельные
+- **Stay on SQLite with backups (Litestream).** The least work, but other applications could not connect to the database by themselves.
+- **Postgres with JSON boxes.** A quick migration, but balance, time per sphere and diary analysis are inconvenient to compute, and links between tables are not checked by the database.
+- **PocketBase / Supabase.** Their access rules replace ours (#43); Supabase is heavy for a small ARM server.
+- **Hono / Fastify / NestJS / FastAPI as a separate server.** Hono was proposed as a light server for a shared core; the full-stack TanStack Start was chosen instead. Honest drawbacks to keep in mind: agents know Start less well than Express or Hono, and server rendering is almost unnecessary for a personal application behind a password.
+- **A shared core** (one API and MCP service for all applications). Not chosen: the server parts stay separate.
 
-## 🤖 Уроки для следующей разработки
+## Lessons for the next development
 
-1. **Сначала прототип, потом платформа.** Прототип на простом JS быстро отладил интерфейс на живом телефоне; платформу выбирали, уже зная, что строим. Повторить.
-2. **Спек раньше инженерии** (совет Дениса, 24.11) — сработало: схема данных, записанная заранее «ящиками-таблицами», легла прямо в Postgres.
-3. **Данные сразу «как на сервере»:** постоянный номер, время правки, удаление пометкой. Благодаря этому переезд без потерь возможен из любого хранилища.
-4. **Базу выбирать с прицелом на будущие приложения и агентов**, а не только на текущее приложение.
-5. **Архитектуру рисовать схемой до выбора фреймворка.** Садовник спутал «общее ядро» и «раздельные серверы» — недоразумение снялось, только когда появилась картинка «кто куда ходит». В следующий раз — схема первой.
-6. **Не строить общее «впрок».** Общий код и связи между приложениями — когда появится второе приложение.
-7. **Локальная установка — под реальный компьютер.** Docker на маке тяжёлый → нативные Postgres и Bun; Docker только там, где он нужен (деплой).
-8. **Бэкапы — вне сервера и с шифрованием**, если в данных личное (дневник). Решать до того, как агенты получат право писать.
-9. **Перед переписыванием — заморозка**, и одна точка замены с выгрузкой и сверкой данных.
-10. **Решения по одному вопросу за раз** и «план принят» до действий — Марина так не путается, садовник не убегает вперёд.
-11. **Мелочи прототипа, которые надо унести:** имена без `ad…` / `banner` (блокировщик рекламы на iPhone прятал кнопку, #35); поля ввода не меньше 16 px; размеры только из дизайн-системы.
+1. **Prototype first, platform second.** A prototype in plain JavaScript refined the interface quickly on a real phone; the platform was chosen knowing what was being built.
+2. **Specification before engineering.** A data schema written in advance as "boxes that are tables" went straight into Postgres.
+3. **Data "as on the server" from the start:** a permanent id, an update time, deletion by marking. This makes a lossless move possible from any storage.
+4. **Choose the database with future applications and agents in mind,** not only the current application.
+5. **Draw the architecture as a diagram before choosing a framework.** A misunderstanding about "shared core" versus "separate servers" was resolved only when a "who talks to whom" picture appeared.
+6. **Do not build shared code in advance.** Shared code and links between applications wait until a second application exists.
+7. **Local setup for the real computer.** Docker on a Mac is heavy, so native Postgres and Bun are used; Docker only where it is needed (deployment).
+8. **Backups outside the server and encrypted,** when the data is personal (a diary). Decide before agents get write access.
+9. **Freeze before rewriting,** with a single replacement point that includes an export and a comparison of data.
+10. **Decide one question at a time** and approve the plan before acting.
+11. **Prototype details to carry over:** names without `ad…` / `banner` (a content blocker on a phone hid a button, #35); input fields of at least 16 px; sizes only from the design system.
 
-## Где дальше
+## Next
 
-- Техплан, раздел 6 «Платформа», задачи П1–П7: #171–#177
-- MCP и права агентов: #43
+- Technical plan, section 6 "Platform", tasks P1–P7: #171–#177.
+- MCP and agent permissions: #43.

@@ -1,174 +1,176 @@
-# Схема данных — что и как хранит приложение
+# Data Schema — What the Application Stores and How
 
-> **Откуда**
-> Собрано из решений Marmar в спеках и ответов 27.11. Составлено Claude, подтверждено Marmar 28.11.2026.
+> **Origin**
+> Compiled from the owner's decisions in the specifications. Confirmed on 2026-11-28.
 >
-> **Как читать:** каждый «ящик» — это будущая таблица на сервере, каждая строка в ящике — одна запись. В артефакте ящики лежат в его облаке, на сервере станут таблицами базы — поэтому переезд без потери данных.
+> **How to read it:** every "box" is a future table on the server, and every row in a box is one record. In the original cloud sandbox the boxes lived in its cloud; on the server they became database tables, which is why migration needs no data loss.
 
-## Правила для всех записей
+## Rules for all records
 
-- **Номер** — у каждой записи постоянный случайный номер; он не меняется ни при переезде, ни при загрузке из файла
-- **Создано / Изменено** — время создания и последней правки; при слиянии двух копий побеждает более свежая правка
-- **Удалено** — удаление ставит пометку с датой, запись остаётся (можно вернуть; сервер узнает об удалении)
-- **Даты дней** — вида `2026-11-27`, по времени Финляндии
-- **Версия схемы** — одна на всё приложение; меняется, когда меняется устройство ящиков — по ней будущая версия поймёт, как читать старый файл
+- **Id.** Every record has a permanent random id. It does not change on migration or on upload from a file.
+- **Created / Updated.** Creation time and last-edit time. When two copies are merged, the more recent edit wins.
+- **Deleted.** Deletion sets a mark with a date and the record stays (it can be restored, and the server learns about the deletion).
+- **Day dates** look like `2026-11-27`, in Finland time.
+- **Schema version.** One for the whole application. It changes when the layout of the boxes changes, so that a future version knows how to read an old file.
 
-## Ящики
+## Boxes
 
-### Сферы
-Название · что входит (серой строкой) · видение · цвет (ставится сам, можно сменить) · значок · порядок · в архиве да/нет
+### Spheres
+Name · what it includes (a gray line) · vision · color (assigned automatically, changeable) · icon · order · archived yes/no.
 
-При первом запуске — 8 классических сфер колеса жизни; переименовать, добавить свою.
+On first run there are eight classic spheres of the wheel of life; they can be renamed and custom ones added.
 
-### Проекты
-Название · **сферы** (одна или несколько) · обложка (ссылка на картинку или загруженная) · значок · видение · год · дедлайн (дата или нет) · статус: идёт / заморожен / завершён / закрыт / отменён · **следующий шаг** (какое дело) · **ссылки** (`links: [{url, title}]`; адрес http(s) или `obsidian://`; имя берётся само — сайт из домена без сети, например `github.com` → GitHub, Obsidian — имя заметки — и переименовывается вручную; видны только в настройках проекта, на экране проекта их нет) · заметка в Obsidian (ссылка `obsidian://…`; показывается именем заметки) · порядок · когда закрыт
+### Projects
+Name · **spheres** (one or several) · cover (a link to an image, or an uploaded one) · icon · vision · year · deadline (a date or none) · status: active / frozen / completed / closed / cancelled · **next step** (which task) · **links** (`links: [{url, title}]`; an http(s) or `obsidian://` address; the title is derived automatically — a website from its domain without network access, for example `github.com` → GitHub, Obsidian — the note name — and can be renamed by hand; links are visible only in project settings, not on the project screen) · Obsidian note (an `obsidian://…` link, displayed by note name) · order · closed at.
 
-### Этапы
-Проект · название · порядок · достигнут (дата или нет)
+### Milestones
+Project · name · order · reached (a date or none).
 
-К делам не привязаны (ответ Marmar 27.11). В коде и данных — `milestones`; до 03.12 назывались «вехи» (решение Марины, #96: поменялось только название).
+Not linked to tasks. In code and data they are `milestones`; until 2026-12-03 they were called "stages" in the interface (issue #96: only the name changed).
 
-### Дела
-- Название · заметка под карточкой (текст, ссылка)
-- **Сферы** (ноль, одна или несколько) · **проект** (или нет) — внутри проекта сферы проекта подставляются сами
-- **Дата** (или нет) · **часть дня**: утро / день / вечер / любое время · порядок
-- Статус: открыто / сделано / отменено · когда сделано
-- **Оценка** — число от 0 («плохо») до 100 («хорошо») или пусто; ставится только у сделанного
-- Для автопереноса: **первая плановая дата** и сколько раз переносилось
-- «Сейчас» (задача 8, 29.11): **день «Сейчас»** — дело в «Сейчас», только пока он совпадает с датой дела · свой порядок для каждой группировки (части дня / сферы / проекты / «Сейчас и Потом»)
-- **Повтор** (#84, решения Марины 02.12): `repeat` — правило или пусто: `unit` (`day` · `week` · `month` · `year`), `every` (каждые N), `weekdays` (для недели: 0 = пн … 6 = вс), `monthDay` (для месяца: число; в коротком месяце — последний день), конец — `until` (до даты включительно) или `count` (N раз). Дата дела — **начало серии**. `repeatDone` — дни сделанных разов, `repeatSkip` — дни разов, перенесённых на другой день (разовым делом). Будущие разы копиями не хранятся, считаются по дате (`platform/src/lib/repeat.ts`)
-  - Время раза — обычная строка «Время по делам» этого дела за этот день
-  - Пропущенный раз остаётся на своём дне бледным; автоперенос дела с повтором не трогает; точку над будущим днём повтор не зажигает
-  - Правка (название, заметка, часть дня, проект, сферы, повтор) меняет только будущие разы: если у серии есть прошлое, старое дело заканчивается накануне (`until`) со своими сделанными разами и становится «сделано», будущее — новое дело с правкой. С какого дня: с сегодняшнего раза, а если его уже отметили, перенесли или записали на него время — с завтрашнего
-  - Статус самого дела с повтором: «открыто», пока серия идёт; «сделано» — когда отметили её последний раз (или при отметке оказалось, что серия уже кончилась) или её поделила правка. Статус раза на «Сегодня» берётся из `repeatDone`, а не из статуса дела
+### Tasks
 
-Вычисляется, не хранится:
-- **Входящие** — нет ни сфер, ни проекта
-- **Когда-нибудь** — нет даты
-- Дело может быть сразу и там и там; получило сферу или проект — ушло из входящих, получило дату — ушло из когда-нибудь
+- Name · a note under the card (text, a link).
+- **Spheres** (none, one or several) · **project** (or none). Inside a project, the project's spheres are filled in automatically.
+- **Date** (or none) · **part of day:** morning / day / evening / any time · order.
+- Status: open / done / cancelled · completed at.
+- **Rating:** a number from 0 ("bad") to 100 ("good") or empty; set only on a completed task.
+- For auto-carry-over: **first planned date** and the number of carry-overs.
+- "Now" (task 8, 2026-11-29): **"Now" day** — the task is in "Now" only while this equals the task's date · a separate order per grouping (parts of day / spheres / projects / "Now and Later").
+- **Repeat** (#84, owner decisions of 2026-12-02): `repeat` is a rule or empty: `unit` (`day` · `week` · `month` · `year`), `every` (every N), `weekdays` (for weeks: 0 = Monday … 6 = Sunday), `monthDay` (for months: the day number; in a short month the last day), and an end — `until` (a date, inclusive) or `count` (N times). The task's date is the **start of the series**. `repeatDone` lists the days of completed occurrences, `repeatSkip` the days of occurrences moved to another day (as a one-off task). Future occurrences are not stored as copies; they are computed from the date (`platform/src/lib/repeat.ts`).
+  - The time of an occurrence is an ordinary "time per task" row for that task on that day.
+  - A skipped occurrence stays faded on its own day. Auto-carry-over does not touch a repeating task. A repeat does not light the dot above a future day.
+  - An edit (name, note, part of day, project, spheres, repeat) changes only future occurrences. If the series has a past, the old task ends the day before (`until`) with its completed occurrences and becomes "done", and the future becomes a new task with the edit. The split starts today, or tomorrow if today's occurrence is already marked, moved or has time recorded.
+  - The status of the repeating task itself is "open" while the series runs and "done" when its last occurrence is marked (or when marking finds the series already over), or when an edit split it. The status of an occurrence on Today comes from `repeatDone`, not from the task's status.
 
-**Новый день** начинается в 4 утра (29.11): до 4:00 «сегодня» — ещё вчерашний день.
+Computed, not stored:
 
-**Автоперенос** (при первом открытии в новый день): открытое дело с прошедшей датой → на сегодня, счётчик переносов +1; дело из «Сейчас» переезжает в «Любое время» и выходит из «Сейчас»; если с первой плановой даты прошло 7 дней и больше → дата снимается, дело уезжает в когда-нибудь. Если дату ставят вручную — первая плановая дата начинается заново.
+- **Inbox:** no spheres and no project.
+- **Someday:** no date.
+- A task may be in both. Once it gets a sphere or a project it leaves Inbox; once it gets a date it leaves Someday.
 
-### Время по делам
-Дело · день · минуты
+**A new day** starts at 04:00 (2026-11-29): before 04:00 "today" is still the previous day.
 
-Одна запись на дело в день: −15м / +15м и ручное «Затрачено» правят её. Отсюда счётчик дня «4ч 52м» и время по сферам. Таймер — в «Потом»; когда появится, будет писать в этот же ящик.
+**Auto-carry-over** (on the first open of a new day): an open task with a past date moves to today and its carry-over counter increases by one. A task in "Now" moves to "Any time" and leaves "Now". If seven days or more have passed since the first planned date, the date is removed and the task goes to Someday. If the date is set manually, the first planned date starts again.
 
-### Привычки
-- Название · сферы · проект (или нет) · часть дня · цвет · порядок · в архиве да/нет
-- **Тип:** да/нет · по времени · по разам · по количеству
-- **Направление:** создать / бросить
-- Дневная цель (число) · единица (для «по количеству»: км, л, шаги…) · дни недели
-- **Учитывать в балансе** (#151): да / нет. Выключают у привычек-обязанностей (например, таблеток) — тогда привычка не идёт ни в один расчёт баланса. Пусто — по направлению: «создать» — да, «бросить» — нет; у старых привычек поле пустое, данные не переписываются.
-- В коде (#80): `habits/<номер>` — `title`, `kind` (`yesno` · `time` · `count` · `amount`), `dir` (`build` — создать, `quit` — бросить), `goal`, `unit`, `step` (сколько добавляет тап; пусто — по умолчанию: 15 мин, 1 раз, у количества — ввод), `weekdays` (0 = пн … 6 = вс), `dayPart`, `color`, `sphereIds`, `projectId`, `archived`, `inBalance` (пусто — по направлению, #151), `order`, `orderS` · `orderP` · `orderN` (порядок в других группировках), `nowDay` (день, на который перетащена в «Сейчас»), `startDate` (день, с которого назначена), `endDate` (день, когда закончена; привычка видна по него включительно)
+### Time per task
+Task · day · minutes.
 
-### Отметки привычек
-Привычка · день · значение (минуты, разы, количество; для да/нет — 1) · срыв да/нет (для «бросить»)
+One record per task per day. "−15m / +15m" and the manual "Spent" field edit it. It is the source of the day counter ("4h 52m") and of time per sphere. A timer is in "Later"; when it exists it will write to the same box.
 
-Одна запись на привычку в день — повторная отметка правит её, а не плодит дубли. Отсюда тепловая карта и полоски недели.
+### Habits
 
-В коде (#80): `habitMarks/<привычка>_<день>` — `habitId`, `day`, `value`, `slip`. Номер собирается из привычки и дня, поэтому запись на привычку в день всегда одна. У «Бросить» со счётом `slip` ставится, когда `value` больше `goal`.
+- Name · spheres · project (or none) · part of day · color · order · archived yes/no.
+- **Type:** yes/no · by time · by count · by quantity.
+- **Direction:** build / quit.
+- Daily goal (a number) · unit (for "by quantity": km, l, steps…) · days of the week.
+- **Counts toward balance** (#151): yes / no. Turned off for duty-like habits (for example pills), so that the habit enters no balance calculation. Empty means follow the direction: "build" counts, "quit" does not. Existing habits leave the field empty and no data is rewritten.
+- In code (#80): `habits/<id>` with `title`, `kind` (`yesno` · `time` · `count` · `amount`), `dir` (`build`, `quit`), `goal`, `unit`, `step` (how much one tap adds; empty means the default: 15 minutes, 1 time, and input for quantity), `weekdays` (0 = Monday … 6 = Sunday), `dayPart`, `color`, `sphereIds`, `projectId`, `archived`, `inBalance` (empty follows the direction, #151), `order`, `orderS` · `orderP` · `orderN` (order in the other groupings), `nowDay` (the day the habit was dragged to "Now"), `startDate` (the day it is assigned from), `endDate` (the day it ended; the habit is visible up to and including it).
 
-### Заметки проекта
-Проект · дата · текст · фото (одно, или нет — ссылка на запись в «Фото») — решения 30.11, задача 9.4
+### Habit marks
+Habit · day · value (minutes, times, quantity; 1 for yes/no) · slip yes/no (for "quit").
 
-В тексте могут быть ссылки `obsidian://…` — в приложении показываются именем заметки и открываются тапом (так же в заметке дела и в видении проекта).
+One record per habit per day: marking again edits it instead of creating duplicates. It is the source of the heat map and the week strips.
 
-В коде (#4): `projectNotes/<номер>` — `projectId`, `date`, `text`, `photoId` (или `null`).
+In code (#80): `habitMarks/<habit>_<day>` with `habitId`, `day`, `value`, `slip`. The id is composed of the habit and the day, so there is always one record per habit per day. For a "quit" habit with a counter, `slip` is set when `value` exceeds `goal`.
 
-### Заметки дня
-Короткие записи в течение дня (#48, решения Марины 06.12): только текст, без сфер, проекта и даты в шторке. День — выбранный на «Сегодня», время — момент записи по часам Финляндии. Отдельно от дневника (#158), в дневник не попадают. Пишутся из «+» на «Сегодня» (третья кнопка «Заметка» в переключателе «Дело / Привычка / Заметка»), видны тихим блоком «Заметки дня» под итогом дня, свежая снизу. Правка — тапом по строке, удаление — «…» в шторке заметки (пометка `deletedAt`, как у всех записей). В хранилище — строками со временем в разделе `## Ursa App` дейлика; это мостик (#8).
+### Project notes
+Project · date · text · photo (one, or none — a reference to a record in "Photos") — decisions of 2026-11-30, task 9.4.
 
-В коде (#48): `dayLogs/<номер>` — `day`, `time` («14:32»), `text`.
+The text may contain `obsidian://…` links, shown by note name and opened by tap (the same in a task note and in a project vision).
 
-### Фото
-Сжатая на телефоне картинка, по одной записи на фото (`photos/<номер>`). Заметка хранит только ссылку на неё — так лента заметок грузится быстро, не таская картинки. Что делать с фото при отправке в хранилище — решается с мостиком (задача 13).
+In code (#4): `projectNotes/<id>` with `projectId`, `date`, `text`, `photoId` (or `null`).
 
-В коде (#4): `photos/<номер>` — `data` (сжатый JPEG/PNG/WebP), общие поля записи.
+### Day notes
+Short entries during the day (#48, owner decisions of 2026-12-06): text only, with no spheres, project or date in the sheet. The day is the one selected on Today, and the time is the moment of writing by the Finland clock. They are separate from the diary (#158) and never enter it. They are written from the "+" on Today (the third button, "Note", in the "Task / Habit / Note" switch) and shown in a quiet "Day notes" block under the day total, newest at the bottom. Edit by tapping a row; delete through "…" in the note sheet (a `deletedAt` mark, like all records). In the vault they become timed lines in the `## Ursa App` section of the daily note, which is the bridge's job (#8).
 
-Из них — лента «только заметки» и строки в «## Лог» проекта.
+In code (#48): `dayLogs/<id>` with `day`, `time` ("14:32"), `text`.
 
-### Дневник
-Одна запись на день (#158): день · текст · настроение (1–5 или пусто — на будущее, #159) · ♡ «любимый день» · фото (пусто — на будущее, #160, ссылка на запись в «Фото», как у заметки проекта).
+### Photos
+An image compressed on the phone, one record per photo (`photos/<id>`). A note keeps only a reference to it, so that the notes feed loads quickly without carrying images. What to do with photos when sending to the vault is decided with the bridge (task 13).
 
-Номер записи — сам день, поэтому вторая запись в тот же день правит первую, а не плодит дубли. День считается с 4:00, как везде. Удаление — пометка `deletedAt`; новая запись в этот день снимает пометку и начинается с чистого листа.
+In code (#4): `photos/<id>` with `data` (compressed JPEG/PNG/WebP) and the common record fields.
 
-В коде (#158): `diary/<день>` — `day` (совпадает с номером), `text`, `mood` (или `null`), `fav`, `photoId` (или `null`).
+The "notes only" feed and the lines in the project's log grow from these.
 
-### Настройки
-Тема: A / B / C (по умолчанию B) · группировка «Сегодня» и день, когда её выбрали (утром снова части дня) · показывать оценку да/нет · первый запуск пройден · когда последний раз нажато «Скачать всё» · версия схемы
+### Diary
+One record per day (#158): day · text · mood (1–5 or empty — for the future, #159) · ♡ "favorite day" · photo (empty — for the future, #160, a reference to a record in "Photos", as with a project note).
 
-### Ящик на отправку
-Что: сделанное или отменённое дело → «## Лог» проекта · достигнутый этап → «## Лог» проекта · заметка → «## Лог» проекта · проект · дело, этап или заметка · текст на момент отправки · дата · когда доставлено (или ещё нет)
+The record's id is the day itself, so a second entry on the same day edits the first instead of creating a duplicate. The day counts from 04:00, as everywhere. Deletion is a `deletedAt` mark; a new entry on that day removes the mark and starts from a clean page.
 
-Текст на момент отправки нужен, чтобы при правке мостик нашёл свою строку в логе и узнал, не меняли ли её руками.
+In code (#158): `diary/<day>` with `day` (equal to the id), `text`, `mood` (or `null`), `fav`, `photoId` (or `null`).
 
-Зеркала (открытые дела в проекте, план в дейлике) через ящик не идут — мостик пересобирает их из данных, см. [Договорённость мостика (Ursa App)](bridge-agreement.md).
+### Settings
+Theme: A / B / C (B by default) · the Today grouping and the day it was chosen (the next morning it returns to parts of the day) · show rating yes/no · first run completed · when "Download everything" was last pressed · schema version.
 
-### Бэкапы
-Слоты `h00`–`h23` (раз в час) и `d00`–`d29` (раз в день): время, версия схемы, полная копия всех ящиков. Пишутся только после настоящей загрузки и только если данные не пустые; не чаще раза в 2 минуты.
+### Outbox
+What: a completed or cancelled task → the project's log · a reached milestone → the project's log · a note → the project's log · project · task, milestone or note · text at the time of sending · date · when delivered (or not yet).
 
-## Как ящики лежат в облаке артефакта (задача 3, 28.11)
+The text at the time of sending lets the bridge find its own line in the log after an edit and tell whether it was changed by hand.
 
-> **С 30.11 приложение на сервере** (`ursa.sansart.me`, база SQLite, одна запись — до 8 МБ). Пределы артефакта ниже больше не действуют; раскладка «одна вещь — одна запись» и бэкапы частями остались прежними. Переход на PostgreSQL и бэкапы вне сервера — задача #18.
+Mirrors (open tasks in a project, the plan in the daily note) do not pass through the outbox: the bridge rebuilds them from the data. See [bridge-agreement.md](bridge-agreement.md).
 
-- Пределы облака: одна запись — до 256 КБ, всего записей — до 25 000
-- Сферы, проекты, этапы, дела, привычки, заметки, ящик на отправку — **по одной записи на вещь**: `tasks/<номер>`, `projects/<номер>`…
-- Время по делам — **одна запись на месяц** (`timeLogs/2026-11`), внутри — по дням; иначе за пару лет упрёмся в 25 000
-- Отметки привычек — по записи на привычку в день: `habitMarks/<привычка>_<день>` (задача #80; на сервере предела в 25 000 записей нет, а так отметка правится одной записью). Ящик `habitLogs` остался в списке пустым — для старых файлов
-- Настройки — `settings/main`
-- Бэкапы — ящик `backups`: шапка слота (`h00`–`h23`, `d00`–`d29`: время, сколько записей, сколько частей) + части по 50 000 знаков. Шапка пишется последней, когда все части уже на месте; старые части после этого удаляются. Пустоту не бэкапим; не чаще раза в 2 минуты; дневной слот — первый бэкап дня
-- «Стереть всё» не трогает бэкапы и настройки
-- Claude читает облако напрямую (проверено 28.11 на `settings/main`) — так работает мостик на этапе артефакта
+### Backups
+Slots `h00`–`h23` (hourly) and `d00`–`d29` (daily): time, schema version, a full copy of all boxes. Written only after a real load and only if the data is not empty; at most once every two minutes.
 
-> **🤖 AI — на потом (Claude, 28.11.2026)**
-> Когда дел станет несколько тысяч, старые сделанные дела переезжать в помесячные архивные записи — чтобы приложение открывалось быстро и не упиралось в 25 000
+## How the boxes lived in the sandbox cloud (task 3, 2026-11-28)
 
-## Таблицы в Postgres (П2, 06.12.2026)
+> **Since 2026-11-30 the application runs on a server** (`ursa.sansart.me`, a SQLite database, one record up to 8 MB). The sandbox limits below no longer apply; the "one item — one record" layout and the chunked backups stayed the same. The move to PostgreSQL and off-server backups is issue #18.
 
-Новая платформа: схема `ursa`, описание — `platform/src/db/schema.ts`, миграции — `platform/drizzle/`. Имена колонок — `snake_case`.
+- Cloud limits: one record up to 256 KB, at most 25,000 records in total.
+- Spheres, projects, milestones, tasks, habits, notes and the outbox are **one record per item**: `tasks/<id>`, `projects/<id>`…
+- Time per task is **one record per month** (`timeLogs/2026-11`), with days inside; otherwise 25,000 would be reached within a couple of years.
+- Habit marks are one record per habit per day: `habitMarks/<habit>_<day>` (task #80; the server has no 25,000-record limit, and a mark is edited as a single record). The `habitLogs` box stays in the list, empty, for old files.
+- Settings are `settings/main`.
+- Backups are the `backups` box: a slot header (`h00`–`h23`, `d00`–`d29`: time, number of records, number of parts) plus parts of 50,000 characters. The header is written last, when all parts are in place; old parts are deleted afterwards. Empty data is not backed up; at most once every two minutes; the daily slot is the first backup of the day.
+- "Erase everything" does not touch backups and settings.
+- The AI agent read the cloud directly (verified on 2026-11-28 on `settings/main`), which is how the bridge worked at the sandbox stage.
 
-| Ящик прототипа | Таблица | Что поменялось |
+> **Later.** When tasks number in the thousands, old completed tasks should move to monthly archive records, so that the application opens quickly and stays far from the 25,000-record limit.
+
+## PostgreSQL tables (P2, 2026-12-06)
+
+The new platform uses the schema `ursa`. It is described in `platform/src/db/schema.ts`, with migrations in `platform/drizzle/`. Column names are `snake_case`.
+
+| Prototype box | Table | What changed |
 | --- | --- | --- |
 | `spheres` | `spheres` | — |
-| `projects` | `projects` + `project_spheres` | сферы — отдельной таблицей с порядком (первая — главная); `links` — jsonb |
+| `projects` | `projects` + `project_spheres` | spheres in a separate table with an order (the first is the main one); `links` is jsonb |
 | `milestones` | `milestones` | — |
-| `tasks` | `tasks` + `task_spheres` | сферы — отдельной таблицей |
-| `timeLogs/<месяц>` | `time_entries` | одна строка на дело в день вместо помесячной записи |
-| `habits` | `habits` + `habit_spheres` | сферы — отдельной таблицей; `weekdays` — массив; новое `in_balance` (#151, может быть пустым) |
-| `habitMarks` | `habit_marks` | номер прежний (`<привычка>_<день>`), плюс запрет дублей на привычку в день |
+| `tasks` | `tasks` + `task_spheres` | spheres in a separate table |
+| `timeLogs/<month>` | `time_entries` | one row per task per day instead of a monthly record |
+| `habits` | `habits` + `habit_spheres` | spheres in a separate table; `weekdays` is an array; new `in_balance` (#151, may be null) |
+| `habitMarks` | `habit_marks` | the id is unchanged (`<habit>_<day>`), plus a ban on duplicates per habit per day |
 | `projectNotes`, `photos` | `project_notes`, `photos` | — |
-| `dayLogs` (новый ящик, #48) | `day_logs` | заметки дня; в прототипе ящика не было, старый пустой `notes` остаётся в `leftovers` |
-| `settings/main` | `settings` (строка `main`) | — |
+| `dayLogs` (a new box, #48) | `day_logs` | day notes; the prototype had no such box, and its old empty `notes` stays in `leftovers` |
+| `settings/main` | `settings` (the row `main`) | — |
 | `outbox` | `outbox` | — |
-| `notes`, `habitLogs` (пустые старые) | `leftovers` | всё, чему нет своей таблицы, переносится сюда как есть |
-| — | `sessions` | новое: сессии входа |
-| — | `diary` | новое (#158): запись дневника, номер — сам день |
+| `notes`, `habitLogs` (old, empty) | `leftovers` | everything without a table of its own is carried here as it is |
+| — | `sessions` | new: sign-in sessions |
+| — | `diary` | new (#158): a diary entry, the id is the day itself |
 
-Номера записей — строки из прототипа, при переносе не меняются. У каждой записи `created_at`, `updated_at`, `deleted_at` (удаление — пометка). Дни — тип `date`.
+Record ids are the prototype's strings and do not change on transfer. Every record has `created_at`, `updated_at` and `deleted_at` (deletion is a mark). Days use the `date` type.
 
-## Слой данных (П2.3, 06.12.2026)
+## Data layer (P2.3, 2026-12-06)
 
-Как экраны новой версии читают и пишут записи — одинаково для всех экранов, код в `platform/src/data/`.
+How the screens of the new version read and write records, identically for every screen. The code is in `platform/src/data/`.
 
-- **Чтение:** `useCollection("spheres")` — все записи коллекции, включая помеченные «удалено» (фильтрует экран, как в прототипе). На сервере загружается заранее (`loader` + `collectionQuery`), страница приходит уже с данными.
-- **Запись:** `const { save, remove } = useRecords("spheres")`; `save({ id, title })` — правка части полей или новая запись, `remove(id)` — пометка `deletedAt`, запись не стирается. «Создано» и «изменено» ставит только сервер.
-- **Сверка, как в прототипе:** вместе с записью уходит «изменено», которое видел экран. На сервере новее — запись не меняется, экран показывает свежую и тост «Эту запись уже поменяли на другом устройстве — показываю свежую, повтори правку».
-- **Сразу видно:** правка появляется на экране до ответа сервера; ошибка — откат и тост «Не получилось сохранить: запись (код: …)».
-- **Перечитывание:** при возврате в приложение, не чаще раза в 15 секунд; «потянуть вниз» — `refreshAll(queryClient)` (на «Сегодня» его нет: там жест открывает сводку дня, а открытие сводки перечитывает устаревшие данные — решение Марины 13.12). Живой синхронизации нет, как в прототипе.
-- **Облако не ответило** при загрузке — плашка `<CloudNotice>`, смотреть можно, запись не уходит (тост «Облако не на связи…»).
-- **Вход истёк** — сервер отвечает 401, приложение само уходит на страницу входа.
-- **Проверка входа:** каждая запись проверяется Zod-схемой своей коллекции в `platform/src/data/collections.ts`; лишние или неверные поля — отказ (код `invalid`). Наружу уходит только короткий код ошибки, подробности — в лог сервера.
-- **Новая коллекция для экрана:** добавить строку в `collections` (таблица + схема `createInsertSchema(...).omit(серверные поля).strict()`), тест на проверку полей. Связи «многие ко многим» (сферы дела, проекта, привычки) экран добавит вместе со своей коллекцией.
+- **Reading:** `useCollection("spheres")` returns all records of the collection, including those marked deleted (the screen filters them, as in the prototype). On the server it is loaded in advance (`loader` + `collectionQuery`), so the page arrives with its data.
+- **Writing:** `const { save, remove } = useRecords("spheres")`. `save({ id, title })` edits some fields or creates a record, and `remove(id)` sets a `deletedAt` mark without erasing the record. "Created" and "updated" are set only by the server.
+- **Conflict check, as in the prototype:** together with a record goes the "updated" value the screen has seen. If the server has a newer one, the record is not changed, and the screen shows the fresh one and a toast ("This record was already changed on another device — showing the fresh one, repeat your edit").
+- **Instant feedback:** an edit appears on screen before the server answers. On error it is rolled back and a toast says "Could not save: record (code: …)".
+- **Refetching:** when returning to the application, at most once every 15 seconds. "Pull down" calls `refreshAll(queryClient)` (on Today it is absent: there the gesture opens the day summary, and opening the summary refetches stale data — owner decision of 2026-12-13). There is no live synchronization, as in the prototype.
+- **The cloud did not respond** on load: the `<CloudNotice>` strip appears, viewing is possible, and no write is sent (a toast says the cloud is unavailable).
+- **Sign-in expired:** the server answers 401 and the application goes to the sign-in page by itself.
+- **Input validation:** every record is checked by the Zod schema of its collection in `platform/src/data/collections.ts`. Extra or wrong fields are rejected (code `invalid`). Only a short error code is returned to the client; details go to the server log.
+- **A new collection for a screen:** add a line to `collections` (a table + a schema `createInsertSchema(...).omit(server fields).strict()`) and a test for field validation. Many-to-many links (spheres of a task, a project or a habit) are added by the screen together with its collection.
 
-## Файл «Скачать всё»
+## The "Download everything" file
 
-Один файл: версия схемы · когда выгружено · все ящики целиком (кроме бэкапов). «Загрузить из файла» читает его же: сначала показывает, сколько записей каких добавится или обновится, потом сливает по номерам — свежая правка побеждает, ничего не затирается.
+One file: schema version · export time · all boxes in full (except backups). "Upload from file" reads the same file. It first shows how many records of each kind will be added or updated, then merges by id: the fresher edit wins and nothing is overwritten.
 
-В новой версии (П5.13) тот же файл собирает и читает `platform/src/lib/snapshot.ts` и `platform/src/server/snapshot.ts` (слияние в базу — `snapshot-apply.ts`, значения из файла → колонки — `snapshot-values.ts`). Время по делам в файле по-прежнему помесячное (`timeLogs`), в базе — строка на дело в день. Настройки в файл входят, но «Загрузить» их не затирает — как в прототипе. «Стереть всё» не трогает настройки. Заметки дня (#48) лежат в файле отдельным ящиком `dayLogs`; запись с неверным временем или пустым текстом при загрузке пропускается.
+In the new version (P5.13) the same file is produced and read by `platform/src/lib/snapshot.ts` and `platform/src/server/snapshot.ts` (merging into the database in `snapshot-apply.ts`, mapping file values to columns in `snapshot-values.ts`). Time per task is still monthly in the file (`timeLogs`) and one row per task per day in the database. Settings are part of the file, but "Upload" does not overwrite them, as in the prototype. "Erase everything" does not touch settings. Day notes (#48) are a separate box `dayLogs` in the file; a record with an invalid time or empty text is skipped on upload.
 
-> **🤖 AI — что проверить при сборке (Claude, 27.11.2026)**
-> - ~~Сколько весит полная копия в одном бэкапе и есть ли у облака артефакта предел на размер записи~~ — узнал 28.11: у облака артефакта одна запись — до 256 КБ, всего записей — до 25 000. Значит, в задаче 3: (1) бэкап делить на части, (2) отметки привычек и время по делам собирать по месяцам в одну запись (иначе за пару лет упрёмся в 25 000). Модель для Marmar не меняется — меняется только, как ящики лежат внутри облака
-> - Можно ли загружать обложки проектов прямо в артефакт или пока только ссылкой — задача 9
+> **Checks recorded during the build**
+> - The sandbox cloud allows one record up to 256 KB and at most 25,000 records in total (found on 2026-11-28). So in task 3 backups are split into parts, and habit marks and time per task are gathered monthly into one record. The data model does not change; only how the boxes lie inside the cloud.
+> - Whether project covers can be uploaded straight into the sandbox or only by link was resolved in task 9.

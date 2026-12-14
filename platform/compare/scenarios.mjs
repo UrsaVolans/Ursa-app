@@ -157,7 +157,7 @@ const openHabit = async (p, t) => {
 };
 const noteCard = (p, text) => click(p, p.getByText(text).first());
 
-// Не снимаются и не сравниваются: долгий тап проверяет Марина на iPhone (#203). Шаг сценария ставит
+// Не снимаются и не сравниваются: the long tap is checked by the owner on an iPhone (#203). Шаг сценария ставит
 // отметку у привычки и меняет данные (каждый прогон +1 000 шагов), а синтетический touchstart новая
 // версия (pointer events) не принимает.
 export const NOT_COMPARED = new Set(["28-habit-mark"]);

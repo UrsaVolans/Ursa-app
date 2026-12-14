@@ -1,78 +1,78 @@
-# Агенты в Урсе (MCP)
+# Agent Access (MCP)
 
-MCP — общий стандарт, по которому агенты (Claude, ChatGPT, Codex и другие) подключаются к приложениям. У Урсы это один адрес: `https://ursa.sansart.me/mcp`. Задача — [#177](../../../issues/177), права агентов — [#43](../../../issues/43), архив дел — [#272](../../../issues/272).
+MCP is a common standard through which AI agents (Claude, ChatGPT, Codex and others) connect to applications. Ursa exposes a single address: `https://ursa.sansart.me/mcp`. Related issues: [#177](../../../issues/177) (the task), [#43](../../../issues/43) (agent permissions), [#272](../../../issues/272) (task archive).
 
-Вход устроен так же, как в [Tonaris](https://github.com/zunhdev/tonaris) у Дениса: по OAuth. Никаких ключей копировать не нужно.
+Sign-in uses OAuth. No keys have to be copied.
 
-## Как подключить агента
+## Connecting an agent
 
-1. Дай агенту адрес `https://ursa.sansart.me/mcp` (он есть в Урсе: Настройки → «Агенты»).
-2. Агент откроет в браузере страницу Урсы. Войди своим паролем.
-3. Выбери доступ и нажми «Подключить».
+1. Give the agent the address `https://ursa.sansart.me/mcp` (it is shown in the application: Settings → "Agents").
+2. The agent opens an Ursa page in the browser. Sign in with your password.
+3. Choose the access level and click "Connect".
 
-Где вставлять адрес:
+Where to paste the address:
 
-- **Claude** (сайт и приложение): открыть [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → Add → Custom → Web.
-- **Claude Code:** `claude mcp add --transport http ursa https://ursa.sansart.me/mcp`, потом в сессии `/mcp` → Authenticate.
+- **Claude** (website and app): open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → Add → Custom → Web.
+- **Claude Code:** `claude mcp add --transport http ursa https://ursa.sansart.me/mcp`, then in a session run `/mcp` → Authenticate.
 - **ChatGPT:** `chatgpt.com/plugins` → Add.
-- **Codex:** `codex mcp add ursa --url https://ursa.sansart.me/mcp`, потом `codex mcp login ursa`.
+- **Codex:** `codex mcp add ursa --url https://ursa.sansart.me/mcp`, then `codex mcp login ursa`.
 
-**Отключить:** Настройки → «Агенты» → «Отключить». Действует сразу. Чтобы поменять доступ, отключи агента и подключи заново.
+**Disconnecting:** Settings → "Agents" → "Disconnect". It takes effect immediately. To change the access level, disconnect the agent and connect it again.
 
-Кодовым агентам, которые пишут саму Урсу, доступ не даём: настоящие данные им не нужны.
+Coding agents that develop Ursa itself are not given access: they do not need real data.
 
-## Два режима
+## Two modes
 
-| | Только читать | Читать и менять |
+| | Read only | Read and write |
 | --- | --- | --- |
-| Смотреть дела, привычки, проекты, сферы | да | да |
-| Добавить дело, отметить сделанным, перенести | нет | да |
-| Отметить привычку | нет | да |
-| Убрать дело в архив и вернуть оттуда | нет | да |
-| Стереть что-нибудь насовсем | нет | нет |
+| View tasks, habits, projects, spheres | yes | yes |
+| Add a task, mark it done, reschedule it | no | yes |
+| Mark a habit | no | yes |
+| Archive a task and restore it | no | yes |
+| Erase anything permanently | no | no |
 
-По умолчанию на странице согласия выбрано «Только читать».
+"Read only" is preselected on the consent page.
 
-Агент может архивировать и возвращать дела, стирать — нет. Архив — та же пометка «удалено», что ставит «Удалить» в приложении: дело пропадает из «Сегодня», «Входящих», проекта и поиска, но запись остаётся в базе со всеми полями. Возврат ставит дело на прежнее место — тот же день, проект и сферы. Архив проектов и привычек агенту недоступен.
+An agent can archive and restore tasks but cannot erase them. Archiving is the same "deleted" mark that "Delete" sets in the application: the task disappears from Today, Inbox, the project and search, but the record stays in the database with all its fields. Restoring puts the task back in its former place: the same day, project and spheres. Archiving projects and habits is not available to agents.
 
-| Инструмент | Что делает |
+| Tool | What it does |
 | --- | --- |
-| `get_day` | дела и привычки на день |
-| `get_inbox` | «Входящие» и «Когда-нибудь» |
-| `search_tasks` | дела по словам, периоду и статусу (до 100); с `archived: true` — только архив, сначала убранные последними |
-| `list_projects`, `get_project` | все проекты и один целиком |
-| `list_spheres` | сферы жизни |
-| `add_task` | новое дело *(только в режиме «читать и менять»)* |
-| `set_task_done` | отметить сделанным или открыть снова *(то же)* |
-| `move_task` | перенести на другой день, в проект или сферу *(то же)* |
-| `mark_habit` | отметить привычку за день *(то же)* |
-| `archive_task` | убрать дело в архив *(то же)* |
-| `restore_task` | вернуть дело из архива *(то же)* |
+| `get_day` | Tasks and habits for a day |
+| `get_inbox` | Inbox and Someday |
+| `search_tasks` | Tasks by words, period and status (up to 100); with `archived: true` only the archive, most recently archived last |
+| `list_projects`, `get_project` | All projects, and one project in full |
+| `list_spheres` | Spheres of life |
+| `add_task` | A new task *(read-and-write mode only)* |
+| `set_task_done` | Mark a task done or reopen it *(same)* |
+| `move_task` | Move to another day, project or sphere *(same)* |
+| `mark_habit` | Mark a habit for a day *(same)* |
+| `archive_task` | Move a task to the archive *(same)* |
+| `restore_task` | Restore a task from the archive *(same)* |
 
-Картинки не отдаются.
+Images are not returned.
 
-## Настройка сервера
+## Server configuration
 
-В Dokploy у приложения должна быть переменная `URSA_AUTH_SECRET` — случайная строка не короче 32 символов. Ею зашифрован ключ, которым Урса подписывает токены. Без неё само приложение работает, а агентов подключить нельзя.
+The Dokploy application needs the variable `URSA_AUTH_SECRET`, a random string of at least 32 characters. It encrypts the key with which Ursa signs tokens. Without it the application works, but agents cannot be connected.
 
-Адрес по умолчанию — `https://ursa.sansart.me`; другой задаётся переменной `URSA_URL`.
+The default address is `https://ursa.sansart.me`; another one is set with the variable `URSA_URL`.
 
-## Для Дениса: что проверить
+## Security review notes
 
-**Как устроено** (те же части, что в Tonaris)
+**How it works**
 
-- Better Auth 1.7.30: `mcp()`, `cimd()`, `jwt()`; клиенты регистрируются по CIMD, запасной путь — DCR (не больше 20 регистраций в час с адреса) ([`oauth.ts`](../platform/src/server/oauth.ts)).
-- Токен доступа — JWT на час, привязан к `/mcp`; токен обновления — 30 дней, меняется при каждом обновлении.
-- На каждый запрос проверяется, что согласие не отозвано; права — пересечение согласия и токена ([`mcp.ts`](../platform/src/server/mcp.ts)).
-- Инструменты записи регистрируются только для режима «читать и менять».
+- Better Auth 1.7.30: `mcp()`, `cimd()`, `jwt()`. Clients register through CIMD, with DCR as a fallback (at most 20 registrations per hour from one address) ([`oauth.ts`](../platform/src/server/oauth.ts)).
+- The access token is a JWT valid for one hour and bound to `/mcp`. The refresh token lasts 30 days and changes on every refresh.
+- Every request checks that the consent has not been revoked. Permissions are the intersection of the consent and the token ([`mcp.ts`](../platform/src/server/mcp.ts)).
+- Write tools are registered only for the "read and write" mode.
 
-**Отличия от Tonaris**
+**Specifics**
 
-- Пользователь один, вход — прежний пароль Урсы. Сессию Better Auth на час открываем из кода и только после проверки обычной сессии.
-- Из эндпоинтов библиотеки наружу открыты только `authorize`, `token`, `revoke`, `register`, `jwks` и `.well-known`. Согласие принимает наша страница.
-- Подтверждений на отдельные действия нет: стирать агент не может вовсе, а дело из архива возвращается одним вызовом `restore_task`.
-- Журнала изменений нет: в логе сервера — имя агента, название инструмента и номер записи, которую он меняет.
+- There is a single user, and sign-in uses the application's existing password. A one-hour Better Auth session is opened from code, and only after an ordinary session has been verified.
+- Of the library's endpoints only `authorize`, `token`, `revoke`, `register`, `jwks` and `.well-known` are exposed. The consent page is the application's own.
+- There are no confirmations for individual actions: an agent cannot erase at all, and a task is restored from the archive with a single `restore_task` call.
+- There is no change journal. The server log records the agent name, the tool name and the id of the record being changed.
 
-**Дневника здесь нет.** Решение Марины 06.12: прежде чем агенты смогут его читать, нужны журнал чтений в настройках, смена ключей и проверка сервера (SSH, файрвол) с Денисом.
+**The diary is not exposed.** Decision of 2026-12-06: before agents can read it, the application needs a read journal in settings, key rotation and a server review (SSH, firewall).
 
-**Ещё стоит помнить:** всё, что агент прочитал, попадает к тому, кто этого агента делает (Anthropic, OpenAI и т. д.). А резервных копий базы пока нет ([#266](../../../issues/266)): до них ошибку агента в режиме «читать и менять» придётся исправлять руками.
+**Also keep in mind.** Whatever an agent reads reaches the provider of that agent. There are no database backups yet ([#266](../../../issues/266)): until they exist, a mistake made by an agent in "read and write" mode has to be corrected by hand.
