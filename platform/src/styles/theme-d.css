@@ -38,6 +38,12 @@
   flex-direction: column;
 }
 
+/* Раздел с панелью появляется без проявления: пока предок полупрозрачен, стеклу не видно
+   неба, и панель показывается неразмытой — на iPhone это заметно (#387) */
+[data-skin="D"] [data-slot="view"][data-enter]:has([data-slot="panel"], [data-panel]) {
+  animation: none;
+}
+
 /* Небо — картинка за всем экраном на всех экранах с панелью. Слоем position: fixed:
    background-attachment: fixed iPhone не умеет. */
 [data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel]))::before {
