@@ -1,5 +1,5 @@
 // Task card on Today — matches taskCard() in app/js/today.js.
-// −15м / +15м / "…" controls live in the sheet (P5.5); tapping the card opens the sheet.
+// "−15м" / "+15м" / "…" controls live in the sheet (P5.5); tapping the card opens the sheet.
 // Repeat (#84): ⟳ beside the title; skipped occurrence is dimmed without strikethrough.
 // Notes have three variants in Settings (Variant 2, lib/variants.ts → taskNotes):
 // current — tongue below card; A — two lines inside task; B — icon with tap popover.

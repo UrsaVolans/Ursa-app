@@ -75,8 +75,8 @@ export function TodayHeader({
           </Round>
         </MenuTrigger>
         {/*
-          align=end → правый край по кнопке режима. Отрицательный offset двигает меню
-          вправо к шестерёнке (прототип .modepop right:0) → x 100–370 при ширине 390.
+          align=end aligns right edge to mode button. Negative offset shifts the menu
+          right toward the gear button (prototype .modepop right:0) → x 100–370 at 390 px width.
         */}
         <MenuContent label="Группировка дел" alignOffset={-alignToGear}>
           <MenuRadioGroup value={mode} onValueChange={(v) => onModeChange(v as GroupMode)}>
