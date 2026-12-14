@@ -1,5 +1,5 @@
-// «Когда» в шторке дела (#330, из task-sheet.tsx): повтор, «Сегодня / Завтра / Без даты / С датой»
-// (календарь — showPicker, #94) и часть дня. Состояние — в task-sheet.tsx.
+// "Когда" (When) section in task sheet (#330, from task-sheet.tsx): repeat, "Сегодня / Завтра / Без даты / С датой"
+// (native calendar via showPicker, #94) and part of day. State lives in task-sheet.tsx.
 import { useRef } from "react";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
@@ -38,14 +38,14 @@ export function WhenBlock({
   onRepeat,
 }: {
   repeat: RepeatRule | null;
-  /** От какого дня считать подпись повтора. */
+  /** Anchor day for the repeat label. */
   repeatStart: Day;
-  /** Открыт раз серии с повтором — дату не выбираем. */
+  /** Opening a single occurrence of a repeating series — date cannot be changed. */
   inSeries: boolean;
   when: WhenKey;
   date: Day | null;
   part: PartKey;
-  /** Какая кнопка только что нажата — у неё раскрывается подпись. */
+  /** Button just pressed — expands its short label. */
   grow: string | null;
   onWhen: (key: Exclude<WhenKey, "custom">) => void;
   onDate: (date: Day | null) => void;
@@ -170,7 +170,7 @@ function IconChip({
       aria-label={label}
       className={cn(
         "flex min-h-btn-m flex-none items-center justify-center gap-0 rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-        // Отступ у выбранного тот же, px-sp-5: в прототипе .chips .chip.icchip сильнее .icchip[aria-pressed] (#294).
+        // Keep selected padding at px-sp-5: in prototype, .chips .chip.icchip overrides .icchip[aria-pressed] (#294).
         pressed && "bg-sel text-white",
         grow && pressed && "data-grow",
         className,

@@ -1,10 +1,10 @@
-// Время в шторке дела (#330, из task-sheet.tsx): «−15м · затрачено · +15м» и ввод часов и минут (#295).
+// Time block in task sheet (#330, from task-sheet.tsx): "−15м · spent · +15м" and hour/minute input (#295).
 import { fmtMin } from "~/lib/format";
 import { cn } from "~/lib/utils";
 
 type SetDelta = (update: (d: number) => number) => void;
 
-/** Три кнопки времени в верхней строке шторки. */
+/** Three time buttons in the top row of the sheet. */
 export function TimeChips({
   spent,
   baseSpent,
@@ -14,13 +14,13 @@ export function TimeChips({
   onToggle,
   setDelta,
 }: {
-  /** Минуты за день с добавкой. */
+  /** Total minutes for the day including current delta. */
   spent: number;
-  /** Минуты, уже записанные за день. */
+  /** Minutes already saved for the day. */
   baseSpent: number;
-  /** Записанное время загрузилось — до этого время не правится (#335). */
+  /** True once saved time is loaded — prevents edits before load (#335). */
   ready: boolean;
-  /** Время не загрузилось. */
+  /** Failed to load saved time. */
   failed: boolean;
   open: boolean;
   onToggle: () => void;
@@ -71,7 +71,7 @@ export function TimeChips({
   );
 }
 
-/** Ввод часов и минут под верхней строкой. */
+/** Hour and minute input row below the top buttons. */
 export function TimeFields({
   spent,
   baseSpent,
@@ -85,7 +85,7 @@ export function TimeFields({
     <div
       id="task-time"
       data-slot="ttime"
-      // Как .hm в прототипе: снизу 6 px отступа внутри строки и без внешнего (#295).
+      // Matches .hm in prototype: 6 px bottom padding inside the row and no outer margin (#295).
       className="flex items-center gap-sp-3 px-sp-1 pt-sp-2 pb-sp-3"
     >
       <input
