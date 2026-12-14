@@ -16,7 +16,7 @@ const TODAY = "2026-12-10";
 const AT = new Date("2026-12-10T09:00:00Z");
 const daily: RepeatRule = { unit: "day", every: 1 };
 
-/** Выдуманное дело. */
+/** Fictitious task fixture. */
 function task(extra: Partial<Row<"tasks">> = {}): Row<"tasks"> {
   return {
     id: "t1",
@@ -45,7 +45,7 @@ function task(extra: Partial<Row<"tasks">> = {}): Row<"tasks"> {
   };
 }
 
-/** Запись дела как есть — как draftOf: без серверных полей. */
+/** Task record stripped of server timestamps (matches draftOf). */
 function base(t: Row<"tasks">): Draft<"tasks"> {
   const { createdAt: _c, updatedAt: _u, deletedAt: _d, ...rest } = t;
   return rest;
@@ -61,11 +61,11 @@ const form = (extra: Partial<TaskSheetFields> = {}): TaskSheetFields => ({
   ...extra,
 });
 
-// Другие дела того же дня: место в конце части дня — после order 5.
+// Other tasks on the same day: appending to end of day part places after order 5.
 const others = [task({ id: "o1", order: 5 }), task({ id: "o2", dayPart: "day", order: 9 })];
 
-describe("запись по «Готово»", () => {
-  test("новое дело — в конец части дня, с чистым автопереносом", () => {
+describe("saving via Done", () => {
+  test("new task appends to end of day part with zero carriedCount", () => {
     const d = taskDraft({
       editing: null,
       form: form({ title: "Купить хлеб", note: "  к ужину ", projectId: "" }),
@@ -90,13 +90,13 @@ describe("запись по «Готово»", () => {
     expect(d.repeat).toBeUndefined();
   });
 
-  test("новое дело в «Сейчас» — отметка дня; без даты отметки нет", () => {
+  test("new task in Now sets nowDay; dateless task leaves nowDay null", () => {
     const args = { editing: null, id: "n1", tasks: others, day: TODAY, startNow: true };
     expect(taskDraft({ ...args, form: form() }).nowDay).toBe(TODAY);
     expect(taskDraft({ ...args, form: form({ date: null }) }).nowDay).toBe(null);
   });
 
-  test("правка без смены дня и части — место и автоперенос те же", () => {
+  test("editing without changing date or part preserves order and carriedCount", () => {
     const t = task();
     const d = taskDraft({
       editing: t,
@@ -114,7 +114,7 @@ describe("запись по «Готово»", () => {
     });
   });
 
-  test("смена даты — новое место и автоперенос с нуля", () => {
+  test("changing date moves to end of target day part and resets carriedCount", () => {
     const t = task();
     const d = taskDraft({
       editing: t,
@@ -128,7 +128,7 @@ describe("запись по «Готово»", () => {
     expect(d.carriedCount).toBe(0);
   });
 
-  test("дело становится повторяющимся: без даты — с этого дня; сделанное — сделанный первый раз", () => {
+  test("making task repeating: dateless starts today; done task becomes first done occurrence", () => {
     const done = task({ status: "done", doneAt: AT, date: "2026-12-09" });
     const d = taskDraft({
       editing: done,
@@ -149,17 +149,17 @@ describe("запись по «Готово»", () => {
   });
 });
 
-describe("правка серии с повтором", () => {
+describe("editing repeating series", () => {
   const series = task({ repeat: daily, date: "2026-12-01" }) as Row<"tasks"> & {
     repeat: RepeatRule;
     date: string;
   };
 
-  test("ничего не поменялось", () => {
+  test("detects no changes", () => {
     expect(seriesEdit(series, form({ repeat: daily }), true).changed).toBe(false);
   });
 
-  test("название, сферы или правило — поменялось", () => {
+  test("title, spheres, or rule changes flag dirty state", () => {
     expect(seriesEdit(series, form({ title: "Полить сад", repeat: daily }), true).changed).toBe(
       true,
     );
@@ -169,7 +169,7 @@ describe("правка серии с повтором", () => {
     expect(changed).toBe(true);
   });
 
-  test("пустое название оставляет старое, заметка без пробелов по краям", () => {
+  test("empty title keeps previous title; note whitespace is trimmed", () => {
     const { fields } = seriesEdit(
       series,
       form({ title: "", note: " полив ", repeat: daily }),
@@ -183,7 +183,7 @@ describe("правка серии с повтором", () => {
     });
   });
 
-  test("на месте: другая часть дня — новое место, та же — прежнее", () => {
+  test("in-place: changed part gets new order; unchanged part keeps order", () => {
     const args = {
       base: base(series),
       task: series,
@@ -200,7 +200,7 @@ describe("правка серии с повтором", () => {
     expect(moved).toMatchObject({ status: "open", doneAt: null, repeat: daily });
   });
 
-  test("на месте: серия кончилась по новому правилу — сделана", () => {
+  test("in-place: series ending under updated rule becomes done", () => {
     const ended = { ...daily, until: "2026-12-05" };
     const d = seriesInPlaceDraft({
       base: base(series),
@@ -214,7 +214,7 @@ describe("правка серии с повтором", () => {
     expect(d).toMatchObject({ status: "done", doneAt: AT });
   });
 
-  test("деление: прошлое у старого дела, будущее — новое дело с правкой", () => {
+  test("split: history stays on old task; future moves to new edited task", () => {
     const weekly: RepeatRule = { unit: "week", every: 1 };
     const plan = planRepeatEdit(series, weekly, TODAY);
     if (plan.kind !== "split") throw new Error("ожидалось деление");
@@ -249,7 +249,7 @@ describe("правка серии с повтором", () => {
     });
   });
 
-  test("деление: старая отметка «сделано» не перезаписывается", () => {
+  test("split: existing doneAt on old task is preserved", () => {
     const doneAt = new Date("2026-12-02T10:00:00Z");
     const t = { ...series, doneAt };
     const plan = planRepeatEdit(t, { unit: "week", every: 1 }, TODAY);
@@ -267,8 +267,8 @@ describe("правка серии с повтором", () => {
   });
 });
 
-describe("перенос на завтра", () => {
-  test("раз повтора: уходит из своего дня, на завтра — разовое дело", () => {
+describe("moving to tomorrow", () => {
+  test("repeating occurrence: leaves its day and creates one-off task for tomorrow", () => {
     const series = task({ repeat: daily, date: "2026-12-01", repeatDone: ["2026-12-02"] });
     const { skip, copy } = occurrenceMoveDrafts({
       base: base(series),
@@ -292,7 +292,7 @@ describe("перенос на завтра", () => {
     });
   });
 
-  test("обычное дело: завтра в конец своей части, «сейчас» не переходит", () => {
+  test("regular task: tomorrow at end of its part; Now does not carry over", () => {
     const t = task({ nowDay: TODAY });
     const d = tomorrowDraft(t, "2026-12-11", [
       ...others,
@@ -310,8 +310,8 @@ describe("перенос на завтра", () => {
   });
 });
 
-describe("минуты за день", () => {
-  test("добавка к записанному, от 0 до суток", () => {
+describe("daily minutes", () => {
+  test("applies delta on top of saved time, clamped from 0 to 24h", () => {
     expect(spentAfter(30, 15)).toBe(45);
     expect(spentAfter(10, -15)).toBe(0);
     expect(spentAfter(24 * 60 - 5, 15)).toBe(24 * 60);

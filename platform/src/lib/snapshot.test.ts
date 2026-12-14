@@ -12,8 +12,8 @@ import {
 
 const rec = (id: string, updatedAt: string) => ({ id, updatedAt, title: "дело" });
 
-describe("файл «Скачать всё»", () => {
-  test("чужой файл и слишком новая схема не читаются", () => {
+describe("Download everything file", () => {
+  test("foreign files and newer schema versions are rejected", () => {
     expect(readDump(null).ok).toBe(false);
     expect(readDump({ app: "Ursa App" }).ok).toBe(false);
     expect(readDump({ data: [] }).ok).toBe(false);
@@ -22,7 +22,7 @@ describe("файл «Скачать всё»", () => {
     if (!newer.ok) expect(newer.error).toBe("newer");
   });
 
-  test("слияние: новое добавить, свежее обновить, старое не трогать, битый номер — мимо", () => {
+  test("merge: adds new, updates newer, keeps existing, skips malformed ids", () => {
     const dump = readDump({
       data: {
         tasks: [
@@ -52,12 +52,12 @@ describe("файл «Скачать всё»", () => {
     expect(planTotal(plan)).toBe(5);
   });
 
-  test("пустое и уже загруженное — разные подсказки", () => {
+  test("empty and duplicate uploads produce distinct messages", () => {
     expect(planTotal({ add: 0, upd: 0, same: 0, bad: 0 })).toBe(0);
     expect(planTotal({ add: 0, upd: 0, same: 2, bad: 0 })).toBe(2);
   });
 
-  test("время по делам собирается в месяц и разбирается обратно", () => {
+  test("task minutes pack into monthly logs and unpack back", () => {
     const logs = timeLogsFromEntries([
       {
         taskId: "t1",
@@ -96,7 +96,7 @@ describe("файл «Скачать всё»", () => {
     ]);
   });
 
-  test("имя файла как в прототипе", () => {
+  test("filename matches prototype", () => {
     expect(exportFileName(new Date(2026, 11, 8, 15, 4))).toBe("ursa-app-2026-12-08.json");
   });
 });

@@ -1,5 +1,5 @@
-// Записи шторки дела без экрана (#330): что уходит на сервер по «Готово», при правке серии
-// с повтором (#84) и при переносе на завтра. Сохраняет и показывает тосты — task-sheet-actions.ts.
+// Pure task-sheet persistence logic (#330): builds records saved on "Готово" (Done),
+// series edits (#84), and moving to tomorrow. Execution and toasts live in task-sheet-actions.ts.
 import type { Draft, Row } from "~/data/collections";
 import type { Day } from "./dates";
 import {
@@ -14,10 +14,10 @@ import { nextOrderInPart } from "./task-sheet";
 import type { PartKey } from "./today-board";
 
 type TaskDraft = Draft<"tasks">;
-/** Дела, среди которых ищется место в конце части дня. */
+/** Existing tasks used to find the append position at the end of a day part. */
 type OrderTasks = Parameters<typeof nextOrderInPart>[0];
 
-/** Поля формы шторки. title — уже без пробелов по краям. */
+/** Sheet form fields; `title` is already trimmed. */
 export type TaskSheetFields = {
   title: string;
   note: string;
@@ -28,8 +28,8 @@ export type TaskSheetFields = {
 };
 
 /**
- * Запись нового или правленого дела (не серии). Новое место в части дня — если дело новое
- * или сменились часть дня или дата. Дело с повтором начинается с даты дела, без даты — с day.
+ * Build payload for a new or edited regular task. Assigns new end-of-part order when
+ * creating or changing part/date. Repeating tasks anchor at task date, or `day` if dateless.
  */
 export function taskDraft({
   editing,
@@ -43,9 +43,9 @@ export function taskDraft({
   form: TaskSheetFields;
   id: string;
   tasks: OrderTasks;
-  /** День, на котором открыта шторка. */
+  /** Day on which the sheet was opened. */
   day: Day;
-  /** Новое дело сразу в «Сейчас» (режим now). */
+  /** Create task directly in "Сейчас" (Now mode). */
   startNow: boolean;
 }): TaskDraft {
   const { date, part: dayPart } = form;
@@ -72,12 +72,12 @@ export function taskDraft({
     orderN: editing?.orderN ?? null,
   };
   if (form.repeat) {
-    // Дело становится повторяющимся: начало серии — его дата (без даты — этот день).
+    // Task becomes repeating: series starts at its date (or this day if dateless).
     draft.repeat = cleanRule(form.repeat);
     draft.date = date ?? day;
     draft.firstPlannedDate = draft.date;
     if (editing?.status === "done") {
-      // Сделанное дело — сделанный первый раз серии.
+      // A previously done task becomes the first completed occurrence of the series.
       draft.status = "open";
       draft.doneAt = null;
       draft.repeatDone = editing.date ? [editing.date] : [];
@@ -86,12 +86,12 @@ export function taskDraft({
   return draft;
 }
 
-/** Что правится у будущих разов серии: название, заметка, часть дня, проект. */
+/** Fields applied to future occurrences of a repeating series: title, note, dayPart, project. */
 export type SeriesFields = Pick<TaskDraft, "title" | "note" | "dayPart" | "projectId">;
 
 /**
- * Правка серии с повтором: новые поля, правило после правки (null — «Без повтора»)
- * и поменялось ли что-нибудь вообще. sameSpheres — сферы те же, что при открытии.
+ * Prepare edits for a repeating series: updated fields, updated rule (null = no repeat),
+ * and whether anything actually changed. `sameSpheres` tracks unchanged sphere selection.
  */
 export function seriesEdit(
   task: Row<"tasks">,
@@ -115,7 +115,7 @@ export function seriesEdit(
   return { fields, rule, changed };
 }
 
-/** Серия без прошлого: правим само дело. Кончившаяся после правки названия не открывается снова. */
+/** Series without past occurrences: edit in place. Renaming a finished series keeps it closed. */
 export function seriesInPlaceDraft({
   base,
   task,
@@ -125,14 +125,14 @@ export function seriesInPlaceDraft({
   today,
   at,
 }: {
-  /** Запись дела как есть (draftOf). */
+  /** Task record stripped of server metadata (draftOf). */
   base: TaskDraft;
   task: Row<"tasks"> & { repeat: RepeatRule; date: Day };
   fields: SeriesFields;
   rule: RepeatRule | null;
   tasks: OrderTasks;
   today: Day;
-  /** Время отметки «сделано», если серия кончилась. */
+  /** Completion timestamp when series has ended. */
   at: Date;
 }): TaskDraft {
   const part = fields.dayPart as PartKey;
@@ -146,8 +146,8 @@ export function seriesInPlaceDraft({
 }
 
 /**
- * Деление серии: прошлое — у старого дела (серия кончилась, дело «сделано» целиком),
- * будущее — новое дело nextId с правкой. Обе записи сервер пишет одной транзакцией (#336).
+ * Split series: past remains on old task (series ended, task marked done overall),
+ * while future moves to a new `nextId` task with edits. Server writes both in one transaction (#336).
  */
 export function seriesSplitDrafts({
   base,
@@ -164,7 +164,7 @@ export function seriesSplitDrafts({
   fields: SeriesFields;
   nextId: string;
   tasks: OrderTasks;
-  /** Время отметки «сделано» у старого дела, если её ещё нет. */
+  /** Completion timestamp on old task, preserved if already set. */
   at: Date;
 }): { old: TaskDraft; next: TaskDraft } {
   return {
@@ -196,8 +196,8 @@ export function seriesSplitDrafts({
 }
 
 /**
- * «Перенести этот раз на завтра» у дела с повтором: раз уходит из своего дня (skip),
- * на завтра — разовое дело copyId (copy). Сначала пишется skip, потом copy.
+ * Move one occurrence of a repeating task to tomorrow: skips it on its original day (`skip`)
+ * and creates a one-off copy `copyId` (`copy`). Server persists `skip` before `copy`.
  */
 export function occurrenceMoveDrafts({
   base,
@@ -209,7 +209,7 @@ export function occurrenceMoveDrafts({
 }: {
   base: TaskDraft;
   task: Row<"tasks">;
-  /** День раза, который переносим. */
+  /** Day of the occurrence being moved. */
   day: Day;
   tomorrow: Day;
   copyId: string;
@@ -236,8 +236,8 @@ export function occurrenceMoveDrafts({
 }
 
 /**
- * «Перенести на завтра» у обычного дела. Как при смене даты (#331): в конец своей части дня
- * на завтра, а «сейчас» — отметка сегодняшнего дня, на завтра она не переходит.
+ * Move regular task to tomorrow. Matches date-change rules (#331): appends to end of its
+ * day part on tomorrow; "сейчас" is specific to today and does not carry over.
  */
 export function tomorrowDraft(task: Row<"tasks">, tomorrow: Day, tasks: OrderTasks): TaskDraft {
   return {
@@ -260,7 +260,7 @@ export function tomorrowDraft(task: Row<"tasks">, tomorrow: Day, tasks: OrderTas
   };
 }
 
-/** Минуты за день после добавки delta к уже записанным had: от 0 до суток (#335). */
+/** Total daily minutes after applying `delta` to `had`, clamped between 0 and 24 hours (#335). */
 export function spentAfter(had: number, delta: number): number {
   return Math.min(24 * 60, Math.max(0, had + delta));
 }
