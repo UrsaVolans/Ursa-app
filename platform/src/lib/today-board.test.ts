@@ -50,8 +50,8 @@ function task(extra: Partial<BoardTask> & { id: string }): BoardTask {
   };
 }
 
-describe("список дел дня", () => {
-  test("без удалённых, отменённых и неактивного проекта", () => {
+describe("day task list", () => {
+  test("excludes deleted, cancelled, and inactive-project tasks", () => {
     const list = tasksForDay(
       [
         task({ id: "ok" }),
@@ -66,7 +66,7 @@ describe("список дел дня", () => {
     expect(list.map((t) => t.id)).toEqual(["ok"]);
   });
 
-  test("дело с повтором (#84): раз в каждый день по расписанию, со своим статусом", () => {
+  test("repeating task (#84): scheduled occurrence per day with occurrence status", () => {
     const daily = task({
       id: "pills",
       date: "2026-12-01",
@@ -75,20 +75,20 @@ describe("список дел дня", () => {
       repeatSkip: ["2026-12-09"],
     });
     const on = (d: string) => tasksForDay([daily], projectMap, d, day);
-    // Сделанный раз в прошлом — сделан; пропущенный — гаснет; сегодня — открыт.
+    // Past done occurrence is done; past undone dims; today is open.
     expect(on("2026-12-07")[0]).toMatchObject({ date: "2026-12-07", status: "done" });
     expect(on("2026-12-07")[0]!.missed).toBeUndefined();
     expect(on("2026-12-06")[0]).toMatchObject({ status: "open", missed: true });
     expect(on(day)[0]).toMatchObject({ date: day, status: "open", repeatDay: day });
     expect(on(day)[0]!.missed).toBeUndefined();
-    // Перенесённый раз — не в свой день; до начала серии — нет.
+    // Skipped occurrence hides on its day; nothing before series start.
     expect(on("2026-12-09")).toEqual([]);
     expect(on("2026-11-30")).toEqual([]);
-    // Статус самой серии не важен: разы считаются по отметкам.
+    // Series overall status is ignored: occurrences follow repeatDone marks.
     expect(tasksForDay([{ ...daily, status: "done" }], projectMap, day, day)).toHaveLength(1);
   });
 
-  test("время раза повтора идёт в сферу дня (time_entries по делу и дню)", () => {
+  test("repeating occurrence minutes go to the day's sphere total (time_entries by task and day)", () => {
     const weekly = task({
       id: "yoga",
       date: "2026-12-01",
@@ -101,7 +101,7 @@ describe("список дел дня", () => {
     expect(out.orphans).toEqual([]);
   });
 
-  test("части дня и порядок", () => {
+  test("day parts and order", () => {
     const groups = partGroups([
       task({ id: "e1", dayPart: "evening", order: 2 }),
       task({ id: "m1", dayPart: "morning", order: 1 }),
@@ -115,8 +115,8 @@ describe("список дел дня", () => {
   });
 });
 
-describe("группировки П5.6", () => {
-  test("по сферам: «Без сферы» всегда; порядок сфер", () => {
+describe("groupings P5.6", () => {
+  test("by spheres: No sphere always present; sphere order preserved", () => {
     const groups = groupsFor(
       "spheres",
       [
@@ -134,7 +134,7 @@ describe("группировки П5.6", () => {
     expect(groups.find((g) => g.key === "s2")!.add).toEqual({ sphereIds: ["s2"] });
   });
 
-  test("по проектам: «Без проекта» всегда", () => {
+  test("by projects: No project always present", () => {
     const groups = groupsFor(
       "projects",
       [task({ id: "a", projectId: "p1" }), task({ id: "b" })],
@@ -149,7 +149,7 @@ describe("группировки П5.6", () => {
     expect(groups[0]!.add).toEqual({ projectId: "p1" });
   });
 
-  test("Сейчас / Потом: сделанные в конце Потом (#126)", () => {
+  test("Now / Later: completed tasks move to end of Later (#126)", () => {
     expect(isNow(task({ id: "x", nowDay: day }))).toBe(true);
     expect(isNow(task({ id: "y", nowDay: "2026-12-07" }))).toBe(false);
 
@@ -169,11 +169,11 @@ describe("группировки П5.6", () => {
     expect(groups.map((g) => g.key)).toEqual(["now", "later"]);
     expect(groups[0]!.items.map((t) => t.id)).toEqual(["now1"]);
     expect(groups[1]!.dim).toBe(true);
-    // сделанные — в конце «Потом» (#126)
+    // completed tasks sit at the end of Later (#126)
     expect(groups[1]!.items.map((t) => t.id)).toEqual(["later1", "later2", "now-done"]);
   });
 
-  test("dropPatch — части, now, проект, сферы", () => {
+  test("dropPatch — day parts, now, project, spheres", () => {
     const t = task({ id: "t", sphereIds: ["s1", "s2"], projectId: "p1", date: day });
     expect(dropPatch("parts", "evening", "morning", t, day)).toEqual({ dayPart: "evening" });
     expect(dropPatch("now", "now", "later", t, day)).toEqual({ nowDay: day });
@@ -188,8 +188,8 @@ describe("группировки П5.6", () => {
   });
 });
 
-describe("итог дня и #118", () => {
-  test("сумма и сферы только у дел в списке дня", () => {
+describe("day total and #118", () => {
+  test("total and sphere breakdown count listed day tasks only", () => {
     const tasks = [
       task({ id: "a", sphereIds: ["s1"], dayPart: "day" }),
       task({ id: "b", sphereIds: ["s2"], status: "done" }),
@@ -207,7 +207,7 @@ describe("итог дня и #118", () => {
     expect(out.orphans).toEqual([]);
   });
 
-  test("время вне списка — бледные строки с причиной", () => {
+  test("off-list time appears as muted orphan rows with reasons", () => {
     const tasks = [
       task({ id: "moved", date: "2026-12-09", sphereIds: ["s1"] }),
       task({ id: "nodate", date: null }),
@@ -222,7 +222,7 @@ describe("итог дня и #118", () => {
       { taskId: "deleted", day, minutes: 20 },
       { taskId: "cancel", day, minutes: 7 },
       { taskId: "frozen", day, minutes: 3 },
-      { taskId: "ghost", day, minutes: 4 }, // записи дела уже нет
+      { taskId: "ghost", day, minutes: 4 }, // task record no longer exists
       { taskId: "live", day, minutes: 30 },
     ];
     const out = dayTotal(day, entries, tasks, spheres, projectMap);
@@ -239,7 +239,7 @@ describe("итог дня и #118", () => {
   });
 });
 
-describe("счётчик группы vs itemDoneOn (П5.12 / #200)", () => {
+describe("group counter vs itemDoneOn (P5.12 / #200)", () => {
   function habit(extra: Partial<BoardHabit> & { id: string }): BoardHabit {
     return {
       itemKind: "habit",
@@ -286,17 +286,17 @@ describe("счётчик группы vs itemDoneOn (П5.12 / #200)", () => {
     slip: true,
   };
 
-  test("«бросить» без срыва: в счётчике сделано, itemDoneOn — нет", () => {
+  test("quit habit without slip counts as done in group counter, not itemDoneOn", () => {
     const marks = [waterMark];
     expect(itemDoneForCount(sugar, day, marks)).toBe(true);
     expect(itemDoneOn(sugar, day, marks)).toBe(false);
     expect(itemDoneForCount(water, day, marks)).toBe(false);
-    // Как «Любое время 1/2» в прототипе
+    // Matches "Любое время 1/2" in prototype
     const items = [sugar, water];
     expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(1);
   });
 
-  test("срыв у «бросить» → 0/2 в счётчике", () => {
+  test("quit habit with slip counts as 0/2 in group counter", () => {
     const marks = [waterMark, slipMark];
     expect(itemDoneForCount(sugar, day, marks)).toBe(false);
     const items = [sugar, water];
@@ -304,7 +304,7 @@ describe("счётчик группы vs itemDoneOn (П5.12 / #200)", () => {
   });
 });
 
-describe("карточка серии в проекте и «Входящих» (#334)", () => {
+describe("series card in Project and Inbox (#334)", () => {
   const series = task({
     id: "r",
     date: "2026-12-01",
@@ -312,7 +312,7 @@ describe("карточка серии в проекте и «Входящих» 
     repeatDone: ["2026-12-01"],
   });
 
-  test("дата — сегодняшний раз, статус остаётся статусом серии", () => {
+  test("card date is today's occurrence while status keeps series status", () => {
     const card = listCard(series, day);
     expect([card.date, card.repeatDay, card.repeatStart, card.status]).toEqual([
       day,
@@ -323,13 +323,13 @@ describe("карточка серии в проекте и «Входящих» 
     expect(cardDone(card)).toBe(false);
   });
 
-  test("сегодняшний раз отмечен — карточка зачёркнута, серия открыта", () => {
+  test("when today's occurrence is marked done, card shows strikethrough while series stays open", () => {
     const card = listCard({ ...series, repeatDone: [day] }, day);
     expect(cardDone(card)).toBe(true);
     expect(card.status).toBe("open");
   });
 
-  test("разовое дело и кончившаяся серия — как есть", () => {
+  test("single task and finished series stay unchanged", () => {
     const one = task({ id: "o" });
     expect(listCard(one, day)).toBe(one);
     const over = { ...series, status: "done" };
