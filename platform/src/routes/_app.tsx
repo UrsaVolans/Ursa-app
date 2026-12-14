@@ -1,8 +1,8 @@
-// Каркас приложения (П5.1, #189): колонка шириной с телефон, разделы, нижняя панель,
-// «потянуть вниз». Образец — app/index.html, app/js/nav.js, app/css/base.css.
-// Открытый экран — это адрес страницы, поэтому после перезагрузки он тот же (#55),
-// а запуск с иконки на экране «Домой» открывает «Сегодня» (start_url — «/»).
-// Первый запуск «С чего начнём» (П5.2) — здесь, как boot.js: на любом разделе.
+// App shell (P5.1, #189): phone-width column, sections, bottom bar, pull-to-refresh.
+// Reference: app/index.html, app/js/nav.js, app/css/base.css.
+// Active screen lives in the URL, so reloads stay on the same screen (#55),
+// while launching from Home Screen opens "Сегодня" (Today, start_url = "/").
+// First-run onboarding sheet (P5.2) runs here across any section, matching boot.js.
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
 import { useState } from "react";
 import { OnboardGate } from "~/components/spheres/onboard";
@@ -20,20 +20,20 @@ export const Route = createFileRoute("/_app")({
   component: Shell,
 });
 
-/** Раздел по адресу: экран проекта — свой раздел, но в панели подсвечены «Проекты». */
+/** Active section from route: project screen has its own route, while bottom bar highlights Projects. */
 function useView(): string {
   const matches = useMatches();
   return matches.at(-1)?.staticData?.view ?? "today";
 }
 
-// «Потянуть вниз» работает везде, кроме «Дневника» (как PTR_VIEWS в прототипе) и «Сегодня»:
-// там тот же жест открывает сводку дня, а данные обновляются сами (owner decision of 2026-12-13)
+// Pull-to-refresh applies everywhere except Diary (matching PTR_VIEWS in prototype) and Today:
+// on Today, pulling down opens the day summary while data refreshes automatically.
 const PULL_VIEWS = new Set(["menu", "habits", "habit", "projects", "project", "spheres", "sphere"]);
 
 function Shell() {
   const view = useView();
-  // Анимацию появления не запускаем при первом показе после загрузки (#86):
-  // она включается с первого перехода в другой раздел и остаётся включённой.
+  // Skip section entrance animation on initial load after SSR (#86):
+  // enables after the first navigation to another section and stays enabled afterward.
   const [prev, setPrev] = useState(view);
   const [moved, setMoved] = useState(false);
   if (prev !== view) {
@@ -58,7 +58,7 @@ function Shell() {
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
-    /** Раздел приложения — для появления и «потянуть вниз» */
+    /** App section key used for entrance animation and pull-to-refresh */
     view?:
       | "today"
       | "menu"

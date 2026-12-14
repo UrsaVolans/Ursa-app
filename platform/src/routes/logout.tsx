@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { clearedCookie, deleteSession, isHttps, requestToken } from "~/server/auth";
 import { endOwnerSessions } from "~/server/oauth";
 
-// Выход: стираем сессию в базе и cookie в браузере, дальше — снова вход.
-// Только POST, как в прототипе: обычная ссылка не должна выкидывать из приложения.
+// Sign-out: deletes DB session and clears cookie, then redirects to login.
+// POST-only matching prototype so regular link prefetches cannot sign out the user.
 export const Route = createFileRoute("/logout")({
   server: {
     handlers: {

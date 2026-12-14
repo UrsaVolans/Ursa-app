@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { handleMcp } from "~/server/mcp";
 
-// Вход для агентов (#177). Пропуск проверяет handleMcp: ключ в заголовке, не cookie.
+// MCP entrypoint for agents (#177). Authentication checked in handleMcp via Bearer token rather than cookie.
 export const Route = createFileRoute("/mcp")({
   server: {
     handlers: {

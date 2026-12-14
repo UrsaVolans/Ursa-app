@@ -9,7 +9,7 @@ import { collectionQuery, useCollection } from "~/data/use-data";
 import { diaryYears } from "~/lib/diary";
 import { currentYear } from "~/lib/projects";
 
-// «Дневник» (#158): лента дней со свежим сверху, полоса годов как в «Проектах», запись дня и ♡.
+// Diary (#158): newest-first day feed, year strip matching Projects, daily entry, and ♡.
 export const Route = createFileRoute("/_app/diary")({
   staticData: { view: "diary" },
   loader: ({ context }) => context.queryClient.prefetchQuery(collectionQuery("diary")),

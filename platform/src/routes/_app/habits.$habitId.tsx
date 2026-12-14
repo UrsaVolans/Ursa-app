@@ -1,4 +1,4 @@
-// Страница привычки /habits/<id> (11.4, #6): серия, «N из M дней», тепловая карта. Образец — экран проекта.
+// Habit detail page /habits/<id> (11.4, #6): streak, "N of M days", heat map; modeled after the project screen.
 import { createFileRoute } from "@tanstack/react-router";
 import { HabitPage } from "~/components/habits/habit-page";
 import { collectionQuery } from "~/data/use-data";

@@ -8,8 +8,8 @@ import {
 } from "~/server/auth";
 import { clientIp, loginGuard } from "~/server/login-guard";
 
-// Страница входа — один в один с прототипом (server/login.html).
-// Форма обычная, без JavaScript: браузер сам отправляет пароль POST-запросом.
+// Sign-in page matching prototype 1:1 (server/login.html).
+// Plain HTML form without JavaScript: browser submits password directly via POST.
 
 const MESSAGES = {
   wrong: "Пароль не подошёл.",
@@ -22,7 +22,7 @@ type MessageCode = keyof typeof MESSAGES;
 const MAX_BODY = 10_000;
 const FAIL_PAUSE_MS = 800;
 
-// Куда вернуться после входа. Только на подключение агента (#177) — на чужой адрес нельзя.
+// Post-login redirect target: allowed only for agent OAuth flow (#177), never arbitrary URLs.
 const NEXT = /^\/oauth\/login\?[\x21-\x7e]*$/;
 const safeNext = (value: unknown): string | undefined =>
   typeof value === "string" && NEXT.test(value) ? value : undefined;
@@ -94,7 +94,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { e, next } = Route.useSearch();
-  // Страница входа в прототипе своя, отдельная — всегда в цветах темы B, какая бы тема ни была.
+  // Prototype login page has its own standalone look — always uses theme B colors regardless of active theme.
   return (
     <main
       data-skin="B"

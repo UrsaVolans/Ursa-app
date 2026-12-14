@@ -1,4 +1,4 @@
-// «Меню» (#332): вкладка вместо «Дневника» — плитки разделов и настройки.
+// Menu (#332): bottom-bar tab replacing Diary — section tiles and settings.
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuScreen } from "~/components/menu/menu-screen";
 

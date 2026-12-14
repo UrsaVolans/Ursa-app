@@ -3,7 +3,7 @@ import { SphereScreen } from "~/components/spheres/sphere-screen";
 import { collectionQuery } from "~/data/use-data";
 import { taskSpheresQuery } from "~/data/use-today-board";
 
-// Экран сферы (#5): шапка, видение, активность, проекты по годам; правка — в «…». Открывается тапом по сфере в «Сферах».
+// Sphere screen (#5): header, vision, activity, projects by year; edit under "…". Opened by tapping a sphere in Spheres.
 export const Route = createFileRoute("/_app/spheres/$sphereId")({
   staticData: { view: "sphere" },
   loader: ({ context }) =>

@@ -19,7 +19,7 @@ import {
   type ProjView,
 } from "~/lib/projects";
 
-// «Проекты»: список, годы, шторка настроек (П5.8, #196). Образец — app/js/projects.js.
+// Projects: list, year strip, settings sheet (P5.8, #196). Reference: app/js/projects.js.
 export const Route = createFileRoute("/_app/projects/")({
   staticData: { view: "projects" },
   loader: ({ context }) =>
@@ -58,7 +58,7 @@ function Projects() {
   return (
     <section aria-label="Проекты">
       <CloudNotice colls={["projects", "spheres"]} />
-      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">
           <h1>Проекты</h1>

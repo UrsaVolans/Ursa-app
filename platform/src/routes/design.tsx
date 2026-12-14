@@ -5,14 +5,14 @@ import { cn } from "~/lib/utils";
 import { ComponentsDemo } from "./-design-components";
 import { IconsDemo } from "./-design-icons";
 
-// Страница-образец дизайн-системы (П3, П3.1, П3.2): компоненты, значки и токены в темах A и D.
-// The owner compares it with the prototype. Адрес — /design, только после входа.
+// Design-system showcase page (P3, P3.1, P3.2): components, icons, and tokens across themes A and D.
+// Accessible at /design only after signing in.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
   component: DesignPage,
 });
 
-// Классы пишем целиком (а не собираем из кусочков) — так Tailwind их находит.
+// Write full Tailwind class names verbatim (never assemble dynamically) so Tailwind detects them.
 const COLORS: [string, string][] = [
   ["ink", "bg-ink"],
   ["ink2", "bg-ink2"],
