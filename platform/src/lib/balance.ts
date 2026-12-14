@@ -1,13 +1,13 @@
-// Расчёты баланса сфер (#150): общие для карточки сферы, долей, ритма, колеса и экрана сферы (#5).
-// Концепция — docs/design-spec.md, «Баланс сфер (06.12)». Только чистые функции: записи берёт
-// экран через слой данных (useCollection) и передаёт сюда; дела — уже со своими sphereIds.
+// Sphere balance calculations (#150): shared across sphere card, shares, rhythm, wheel, and sphere screen (#5).
+// Concept: docs/design-spec.md (Sphere balance). Pure functions only: screens fetch
+// records via the data layer (useCollection) and pass them here; tasks already carry sphereIds.
 //
-// Что засчитывается (общее правило):
-// - сферы — у самого дела (task_spheres), не у проекта; дело из проекта считается один раз;
-// - привычка — только с inBalance !== false (#151); «бросить» — только с явным inBalance: true;
-// - привычка с числом — одна штука в день, если значение > 0; «по времени» — ещё и минуты;
-// - дела и привычки без сферы — строка `none` в долях;
-// - архивная сфера в прошлых периодах — своей строкой, в текущем её нет.
+// What counts (general rules):
+// - spheres belong to the task itself (task_spheres), not the project; a project task counts once;
+// - habits count only when inBalance !== false (#151); "quit" requires explicit inBalance: true;
+// - count habits add 1 item per day when value > 0; timed habits also add minutes;
+// - tasks and habits without a sphere map to row `none` in shares;
+// - archived spheres keep a row in past periods and disappear in the current period.
 import { addDays, type Day, dayOf, diffDays, today, weekStart } from "./dates";
 import {
   habitOnDay,
@@ -18,7 +18,7 @@ import {
 } from "./habits";
 import type { TimeEntry } from "./today-board";
 
-/** Активный день: столько минут на дела сферы — уже активность, даже без сделанного дела. */
+/** Active day threshold: this many minutes on a sphere's tasks counts even without completion. */
 export const ACTIVE_MINUTES = 15;
 
 export const NO_SPHERE = "none";
@@ -30,12 +30,12 @@ export type BalanceTask = {
   doneAt?: Date | string | null;
   deletedAt?: Date | string | null;
   sphereIds: readonly string[];
-  /** Повтор (#84): есть правило — сделанные разы считаются по repeatDone, а не по статусу. */
+  /** Repeat (#84): when a rule exists, completed occurrences are taken from repeatDone rather than status. */
   repeat?: unknown;
   repeatDone?: readonly Day[] | null;
 };
 
-/** Привычка; inBalance — переключатель «Учитывать в балансе» (#151), пусто — по направлению. */
+/** Habit; inBalance maps to "Учитывать в балансе" (#151), or defaults by habit direction when unset. */
 export type BalanceHabit = HabitRecord & { inBalance?: boolean | null };
 
 export type BalanceSphere = {
@@ -51,26 +51,26 @@ export type BalanceData = {
   habits: readonly BalanceHabit[];
   habitMarks: readonly HabitMarkRecord[];
   spheres: readonly BalanceSphere[];
-  /** «Сегодня» по правилам Урсы; без него — сейчас. Тестам — своё. */
+  /** Ursa "today"; defaults to now. Overridden in tests. */
   today?: Day;
 };
 
 export type BalanceShare = {
-  /** id сферы или `none` — дела и привычки без сферы. */
+  /** Sphere id, or `none` for tasks and habits without a sphere. */
   id: string;
-  /** Минуты (дело в двух сферах — пополам, поэтому бывают дробные). */
+  /** Minutes (a task in two spheres splits evenly, so fractional values occur). */
   time: number;
-  /** Штуки: сделанные дела и дни отмеченных привычек (тоже бывают дробные). */
+  /** Items: done tasks and marked habit days (fractional when split across spheres). */
   count: number;
-  /** Доля в процентах, целая; у всех строк вместе — ровно 100. */
+  /** Integer percentage share; all rows sum to exactly 100. */
   share: number;
-  /** Сфера в архиве — показать серым (только в прошлых периодах). */
+  /** Archived sphere — rendered muted (past periods only). */
   archived?: true;
 };
 
-// ---------- Что и когда засчитывается ----------
+// ---------- What counts and on which day ----------
 
-/** День, на который засчитано сделанное дело: день дела, а у дела без даты — день отметки. */
+/** Day a completed task counts toward: task date, or completion day for dateless tasks. */
 export function taskDoneDay(t: BalanceTask): Day | null {
   if (t.deletedAt || t.status !== "done") return null;
   if (t.date) return t.date;
@@ -78,8 +78,8 @@ export function taskDoneDay(t: BalanceTask): Day | null {
 }
 
 /**
- * Все дни, на которые засчитано дело (#337): у дела с повтором — каждый сделанный раз своим днём
- * (статус серии не важен), у обычного — один день, как в taskDoneDay.
+ * All days a task counts toward (#337): repeating tasks credit each done occurrence on its day
+ * regardless of series status; regular tasks credit a single day per taskDoneDay.
  */
 export function taskDoneDays(t: BalanceTask): Day[] {
   if (t.deletedAt) return [];
@@ -88,7 +88,7 @@ export function taskDoneDays(t: BalanceTask): Day[] {
   return d ? [d] : [];
 }
 
-/** Учитывается ли привычка в балансе (#151): «бросить» — только если включили явно. */
+/** Whether a habit is included in sphere balance (#151): "quit" requires explicit enablement. */
 export function habitInBalance(h: BalanceHabit): boolean {
   if (h.deletedAt) return false;
   return h.dir === "quit" ? h.inBalance === true : h.inBalance !== false;
@@ -97,9 +97,9 @@ export function habitInBalance(h: BalanceHabit): boolean {
 type HabitDay = { minutes: number };
 
 /**
- * Что привычка дала за день: null — ничего. «Создать» — если отмечено больше нуля
- * («по времени» — ещё и минуты). «Бросить» (только с inBalance: true) — прошедший день
- * по расписанию без срыва; минут у «бросить» нет: это время на то, от чего отказываются.
+ * Habit contribution for a day: null means nothing. "Build" credits when value > 0
+ * (timed habits also credit minutes). "Quit" (with inBalance: true) credits every past
+ * scheduled day without a slip; no minutes are credited since quit habits do not track time.
  */
 function habitDay(
   h: BalanceHabit,
@@ -118,7 +118,7 @@ function habitDay(
 const daysBetween = (from: Day, to: Day): Day[] =>
   from > to ? [] : Array.from({ length: diffDays(from, to) + 1 }, (_, i) => addDays(from, i));
 
-/** Отметки по привычкам — чтобы habitOnDay не перебирал чужие. */
+/** Marks indexed by habit id so habitOnDay does not scan unrelated habits. */
 function marksByHabit(marks: readonly HabitMarkRecord[]) {
   const by = new Map<string, HabitMarkRecord[]>();
   for (const m of marks) {
@@ -130,10 +130,10 @@ function marksByHabit(marks: readonly HabitMarkRecord[]) {
   return by;
 }
 
-/** Одна единица активности: за день, у набора сфер, сколько минут и сколько штук. */
+/** Single unit of activity: day, spheres, minutes, and item count. */
 type Unit = { day: Day; sphereIds: readonly string[]; minutes: number; count: number };
 
-/** Всё, что засчитывается за дни from…to, — общий источник для долей, ритма и активного дня. */
+/** All credited entries for days from…to — shared source for shares, rhythm, and active days. */
 function units(from: Day, to: Day, data: BalanceData): Unit[] {
   const nowDay = data.today ?? today();
   const inRange = (d: Day) => d >= from && d <= to;
@@ -145,7 +145,7 @@ function units(from: Day, to: Day, data: BalanceData): Unit[] {
       if (inRange(d)) out.push({ day: d, sphereIds: t.sphereIds, minutes: 0, count: 1 });
     }
   }
-  // Минуты — из time_entries, как в итоге дня: день записи, а не день дела. Дело в архиве не считаем.
+  // Minutes come from time_entries by entry day (matching Day total). Archived tasks are ignored.
   for (const e of data.timeEntries) {
     if (e.deletedAt || e.minutes <= 0 || !inRange(e.day)) continue;
     const t = tasks.get(e.taskId);
@@ -156,7 +156,7 @@ function units(from: Day, to: Day, data: BalanceData): Unit[] {
   for (const h of data.habits) {
     if (!habitInBalance(h)) continue;
     const own = marks.get(h.id) ?? [];
-    // «Создать» — только дни с отметкой; «бросить» — каждый день периода (чистые дни без отметок).
+    // "Build": days with marks only; "quit": every day in range (clean days without slip marks).
     const days = h.dir === "quit" ? daysBetween(from, to) : own.map((m) => m.day).filter(inRange);
     for (const d of new Set(days)) {
       const got = habitDay(h, d, own, nowDay);
@@ -166,14 +166,14 @@ function units(from: Day, to: Day, data: BalanceData): Unit[] {
   return out;
 }
 
-// ---------- Активный день и ритм ----------
+// ---------- Active day and rhythm ----------
 
-/** Активные дни сферы за период: сделано дело, отмечена привычка или ≥ 15 минут на дела. */
+/** Active days of a sphere in a period: completed task, marked habit, or ≥ 15 task minutes. */
 export function balanceActiveDays(sphereId: string, from: Day, to: Day, data: BalanceData): Day[] {
   const done = new Set<Day>();
   const minutes = new Map<Day, number>();
   for (const u of units(from, to, data)) {
-    // Дело в двух сферах засчитывается обеим — целиком.
+    // A task in two spheres credits both in full.
     if (!u.sphereIds.includes(sphereId)) continue;
     if (u.count > 0) done.add(u.day);
     if (u.minutes > 0) minutes.set(u.day, (minutes.get(u.day) ?? 0) + u.minutes);
@@ -182,19 +182,19 @@ export function balanceActiveDays(sphereId: string, from: Day, to: Day, data: Ba
   return [...done].sort();
 }
 
-/** Активный ли день у сферы. */
+/** Whether a day is active for a sphere. */
 export function balanceActiveDay(sphereId: string, day: Day, data: BalanceData): boolean {
   return balanceActiveDays(sphereId, day, day, data).length > 0;
 }
 
-/** Ритм: сколько активных дней у сферы за период. */
+/** Rhythm: count of active days for a sphere in a period. */
 export function balanceRhythm(sphereId: string, from: Day, to: Day, data: BalanceData): number {
   return balanceActiveDays(sphereId, from, to, data).length;
 }
 
 /**
- * Вложенные минуты сферы по дням (экран сферы, #5): минуты на её дела и привычки «по времени».
- * Дело в двух сферах — каждой целиком, как в активном дне. Дней без минут в ответе нет.
+ * Sphere invested minutes by day (sphere screen, #5): minutes from its tasks and timed habits.
+ * Multi-sphere tasks give full minutes to each sphere (same as active days). Omits zero-minute days.
  */
 export function balanceMinutesByDay(
   sphereId: string,
@@ -210,9 +210,9 @@ export function balanceMinutesByDay(
   return out;
 }
 
-// ---------- Доли ----------
+// ---------- Shares ----------
 
-/** Целые проценты с суммой ровно 100: округляем вниз, остаток — самым большим дробным частям. */
+/** Integer percentages summing to 100 via largest-remainder rounding. */
 function toPercents(values: readonly number[]): number[] {
   const sum = values.reduce((a, b) => a + b, 0);
   if (sum <= 0) return values.map(() => 0);
@@ -229,15 +229,15 @@ function toPercents(values: readonly number[]): number[] {
 }
 
 /**
- * Доли за период: у каждой сферы минуты, штуки и доля — среднее из доли времени и доли штук.
- * Дело в двух сферах делится пополам (и минуты, и штука). Если за период нет минут
- * (или штук) — доля считается по тому, что есть. Сначала большие доли, `none` — в конце.
+ * Period shares: per sphere minutes, items, and share = average of time share and item share.
+ * Multi-sphere tasks split both minutes and item count in half. If a period lacks minutes or items,
+ * shares use the available dimension. Ordered largest share first, with `none` last.
  */
 export function balanceShares(from: Day, to: Day, data: BalanceData): BalanceShare[] {
   const nowDay = data.today ?? today();
   const current = to >= nowDay;
   const known = new Map(data.spheres.filter((s) => !s.deletedAt).map((s) => [s.id, s]));
-  // Архивная сфера в текущем периоде — как будто её нет: её часть уходит другим сферам дела.
+  // Archived sphere in the current period behaves as absent: its share goes to the task's other spheres.
   const counted = (id: string) => {
     const s = known.get(id);
     return !!s && !(current && s.archived);
@@ -281,7 +281,7 @@ export function balanceShares(from: Day, to: Day, data: BalanceData): BalanceSha
     );
 }
 
-// ---------- Которая подросла ----------
+// ---------- Grown sphere ----------
 
 function sphereMinutes(sphereId: string, from: Day, to: Day, data: BalanceData): number {
   let sum = 0;
@@ -290,10 +290,9 @@ function sphereMinutes(sphereId: string, from: Day, to: Day, data: BalanceData):
 }
 
 /**
- * Сфера, которая подросла за неделю (центр колеса): больше всего прибавила активных дней
- * против прошлой недели; при равенстве — где больше прибавилось минут. Никто не подрос —
- * та, у которой больше активных дней (при равенстве — больше минут). Никакой активности — null.
- * Неделя — календарная, с понедельника; weekDay — любой день этой недели.
+ * Sphere that grew most this week (wheel center): highest active-day gain over the previous week;
+ * ties break by minute gain. If none grew, picks the most active days (then minutes). Null if no activity.
+ * Weeks start on Monday; weekDay can be any day in that week.
  */
 export function balanceGrown(weekDay: Day, data: BalanceData): string | null {
   const mon = weekStart(weekDay);
@@ -323,7 +322,7 @@ export function balanceGrown(weekDay: Day, data: BalanceData): string | null {
       for (const key of keys) {
         if (key(x) !== key(top)) return key(x) > key(top) ? x : top;
       }
-      return top; // полное равенство — раньше по порядку сфер
+      return top; // exact tie — keep earlier in sphere order
     }, undefined);
 
   const grown = stats.filter((s) => s.dayGain > 0);
