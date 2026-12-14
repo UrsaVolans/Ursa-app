@@ -130,9 +130,9 @@ test("Include in balance (#151): defaults by type, disabled stays disabled after
   const sw = ed.getByRole("switch", { name: /^Учитывать в балансе/ });
   const dirBtn = (name: string) =>
     ed.getByRole("group", { name: "Направление" }).getByRole("button", { name, exact: true });
-  expect(await sw.getAttribute("aria-checked")).toBe("true"); // «создать» — включено
+  expect(await sw.getAttribute("aria-checked")).toBe("true"); // "create" — enabled
   await dirBtn("Бросить").click();
-  expect(await sw.getAttribute("aria-checked")).toBe("false"); // «бросить» — выключено
+  expect(await sw.getAttribute("aria-checked")).toBe("false"); // "quit" — disabled
   await dirBtn("Создать").click();
   expect(await sw.getAttribute("aria-checked")).toBe("true");
   await sw.click();
@@ -231,7 +231,7 @@ test("inputs >= 16px and no page errors", async () => {
     .locator('[data-slot="hbnum"]')
     .first()
     .evaluate((el) => el.getBoundingClientRect().height);
-  expect(hbnumH).toBeLessThan(40); // без min-height: --btn-m (прототип ~39.2)
+  expect(hbnumH).toBeLessThan(40); // no min-height: --btn-m (prototype ~39.2)
 
   // Count habit: ~16px between number and unit (gap + empty small.margin-right).
   await ed.getByRole("radio", { name: "По количеству", exact: true }).click();

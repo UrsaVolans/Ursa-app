@@ -45,7 +45,7 @@ afterAll(async () => {
 
 async function shot(name: string) {
   if (!SHOTS) return;
-  await page.waitForTimeout(400); // тост и появление раздела
+  await page.waitForTimeout(400); // toast and section transition
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
@@ -182,7 +182,7 @@ test("Archive in sheet moves habit to archive", async () => {
 
   // On Today, the habit remains visible through the archive day inclusive, then disappears tomorrow
   await backToToday();
-  await allHabits().waitFor(); // фильтр «Привычки» запомнен
+  await allHabits().waitFor(); // "Привычки" filter is remembered
   await selectTomorrow();
   expect(await todayCard(NAME).count()).toBe(0);
 }, 60_000);

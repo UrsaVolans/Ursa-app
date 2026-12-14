@@ -149,7 +149,7 @@ test("… opens habit settings sheet", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   expect(await ed.getByPlaceholder("Название привычки").inputValue()).toBe(TITLE);
-  expect(await ed.getByRole("switch", { name: /^В архив/ }).count()).toBe(1); // только в правке
+  expect(await ed.getByRole("switch", { name: /^В архив/ }).count()).toBe(1); // only in edit mode
   await page.keyboard.press("Escape");
   await ed.waitFor({ state: "detached" });
 }, 30_000);
