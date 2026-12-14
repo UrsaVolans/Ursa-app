@@ -1,4 +1,4 @@
-// Шторка «Входящие» (#195). Образец: #inbox в app/index.html + fillInbox в app/js/nav.js.
+// "Входящие" (Inbox) sheet (#195). Based on #inbox in app/index.html + fillInbox in app/js/nav.js.
 import { useMemo, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { TaskCard } from "~/components/today/task-card";
@@ -40,11 +40,11 @@ function writeSort(v: IbSort) {
   try {
     localStorage.setItem(IB_SORT_KEY, v);
   } catch {
-    /* приватный режим — только на экране */
+    /* private browsing — keep in memory only */
   }
 }
 
-/** Сумма CSS-токенов в px (для Radix alignOffset) — как в today-header (#228). */
+/** Sum of CSS tokens in px (for Radix alignOffset) — matches today-header (#228). */
 function tokenSumPx(a: string, b: string): number {
   if (typeof document === "undefined") return 0;
   const s = getComputedStyle(document.documentElement);
@@ -63,7 +63,7 @@ export function InboxSheet({
   onOpenTask: (task: BoardTask) => void;
 }) {
   const [sort, setSort] = useState<IbSort>(readSort);
-  // Сдвиг к «Закрыть»: btn-l + sp-5 → правый край меню у края экрана (прототип #ibSortPop).
+  // Offset toward Close: btn-l + sp-5 aligns menu right edge with screen edge (prototype #ibSortPop).
   const [alignToClose, setAlignToClose] = useState(0);
   const day = today();
   const board = useTodayBoard(day);
@@ -76,7 +76,7 @@ export function InboxSheet({
     [spheresQ.data],
   );
 
-  // Дело с повтором — своим сегодняшним или ближайшим разом (#334).
+  // Recurring task uses its today or nearest upcoming occurrence (#334).
   const items = useMemo(
     () =>
       board.tasks
@@ -184,7 +184,7 @@ export function InboxSheet({
   );
 }
 
-/** Сколько дел в шторке — для приглушения коробочки. */
+/** Count of tasks in Inbox — used to dim the inbox icon when empty. */
 export function useInboxCount(): number {
   const board = useTodayBoard(today());
   const spheresQ = useCollection("spheres");

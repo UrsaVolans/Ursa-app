@@ -1,4 +1,4 @@
-// Шторка создания/правки привычки (#habitEd) — app/js/habits.js (11.1).
+// Habit create/edit sheet (#habitEd) — app/js/habits.js (11.1).
 import { useMemo, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
@@ -49,7 +49,7 @@ export type HabitSheetTarget =
       sphereIds?: string[];
       projectId?: string | null;
       title?: string;
-      /** true — открыта из «+» на Сегодня (есть переключатель Дело/Привычка). */
+      /** true when opened from "+" on Today (shows Task/Habit switcher). */
       fromToday?: boolean;
     }
   | { mode: "edit"; habitId: string; day: Day };
@@ -63,14 +63,14 @@ export function HabitSheet({
 }: {
   target: HabitSheetTarget;
   onOpenChange: (open: boolean) => void;
-  /** Из «Привычка» → «Дело» при создании. */
+  /** Switch from "Привычка" (Habit) to "Дело" (Task) while creating. */
   onSwitchToTask?: (preset: {
     title: string;
     part: PartKey;
     sphereIds: string[];
     projectId: string | null;
   }) => void;
-  /** Из «Привычка» → «Заметка» при создании (#48). */
+  /** Switch from "Привычка" (Habit) to "Заметка" (Note) while creating (#48). */
   onSwitchToNote?: (preset: {
     title: string;
     part: PartKey;
@@ -116,7 +116,7 @@ function HabitSheetBody({
     sphereIds: string[];
     projectId: string | null;
   }) => void;
-  /** Из «Привычка» → «Заметка» при создании (#48). */
+  /** Switch from "Привычка" (Habit) to "Заметка" (Note) while creating (#48). */
   onSwitchToNote?: (preset: {
     title: string;
     part: PartKey;
@@ -180,8 +180,8 @@ function HabitSheetBody({
     return null;
   });
   const [archived, setArchived] = useState(() => !!editing?.archived);
-  // «Учитывать в балансе» (#151): null — не трогали, тогда по типу, как habitInBalance в lib/balance.ts:
-  // «создать» — да, «бросить» — нет. Старой привычке пустое поле не переписываем.
+  // "Учитывать в балансе" (Include in balance, #151): null if untouched, defaults by kind like
+  // habitInBalance in lib/balance.ts: yes for "create", no for "quit". Leave existing unset habits as-is.
   const [inBalance, setInBalance] = useState<boolean | null>(() => editing?.inBalance ?? null);
   const balanceOn = inBalance ?? dir !== "quit";
 
@@ -221,7 +221,7 @@ function HabitSheetBody({
   const close = () => onOpenChange(false);
 
   const onSave = async () => {
-    // Берём значения прямо из полей: Playwright fill иногда не успевает в state.
+    // Read values directly from DOM inputs: Playwright fill can race ahead of React state.
     const trimmed = (titleRef.current?.value ?? title).trim();
     if (!trimmed) {
       toast("Нужно название");
@@ -368,7 +368,7 @@ function HabitSheetBody({
         />
 
         <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Как считать</p>
-        {/* Без mb: расстояние до следующей подписи/строки — только её mt или padding .hm */}
+        {/* No mb: gap to next label/row comes solely from its mt or .hm padding */}
         <div className="flex flex-wrap gap-sp-4" role="radiogroup" aria-label="Тип привычки">
           {(Object.keys(HABIT_KINDS) as HabitKind[]).map((k) => (
             <button
@@ -405,7 +405,7 @@ function HabitSheetBody({
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
             />
-            {/* Пустой small при amount — как #hbUnitFix: gap+margin дают 16px до единицы */}
+            {/* Empty small tag with amount matches #hbUnitFix: gap+margin give 16px before unit */}
             <small className="text-tiny">
               {kind === "time" ? "мин" : kind === "count" ? "раз" : ""}
             </small>

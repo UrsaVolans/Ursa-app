@@ -1,6 +1,6 @@
-// Полоса дней «Сегодня» (П5.3): недели, переезжающая полоска, центр, догрузка у края, точки (#67).
-// Кружок дня — общий с календарём месяца (day-circle.tsx, #110); движение — общее с полосой годов (use-strip-motion.ts, #330).
-// Образец — app/js/today.js (renderDays, selectDay, scrollSelIntoCenter, extendDays).
+// Today day strip (P5.3): weeks, sliding active bar, centering, edge load-more, dots (#67).
+// Day circle is shared with the month calendar (day-circle.tsx, #110); motion is shared with the year strip (use-strip-motion.ts, #330).
+// Based on app/js/today.js (renderDays, selectDay, scrollSelIntoCenter, extendDays).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { plannedDaysQuery } from "~/data/planned-days";
@@ -14,19 +14,19 @@ function weeksBetween(from: Day, to: Day): Day[] {
   return out;
 }
 
-/** Догрузка — по неделе в сторону прокрутки. */
+/** Extend by one week toward the scroll direction. */
 function stepWeeks(r: StripRange<Day>, dir: -1 | 1): StripRange<Day> {
   return dir < 0 ? { from: addDays(r.from, -7), to: r.to } : { from: r.from, to: addDays(r.to, 7) };
 }
 
-/** Догружать, когда до края меньше 40 % ширины ленты. */
+/** Load more when within 40% of the strip width from an edge. */
 function weekEdgeGap(box: HTMLElement): number {
   return box.clientWidth * 0.4;
 }
 
 export function DayStrip({
   selected,
-  /** Увеличивается при тапе / «↶» — пульс и плавный переезд полоски */
+  /** Increments on tap / "↶" — triggers tap pulse and smooth pill slide */
   motionNonce,
   onSelect,
 }: {
@@ -41,7 +41,7 @@ export function DayStrip({
     to: addDays(mon, 14),
   }));
 
-  // Выбранный ушёл за край ленты — расширяем окно (как в прототипе).
+  // Expand the window if the selected day goes outside the strip bounds (matches prototype).
   if (mon < range.from || mon > range.to) {
     setRange({ from: addDays(mon, -14), to: addDays(mon, 14) });
   }

@@ -1,6 +1,6 @@
-// Сводка дня в шторке «Сегодня» (Variant 2): кольца «Дела» и «Привычки», серия, сделано за
-// неделю, баланс сфер за день. Всё по настоящим данным: счётчики — как у частей дня,
-// серия и неделя — lib/day-summary.ts, доли сфер — balanceShares (lib/balance.ts).
+// Day summary inside the Today sheet (Variant 2): Tasks and Habits rings, streak, week count,
+// and daily sphere balance. Computed from live records: counts match day parts, streak and week
+// come from lib/day-summary.ts, sphere shares come from balanceShares (lib/balance.ts).
 import { useMemo } from "react";
 import { useBalanceData } from "~/data/sphere-activity";
 import { balanceShares, NO_SPHERE } from "~/lib/balance";

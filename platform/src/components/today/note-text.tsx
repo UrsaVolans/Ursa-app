@@ -1,7 +1,7 @@
-// Заметка под делом: ссылки как в П2.1; текст можно выделить и скопировать (#46 / feedback.css).
+// Note under a task: links formatted as in P2.1; text can be selected and copied (#46 / feedback.css).
 import { linkSegments } from "~/lib/links";
 
-/** inline — текст внутри дела или всплывашки (Variant 2), без язычка под карточкой. */
+/** inline renders text inside a task or popover (Variant 2) without the note tongue below the card. */
 export function NoteText({ text, inline }: { text: string; inline?: boolean }) {
   const parts = linkSegments(text);
   if (!parts.length) return null;
