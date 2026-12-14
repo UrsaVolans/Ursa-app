@@ -105,6 +105,16 @@ test("долгое нажатие мышью и перетаскивание м�
     await page.mouse.move(x, y0 + ((y1 - y0) * i) / 8);
     await page.waitForTimeout(30);
   }
+  // Ждём кадр rAF в useLongPressReorder, который сдвигает соседнюю карточку и обновляет drag.to —
+  // иначе mouse.up() на медленном WebKit отменяет rAF до расчёта новой позиции (#386)
+  await page.waitForFunction(
+    () => {
+      const shifted = document.querySelectorAll<HTMLElement>("[data-sphere-card].is-shifting");
+      return [...shifted].some((el) => el.style.transform !== "");
+    },
+    undefined,
+    { timeout: 3000 },
+  );
   await page.mouse.up();
 
   // Порядок в DOM после отпускания и optimistic save
@@ -173,12 +183,19 @@ test("видение сферы: «Добавить видение» → што�
   expect(
     await vision.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(16);
+  const saveDone = page.waitForResponse(
+    (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
+  );
   await page.getByRole("button", { name: "Сохранить", exact: true }).click();
   await page.getByRole("heading", { level: 3, name: "Сфера", exact: true }).waitFor({
     state: "hidden",
   });
   await screen.locator('[data-slot="pjvision"]').getByText(VISION, { exact: true }).waitFor();
   expect(await screen.getByRole("button", { name: "Добавить видение" }).count()).toBe(0);
+
+  // Ждём, пока сохранение дойдёт до сервера, чтобы reload не оборвал запрос
+  await saveDone;
+  await page.waitForLoadState("networkidle");
 
   // После перезагрузки — на месте
   await page.reload();
@@ -314,8 +331,12 @@ test("проекты сферы: по годам, проект двух сфер
         .getAttribute("aria-pressed"),
     ).toBe("false");
     await page.getByPlaceholder("Название проекта").fill(FROM_PLUS);
+    const saveDone = page.waitForResponse(
+      (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
+    );
     await page.getByRole("button", { name: "Сохранить" }).click();
     await card(FROM_PLUS).waitFor();
+    await saveDone;
     await page.waitForLoadState("networkidle");
 
     const saved = await db<{ sphere_id: string }[]>`select ps.sphere_id from ursa.project_spheres ps

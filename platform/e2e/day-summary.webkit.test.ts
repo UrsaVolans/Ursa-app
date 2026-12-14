@@ -3,7 +3,7 @@
 // сводка запоминается, «потянуть, чтобы обновить» на «Сегодня» нет. WebKit, iPhone 390×844.
 // Пальцем — синтетические touch-события (в WebKit без iOS нельзя new Touch()): проверяем,
 // чей жест — шторки или прокрутки; саму прокрутку пальцем браузер в тесте не делает.
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -13,6 +13,21 @@ const HOLD_MS = 500;
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
+let firstTest = true;
+
+/** Сброс экрана к чистому состоянию: чтобы один упавший тест не ломал все следующие (#386). */
+async function resetToday() {
+  await page.mouse.up().catch(() => {});
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    localStorage.setItem("lifeapp.summaryHint", "1");
+    localStorage.removeItem("lifeapp.summaryOpen");
+  });
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="parts"]').waitFor();
+  await waitClosed();
+}
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -29,6 +44,15 @@ beforeAll(async () => {
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
 
+beforeEach(async () => {
+  // Первый тест проверяет подсказку при первом запуске — до записи summaryHint в localStorage
+  if (firstTest) {
+    firstTest = false;
+    return;
+  }
+  await resetToday();
+});
+
 afterAll(async () => {
   await browser?.close();
 });
@@ -38,7 +62,7 @@ const box = () => page.locator('[data-slot="summary-box"]');
 const scroller = () => page.locator('[data-slot="today-scroll"]');
 const height = async () => (await box().boundingBox())?.height ?? 0;
 
-/** Сводка раскрыта целиком: панель сдвинута на высоту сводки. */
+/** Сводка раскрыта целиком: панель сдвинута на высоту сводки и пружина доехала (will-change снят). */
 const waitOpen = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
@@ -47,7 +71,8 @@ const waitOpen = () =>
     return (
       b.offsetHeight > 0 &&
       Math.abs(b.offsetHeight - inner.offsetHeight) < 1 &&
-      Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1
+      Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1 &&
+      panel.style.willChange === ""
     );
   });
 /** Сводка закрыта: щели нет, панель на месте, пружина доехала (will-change снят). */
@@ -110,7 +135,10 @@ test("тянуть ручку вниз — открывается, вверх �
   const y = g.y + g.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(x, y + i * 30);
+  for (let i = 1; i <= 10; i++) {
+    await page.mouse.move(x, y + i * 30);
+    await page.waitForTimeout(16);
+  }
   expect(await height()).toBeGreaterThan(100);
   await page.mouse.up();
   await waitOpen();
@@ -121,7 +149,11 @@ test("тянуть ручку вниз — открывается, вверх �
   expect(g2.y).toBeGreaterThan(g.y + 100);
   await page.mouse.move(x, g2.y + g2.height / 2);
   await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(x, g2.y - i * 40);
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(x, g2.y - i * 40);
+    await page.waitForTimeout(16);
+  }
+  expect(await height()).toBeLessThan(100);
   await page.mouse.up();
   await waitClosed();
 }, 30_000);
@@ -152,9 +184,9 @@ test("пальцем: со списка у верха — шторка, из с�
   await swipe(x, card.y + card.height / 2, 320);
   await waitOpen();
   // Открытая сводка: вверх по списку — закрывается (карточки уехали под нижнюю панель,
-  // тянем за заголовок части дня — он тоже в списке)
+  // тянем за заголовок части дня — он тоже в списке). С запасом после первого шага pullClaim (-45 px)
   const head = (await page.locator('[data-slot="parthead"] h2').first().boundingBox())!;
-  await swipe(head.x + head.width / 2, head.y + head.height / 2, -320);
+  await swipe(head.x + head.width / 2, head.y + head.height / 2, -450);
   await waitClosed();
 
   // Список прокручен: тянуть вниз — это прокрутка, шторка не двигается
