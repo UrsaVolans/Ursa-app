@@ -1,6 +1,6 @@
-// #158: «Дневник» — запись дня и ♡. WebKit, iPhone 390×844; все записи выдуманные.
-// Запись сохраняется и после перезагрузки на месте; вторая запись в тот же день правит первую;
-// ♡ ставится и снимается; подсказка в пустой записи — одна из списка.
+// #158: Diary — day entry and ♡. WebKit, iPhone 390×844; all entries are fictitious.
+// Entry persists across reload; a second entry on the same day edits the first;
+// ♡ toggles on and off; empty-entry prompt comes from the prompt list.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { today } from "../src/lib/dates";
@@ -21,7 +21,7 @@ const todayCard = () => page.locator(`[data-slot="diary-card"][data-day="${now}"
 const todayText = () => todayCard().locator('[data-slot="diary-text"]');
 const favBtn = () => todayCard().getByRole("button", { name: "Любимый день", exact: true });
 
-/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+/** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
 async function sheetSettled(el: Locator) {
   await el.evaluate((node) =>
     Promise.all(
@@ -30,8 +30,8 @@ async function sheetSettled(el: Locator) {
   );
 }
 
-/** Ответ сервера на запись дневника. Ждём его перед перезагрузкой: экран показывает правку сразу,
- * а до сервера она доходит чуть позже — без ожидания перезагрузка может её обогнать. */
+/** Server response for a diary entry. Wait for it before reload: the screen shows edits immediately,
+ * while the server write finishes slightly later — without waiting, reload can race ahead of it. */
 function diarySaved() {
   return page.waitForResponse(
     (r) =>
@@ -48,7 +48,7 @@ async function openDiary() {
   await todayCard().waitFor();
 }
 
-/** Открыть запись сегодняшнего дня, вписать текст и сохранить. */
+/** Open today's entry, enter text, and save. */
 async function writeToday(text: string) {
   await todayText().click();
   const form = page.locator('[data-slot="diary-form"]');
@@ -84,7 +84,7 @@ beforeAll(async () => {
   await page.getByRole("button", { name: "Войти" }).click();
   await page.waitForURL(BASE + "/");
   await page.waitForLoadState("networkidle");
-  // Вкладки «Дневник» больше нет (#332) — открываем по адресу
+  // Diary tab was removed (#332) — open by URL
   await page.goto(BASE + "/diary");
   await page.waitForURL(BASE + "/diary");
   await todayCard().waitFor();
@@ -94,7 +94,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("сегодняшняя пустая карточка наверху: «Сегодня», подсказка из списка, полоса годов", async () => {
+test("today's empty card is at the top: Today, prompt from list, year strip", async () => {
   const first = page.locator('[data-slot="diary-card"]').first();
   expect(await first.getAttribute("data-day")).toBe(now);
   expect(await first.locator('[data-slot="diary-date"]').textContent()).toBe("Сегодня");
@@ -114,19 +114,19 @@ test("сегодняшняя пустая карточка наверху: «С�
   ).toBe(now.slice(0, 4));
 });
 
-test("запись сохраняется и после перезагрузки на месте", async () => {
+test("entry persists after reload", async () => {
   await writeToday(FIRST);
   expect((await todayText().getAttribute("class")) ?? "").not.toContain("empty");
   await openDiary();
   expect(await todayText().textContent()).toBe(FIRST);
 }, 45_000);
 
-test("вторая запись в тот же день правит первую, а не создаёт новую", async () => {
+test("second entry on same day edits first instead of creating a new one", async () => {
   await todayText().click();
   const box = page.locator('[data-slot="diary-form"]').getByRole("textbox", { name: "Запись дня" });
   await box.waitFor();
   expect(await box.inputValue()).toBe(FIRST);
-  // Поле не меньше 16 px — иначе iPhone приближает экран.
+  // Input at least 16 px — otherwise iPhone zooms the screen.
   expect(
     await box.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(16);
@@ -140,7 +140,7 @@ test("вторая запись в тот же день правит перву�
   expect(await todayText().textContent()).toBe(SECOND);
 }, 45_000);
 
-test("♡ ставится и снимается, после перезагрузки — как поставили", async () => {
+test("heart toggles on and off, persists after reload", async () => {
   let saved = diarySaved();
   await favBtn().click();
   await page.waitForFunction(
@@ -171,7 +171,7 @@ test("♡ ставится и снимается, после перезагру�
   expect(await favBtn().getAttribute("aria-pressed")).toBe("false");
 }, 45_000);
 
-test("удалить из «…» — снова пустая карточка; новая запись в этот день сохраняется", async () => {
+test("delete from … restores empty card; new entry on same day saves", async () => {
   await todayCard().getByRole("button", { name: "Действия с записью" }).click();
   await page.getByRole("menuitem", { name: "Удалить" }).click();
   const removed = diarySaved();
@@ -192,7 +192,7 @@ test("удалить из «…» — снова пустая карточка; 
   expect(await todayText().textContent()).toBe(AFTER_DELETE);
 }, 45_000);
 
-test("другой год: записей нет, «Текущий год» возвращает", async () => {
+test("another year: no entries, Current year returns", async () => {
   const prev = String(Number(now.slice(0, 4)) - 1);
   await page.locator(`[data-slot="yrs"] button[data-y="${prev}"]`).click();
   await page.getByText(`В ${prev} году записей нет`, { exact: true }).waitFor();
@@ -201,6 +201,6 @@ test("другой год: записей нет, «Текущий год» во
   await todayCard().waitFor();
 });
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });

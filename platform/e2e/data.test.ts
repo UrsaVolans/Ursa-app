@@ -1,11 +1,11 @@
-// Сквозная проверка слоя данных (запуск — см. login.test.ts).
-// Выдуманные данные кладёт e2e/run.ts (db:seed в тестовую базу).
+// End-to-end check of the data layer (see login.test.ts for running).
+// Fictitious data is seeded by e2e/run.ts (db:seed into the test database).
 import { expect, test } from "bun:test";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
 
-test("после входа «Сферы» показывают сферы из базы — уже в HTML с сервера", async () => {
+test("after login, Spheres shows spheres from the database — already in server HTML", async () => {
   const login = await fetch(BASE + "/login", {
     method: "POST",
     redirect: "manual",
@@ -18,7 +18,7 @@ test("после входа «Сферы» показывают сферы из 
   const html = await (
     await fetch(BASE + "/spheres", { headers: { Accept: "text/html", cookie } })
   ).text();
-  // Карточки сфер из сида уже в HTML (П5.2); правка — в шторке, не инлайн
+  // Seeded sphere cards are already in HTML (P5.2); editing is in a sheet, not inline
   expect(html).toContain('data-sphere-card="true"');
   expect(html).toContain("Карьера");
   expect(html).toContain("Добавить сферу");
