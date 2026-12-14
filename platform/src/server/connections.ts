@@ -1,11 +1,11 @@
-// Подключённые агенты (#177). Подключение — это согласие владельца: пока строка есть, токены
-// агента действуют; «Отключить» удаляет её вместе с токенами.
+// Connected agents (#177). A connection corresponds to an owner consent row: while present,
+// agent tokens remain valid; disconnecting deletes it along with its tokens.
 import { and, desc, eq } from "drizzle-orm";
 import { appDb } from "~/db/client";
 import { oauthAccessTokens, oauthClients, oauthConsents, oauthRefreshTokens } from "~/db/schema";
 import { type AccessMode, modeOf } from "~/lib/agent-access";
 
-/** Имя приложения называет само о себе, поэтому рядом показываем адрес, если он известен. */
+/** Client name is self-reported by the app, so display its URL alongside when known. */
 export function clientLabel(name: string | null | undefined, clientId: string): string {
   let host = "";
   try {
@@ -43,7 +43,7 @@ export async function findConnection(userId: string, clientId: string) {
   return row ? { ...row, name: clientLabel(row.name, row.clientId) } : undefined;
 }
 
-/** Запоминаем «когда заходил», не чаще раза в минуту. */
+/** Update last-seen timestamp at most once per minute. */
 export async function recordUse(
   connection: { id: string; lastUsedAt: Date | null },
   now = new Date(),

@@ -1,10 +1,9 @@
-// MCP для агентов (#177): /mcp. Что агенту можно, решает режим подключения: «только читать»
-// или «читать и менять» (права агентов — в задаче #43). Стереть агент не может ничего;
-// дело можно убрать в архив и вернуть (#272).
+// MCP endpoint for agents (#177): /mcp. Access depends on consent mode: "read" or "read and write"
+// (agent permissions in #43). Agents cannot permanently delete anything; tasks can only be archived
+// and restored (#272).
 //
-// Пропуск — токен, который выдала сама Урса после согласия владельца (src/server/oauth.ts).
-// Cookie приложения здесь не действуют, поэтому чужой сайт не может обратиться сюда
-// от имени вошедшего браузера.
+// Authentication uses a bearer token issued by Ursa after owner consent (src/server/oauth.ts).
+// App cookies are ignored here, so third-party websites cannot act on behalf of a signed-in browser.
 import { requireMcpAuth } from "@better-auth/mcp";
 import { createResourceServerChallenge } from "@better-auth/oauth-provider";
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
@@ -68,15 +67,15 @@ function refusal(text: string) {
   return { isError: true, content: [{ type: "text" as const, text }] };
 }
 
-// Подробности ошибки (текст запроса к базе и т. п.) — только в лог сервера.
-// target — номер записи, которую меняет инструмент: в логе видно, кто что тронул.
+// Full error details (DB query text, etc.) go to server logs only.
+// `target` is the ID of the mutated record so logs audit who touched what.
 async function safely(
   agent: string,
   tool: string,
   run: () => Promise<ReturnType<typeof answer>>,
   target?: string,
 ) {
-  // Номер присылает агент: в кавычках JSON, чтобы перевод строки в нём не подделал строку лога.
+  // Record ID comes from the agent: JSON-quoted so newlines cannot spoof log lines.
   console.log(`MCP: «${agent}» → ${tool}${target ? ` ${JSON.stringify(target)}` : ""}`);
   try {
     return await run();
@@ -87,7 +86,7 @@ async function safely(
   }
 }
 
-/** Ответ после изменения: дело таким, каким оно стало. */
+/** Mutation response: updated task state. */
 async function changedTask(taskId: string) {
   return answer(taskView(await loadAgentData(), taskId));
 }
@@ -244,7 +243,7 @@ function buildServer(agent: string, mode: AccessMode) {
     { name: "ursa", version: "1.0.0" },
     { instructions: instructions(mode) },
   );
-  // Подключению «только читать» инструменты записи не показываются вовсе.
+  // Read-only connections do not see write tools at all.
   if (mode === "write") registerWriteTools(server, agent);
 
   server.registerTool(
@@ -346,13 +345,13 @@ function deny(status: number, error: string): Response {
   return Response.json({ error }, { status });
 }
 
-/** Запрос с проверенным токеном: подключение ещё не отозвано? что ему можно? */
+/** Request with verified token: ensure connection was not revoked and resolve allowed scopes. */
 async function serve(request: Request, claims: Record<string, unknown>, resource: string) {
   const userId = typeof claims.sub === "string" ? claims.sub : "";
   const clientId = typeof claims.azp === "string" ? claims.azp : "";
   const scopes = typeof claims.scope === "string" ? claims.scope.split(" ") : [];
   const connection = await findConnection(userId, clientId);
-  // Права — только те, что есть и в токене, и в согласии: сужение действует сразу.
+  // Effective scopes are the intersection of token scopes and current consent: narrowing takes effect immediately.
   const mode = connection && modeOf(connection.scopes.filter((s) => scopes.includes(s)));
   if (!connection || !mode) return revoked(resource);
 
@@ -363,7 +362,7 @@ async function serve(request: Request, claims: Record<string, unknown>, resource
   });
 }
 
-/** Доступ отключили: отвечаем так, чтобы агент предложил подключиться заново. */
+/** Access revoked: respond so the agent prompts the owner to reconnect. */
 function revoked(resource: string): Response {
   const message = "This connection was revoked.";
   const challenge = createResourceServerChallenge(
@@ -389,7 +388,7 @@ export async function handleMcp(request: Request): Promise<Response> {
     (checked, claims) => serve(checked, claims, oauth.resource),
     { resource: oauth.resource, challengeScopes: [...REQUESTED_SCOPES] },
   );
-  // За прокси сервер видит http, а токены выписаны на публичный https-адрес.
+  // Behind a reverse proxy the server sees http while tokens were issued for the public https URL.
   const response = await guarded(new Request(oauth.resource, request));
   const res = new Response(response.body, response);
   res.headers.set("Cache-Control", "no-store");

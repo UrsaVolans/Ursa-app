@@ -1,5 +1,5 @@
-// Архив дел для агентов (#272) в настоящей базе. Нужен Postgres и DATABASE_URL (на маке — из .env,
-// в CI — сервис). Записи только выдуманные; после теста стираются те, что тест создал.
+// Agent task archive (#272) against a live database. Requires Postgres and DATABASE_URL
+// (from .env locally or service in CI). Fictitious records only; rows created by the test are deleted afterward.
 import { afterAll, describe, expect, test } from "bun:test";
 import { eq, inArray } from "drizzle-orm";
 import { appDb } from "~/db/client";
@@ -31,7 +31,7 @@ describe.skipIf(!hasDb)("архив дел для агентов", () => {
     if (created.length) await appDb().delete(tasks).where(inArray(tasks.id, created));
   });
 
-  test("в архиве дело пропадает из дня и «Когда-нибудь», после возврата — снова там", async () => {
+  test("archiving hides task from day and Someday; restoring brings it back", async () => {
     const dated = await newTask("Выдуманное дело на день");
     const someday = await newTask("Выдуманное дело без даты", null);
 
@@ -51,7 +51,7 @@ describe.skipIf(!hasDb)("архив дел для агентов", () => {
     expect(searchTasks(data, { archived: true, query: "Выдуманное дело" }).total).toBe(0);
   });
 
-  test("запись остаётся в базе: номер, дата и статус — как до архива", async () => {
+  test("archived record stays in DB with original id, date, and status", async () => {
     const id = await newTask("Выдуманное сделанное дело");
     await setTaskDone(id, true);
     await archiveTask(id);
@@ -63,7 +63,7 @@ describe.skipIf(!hasDb)("архив дел для агентов", () => {
     expect(await row(id)).toMatchObject({ id, date: DAY, status: "done", deletedAt: null });
   });
 
-  test("дело из архива нельзя менять, пока его не вернули; повтор — понятный отказ", async () => {
+  test("archived task cannot be modified until restored; repeat returns clear refusal", async () => {
     const id = await newTask("Выдуманное дело для отказов");
     expect(await refusal(restoreTask(id))).toBe("Это дело не в архиве.");
     await archiveTask(id);

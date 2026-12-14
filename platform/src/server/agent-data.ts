@@ -1,4 +1,4 @@
-// Всё, что нужно инструментам /mcp (#177), одним чтением. Только select.
+// Everything needed by /mcp tools (#177) in a single read pass. Read-only select queries.
 import { appDb } from "~/db/client";
 import { taskSpheres, timeEntries } from "~/db/schema";
 import type { AgentData } from "~/lib/agent-view";

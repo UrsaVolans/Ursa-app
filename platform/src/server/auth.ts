@@ -1,5 +1,5 @@
-// Вход: один пользователь, пароль из окружения (URSA_PASSWORD), сессия на год.
-// В cookie — только случайный токен, в базе — его SHA-256. Пароль и токен в логи не пишем.
+// Authentication: single user, password from env (URSA_PASSWORD), 1-year session.
+// Cookie holds random token only; DB stores SHA-256 hash. Passwords and tokens are never logged.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { appDb } from "~/db/client";
@@ -14,13 +14,13 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest();
 export const hashToken = (token: string) => sha256(token).toString("hex");
 export const newToken = () => randomBytes(32).toString("base64url");
 
-// Пароль из окружения пригоден, только если он не короче 10 символов (как в прототипе).
+// Env password is accepted only if at least 10 characters (matches prototype).
 export function configuredPassword(): string | null {
   const p = process.env.URSA_PASSWORD ?? "";
   return p.length >= MIN_PASSWORD ? p : null;
 }
 
-// Сравнение за одинаковое время: сравниваем хеши одинаковой длины.
+// Constant-time comparison: compare equal-length hashes.
 export function passwordMatches(input: string, expected: string): boolean {
   return timingSafeEqual(sha256(input), sha256(expected));
 }
@@ -39,8 +39,8 @@ export function readCookie(header: string | null, name: string): string | undefi
   return undefined;
 }
 
-// Secure — только на сервере за HTTPS: на маке и с телефона по Wi-Fi адрес http,
-// и браузер такую cookie не сохранил бы.
+// Secure flag only behind HTTPS: local dev and LAN Wi-Fi mobile testing use http,
+// where browsers would drop a Secure cookie.
 export function sessionCookie(token: string, secure: boolean): string {
   return cookie(token, SESSION_DAYS * 86400, secure);
 }
@@ -64,7 +64,7 @@ export async function createSession(userAgent: string | null, now = new Date()) 
   const token = newToken();
   const expiresAt = new Date(now.getTime() + SESSION_DAYS * 86_400_000);
   const db = appDb();
-  await db.delete(sessions).where(lt(sessions.expiresAt, now)); // заодно убираем истёкшие
+  await db.delete(sessions).where(lt(sessions.expiresAt, now)); // prune expired sessions too
   await db.insert(sessions).values({
     tokenHash: hashToken(token),
     createdAt: now,

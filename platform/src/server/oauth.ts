@@ -1,7 +1,7 @@
-// Вход для агентов по OAuth 2.1 (#177), как в Tonaris: Урса сама выдаёт доступ через библиотеку
-// Better Auth. Агент знает только адрес /mcp. Он сам находит, куда идти, открывает в браузере
-// страницу Урсы, владелец входит своим паролем и выбирает: только читать или читать и менять.
-// Пароль агенту не достаётся — только токен на час, который он обновляет, пока доступ не отозван.
+// Agent login via OAuth 2.1 (#177): Ursa issues access directly through Better Auth.
+// The agent only knows /mcp; it discovers endpoints, opens Ursa in a browser, the owner signs in
+// with their password and picks read-only or read-and-write. The password never reaches the agent —
+// only a 1-hour access token refreshed until access is revoked.
 import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
@@ -22,7 +22,7 @@ const MIN_SECRET = 32;
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
-/** Настройки из окружения. Без секрета вход для агентов выключен, само приложение работает. */
+/** Env settings. Without URSA_AUTH_SECRET, agent OAuth is disabled while the app keeps working. */
 export function oauthConfig() {
   const secret = process.env.URSA_AUTH_SECRET ?? "";
   if (secret.length < MIN_SECRET) return null;
@@ -32,8 +32,8 @@ export function oauthConfig() {
   return { url, secret, resource: `${url}/mcp` };
 }
 
-// Пользователь у Урсы один, и входит он паролем. Better Auth нужна своя сессия — открываем её
-// из кода и только после проверки обычного входа. Снаружи по HTTP этого адреса нет.
+// Ursa has a single owner who signs in by password. Better Auth needs its own session — created
+// programmatically here only after verifying app login. Not exposed over HTTP.
 const ownerSession = {
   id: "ursa-owner",
   endpoints: {
@@ -79,7 +79,7 @@ function createOAuth({ url, secret, resource }: NonNullable<ReturnType<typeof oa
     }),
     session: { expiresIn: HOUR },
     emailAndPassword: { enabled: false },
-    // Свои ограничения — ниже (регистрация) и в mcp.ts (запросы агента).
+    // Custom rate limits live below (registration) and in mcp.ts (agent requests).
     rateLimit: { enabled: false },
     telemetry: { enabled: false },
     advanced: {
@@ -98,7 +98,7 @@ function createOAuth({ url, secret, resource }: NonNullable<ReturnType<typeof oa
         scopes: [...REQUESTED_SCOPES],
         clientRegistrationDefaultScopes: [...REQUESTED_SCOPES],
         advertisedMetadata: { scopes_supported: [...REQUESTED_SCOPES] },
-        // Токен всегда действует от имени человека, входа «машина с машиной» нет.
+        // Tokens always act on behalf of the owner; machine-to-machine client_credentials are disabled.
         grantTypes: ["authorization_code", "refresh_token"],
         accessTokenExpiresIn: HOUR,
         refreshTokenExpiresIn: 30 * DAY,
@@ -106,7 +106,7 @@ function createOAuth({ url, secret, resource }: NonNullable<ReturnType<typeof oa
         allowUnauthenticatedClientRegistration: true,
         clientRegistrationDefaultApplicationType: "infer",
       }),
-      // Claude, ChatGPT и Codex представляются ссылкой на описание себя (CIMD).
+      // Claude, ChatGPT, and Codex identify via Client ID Metadata Documents (CIMD).
       cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
     ],
   });
@@ -124,7 +124,7 @@ export function ursaOAuth(): OAuth | null {
   return cached;
 }
 
-// Из всего, что умеет библиотека, наружу открыто только нужное для подключения агента.
+// Out of everything Better Auth exposes, only endpoints required for agent OAuth are public.
 const ENDPOINTS = new Set([
   "GET /auth/oauth2/authorize",
   "POST /auth/oauth2/token",
@@ -133,7 +133,7 @@ const ENDPOINTS = new Set([
   "GET /auth/jwks",
 ]);
 
-// По этим адресам агент узнаёт, где тут вход (RFC 9728 и RFC 8414).
+// Discovery endpoints where agents find authorization metadata (RFC 9728 and RFC 8414).
 const DISCOVERY = new Map([
   ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource"],
   ["/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource/mcp"],
@@ -141,7 +141,7 @@ const DISCOVERY = new Map([
   ["/.well-known/oauth-authorization-server/auth", "/.well-known/oauth-authorization-server/auth"],
 ]);
 
-/** Регистрация открыта всем (так устроен MCP), поэтому не больше 20 в час с одного адреса. */
+/** Dynamic registration is open per MCP spec, capped at 20 requests/hour per IP. */
 const registrations = new RateLimit(20, HOUR * 1000);
 
 const notFound = () => new Response("Not found", { status: 404 });
@@ -153,7 +153,7 @@ function redirect(location: string): Response {
   });
 }
 
-/** Всё под /auth/ и /.well-known/. */
+/** All routes under /auth/ and /.well-known/. */
 export async function handleOAuth(request: Request): Promise<Response> {
   const oauth = ursaOAuth();
   if (!oauth) return notFound();
@@ -169,7 +169,7 @@ export async function handleOAuth(request: Request): Promise<Response> {
   }
 
   const headers = new Headers(request.headers);
-  // Вышла из Урсы — короткая сессия подключения тоже не считается.
+  // Signed out of Ursa — short-lived OAuth consent sessions are invalidated too.
   if (pathname === "/auth/oauth2/authorize" && !(await sessionIsValid(requestToken(request)))) {
     headers.delete("cookie");
   }
@@ -182,13 +182,13 @@ export async function handleOAuth(request: Request): Promise<Response> {
   );
 }
 
-/** Сюда библиотека отправляет человека «войти», когда агент просит доступ. */
+/** Redirect target where Better Auth sends the owner to sign in when an agent requests access. */
 export async function handleOAuthLogin(request: Request): Promise<Response> {
   const oauth = ursaOAuth();
   const { search } = new URL(request.url);
   if (!oauth || !new URLSearchParams(search).has("client_id")) return redirect("/");
 
-  // Не вошла — сначала обычная страница с паролем, потом обратно сюда.
+  // Not signed in yet — redirect through regular password login first, then return here.
   if (!(await sessionIsValid(requestToken(request)))) {
     return redirect(`/login?next=${encodeURIComponent(`/oauth/login${search}`)}`);
   }
@@ -202,8 +202,8 @@ export async function handleOAuthLogin(request: Request): Promise<Response> {
 }
 
 /**
- * Библиотека присылает на согласие запрос с подписью, и его надо вернуть ей буква в букву.
- * Роутер страниц переписывает адреса по-своему, поэтому прячем весь запрос в один параметр.
+ * Better Auth sends a signed query to consent and expects it returned verbatim.
+ * Page routing rewrites query params on its own, so stash the full query in one parameter.
  */
 export function handleConsentRequest(request: Request): Response {
   const { search } = new URL(request.url);
@@ -211,7 +211,7 @@ export function handleConsentRequest(request: Request): Response {
   return redirect(`/oauth/consent?q=${packed}`);
 }
 
-/** Ответ со страницы согласия: «Подключить» с выбранным режимом или «Отмена». */
+/** Response from the consent page: "Подключить" (Connect) with chosen mode, or "Отмена" (Cancel). */
 export async function answerConsent(request: Request): Promise<Response> {
   const oauth = ursaOAuth();
   if (!oauth) return redirect("/");
@@ -238,12 +238,12 @@ export async function answerConsent(request: Request): Promise<Response> {
     }),
   );
   const body = (await result.json().catch(() => null)) as { url?: string } | null;
-  // Запрос живёт 10 минут и годится один раз.
+  // Request expires after 10 minutes and is single-use.
   if (!result.ok || !body?.url) return redirect("/oauth/consent");
   return redirect(body.url);
 }
 
-/** При выходе из Урсы закрываем и сессии подключения. Сами подключения агентов остаются. */
+/** Close short-lived OAuth sessions on Ursa logout; existing agent connections stay intact. */
 export async function endOwnerSessions() {
   await appDb().delete(schema.oauthSessions);
 }
