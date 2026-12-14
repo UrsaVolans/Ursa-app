@@ -17,7 +17,7 @@ import {
 import type { HabitMarkRecord } from "./habits";
 import type { TimeEntry } from "./today-board";
 
-// Всё выдуманное. Неделя 2026-12-07 (пн) … 2026-12-13 (вс), прошлая — 2026-11-30 … 2026-12-06.
+// Everything here is fictitious. Week 2026-12-07 (Mon) … 2026-12-13 (Sun); previous week 2026-11-30 … 2026-12-06.
 const MON = "2026-12-07";
 const TUE = "2026-12-08";
 const WED = "2026-12-09";
@@ -93,15 +93,15 @@ const shareOf = (rows: ReturnType<typeof balanceShares>, id: string) =>
   rows.find((r) => r.id === id);
 const sum = (rows: ReturnType<typeof balanceShares>) => rows.reduce((a, r) => a + r.share, 0);
 
-describe("активный день", () => {
-  test("сделано дело сферы — день активен, у другой сферы — нет", () => {
+describe("active day", () => {
+  test("completing a sphere task makes its day active for that sphere only", () => {
     const d = data({ tasks: [task()] });
     expect(balanceActiveDay("здоровье", MON, d)).toBe(true);
     expect(balanceActiveDay("здоровье", TUE, d)).toBe(false);
     expect(balanceActiveDay("дом", MON, d)).toBe(false);
   });
 
-  test("15 минут на дела сферы без сделанного — активен; 10 минут — нет", () => {
+  test("15 minutes on a sphere's tasks counts without completion; 10 minutes does not", () => {
     const open = task({ status: "open" });
     const d = data({
       tasks: [open],
@@ -111,20 +111,20 @@ describe("активный день", () => {
     expect(balanceActiveDay("здоровье", TUE, d)).toBe(false);
   });
 
-  test("минуты за день складываются по делам сферы: 10 + 5 — уже активен", () => {
+  test("daily minutes sum across sphere tasks: 10 + 5 reaches active threshold", () => {
     const a = task({ status: "open" });
     const b = task({ status: "open" });
     const d = data({ tasks: [a, b], timeEntries: [time(a.id, MON, 10), time(b.id, MON, 5)] });
     expect(balanceActiveDay("здоровье", MON, d)).toBe(true);
   });
 
-  test("минуты считаются по дню записи, а не по дню дела", () => {
+  test("minutes count on entry day rather than task date", () => {
     const moved = task({ status: "open", date: WED });
     const d = data({ tasks: [moved], timeEntries: [time(moved.id, MON, 30)] });
     expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([MON]);
   });
 
-  test("удалённое дело, удалённая запись времени и отменённое дело не засчитываются", () => {
+  test("deleted tasks, deleted time entries, and cancelled tasks are excluded", () => {
     const gone = task({ deletedAt: new Date("2026-12-08T10:00:00Z") });
     const cancelled = task({ status: "cancelled" });
     const open = task({ status: "open" });
@@ -135,7 +135,7 @@ describe("активный день", () => {
     expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([]);
   });
 
-  test("отмеченная привычка делает день активным, пустая отметка — нет", () => {
+  test("marked habit activates its day; zero mark does not", () => {
     const d = data({
       habits: [habit("вода")],
       habitMarks: [mark("вода", MON, 1), mark("вода", TUE, 0)],
@@ -144,7 +144,7 @@ describe("активный день", () => {
     expect(balanceActiveDay("здоровье", TUE, d)).toBe(false);
   });
 
-  test("привычка с inBalance: false не делает день активным", () => {
+  test("habit with inBalance: false does not activate the day", () => {
     const d = data({
       habits: [habit("вода", { inBalance: false })],
       habitMarks: [mark("вода", MON, 3)],
@@ -152,8 +152,8 @@ describe("активный день", () => {
     expect(balanceActiveDay("здоровье", MON, d)).toBe(false);
   });
 
-  test("отметка в день не по расписанию привычки не засчитывается (habitOnDay)", () => {
-    // Только по вторникам (1).
+  test("mark on an unscheduled weekday is ignored (habitOnDay)", () => {
+    // Tuesdays only (1).
     const d = data({
       habits: [habit("бег", { weekdays: [1] })],
       habitMarks: [mark("бег", MON, 1)],
@@ -161,38 +161,38 @@ describe("активный день", () => {
     expect(balanceActiveDay("здоровье", MON, d)).toBe(false);
   });
 
-  test("дело без даты засчитывается в день отметки; до 4:00 — ещё вчера", () => {
-    // 2026-12-09 01:30 по Хельсинки (UTC+2) — это ещё вторник.
+  test("dateless task counts on doneAt day; before 04:00 counts as yesterday", () => {
+    // 2026-12-09 01:30 Helsinki (UTC+2) is still Tuesday.
     const late = task({ date: null, doneAt: "2026-12-08T23:30:00Z" });
     expect(taskDoneDay(late)).toBe(TUE);
     expect(balanceActiveDays("здоровье", MON, SUN, data({ tasks: [late] }))).toEqual([TUE]);
   });
 });
 
-describe("дело с повтором (#337)", () => {
+describe("repeating task (#337)", () => {
   const daily = { unit: "day", every: 1 };
-  test("каждый сделанный раз — свой день, даже без минут и при открытой серии", () => {
+  test("each completed occurrence counts on its own day even without minutes while series stays open", () => {
     const week = [MON, TUE, WED, "2026-12-10", "2026-12-11", "2026-12-12", SUN];
     const t = task({ status: "open", date: MON, repeat: daily, repeatDone: week });
     expect(taskDoneDays(t)).toEqual(week);
     expect(balanceActiveDays("здоровье", MON, SUN, data({ tasks: [t] }))).toEqual(week);
   });
-  test("статус «сделано» у серии не добавляет лишний день начала", () => {
+  test("done status on a series does not add an extra start day", () => {
     const t = task({ status: "done", date: MON, repeat: daily, repeatDone: [WED] });
     expect(balanceActiveDays("здоровье", MON, SUN, data({ tasks: [t] }))).toEqual([WED]);
   });
-  test("в доли каждый раз идёт штукой", () => {
+  test("each occurrence counts as 1 item in shares", () => {
     const t = task({ status: "open", date: MON, repeat: daily, repeatDone: [MON, TUE] });
     expect(balanceShares(MON, SUN, data({ tasks: [t] }))[0]?.count).toBe(2);
   });
-  test("удалённое дело с повтором не считается", () => {
+  test("deleted repeating task is ignored", () => {
     const t = task({ date: MON, repeat: daily, repeatDone: [MON], deletedAt: "2026-12-10" });
     expect(taskDoneDays(t)).toEqual([]);
   });
 });
 
-describe("привычки «бросить»", () => {
-  test("по умолчанию не учитываются ни в днях, ни в долях", () => {
+describe("quit habits", () => {
+  test("excluded from active days and shares by default", () => {
     const quit = habit("сладкое", { kind: "yesno", dir: "quit", goal: 1 });
     expect(habitInBalance(quit)).toBe(false);
     const d = data({ habits: [quit] });
@@ -200,22 +200,22 @@ describe("привычки «бросить»", () => {
     expect(balanceShares(MON, SUN, d)).toEqual([]);
   });
 
-  test("с явным inBalance: true — засчитан каждый прошедший день без срыва", () => {
+  test("with explicit inBalance: true, counts every past day without a slip", () => {
     const quit = habit("сладкое", { kind: "yesno", dir: "quit", goal: 1, inBalance: true });
     expect(habitInBalance(quit)).toBe(true);
     const d = data({ habits: [quit], habitMarks: [mark("сладкое", TUE, 1, true)], today: WED });
-    // пн и ср чистые, вт — срыв, чт…вс ещё не наступили.
+    // Mon and Wed are clean, Tue had a slip, Thu…Sun are in the future.
     expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([MON, WED]);
   });
 
-  test("«создать» учитывается без поля inBalance — оно появится в #151", () => {
+  test("build habits count without inBalance (added in #151)", () => {
     expect(habitInBalance(habit("вода"))).toBe(true);
     expect(habitInBalance(habit("вода", { inBalance: null }))).toBe(true);
   });
 });
 
-describe("доли", () => {
-  test("дело в двух сферах — пополам в долях, обеим в ритме", () => {
+describe("shares", () => {
+  test("task in two spheres splits shares evenly and counts in rhythm for both", () => {
     const both = task({ sphereIds: ["здоровье", "дом"] });
     const d = data({ tasks: [both], timeEntries: [time(both.id, MON, 60)] });
     const rows = balanceShares(MON, SUN, d);
@@ -225,19 +225,19 @@ describe("доли", () => {
     expect(balanceRhythm("дом", MON, SUN, d)).toBe(1);
   });
 
-  test("доля — среднее из доли времени и доли штук; в сумме 100", () => {
+  test("share is the average of time share and item share; total equals 100", () => {
     const a = task({ sphereIds: ["здоровье"] });
     const b = task({ sphereIds: ["дом"], date: TUE });
     const c = task({ sphereIds: ["дом"], date: WED });
     const d = data({ tasks: [a, b, c], timeEntries: [time(a.id, MON, 90), time(b.id, TUE, 30)] });
     const rows = balanceShares(MON, SUN, d);
-    // здоровье: время 90/120 = 75 %, штуки 1/3 ≈ 33 % → 54 %; дом: 25 % и 67 % → 46 %.
+    // "здоровье": time 90/120 = 75%, items 1/3 ≈ 33% → 54%; "дом": 25% and 67% → 46%.
     expect(shareOf(rows, "здоровье")).toMatchObject({ time: 90, count: 1, share: 54 });
     expect(shareOf(rows, "дом")).toMatchObject({ time: 30, count: 2, share: 46 });
     expect(sum(rows)).toBe(100);
   });
 
-  test("три равные сферы — 34 + 33 + 33, ровно 100", () => {
+  test("three equal spheres distribute as 34 + 33 + 33 = 100", () => {
     const d = data({
       tasks: [
         task({ sphereIds: ["здоровье"] }),
@@ -250,15 +250,15 @@ describe("доли", () => {
     expect(sum(rows)).toBe(100);
   });
 
-  test("дела без сферы — строка none, в конце; сферы проекта не берутся", () => {
-    // Дело из проекта без своих сфер — без сферы, даже если у проекта сферы есть.
+  test("tasks without sphere form a trailing none row; project spheres are not inherited", () => {
+    // Task from a project without its own spheres has no sphere even if the project has spheres.
     const loose = task({ sphereIds: [] });
     const rows = balanceShares(MON, SUN, data({ tasks: [loose, task(), task()] }));
     expect(rows.map((r) => r.id)).toEqual(["здоровье", NO_SPHERE]);
     expect(shareOf(rows, NO_SPHERE)).toMatchObject({ count: 1, share: 33 });
   });
 
-  test("привычка с inBalance: false не входит в доли", () => {
+  test("habit with inBalance: false is excluded from shares", () => {
     const d = data({
       tasks: [task({ sphereIds: ["дом"] })],
       habits: [habit("вода", { inBalance: false })],
@@ -267,7 +267,7 @@ describe("доли", () => {
     expect(balanceShares(MON, SUN, d).map((r) => r.id)).toEqual(["дом"]);
   });
 
-  test("привычка на количество — одна штука в день; «по времени» — минуты и штука", () => {
+  test("count habit contributes 1 item per day; timed habit adds minutes and 1 item", () => {
     const d = data({
       habits: [
         habit("шаги", { kind: "amount", goal: 10000, sphereIds: ["здоровье"] }),
@@ -281,7 +281,7 @@ describe("доли", () => {
     expect(sum(rows)).toBe(100);
   });
 
-  test("архивная сфера: в прошлом периоде — своей строкой, в текущем — её нет", () => {
+  test("archived sphere stays in past periods and drops out of current period", () => {
     const old = task({ sphereIds: ["старая"] });
     const shared = task({ sphereIds: ["старая", "дом"] });
     const tasks = [old, shared];
@@ -290,21 +290,21 @@ describe("доли", () => {
     expect(shareOf(past, "старая")).toMatchObject({ count: 1.5, archived: true });
     expect(shareOf(past, "дом")).toMatchObject({ count: 0.5 });
 
-    // Та же неделя, но она текущая: архивной сферы нет, общее дело целиком у «дома».
+    // Same week as current: archived sphere disappears and shared task goes wholly to "дом".
     const now = balanceShares(MON, SUN, data({ tasks, today: WED }));
     expect(shareOf(now, "старая")).toBeUndefined();
     expect(shareOf(now, "дом")).toMatchObject({ count: 1 });
     expect(shareOf(now, NO_SPHERE)).toMatchObject({ count: 1 });
   });
 
-  test("за период без активности — пусто; вне периода не считается", () => {
+  test("empty when period has no activity; ignores outside dates", () => {
     const d = data({ tasks: [task({ date: "2026-11-30" })] });
     expect(balanceShares(MON, SUN, d)).toEqual([]);
   });
 });
 
-describe("ритм", () => {
-  test("число разных активных дней за период", () => {
+describe("rhythm", () => {
+  test("count of distinct active days in period", () => {
     const d = data({
       tasks: [task({ date: MON }), task({ date: MON }), task({ date: WED }), task({ date: SUN })],
     });
@@ -313,33 +313,33 @@ describe("ритм", () => {
   });
 });
 
-describe("которая подросла", () => {
-  test("больше всего прибавила активных дней против прошлой недели", () => {
+describe("grown sphere", () => {
+  test("highest active-day gain versus previous week", () => {
     const d = data({
       tasks: [
-        // здоровье: прошлая неделя 2 дня, эта 3 → +1
+        // "здоровье": last week 2 days, this week 3 → +1
         task({ date: "2026-11-30" }),
         task({ date: "2026-12-01" }),
         task({ date: MON }),
         task({ date: TUE }),
         task({ date: WED }),
-        // дом: прошлая 0, эта 2 → +2
+        // "дом": last week 0, this week 2 → +2
         task({ sphereIds: ["дом"], date: MON }),
         task({ sphereIds: ["дом"], date: TUE }),
       ],
     });
     expect(balanceGrown(MON, d)).toBe("дом");
-    // Любой день недели — та же неделя (неделя с понедельника).
+    // Any day in the same week resolves to the Monday-start week.
     expect(balanceGrown(SUN, d)).toBe("дом");
   });
 
-  test("при равенстве дней — где больше прибавилось минут", () => {
+  test("tie on day gain breaks by minute gain", () => {
     const h = task({ status: "open", sphereIds: ["здоровье"] });
     const w = task({ status: "open", sphereIds: ["работа"] });
     const d = data({
       tasks: [h, w],
       timeEntries: [
-        // оба +1 активный день; здоровье +20 минут, работа +100
+        // both +1 active day; "здоровье" +20 min, "работа" +100
         time(h.id, MON, 20),
         time(w.id, MON, 100),
       ],
@@ -347,7 +347,7 @@ describe("которая подросла", () => {
     expect(balanceGrown(MON, d)).toBe("работа");
   });
 
-  test("никто не подрос — у кого больше активных дней", () => {
+  test("when none grew, picks sphere with most active days", () => {
     const d = data({
       tasks: [
         task({ date: "2026-11-30" }),
@@ -358,19 +358,19 @@ describe("которая подросла", () => {
         task({ sphereIds: ["дом"], date: MON }),
       ],
     });
-    // здоровье 2 → 2, дом 1 → 1: прибавки нет ни у кого.
+    // "здоровье" 2 → 2, "дом" 1 → 1: neither gained.
     expect(balanceGrown(MON, d)).toBe("здоровье");
   });
 
-  test("архивная сфера в центр не встаёт; нет активности — null", () => {
+  test("archived sphere never wins center slot; no activity returns null", () => {
     const d = data({ tasks: [task({ sphereIds: ["старая"], date: MON })] });
     expect(balanceGrown(MON, d)).toBeNull();
     expect(balanceGrown(MON, data())).toBeNull();
   });
 });
 
-describe("вложенные минуты по дням (экран сферы, #5)", () => {
-  test("минуты дел сферы и привычек «по времени», дело в двух сферах — каждой целиком", () => {
+describe("invested minutes by day (sphere screen, #5)", () => {
+  test("minutes of sphere tasks and timed habits; multi-sphere task gives full minutes to each", () => {
     const a = task({ id: "a", status: "open", date: null });
     const both = task({ id: "both", status: "open", sphereIds: ["здоровье", "дом"] });
     const other = task({ id: "other", status: "open", sphereIds: ["работа"] });
@@ -396,7 +396,7 @@ describe("вложенные минуты по дням (экран сферы, 
     expect(balanceMinutesByDay("здоровье", TUE, TUE, d).size).toBe(1);
   });
 
-  test("выключенная из баланса привычка (#151) минут не даёт", () => {
+  test("habit excluded from balance (#151) contributes zero minutes", () => {
     const pills = habit("таблетки", { kind: "time", goal: 5, inBalance: false });
     const d = data({ habits: [pills], habitMarks: [mark("таблетки", MON, 5)] });
     expect(balanceMinutesByDay("здоровье", MON, SUN, d).size).toBe(0);

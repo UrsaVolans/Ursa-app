@@ -29,8 +29,8 @@ function task(partial: Partial<AutoshiftTask> & { id: string; date: string }): A
   };
 }
 
-describe("автоперенос на подставных датах (день с 4:00)", () => {
-  test("дело с повтором (#84) не переносится: пропущенный раз гаснет на своём дне", () => {
+describe("autoshift on stubbed dates (day starts at 04:00)", () => {
+  test("repeating task (#84) does not shift: skipped occurrence dims on its own day", () => {
     const patches = planAutoshift(
       [
         task({ id: "pills", date: "2026-12-01", repeat: { unit: "day", every: 1 } }),
@@ -42,8 +42,8 @@ describe("автоперенос на подставных датах (день 
     expect(patches.map((p) => p.id)).toEqual(["plain"]);
   });
 
-  test("до 4:00 по Финляндии «сегодня» ещё вчера — перенос не трогает вчерашние как просроченные", () => {
-    // 2026-12-08 03:30 EET = 01:30Z → день Урсы ещё 2026-12-07
+  test("before 04:00 Finland time, today is still yesterday — yesterday tasks are not treated as overdue", () => {
+    // 2026-12-08 03:30 EET = 01:30Z → Ursa day is still 2026-12-07
     const today = dayOf("2026-12-08T01:30:00Z");
     expect(today).toBe("2026-12-07");
     const patches = planAutoshift(
@@ -54,7 +54,7 @@ describe("автоперенос на подставных датах (день 
     expect(patches).toEqual([]);
   });
 
-  test("после 4:00 вчерашнее открытое → на сегодня, счётчик +1", () => {
+  test("after 04:00, yesterday's open task shifts to today with carriedCount +1", () => {
     // 2026-12-08 04:00 EET = 02:00Z
     const today = dayOf("2026-12-08T02:00:00Z");
     expect(today).toBe("2026-12-08");
@@ -87,7 +87,7 @@ describe("автоперенос на подставных датах (день 
     ]);
   });
 
-  test("неделя с первой плановой даты → в «когда-нибудь» (дата снимается)", () => {
+  test("7+ days since firstPlannedDate moves task to someday (clears date)", () => {
     const today = "2026-12-15";
     const patches = planAutoshift(
       [
@@ -120,7 +120,7 @@ describe("автоперенос на подставных датах (день 
     });
   });
 
-  test("нет firstPlannedDate — отсчёт с текущей даты дела", () => {
+  test("without firstPlannedDate, elapsed days count from current task date", () => {
     const patches = planAutoshift(
       [task({ id: "x", date: "2026-12-01", firstPlannedDate: null })],
       projects,
@@ -133,7 +133,7 @@ describe("автоперенос на подставных датах (день 
     });
   });
 
-  test("дело из «Сейчас» → any и без nowDay", () => {
+  test("task in Now shifts to any with cleared nowDay", () => {
     const patches = planAutoshift(
       [
         task({
@@ -155,7 +155,7 @@ describe("автоперенос на подставных датах (день 
     });
   });
 
-  test("дела неактивного проекта не переносятся", () => {
+  test("tasks in inactive projects do not shift", () => {
     const patches = planAutoshift(
       [
         task({
@@ -171,7 +171,7 @@ describe("автоперенос на подставных датах (день 
     expect(patches).toEqual([]);
   });
 
-  test("тост — как в прототипе", () => {
+  test("toast text matches prototype", () => {
     expect(autoshiftToast([])).toBeNull();
     expect(
       autoshiftToast([

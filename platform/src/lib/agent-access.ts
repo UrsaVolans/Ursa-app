@@ -1,9 +1,9 @@
-// Что можно подключённому агенту (#177): только читать или читать и менять. Выбирает владелец
-// на странице согласия, как в Tonaris. В токене и в базе это OAuth-права (scopes).
+// Connected agent permissions (#177): read-only or read-and-write. Selected by the owner
+// on the consent page. Stored in tokens and the database as OAuth scopes.
 
 export const SCOPES = { read: "ursa:read", write: "ursa:write" } as const;
 
-/** Что агент просит при подключении: оба права и offline_access, чтобы не входить заново каждый час. */
+/** Scopes requested by an agent on connect: both access scopes plus offline_access to avoid hourly re-login. */
 export const REQUESTED_SCOPES = [SCOPES.read, SCOPES.write, "offline_access"] as const;
 
 export const MODES = ["read", "write"] as const;
@@ -21,33 +21,33 @@ export const MODE_TEXT: Record<AccessMode, { title: string; description: string 
   },
 };
 
-/** Какой режим дают эти права; без права читать — никакого. */
+/** Access mode granted by these scopes; without read permission, none. */
 export function modeOf(scopes: readonly string[]): AccessMode | undefined {
   if (!scopes.includes(SCOPES.read)) return undefined;
   return scopes.includes(SCOPES.write) ? "write" : "read";
 }
 
-/** Какие из запрошенных прав выдать для режима. */
+/** Requested scopes to grant for a given access mode. */
 export function scopesFor(mode: AccessMode, requested: readonly string[]): string[] {
   return requested.filter((scope) => mode === "write" || scope !== SCOPES.write);
 }
 
-/** Режимы, которые вообще можно выдать этому запросу: агент мог не попросить право менять. */
+/** Modes that can be offered for this request: the agent may not have asked for write access. */
 export function offeredModes(requested: readonly string[]): AccessMode[] {
   return MODES.filter((mode) => modeOf(scopesFor(mode, requested)) === mode);
 }
 
-/** Параметры, которыми Better Auth подписывает запрос, отправляя человека на вход или согласие. */
+/** Parameters Better Auth uses to sign requests when redirecting to login or consent. */
 const SIGNATURE_PARAMS = ["sig", "exp", "ba_iat", "ba_pl", "ba_param"];
 
 /**
- * Запрос агента без подписи — чтобы отдать его серверу заново, когда владелец уже вошёл
- * (подпись живёт 10 минут, а ввод пароля может занять дольше).
+ * Unsigned agent authorization query — re-submitted to the server once the owner signs in
+ * (the signature expires after 10 minutes, while entering the password can take longer).
  */
 export function unsignedAuthorizeQuery(search: string): string {
   const params = new URLSearchParams(search);
   for (const name of SIGNATURE_PARAMS) params.delete(name);
-  // Вход только что и был тем самым prompt=login; повторить — значит зациклиться.
+  // The user just completed prompt=login; keeping it would loop.
   const prompt = params
     .get("prompt")
     ?.split(" ")

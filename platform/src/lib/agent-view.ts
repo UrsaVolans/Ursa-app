@@ -1,5 +1,5 @@
-// Что видит агент через /mcp (#177). Правила «что показывать» берём те же, что у экранов,
-// чтобы агент и приложение отвечали одинаково. Картинки (обложки, фото) не отдаём.
+// What an agent sees via /mcp (#177). Uses the same visibility rules as the screens
+// so the agent and app stay consistent. Images (covers, photos) are omitted.
 import type { HabitRow, ProjectRow, Row } from "~/data/collections";
 import { type Day, today } from "./dates";
 import {
@@ -71,9 +71,9 @@ function index(data: AgentData) {
     spheres: sphereTitles(t.sphereIds),
     minutesSpent: minutes.get(t.id) || undefined,
     timesMoved: t.carriedCount || undefined,
-    // Повтор (#84): «Каждый день · 21 раз». В get_day у такого дела статус — этого дня.
+    // Repeat (#84): e.g. "Каждый день · 21 раз". In get_day, this status reflects that specific day.
     repeat: t.repeat ? repeatLabel(t.repeat, t.repeatStart ?? t.date) : undefined,
-    // Только у дел из архива (#272): когда убрано.
+    // Present only for archived tasks (#272): deletion timestamp.
     archivedAt: t.deletedAt ? new Date(t.deletedAt).toISOString() : undefined,
   });
 
@@ -90,15 +90,15 @@ const partRank = (key: string) => {
   return i < 0 ? PART_KEYS.length : i;
 };
 
-/** Одно дело так, как его видит агент, — чтобы показать результат после изменения.
- * Дело из архива — только с archived: true (ответ archive_task). */
+/** Single task view as seen by the agent — used to return the updated state after a mutation.
+ * Archived tasks require archived: true (used by archive_task). */
 export function taskView(data: AgentData, id: string, { archived = false } = {}) {
   const ix = index(data);
   const found = ix.tasks.find((t) => t.id === id && !!t.deletedAt === archived);
   return found ? ix.task(found) : null;
 }
 
-/** Дела и привычки одного дня — то же, что на экране «Сегодня». */
+/** Tasks and habits for a single day — matches the Today screen. */
 export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
   const ix = index(data);
   const tasks = (tasksForDay(ix.tasks, ix.projects, day) as Task[]).sort(
@@ -111,7 +111,7 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
       id: h.id,
       title: h.title,
       part: partName(h.dayPart),
-      // «Бросить»: сделанного не бывает, бывает срыв.
+      // "Бросить" (Quit): never done, tracks slips instead.
       ...(h.dir === "quit"
         ? { quitting: true, slipped: habitSlip(marks, h.id, day) }
         : { done: habitDone(h, day, marks) }),
@@ -128,7 +128,7 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
   return { day, isToday: day === nowDay, tasks: tasks.map(ix.task), habits };
 }
 
-/** «Входящие» и «Когда-нибудь» — как в шторке приложения. */
+/** "Входящие" (Inbox) and "Когда-нибудь" (Someday) — matches the app sheet. */
 export function inboxView(data: AgentData) {
   const ix = index(data);
   return {
@@ -142,14 +142,14 @@ export type TaskSearch = {
   from?: Day;
   to?: Day;
   status?: "open" | "done" | "cancelled";
-  /** true — искать только в архиве (#272). */
+  /** true — search only inside the archive (#272). */
   archived?: boolean;
 };
 
 const stamp = (d: Date | string | null) => (d ? new Date(d).getTime() : 0);
 
-/** Поиск по делам: слова, период, статус. Без статуса — всё, кроме отменённых.
- * Архив — отдельно, по archived: true; там сначала то, что убрали последним. */
+/** Task search by text query, date range, and status. Without status, excludes cancelled.
+ * Archive is queried separately via archived: true, ordered most recently deleted first. */
 export function searchTasks(data: AgentData, search: TaskSearch) {
   const ix = index(data);
   const q = search.query?.trim().toLowerCase();
@@ -192,7 +192,7 @@ export function projectsView(data: AgentData) {
   return { projects: liveProjects(data.projects).map((p) => projectSummary(ix, p)) };
 }
 
-/** Один проект целиком: видение, дела, вехи, заметки. null — нет такого. */
+/** Full single project: vision, tasks, milestones, notes. null if missing. */
 export function projectView(data: AgentData, id: string) {
   const ix = index(data);
   const p = liveProjects(data.projects).find((x) => x.id === id);

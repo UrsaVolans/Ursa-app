@@ -1,8 +1,8 @@
-// Обложка проекта: сжатие с телефона и тон (светлая/тёмная) — app/js/projects.js (shrink, coverTone).
+// Project cover: mobile image compression and tone detection (light/dark) — app/js/projects.js (shrink, coverTone).
 
 const toneCache = new Map<string, boolean>();
 
-/** Светлая ли обложка: меряем яркость по краям 24×24 (середину пропускаем). */
+/** Whether cover image edges are light: samples 24×24 brightness around the border (skips center). */
 export function coverTone(src: string, cb: (light: boolean) => void): void {
   const key = src.length + ":" + src.slice(-48);
   if (toneCache.has(key)) {
@@ -43,7 +43,7 @@ export function coverTone(src: string, cb: (light: boolean) => void): void {
   img.src = src;
 }
 
-/** Сжать фото с телефона до JPEG data URL < ~160 КБ (как shrink в прототипе). */
+/** Compress phone photo to a JPEG data URL under ~160 KB (matches shrink in prototype). */
 export function shrinkCover(file: File): Promise<string> {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file);

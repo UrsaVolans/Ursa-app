@@ -9,7 +9,7 @@ import {
   taskView,
 } from "./agent-view";
 
-// Всё выдуманное. Лишние поля записей тестам не нужны, поэтому приводим типы.
+// Everything here is fictitious. Unused record fields are omitted via casts.
 const at = new Date("2026-12-01T10:00:00Z");
 const base = { createdAt: at, updatedAt: at, deletedAt: null };
 
@@ -99,8 +99,8 @@ const data = {
   timeEntries: [{ taskId: "в проекте", day: "2026-12-09", minutes: 45, deletedAt: null }],
 } as unknown as AgentData;
 
-describe("что видит агент", () => {
-  test("день: те же дела, что на «Сегодня», по частям дня, и привычки с отметками", () => {
+describe("what the agent sees", () => {
+  test("day: same tasks as on Today by day part, plus habits with marks", () => {
     const view = dayView(data, "2026-12-10", "2026-12-10");
     expect(view.isToday).toBe(true);
     expect(view.tasks.map((t) => t.title)).toEqual(["утром", "вечером", "зарядка"]);
@@ -110,7 +110,7 @@ describe("что видит агент", () => {
     ]);
   });
 
-  test("дело с повтором (#84): в каждый день своим разом, с подписью повтора", () => {
+  test("repeating task (#84): appears on each day as an occurrence with repeat label", () => {
     const on = (d: string) =>
       dayView(data, d, "2026-12-10").tasks.find((t) => t.title === "зарядка");
     expect(on("2026-12-10")).toMatchObject({
@@ -122,22 +122,22 @@ describe("что видит агент", () => {
     expect(on("2026-11-30")).toBeUndefined();
   });
 
-  test("входящие и «когда-нибудь»", () => {
+  test("inbox and someday", () => {
     const view = inboxView(data);
     expect(view.someday.map((t) => t.title)).toEqual(["без даты"]);
     expect(view.inbox.map((t) => t.title)).toContain("вечером");
-    // со сферой — уже не во входящих
+    // has a sphere — no longer in inbox
     expect(view.inbox.map((t) => t.title)).not.toContain("утром");
   });
 
-  test("поиск по заметке и по периоду; отменённые — только если спросить", () => {
+  test("search by note and date range; cancelled only when requested", () => {
     expect(searchTasks(data, { query: "СЕМЕНА" }).tasks.map((t) => t.title)).toEqual(["в проекте"]);
     expect(searchTasks(data, { from: "2026-12-11", to: "2026-12-11" }).total).toBe(1);
     expect(searchTasks(data, {}).tasks.map((t) => t.title)).not.toContain("отменено");
     expect(searchTasks(data, { status: "cancelled" }).total).toBe(1);
   });
 
-  test("архив (#272): обычное чтение его не видит, поиск с archived — только его", () => {
+  test("archive (#272): excluded from normal reads, returned exclusively with archived", () => {
     const shown = [
       ...dayView(data, "2026-12-10", "2026-12-10").tasks,
       ...inboxView(data).inbox,
@@ -148,21 +148,21 @@ describe("что видит агент", () => {
     expect(shown).not.toContain("убрано позже");
 
     const archive = searchTasks(data, { archived: true });
-    // Сначала то, что убрали последним.
+    // Most recently archived first.
     expect(archive.tasks.map((t) => t.title)).toEqual(["убрано позже", "удалено"]);
     expect(archive.tasks[0]!.archivedAt).toBe("2026-12-05T10:00:00.000Z");
     expect(searchTasks(data, { archived: true, query: "позже" }).total).toBe(1);
     expect(searchTasks(data, {}).tasks.every((t) => t.archivedAt === undefined)).toBe(true);
   });
 
-  test("одно дело: живое — как есть, из архива — только если попросить", () => {
+  test("single task: active as-is, archived only when requested", () => {
     expect(taskView(data, "утром")).toMatchObject({ title: "утром", spheres: ["Здоровье"] });
     expect(taskView(data, "удалено")).toBeNull();
     expect(taskView(data, "удалено", { archived: true })?.archivedAt).toBe(at.toISOString());
     expect(taskView(data, "утром", { archived: true })).toBeNull();
   });
 
-  test("проект целиком — без картинок", () => {
+  test("full project without images", () => {
     const view = projectView(data, "сад")!;
     expect(view).toMatchObject({ title: "сад", openTasks: 1, minutesSpent: 45 });
     expect(view.milestones.map((m) => m.title)).toEqual(["посадить"]);
@@ -171,7 +171,7 @@ describe("что видит агент", () => {
     expect(projectView(data, "нет такого")).toBeNull();
   });
 
-  test("сферы — без архивных", () => {
+  test("spheres excluding archived", () => {
     expect(spheresView(data).spheres.map((s) => s.title)).toEqual(["Здоровье"]);
   });
 });

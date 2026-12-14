@@ -1,5 +1,5 @@
-// Дни Урсы. День — строка «2026-11-27» по времени Финляндии; новый день начинается в 4:00 (решение 29.11).
-// В прототипе «сегодня» считалось по часам телефона; здесь — явно по Финляндии, одинаково на сервере и в браузере.
+// Ursa days. A day is a string like "2026-11-27" in Finland time; each new day starts at 04:00.
+// The prototype computed "today" using device local time; here it explicitly uses Finland time across server and client.
 
 export type Day = string;
 
@@ -25,7 +25,7 @@ export function isDay(value: unknown): value is Day {
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
 }
 
-/** День Урсы для момента времени: по часам Финляндии, до 4:00 — ещё вчера. */
+/** Ursa day for a timestamp: Finland local time, before 04:00 still counts as yesterday. */
 export function dayOf(moment: Date | number | string): Day {
   const t =
     moment instanceof Date
@@ -39,7 +39,7 @@ export function dayOf(moment: Date | number | string): Day {
   return Number(parts.hour) < DAY_START_H ? addDays(day, -1) : day;
 }
 
-/** Сегодня по правилам Урсы. */
+/** Current Ursa day. */
 export const today = (now: Date | number = Date.now()): Day => dayOf(now);
 
 function utcNoon(day: Day): Date {
@@ -48,7 +48,7 @@ function utcNoon(day: Day): Date {
   return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
 }
 
-/** Полдень дня по UTC — для форматирования дня без сдвигов часовых поясов. */
+/** Noon UTC for a day string — used for formatting without timezone shifts. */
 export const dayToDate = utcNoon;
 
 export function addDays(day: Day, n: number): Day {
@@ -57,17 +57,17 @@ export function addDays(day: Day, n: number): Day {
   return d.toISOString().slice(0, 10);
 }
 
-/** Сколько дней от a до b (b позже — больше нуля). */
+/** Days elapsed from a to b (positive when b is later). */
 export const diffDays = (a: Day, b: Day): number =>
   Math.round((utcNoon(b).getTime() - utcNoon(a).getTime()) / 864e5);
 
-/** День недели: 0 = пн … 6 = вс (как weekdays у привычек). */
+/** Weekday index: 0 = Monday … 6 = Sunday (matches habit weekdays). */
 export const weekday = (day: Day): number => (utcNoon(day).getUTCDay() + 6) % 7;
 
-/** Понедельник недели, в которой лежит день. */
+/** Monday of the week containing day. */
 export const weekStart = (day: Day): Day => addDays(day, -weekday(day));
 
-/** Месяц дня: «2026-11». */
+/** Month prefix of a day: "2026-11". */
 export const monthOf = (day: Day): string => day.slice(0, 7);
 
 const clock = new Intl.DateTimeFormat("en-GB", {
@@ -77,16 +77,16 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-/** Время по часам Финляндии: «14:32» (заметки дня, #48). */
+/** Finland wall-clock time: "14:32" (day notes, #48). */
 export function clockTime(moment: Date | number = Date.now()): string {
   const parts = Object.fromEntries(clock.formatToParts(moment).map((p) => [p.type, p.value]));
   return `${parts.hour}:${parts.minute}`;
 }
 
 /**
- * Момент записи (createdAt, doneAt, updatedAt…) как число для сортировки.
- * С сервера время приходит объектом Date, а String(date) — это «Sat Dec 12 …»:
- * такое сравнение шло бы по дню недели. Пусто или непонятно — 0.
+ * Record timestamp (createdAt, doneAt, updatedAt…) as a sortable number.
+ * Server values arrive as Date objects whose String(date) starts with "Sat Dec 12 …"
+ * and would otherwise sort alphabetically by weekday name. Empty or invalid values return 0.
  */
 export function timeOf(moment: Date | string | null | undefined): number {
   if (!moment) return 0;
