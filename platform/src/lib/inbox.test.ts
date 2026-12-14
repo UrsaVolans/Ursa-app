@@ -36,27 +36,27 @@ function t(partial: Partial<InboxTask> & { id: string }): InboxTask {
   };
 }
 
-describe("входящие и когда-нибудь", () => {
-  test("без сфер и проекта — во входящих; с живой сферой — нет", () => {
+describe("inbox and someday", () => {
+  test("without spheres or project → inbox; with active sphere → not in inbox", () => {
     expect(isInboxTask(t({ id: "a" }), spheres)).toBe(true);
     expect(isInboxTask(t({ id: "b", sphereIds: ["s1"] }), spheres)).toBe(false);
     expect(isInboxTask(t({ id: "c", sphereIds: ["s-gone"] }), spheres)).toBe(true);
     expect(isInboxTask(t({ id: "d", projectId: "p1" }), spheres)).toBe(false);
   });
 
-  test("без даты — в когда-нибудь; из замороженного проекта — нет", () => {
+  test("dateless → someday; from frozen project → excluded", () => {
     expect(isSomedayTask(t({ id: "a" }), projects)).toBe(true);
     expect(isSomedayTask(t({ id: "b", date: "2026-12-08" }), projects)).toBe(false);
     expect(isSomedayTask(t({ id: "c", projectId: "p-frozen" }), projects)).toBe(false);
   });
 
-  test("с датой, но без сферы/проекта — в шторке (входящие)", () => {
+  test("dated without sphere or project appears in Inbox sheet", () => {
     const dated = t({ id: "x", date: "2026-12-08" });
     expect(inInboxSheet(dated, spheres, projects)).toBe(true);
     expect(hasLiveSphere(dated, spheres)).toBe(false);
   });
 
-  test("сортировка: последние, по дате, по сфере", () => {
+  test("sorting: newest, by date, by sphere", () => {
     const items = [
       t({ id: "old", createdAt: "2026-12-01T10:00:00.000Z", date: "2026-12-10" }),
       t({ id: "new", createdAt: "2026-12-05T10:00:00.000Z" }),
@@ -95,7 +95,7 @@ describe("входящие и когда-нибудь", () => {
     expect(bySphere[0]!.items.map((x) => x.id)).toEqual(["mid"]);
   });
 
-  test("readIbSort — по умолчанию new", () => {
+  test("readIbSort defaults to new", () => {
     expect(readIbSort(null)).toBe("new");
     expect(readIbSort("date")).toBe("date");
     expect(readIbSort("нет")).toBe("new");

@@ -1,5 +1,5 @@
-// Вид тепловой карты на странице привычки (11.4): «Год / Месяц / Оба». Выбор помнит браузер
-// (localStorage), как режим группировки; на сервере — вид по умолчанию.
+// Heat-map view mode on habit page (11.4): "Год / Месяц / Оба" (Year / Month / Both). Choice persists
+// in localStorage like grouping mode; defaults on server.
 
 export type HeatView = "year" | "month" | "both";
 
@@ -36,6 +36,6 @@ export function writeHeatView(view: HeatView, store: Store | null = browserStore
   try {
     store.setItem(HEAT_VIEW_KEY, view);
   } catch {
-    // приватный режим и т. п.
+    // private browsing, etc.
   }
 }

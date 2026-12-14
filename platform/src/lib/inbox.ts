@@ -1,5 +1,5 @@
-// «Входящие» и «Когда-нибудь» — вычисляются, не хранятся (#123, #195).
-// Образец: isInbox / isSomeday / inboxGroups в app/js/nav.js.
+// "Входящие" (Inbox) and "Когда-нибудь" (Someday) are derived views, never stored (#123, #195).
+// Based on isInbox / isSomeday / inboxGroups in app/js/nav.js.
 import { timeOf } from "./dates";
 import { isInactiveTask, type BoardProject } from "./today-board";
 
@@ -43,7 +43,7 @@ export type InboxProject = BoardProject & {
   order?: number | null;
 };
 
-/** Сфера жива для «есть сфера → не во входящих»: только не удалена (как в прототипе). */
+/** Active spheres for Inbox exclusion check: non-deleted only (matches prototype). */
 export function hasLiveSphere(
   task: Pick<InboxTask, "sphereIds">,
   spheres: ReadonlyMap<string, Pick<InboxSphere, "deletedAt">>,
@@ -54,7 +54,7 @@ export function hasLiveSphere(
   });
 }
 
-/** Нет проекта и нет живой сферы → во входящих. */
+/** No project and no active sphere → belongs in Inbox. */
 export function isInboxTask(
   task: Pick<InboxTask, "deletedAt" | "status" | "projectId" | "sphereIds">,
   spheres: ReadonlyMap<string, Pick<InboxSphere, "deletedAt">>,
@@ -64,7 +64,7 @@ export function isInboxTask(
   );
 }
 
-/** Нет даты и не из неактивного проекта → в «когда-нибудь». */
+/** No date and not in an inactive project → belongs in Someday. */
 export function isSomedayTask(
   task: Pick<InboxTask, "deletedAt" | "status" | "date" | "projectId">,
   projects: ReadonlyMap<string, BoardProject>,
@@ -72,7 +72,7 @@ export function isSomedayTask(
   return !task.deletedAt && task.status === "open" && !task.date && !isInactiveTask(task, projects);
 }
 
-/** В шторке «Входящие»: входящие ∪ когда-нибудь (дело может быть сразу в обоих). */
+/** Items shown in the Inbox sheet: inbox ∪ someday (a task may match both). */
 export function inInboxSheet(
   task: InboxTask,
   spheres: ReadonlyMap<string, Pick<InboxSphere, "deletedAt">>,
@@ -89,7 +89,7 @@ const newest = (a: InboxTask, b: InboxTask) => timeOf(b.createdAt) - timeOf(a.cr
 
 export type InboxGroup = { title?: string; items: InboxTask[] };
 
-/** Группы списка входящих по выбранной сортировке. */
+/** Inbox groups ordered by the selected sort mode. */
 export function inboxGroups(
   items: InboxTask[],
   sort: IbSort,
