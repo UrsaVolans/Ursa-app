@@ -1,4 +1,4 @@
-// Variant 2: шторка «Сфер» — колесо баланса и звёзды на настоящих данных недели.
+// Variant 2: Spheres pull-down — balance wheel and stars on real weekly data.
 // WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
@@ -37,23 +37,23 @@ afterAll(async () => {
 
 const dash = () => page.getByRole("region", { name: "Баланс сфер за неделю" });
 
-test("ручка открывает колесо: по сектору на каждую сферу", async () => {
+test("handle opens wheel: one sector per sphere", async () => {
   await page.getByRole("button", { name: "Показать колесо баланса" }).click();
   await dash().waitFor();
   expect(await dash().locator('[data-slot="wheel-hit"]').count()).toBeGreaterThan(0);
   await dash().getByText("Сильнее всего").waitFor();
-  // Тап по сектору — подпись выбранной сферы
+  // Tap sector — selected sphere label
   await dash().locator('[data-slot="wheel-hit"]').first().click();
   expect(await dash().locator('[data-slot="wheel-picked"]').textContent()).toMatch(/из 7 дней/);
 }, 30_000);
 
-test("«Звёзды» — второй вид, выбор сохраняется на устройстве", async () => {
+test("Stars is second view, choice persists on device", async () => {
   const view = dash().getByRole("group", { name: "Вид баланса" });
   await view.getByRole("button", { name: "Звёзды" }).click();
   expect(await dash().locator('[data-slot="star"]').count()).toBeGreaterThan(0);
   expect(await dash().locator('[data-slot="wheel-hit"]').count()).toBe(0);
   expect(await page.evaluate(() => localStorage.getItem("lifeapp.v.spheresView"))).toBe("stars");
-  // В «Настройках» (на «Сегодня») тот же переключатель; «Колесо» — по умолчанию, ключ стирается
+  // Same toggle in Settings (on Today); "Колесо" is default, key is cleared
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();

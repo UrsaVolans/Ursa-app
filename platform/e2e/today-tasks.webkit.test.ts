@@ -1,4 +1,4 @@
-// П5.4 / #192: части дня, карточки, фильтр, итог. WebKit, iPhone 390×844.
+// P5.4 / #192: day parts, cards, filter, day total. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { fmtMin } from "../src/lib/format";
@@ -34,8 +34,8 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("части дня с делами из seed; добавить — только плюсиком в шапке (#145)", async () => {
-  // Чужой e2e мог оставить другой режим в settings — возвращаем части дня
+test("day parts with seeded tasks; add only via header plus (#145)", async () => {
+  // Another e2e test could have left a different mode in settings — restore day parts
   const mode = await page.locator('[data-slot="parts"]').getAttribute("data-mode");
   if (mode !== "parts") {
     await page.getByRole("button", { name: /Группировка:/ }).click();
@@ -51,32 +51,32 @@ test("части дня с делами из seed; добавить — толь
   expect(await page.getByText("Полить рассаду").count()).toBeGreaterThan(0);
 
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  // Строки «Добавить задачу» в частях дня нет, есть плюсик в шапке
+  // No "Добавить задачу" row inside day parts; header has the plus button
   expect(await page.locator('[data-slot="parts"] [data-slot="add"]').count()).toBe(0);
   const plus = morning.locator('[data-slot="parthead"] [data-slot="part-new"]');
   expect(await plus.count()).toBe(1);
   expect(await plus.getAttribute("aria-label")).toBe("Добавить в «Утро»");
-  // Плюсик — обычная круглая кнопка Round M 40 px, без пунктира
+  // Plus is a standard Round M 40 px button, no dashed border
   expect((await plus.boundingBox())?.width).toBe(40);
   expect(await plus.evaluate((el) => getComputedStyle(el).borderStyle)).not.toBe("dashed");
 }, 30_000);
 
-test("сделанное зачёркнуто; заметка со ссылкой; итог за день", async () => {
+test("done task is struck through; note with link; day total", async () => {
   const done = page.locator('[data-slot="twrap"].done').filter({ hasText: "Оплатить счёт" });
   expect(await done.count()).toBe(1);
   expect(await page.getByRole("link", { name: "Example" }).count()).toBe(1);
 
   const total = page.locator('[data-slot="total"]');
-  // Итог ≥ seed 45м; другие e2e в том же прогоне могут добавить минуты
+  // Total >= seeded 45m; other e2e tests in the same run may add minutes
   const big = (await total.locator('[data-slot="total-big"]').textContent()) || "";
   expect(big.length).toBeGreaterThan(0);
   expect(big).not.toBe(fmtMin(0));
   expect(await total.getByText("за день").count()).toBe(1);
 }, 30_000);
 
-test("фильтр Задачи / Привычки и отметка сделанным", async () => {
+test("Tasks / Habits filter and completion toggle", async () => {
   await page.getByRole("button", { name: "Привычки" }).click();
-  // Seed уже кладёт привычки — в фильтре «Привычки» видны карточки, итог дня скрыт.
+  // Seed already includes habits — in "Привычки" filter cards are visible and day total is hidden.
   expect(await page.locator('[data-slot="card"].habit-card').count()).toBeGreaterThan(0);
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
@@ -98,7 +98,7 @@ test("фильтр Задачи / Привычки и отметка сдела�
   );
 }, 30_000);
 
-test("ошибка второй правки откатывает только её — без ложного «уже поменяли» (#325)", async () => {
+test("failed second edit rolls back only itself — without false conflict (#325)", async () => {
   const title = "Полить рассаду";
   const wrap = page.locator('[data-slot="twrap"]').filter({ hasText: title });
   const isDone = () => wrap.first().evaluate((el) => el.classList.contains("done"));
@@ -112,7 +112,7 @@ test("ошибка второй правки откатывает только �
     );
   const start = await isDone();
 
-  // Первая запись этого дела идёт медленно и доходит, вторая (уже в очереди) падает по сети.
+  // First write for this task is slow and succeeds; second (already queued) fails on the network.
   let n = 0;
   const firstDone = Promise.withResolvers<void>();
   await page.route("**/_serverFn/**", async (route) => {
@@ -134,11 +134,11 @@ test("ошибка второй правки откатывает только �
   await wrap.locator('[data-slot="ring"]').click();
   await wrap.locator('[data-slot="ring"]').click();
   await errorToast.waitFor();
-  // Вернулось то, что подтвердил сервер после первой правки.
+  // Rolled back to what the server confirmed after the first edit.
   await waitDone(!start);
   await page.unroute("**/_serverFn/**");
 
-  // Следующая правка уходит со свежим «изменено» — без тоста «уже поменяли».
+  // Next edit uses the fresh updatedAt — no "уже поменяли" toast.
   const saved = page.waitForResponse(
     (r) =>
       r.request().method() === "POST" &&
@@ -153,15 +153,15 @@ test("ошибка второй правки откатывает только �
   ).toBe(0);
 }, 30_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });
 
-test("инфографика: у дела, что само переехало, — «перенесено 2×» (Variant 2)", async () => {
+test("row info: auto-carried task shows carried over 2× (Variant 2)", async () => {
   await page.getByRole("button", { name: "Все" }).click();
   const call = page.locator('[data-slot="twrap"]').filter({ hasText: "Позвонить другу" });
   expect(await call.locator('[data-slot="tinfo"]').textContent()).toBe("перенесено 2×");
-  // У дела без переносов подписи нет
+  // Task without carryovers has no caption
   const water = page.locator('[data-slot="twrap"]').filter({ hasText: "Полить рассаду" });
   expect(await water.locator('[data-slot="tinfo"]').count()).toBe(0);
 }, 30_000);
