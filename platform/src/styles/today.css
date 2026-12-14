@@ -1,6 +1,6 @@
-/* Полоса дней «Сегодня» (П5.3) — как app/css/base.css (.days, .day, .daybar).
-   Рамка с горизонтальным паддингом и overflow:hidden, внутри — лента без паддинга
-   по бокам: неделя = 100% ширины ленты, по краям не торчит следующий день (#89). */
+/* Today day strip (P5.3) — matches app/css/base.css (.days, .day, .daybar).
+   Frame has horizontal padding and overflow:hidden, inside is a strip without side padding:
+   week = 100% of strip width so the next day does not peek at the edges (#89). */
 @layer components {
   [data-slot="days-frame"] {
     margin: var(--sp-4) calc(-1 * var(--sp-4)) var(--sp-5);
@@ -29,7 +29,7 @@
     gap: var(--sp-3);
   }
 
-  /* Кружок дня — общий с календарём месяца (day-circle.tsx, #110) */
+  /* Day circle — shared with month calendar (day-circle.tsx, #110) */
   :is([data-slot="days"], [data-slot="cal"]) .day {
     aspect-ratio: 1;
     border-radius: 50%;
@@ -61,7 +61,7 @@
     color: var(--white);
   }
 
-  /* Полоска под выбранным днём — внутри паддинга, чтобы overflow не срезал (#20) */
+  /* Underline under selected day — inside padding so overflow does not clip it (#20) */
   [data-slot="days"] .daybar {
     position: absolute;
     bottom: var(--daybar-inset);
@@ -75,7 +75,7 @@
     pointer-events: none;
   }
 
-  /* Точка над будущим днём с делами (#67) */
+  /* Dot above a future day with tasks (#67) */
   :is([data-slot="days"], [data-slot="cal"]) .day.planned::before {
     content: "";
     position: absolute;
@@ -93,7 +93,7 @@
     animation: daypop var(--daypop-ms) var(--ease);
   }
 
-  /* Части дня, карточки, итог (П5.4) — app/css/base.css .part / .task / .total */
+  /* Parts of day, cards, day total (P5.4) — app/css/base.css .part / .task / .total */
   [data-slot="part"] {
     margin-bottom: var(--sp-7);
   }
@@ -137,7 +137,7 @@
     margin-bottom: var(--sp-3);
   }
 
-  /* «Потом» приглушено; при перетаскивании — снова ярко (app/css/base.css .part.later) */
+  /* "Later" is dimmed; becomes bright again when dragging (app/css/base.css .part.later) */
   [data-slot="part"].is-later [data-slot="twrap"] {
     opacity: 0.5;
     transition: opacity 0.25s;
@@ -188,14 +188,14 @@
     text-decoration: line-through;
     color: var(--ink3);
   }
-  /* Повтор (#84): значок ⟳ после названия */
+  /* Recurrence (#84): ⟳ icon after the title */
   [data-slot="trep"] {
     display: inline-flex;
     vertical-align: middle;
     margin-left: var(--sp-3);
     color: var(--ink3);
   }
-  /* Пропущенный раз повтора: бледный, как сделанное, но без зачёркивания */
+  /* Skipped recurrence occurrence: faded like done, but without strikethrough */
   [data-slot="twrap"].missed [data-slot="tt"] {
     color: var(--ink3);
   }
@@ -223,7 +223,7 @@
     font: inherit;
     cursor: pointer;
   }
-  /* Variant 2: «перенесено N×», серия привычки — тихая строка под мета */
+  /* Variant 2: "carried over N×", habit streak — quiet line under meta */
   [data-slot="tinfo"] {
     font-size: var(--fs-tiny);
     color: var(--ink3);
@@ -244,11 +244,11 @@
     border-radius: 50%;
     flex: none;
   }
-  /* Режим «по сферам»: основная сфера + точки остальных (.meta.dots) */
+  /* "By spheres" mode: primary sphere + dots for remaining spheres (.meta.dots) */
   [data-slot="meta"][data-dots] {
     gap: var(--sp-3);
   }
-  /* В прототипе .meta.dots i = 9px; ближайший токен — meta-dot (8). */
+  /* In prototype .meta.dots i = 9px; nearest token is meta-dot (8). */
   [data-slot="meta"][data-dots] i {
     width: var(--meta-dot);
     height: var(--meta-dot);
@@ -288,7 +288,7 @@
   [data-slot="twrap"].done [data-slot="tnote"] {
     color: var(--ink4);
   }
-  /* Variant 2: заметка внутри дела (вариант А — две строки) и во всплывашке (вариант Б) */
+  /* Variant 2: note inside task (variant A — two lines) and in popover (variant B) */
   [data-slot="tnote-in"] {
     margin-top: var(--sp-1);
     font-size: var(--fs-small);
@@ -352,7 +352,7 @@
     font-weight: 600;
   }
 
-  /* #118: время вне списка дня — бледные строки под итогом */
+  /* #118: time outside day list — faded rows below day total */
   [data-slot="orphans"] {
     margin-top: var(--sp-5);
     opacity: 1;
@@ -377,7 +377,7 @@
     flex: none;
   }
 
-  /* #48: заметки дня — тихий блок под итогом дня, строки «14:32 текст» серым */
+  /* #48: day notes — quiet block below day total, "14:32 text" rows in grey */
   [data-slot="daylogs"] {
     margin: var(--sp-8) var(--sp-2) 0;
   }
@@ -409,7 +409,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* Variant 2: фильтр «Заметки» — строки «14:32 первая строка» на карточке */
+  /* Variant 2: "Notes" filter — "14:32 first line" rows on card */
   [data-slot="daynotes"] {
     display: flex;
     flex-direction: column;
@@ -441,7 +441,7 @@
     white-space: nowrap;
   }
 
-  /* Шторка дела (П5.5) — app/css/base.css .datechip / .icchip / .hm */
+  /* Task sheet (P5.5) — app/css/base.css .datechip / .icchip / .hm */
   [data-slot="sheet-title-hidden"] {
     position: absolute;
     width: 1px;
