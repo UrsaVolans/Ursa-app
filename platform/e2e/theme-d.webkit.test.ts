@@ -42,9 +42,9 @@ test("тема D: выбирается в настройках и остаётс
   await page.waitForLoadState("networkidle");
   await page.reload();
   expect(await page.locator("html").getAttribute("data-skin")).toBe("D");
-  // Не black-translucent: с ним на iPhone внизу белая полоса (#387)
+  // Небо под часами на iPhone (#387)
   const bar = page.locator('meta[name="apple-mobile-web-app-status-bar-style"]');
-  expect(await bar.getAttribute("content")).toBe("default");
+  expect(await bar.getAttribute("content")).toBe("black-translucent");
 });
 
 test("тема D: небо над шапкой, панель — стекло во всю ширину, дела строками", async () => {
