@@ -23,30 +23,30 @@ import {
   yearProgressFrac,
 } from "./projects";
 
-describe("проекты: обложка и цвет", () => {
-  test("okCover — data URL и covers/", () => {
+describe("projects: cover and color", () => {
+  test("okCover accepts data URLs and covers/", () => {
     expect(okCover("data:image/jpeg;base64,abc+/=")).toBe(true);
     expect(okCover("covers/garden.jpg")).toBe(true);
     expect(okCover("https://x/y.jpg")).toBe(false);
     expect(okCover(null)).toBe(false);
   });
 
-  test("mute / lighten / пастель", () => {
+  test("mute / lighten / pastel", () => {
     expect(mute("#8B6CF0", 0.2)).toMatch(/^#[0-9a-f]{6}$/);
     expect(lighten("#8B6CF0", 0.5)).toMatch(/^rgb\(\d+,\d+,\d+\)$/);
     expect(pastelGradient("#8B6CF0")).toContain("radial-gradient");
   });
 });
 
-describe("проекты: год и месяцы", () => {
-  test("текущий год и year проекта", () => {
+describe("projects: year and months", () => {
+  test("current year and projectYear", () => {
     const cy = currentYear(new Date("2026-06-15T12:00:00+03:00"));
     expect(cy).toBe(2026);
     expect(projectYear({ year: null }, cy)).toBe(2026);
     expect(projectYear({ year: 2024 }, cy)).toBe(2024);
   });
 
-  test("прогресс года: прошлое / будущее / сейчас", () => {
+  test("year progress: past / future / current", () => {
     const mid = new Date("2026-07-02T12:00:00+03:00");
     expect(yearProgressFrac(2025, mid)).toBe(1);
     expect(yearProgressFrac(2027, mid)).toBe(0);
@@ -55,7 +55,7 @@ describe("проекты: год и месяцы", () => {
     expect(frac).toBeLessThan(0.7);
   });
 
-  test("класс месяца", () => {
+  test("month cell class", () => {
     const mid = new Date("2026-07-02T12:00:00+03:00");
     expect(monthClass(6, 2026, mid)).toBe("cur");
     expect(monthClass(8, 2026, mid)).toBe("fut");
@@ -64,8 +64,8 @@ describe("проекты: год и месяцы", () => {
   });
 });
 
-describe("проекты: дедлайн и список", () => {
-  test("прогресс дел в компактной карточке не считает отменённые и удалённые", () => {
+describe("projects: deadline and list", () => {
+  test("compact card task progress excludes cancelled and deleted tasks", () => {
     const tasks = [
       { projectId: "p1", status: "done" },
       { projectId: "p1", status: "open" },
@@ -77,13 +77,13 @@ describe("проекты: дедлайн и список", () => {
     expect(projectCardTaskProgress("p3", tasks)).toEqual({ done: 0, total: 0, remaining: 0 });
   });
 
-  test("короткая дата и дата старта в часовом поясе Урсы", () => {
+  test("short date and start day in Ursa timezone", () => {
     expect(projectCardDateLabel("2026-12-01")).toBe("1 дек");
     expect(projectStartLabel("2026-12-01T10:00:00.000Z")).toBe("1 дек");
     expect(projectStartLabel(null)).toBe("—");
   });
 
-  test("кольцо дедлайна", () => {
+  test("deadline progress ring", () => {
     const r = deadlineRing(
       { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "active" },
       "2026-07-05",
@@ -95,7 +95,7 @@ describe("проекты: дедлайн и список", () => {
     expect(r!.label).toMatch(/день|дня|дней/);
   });
 
-  test("просроченный дедлайн", () => {
+  test("overdue deadline", () => {
     const r = deadlineRing(
       { deadline: "2026-07-01", createdAt: "2026-06-01T00:00:00.000Z", status: "active" },
       "2026-07-05",
@@ -104,7 +104,7 @@ describe("проекты: дедлайн и список", () => {
     expect(r!.n).toBe(-4);
   });
 
-  test("у завершённого кольца нет", () => {
+  test("completed project has no deadline ring", () => {
     expect(
       deadlineRing(
         { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "done" },
@@ -113,11 +113,11 @@ describe("проекты: дедлайн и список", () => {
     ).toBeNull();
   });
 
-  test("подпись чипа дедлайна", () => {
+  test("deadline chip caption", () => {
     expect(formatDeadlineChip("2026-12-20")).toBe("20 дек 2026");
   });
 
-  test("текст дедлайна на экране проекта", () => {
+  test("deadline text on project screen", () => {
     expect(projectDeadlineText({ deadline: "2026-07-10", status: "active" }, "2026-07-05")).toEqual(
       {
         text: "осталось 5 дней",
@@ -145,7 +145,7 @@ describe("проекты: дедлайн и список", () => {
     expect(projectDeadlineText({ deadline: null, status: "active" }, "2026-07-05")).toBeNull();
   });
 
-  test("склонение дней в тексте дедлайна", () => {
+  test("Russian plural forms for days in deadline text", () => {
     expect(
       projectDeadlineText({ deadline: "2026-07-06", status: "active" }, "2026-07-05")!.text,
     ).toBe("осталось 1 день");
@@ -157,14 +157,14 @@ describe("проекты: дедлайн и список", () => {
     ).toBe("осталось 21 день");
   });
 
-  test("статус: повторный тап возвращает в процесс", () => {
+  test("status: tapping active status reverts to open", () => {
     expect(toggleProjectStatus("active", "done")).toBe("done");
     expect(toggleProjectStatus("done", "done")).toBe("active");
     expect(toggleProjectStatus("frozen", "cancelled")).toBe("cancelled");
     expect(toggleProjectStatus("frozen", "frozen")).toBe("active");
   });
 
-  test("closedAt при смене статуса", () => {
+  test("closedAt on status changes", () => {
     expect(closedAtForStatus("active")).toBeNull();
     expect(closedAtForStatus("done")).toBeInstanceOf(Date);
     const kept = new Date("2026-01-01T00:00:00.000Z");
@@ -172,7 +172,7 @@ describe("проекты: дедлайн и список", () => {
     expect(closedAtForStatus("active", { status: "done", closedAt: kept })).toBeNull();
   });
 
-  test("«Закрыт» (#76): closedAt ставится, при смене на другой «закрытый» статус дата та же", () => {
+  test("closed (#76): sets closedAt and preserves it across terminal status switches", () => {
     expect(closedAtForStatus("closed")).toBeInstanceOf(Date);
     const kept = new Date("2026-01-01T00:00:00.000Z");
     expect(closedAtForStatus("closed", { status: "done", closedAt: kept })).toEqual(kept);
@@ -183,7 +183,7 @@ describe("проекты: дедлайн и список", () => {
     expect(toggleProjectStatus("closed", "closed")).toBe("active");
   });
 
-  test("«Закрыт» (#76): без дедлайна — ни кольца, ни текста", () => {
+  test("closed (#76) without deadline shows neither ring nor text", () => {
     expect(
       deadlineRing(
         { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "closed" },
@@ -195,7 +195,7 @@ describe("проекты: дедлайн и список", () => {
     ).toBeNull();
   });
 
-  test("проект закрыт так или иначе: завершён, закрыт, отменён — да; идёт, заморожен — нет", () => {
+  test("isProjectClosed: done, closed, cancelled → true; open, frozen → false", () => {
     expect(isEndedStatus("done")).toBe(true);
     expect(isEndedStatus("closed")).toBe(true);
     expect(isEndedStatus("cancelled")).toBe(true);
@@ -205,7 +205,7 @@ describe("проекты: дедлайн и список", () => {
     expect(isEndedStatus(undefined)).toBe(false);
   });
 
-  test("корзины дел проекта", () => {
+  test("project task buckets", () => {
     const tasks = [
       {
         id: "n",
@@ -260,7 +260,7 @@ describe("проекты: дедлайн и список", () => {
     expect(b.done.map((t) => t.id)).toEqual(["done"]);
   });
 
-  test("счётчики проекта и минуты завершённых", () => {
+  test("project counters and completed minutes", () => {
     const tasks = [
       { id: "a", projectId: "p1", status: "open", deletedAt: null },
       { id: "b", projectId: "p1", status: "done", deletedAt: null },
@@ -275,7 +275,7 @@ describe("проекты: дедлайн и список", () => {
     expect(doneMinutes(["b"], mins)).toBe(15);
   });
 
-  test("liveProjects фильтрует удалённые и сортирует", () => {
+  test("liveProjects filters deleted and sorts", () => {
     const list = liveProjects([
       {
         id: "b",

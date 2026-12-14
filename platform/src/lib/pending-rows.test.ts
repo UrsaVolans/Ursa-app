@@ -4,28 +4,28 @@ import { PendingRows } from "./pending-rows";
 type R = { id: string; title: string; updatedAt: number };
 const upsert = (list: R[], row: R) => PendingRows.restore(list, row.id, row);
 
-describe("откат одной записи (#325)", () => {
-  test("первая правка прошла, вторая упала — остаётся ответ сервера, а не старый снимок", () => {
+describe("single-record rollback (#325)", () => {
+  test("first edit succeeds, second fails — keeps server response rather than stale snapshot", () => {
     const p = new PendingRows<R>();
     const original: R = { id: "a", title: "было", updatedAt: 1 };
     const other: R = { id: "b", title: "соседняя", updatedAt: 1 };
     let list = [original, other];
 
-    // Обе правки встали в очередь, onMutate сработал сразу у обеих.
+    // Both edits queued; onMutate ran immediately for both.
     p.begin("a", list[0]);
     list = upsert(list, { ...original, title: "правка 1" });
     p.begin("a", list[0]);
     list = upsert(list, { ...original, title: "правка 2" });
-    // Пока ждали, соседнюю запись поменяли (другая правка) — откат её не трогает.
+    // While waiting, another edit updated the sibling record — rollback leaves it untouched.
     list = upsert(list, { ...other, title: "соседняя новая", updatedAt: 3 });
 
-    // Первая прошла: сервер поставил новое «изменено».
+    // First edit succeeded: server returned new updatedAt.
     const saved: R = { id: "a", title: "правка 1", updatedAt: 2 };
     p.confirm("a", saved);
     list = upsert(list, saved);
     p.end("a");
 
-    // Вторая упала.
+    // Second edit failed.
     list = PendingRows.restore(list, "a", p.fallback("a"));
     p.end("a");
 
@@ -33,7 +33,7 @@ describe("откат одной записи (#325)", () => {
     expect(list.find((r) => r.id === "b")?.title).toBe("соседняя новая");
   });
 
-  test("обе упали — возвращается то, что было до первой", () => {
+  test("both fail — restores state from before the first edit", () => {
     const p = new PendingRows<R>();
     const original: R = { id: "a", title: "было", updatedAt: 1 };
     let list = [original];
@@ -49,7 +49,7 @@ describe("откат одной записи (#325)", () => {
     expect(list).toEqual([original]);
   });
 
-  test("новая запись не сохранилась — убирается из списка", () => {
+  test("unsaved new record is removed from the list", () => {
     const p = new PendingRows<R>();
     let list: R[] = [];
     p.begin("n", undefined);
@@ -59,7 +59,7 @@ describe("откат одной записи (#325)", () => {
     expect(list).toEqual([]);
   });
 
-  test("после конца очереди запись забыта, следующая правка берёт свежий снимок", () => {
+  test("after queue drains, record is forgotten and next edit snapshots fresh state", () => {
     const p = new PendingRows<R>();
     p.begin("a", { id: "a", title: "1", updatedAt: 1 });
     p.end("a");

@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { carriedText, streakShort } from "./row-info";
 
-describe("инфографика строк", () => {
-  test("перенесено N×", () => {
+describe("row info captions", () => {
+  test("carried over N×", () => {
     expect(carriedText(0)).toBeNull();
     expect(carriedText(undefined)).toBeNull();
     expect(carriedText(1)).toBe("перенесено 1×");
     expect(carriedText(4)).toBe("перенесено 4×");
   });
 
-  test("серия привычки", () => {
+  test("habit streak", () => {
     expect(streakShort(0, "build")).toBeNull();
     expect(streakShort(1, "build")).toBeNull();
     expect(streakShort(2, "build")).toBe("серия 2 дня");
