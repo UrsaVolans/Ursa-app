@@ -1,4 +1,4 @@
-// Автоперенос при открытии в новый день (#195). Клиент, как app/js/autoshift.js.
+// Autoshift when opening on a new day (#195). Client-side, matching app/js/autoshift.js.
 import { useEffect, useRef } from "react";
 import { toast } from "~/components/ui/toast";
 import { autoshiftToast, planAutoshift } from "~/lib/autoshift";
@@ -6,14 +6,13 @@ import { today } from "~/lib/dates";
 import type { BoardProject } from "~/lib/today-board";
 import { useCloud, useCollection, useRecords } from "./use-data";
 
-/** Один прогон на «сегодня» за жизнь вкладки — как carriedFor в прототипе. */
+/** One pass per Ursa "today" for the lifetime of the tab — matches carriedFor in prototype. */
 let carriedFor: string | null = null;
 
 /**
- * Когда коллекции на связи — переносит просроченные открытые дела.
- * Где считается: на клиенте при открытии (и после возврата во вкладку, когда
- * TanStack Query перечитает данные). Не крон на сервере — как в прототипе
- * и docs/data-schema.md («при первом открытии в новый день»).
+ * When collections are online, shifts overdue open tasks forward.
+ * Runs on client load (and when returning to the tab once TanStack Query refetches),
+ * not via a server cron — matching prototype and docs/data-schema.md.
  */
 export function useAutoshift() {
   const tasksQ = useCollection("tasks");
@@ -54,12 +53,12 @@ export function useAutoshift() {
   }, [cloud.ok, tasksQ.data, projectsQ.data, save]);
 }
 
-/** Сброс дня автопереноса: тесты и возврат проекта «В процессе» (setProjStatus). */
+/** Reset tracked autoshift day: used by tests and project reopening (setProjStatus). */
 export function resetAutoshiftForTests() {
   carriedFor = null;
 }
 
-/** После разморозки/возврата проекта — снова прогнать автоперенос в этот день. */
+/** Re-run autoshift for today after unfreezing or reopening a project. */
 export function requestAutoshiftAgain() {
   carriedFor = null;
 }
