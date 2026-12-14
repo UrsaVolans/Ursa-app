@@ -1,5 +1,5 @@
-// П5.14 / #202: шторка «Идея или баг». WebKit, ширина iPhone 390.
-// Отправку в GitHub здесь не трогаем: в тестовой базе нет токена, а внешние запросы запрещены.
+// P5.14 / #202: "Идея или баг" sheet. WebKit, iPhone 390 width.
+// GitHub submission is not exercised here: test DB has no token and external requests are disallowed.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -28,7 +28,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("круг «Идея или баг» открывает шторку; поля и переключатель как в прототипе", async () => {
+test("feedback round button opens sheet; inputs and toggle match prototype", async () => {
   const launch = page.getByRole("button", { name: "Идея или баг" });
   expect(await launch.isVisible()).toBe(true);
 
@@ -94,13 +94,13 @@ test("круг «Идея или баг» открывает шторку; по�
   await text.fill("Подробное описание без личных данных");
   await page.getByRole("button", { name: "Закрыть" }).click();
 
-  // Шторка закрылась, но текст не потерян — как в прототипе
+  // Sheet closed, yet text is preserved — matching the prototype
   await launch.click();
   await page.getByRole("heading", { level: 3, name: "Идея или баг" }).waitFor();
   expect(await title.inputValue()).toBe("Выдуманная идея");
   expect(await text.inputValue()).toBe("Подробное описание без личных данных");
 
-  // Пустое «Коротко» не отправляется, фокус возвращается в поле
+  // Empty "Коротко" is not submitted; focus returns to the input
   await title.fill("");
   await page.getByRole("button", { name: "Отправить" }).click();
   expect(await title.evaluate((el) => el === document.activeElement)).toBe(true);

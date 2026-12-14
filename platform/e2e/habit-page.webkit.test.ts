@@ -1,6 +1,6 @@
-// 11.4 / #6: страница привычки — открытие с «Сегодня» и проекта, серия, «N из 7», тепловая карта
-// «Год / Месяц / Оба» (выбор помнится), отметка задним числом, «…», «Назад».
-// Скриншоты для проверки глазами: E2E_SHOTS=<папка>.
+// 11.4 / #6: habit page — opening from Today and project, streak, "N of 7", heat map
+// "Год / Месяц / Оба" (selection persisted), backdated mark, "…", "Назад".
+// Screenshots for visual inspection: E2E_SHOTS=<folder>.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +28,7 @@ const viewBtn = (name: string) =>
     .getByRole("group", { name: "Вид тепловой карты" })
     .getByRole("button", { name, exact: true });
 
-/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+/** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
 async function sheetSettled(ed: Locator) {
   await ed.evaluate((el) =>
     Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
@@ -58,7 +58,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("тап по названию привычки на «Сегодня» открывает её страницу", async () => {
+test("tap habit title on Today opens its page", async () => {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByRole("button", { name: "Привычка", exact: true }).click();
@@ -71,7 +71,7 @@ test("тап по названию привычки на «Сегодня» от
 
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: TITLE });
   await card.waitFor();
-  // Тап по значению по-прежнему отмечает, а не открывает страницу
+  // Tapping the value still logs a mark rather than opening the page
   await card.locator('[data-slot="hval"]').click();
   await page.waitForFunction(
     (t) =>
@@ -88,11 +88,11 @@ test("тап по названию привычки на «Сегодня» от
   expect(await habitPage().locator("h2").first().textContent()).toBe(TITLE);
 }, 60_000);
 
-test("серия и «N из 7 дней» видны", async () => {
+test("streak and N of 7 days are visible", async () => {
   const streak = habitPage().locator('[data-slot="hpstreak"]');
   expect(await streak.locator("b").textContent()).toBe("1 день подряд");
   expect(await streak.locator("span").textContent()).toBe("· рекорд 1");
-  // Привычка началась сегодня: в неделе — дни с сегодня по воскресенье
+  // Habit started today: the week counts days from today through Sunday
   expect(await habitPage().locator('[data-slot="hpweek"] b').textContent()).toMatch(
     /^1 из [1-7] (дня|дней)$/,
   );
@@ -102,12 +102,12 @@ test("серия и «N из 7 дней» видны", async () => {
   await shot("1-top");
 }, 30_000);
 
-test("«Год / Месяц / Оба» переключается и помнится после перезагрузки", async () => {
-  // По умолчанию — оба вида
+test("Year / Month / Both switches and persists after reload", async () => {
+  // Default shows both views
   expect(await viewBtn("Оба").getAttribute("aria-pressed")).toBe("true");
   await page.locator('[data-slot="hyear"]').waitFor();
   await page.locator('[data-slot="hmonths"]').waitFor();
-  // Сегодня в обоих видах — заполнено цветом привычки
+  // Today in both views is filled with the habit color
   expect(await page.locator('[data-slot="hy-cell"][data-today]').getAttribute("data-done")).toBe(
     "true",
   );
@@ -119,7 +119,7 @@ test("«Год / Месяц / Оба» переключается и помни�
   await viewBtn("Год").click();
   expect(await page.locator('[data-slot="hmonths"]').count()).toBe(0);
   expect(await page.locator('[data-slot="hy-cell"]').count()).toBe(53 * 7);
-  // Год открыт на текущей неделе — прокручен вправо до конца
+  // Year opens on the current week — scrolled all the way to the right
   const atEnd = await page
     .locator('[data-slot="hy-scroll"]')
     .evaluate((el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
@@ -143,7 +143,7 @@ test("«Год / Месяц / Оба» переключается и помни�
   await shot("3-month");
 }, 45_000);
 
-test("«…» открывает шторку настроек привычки", async () => {
+test("… opens habit settings sheet", async () => {
   await habitPage().getByRole("button", { name: "Настройки привычки" }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
@@ -154,8 +154,8 @@ test("«…» открывает шторку настроек привычки"
   await ed.waitFor({ state: "detached" });
 }, 30_000);
 
-test("«Назад» возвращает на «Сегодня»", async () => {
-  // После перезагрузки история та же: «Сегодня» → страница привычки
+test("Back returns to Today", async () => {
+  // Same history after reload: Today → habit page
   await habitPage().getByRole("button", { name: "Назад" }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
@@ -164,15 +164,15 @@ test("«Назад» возвращает на «Сегодня»", async () => 
   ).toBe(1);
 }, 30_000);
 
-test("тап по прошедшему дню в месяце: «бросить» — срыв, по разам — ручной ввод", async () => {
-  // Выдуманная «бросить» из seed (пн–пт, началась 14 дней назад); адрес открыт сразу
+test("tap past day in month: quit marks slip, count opens manual input", async () => {
+  // Fictitious quit habit from seed (Mon–Fri, started 14 days ago); URL opened directly
   await page.goto(BASE + "/habits/seed-habit-sugar");
   await page.waitForLoadState("networkidle");
   await habitPage().waitFor();
   await page.locator('[data-slot="hmonths"]').waitFor();
   expect(await habitPage().locator('[data-slot="hpstreak"] b').textContent()).toMatch(/без срыва$/);
 
-  // Последний прошедший чистый день по расписанию
+  // Last past clean scheduled day
   const day = await page.evaluate(() => {
     const cells = [
       ...document.querySelectorAll<HTMLButtonElement>(
@@ -192,7 +192,7 @@ test("тап по прошедшему дню в месяце: «бросить�
     day,
   );
   await shot("5-quit");
-  // Повторный тап снимает срыв
+  // Second tap removes the slip
   await cell.click();
   await page.waitForFunction(
     (d) =>
@@ -201,13 +201,13 @@ test("тап по прошедшему дню в месяце: «бросить�
         ?.getAttribute("data-state") === "fill",
     day,
   );
-  // Без истории «Назад» ведёт на «Сегодня»
+  // Without history, "Назад" navigates to Today
   await habitPage().getByRole("button", { name: "Назад" }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
   await page.waitForLoadState("networkidle");
 
-  // Выдуманная «Вода» по разам (цель 8): тап по вчера — шторка ввода на этот день
+  // Fictitious count habit "Вода" (goal 8): tap yesterday opens input sheet for that day
   await page.goto(BASE + "/habits/seed-habit-water");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="hmonths"]').waitFor();
@@ -238,7 +238,7 @@ test("тап по прошедшему дню в месяце: «бросить�
   await shot("6-count");
 }, 60_000);
 
-test("карточка привычки на экране проекта открывает страницу", async () => {
+test("habit card on project screen opens habit page", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   await page.locator("[data-project-card]").first().click();
@@ -266,7 +266,7 @@ test("карточка привычки на экране проекта отк�
   expect(page.url()).toMatch(/\/projects\/[^/]+$/);
 }, 60_000);
 
-test("удалить из «…» на странице — возврат назад, карточки больше нет", async () => {
+test("delete from … on habit page returns back and removes card", async () => {
   const sec = page.locator('[data-slot="pjsec"][data-sec="habits"]');
   const card = sec
     .locator('[data-slot="card"].habit-card')
@@ -284,6 +284,6 @@ test("удалить из «…» на странице — возврат на�
   await card.waitFor({ state: "detached" });
 }, 60_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });
