@@ -27,7 +27,7 @@ function useView(): string {
 }
 
 // «Потянуть вниз» работает везде, кроме «Дневника» (как PTR_VIEWS в прототипе) и «Сегодня»:
-// там тот же жест открывает сводку дня, а данные обновляются сами (решение Марины 13.12)
+// там тот же жест открывает сводку дня, а данные обновляются сами (owner decision of 2026-12-13)
 const PULL_VIEWS = new Set(["menu", "habits", "habit", "projects", "project", "spheres", "sphere"]);
 
 function Shell() {

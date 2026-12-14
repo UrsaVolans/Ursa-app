@@ -313,7 +313,7 @@ export const sessions = ursa.table(
   (t) => [index().on(t.expiresAt)],
 );
 
-/** Больше не используется: вход агентов по ключам заменён на OAuth (#177). Таблицу не удаляем без «да» Марины. */
+/** Больше не используется: вход агентов по ключам заменён на OAuth (#177). Do not delete the table without the owner's approval. */
 export const agentKeys = ursa.table("agent_keys", {
   id: text().primaryKey(),
   name: text().notNull(),

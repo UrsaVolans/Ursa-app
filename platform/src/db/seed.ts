@@ -1,5 +1,5 @@
 // Выдуманные тестовые данные для локальной базы: `bun run db:seed`.
-// Настоящих данных Марины здесь нет и быть не должно. Повторный запуск ничего не дублирует.
+// There is no real user data here and there must never be. Running it again duplicates nothing.
 import { eq } from "drizzle-orm";
 import { getDb } from "./client";
 import * as t from "./schema";

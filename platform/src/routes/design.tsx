@@ -6,7 +6,7 @@ import { ComponentsDemo } from "./-design-components";
 import { IconsDemo } from "./-design-icons";
 
 // Страница-образец дизайн-системы (П3, П3.1, П3.2): компоненты, значки и токены в темах A и D.
-// Марина сравнивает её с прототипом. Адрес — /design, только после входа.
+// The owner compares it with the prototype. Адрес — /design, только после входа.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
   component: DesignPage,

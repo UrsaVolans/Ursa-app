@@ -1,60 +1,67 @@
-# Договорённость мостика — что из приложения и куда попадает в хранилище
+# Bridge Agreement — What Goes from the Application to the Notes Vault, and Where
 
-> **Откуда**
-> Собрано из решений Marmar в [продуктовом спеке](product-spec.md) (раздел 7) и ответов 27.11. Составлено Claude, подтверждено Marmar 28.11.2026.
+> **Origin**
+> Compiled from the decisions in the [product specification](product-spec.md) (section 7) and confirmed by the project owner on 2026-11-28.
 >
-> **Зачем одна договорённость:** этот документ читают оба мостика — Claude на этапе артефакта и скрипт на маке на этапе сервера. Меняется только «труба», правила остаются эти.
+> **Why one agreement:** this document is read by both bridge implementations — an AI agent at the cloud-sandbox stage and a script on the owner's computer at the server stage. Only the transport changes; the rules stay the same.
 
-## Два вида доставки
+The section headings below are literal strings in the owner's Russian-language vault. The bridge must match them exactly, so they are kept in their original form with a gloss.
 
-1. **Зеркала** — раздел целиком пересобирается из текущих данных приложения при каждой синхронизации. Повторный запуск ничего не дублирует; правка в приложении сама попадает в хранилище.
-2. **Добавления** — строка дописывается один раз и больше не трогается. Приложение кладёт её в «ящик на отправку», мостик доставляет и ставит отметку «доставлено».
+## Two kinds of delivery
 
-## Куда и в каком виде
+1. **Mirrors.** A whole section is rebuilt from the current application data on every synchronization. Running it again duplicates nothing, and an edit in the application reaches the vault by itself.
+2. **Appends.** A line is appended once and never touched again. The application puts it in the outbox, and the bridge delivers it and marks it "delivered".
 
-### 1. Открытые дела проекта → заметка проекта (зеркало «что впереди»)
-- Раздел `## Задачи (зеркало Ursa App)`
-- Первой строкой под заголовком: `*Обновляет мостик при синхронизации. Отмечать — в приложении.*`
-- Только открытые дела: `- ▫️ Название (дата)` — дата, только если назначена; «следующий шаг» стоит первым
-- Сделанное и отменённое из зеркала уходит — оно живёт в «## Лог» (п. 2)
-- Привычки проекта в зеркало не попадают
-- Решено Marmar 28.11: вариант «б» — зеркало только «что впереди», сделанное — в лог, без дублей
+## Where and in what form
 
-### 2. Сделанные дела, этапы и заметки проекта → «## Лог» проекта (добавление)
-- Строки в конец `## Лог`, по датам:
-  - сделанное дело: `- YYYY-MM-DD — ✅ Название`
-  - отменённое дело: `- YYYY-MM-DD — ✖️ Название`
-  - достигнутый этап: `- YYYY-MM-DD — 🏔 Этап: Название` (решено Marmar 28.11; «Веха» → «Этап» — решение Марины 03.12, #96)
-  - заметка: `- YYYY-MM-DD — 📝 текст заметки`; многострочная — первая строка после «📝», остальные вложенным списком
-- Дата — день, когда дело сделано / заметка написана в приложении
-- Лог проекта — полная история: шаги и заметки вперемешку; из него же потом вырастет «лайфтайм»
-- **Правка после отправки** (решено Marmar 28.11): заметку поправили в приложении → мостик переписывает свою строку; с дела сняли галочку → строка удаляется. Мостик находит строку по тексту, который сам отправил; если строку уже меняли руками в Obsidian — не трогает и пишет об этом в отчёте. Правка в хранилище главнее
+### 1. Open project tasks → the project note (mirror of "what is ahead")
 
-### 3. Разовые дела и план дня → дейлик (зеркало)
-- Заметка `Calendar/Daily Notes/YYYY-MM-DD (daily).md`, раздел `## План на сегодня` — заголовок не меняется, чтобы /today и другие скиллы его находили
-- Под заголовком: `---`, затем `*Из Ursa App; отмечать — в приложении.*`
-- Все дела с датой этого дня — и разовые, и проектные (у проектных после названия · название проекта): `- ▫️ Название` · `- ✅ Название` · `- ✖️ Название`
-- Порядок — по частям дня: утро → день → вечер → любое время
-- Решено Marmar 28.11: раздел остаётся, в нём все дела дня; в `## notes` — всё, что не таски (дословно — в [продуктовом спеке](product-spec.md), раздел 7)
-- Дубля в Task Log нет (ответ Marmar 27.11)
-- Прошедшие дни тоже пересобираются, если в приложении что-то поменялось задним числом — чтобы можно было восстановить события
-- Дейлика за этот день ещё нет → мостик создаёт его по шаблону `x/Templates/Template, Properties, Daily Note (Kit)` — только за сегодня и прошедшие дни; будущие дейлики заранее не создаёт (решено Marmar 28.11)
+- Section `## Задачи (зеркало Ursa App)` ("Tasks (mirror of Ursa App)").
+- The first line under the heading: `*Обновляет мостик при синхронизации. Отмечать — в приложении.*` ("Updated by the bridge on synchronization. Mark tasks in the application.").
+- Open tasks only: `- ▫️ Title (date)`. The date appears only if assigned; the "next step" comes first.
+- Completed and cancelled tasks leave the mirror; they live in the log (item 2).
+- Project habits are not mirrored.
+- Decision of 2026-11-28: the mirror shows only what is ahead; completed work goes to the log, without duplicates.
 
-### 4. Чего мостик не трогает
-- Привычки — пока никуда («с привычками подумаем позже», 27.11)
-- `## notes` дейлика — только её слова; мостик туда не пишет
-- Всё остальное в заметке проекта и в дейлике мостик не меняет — только свои разделы
+### 2. Completed tasks, milestones and project notes → the project's `## Лог` ("Log") (append)
 
-## Как мостик находит заметку проекта
+- Lines are appended to the end of `## Лог`, by date:
+  - completed task: `- YYYY-MM-DD — ✅ Title`
+  - cancelled task: `- YYYY-MM-DD — ✖️ Title`
+  - reached milestone: `- YYYY-MM-DD — 🏔 Этап: Title` ("Stage:"; renamed from "Веха" ("Milestone") in 2026-12-03, #96)
+  - note: `- YYYY-MM-DD — 📝 note text`; a multi-line note puts its first line after "📝" and the rest as a nested list
+- The date is the day the task was completed or the note was written in the application.
+- The project log is the complete history: steps and notes interleaved. A lifetime view will later grow from it.
+- **Corrections after delivery** (decision of 2026-11-28): if a note is edited in the application, the bridge rewrites its own line; if a task's completion is undone, the line is removed. The bridge finds a line by the text it sent. If the line was changed by hand in Obsidian, the bridge leaves it alone and says so in its report. A change in the vault takes precedence.
 
-- У проекта в приложении есть поле «Заметка в Obsidian» — **имя заметки без папки**, например `▶️ YouTube`. Заметки проектов переезжают между `Efforts/On`, `Ongoing`, `Simmering`… — по имени мостик найдёт её где угодно в `Efforts/`
-- Из этого же поля приложение делает кнопку-ссылку «Открыть в Obsidian» (`obsidian://open?vault=MarMar Ideaverse&file=…`)
-- Поле пустое или заметки с таким именем нет → мостик ничего не пишет и сообщает об этом в отчёте; записи для этого проекта ждут в ящике на отправку
+### 3. One-off tasks and the day plan → the daily note (mirror)
 
-## Когда работает мостик
+- Note `Calendar/Daily Notes/YYYY-MM-DD (daily).md`, section `## План на сегодня` ("Plan for today"). The heading does not change, so that daily briefings and other skills still find it.
+- Under the heading: `---`, then `*Из Ursa App; отмечать — в приложении.*` ("From Ursa App; mark tasks in the application.").
+- All tasks dated that day, one-off and project tasks alike (project tasks carry the project name after the title): `- ▫️ Title` · `- ✅ Title` · `- ✖️ Title`.
+- Order follows the parts of the day: morning → day → evening → any time.
+- Decision of 2026-11-28: the section stays and holds all tasks of the day; `## notes` holds everything that is not a task (see the [product specification](product-spec.md), section 7).
+- No duplicate in the task log.
+- Past days are rebuilt too when something is changed retroactively, so that events can be reconstructed.
+- If there is no daily note for that day, the bridge creates one from the template `x/Templates/Template, Properties, Daily Note (Kit)`, only for today and past days. Future daily notes are never created in advance (decision of 2026-11-28).
 
-- **Артефакт:** Claude — скилл по образцу vault-todoist; вызывается из /today, /compress и по просьбе; в конце — короткий отчёт: сколько дел в зеркалах, сколько заметок доставлено, что не нашлось
-- **Сервер:** скрипт на маке, по расписанию; правила — этот документ
+### 4. What the bridge never touches
 
-> **🤖 AI — не забыть (Claude, 27.11.2026)**
-> - При полном уходе из Todoist поправить правило 31 и раздел про шаги проектов в `CLAUDE.md`: дом задач — приложение, зеркала — «Ursa App»
+- Habits go nowhere for now; they are revisited later.
+- The daily note's `## notes` section holds only the owner's own words; the bridge never writes there.
+- Everything else in the project note and in the daily note stays as is; the bridge changes only its own sections.
+
+## How the bridge finds a project note
+
+- A project in the application has the field "Obsidian note": the **note name without a folder**, for example `▶️ YouTube`. Project notes move between folders under `Efforts/` (`On`, `Ongoing`, `Simmering`, …), and the bridge finds a note by name anywhere in `Efforts/`.
+- The same field produces the "Open in Obsidian" link button (`obsidian://open?vault=<vault name>&file=…`).
+- If the field is empty or no note has that name, the bridge writes nothing and reports it. Records for that project wait in the outbox.
+
+## When the bridge runs
+
+- **Cloud sandbox:** an AI agent runs a skill, on a daily briefing, on a compress command and on request. It ends with a short report: how many tasks are in the mirrors, how many notes were delivered, what was not found.
+- **Server:** a scheduled script on the owner's computer. The rules are this document.
+
+## Follow-up for the owner
+
+When the previous task tool is dropped completely, update the vault's own instructions: the home of tasks is the application, and mirrors are named "Ursa App".

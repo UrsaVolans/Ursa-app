@@ -13,7 +13,7 @@ export const ACTIVITY_PERIODS: { value: ActivityPeriod; label: string }[] = [
 ];
 
 /**
- * Вид графика — ВРЕМЕННЫЙ выбор (#5): Марина выберет на живых данных, лишнее потом убираем.
+ * The chart view is a TEMPORARY choice (#5): the owner will choose on live data and the surplus is removed.
  * Чтобы снять переключатель: оставить один вид здесь и в sphere-activity.tsx.
  */
 export type ActivityView = "bars" | "line" | "map";

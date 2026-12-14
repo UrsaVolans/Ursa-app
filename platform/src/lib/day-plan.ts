@@ -1,7 +1,7 @@
 // Точка над будущим днём с открытыми делами (#67 / П5.3).
 // Как paintDayDots / dayHasPlan / inactiveTask в app/js/today.js: привычки не считаются;
 // сделанные, отменённые, удалённые и дела неактивного проекта — тоже.
-// Повторы дел (#84) точку не зажигают — решение Марины 02.12.
+// Repeating tasks (#84) do not light the dot (owner decision of 2026-12-02).
 import type { Day } from "./dates";
 
 export type PlanTask = {

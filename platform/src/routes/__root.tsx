@@ -19,7 +19,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Ursa" },
-      // Тема D: небо заходит под часы — так хочет Марина (14.12), не менять на default.
+      // Theme D: the sky extends under the status bar, as the owner wants (2026-12-14); do not change to default.
       // Белую полосу внизу это само не лечит и не объясняет — см. #387.
       {
         name: "apple-mobile-web-app-status-bar-style",

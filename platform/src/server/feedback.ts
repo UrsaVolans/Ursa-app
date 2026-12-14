@@ -1,10 +1,10 @@
-// Отзыв «Идея или баг» → задача в Issues репозитория UrsaVolans/Ursa-app (#202).
-// Образец — блок /api/feedback в server/server.js: те же проверки, лимит 20 в час и коды.
-// Токен GitHub читаем только из URSA_GITHUB_TOKEN; в логи и ответы он не попадает.
+// The "Idea or bug" feedback becomes an issue in the repository UrsaVolans/Ursa-app (#202).
+// It mirrors the /api/feedback block of server/server.js: the same checks, a limit of 20 per hour and the same codes.
+// The GitHub token is read only from URSA_GITHUB_TOKEN and never reaches logs or responses.
 import { z } from "zod";
 
 export const GITHUB_ISSUES_URL = "https://api.github.com/repos/UrsaVolans/Ursa-app/issues";
-export const FEEDBACK_LABELS = ["идея", "Клод Халти", "приоритет: средний"] as const;
+export const FEEDBACK_LABELS = ["priority: medium"] as const;
 export const MAX_PER_HOUR = 20;
 export const MAX_TITLE = 120;
 export const MAX_TEXT = 4000;
@@ -76,12 +76,12 @@ export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
     // Как в прототипе: попытка считается, даже если GitHub потом ответит ошибкой.
     sentAt.push(now);
 
-    const footer = `Экран: ${screen || "не указан"}, отправлено из Ursa ${sentDate(now)}`;
+    const footer = `Screen: ${screen || "not specified"}, sent from Ursa ${sentDate(now)}`;
     const body = [
       text,
       footer,
-      // Отдельной метки bug больше нет (решение 08.12): тип — строкой в конце.
-      kind === "bug" ? "Тип: баг" : "",
+      // There is no separate bug label: the type is a line at the end.
+      kind === "bug" ? "Type: bug" : "",
     ]
       .filter(Boolean)
       .join("\n\n");

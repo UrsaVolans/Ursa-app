@@ -45,7 +45,7 @@ input.hbunit {
   text-align: left;
 }
 [data-slot="hm-row"] small {
-  font-size: var(--fs-tiny); /* решение Марины: без нового токена */
+  font-size: var(--fs-tiny); /* owner decision: no new token */
   color: var(--ink3);
   margin-right: var(--sp-2);
 }

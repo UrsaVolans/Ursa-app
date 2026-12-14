@@ -1,20 +1,20 @@
-# Безопасность
+# Security Policy
 
-Этот репозиторий приватный, личный проект Марины. Внешних сообщений об уязвимостях не ожидается, но на всякий случай:
+Ursa App is a personal project. The production site holds the author's real data and is protected by a password.
 
-## Как сообщить о проблеме
+## Reporting a vulnerability
 
-Если нашёл уязвимость — не открывай публичный Issue. Напиши Марине напрямую.
+If you find a vulnerability, do **not** open a public issue. Contact the project owner directly through the contact details on the owner's GitHub profile.
 
-## Что уже настроено
+## What is configured
 
-- **Dependabot alerts** и **автоматические security-обновления** включены для репозитория.
-- **Dependabot** раз в неделю проверяет зависимости `platform/` и открывает PR с обновлениями (метка `зависимости`).
-- `platform/`: `bun audit` — проверка известных уязвимостей в зависимостях, входит в CI ([.github/workflows/platform-ci.yml](.github/workflows/platform-ci.yml)).
-- Ветка `main` защищена политикой из [AGENTS.md](AGENTS.md): прямые пуши в `main` запрещены, работа — только через PR.
-- Секреты (ключи, токены, пароли) не хранятся в коде — только в `.env` (не в git) или в секретах Dokploy.
+- **Dependabot alerts** and **automatic security updates** are enabled for the repository.
+- **Dependabot** checks the dependencies of `platform/` weekly and opens update pull requests (label `dependencies`).
+- `platform/`: `bun audit` checks for known vulnerabilities in dependencies and runs in CI ([.github/workflows/platform-ci.yml](.github/workflows/platform-ci.yml)).
+- The `main` branch is protected by the policy in [AGENTS.md](AGENTS.md): direct pushes to `main` are forbidden, and all work goes through pull requests.
+- Secrets (keys, tokens, passwords) are never stored in code: only in `.env` (not in git) or in the deployment platform's secrets.
 
-## Чего нет и почему
+## What is not available, and why
 
-- **Branch protection / rulesets на `main`** — недоступны: GitHub требует платный план (Pro) для этой функции на приватных репозиториях. Можно включить, если Марина решит перейти на платный план.
-- **Secret scanning** для приватных репозиториев — тоже часть платного GitHub Advanced Security, не включено.
+- **Branch protection and rulesets on `main`** are not available: GitHub requires a paid plan for this feature on private repositories. They can be enabled when the repository is public or the plan changes.
+- **Secret scanning** for private repositories is part of the paid GitHub Advanced Security and is not enabled. It is available for free on public repositories.

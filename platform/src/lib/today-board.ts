@@ -1,6 +1,6 @@
 // Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194, #200).
 // Образец — fillTasks / groupsFor / dropPatch / renderTotal в app/js/today.js.
-// #118: время у дел вне списка дня — бледные строки под итогом (решение Марины 05.12).
+// #118: время у дел вне списка дня — бледные строки под итогом (owner decision of 2026-12-05).
 import { type Day, timeOf, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";

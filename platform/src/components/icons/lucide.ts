@@ -1,7 +1,7 @@
-// Новые значки для сфер и проектов (#95, решение Марины 03.12): из библиотеки Lucide,
-// пути скопированы в код (из сети ничего не грузим). Источник — lucide-static 1.90.0,
-// https://lucide.dev, файлы icons/<имя>.svg; имя файла — в комментарии у каждой строки.
-// Рисуются тем же <PickIcon>, что и значки прототипа (svg 24×24, обводка currentColor).
+// New icons for spheres and projects (#95, owner decision of 2026-12-03): from the Lucide library.
+// The paths are copied into the code (nothing is loaded from the network). Source: lucide-static 1.90.0,
+// https://lucide.dev, files icons/<name>.svg; each line has its file name in a comment.
+// They are drawn by the same <PickIcon> as the prototype icons (svg 24×24, stroke currentColor).
 //
 // Лицензия Lucide — ISC:
 //   ISC License. Copyright (c) 2026 Lucide Icons and Contributors.

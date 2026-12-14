@@ -31,7 +31,7 @@ test("вкладка «Меню»: плитки и переход к привы�
 
   expect(await page.locator("[data-menu-tile]").count()).toBe(6);
   expect(await page.locator("[data-menu-tile][data-soon]").count()).toBe(4);
-  // Круглых кнопок в шапке нет — только заголовок (решение Марины)
+  // Круглых кнопок в шапке нет — only the title (owner decision)
   expect(await page.locator('[data-slot="top"] [data-slot="round"]').count()).toBe(0);
 
   await page.getByRole("link", { name: "Привычки" }).click();
