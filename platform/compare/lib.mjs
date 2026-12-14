@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import { webkit } from "playwright";
-// Рабочая папка (данные, состояние входа, снимки) — не в git: platform/compare/.work
+// Working directory (data, login state, snapshots) — not in git: platform/compare/.work
 export const S = process.env.SHOTS_DIR || new URL("./.work", import.meta.url).pathname;
 fs.mkdirSync(S, { recursive: true });
-export const PASS = "ursa-shots-password"; // выдуманный, только для этих тестовых серверов
+export const PASS = "ursa-shots-password"; // fictitious, for these test servers only
 export const APPS = { proto: "http://127.0.0.1:3200", next: "http://127.0.0.1:3300" };
 export const THEMES = ["A", "B", "C"];
 export async function open(which) {

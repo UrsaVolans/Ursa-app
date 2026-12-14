@@ -1,5 +1,5 @@
-// Выдуманный набор данных в формате «Скачать всё» (прототип, schemaVersion 1).
-// Всё придумано: there is no real user data here. Даты — от сегодняшнего дня приложения (начало дня в 4:00).
+// Fictitious dataset in "Download everything" format (prototype, schemaVersion 1).
+// Everything is fabricated: there is no real user data here. Dates are relative to the app's today (day starts at 4:00).
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 
@@ -21,7 +21,7 @@ const year = Number(T.slice(0, 4));
 const stamp = "2026-11-01T09:00:00.000Z";
 const rec = (o) => Object.assign({ createdAt: stamp, updatedAt: stamp, deletedAt: null }, o);
 
-// маленькая картинка-градиент (PNG) для обложки и фото
+// small gradient image (PNG) for cover and photo
 function png(w, h, c1, c2) {
   const raw = Buffer.alloc((w * 3 + 1) * h);
   for (let y = 0; y < h; y++) {

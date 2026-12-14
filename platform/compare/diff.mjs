@@ -1,6 +1,6 @@
-// Сравнение пар снимков прототипа и новой версии: пиксели (pixelmatch) и метрики DOM из run.mjs.
-// Запуск из platform/: bun compare/diff.mjs [шаблон]
-// Отчёт: compare/.work/diff-report.json (не в git); в консоль — только пары с расхождениями.
+// Compares prototype and new-version snapshot pairs: pixels (pixelmatch) and DOM metrics from run.mjs.
+// Run from platform/: bun compare/diff.mjs [pattern]
+// Report: compare/.work/diff-report.json (not in git); console prints only pairs with differences.
 import fs from "node:fs";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
@@ -12,7 +12,7 @@ const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
 const names = SCENARIOS.map((s) => s[0]).filter(
   (n) => !NOT_COMPARED.has(n) && (!only || only.test(n)),
 );
-// Пиксели с порогом 0.1 пропускают тонкие различия цвета, поэтому «совпало» — это и пиксели, и метрики.
+// Pixels at 0.1 threshold miss subtle color differences, so "matched" requires both pixels and metrics to match.
 const PIXEL_RATIO = 0.005;
 
 function pixelDiff(aPath, bPath, outPath) {

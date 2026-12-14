@@ -16,7 +16,7 @@ async function reset() {
   await p.keyboard.press("Escape").catch(() => {});
   await p
     .evaluate(() => {
-      // Прототип помнит раздел в sessionStorage — иначе после «Проектов» снова открываются они.
+      // Prototype remembers the active section in sessionStorage — otherwise Projects reopens instead of Today.
       try {
         sessionStorage.removeItem("lifeapp.screen");
       } catch {}
@@ -29,7 +29,7 @@ async function reset() {
     .catch(() => {});
   await p.goto(home, { waitUntil: "networkidle" });
   await p.getByRole("navigation", { name: "Разделы" }).waitFor({ timeout: 15000 });
-  // Явно на «Сегодня» (и ссылка next, и кнопка proto).
+  // Explicitly go to Today ("Сегодня" — link in next, button in proto).
   const today = p
     .getByRole("navigation", { name: "Разделы" })
     .getByRole("link", { name: "Сегодня", exact: true })
@@ -48,7 +48,7 @@ async function reset() {
 for (const dir of THEMES) fs.mkdirSync(`${S}/out/${which}/${dir}`, { recursive: true });
 for (const [name, steps, after] of SCENARIOS) {
   if (filter && !filter.test(name)) continue;
-  // Не сравниваются и не снимаются: тап по привычке меняет данные, а повторные прогоны накапливали бы правки.
+  // Neither compared nor captured: tapping a habit mutates data, so repeated runs would accumulate edits.
   if (NOT_COMPARED.has(name)) continue;
   let failed = "";
   try {
@@ -65,7 +65,7 @@ for (const [name, steps, after] of SCENARIOS) {
     await setSkin(t);
     await p.waitForTimeout(250);
     await p.screenshot({ path: `${S}/out/${which}/${t}/${name}${failed ? "-FAIL" : ""}.png` });
-    // Метрики DOM — в тот же момент, что и снимок: diff.mjs сравнивает их для всех сценариев.
+    // DOM metrics captured at the exact moment of the screenshot: diff.mjs compares them for all scenarios.
     if (!failed)
       fs.writeFileSync(
         `${S}/out/${which}/${t}/${name}.json`,

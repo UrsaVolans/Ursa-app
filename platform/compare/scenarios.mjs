@@ -1,5 +1,5 @@
-// Сценарии одинаковы для прототипа и новой версии: ищем по подписям, которые видит человек.
-// Тап вместо click: у карточек долгий тап (≈0,4 с) для перетаскивания — мышь Playwright его цепляет.
+// Scenarios are identical for the prototype and new version: elements are matched by user-visible labels.
+// Tap instead of click: cards have a long press (≈0.4 s) for dragging — Playwright mouse click triggers it.
 const btn = (p, name, o = {}) => p.getByRole("button", { name, ...o }).first();
 const wait = (p, ms = 350) => p.waitForTimeout(ms);
 export const click = async (p, loc) => {
@@ -28,7 +28,7 @@ const hold = async (p, loc) => {
   const b = await loc.boundingBox();
   const x = b.x + b.width / 2;
   const y = b.y + b.height / 2;
-  // Долгий тап — через touch: у привычек bindLongPress слушает touchstart.
+  // Long tap via touch: habits bindLongPress listens to touchstart.
   const touch = p.touchscreen;
   if (touch) {
     await touch.tap(x, y).catch(() => {});
@@ -97,7 +97,7 @@ const hold = async (p, loc) => {
   await wait(p, 500);
 };
 const monthLabel = () => {
-  // Как в aria-label полосы дней: «9 декабрь», не родительный падеж.
+  // Matches day-strip aria-label: nominative month ("9 декабрь"), not genitive.
   const months = [
     "январь",
     "февраль",
@@ -116,7 +116,7 @@ const monthLabel = () => {
 };
 const day = async (p, n) => {
   const loc = btn(p, new RegExp("^" + n + " " + monthLabel()));
-  // День может быть за краем полосы — прокручиваем его в зону тапа.
+  // The day may be outside the visible strip — scroll it into the tap zone.
   await loc.evaluate((el) => el.scrollIntoView({ inline: "center", block: "nearest" }));
   await wait(p, 300);
   await click(p, loc);
@@ -144,7 +144,7 @@ const openProject = async (p, name = "Огород на балконе") => {
   await wait(p, 600);
 };
 const openTask = async (p, t) => {
-  // Next: карточка с aria-label = название. Proto: button.tbody (accessible name шире exact).
+  // Next: card with aria-label = title. Proto: button.tbody (accessible name is broader than exact).
   const nextCard = p.getByRole("button", { name: t, exact: true });
   const protoBody = p.locator("button.tbody").filter({ hasText: t });
   if (await nextCard.count()) await click(p, nextCard.first());
@@ -157,12 +157,11 @@ const openHabit = async (p, t) => {
 };
 const noteCard = (p, text) => click(p, p.getByText(text).first());
 
-// Не снимаются и не сравниваются: the long tap is checked by the owner on an iPhone (#203). Шаг сценария ставит
-// отметку у привычки и меняет данные (каждый прогон +1 000 шагов), а синтетический touchstart новая
-// версия (pointer events) не принимает.
+// Neither captured nor compared: the long tap is checked by the owner on an iPhone (#203). The scenario step
+// marks a habit and mutates data (each run +1,000 steps), and the new version (pointer events) ignores synthetic touchstart.
 export const NOT_COMPARED = new Set(["28-habit-mark"]);
 
-// [имя, шаги, шаги в конце (чтобы вернуть как было)]
+// [name, steps, cleanup steps (to restore initial state)]
 export const SCENARIOS = [
   ["01-today", async (_p) => {}],
   [
@@ -336,7 +335,7 @@ export const SCENARIOS = [
       await click(p, btn(p, "Добавить в «Утро»"));
       await click(p, btn(p, "Привычка", { exact: true }));
       await click(p, p.getByRole("radio", { name: "По количеству", exact: true }));
-      // Proto: radio «Бросить»; next: Segmented → обычная кнопка.
+      // Proto: radio "Бросить"; next: Segmented → regular button.
       const quit = p
         .getByRole("radio", { name: "Бросить", exact: true })
         .or(p.getByRole("button", { name: "Бросить", exact: true }));
