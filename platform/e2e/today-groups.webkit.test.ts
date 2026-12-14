@@ -1,4 +1,4 @@
-// П5.6 / #194: группировки и перетаскивание мышью. WebKit, iPhone 390×844.
+// P5.6 / #194: groupings and mouse drag-and-drop. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -40,7 +40,7 @@ async function setMode(name: RegExp | string) {
   await page.waitForTimeout(200);
 }
 
-test("меню режимов: сферы, проекты, Сейчас и Потом", async () => {
+test("mode menu: spheres, projects, Now and Later", async () => {
   await setMode(/По сферам/);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("spheres");
   expect(await page.getByRole("heading", { name: /БЕЗ СФЕРЫ/ }).count()).toBe(1);
@@ -60,7 +60,7 @@ test("меню режимов: сферы, проекты, Сейчас и По�
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 45_000);
 
-test("перетаскивание мышью из «Потом» в «Сейчас» сохраняется", async () => {
+test("mouse drag from Later to Now persists", async () => {
   await setMode(/Сейчас и Потом/);
   await page.getByRole("button", { name: "Задачи" }).click();
 
@@ -106,17 +106,17 @@ test("перетаскивание мышью из «Потом» в «Сейч�
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
-  // режим «now» на сегодня сохранится — дело в «Сейчас»
+  // "now" mode for today persists — task is in "Сейчас"
   await setMode(/Сейчас и Потом/);
   expect(
     await page.locator('[data-slot="part"][data-g="now"]').getByText("Полить рассаду").count(),
   ).toBe(1);
 
-  // Вернуть части дня: иначе следующие e2e (today-tasks) видят «Сейчас/Потом» из settings
+  // Restore day parts: otherwise subsequent e2e tests (today-tasks) see "Сейчас/Потом" from settings
   await setMode(/Утро · день · вечер/);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 60_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });

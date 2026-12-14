@@ -1,5 +1,5 @@
-// П5.3 / #191: шапка и полоса дней на «Сегодня». WebKit, iPhone 390×844.
-// Точки (#67), центр и без обрезки по краям (#89). Данные — db:seed (выдуманные).
+// P5.3 / #191: header and day strip on Today. WebKit, iPhone 390×844.
+// Dots (#67), centering, and no edge clipping (#89). Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type ConsoleMessage, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
@@ -30,8 +30,8 @@ beforeAll(async () => {
   await page.waitForURL(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="days"] [data-slot="day"].today').waitFor();
-  // Кружки дней приходят с сервера сразу, а по центру полоса встаёт только после гидратации:
-  // без этого первый тест мог искать соседний день в неподвижной ленте с начала (#308).
+  // Day circles arrive from the server immediately, while the strip centers only after hydration:
+  // without waiting, the first test could look for an adjacent day in an uncentered strip (#308).
   await stripSettled();
 }, 60_000);
 
@@ -59,7 +59,7 @@ async function checkCentered(day: string) {
   );
 }
 
-/** Крайние видимые дни целиком внутри полосы (#89). Ждём доводки после scroll-snap. */
+/** Outermost visible days fit completely inside the strip (#89). Wait for settling after scroll-snap. */
 async function waitEdgesInside() {
   await page.waitForFunction(
     () => {
@@ -67,7 +67,7 @@ async function waitEdgesInside() {
       const br = strip.getBoundingClientRect();
       const days = [...strip.querySelectorAll('[data-slot="day"]')].filter((el) => {
         const r = el.getBoundingClientRect();
-        // Без масштаба пульса: берём только дни, которые реально пересекают полосу
+        // Exclude pulse scale: take only days that actually intersect the strip
         return r.width > 0 && r.right > br.left + 0.5 && r.left < br.right - 0.5;
       });
       if (days.length === 0) return false;
@@ -81,8 +81,8 @@ async function waitEdgesInside() {
   );
 }
 
-/** Полоса встала: пульс дня и переезд полоски закончились, выбранный день — по центру,
- *  крайние дни целые. Вместо паузы на глаз (#270): на медленном CI 500 мс могло не хватить. */
+/** Strip has settled: day pulse and indicator move finished, selected day is centered,
+ *  outermost days are unclipped. Replaces fixed wait (#270): 500 ms could be too short on slow CI. */
 async function stripSettled() {
   await page.waitForFunction(
     () => {
@@ -100,7 +100,7 @@ async function stripSettled() {
   await waitEdgesInside();
 }
 
-test("шапка: месяц, группировка, настройки; ↶ скрыта на сегодня", async () => {
+test("header: month, grouping, settings; ↶ hidden on today", async () => {
   const month = MONTHS[Number(today().slice(5, 7)) - 1];
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(month);
   expect(await page.getByRole("button", { name: /^Группировка:/ }).count()).toBe(1);
@@ -108,7 +108,7 @@ test("шапка: месяц, группировка, настройки; ↶ с
   expect(await page.getByRole("button", { name: "Сегодня" }).count()).toBe(0);
 }, 30_000);
 
-test("тап по дню: пульс, полоска, центр, ↶; без обрезки на 390 px", async () => {
+test("tap day: pulse, underline, center, ↶; no clipping at 390 px", async () => {
   const neighbor = await page.evaluate(() => {
     const strip = document.querySelector('[data-slot="days"]')!;
     const br = strip.getBoundingClientRect();
@@ -151,10 +151,10 @@ test("тап по дню: пульс, полоска, центр, ↶; без о
   await waitEdgesInside();
 }, 30_000);
 
-test("точка над завтрашним днём из сида (#67); сегодня без точки", async () => {
+test("dot above tomorrow from seed (#67); no dot on today", async () => {
   const tomorrow = addDays(today(), 1);
   await dayBtn(tomorrow).waitFor({ state: "attached" });
-  // Сид: seed-task-4 на завтра
+  // Seed: seed-task-4 on tomorrow
   expect(await dayBtn(tomorrow).evaluate((el) => el.classList.contains("planned"))).toBe(true);
   expect(await page.locator('[data-slot="days"] [data-slot="day"].today.planned').count()).toBe(0);
   const dot = await dayBtn(tomorrow).evaluate((el) => {
@@ -176,9 +176,9 @@ test("точка над завтрашним днём из сида (#67); се�
   expect(dot.bg).toBe(vars.color);
 }, 30_000);
 
-test("после прокрутки к краю дни догружаются, тап без обрезки", async () => {
-  // Предыдущий тест кончается тапом: ждём, пока полоса встанет, и только потом прокручиваем
-  // к краю (#279, #270). Прокрутку в конце «движения» после тапа проверяет тест #282 ниже.
+test("scrolling to edge loads more days, tap without clipping", async () => {
+  // Previous test ends with a tap: wait for strip to settle before scrolling
+  // to the edge (#279, #270). Scrolling at the end of post-tap motion is covered by test #282 below.
   await stripSettled();
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
@@ -208,7 +208,7 @@ test("после прокрутки к краю дни догружаются, �
   expect(errors).toEqual([]);
 }, 30_000);
 
-test("прокрутка к краю сразу после тапа по дню догружает дни (#282)", async () => {
+test("scrolling to edge right after tapping a day loads more days (#282)", async () => {
   await stripSettled();
   const target = await page.evaluate(() => {
     const strip = document.querySelector('[data-slot="days"]')!;
@@ -223,8 +223,8 @@ test("прокрутка к краю сразу после тапа по дню 
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
   );
-  // Тап, а через 0,4 с — прокрутка к краю: конец окна «движения» полосы (450 мс), где
-  // доводка до центра раньше отменяла отложенную догрузку. Время держим в самой странице.
+  // Tap, then 0.4 s later scroll to edge: end of strip motion window (450 ms), where
+  // centering used to cancel delayed loading. Track timing inside the page.
   await page.evaluate(async (d) => {
     const strip = document.querySelector('[data-slot="days"]')!;
     strip.querySelector<HTMLElement>(`[data-slot="day"][data-d="${d}"]`)!.click();
@@ -242,7 +242,7 @@ test("прокрутка к краю сразу после тапа по дню 
   expect(errors).toEqual([]);
 }, 30_000);
 
-test("после перезагрузки сохраняется фильтр без предупреждения гидратации", async () => {
+test("filter persists after reload without hydration warning", async () => {
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
   const filters = page.getByRole("group", { name: "Фильтр дел и привычек" });
