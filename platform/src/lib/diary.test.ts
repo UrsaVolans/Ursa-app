@@ -10,8 +10,8 @@ const entry = (day: string, extra: Partial<DiaryEntry> = {}): DiaryEntry => ({
   ...extra,
 });
 
-describe("дневник: подсказка", () => {
-  test("всегда одна из списка, в том числе на краях", () => {
+describe("diary: prompt", () => {
+  test("always returns one from the list, including boundary indices", () => {
     expect(randomHint(() => 0)).toBe(DIARY_HINTS[0]);
     expect(randomHint(() => 0.9999)).toBe(DIARY_HINTS[DIARY_HINTS.length - 1]);
     expect(randomHint(() => 1)).toBe(DIARY_HINTS[DIARY_HINTS.length - 1]);
@@ -19,22 +19,22 @@ describe("дневник: подсказка", () => {
   });
 });
 
-describe("дневник: лента", () => {
+describe("diary: feed", () => {
   const now = "2026-12-12";
 
-  test("свежий сверху; сегодняшняя пустая карточка — наверху", () => {
+  test("newest first; empty card for today stays at top", () => {
     const feed = diaryFeed([entry("2026-12-01"), entry("2026-12-10")], 2026, now);
     expect(feed.map((i) => i.day)).toEqual(["2026-12-12", "2026-12-10", "2026-12-01"]);
     expect(feed[0]!.entry).toBeNull();
   });
 
-  test("есть запись за сегодня — пустой карточки нет, запись наверху", () => {
+  test("when today has an entry, no empty card is shown and the entry sits at top", () => {
     const feed = diaryFeed([entry("2026-12-10"), entry(now)], 2026, now);
     expect(feed.map((i) => i.day)).toEqual([now, "2026-12-10"]);
     expect(feed[0]!.entry?.text).toBe(`Выдуманная запись ${now}`);
   });
 
-  test("удалённая запись не показывается; удалили сегодняшнюю — снова пустая карточка", () => {
+  test("deleted entries are hidden; deleting today brings back the empty card", () => {
     const at = new Date("2026-12-12T10:00:00.000Z");
     const feed = diaryFeed(
       [entry(now, { deletedAt: at }), entry("2026-12-11", { deletedAt: at })],
@@ -44,13 +44,13 @@ describe("дневник: лента", () => {
     expect(feed).toEqual([{ day: now, entry: null }]);
   });
 
-  test("другой год: только его записи, без сегодняшней карточки", () => {
+  test("past year shows only its own entries without today's card", () => {
     const entries = [entry("2025-03-08"), entry("2025-11-20"), entry("2026-01-05")];
     expect(diaryFeed(entries, 2025, now).map((i) => i.day)).toEqual(["2025-11-20", "2025-03-08"]);
     expect(diaryFeed(entries, 2024, now)).toEqual([]);
   });
 
-  test("годы с записями — для полосы годов", () => {
+  test("years containing entries for the year strip", () => {
     const at = new Date();
     expect(
       diaryYears([

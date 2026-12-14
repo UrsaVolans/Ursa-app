@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { screenForPath } from "./feedback";
 
-test("название открытого раздела — как у экранов прототипа", () => {
+test("open section name matches prototype screen aria-labels", () => {
   const cases: [string, string][] = [
     ["/", "Сегодня"],
     ["/projects", "Проекты"],
