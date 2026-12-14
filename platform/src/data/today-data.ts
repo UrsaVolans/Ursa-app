@@ -1,5 +1,5 @@
-// Данные экрана «Сегодня» (П5.4): связи дело↔сфера и минуты за день.
-// time_entries — составной ключ, поэтому запись минут — отдельная функция, не коллекция.
+// Today screen data (P5.4): task↔sphere links and daily minutes.
+// time_entries uses a composite key, so saving minutes is a dedicated RPC rather than a collection.
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -28,7 +28,7 @@ const dayInput = z
 export type TaskSphereLink = { taskId: string; sphereId: string; position: number };
 export type ProjectSphereLink = { projectId: string; sphereId: string; position: number };
 
-/** Все связи дел и сфер (порядок — position). */
+/** All task-to-sphere links (ordered by position). */
 export const listTaskSphereLinks = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .handler(async (): Promise<TaskSphereLink[]> => {
@@ -43,7 +43,7 @@ export const listTaskSphereLinks = createServerFn({ method: "GET" })
     return rows;
   });
 
-/** Связи проектов и сфер — подписи в выборе проекта шторки дела. */
+/** Project-to-sphere links — used for sphere dots in the task sheet project picker. */
 export const listProjectSphereLinks = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .handler(async (): Promise<ProjectSphereLink[]> => {
@@ -57,7 +57,7 @@ export const listProjectSphereLinks = createServerFn({ method: "GET" })
       .orderBy(asc(projectSpheres.position), asc(projectSpheres.projectId));
   });
 
-/** Заменить сферы дела целиком (как sphereIds в прототипе). */
+/** Replace a task's spheres wholesale (matches sphereIds in prototype). */
 export const setTaskSphereLinks = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(
@@ -73,7 +73,7 @@ export const setTaskSphereLinks = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-/** Минуты за выбранный день (включая записи к уже удалённым делам — для #118). */
+/** Minutes logged on the selected day (including deleted tasks for #118). */
 export const listDayTimeEntries = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .validator(z.object({ day: dayInput }).strict())
@@ -90,7 +90,7 @@ export const listDayTimeEntries = createServerFn({ method: "GET" })
     return rows;
   });
 
-/** Минуты по делу в день: 0 — убрать запись. */
+/** Save minutes for one task on one day: 0 deletes the entry. */
 export const setTaskSpent = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(
@@ -134,8 +134,8 @@ export const setTaskSpent = createServerFn({ method: "POST" })
     return { ok: true as const, minutes };
   });
 
-/** Сумма минут по делам за все дни: одного проекта (плашки «Затрачено» / «Завершено»)
- * или, без projectId, всех проектов сразу (числа на карточках списка). */
+/** Sum of task minutes across all days: for one project ("Затрачено" / "Завершено" counters)
+ * or, omitting projectId, all projects at once (counts on project cards). */
 export const listProjectTimeMinutes = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .validator(z.object({ projectId: recordId.optional() }).strict())

@@ -1,5 +1,5 @@
-// Данные для активности сферы на её экране (#5): минуты по делам за период (time_entries — не
-// коллекция, поэтому своя серверная функция) и записи из коллекций → BalanceData для lib/balance.ts.
+// Sphere activity data on its screen (#5): daily task minutes over a range (time_entries is not
+// a collection, so it has its own server function) and collections → BalanceData for lib/balance.ts.
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { and, gte, isNull, lte } from "drizzle-orm";
@@ -30,7 +30,7 @@ const dayInput = z
   .refine(isDay, "Не день")
   .transform((d) => d);
 
-/** Минуты по делам за дни from…to включительно (без удалённых записей). */
+/** Task minutes for days from…to inclusive (excluding deleted entries). */
 export const listTimeEntriesRange = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .validator(z.object({ from: dayInput, to: dayInput }).strict())
@@ -65,7 +65,7 @@ export const timeRangeQuery = (from: Day, to: Day) =>
     retry: false,
   });
 
-/** Всё для расчётов баланса за дни from…to: дела со своими сферами, минуты, привычки, отметки. */
+/** Inputs for balance math across days from…to: tasks with spheres, minutes, habits, marks. */
 export function useBalanceData(from: Day, to: Day): BalanceData {
   const tasksQ = useCollection("tasks");
   const habitsQ = useCollection("habits");

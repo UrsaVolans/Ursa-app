@@ -1,5 +1,5 @@
-// Подключённые агенты — для настроек и страницы согласия (#177).
-// Серверные функции доступны только вошедшему (start.ts).
+// Connected agents — for Settings and the OAuth consent page (#177).
+// Server functions require an authenticated session (enforced in start.ts).
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { recordId } from "~/data/collections";
@@ -16,7 +16,7 @@ const shortErrors = createMiddleware({ type: "function" }).server(async ({ next 
   }
 });
 
-/** address — null, пока на сервере нет секрета для входа агентов. */
+/** `address` is null while no agent OAuth secret is configured on the server. */
 export const listConnectionsFn = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .handler(async () => ({
