@@ -1,9 +1,9 @@
-// «Скачать всё» / «Загрузить из файла» / «Стереть всё» (П5.13, #201).
-// Файл — как snapshot() в прототипе. Время по делам в файле помесячное (timeLogs),
-// в базе — строка на дело в день. «Стереть» не трогает настройки и сессии.
-// Бэкапы по расписанию — не здесь (П6): в сводке они «ещё не было».
-// Здесь — выгрузка, сводка, «Стереть» и входы для серверных функций. Слияние в базу —
-// snapshot-apply.ts, значения из файла → колонки — snapshot-values.ts (#330).
+// "Download everything" / "Upload from file" / "Erase everything" (P5.13, #201).
+// File format matches snapshot() in the prototype. Task time is monthly in the file (timeLogs),
+// and one row per task per day in the database. "Erase" preserves settings and sessions.
+// Scheduled backups are not here (P6): in the summary they show "not yet".
+// Here: export, summary, "Erase", and server function entry points. Database merge is in
+// snapshot-apply.ts, and file-to-column values are in snapshot-values.ts (#330).
 import { count, eq, isNull } from "drizzle-orm";
 import { appDb } from "~/db/client";
 import * as t from "~/db/schema";
@@ -247,7 +247,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         deliveredAt: iso(r.deliveredAt),
       })),
       dayLogs: dayLogRows.map((r) => ({ ...base(r), day: r.day, time: r.time, text: r.text })),
-      // Дневник (#158): одна запись на день, номер — сам день.
+      // Diary (#158): one entry per day, record id is the day itself.
       diary: diaryRows.map((r) => ({
         ...base(r),
         day: r.day,
@@ -326,7 +326,7 @@ export async function summarize(db: Exec): Promise<DataSummary> {
   };
 }
 
-/** Стереть записи. Настройки и сессии остаются — как «Стереть всё» в прототипе. */
+/** Erase records. Settings and sessions remain, matching "Erase everything" in the prototype. */
 export async function wipeData(tx: Tx) {
   await tx.delete(t.timeEntries);
   await tx.delete(t.habitMarks);

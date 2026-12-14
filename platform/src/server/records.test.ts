@@ -1,5 +1,5 @@
-// Запись в настоящую базу. Нужен Postgres и DATABASE_URL (на маке — из .env, в CI — сервис).
-// Записи только выдуманные, с номерами test-…; после теста стираются.
+// Writing to the real database. Requires Postgres and DATABASE_URL (from .env on macOS, service in CI).
+// All records are fictitious with test-… IDs and are deleted after the test.
 import { afterAll, describe, expect, test } from "bun:test";
 import { eq, like } from "drizzle-orm";
 import { appDb } from "~/db/client";
@@ -15,7 +15,7 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
     await appDb().delete(spheres).where(like(spheres.id, "test-p23-%"));
   });
 
-  test("новая запись: сервер ставит «создано» и «изменено»", async () => {
+  test("new record: server sets createdAt and updatedAt", async () => {
     const now = new Date("2026-12-06T10:00:00.000Z");
     const res = await saveRecord("spheres", draft, null, now);
     expect(res.ok).toBe(true);
@@ -27,7 +27,7 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
     expect(all.find((s) => s.id === id)?.title).toBe("Выдуманная сфера");
   });
 
-  test("правка с тем «изменено», что видел экран, — проходит", async () => {
+  test("edit with the updatedAt seen by the screen succeeds", async () => {
     const [row] = (await listRecords("spheres")).filter((s) => s.id === id);
     const later = new Date("2026-12-06T11:00:00.000Z");
     const res = await saveRecord(
@@ -40,11 +40,11 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
     if (!res.ok || !("record" in res)) return;
     expect(res.record.title).toBe("Новое имя");
     expect(res.record.updatedAt.getTime()).toBe(later.getTime());
-    // «создано» не меняется
+    // createdAt stays unchanged
     expect(res.record.createdAt.getTime()).toBe(new Date("2026-12-06T10:00:00.000Z").getTime());
   });
 
-  test("правка со старой копии — конфликт, отдаём свежую, ничего не пишем", async () => {
+  test("edit from a stale copy returns conflict and fresh record without writing", async () => {
     const stale = new Date("2026-12-06T10:00:00.000Z");
     const res = await saveRecord("spheres", { ...draft, title: "Старая правка" }, stale);
     expect(res.ok).toBe(false);
@@ -54,7 +54,7 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
     expect(row!.title).toBe("Новое имя");
   });
 
-  test("удаление — пометка, запись остаётся", async () => {
+  test("delete marks deletedAt while keeping the record", async () => {
     const [row] = (await listRecords("spheres")).filter((s) => s.id === id);
     const at = new Date("2026-12-06T12:00:00.000Z");
     const res = await removeRecord("spheres", id, row!.updatedAt, at);
@@ -64,20 +64,20 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
     expect(after!.updatedAt.getTime()).toBe(at.getTime());
   });
 
-  test("удаление несуществующей — not_found", async () => {
+  test("deleting a nonexistent record returns not_found", async () => {
     const res = await removeRecord("spheres", `${id}-nope`, null);
     expect(res).toEqual({ ok: false, code: "not_found" });
   });
 });
 
-// Дневник (#158): номер записи — сам день. Выдуманный день далеко в прошлом, после теста стирается.
+// Diary (#158): record id is the day itself. Fictitious day far in the past, deleted after the test.
 describe.skipIf(!hasDb)("дневник: запись в день, чью запись удалили", () => {
   const day = "1900-01-02";
   afterAll(async () => {
     await appDb().delete(diary).where(eq(diary.id, day));
   });
 
-  test("удалённая запись возвращается новой правкой, а не остаётся удалённой", async () => {
+  test("a deleted record is restored by a new edit rather than staying deleted", async () => {
     const first = await saveRecord("diary", { id: day, day, text: "Выдуманный день" }, null);
     expect(first.ok).toBe(true);
     if (!first.ok) return;

@@ -1,4 +1,4 @@
-// Серверные операции заметок проекта. Фото читается отдельно по id (#129 / #199).
+// Server operations for project notes. Photos are read separately by id (#129 / #199).
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { appDb } from "~/db/client";
 import { photos, projectNotes } from "~/db/schema";
@@ -34,7 +34,7 @@ export async function listProjectNotes(projectId: string): Promise<ProjectNote[]
     .orderBy(desc(projectNotes.date), desc(projectNotes.createdAt));
 }
 
-/** Картинка идёт только по id и только пока не помечена удалённой. */
+/** Image is served only by id and only while not marked deleted. */
 export async function getProjectPhoto(id: string): Promise<string | null> {
   const [photo] = await appDb()
     .select({ data: photos.data })
@@ -71,7 +71,7 @@ export async function saveProjectNote(
         updatedAt: now,
       });
     } else if (note.photoId !== null && note.photoId !== previousPhotoId) {
-      // Не позволяем прикрепить произвольную запись без её картинки.
+      // Do not allow attaching an arbitrary record without its image.
       throw new Error("invalid_photo");
     }
 

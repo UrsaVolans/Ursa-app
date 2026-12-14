@@ -1,5 +1,5 @@
-// Не больше N запросов за промежуток (по умолчанию — за минуту) от одного агента (#177):
-// чтобы зациклившийся бот не завалил сервер. Хранится в памяти процесса.
+// At most N requests per interval (default: per minute) from a single agent (#177):
+// prevents a looping bot from overwhelming the server. Stored in process memory.
 export const PER_MINUTE = 120;
 const WINDOW_MS = 60_000;
 
