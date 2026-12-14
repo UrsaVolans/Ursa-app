@@ -1,5 +1,5 @@
-// П5.13 / #201: шторка настроек. WebKit, ширина iPhone 390. Стирание здесь не проверяем —
-// оно сотрёт общую тестовую базу; круг «скачать → стереть → загрузить» — в snapshot.test.ts.
+// P5.13 / #201: settings sheet. WebKit, iPhone 390 width. Erase is not tested here —
+// it would wipe the shared test database; the download → erase → upload round-trip is in snapshot.test.ts.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -26,7 +26,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("шестерёнка открывает настройки: темы, сводка, скачать", async () => {
+test("gear opens settings: themes, summary, download", async () => {
   await page.getByRole("button", { name: "Настройки" }).click();
   await page.getByRole("heading", { level: 3, name: "Настройки" }).waitFor();
 
@@ -50,7 +50,7 @@ test("шестерёнка открывает настройки: темы, св
   expect(dump.app).toBe("Ursa App");
   expect(dump.data.spheres.length).toBeGreaterThan(0);
 
-  // Вернуть тему по умолчанию для остальных проверок
+  // Restore default theme for remaining checks
   await page.getByRole("button", { name: "Тема D" }).click();
   await page.locator('html[data-skin="D"]').waitFor();
   await page.getByRole("button", { name: "Закрыть" }).click();

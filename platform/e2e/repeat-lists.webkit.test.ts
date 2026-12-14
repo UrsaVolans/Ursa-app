@@ -1,6 +1,6 @@
-// #334 и #335: вне «Сегодня» (проект, «Входящие») у дела с повтором отмечается один раз, а не вся
-// серия; время, добавленное из проекта, прибавляется к записанному. WebKit, 390 px, выдуманные данные.
-// Свои дела в конце удаляются и минуты обнуляются — база общая для всех экранных тестов.
+// #334 and #335: outside Today (project, Inbox), a recurring task marks a single occurrence rather than the whole
+// series; time added from a project adds to recorded time. WebKit, 390 px, fictitious data.
+// Own tasks are deleted and minutes zeroed at the end — the database is shared across all screen tests.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
@@ -35,7 +35,7 @@ async function goHome() {
   await page.locator('[data-slot="parts"]').waitFor();
 }
 
-/** Экран проекта с чистой загрузки: минут прошлых дней в кэше нет. */
+/** Project screen from a clean load: no past-day minutes in cache. */
 async function goProject() {
   await page.goto(BASE + PROJECT);
   await page.waitForLoadState("networkidle");
@@ -99,14 +99,14 @@ async function save() {
   await page.waitForLoadState("networkidle");
 }
 
-/** Тап по кружку и ожидание, пока карточка отметится и запись дойдёт. */
+/** Tap the circle and wait until the card is marked and the write completes. */
 async function tick(wrap: Locator) {
   await wrap.locator('[data-slot="ring"]').tap();
   await wrap.and(page.locator(".done")).waitFor();
   await page.waitForLoadState("networkidle");
 }
 
-/** Новое дело на «Сегодня»: в проекте сада или без проекта и сфер (тогда оно во «Входящих»). */
+/** New task on Today: in the garden project or without project and spheres (so it appears in Inbox). */
 async function newTask(title: string, date: string, inGarden: boolean) {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
@@ -119,7 +119,7 @@ async function newTask(title: string, date: string, inGarden: boolean) {
   await save();
 }
 
-/** Дело с повтором «каждый день», начатое позавчера. */
+/** Task recurring "каждый день", started the day before yesterday. */
 async function newDaily(title: string, inGarden: boolean) {
   await newTask(title, D2, inGarden);
   await selectDay(D2);
@@ -131,7 +131,7 @@ async function newDaily(title: string, inGarden: boolean) {
   await save();
 }
 
-/** Сегодняшний раз отмечен, вчерашний и завтрашний — нет. */
+/** Today's occurrence is marked; yesterday's and tomorrow's are not. */
 async function onlyTodayDone(title: string) {
   await goHome();
   expect(await classes(cards(title))).toContain("done");
@@ -144,7 +144,7 @@ async function onlyTodayDone(title: string) {
 const spentChip = (label: string) =>
   page.getByRole("button", { name: `Затрачено ${label}, ввести вручную` });
 
-/** Обнулить минуты дела на выбранном дне и удалить его. */
+/** Zero out task minutes on the selected day and delete the task. */
 async function removeTask(title: string) {
   await openCard(title);
   const minus = page.getByRole("button", { name: "−15м" });
@@ -158,7 +158,7 @@ async function removeTask(title: string) {
   await page.waitForLoadState("networkidle");
 }
 
-test("«Входящие»: галочка отмечает сегодняшний раз, серия остаётся", async () => {
+test("Inbox: check marks today's occurrence, series stays intact", async () => {
   await newDaily(IN_INBOX, false);
   await goHome();
   await page.locator('[data-slot="inbox-btn"]').tap();
@@ -167,7 +167,7 @@ test("«Входящие»: галочка отмечает сегодняшни
   const card = inbox
     .locator('[data-slot="twrap"]')
     .filter({ has: page.getByRole("button", { name: IN_INBOX, exact: true }) });
-  // Дата на карточке — сегодняшний раз, а не начало серии.
+  // Date on the card is today's occurrence, not the series start.
   expect(await card.locator('[data-slot="ib-date"]').textContent()).toBe(dayLabelShort(T));
   await tick(card);
   expect(await card.count()).toBe(1);
@@ -177,14 +177,14 @@ test("«Входящие»: галочка отмечает сегодняшни
   await removeTask(IN_INBOX);
 }, 90_000);
 
-test("проект: галочка отмечает сегодняшний раз, шторка пишет время в сегодня", async () => {
+test("project: check marks today's occurrence, sheet writes time to today", async () => {
   await goHome();
   await newDaily(IN_PROJECT, true);
   await goProject();
   const card = cards(IN_PROJECT);
   expect(await card.locator('[data-slot="ib-date"]').textContent()).toBe(dayLabelShort(T));
   await tick(card);
-  // Не уехало в «Завершено».
+  // Did not move to "Завершено".
   expect(await card.count()).toBe(1);
 
   await openCard(IN_PROJECT);
@@ -198,7 +198,7 @@ test("проект: галочка отмечает сегодняшний ра�
   await removeTask(IN_PROJECT);
 }, 90_000);
 
-test("проект: «+15м» прибавляется к записанным минутам, а не затирает их", async () => {
+test("project: +15m adds to recorded minutes rather than overwriting", async () => {
   await goHome();
   await newTask(TIMED, TOM, true);
   await selectDay(TOM);
