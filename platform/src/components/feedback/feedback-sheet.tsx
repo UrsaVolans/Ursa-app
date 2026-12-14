@@ -1,5 +1,5 @@
-// Шторка «Идея или баг» (П5.14, #202) — как #feedback в app/index.html и app/js/feedback.js.
-// Тема и вид — из общих компонентов; отправка создаёт задачу в Issues через серверную функцию.
+// "Идея или баг" (Idea or bug) sheet (P5.14, #202), matching #feedback in app/index.html & app/js/feedback.js.
+// Styling uses shared primitives; submission opens a GitHub Issue via a server function.
 import { useRouterState } from "@tanstack/react-router";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
@@ -45,7 +45,7 @@ export function FeedbackSheet({
           kind,
           title: short,
           text: text.trim(),
-          // Название открытого раздела — строкой внизу задачи, как в прототипе.
+          // Append current section name at the bottom of the submitted issue, matching prototype.
           screen,
         },
       });

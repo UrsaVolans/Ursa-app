@@ -1,6 +1,6 @@
-// Карточка — основа дел, привычек, сфер и блоков настроек (.card в прототипе).
-// kind="task" — карточка дела, сферы или проекта: тень чуть сильнее (.card.task),
-// а внутри шторки в темах B и C — светлее и с тенью посильнее (правило в app.css).
+// Card container — base for tasks, habits, spheres, and settings blocks (.card in prototype).
+// kind="task" — card for a task, sphere, or project with stronger shadow (.card.task),
+// rendered brighter with deeper shadow inside sheets in themes B and C (app.css rule).
 import type { ComponentProps } from "react";
 import { cn } from "~/lib/utils";
 

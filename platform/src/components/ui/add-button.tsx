@@ -1,5 +1,5 @@
-// «Добавить …» — строка с пунктирным кружком (.add в прототипе).
-// icon — значок вместо кружка («Добавить проект», «Добавить ссылку» — с плюсом).
+// "Добавить …" (Add …) — row with a dashed circle (.add in prototype).
+// icon replaces the circle with a custom icon (e.g., plus in "Добавить проект" / "Добавить ссылку").
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "~/lib/utils";
 

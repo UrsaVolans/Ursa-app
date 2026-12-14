@@ -1,4 +1,4 @@
-// Раздел «Агенты» в настройках (#177): адрес для подключения и список тех, кто подключён.
+// "Агенты" (Agents) section inside Settings (#177): MCP endpoint URL and connected agent list.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
@@ -23,7 +23,7 @@ export function AgentsSection({ closeSheet }: { closeSheet: () => void }) {
   const { data } = useQuery({
     queryKey: QUERY,
     queryFn: () => listConnectionsFn(),
-    // Подключают агента в другой вкладке — открыли настройки, список свежий.
+    // Refetch on open in case an agent connected from another tab.
     staleTime: 0,
   });
 

@@ -1,5 +1,5 @@
-// Кнопки Урсы — один в один с прототипом (app/css/base.css: .btn, .round, .pill).
-// asChild — отдать вид другому элементу (например, ссылке), как в shadcn/ui.
+// Ursa buttons matching the prototype 1:1 (app/css/base.css: .btn, .round, .pill).
+// asChild delegates visual styling to another element (e.g. a link), matching shadcn/ui.
 import { type VariantProps, cva } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
@@ -7,7 +7,7 @@ import { cn } from "~/lib/utils";
 
 type AsChild = { asChild?: boolean };
 
-/** Кнопка с текстом во всю ширину: главная, «призрачная», «Удалить». */
+/** Full-width text button: primary, ghost, or delete. */
 export const buttonVariants = cva(
   "flex min-h-btn-l w-full items-center justify-center rounded-md px-sp-7 text-ui font-bold disabled:bg-soft disabled:text-ink4",
   {
@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         primary: "bg-sel-strong text-white",
         ghost: "bg-gray-soft text-ink",
         danger: "bg-danger-soft text-danger",
-        // «Удалить» в подтверждении — красная заливка (.btn.redfill)
+        // Red fill for destructive confirmation button (.btn.redfill)
         destructive: "bg-danger-fill text-white",
       },
     },
@@ -42,9 +42,9 @@ export function Button({
   );
 }
 
-/** Круглая кнопка со значком.
- * size="m" — поменьше у частей дня (.parthead .round): фон --soft, без тени.
- * size="sm" — .round.sm в шторках: фон --gray-soft. */
+/** Round icon button.
+ * size="m" — compact size for part-of-day headers (.parthead .round): --soft background, no shadow.
+ * size="sm" — .round.sm inside sheets: --gray-soft background. */
 export const roundVariants = cva("grid flex-none place-items-center rounded-pill", {
   variants: {
     size: {
@@ -74,7 +74,7 @@ export function Round({
   );
 }
 
-/** Таблетка — действие с текстом и значком (.pill). */
+/** Pill action button with icon and text (.pill). */
 export function Pill({
   className,
   asChild,

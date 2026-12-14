@@ -1,6 +1,6 @@
-// Всплывашка-меню: «…» у дела, группировка, сортировка (.modepop и .pop в прототипе).
-// На DropdownMenu из Radix, как в shadcn/ui. Закрывается тапом мимо и Escape,
-// страница под ней остаётся живой (modal={false}) — как в прототипе.
+// Popover dropdown menu for task "…" actions, grouping, and sorting (.modepop / .pop in prototype).
+// Built on Radix DropdownMenu like shadcn/ui; closes on outside tap or Escape while keeping
+// the underlying page interactive (modal={false}), matching the prototype:
 //   <Menu>
 //     <MenuTrigger asChild><Round aria-label="Группировка">…</Round></MenuTrigger>
 //     <MenuContent label="Группировка дел">
@@ -19,9 +19,9 @@ export function Menu(props: ComponentProps<typeof DropdownMenu.Root>) {
 export const MenuTrigger = DropdownMenu.Trigger;
 
 /**
- * size="m" — меню у шапки экрана или шторки (группировка, сортировка), 270 px;
- * size="s" — меню внутри шторки («…» у дела), 250 px.
- * Отступ от кнопки — sp-5, как в прототипе.
+ * size="m" — menu triggered from screen/sheet header (grouping, sorting), 270 px;
+ * size="s" — menu inside a sheet (task "…" actions), 250 px.
+ * Offset from trigger is sp-5 matching the prototype.
  */
 export function MenuContent({
   className,
@@ -38,7 +38,7 @@ export function MenuContent({
         sideOffset={0}
         data-slot="menu"
         className={cn(
-          // Меню рисуется поверх всей страницы, поэтому слой — выше шторки (9), ниже тоста (11)
+          // Renders above the entire page: higher z-index than sheets (9), lower than toasts (11)
           "z-10 mt-sp-5 overflow-hidden rounded-md bg-white shadow-pop outline-none",
           size === "m"
             ? "w-[min(var(--menu-w),calc(100vw-var(--sp-8)*2))] animate-pop-in"
@@ -54,7 +54,7 @@ export function MenuContent({
 const row =
   "flex min-h-btn-l w-full cursor-pointer items-center gap-sp-5 border-t border-soft px-sp-7 text-left text-ui outline-none select-none first:border-t-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>span]:flex-1 [&>svg]:flex-none [&_small]:text-ink3";
 
-/** Строка меню. danger — красная («Удалить»). */
+/** Menu item; danger renders in red. */
 export function MenuItem({
   className,
   danger,
@@ -73,7 +73,7 @@ export function MenuItem({
   );
 }
 
-/** Выбор одного из нескольких (группировка, сортировка): выбранная строка — жирная, с галочкой справа. */
+/** Single-select option group (grouping, sorting): active item is bold with a trailing checkmark. */
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
 
 export function MenuRadioItem({

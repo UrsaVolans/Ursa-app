@@ -1,6 +1,6 @@
-// Временно, для #387 (белая полоса на iPhone): по одному снимку этой строки видно,
-// какую высоту iPhone даёт приложению. Убрать, когда полосу исправим.
-/** Сколько точек iPhone отводит под высоту `css` — меряем невидимым блоком. */
+// Temporary diagnostic for #387 (white bottom bar on iPhone): reports viewport metrics
+// seen by the standalone app. Remove once the issue is closed.
+/** Measure how many CSS pixels iPhone allocates for a given CSS length via an invisible element. */
 function measure(css: string): number {
   const el = document.createElement("div");
   el.style.position = "fixed";
@@ -12,7 +12,7 @@ function measure(css: string): number {
   return h;
 }
 
-/** Строка с размерами: заполняется, когда абзац появился на странице. */
+/** Populate viewport dimension readout once the paragraph mounts. */
 function fill(el: HTMLParagraphElement | null) {
   if (!el) return;
   const nav = navigator as Navigator & { standalone?: boolean };
