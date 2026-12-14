@@ -88,6 +88,18 @@ test("тема D: «Проекты», «Сферы» и «Все привычк�
   await page.waitForLoadState("networkidle");
 });
 
+test("тема D: раздел с панелью появляется без прозрачности, стеклу сразу видно небо", async () => {
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="nav"] a[href="/spheres"]').click();
+  const view = page.locator('[data-slot="view"][data-enter]');
+  await view.locator('[data-slot="panel"]').waitFor();
+  expect(await view.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  // Следующий тест открывает «Настройки» с «Сегодня»
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+});
+
 test("тема A: без неба и панели-стекла", async () => {
   await chooseTheme("Тема A");
   await page.locator("html[data-skin=A]").waitFor();
