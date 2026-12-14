@@ -1,9 +1,7 @@
-// Подтверждение — маленькая шторка «Точно удалить?» вместо системного confirm,
-// как askConfirm() в прототипе (app/js/settings.js). Звать откуда угодно:
+// Confirmation bottom sheet replacing window.confirm, matching askConfirm() (app/js/settings.js):
 //   if (await confirm({ title: "Удалить дело?", text: "…", yes: "Удалить", danger: true })) …
-// Ответ «нет» — и «Отмена», и тап мимо, и Escape, и смахнуть вниз.
-// В прототипе перед подтверждением закрываются другие шторки — это делает экран сам:
-// закрыть свою шторку, потом звать confirm().
+// Cancel triggers on "Отмена", backdrop tap, Escape, or swipe down.
+// Callers close any underlying sheet before calling confirm(), matching prototype behavior.
 import { Dialog } from "radix-ui";
 import { useId, useSyncExternalStore } from "react";
 import { Button } from "./button";
@@ -12,11 +10,11 @@ import { SheetFrame } from "./sheet";
 type Ask = {
   title: string;
   text: string;
-  /** Надпись на «да», по умолчанию «Да» */
+  /** Confirm button label; defaults to "Да" (Yes) */
   yes?: string;
-  /** Надпись на «нет», по умолчанию «Отмена» */
+  /** Cancel button label; defaults to "Отмена" (Cancel) */
   no?: string;
-  /** Красная кнопка «да» — для удаления */
+  /** Red confirm button for destructive actions */
   danger?: boolean;
 };
 
@@ -41,7 +39,7 @@ export function confirm(ask: Ask): Promise<boolean> {
 function done(v: boolean) {
   const r = resolve;
   resolve = null;
-  // Текст остаётся, пока шторка уезжает
+  // Keep text visible while the sheet animates out
   set({ ...state, open: false });
   r?.(v);
 }
@@ -51,7 +49,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Ставится один раз в корне приложения, рядом с <Toaster />. */
+/** Mounted once at the app root alongside <Toaster />. */
 export function ConfirmHost() {
   const s = useSyncExternalStore(
     subscribe,

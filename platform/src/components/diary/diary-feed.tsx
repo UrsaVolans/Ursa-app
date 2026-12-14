@@ -1,5 +1,5 @@
-// Дневник (#158): лента дней выбранного года, карточка «дата · ♡ · текст», правка в шторке.
-// Одна запись на день, номер записи — сам день: вторая запись в тот же день правит первую.
+// Diary (#158): day feed for selected year, "date · ♡ · text" card, edit in sheet.
+// One entry per day keyed by day ID: a second edit on the same day updates the existing entry.
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Icon, Svg } from "~/components/icons/icon";
 import { SPHERE_ICONS } from "~/components/icons/paths";
@@ -19,8 +19,7 @@ type Entry = Row<"diary">;
 
 const dateText = (day: Day, now: Day) => (day === now ? "Сегодня" : dayLabel(day, now));
 
-// Подсказка выбирается в браузере, одна на открытие страницы: на сервере её нет
-// (случайное число там и в браузере разное — иначе React ругается при гидратации).
+// Picked once per page load in browser only (SSR has no random hint to avoid hydration mismatch).
 let pickedHint: string | null = null;
 const clientHint = () => (pickedHint ??= randomHint());
 const noSubscribe = () => () => {};
@@ -33,7 +32,7 @@ export function DiaryFeed({ year }: { year: number }) {
   const [editing, setEditing] = useState<Day | null>(null);
   const hint = useSyncExternalStore(noSubscribe, clientHint, () => "");
 
-  /** Запись дня целиком: в день, чью запись удалили, — с чистого листа. */
+  /** Full day write: saving on a previously deleted day starts from a clean slate. */
   const write = (day: Day, patch: { text?: string; fav?: boolean }) => {
     const cur = (data ?? []).find((e) => e.id === day);
     const fresh = !cur || cur.deletedAt;

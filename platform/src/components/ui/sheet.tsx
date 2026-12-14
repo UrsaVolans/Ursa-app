@@ -1,7 +1,7 @@
-// Шторка снизу (.sheet в прототипе) — на Dialog из Radix, как Sheet в shadcn/ui.
-// Закрыть: «Закрыть», тап по затемнению, Escape или потянуть вниз за шторку.
-// Тянется как в прототипе (app/js/nav.js): вниз — за пальцем, вверх — туго, как резинка;
-// отпустила дальше порога — закрывается, иначе мягко возвращается.
+// Bottom sheet (.sheet in prototype) — built on Radix Dialog like shadcn/ui Sheet.
+// Close via "Закрыть" (Close), backdrop tap, Escape, or dragging downward.
+// Drag physics match app/js/nav.js: follows finger down, rubber-bands upward;
+// releasing past threshold dismisses, otherwise springs back smoothly.
 import { Dialog } from "radix-ui";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
@@ -11,9 +11,9 @@ import { Round } from "./button";
 type SheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Заголовок шторки */
+  /** Sheet header title */
   title: ReactNode;
-  /** Кнопки в шапке перед «Закрыть» (сортировка во «Входящих» и т. п.) */
+  /** Extra header buttons before Close (e.g. sort in Inbox) */
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -60,7 +60,7 @@ export function Sheet({
   );
 }
 
-/** Сама шторка без шапки: затемнение, «ручка», перетаскивание. Шапку рисует тот, кто зовёт. */
+/** Bare sheet frame without header: backdrop scrim, handle, and drag gesture. Caller renders header. */
 export function SheetFrame({
   open,
   onOpenChange,
@@ -77,10 +77,10 @@ export function SheetFrame({
   className?: string;
   children: ReactNode;
   role?: "dialog" | "alertdialog";
-  /** id текста-пояснения, если он есть (подтверждение) */
+  /** Optional description element ID (used for confirmations) */
   describedBy?: string;
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
-  /** false — шторка поверх шторки: затемнение уже есть у нижней, второго слоя не нужно */
+  /** false when stacked atop another sheet that already renders the backdrop scrim */
   scrim?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 }) {
@@ -104,8 +104,8 @@ export function SheetFrame({
           {...(role ? { role } : {})}
           aria-describedby={describedBy}
           data-slot="sheet"
-          // Как в прототипе: фокус не прыгает на первую кнопку или поле (иначе на телефоне
-          // выскочит клавиатура) — встаёт на саму шторку, чтобы диктор её прочитал.
+          // Match prototype: avoid auto-focusing the first button or input (which triggers mobile
+          // keyboard); focus the sheet container instead for screen readers.
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             el?.focus();
@@ -128,14 +128,14 @@ export function SheetFrame({
 }
 
 /**
- * Тап, начатый, пока шторка уезжает (#277). Radix держит её на странице до конца анимации
- * и ловит «тап мимо», но срабатывает он только на клике — когда кнопка под пальцем уже
- * открыла шторку снова. Такой тап запоминаем, чтобы не закрыть только что открытую.
+ * Pointer press started while the sheet is animating out (#277). Radix keeps it mounted until
+ * exit transition ends and defers outside dismissal until click — by which time tapping the
+ * trigger has already reopened the sheet. Remember those presses so they do not dismiss it.
  */
 function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
   const tap = useRef<PointerEvent | null>(null);
   useEffect(() => {
-    if (open || !sh) return; // шторка на странице, но уже закрыта — значит, уезжает
+    if (open || !sh) return; // Still mounted while closed means it is animating out
     const doc = sh.ownerDocument;
     const remember = (e: PointerEvent) => void (tap.current = e);
     doc.addEventListener("pointerdown", remember, true);
@@ -144,14 +144,14 @@ function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
   return tap;
 }
 
-// Порог «отпустила — закрыть»: 160 px или 28 % высоты шторки, что меньше (как в прототипе).
+// Dismiss threshold: 160 px or 28% of sheet height, whichever is smaller (matching prototype).
 const CLOSE_AT = 160;
 const CLOSE_PART = 0.28;
 const SLOP = 6;
 
-/** Перетаскивание шторки пальцем (и мышью — за «ручку» или заголовок). */
+/** Vertical drag dismissal via touch (or mouse via handle/header). */
 function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
-  // Свежий onClose без перевешивания слушателей посреди жеста
+  // Latest onClose callback without re-binding listeners mid-gesture
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
@@ -173,7 +173,7 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
       const dy = y - y0;
       if (!dragging) {
         if (Math.abs(dy) < SLOP) return;
-        // Сначала докручиваем содержимое шторки, потом тянем её саму
+        // Scroll inner content before dragging the sheet itself
         if (dy > 0 && sh.scrollTop > 0) return void (y0 = null);
         const scrollsDown =
           sh.scrollHeight > sh.clientHeight + 2 &&
@@ -182,7 +182,7 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
         dragging = true;
         sh.style.transition = "none";
       }
-      lastT = dy > 0 ? dy * 0.85 : dy * 0.3; // вверх — туже, как резинка
+      lastT = dy > 0 ? dy * 0.85 : dy * 0.3; // Rubber-band resistance upward
       sh.style.transform = `translateY(${lastT}px)`;
       if (e.cancelable) e.preventDefault();
     };
@@ -190,7 +190,7 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
       if (dragging) {
         sh.style.transition = "";
         if (lastT > Math.min(CLOSE_AT, sh.offsetHeight * CLOSE_PART)) {
-          // Уезжает вниз с того места, где отпустили (у анимации закрытия нет начала)
+          // Slides out from the release offset (close animation has no starting keyframe)
           close();
           requestAnimationFrame(() => {
             if (sh.dataset.state === "open") sh.style.transform = "";

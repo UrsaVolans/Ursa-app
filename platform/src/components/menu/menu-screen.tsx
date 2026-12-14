@@ -1,4 +1,4 @@
-// Экран «Меню» (#332): плитки 2×3. Сверху — только заголовок, как у «Проекты» / «Сферы».
+// "Меню" (Menu) screen (#332): 2×3 tile grid with header matching Projects / Spheres.
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
@@ -64,7 +64,7 @@ export function MenuScreen() {
 
   return (
     <section aria-label="Меню">
-      {/* sky и panel — опоры темы D (theme-d.css); в теме A обычные блоки */}
+      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in theme A */}
       <div data-slot="sky">
         <div data-slot="top">
           <h1>Меню</h1>
