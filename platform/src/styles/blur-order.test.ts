@@ -1,10 +1,10 @@
-// Сборка (lightningcss) оставляет из пары только «-webkit-», если он написан вторым: тогда в Chrome
-// стекло не размывается. На дев-сервере этого не видно, поэтому проверяем порядок в исходниках.
+// The bundler (lightningcss) keeps only "-webkit-" from a pair if it is written second: then in Chrome
+// glass does not blur. This is invisible on the dev server, so we check the order in source files.
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-test("-webkit-backdrop-filter стоит перед backdrop-filter", () => {
+test("-webkit-backdrop-filter comes before backdrop-filter", () => {
   const bad: string[] = [];
   for (const file of readdirSync(import.meta.dir).filter((f) => f.endsWith(".css"))) {
     const lines = readFileSync(join(import.meta.dir, file), "utf8").split("\n");

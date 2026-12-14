@@ -1,9 +1,9 @@
-/* Дизайн-система Урсы в Tailwind (П3).
-   Числа и цвета — только в tokens.css; здесь утилиты Tailwind смотрят на них.
-   Стандартные шкалы Tailwind (p-4, text-lg, rounded-xl, bg-blue-500 …) выключены:
-   доступны только наши — text-body, p-sp-7, rounded-card, bg-card, shadow-card …
-   Сброс стилей Tailwind (preflight) не подключаем: в прототипе его не было,
-   браузерные отступы заголовков и абзацев остаются как там. */
+/* Ursa design system in Tailwind (P3).
+   Numbers and colors live only in tokens.css; Tailwind utilities reference them here.
+   Default Tailwind scales (p-4, text-lg, rounded-xl, bg-blue-500 …) are disabled:
+   only our tokens are available — text-body, p-sp-7, rounded-card, bg-card, shadow-card …
+   Tailwind's style reset (preflight) is not included: the prototype had none,
+   so browser margins on headings and paragraphs remain the same as there. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -41,7 +41,7 @@
   --font-sans: var(--font);
   --font-login: var(--login-font);
 
-  /* Текст: text-display … text-tiny */
+  /* Text: text-display … text-tiny */
   --text-display: var(--fs-display);
   --text-title: var(--fs-title);
   --text-h2: var(--fs-h2);
@@ -52,7 +52,7 @@
   --text-small: var(--fs-small);
   --text-tiny: var(--fs-tiny);
 
-  /* Отступы и размеры: p-sp-7, gap-sp-4, size-btn-l, h-nav-btn … и ноль: m-0, mt-0 */
+  /* Spacing and sizes: p-sp-7, gap-sp-4, size-btn-l, h-nav-btn … and zero: m-0, mt-0 */
   --spacing-0: 0px;
   --spacing-sp-1: var(--sp-1);
   --spacing-sp-2: var(--sp-2);
@@ -91,10 +91,10 @@
   --spacing-chk: var(--chk);
   --radius-grab: var(--grab-r);
 
-  /* Плавность из прототипа: ease-soft */
+  /* Prototype easing: ease-soft */
   --ease-soft: var(--ease);
 
-  /* Скругления: rounded-xs 10 · sm 14 · md 18 · card 24 · sheet 28 · pill */
+  /* Radii: rounded-xs 10 · sm 14 · md 18 · card 24 · sheet 28 · pill */
   --radius-xs: var(--r-xs);
   --radius-sm: var(--r-s);
   --radius-md: var(--r-m);
@@ -102,14 +102,14 @@
   --radius-sheet: var(--r-l);
   --radius-pill: var(--r-pill);
 
-  /* Тени: обычная, карточки дела (чуть приподнята), всплывашки, перетаскивание, кольцо цвета */
+  /* Shadows: default, task card (slightly raised), popovers, dragging, color ring */
   --shadow-card: var(--sh);
   --shadow-lift: var(--sh), var(--sh-lift);
   --shadow-pop: var(--pop-sh);
   --shadow-drag: var(--drag-sh);
   --shadow-swatch: var(--swatch-ring);
 
-  /* Цвета: bg-card, text-ink2, border-line, bg-sphere-3 … (фон экрана — bg-app, ниже) */
+  /* Colors: bg-card, text-ink2, border-line, bg-sphere-3 … (screen background is bg-app, below) */
   --color-ink: var(--ink);
   --color-ink2: var(--ink2);
   --color-ink3: var(--ink3);
@@ -160,9 +160,9 @@
   --color-photo-scrim: var(--photo-scrim);
   --color-seg-on: var(--seg-on);
 
-  /* Имена, которые ждут компоненты shadcn/ui (П3.1) — те же наши цвета.
-     Цвета «input» нет нарочно: text-input — это размер текста поля (16 px);
-     в компонентах shadcn border-input / bg-input меняем на border-line / bg-gray-soft. */
+  /* Names expected by shadcn/ui components (P3.1) — mapped to our colors.
+     There is intentionally no "input" color: text-input is the input font size (16 px);
+     in shadcn components we replace border-input / bg-input with border-line / bg-gray-soft. */
   --color-foreground: var(--ink);
   --color-primary: var(--sel-strong);
   --color-primary-foreground: var(--white);
@@ -176,10 +176,10 @@
   --color-ring: var(--accent);
 }
 
-/* Анимации из прототипа: шторка выезжает снизу, затемнение и всплывашки проявляются.
-   У «-out» нет начала — анимация идёт оттуда, где шторку отпустил палец. */
+/* Animations from the prototype: sheet slides up from bottom, backdrop and popovers fade in.
+   "-out" has no starting keyframe — animation runs from where the finger released the sheet. */
 @theme {
-  /* transition-* без своей плавности — обычная ease, как в CSS прототипа */
+  /* transition-* without custom easing — standard ease, matching prototype CSS */
   --default-transition-timing-function: ease;
   --animate-sheet-in: sheet-in 0.32s var(--ease);
   --animate-sheet-out: sheet-out 0.32s var(--ease);
@@ -215,23 +215,23 @@
   }
 }
 
-/* Карточка дела внутри шторки — светлее и с тенью посильнее (в темах B и C, токены sheet-task-*).
-   Вне слоёв, чтобы перебить классы карточки. */
+/* Task card inside a sheet — lighter and with a stronger shadow (in themes B and C, sheet-task-* tokens).
+   Outside layers so it overrides card classes. */
 [data-slot="sheet"] [data-slot="card"][data-kind="task"] {
   background: var(--sheet-task-bg);
   border-color: var(--sheet-task-edge);
   box-shadow: var(--sheet-task-sh);
 }
 
-/* Фон экрана: в теме C это градиент, поэтому не цвет, а отдельная утилита */
+/* Screen background: in theme C this is a gradient, so it is a separate utility rather than a color */
 @utility bg-app {
   background: var(--bg);
   background-attachment: fixed;
 }
 
-/* «Свечение» значка цветом сферы (glow() в app/js/spheres.js, образец «A + C», дизайн-спек 27.11).
-   Цвет — --glow-c, его ставит <Glow> из данных сферы. Светлее на 28 % — смесь с белым,
-   ореол — тот же цвет на 60 %. Ореол: glow — 22 (сфера в списке), glow-m — 14, glow-s — 10. */
+/* Icon glow in sphere color (glow() in app/js/spheres.js, sample "A + C", design spec).
+   Color is --glow-c, set by <Glow> from sphere data. 28% lighter mixed with white,
+   halo is the same color at 60%. Halo: glow — 22 (sphere in list), glow-m — 14, glow-s — 10. */
 @utility glow {
   background: radial-gradient(
     circle at 50% 40%,
@@ -252,7 +252,7 @@
   --glow-r: var(--glow-s);
 }
 
-/* Общие правила из прототипа (app/css/base.css, начало) */
+/* Common rules from the prototype (app/css/base.css, start) */
 @layer base {
   * {
     box-sizing: border-box;
@@ -262,8 +262,8 @@
   body {
     min-height: 100%;
   }
-  /* Поля ввода — не меньше 16 px, иначе iPhone приближает экран при тапе (#40).
-     Шрифт — как у текста вокруг: в прототипе это font:inherit у каждого поля. */
+  /* Inputs at least 16 px, otherwise iPhone zooms the screen on tap (#40).
+     Font matches surrounding text: in the prototype each input has font:inherit. */
   input,
   textarea,
   select {
@@ -287,7 +287,7 @@
     padding: 0;
     cursor: pointer;
   }
-  /* Round asChild → <a>: без синей ссылки браузера (стрелка «Назад»). */
+  /* Round asChild → <a>: no browser blue link styling (back arrow). */
   a[data-slot="round"] {
     color: inherit;
     text-decoration: none;

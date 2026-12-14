@@ -1,10 +1,10 @@
-/* Страница привычки (11.4): шапка и название — как у экрана проекта (projects.css), плитки серии
-   и «N из M дней» — как плитки проекта, тепловая карта «Год / Месяц». Размеры только токенами;
-   цвет привычки — данные (--hc), доля заливки клетки — --hf. */
+/* Habit page (11.4): header and title match the project screen (projects.css), streak tiles
+   and "N of M days" match project tiles, "Year / Month" heat map. Sizes via tokens only;
+   habit color comes from data (--hc), cell fill share is --hf. */
 @layer components {
   [data-habit-page] {
-    --hy-cell: var(--sp-5); /* клетка года: 10 px, как у GitHub */
-    --hy-head: calc(var(--fs-tiny) * 1.5); /* строка месяцев над годом */
+    --hy-cell: var(--sp-5); /* year cell: 10 px, like GitHub */
+    --hy-head: calc(var(--fs-tiny) * 1.5); /* month row above the year grid */
     --heat-slip: linear-gradient(
       to top right,
       transparent calc(50% - 1px),
@@ -14,7 +14,7 @@
     );
   }
 
-  /* Название: значок привычки, как кружок на карточке (hic), только крупнее */
+  /* Title: habit icon, like the card circle (hic), just larger */
   [data-habit-page] [data-slot="pjtitle"] {
     align-items: center;
   }
@@ -43,7 +43,7 @@
     font-weight: 600;
   }
 
-  /* Серия и «N из M дней» — плитки, как pjstats на экране проекта */
+  /* Streak and "N of M days" — tiles, like pjstats on the project screen */
   [data-slot="hpstats"] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -80,7 +80,7 @@
     gap: var(--sp-7);
   }
 
-  /* Год: недели — столбцы, дни — строки с понедельника */
+  /* Year: weeks are columns, days are Monday-first rows */
   [data-slot="hyear"] {
     display: flex;
     gap: var(--sp-3);
@@ -136,7 +136,7 @@
     box-shadow: inset 0 0 0 1px var(--sel-strong);
   }
 
-  /* Месяц: по слайду на месяц, листается пальцем */
+  /* Month: one slide per month, swipeable */
   [data-slot="hm-scroll"] {
     display: flex;
     overflow-x: auto;
@@ -214,12 +214,12 @@
     box-shadow: inset 0 0 0 2px var(--sel-strong);
   }
 
-  /* Не по расписанию и вне срока — нейтрально, как .is-off у полоски недели на карточке */
+  /* Unscheduled and out-of-range — neutral, matching .is-off on the card's week strip */
   [data-slot="hy-cell"][data-state="off"],
   [data-slot="hm-cell"][data-state="off"] {
     opacity: 0.45;
   }
-  /* Срыв у «бросить» — пустая клетка с косой чертой, как кружок срыва на «Сегодня» */
+  /* Slip for a quit habit — empty cell with a diagonal slash, matching the slip circle on Today */
   [data-slot="hy-cell"][data-state="slip"],
   [data-slot="hm-cell"][data-state="slip"] {
     background: var(--heat-slip), var(--soft);
