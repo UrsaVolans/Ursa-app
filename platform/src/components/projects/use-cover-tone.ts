@@ -1,4 +1,4 @@
-// Тон обложки (светлая/тёмная) и сбой загрузки — асинхронно, без setState при старте эффекта.
+// Cover image tone (light/dark) and load-error tracking — resolved asynchronously without setState on effect start.
 import { useEffect, useState } from "react";
 import { coverTone } from "~/lib/cover";
 

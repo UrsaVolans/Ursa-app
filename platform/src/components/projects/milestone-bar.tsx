@@ -1,4 +1,4 @@
-// Секция «Вехи» на экране проекта: деления и карточка достижения (П5.10 / #198).
+// Milestones section on the project screen: tick segments and achievement card (P5.10 / #198).
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button } from "~/components/ui/button";
 import { Icon } from "~/components/icons/icon";

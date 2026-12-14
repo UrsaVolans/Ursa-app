@@ -1,6 +1,6 @@
-// Долгий тап / мышь: следующий шаг на экране проекта (startPjDrag в app/js/milestones.js).
-// Захват указателя только в момент старта перетаскивания (#221).
-// Карточка, не заметка (#46) и не кольцо «сделано».
+// Long press / mouse drag: "Next step" slot on the project screen (startPjDrag in app/js/milestones.js).
+// Pointer capture is taken only once dragging starts (#221).
+// Applies to task cards, not notes (#46) or the completion ring.
 import { type RefObject, useEffect, useRef } from "react";
 
 const HOLD_MS = 420;
@@ -142,7 +142,7 @@ export function useProjectTaskDrag({
 
     const endDrag = () => {
       if (!drag) return;
-      // Последний сдвиг мог не успеть отрисоваться (rAF) — дорисовываем сразу, иначе теряется слот.
+      // The final move may not have painted yet (rAF) — flush it now so the slot target is not lost.
       if (drag.raf) {
         cancelAnimationFrame(drag.raf);
         paint();
@@ -162,7 +162,7 @@ export function useProjectTaskDrag({
         onDropRef.current({ kind: "cancel" });
         return;
       }
-      // Из слота: достаточно сдвинуть — зона подсветка, а не условие (endPjDrag).
+      // Leaving the slot: dragging far enough clears it; the zone only highlights, it is not required (endPjDrag).
       if (fromSlot && Math.abs(dy) > CLEAR_DY) {
         onDropRef.current({ kind: "clear", taskId });
         return;
