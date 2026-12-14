@@ -19,10 +19,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Ursa" },
-      // Всегда default: с black-translucent (небо под часами) iPhone отрезал от высоты приложения
-      // с экрана «Домой» высоту статус-бара, и внизу оставалась белая полоса (#387).
-      // Цвет строки с часами в теме D задаёт theme-color.
-      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      // Тема D: небо заходит под часы — так хочет Марина (14.12), не менять на default.
+      // Белую полосу внизу это само не лечит и не объясняет — см. #387.
+      {
+        name: "apple-mobile-web-app-status-bar-style",
+        content: match.context.skin === "D" ? "black-translucent" : "default",
+      },
       { name: "theme-color", content: themeColorOf(match.context.skin) },
     ],
     links: [
