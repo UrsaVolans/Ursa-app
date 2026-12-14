@@ -64,12 +64,15 @@ test("тема D: небо над шапкой, панель — стекло в
       radius: s.borderTopLeftRadius,
       cardBg: card ? getComputedStyle(card).backgroundColor : null,
       sky: sky.backgroundImage,
+      page: getComputedStyle(document.body).backgroundColor,
     };
   });
   expect(look.blur).toContain("blur");
   expect(look.radius).toBe("28px");
   expect(look.cardBg).toBe("rgba(0, 0, 0, 0)");
   expect(look.sky).toContain("frost-sky");
+  // По нему iPhone красит строку с часами
+  expect(look.page).toBe("rgb(29, 42, 110)");
 });
 
 test("тема D: «Проекты», «Сферы» и «Все привычки» — тоже небо и стеклянная панель", async () => {
