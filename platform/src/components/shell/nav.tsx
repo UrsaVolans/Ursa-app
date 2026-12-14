@@ -1,5 +1,5 @@
-// Нижняя панель и круглая кнопка «Идея или баг» рядом (.navdock в app/index.html).
-// Разделы — ссылки: выбранный (aria-current="page") шире и с подписью, остальные — только значок.
+// Bottom bar and adjacent "Идея или баг" (Idea or bug) round button (.navdock in app/index.html).
+// Tabs are links: active tab (aria-current="page") expands to show its label; others show icon only.
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
@@ -15,7 +15,7 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon:
 
 export function NavDock() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  // «Все привычки» (/habits) открываются из «Меню» — там подсвечено «Меню» (#332)
+  // "Все привычки" (/habits) is launched from Menu, so keep Menu highlighted (#332)
   const inHabits = useLocation({ select: (l) => l.pathname.startsWith("/habits") });
 
   return (
@@ -25,10 +25,10 @@ export function NavDock() {
           <Link
             key={t.to}
             to={t.to}
-            // «Сегодня» — только на главной; «Проекты» — и на экране проекта
+            // Today matches index route only; Projects stays highlighted on project detail pages
             activeOptions={{ exact: t.to === "/" }}
             inactiveProps={t.to === "/menu" && inHabits ? { "aria-current": "page" } : undefined}
-            // Как в прототипе: переход по разделам — всегда наверх страницы
+            // Matching prototype: switching tabs always resets scroll to top
             resetScroll
           >
             <Icon name={t.icon} size={24} />
@@ -36,7 +36,7 @@ export function NavDock() {
           </Link>
         ))}
       </nav>
-      {/* Шторка «Идея или баг» — П5.14 (#202) */}
+      {/* "Идея или баг" (Idea or bug) sheet — P5.14 (#202) */}
       <button
         type="button"
         data-slot="feedback-launch"

@@ -1,5 +1,5 @@
-// Страница привычки (11.4, #6): название и значок, сфера, проект; серия, «N из M дней»,
-// тепловая карта «Год / Месяц / Оба»; настройки — шторка привычки по «…», как у проекта.
+// Habit page (11.4, #6): title, icon, sphere, project, streak, "N of M days",
+// Year / Month / Both heat map, and habit settings sheet opened from "…", matching Project screen.
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
@@ -62,7 +62,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
     return map;
   }, [marksQ.data, habitId]);
 
-  // Привычку удалили (из «…» здесь или на другом устройстве) — уходим назад.
+  // Navigate back if the habit is deleted (from "…" here or on another device).
   const seen = useRef(false);
   useEffect(() => {
     if (habit) seen.current = true;
@@ -100,7 +100,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
   );
 
   if (!habit || !stats) {
-    // Нет привычки (удалили / битый адрес) — шапка с «Назад», как у экрана проекта.
+    // Missing habit (deleted or invalid ID) — render header with Back button matching Project screen.
     return (
       <section aria-label="Привычка">
         <CloudNotice colls={["habits", "habitMarks"]} />
@@ -123,8 +123,8 @@ export function HabitPage({ habitId }: { habitId: string }) {
       toast(`Облако не на связи (${actions.cloud.reason}) — ничего не сохраняю`);
       return;
     }
-    // Да / нет и «бросить» да / нет — тап ставит и снимает, как на «Сегодня»;
-    // по времени, разам и количеству — шторка ручного ввода на этот день.
+    // Yes/No and Quit Yes/No toggle immediately on tap like on Today;
+    // timed, count, and quantity habits open manual entry for the selected day.
     if (habit.kind === "yesno") actions.tapHabit(board, marks, day);
     else setMarkTarget({ habit: board, day });
   };
@@ -137,7 +137,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
       className={habit.archived ? "is-archived" : undefined}
     >
       <CloudNotice colls={["habits", "habitMarks", "spheres", "projects"]} />
-      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         {head(true)}
 
@@ -149,7 +149,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
             <h2>{habit.title.trim() || "Без названия"}</h2>
             {spheres.length ? (
               <span data-slot="pjsph">
-                {/* Как на экране проекта: точка₁ → название (+N) → точки остальных */}
+                {/* Matching Project screen: first sphere dot → name (+N) → remaining dots */}
                 <i style={{ background: spheres[0]!.color }} aria-hidden="true" />
                 {`${spheres[0]!.title}${spheres.length > 1 ? ` +${spheres.length - 1}` : ""}`}
                 {spheres.slice(1).map((x) => (
@@ -211,7 +211,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
   );
 }
 
-/** «Назад»: по истории, а если открыли адрес сразу — на «Сегодня». */
+/** Back navigation: uses browser history, or falls back to Today when opened directly. */
 function useGoBack() {
   const router = useRouter();
   const navigate = useNavigate();
@@ -222,7 +222,7 @@ function useGoBack() {
   }, [canGoBack, router, navigate]);
 }
 
-/** Вид тепловой карты: на сервере — по умолчанию, в браузере — как выбрала в прошлый раз. */
+/** Heat-map view preference: default on SSR, restored from localStorage in browser. */
 function useHeatView() {
   const [view, setView] = useState<HeatView>(HEAT_VIEW_DEFAULT);
   useEffect(() => {
@@ -235,7 +235,7 @@ function useHeatView() {
   return [view, change] as const;
 }
 
-/** Привычка в виде карточки «Сегодня» — для отметки и шторки ручного ввода. */
+/** Map a habit record to Today card shape for check-in handlers and manual entry sheet. */
 function toBoardHabit(h: Row<"habits">): BoardHabit {
   return {
     itemKind: "habit",

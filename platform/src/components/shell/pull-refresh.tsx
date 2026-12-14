@@ -1,8 +1,8 @@
-// «Потянуть вниз» — обновить данные (#27, #50; nav.js в прототипе).
-// Индикатор как в iPhone: 8 лучиков проявляются по одному, пока тянешь, и крутятся шагами после отпускания.
-// Слушатель touchmove (он отменяет прокрутку, passive:false) висит на документе только пока идёт жест,
-// начатый наверху страницы: обычная прокрутка его не ждёт (#44). Рисуем раз за кадр, только transform и opacity.
-// Прототип после жеста перезагружал страницу; здесь — перечитываем данные из облака (refreshAll).
+// Pull-to-refresh data reload (#27, #50; nav.js in prototype).
+// Native iOS-style indicator: 8 rays fade in sequentially while pulling and step-spin on release.
+// Passive:false touchmove listener is attached only during a drag started at page top so normal
+// scrolling stays unblocked (#44); updates once per frame via transform and opacity only.
+// Prototype reloaded the page after gesture; here we refetch collections via refreshAll.
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { SPINNER_ICON } from "~/components/icons/paths";
@@ -12,7 +12,7 @@ const THRESHOLD = 70;
 const SLOP = 6;
 const MAX = 140;
 
-/** Нельзя тянуть: открыта шторка или всплывашка, или жест начался на полосе дней, годов или панели. */
+/** Disallow pull-to-refresh while a sheet/menu is open or drag begins on a strip or panel. */
 const blocked = () =>
   !!document.querySelector('[data-slot="sheet"], [role="menu"], [role="alertdialog"]');
 
@@ -95,14 +95,14 @@ export function PullRefresh({ enabled }: { enabled: boolean }) {
       const dy = t.clientY - g.y;
       if (!g.pulling) {
         if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
-        // Не наш жест — отпускаем прокрутку
+        // Not a downward pull gesture — yield back to normal scrolling
         if (Math.abs(dx) > Math.abs(dy) || dy <= 0) {
           stop();
           hide();
           return;
         }
         g.pulling = true;
-        g.base = dy; // отсчёт с нуля, без скачка на первых пикселях
+        g.base = dy; // Start from zero to avoid a jump over the initial slop pixels
       }
       if (e.cancelable) e.preventDefault();
       g.dy = Math.min(MAX, Math.max(0, dy - g.base));
@@ -147,7 +147,7 @@ export function PullRefresh({ enabled }: { enabled: boolean }) {
 
   return (
     <div ref={el} data-slot="ptr" aria-hidden="true">
-      {/* oxlint-disable-next-line react/no-danger -- константа из paths.ts */}
+      {/* oxlint-disable-next-line react/no-danger -- static constant from paths.ts */}
       <svg
         viewBox="0 0 24 24"
         strokeWidth="2.4"

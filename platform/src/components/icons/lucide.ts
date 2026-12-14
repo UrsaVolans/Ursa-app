@@ -3,7 +3,7 @@
 // https://lucide.dev, files icons/<name>.svg; each line has its file name in a comment.
 // They are drawn by the same <PickIcon> as the prototype icons (svg 24×24, stroke currentColor).
 //
-// Лицензия Lucide — ISC:
+// Lucide license — ISC:
 //   ISC License. Copyright (c) 2026 Lucide Icons and Contributors.
 //   Permission to use, copy, modify, and/or distribute this software for any purpose with or
 //   without fee is hereby granted, provided that the above copyright notice and this
@@ -15,7 +15,7 @@
 //   CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE
 //   OR PERFORMANCE OF THIS SOFTWARE.
 //
-// Значки code, calendar и headphones в Lucide взяты из Feather — для них лицензия MIT:
+// Icons code, calendar, and headphones in Lucide originate from Feather under MIT:
 //   The MIT License (MIT). Copyright (c) 2013-present Cole Bemis.
 //   Permission is hereby granted, free of charge, to any person obtaining a copy of this
 //   software and associated documentation files (the "Software"), to deal in the Software
@@ -31,7 +31,7 @@
 //   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 //   DEALINGS IN THE SOFTWARE.
 
-/** Значки Lucide — ключ хранится в поле icon сферы или проекта, как и у значков прототипа. */
+/** Lucide icons — key stored in sphere/project `icon` field matching prototype icons. */
 export const LUCIDE_ICONS = {
   stethoscope:
     '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>', // stethoscope
@@ -117,7 +117,7 @@ export const LUCIDE_ICONS = {
 
 export type LucideIconName = keyof typeof LUCIDE_ICONS;
 
-/** Куда в шторке «Выбор иконки» встают новые значки: в конец тех же групп, что у прототипа. */
+/** Placement of added icons in the icon picker: appended to the matching prototype groups. */
 export const LUCIDE_IN_GROUPS: Readonly<Record<string, readonly LucideIconName[]>> = {
   Здоровье: ["stethoscope", "pill", "brain", "droplet", "footprints", "salad"],
   Люди: ["baby", "handHeart", "handshake", "partyPopper", "cat", "dog"],
