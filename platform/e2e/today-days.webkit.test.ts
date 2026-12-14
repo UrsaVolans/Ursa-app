@@ -30,8 +30,8 @@ beforeAll(async () => {
   await page.waitForURL(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="days"] [data-slot="day"].today').waitFor();
-  // Кружки дней приходят с сервера сразу, а по центру полоса встаёт только после гидратации:
-  // без этого первый тест мог искать соседний день в неподвижной ленте с начала (#308).
+  // Day circles arrive from the server immediately, while the strip centers only after hydration:
+  // without waiting, the first test could look for an adjacent day in an uncentered strip (#308).
   await stripSettled();
 }, 60_000);
 
