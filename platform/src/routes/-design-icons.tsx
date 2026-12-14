@@ -1,5 +1,5 @@
-// Образцы значков (П3.2) для страницы /design: все значки прототипа, новые из Lucide (#95),
-// свечение цветом сферы и шторка «Выбор иконки». Сверка — с прототипом на ширине 390 px.
+// Icon samples (P3.2) for /design: all prototype icons, Lucide additions (#95),
+// sphere icon glow, and the icon-picker sheet. Parity checked against prototype at 390 px width.
 import { useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
@@ -18,7 +18,7 @@ const UI = Object.keys(UI_ICONS) as UiIconName[];
 const SPHERE = Object.keys(SPHERE_ICONS) as PickIconName[];
 const PROJECT = Object.keys(PROJECT_ICONS) as PickIconName[];
 const LUCIDE = Object.keys(LUCIDE_ICONS) as PickIconName[];
-// Цвета сфер берём токенами: в данных они будут #RRGGBB из сферы
+// Take sphere colors from tokens: real records store #RRGGBB per sphere
 const COLORS = Array.from({ length: 10 }, (_, i) => `var(--sphere-${i + 1})`);
 
 function Grid({ children }: { children: React.ReactNode }) {

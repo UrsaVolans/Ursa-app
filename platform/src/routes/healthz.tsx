@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// «Жив ли сервер» — для Dokploy, без входа (как в прототипе).
+// Healthcheck endpoint for Dokploy, unauthenticated (matching prototype).
 export const Route = createFileRoute("/healthz")({
   server: {
     handlers: {
