@@ -1,4 +1,4 @@
-// Общее для всех таблиц: схема ursa и поле «момент времени».
+// Shared schema helpers: the `ursa` PostgreSQL schema and timezone-aware timestamp column.
 import { pgSchema, timestamp } from "drizzle-orm/pg-core";
 
 export const ursa = pgSchema("ursa");

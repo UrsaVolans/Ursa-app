@@ -1,4 +1,4 @@
-// Выдуманные тестовые данные для локальной базы: `bun run db:seed`.
+// Fictitious seed data for the local database: `bun run db:seed`.
 // There is no real user data here and there must never be. Running it again duplicates nothing.
 import { eq } from "drizzle-orm";
 import { getDb } from "./client";
@@ -123,7 +123,7 @@ try {
           dayPart: "evening",
           order: 1,
           firstPlannedDate: shift(today, -2),
-          // Дважды переехало само — «перенесено 2×» в строке (Variant 2)
+          // Shifted forward twice automatically — displays "перенесено 2×" in row caption (Variant 2)
           carriedCount: 2,
         },
         {

@@ -6,6 +6,6 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   server: { port: 3000 },
   resolve: { tsconfigPaths: true },
-  // Плагин React должен идти после плагина Start
+  // React plugin must run after the TanStack Start plugin
   plugins: [tailwindcss(), tanstackStart(), viteReact()],
 });

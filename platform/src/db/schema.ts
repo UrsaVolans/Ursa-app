@@ -1,5 +1,5 @@
-// Таблицы Урсы в схеме ursa (П2). Источник — docs/data-schema.md и то, что реально пишет прототип (app/js).
-// Номера записей — строки из прототипа (uuid или свои), поэтому text, а не uuid: при переносе они не меняются.
+// Ursa tables in schema ursa (P2). Source: docs/data-schema.md and records persisted by prototype (app/js).
+// Record IDs come from prototype strings (UUID or custom IDs), so text rather than uuid preserves existing IDs.
 import {
   type AnyPgColumn,
   boolean,
@@ -19,7 +19,7 @@ import { stamp, ursa } from "./pg";
 export { ursa };
 export * from "./oauth-schema";
 
-/** Общие поля каждой записи: постоянный номер, создано / изменено, удаление — пометкой. */
+/** Shared metadata columns: persistent ID, creation/update timestamps, soft-delete marker. */
 const record = {
   id: text().primaryKey(),
   createdAt: stamp().notNull().defaultNow(),
@@ -30,10 +30,10 @@ const record = {
   deletedAt: stamp(),
 };
 
-/** День вида 2026-11-27 по времени Финляндии (новый день — с 4:00). */
+/** Calendar day string formatted 2026-11-27 in Finland time (rollover at 04:00). */
 const day = () => date({ mode: "string" });
 
-/** Порядок в каждой группировке «Сегодня»: части дня / сферы / проекты / «Сейчас и Потом». */
+/** Sort order per grouping mode on Today: day parts / spheres / projects / "Сейчас и Потом" (Now & Later). */
 const orders = {
   order: doublePrecision(),
   orderS: doublePrecision(),
@@ -66,7 +66,7 @@ export const projects = ursa.table(
     title: text().notNull(),
     vision: text().notNull().default(""),
     icon: text(),
-    // Сжатая картинка (data URL) или ссылка, как в прототипе.
+    // Compressed image (data URL) or external URL, matching prototype.
     cover: text(),
     year: integer(),
     deadline: day(),
@@ -89,7 +89,7 @@ export const projectSpheres = ursa.table(
     sphereId: text()
       .notNull()
       .references(() => spheres.id),
-    // Первая сфера — главная (её значок на карточке).
+    // First sphere is primary (its icon appears on the card).
     position: smallint().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.projectId, t.sphereId] }), index().on(t.sphereId)],
@@ -121,16 +121,16 @@ export const tasks = ursa.table(
     ...orders,
     status: text().$type<TaskStatus>().notNull().default("open"),
     doneAt: stamp(),
-    // Оценка 0–100, только у сделанного (задача 12).
+    // Rating 0–100 on completed tasks only (task 12).
     rating: smallint(),
-    // Для автопереноса: первая плановая дата и сколько раз переносилось.
+    // Autoshift tracking: first planned date and number of times shifted forward.
     firstPlannedDate: day(),
     carriedCount: integer().notNull().default(0),
-    // День «Сейчас»: дело в «Сейчас», пока он совпадает с датой дела.
+    // "Сейчас" (Now) day: active in Now while equal to task date.
     nowDay: day(),
-    // Повтор (#84): правило; разы считаются от date, копиями не хранятся.
+    // Recurrence (#84): rule JSON; occurrences expand dynamically from `date` without storing copies.
     repeat: jsonb().$type<RepeatRule>(),
-    // Сделанные разы повтора и перенесённые (в свой день не показываются).
+    // Completed occurrences and moved/skipped occurrences (hidden on their scheduled day).
     repeatDone: day().array().notNull().default([]),
     repeatSkip: day().array().notNull().default([]),
   },
@@ -151,7 +151,7 @@ export const taskSpheres = ursa.table(
   (t) => [primaryKey({ columns: [t.taskId, t.sphereId] }), index().on(t.sphereId)],
 );
 
-/** Время по делам: одна запись на дело в день. В прототипе — помесячные записи timeLogs. */
+/** Task time entries: one row per task and day. Prototype stored monthly aggregates in timeLogs. */
 export const timeEntries = ursa.table(
   "time_entries",
   {
@@ -172,22 +172,22 @@ export const habits = ursa.table("habits", {
   title: text().notNull(),
   kind: text().$type<HabitKind>().notNull(),
   dir: text().$type<HabitDir>().notNull().default("build"),
-  // Дневная цель: минуты / разы / количество; для да/нет — 1. У «бросить» со счётом — «не больше».
+  // Daily target: minutes / count / amount; 1 for yes/no. Count-based quit habits use "at most".
   goal: doublePrecision().notNull().default(1),
   unit: text().notNull().default(""),
-  // Сколько добавляет тап; пусто — по умолчанию (15 мин, 1 раз, у количества — ввод).
+  // Tap step increment; empty uses defaults (15 min, 1 count, manual input for amount).
   step: doublePrecision(),
-  // 0 = пн … 6 = вс
+  // 0 = Mon … 6 = Sun
   weekdays: smallint().array().notNull().default([0, 1, 2, 3, 4, 5, 6]),
   dayPart: text().$type<DayPart>().notNull().default("any"),
   color: text().notNull(),
   projectId: text().references(() => projects.id),
   archived: boolean().notNull().default(false),
-  // «Учитывать в балансе» (#151). Пусто — по типу: «создать» — да, «бросить» — нет.
+  // "Учитывать в балансе" (Include in balance, #151). Null defaults by direction: yes for build, no for quit.
   inBalance: boolean(),
   ...orders,
   nowDay: day(),
-  // Видна с startDate по endDate включительно.
+  // Visible from startDate through endDate inclusive.
   startDate: day(),
   endDate: day(),
 });
@@ -206,7 +206,7 @@ export const habitSpheres = ursa.table(
   (t) => [primaryKey({ columns: [t.habitId, t.sphereId] }), index().on(t.sphereId)],
 );
 
-/** Отметка привычки: одна на привычку в день, номер — `<привычка>_<день>`, как в прототипе. */
+/** Habit mark: one per habit and day; ID follows `<habitId>_<day>` matching prototype. */
 export const habitMarks = ursa.table(
   "habit_marks",
   {
@@ -216,16 +216,16 @@ export const habitMarks = ursa.table(
       .references(() => habits.id),
     day: day().notNull(),
     value: doublePrecision().notNull().default(0),
-    // Срыв — для «бросить».
+    // Slip flag for quit habits.
     slip: boolean().notNull().default(false),
   },
   (t) => [uniqueIndex().on(t.habitId, t.day), index().on(t.day)],
 );
 
-/** Фото отдельно от заметок, чтобы лента не таскала картинки (#199). */
+/** Photos stored separately from notes so the notes feed stays lightweight (#199). */
 export const photos = ursa.table("photos", {
   ...record,
-  // Сжатая картинка (data URL), как в прототипе.
+  // Compressed image (data URL), matching prototype.
   data: text().notNull(),
 });
 
@@ -243,13 +243,13 @@ export const projectNotes = ursa.table(
   (t) => [index().on(t.projectId, t.date)],
 );
 
-/** Заметки дня (#48): короткие записи в течение дня, отдельно от дневника (#158). */
+/** Day notes (#48): brief timestamped notes during the day, separate from diary entries (#158). */
 export const dayLogs = ursa.table(
   "day_logs",
   {
     ...record,
     day: day().notNull(),
-    // Момент записи по часам Финляндии, «14:32».
+    // Timestamp in Finland wall clock time, e.g. "14:32".
     time: text().notNull(),
     text: text().notNull(),
   },
@@ -257,24 +257,24 @@ export const dayLogs = ursa.table(
 );
 
 /**
- * Дневник (#158): одна запись на день, номер записи — сам день `YYYY-MM-DD`.
- * mood (1–5) и photoId — на будущее (#159, #160), пока пустые.
+ * Diary (#158): one entry per day; record ID equals the `YYYY-MM-DD` day string.
+ * mood (1–5) and photoId are reserved for upcoming features (#159, #160).
  */
 export const diary = ursa.table("diary", {
   ...record,
   day: day().notNull(),
   text: text().notNull().default(""),
   mood: smallint(),
-  // ♡ — любимый день.
+  // ♡ — favorite day.
   fav: boolean().notNull().default(false),
   photoId: text().references(() => photos.id),
 });
 
-/** Настройки — одна строка с id = 'main'. */
+/** App settings — single row with id = 'main'. */
 export const settings = ursa.table("settings", {
   ...record,
   theme: text().$type<"A" | "B" | "C" | "D">().notNull().default("B"),
-  // Группировка «Сегодня» и день, когда её выбрали (утром снова части дня).
+  // Today grouping mode and the day it was chosen (resets to day parts next morning).
   groupMode: jsonb().$type<{ m: string; day: string; at: string }>(),
   showRating: boolean().notNull().default(false),
   spheresSetup: boolean().notNull().default(false),
@@ -284,16 +284,16 @@ export const settings = ursa.table("settings", {
 
 export type OutboxKind = "task_done" | "task_cancelled" | "milestone" | "note";
 
-/** Ящик на отправку в хранилище (мостик, задача 13). */
+/** Outbox queue for vault synchronization (bridge, task 13). */
 export const outbox = ursa.table(
   "outbox",
   {
     ...record,
     kind: text().$type<OutboxKind>().notNull(),
     projectId: text().references(() => projects.id),
-    // Номер дела, вехи или заметки.
+    // ID of the task, milestone, or note.
     refId: text().notNull(),
-    // Текст на момент отправки — чтобы мостик нашёл свою строку в логе.
+    // Snapshot of text at send time so the vault bridge can locate its log line.
     text: text().notNull(),
     day: day().notNull(),
     deliveredAt: stamp(),
@@ -301,7 +301,7 @@ export const outbox = ursa.table(
   (t) => [index().on(t.deliveredAt)],
 );
 
-/** Сессии входа (#185): в cookie — случайный токен, здесь — только его хеш. */
+/** Login sessions (#185): random token lives in cookie; DB stores only its hash. */
 export const sessions = ursa.table(
   "sessions",
   {
@@ -313,7 +313,7 @@ export const sessions = ursa.table(
   (t) => [index().on(t.expiresAt)],
 );
 
-/** Больше не используется: вход агентов по ключам заменён на OAuth (#177). Do not delete the table without the owner's approval. */
+/** Deprecated: API-key agent auth was replaced by OAuth (#177). Do not delete the table without the owner's approval. */
 export const agentKeys = ursa.table("agent_keys", {
   id: text().primaryKey(),
   name: text().notNull(),
@@ -322,7 +322,7 @@ export const agentKeys = ursa.table("agent_keys", {
   lastUsedAt: stamp(),
 });
 
-/** Всё из файла «Скачать всё», чему нет своей таблицы (старые ящики notes, habitLogs) — чтобы перенос ничего не терял (#174). */
+/** Legacy snapshot collections without dedicated tables (notes, habitLogs) preserved lossless during import (#174). */
 export const leftovers = ursa.table(
   "leftovers",
   {

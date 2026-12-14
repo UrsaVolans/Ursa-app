@@ -1,5 +1,5 @@
-// Боевой сервер для Docker: файлы из dist/client отдаёт сам, всё остальное — приложению из dist/server.
-// Запуск: bun prod/server.ts (после bun run build). Порт — переменная PORT, по умолчанию 3000.
+// Production server for Docker: serves dist/client directly and delegates everything else to dist/server.
+// Run: bun prod/server.ts (after bun run build). Listens on PORT, default 3000.
 import { join, normalize, sep } from "node:path";
 
 const root = join(import.meta.dir, "..");
@@ -7,14 +7,14 @@ const clientDir = join(root, "dist", "client");
 
 type App = { fetch(request: Request): Response | Promise<Response> };
 
-// Путь собирается из строки, чтобы typecheck не искал dist до сборки.
+// Build path dynamically so typecheck does not look for dist/ prior to build.
 const { default: app } = (await import(join(root, "dist", "server", "server.js"))) as {
   default: App;
 };
 
 const YEAR = 365 * 24 * 60 * 60;
 
-// Файл из dist/client или null, если такого нет (или путь ведёт за пределы папки).
+// File from dist/client, or null if absent or outside root directory.
 async function staticFile(pathname: string): Promise<Response | null> {
   let rel: string;
   try {
@@ -29,7 +29,7 @@ async function staticFile(pathname: string): Promise<Response | null> {
   if (!stat?.isFile()) return null;
   return new Response(file, {
     headers: {
-      // Имена файлов в /assets/ содержат хеш содержимого — их можно хранить вечно.
+      // Filenames under /assets/ are content-hashed and can be cached indefinitely.
       "Cache-Control": rel.startsWith("/assets/")
         ? `public, max-age=${YEAR}, immutable`
         : "public, max-age=3600",
