@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { THEME_NAMES, cn } from "./utils";
 
-test("cn: размер текста и цвет — разные группы, оба остаются", () => {
+test("cn: text size and color belong to different groups, both stay", () => {
   expect(cn("text-body", "text-ink2")).toBe("text-body text-ink2");
   expect(cn("text-login-title", "text-ink")).toBe("text-login-title text-ink");
 });
 
-test("cn: в одной группе побеждает последний", () => {
+test("cn: last class wins within the same group", () => {
   expect(cn("text-body", "text-small")).toBe("text-small");
   expect(cn("p-sp-4", "p-sp-7")).toBe("p-sp-7");
   expect(cn("rounded-card", "rounded-pill")).toBe("rounded-pill");
@@ -21,7 +21,7 @@ test("cn: в одной группе побеждает последний", () 
   expect(cn("mt-sp-5", "mt-mspop-offset-y")).toBe("mt-mspop-offset-y");
 });
 
-test("cn знает все наши названия из app.css", () => {
+test("cn recognizes all custom token classes in app.css", () => {
   const app = readFileSync(join(import.meta.dir, "../styles/app.css"), "utf8");
   const names = (ns: string) =>
     [...app.matchAll(new RegExp(`--${ns}-([\\w-]+):`, "g"))].map((m) => m[1]!).sort();

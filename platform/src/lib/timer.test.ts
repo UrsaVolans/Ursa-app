@@ -13,8 +13,8 @@ import {
 
 const task = { kind: "task" as const, id: "t1", title: "Дело", color: "#000", day: "2026-12-13" };
 
-describe("таймер", () => {
-  test("идёт по часам, пауза останавливает, продолжение копит дальше", () => {
+describe("timer", () => {
+  test("advances by wall clock; pause stops; resume continues accumulating", () => {
     let s = startTimer(task, 1_000);
     expect(elapsedMs(s, 61_000)).toBe(60_000);
     s = pauseTimer(s, 61_000);
@@ -25,7 +25,7 @@ describe("таймер", () => {
     expect(resumeTimer(s, 200_000)).toBe(s);
   });
 
-  test("минуты к записи", () => {
+  test("minutes to record", () => {
     expect(minutesToRecord(4_999)).toBe(0);
     expect(minutesToRecord(5_000)).toBe(1);
     expect(minutesToRecord(89_000)).toBe(1);
@@ -33,7 +33,7 @@ describe("таймер", () => {
     expect(minutesToRecord(25 * 60_000)).toBe(25);
   });
 
-  test("привычка: остаток до цели и доля круга", () => {
+  test("habit: remaining time toward goal and ring progress", () => {
     const s = startTimer({ ...task, kind: "habit", leftMin: 20 }, 0);
     expect(leftMs(s, 5 * 60_000)).toBe(15 * 60_000);
     expect(leftMs(s, 30 * 60_000)).toBe(0);
@@ -41,13 +41,13 @@ describe("таймер", () => {
     expect(leftMs(startTimer(task, 0), 1)).toBeNull();
   });
 
-  test("часы", () => {
+  test("hours", () => {
     expect(clockText(0)).toBe("0:00");
     expect(clockText(65_000)).toBe("1:05");
     expect(clockText(3_723_000)).toBe("1:02:03");
   });
 
-  test("из хранилища: своё читается, битое — нет таймера", () => {
+  test("storage: valid state restores; malformed drops timer", () => {
     const s = startTimer(task, 5);
     expect(parseTimer(JSON.stringify(s))).toEqual({ ...s, leftMin: undefined });
     expect(parseTimer("{")).toBeNull();
