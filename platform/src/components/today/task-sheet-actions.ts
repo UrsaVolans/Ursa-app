@@ -1,5 +1,5 @@
-// Действия шторки дела (#330, из task-sheet.tsx): «Готово», правка серии с повтором (#84),
-// «Перенести на завтра», «Удалить», «Следующий шаг». Сами записи собирает lib/task-save.ts.
+// Task sheet actions (#330, extracted from task-sheet.tsx): "Готово" (Done), recurring series
+// editing (#84), "Перенести на завтра" (Move to tomorrow), "Удалить" (Delete), "Следующий шаг" (Next step). Records are built by lib/task-save.ts.
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { confirm } from "~/components/ui/confirm";
@@ -26,7 +26,7 @@ import {
 import { sameSphereSet, spentOf } from "~/lib/task-sheet";
 import type { TaskSheetSaveInfo, TaskSheetTarget } from "./task-sheet";
 
-/** Дело с повтором: есть правило и начало серии. */
+/** Repeating task: has both a rule and a series start date. */
 export type SeriesRow = Row<"tasks"> & { repeat: RepeatRule; date: Day };
 
 export function useTaskSheetActions({
@@ -53,16 +53,16 @@ export function useTaskSheetActions({
   target: Exclude<TaskSheetTarget, null>;
   editing: Row<"tasks"> | null | undefined;
   series: SeriesRow | null;
-  /** День, на котором открыта шторка. */
+  /** Day for which the sheet was opened. */
   day: Day;
   now: Day;
   form: TaskSheetFields;
   spheres: ReadonlySet<string>;
-  /** Сферы дела при открытии шторки. */
+  /** Task spheres when the sheet was opened. */
   initialSelected: readonly string[];
-  /** Добавка к минутам за день (−15м / +15м / ввод). */
+  /** Time adjustment delta for the day (−15m / +15m / input). */
   delta: number;
-  /** День, за который записывается время. */
+  /** Day to which the time is recorded. */
   spentDay: Day;
   tasks: Row<"tasks">[];
   projects: Row<"projects">[];
@@ -98,7 +98,7 @@ export function useTaskSheetActions({
       qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey }),
       qc.invalidateQueries({ queryKey: ["day-time"] }),
       qc.invalidateQueries({ queryKey: ["project-time"] }),
-      qc.invalidateQueries({ queryKey: ["time-range"] }), // минуты активности сферы (#5)
+      qc.invalidateQueries({ queryKey: ["time-range"] }), // sphere activity minutes (#5)
       qc.invalidateQueries({ queryKey: ["planned-days"] }),
     ]);
   };
@@ -187,23 +187,23 @@ export function useTaskSheetActions({
     }
   };
 
-  /** Минуты дела за день прямо с сервера: в кэше они могли отстать. */
+  /** Task minutes for the day fetched directly from server (cache may be stale). */
   const freshSpent = async (d: Day, taskId: string) =>
     spentOf(await qc.fetchQuery({ ...dayTimeQuery(d), staleTime: 0 }), taskId);
 
-  /** Записать время: добавка — к тому, что уже есть за этот день, а не поверх (#335). */
+  /** Persist time: delta is applied on top of server total for the day, never blindly overwritten (#335). */
   const saveSpent = async (taskId: string) => {
     if (!delta) return;
     const had = editing ? await freshSpent(spentDay, editing.id) : 0;
     const minutes = spentAfter(had, delta);
     await setTaskSpent({ data: { taskId, day: spentDay, minutes } });
-    // Серию разделили: минуты этого дня переехали к новому делу, у старого их не остаётся.
+    // Series was split: today's minutes moved to the new task, leaving none on the old one.
     if (editing && taskId !== editing.id && had > 0) {
       await setTaskSpent({ data: { taskId: editing.id, day: spentDay, minutes: 0 } });
     }
   };
 
-  /** Сохранить запись дела; false — не получилось (тост уже показан). */
+  /** Save task record; returns false on failure (toast already shown). */
   const put = async (record: Draft<"tasks">, known: Date | null) => {
     const res = await saveRecordFn({ data: { coll: "tasks", record, knownUpdatedAt: known } });
     if (res.ok) return true;
@@ -214,9 +214,9 @@ export function useTaskSheetActions({
   };
 
   /**
-   * Правка дела с повтором (#84): название, заметка, часть дня, проект, сферы и повтор меняются
-   * у будущих разов. Если у серии есть прошлое, она делится: старое дело заканчивается накануне
-   * и остаётся с прошлыми и сделанными разами, будущее — новое дело с правкой.
+   * Edit a recurring task (#84): title, note, part of day, project, spheres, and repeat apply
+   * to future occurrences. If the series has history, it splits: the old task ends the day before
+   * and keeps past and done occurrences; future becomes a new edited task.
    */
   const saveSeries = async (task: SeriesRow) => {
     try {
@@ -248,8 +248,8 @@ export function useTaskSheetActions({
           if (!ok) return;
           await setTaskSphereLinks({ data: { taskId: task.id, sphereIds: [...spheres] } });
         } else {
-          // Прошлое — у старого дела: серия кончилась, дело «сделано» целиком. Будущее — новое
-          // дело. Оба — одной транзакцией на сервере (#336): иначе при сбое будущие разы пропадут.
+          // Past stays on the old task: series ended, old task marked done overall. Future becomes
+          // a new task. Both execute in one server transaction (#336) so future occurrences cannot be lost on error.
           const nextId = newId();
           const drafts = seriesSplitDrafts({
             base: draftOf<"tasks">(task),
@@ -289,7 +289,7 @@ export function useTaskSheetActions({
     }
   };
 
-  /** «Перенести на завтра» у раза повтора: раз уходит из своего дня, на завтра — разовое дело. */
+  /** "Перенести на завтра" (Move to tomorrow) for one occurrence: removes it from its day and creates a one-off task for tomorrow. */
   const moveOccurrence = async (task: Row<"tasks">) => {
     const tom = addDays(now, 1);
     const copyId = newId();
@@ -302,8 +302,8 @@ export function useTaskSheetActions({
         copyId,
         tasks,
       });
-      // Сначала раз уходит из своего дня, потом — копия на завтра: если серию уже поменяли
-      // на другом устройстве (конфликт), копии нет и раз не виден дважды.
+      // Remove the occurrence from its day first, then create tomorrow's copy: if another device
+      // modified the series (conflict), no copy is created and the occurrence is not duplicated.
       const okSkip = await put(drafts.skip, task.updatedAt);
       if (!okSkip) return;
       const okCopy = await put(drafts.copy, null);

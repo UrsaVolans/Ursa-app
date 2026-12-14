@@ -1,8 +1,8 @@
-// Карточка дела на «Сегодня» — taskCard() в app/js/today.js.
-// −15м / +15м / «…» — в шторке (П5.5); тап по карточке открывает шторку.
-// Повтор (#84): ⟳ рядом с названием; пропущенный раз — бледный, без зачёркивания.
-// Заметка — три вида на выбор в «Настройках» (Variant 2, lib/variants.ts → taskNotes):
-// «как сейчас» — язычок под карточкой; А — две строки внутри дела; Б — значок, заметка по тапу.
+// Task card on Today — matches taskCard() in app/js/today.js.
+// −15м / +15м / "…" controls live in the sheet (P5.5); tapping the card opens the sheet.
+// Repeat (#84): ⟳ beside the title; skipped occurrence is dimmed without strikethrough.
+// Notes have three variants in Settings (Variant 2, lib/variants.ts → taskNotes):
+// current — tongue below card; A — two lines inside task; B — icon with tap popover.
 import { Popover } from "radix-ui";
 import { Icon } from "~/components/icons/icon";
 import { RowTimerButton } from "~/components/shell/timer";
@@ -24,9 +24,9 @@ export function TaskCard({
   groupMode = "parts",
   groupKey,
   dateLabel,
-  /** Для экрана проекта: можно ли тащить в «следующий шаг». */
+  /** For the project screen: whether the task can be dragged into "Next step". */
   dragOpen,
-  /** Для экрана проекта: есть ли дата (зона сброса из слота). */
+  /** For the project screen: whether the task has a date (drop zone from slot). */
   dragHasDate,
   onToggleDone,
   onOpen,
@@ -37,7 +37,7 @@ export function TaskCard({
   project: BoardProject | undefined;
   groupMode?: GroupMode;
   groupKey?: string;
-  /** Короткая дата во входящих (app/js/nav.js → .ibdate). */
+  /** Short date shown in Inbox (app/js/nav.js → .ibdate). */
   dateLabel?: string;
   dragOpen?: boolean;
   dragHasDate?: boolean;
@@ -132,7 +132,7 @@ export function TaskCard({
   );
 }
 
-/** Вариант Б: значок заметки у дела, по тапу — всплывашка с текстом (тап мимо закрывает). */
+/** Variant B: note icon on a task that toggles a text popover on tap (outside tap closes). */
 function NoteButton({ text }: { text: string }) {
   return (
     <Popover.Root>

@@ -1,8 +1,8 @@
-// Шторка дела (#taskEd) — создание и правка (П5.5 / #193).
-// Образец: app/js/task-card.js. Календарь «С датой» — showPicker (#94).
-// Повтор (#84): «Повторять» в «…»; правка серии меняет только будущие разы (src/lib/repeat.ts).
-// Разбита (#330): действия — task-sheet-actions.ts, записи — lib/task-save.ts,
-// блоки формы — task-sheet-time / task-sheet-when / task-sheet-spheres.
+// Task sheet (#taskEd) — create and edit tasks (P5.5 / #193).
+// Based on app/js/task-card.js. "С датой" (Pick date) calendar uses showPicker (#94).
+// Repeat (#84): "Повторять" (Repeat) in "…"; editing a series affects future occurrences only (src/lib/repeat.ts).
+// Split modules (#330): actions in task-sheet-actions.ts, persistence in lib/task-save.ts,
+// form sections in task-sheet-time / task-sheet-when / task-sheet-spheres.
 import { useQuery } from "@tanstack/react-query";
 import { Dialog } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -45,12 +45,12 @@ export type TaskSheetTarget =
       part?: PartKey;
       sphereIds?: string[];
       projectId?: string | null;
-      /** Новое дело сразу в «Сейчас» (режим now, «+» в блоке). */
+      /** Create task directly in "Сейчас" (now mode, "+" on a block). */
       now?: boolean;
-      /** null — «когда-нибудь» (из входящих). */
+      /** null = "когда-нибудь" (from Inbox). */
       date?: Day | null;
       from?: "inbox";
-      /** Текст из другой шторки при переключении на «Дело» (#338). */
+      /** Text carried over from another sheet when switching to "Дело" (Task, #338). */
       title?: string;
       note?: string;
     }
@@ -59,7 +59,7 @@ export type TaskSheetTarget =
 export type TaskSheetSaveInfo = {
   from?: "inbox";
   editing: boolean;
-  /** После сохранения: ещё во входящих / когда-нибудь? */
+  /** After saving: keep in Inbox / Someday? */
   stillInInbox: boolean;
 };
 
@@ -90,11 +90,11 @@ export function TaskSheet({
 }: {
   target: TaskSheetTarget;
   onOpenChange: (open: boolean) => void;
-  /** После успешного «Готово» — чтобы вернуть во входящие (#195). */
+  /** After marking "Готово" (Done) — to allow restoring to Inbox (#195). */
   onSaved?: (info: TaskSheetSaveInfo) => void;
-  /** Переключатель «Дело / Привычка» при создании на Сегодня (П5.12). */
+  /** "Дело / Привычка" (Task / Habit) switcher when creating from Today (P5.12). */
   onOpenHabit?: (preset: TaskSheetHabitSwitch) => void;
-  /** Третья кнопка «Заметка» в том же переключателе (#48). */
+  /** Third "Заметка" (Note) option in the same switcher (#48). */
   onOpenNote?: (preset: TaskSheetHabitSwitch) => void;
 }) {
   const open = target !== null;
@@ -133,7 +133,7 @@ function TaskSheetForm({
   onClose: () => void;
   onSaved?: (info: TaskSheetSaveInfo) => void;
   onOpenHabit?: (preset: TaskSheetHabitSwitch) => void;
-  /** Третья кнопка «Заметка» в том же переключателе (#48). */
+  /** Third "Заметка" (Note) option in the same switcher (#48). */
   onOpenNote?: (preset: TaskSheetHabitSwitch) => void;
 }) {
   const tasksQ = useCollection("tasks");
@@ -199,20 +199,20 @@ function TaskSheetForm({
   const [timeOpen, setTimeOpen] = useState(false);
   const [repeat, setRepeat] = useState<RepeatRule | null>(editing?.repeat ?? null);
   const [view, setView] = useState<"form" | "repeat">("form");
-  // Уже повторяющееся дело: его дата — начало серии, а шторка открыта на одном разе (day).
+  // Existing repeating task: its date is series start, while sheet opens on one occurrence (day).
   const series = editing?.repeat && editing.date ? (editing as SeriesRow) : null;
 
   const spentDay = (series ? day : editing?.date || date || day) as Day;
-  // Минуты этого дня. Из проекта и «Входящих» их в кэше может не быть, поэтому загружаем,
-  // а до загрузки время не правится — иначе «+15м» записался бы поверх записанного (#335).
+  // Minutes for this day: cache from Project or Inbox may lack them, so fetch first and
+  // disable time edits until loaded — otherwise "+15м" would overwrite already recorded time (#335).
   const timeQ = useQuery({ ...dayTimeQuery(spentDay), enabled: !!editing });
   const timeReady = !editing || timeQ.data !== undefined;
   const baseSpent = editing ? spentOf(timeQ.data, editing.id) : 0;
   const [delta, setDelta] = useState(0);
   const spent = Math.max(0, baseSpent + delta);
 
-  // Фокус в название — один раз при открытии новой шторки (#273). Раньше ref был новой
-  // функцией на каждый рисунок: каждая буква в заметке снова ставила фокус в название.
+  // Focus title once when opening a new sheet (#273). Passing an inline ref callback created
+  // a new function per render, re-focusing the title on every keystroke in the note.
   const titleRef = useRef<HTMLInputElement>(null);
   const isNew = !editing;
   useEffect(() => {
@@ -223,8 +223,8 @@ function TaskSheetForm({
 
   const now = today();
   const when = whenKeyOf(date, now);
-  // «Дело / Привычка» — только из «+» на «Сегодня», не из входящих (#80): там экран даёт onOpenHabit.
-  // На экране проекта переключателя нет — «Привычка» там ничего бы не открыла.
+  // "Дело / Привычка" switcher appears only from "+" on Today, never Inbox (#80), where onOpenHabit opens it.
+  // No switcher on the project screen either — "Привычка" would have nowhere to navigate there.
   const showKind = !editing && target.from !== "inbox" && !!onOpenHabit;
 
   const projects = useMemo(
@@ -268,7 +268,7 @@ function TaskSheetForm({
     onSaved,
   });
 
-  /** Новая дата: простой повтор «как в этот день» переезжает вместе с ней (#336). */
+  /** New date: simple "as this day" repeat moves along with it (#336). */
   const changeDate = (next: Day | null) => {
     if (!series) setRepeat((rule) => retargetRule(rule, date, next));
     setDate(next);
@@ -292,7 +292,7 @@ function TaskSheetForm({
     setSoftSphere(null);
   };
 
-  /** Проект выбран: его сферы добавляются к выбранным. "" — «Без проекта». */
+  /** Project selected: its spheres are added to the active chips. "" = "Без проекта" (No project). */
   const pickProject = (v: string) => {
     if (!v) {
       setProjectId(null);
@@ -333,7 +333,7 @@ function TaskSheetForm({
               else if (v === "note") onOpenNote?.(preset);
               else setKind(v);
             }}
-            // «Заметка» — только там, где её есть куда открыть (из «+» на «Сегодня»).
+            // "Заметка" (Note) appears only where there is a handler to open it (from "+" on Today).
             options={onOpenNote ? CREATE_KINDS : CREATE_KINDS.filter((k) => k.value !== "note")}
           />
         </div>

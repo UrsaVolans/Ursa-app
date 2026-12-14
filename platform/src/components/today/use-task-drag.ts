@@ -1,15 +1,15 @@
-// Долгий тап / мышь: перетаскивание дел между блоками (startTaskDrag в app/js/today.js).
-// Захват на карточке ([data-slot=card]), не на заметке — долгий тап по заметке выделяет текст (#46).
-// Список «Сегодня» прокручивается сам ([data-slot="today-scroll"], шторка сводки, этап 2):
-// у его краёв список докручивается, а дело остаётся под пальцем. Если жест забрала шторка
-// (touchmove уже отменён), долгое нажатие не срабатывает.
+// Long press / mouse drag: reorder tasks across blocks (startTaskDrag in app/js/today.js).
+// Grab starts on card ([data-slot=card]), never on a note — long press on a note selects text (#46).
+// Today list scrolls inside its own container ([data-slot="today-scroll"], summary sheet stage 2):
+// near its edges it auto-scrolls while keeping the task under the finger. If the summary sheet
+// already claimed the gesture (touchmove defaultPrevented), long press does not activate.
 import { type RefObject, useEffect, useRef } from "react";
 import { edgeSpeed } from "~/lib/day-summary";
 
 const HOLD_MS = 420;
 const TOUCH_SLOP = 8;
 const MOUSE_SLOP = 6;
-/** Полоса у края списка, где он докручивается, и самая большая скорость (px/с) */
+/** Edge zone where list auto-scrolls and maximum scroll speed (px/s) */
 const EDGE_PX = 64;
 const EDGE_SPEED = 900;
 
@@ -17,14 +17,14 @@ export type TaskDropResult = {
   taskId: string;
   fromKey: string | null;
   toKey: string;
-  /** id дел в целевом блоке после вставки (включая перетащенное) */
+  /** Task ids in the target block after drop (including dragged task) */
   orderedIds: string[];
 };
 
 type Drag = {
   wrap: HTMLElement;
   y0: number;
-  /** где сейчас палец (clientY) */
+  /** current pointer position (clientY) */
   y: number;
   dy: number;
   raf: number;
@@ -32,10 +32,10 @@ type Drag = {
   index: number;
   from: string | null;
   others: HTMLElement[];
-  /** прокручиваемый список и его прокрутка в начале */
+  /** scrollable list container and its initial scrollTop */
   scroller: HTMLElement | null;
   s0: number;
-  /** кадр автопрокрутки и время прошлого кадра */
+  /** auto-scroll rAF id and previous frame timestamp */
   auto: number;
   autoT: number;
 };
@@ -104,17 +104,17 @@ export function useTaskDrag({
       }
     };
 
-    /** Дело под пальцем: сдвиг пальца плюс то, на сколько докрутился список. */
+    /** Keep task aligned under finger: pointer delta plus list scroll delta. */
     const follow = (d: Drag) => {
       d.dy = d.y - d.y0 + (d.scroller ? d.scroller.scrollTop - d.s0 : 0);
     };
 
-    /** Палец у края списка — докручиваем его каждый кадр, пока палец там. */
+    /** Auto-scroll each frame while pointer stays near the edge of the list. */
     const autoScroll = (now: number) => {
       const d = drag;
       if (!d?.scroller) return;
       const r = d.scroller.getBoundingClientRect();
-      // Низ списка закрыт нижней панелью — край там, где она начинается
+      // Bottom of the list sits behind the bottom bar — effective bottom edge starts there
       const dock = document.querySelector('[data-slot="navdock"]')?.getBoundingClientRect();
       const bottom = dock ? Math.min(r.bottom, dock.top) : r.bottom;
       const v = edgeSpeed(d.y, r.top, bottom, EDGE_PX, EDGE_SPEED);
@@ -174,7 +174,7 @@ export function useTaskDrag({
 
     const endDrag = () => {
       if (!drag) return;
-      // Последний сдвиг мог не успеть отрисоваться (rAF) — дорисовываем сразу, иначе теряется место.
+      // The final move may not have painted yet (rAF) — flush it now so drop target is not lost.
       if (drag.raf) {
         cancelAnimationFrame(drag.raf);
         paint();
@@ -226,7 +226,7 @@ export function useTaskDrag({
       }
     };
 
-    /** Карточка дела, не заметка и не кольцо «сделано». */
+    /** Task card only, not a note or completion ring. */
     const wrapFromEvent = (
       target: EventTarget | null,
     ): { wrap: HTMLElement; card: HTMLElement } | null => {
@@ -254,7 +254,7 @@ export function useTaskDrag({
         moveDrag(t.clientY);
         return;
       }
-      // Жест уже забрала шторка сводки (summary-pulldown) — это не долгое нажатие
+      // Summary sheet (summary-pulldown) already claimed the gesture — not a long press
       if (timer && e.defaultPrevented) return cancelTimer();
       if (
         timer &&
