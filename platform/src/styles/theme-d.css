@@ -20,6 +20,11 @@
   background: var(--frost-bg);
   background-attachment: fixed;
 }
+/* Под небом — цвет самого неба. Под градиентом его не видно, но по цвету страницы iPhone
+   красит строку с часами: без него поверх неба белая дымка и чёрное время (#387) */
+[data-skin="D"] body:has([data-slot="panel"], [data-panel]) {
+  background-color: var(--frost-sky-tint);
+}
 /* Экраны с панелью: панель тянется до низа экрана, даже когда дел мало */
 [data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) {
   display: flex;
