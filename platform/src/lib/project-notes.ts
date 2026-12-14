@@ -15,19 +15,19 @@ export type ProjectNote = {
 export type ProjectNoteDraft = Pick<ProjectNote, "id" | "projectId" | "date" | "text" | "photoId">;
 export const MAX_NOTE_PHOTO_DATA = 160_000;
 
-/** Новые даты идут первыми; при равной дате — позже созданные заметки. */
+/** Newest dates first; ties break by later creation timestamp. */
 export function sortProjectNotes(notes: ProjectNote[], projectId: string): ProjectNote[] {
   return notes
     .filter((note) => !note.deletedAt && note.projectId === projectId)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-/** Подпись даты: год показываем только для заметок не из текущего года. */
+/** Date caption: year is included only for notes outside the current year. */
 export function projectNoteDateText(date: Day, today: Day): string {
   return dayLabel(date, today);
 }
 
-/** Фото меняем ссылкой на новую запись; прежнюю помечаем удалённой, только если ссылка сменилась. */
+/** Photo updates link to the new record; marks previous photo deleted only when replaced or cleared. */
 export function projectNotePhotoChange(previousId: string | null, requestedId: string | null) {
   return {
     photoId: requestedId,

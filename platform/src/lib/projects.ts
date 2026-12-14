@@ -1,4 +1,4 @@
-// Проекты: статусы, живой список, цвет обложки, кольцо дедлайна — app/js/projects.js.
+// Projects: statuses, live list, cover tint, deadline ring — app/js/projects.js.
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
 import { type Day, addDays, dayOf, diffDays, timeOf, today } from "~/lib/dates";
@@ -12,8 +12,8 @@ export const PROJECT_STATUSES = {
   cancelled: { t: "Отменён", icon: "statusCancelled" as UiIconName },
 } as const satisfies Record<ProjectStatus, { t: string; icon: UiIconName }>;
 
-/** Проект закрыт так или иначе — завершён, закрыт (#76) или отменён: ставится closedAt,
- * дедлайн не показывается. Заморозка сюда не входит — к замороженному возвращаются. */
+/** Project is closed one way or another (done, closed #76, or cancelled): sets closedAt
+ * and hides deadline. Frozen is excluded because the user returns to frozen projects. */
 export function isEndedStatus(status: ProjectStatus | null | undefined): boolean {
   return status === "done" || status === "closed" || status === "cancelled";
 }
@@ -38,7 +38,7 @@ export function writeProjView(v: ProjView) {
   localStorage.setItem(VIEW_KEY, v);
 }
 
-/** Живые проекты: не удалены, по порядку. */
+/** Live projects: non-deleted, ordered. */
 export function liveProjects(list: ProjectRow[] | undefined): ProjectRow[] {
   return (list ?? []).filter((p) => !p.deletedAt).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
@@ -51,7 +51,7 @@ export function currentYear(now: Date | number = Date.now()): number {
   return Number(today(now).slice(0, 4));
 }
 
-/** Обложка: data URL или covers/…. */
+/** Valid cover image: data URL or covers/ path. */
 export function okCover(c: unknown): c is string {
   return (
     typeof c === "string" &&
@@ -60,7 +60,7 @@ export function okCover(c: unknown): c is string {
   );
 }
 
-/** Приглушить насыщенность: подмешать серый той же яркости (mute в прототипе). */
+/** Mute saturation by blending toward equal-luminance gray (mute in prototype). */
 export function mute(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255;
@@ -71,14 +71,14 @@ export function mute(hex: string, k: number): string {
   return "#" + [f(r), f(g), f(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
-/** Осветлить цвет (lighten в app/js/spheres.js). */
+/** Lighten color (lighten in app/js/spheres.js). */
 export function lighten(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16);
   const f = (c: number) => Math.round(c + (255 - c) * k);
   return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
-/** Пастельный градиент сферы, когда обложки нет. */
+/** Pastel sphere gradient fallback when a project has no cover image. */
 export function pastelGradient(color: string): string {
   const m = mute(color, 0.2);
   return `radial-gradient(circle at 78% 22%,${lighten(m, 0.82)},${lighten(m, 0.66)} 55%,${lighten(m, 0.5)} 115%)`;
@@ -92,7 +92,7 @@ export function mainSphere(
   return id ? spheres.find((s) => s.id === id) : undefined;
 }
 
-/** Прогресс года под месяцами: прошедшие годы — 1, будущие — 0, текущий — доля дней. */
+/** Year progress bar under months: past years = 1, future = 0, current = day fraction. */
 export function yearProgressFrac(projYear: number, now: Date | number = Date.now()): number {
   const cy = currentYear(now);
   if (projYear < cy) return 1;
@@ -123,7 +123,7 @@ export function monthShort(i: number): string {
   return MONTHS[i]!.slice(0, 3).toLowerCase();
 }
 
-/** Кольцо дедлайна: дни и доля заполнения от создания до дедлайна. */
+/** Deadline ring: remaining days and fill ratio from creation to deadline. */
 export function deadlineRing(
   p: { deadline: Day | null; createdAt: Date | string | null; status?: ProjectStatus | null },
   nowDay: Day = today(),
@@ -149,7 +149,7 @@ export function deadlineDaysWord(n: number): string {
   return plural(Math.abs(n), ["день", "дня", "дней"]);
 }
 
-/** Дедлайн по умолчанию — через 30 дней (как plusDays(today, 30) в прототипе). */
+/** Default deadline is 30 days ahead (matches plusDays(today, 30) in prototype). */
 export function defaultDeadline(nowDay: Day = today()): Day {
   return addDays(nowDay, 30);
 }
@@ -169,7 +169,7 @@ export type ProjectStats = { min: number; done: number };
 
 export type ProjectCardTaskProgress = { done: number; total: number; remaining: number };
 
-/** Прогресс карточки: отменённые и удалённые дела в счёт не входят. */
+/** Card task progress: cancelled and deleted tasks are excluded. */
 export function projectCardTaskProgress(
   projectId: string,
   tasks: readonly {
@@ -188,12 +188,12 @@ export function projectCardTaskProgress(
   return { done, total: live.length, remaining: live.length - done };
 }
 
-/** Короткая дата в карточке проекта: «1 дек», без точки после сокращённого месяца. */
+/** Short date on project card: "1 дек" (no period after abbreviated month). */
 export function projectCardDateLabel(day: Day): string {
   return dayLabelShort(day).replace(/\.$/, "");
 }
 
-/** День создания проекта в часовом поясе приложения. */
+/** Project creation day in the app timezone. */
 export function projectStartLabel(createdAt: Date | string | null): string {
   return createdAt ? projectCardDateLabel(dayOf(createdAt)) : "—";
 }
@@ -201,9 +201,9 @@ export function projectStartLabel(createdAt: Date | string | null): string {
 const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
 
 /**
- * Текст дедлайна на экране проекта (app/js/project.js):
- * «осталось N дней» / «дедлайн сегодня» / «просрочен на N дней».
- * У завершённого, закрытого и отменённого — не показывать.
+ * Deadline caption on the project screen (app/js/project.js):
+ * "осталось N дней" / "дедлайн сегодня" / "просрочен на N дней".
+ * Hidden for done, closed, and cancelled projects.
  */
 export function projectDeadlineText(
   p: { deadline: Day | null; status?: ProjectStatus | null },
@@ -216,7 +216,7 @@ export function projectDeadlineText(
   return { text: `просрочен на ${-n} ${plural(-n, DAY_FORMS)}`, late: true };
 }
 
-/** Счётчики «Затрачено / Сделано» для проекта (projStats в app/js/projects.js). */
+/** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in app/js/projects.js). */
 export function projectStats(
   projectId: string,
   tasks: readonly {
@@ -254,7 +254,7 @@ export type ProjectTaskBuckets<T extends ProjectTaskLike> = {
   done: T[];
 };
 
-/** Разложить дела проекта: следующий шаг, с датой, когда-нибудь, завершено. */
+/** Group project tasks into buckets: next step, dated, someday, done. */
 export function projectTaskBuckets<T extends ProjectTaskLike>(
   project: { nextTaskId?: string | null },
   tasks: readonly T[],
@@ -280,7 +280,7 @@ export function projectTaskBuckets<T extends ProjectTaskLike>(
   return { next, dated, someday, done };
 }
 
-/** Повторный тап по активной кнопке статуса → «В процессе». */
+/** Tapping the active status button reverts status to open ("В процессе"). */
 export function toggleProjectStatus(
   current: ProjectStatus,
   pressed: "done" | "frozen" | "closed" | "cancelled",
@@ -288,8 +288,8 @@ export function toggleProjectStatus(
   return current === pressed ? "active" : pressed;
 }
 
-/** closedAt: ставится, когда проект закрыт так или иначе (завершён, закрыт, отменён), сбрасывается
- * при возврате в работу и заморозке. Переход между такими статусами дату не меняет. */
+/** closedAt: set when project reaches a closed state (done, closed, cancelled), cleared
+ * when reopened or frozen. Switching among closed states preserves the original timestamp. */
 export function closedAtForStatus(
   status: ProjectStatus,
   previous?: { status?: ProjectStatus | null; closedAt?: Date | null },
@@ -303,7 +303,7 @@ export function closedAtForStatus(
   return null;
 }
 
-/** Минуты только по завершённым делам (подпись «Завершено · 15м»). */
+/** Minutes across completed tasks only (for "Завершено · 15м" caption). */
 export function doneMinutes(
   doneIds: readonly string[],
   minutesByTask: ReadonlyMap<string, number>,

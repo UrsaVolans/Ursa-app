@@ -22,18 +22,18 @@ import {
   toggleDay,
 } from "./repeat";
 
-// 2026-12-07 — понедельник. Всё выдуманное.
+// 2026-12-07 is Monday. Everything here is fictitious.
 const MON = "2026-12-07";
 const daily: RepeatRule = { unit: "day", every: 1 };
 
-describe("расписание", () => {
-  test("каждый день — с начала и дальше, раньше начала нет", () => {
+describe("schedule", () => {
+  test("every day from start onward, never before start", () => {
     expect(occursOn(daily, MON, MON)).toBe(true);
     expect(occursOn(daily, MON, "2026-12-08")).toBe(true);
     expect(occursOn(daily, MON, "2026-12-06")).toBe(false);
   });
 
-  test("каждые 3 дня", () => {
+  test("every 3 days", () => {
     const rule = { unit: "day", every: 3 } as const;
     expect(occurrencesBetween(rule, MON, MON, "2026-12-16")).toEqual([
       "2026-12-07",
@@ -43,7 +43,7 @@ describe("расписание", () => {
     ]);
   });
 
-  test("по дням недели: пн, ср, пт", () => {
+  test("by weekdays: Mon, Wed, Fri", () => {
     const rule: RepeatRule = { unit: "week", every: 1, weekdays: [0, 2, 4] };
     expect(occurrencesBetween(rule, MON, MON, "2026-12-13")).toEqual([
       "2026-12-07",
@@ -52,7 +52,7 @@ describe("расписание", () => {
     ]);
   });
 
-  test("каждую неделю без дней — в день недели начала; каждые 2 недели", () => {
+  test("weekly without weekdays uses start weekday; every 2 weeks", () => {
     expect(occurrencesBetween({ unit: "week", every: 1 }, "2026-12-09", MON, "2026-12-23")).toEqual(
       ["2026-12-09", "2026-12-16", "2026-12-23"],
     );
@@ -64,7 +64,7 @@ describe("расписание", () => {
     ]);
   });
 
-  test("число месяца: 31-е в коротком месяце — последний день", () => {
+  test("month day: 31st clamps to last day in shorter months", () => {
     const rule: RepeatRule = { unit: "month", every: 1, monthDay: 31 };
     expect(occurrencesBetween(rule, "2027-01-01", "2027-01-01", "2027-04-30")).toEqual([
       "2027-01-31",
@@ -74,7 +74,7 @@ describe("расписание", () => {
     ]);
   });
 
-  test("каждый месяц без числа — число начала", () => {
+  test("monthly without monthDay uses start day of month", () => {
     expect(occurrencesBetween({ unit: "month", every: 1 }, MON, MON, "2027-02-28")).toEqual([
       "2026-12-07",
       "2027-01-07",
@@ -82,7 +82,7 @@ describe("расписание", () => {
     ]);
   });
 
-  test("каждый год; 29 февраля в невисокосный год — 28-е", () => {
+  test("yearly; Feb 29 becomes 28th in non-leap years", () => {
     const rule: RepeatRule = { unit: "year", every: 1 };
     expect(occursOn(rule, "2028-02-29", "2029-02-28")).toBe(true);
     expect(occursOn(rule, "2028-02-29", "2032-02-29")).toBe(true);
@@ -91,8 +91,8 @@ describe("расписание", () => {
   });
 });
 
-describe("конец повтора", () => {
-  test("каждый день до даты — последний раз в эту дату, дальше нет", () => {
+describe("repeat end", () => {
+  test("every day until date — last occurrence on that date", () => {
     const rule: RepeatRule = { unit: "day", every: 1, until: "2026-12-10" };
     expect(lastOccurrence(rule, MON)).toBe("2026-12-10");
     expect(occursOn(rule, MON, "2026-12-10")).toBe(true);
@@ -100,20 +100,20 @@ describe("конец повтора", () => {
     expect(nextOccurrence(rule, MON, "2026-12-11")).toBeNull();
   });
 
-  test("N раз: лекарства каждый день ровно три недели", () => {
+  test("N times: daily medication for three weeks", () => {
     const rule: RepeatRule = { unit: "day", every: 1, count: 21 };
     expect(lastOccurrence(rule, MON)).toBe("2026-12-27");
     expect(occurrencesBetween(rule, MON, MON, "2027-12-31")).toHaveLength(21);
     expect(occursOn(rule, MON, "2026-12-28")).toBe(false);
   });
 
-  test("N раз по дням недели считает только настоящие разы", () => {
+  test("N times by weekdays counts actual matching occurrences only", () => {
     const rule: RepeatRule = { unit: "week", every: 1, weekdays: [0, 2, 4], count: 4 };
-    // Начало во вторник: ср, пт, пн, ср.
+    // Starts Tuesday: Wed, Fri, Mon, Wed.
     expect(lastOccurrence(rule, "2026-12-08")).toBe("2026-12-16");
   });
 
-  test("серия кончилась: последний раз прошёл или отмечен; без конца — никогда", () => {
+  test("seriesOver: true once last occurrence passed or is marked; false if endless", () => {
     const pills = { date: MON, repeat: { unit: "day", every: 1, count: 3 } as RepeatRule };
     expect(seriesOver(pills, "2026-12-09")).toBe(false);
     expect(seriesOver({ ...pills, repeatDone: ["2026-12-09"] }, "2026-12-09")).toBe(true);
@@ -121,7 +121,7 @@ describe("конец повтора", () => {
     expect(seriesOver({ date: MON, repeat: daily }, "2030-01-01")).toBe(false);
   });
 
-  test("правка на месте: кончившаяся серия остаётся сделанной, продлённая — открывается", () => {
+  test("in-place edit: finished series stays done, extended series reopens", () => {
     const doneAt = new Date("2026-12-09T18:00:00Z");
     const now = new Date("2026-12-12T09:00:00Z");
     const pills = {
@@ -130,20 +130,20 @@ describe("конец повтора", () => {
       repeatDone: [MON, "2026-12-08", "2026-12-09"],
       doneAt,
     };
-    // Поменяли только название — правило то же: серия кончилась, «сделано» и прежнее время.
+    // Title-only edit — same rule: series stays finished with original doneAt.
     expect(editedSeriesState(pills, pills.repeat, "2026-12-12", now)).toEqual({
       status: "done",
       doneAt,
     });
-    // Продлили до 5 раз — последний раз впереди: открыта, без времени «сделано».
+    // Extended to 5 times — last occurrence is in the future: reopens with null doneAt.
     const longer: RepeatRule = { unit: "day", every: 1, count: 5 };
     expect(editedSeriesState(pills, longer, "2026-12-10", now)).toEqual({
       status: "open",
       doneAt: null,
     });
-    // Повтор сняли у кончившейся серии — остаётся сделанной.
+    // Repeat cleared on finished series — stays done.
     expect(editedSeriesState(pills, null, "2026-12-12", now).status).toBe("done");
-    // Серия ещё идёт — после правки открыта.
+    // Still running — stays open after edit.
     const running = { date: MON, repeat: daily, doneAt: null };
     expect(editedSeriesState(running, daily, "2026-12-12", now)).toEqual({
       status: "open",
@@ -151,13 +151,13 @@ describe("конец повтора", () => {
     });
   });
 
-  test("без конца — lastOccurrence null, следующий раз всегда есть", () => {
+  test("endless rule has null lastOccurrence and always has a next occurrence", () => {
     expect(lastOccurrence(daily, MON)).toBeNull();
     expect(nextOccurrence(daily, MON, "2030-01-01")).toBe("2030-01-01");
   });
 });
 
-describe("разы на экране", () => {
+describe("on-screen occurrences", () => {
   const task = {
     date: MON,
     repeat: daily,
@@ -165,13 +165,13 @@ describe("разы на экране", () => {
     repeatSkip: ["2026-12-09"],
   };
 
-  test("перенесённый раз не показывается в свой день", () => {
+  test("skipped occurrence is hidden on its day", () => {
     expect(repeatShownOn(task, "2026-12-08")).toBe(true);
     expect(repeatShownOn(task, "2026-12-09")).toBe(false);
     expect(repeatShownOn({ date: MON, repeat: null }, MON)).toBe(false);
   });
 
-  test("сделан / пропущен (прошёл и не сделан) / впереди", () => {
+  test("done / skipped (past undone) / upcoming", () => {
     const today = "2026-12-10";
     expect(repeatStateOn(task, "2026-12-08", today)).toBe("done");
     expect(repeatStateOn(task, MON, today)).toBe("missed");
@@ -179,15 +179,15 @@ describe("разы на экране", () => {
     expect(repeatStateOn(task, "2026-12-11", today)).toBe("open");
   });
 
-  test("отметка задним числом и снятие — список по порядку", () => {
+  test("retroactive completion and undo keep sorted order", () => {
     expect(toggleDay(["2026-12-09"], MON)).toEqual([MON, "2026-12-09"]);
     expect(toggleDay([MON, "2026-12-09"], MON)).toEqual(["2026-12-09"]);
     expect(toggleDay(null, MON)).toEqual([MON]);
   });
 });
 
-describe("подписи и простые повторы", () => {
-  test("подписи", () => {
+describe("labels and simple repeat presets", () => {
+  test("labels", () => {
     expect(repeatLabel(daily, MON)).toBe("Каждый день");
     expect(repeatLabel({ unit: "day", every: 3 }, MON)).toBe("Каждые 3 дня");
     expect(repeatLabel({ unit: "week", every: 1, weekdays: [0, 2, 4] }, MON)).toBe(
@@ -201,7 +201,7 @@ describe("подписи и простые повторы", () => {
     );
   });
 
-  test("простой повтор — как в выбранный день", () => {
+  test("preset repeat follows selected day", () => {
     expect(presetRule("week", "2026-12-09")).toEqual({ unit: "week", every: 1, weekdays: [2] });
     expect(presetRule("month", "2026-12-15")).toEqual({ unit: "month", every: 1, monthDay: 15 });
     expect(presetRule("none", MON)).toBeNull();
@@ -211,7 +211,7 @@ describe("подписи и простые повторы", () => {
     expect(presetOf(null, MON)).toBe("none");
   });
 
-  test("правило в порядке: пределы, дни недели, один конец", () => {
+  test("rule validation: bounds, weekdays, single end condition", () => {
     expect(
       cleanRule({ unit: "week", every: 0, weekdays: [4, 0, 4, 9], until: "2027-01-01", count: 3 }),
     ).toEqual({ unit: "week", every: 1, weekdays: [0, 4], until: "2027-01-01" });
@@ -219,7 +219,7 @@ describe("подписи и простые повторы", () => {
   });
 });
 
-describe("правка серии: прошлое остаётся, меняется будущее", () => {
+describe("series edit: past preserved, future updated", () => {
   const series: RepeatSeries = {
     date: MON,
     repeat: daily,
@@ -228,13 +228,13 @@ describe("правка серии: прошлое остаётся, меняет
   };
   const TODAY = "2026-12-10";
 
-  test("с какого дня: сегодня, а если сегодняшний раз тронут — завтра", () => {
+  test("effective day: today unless today's occurrence was already touched → tomorrow", () => {
     expect(editFromDay(series, TODAY, false)).toBe(TODAY);
     expect(editFromDay(series, TODAY, true)).toBe("2026-12-11");
     expect(editFromDay({ ...series, repeatDone: [TODAY] }, TODAY, false)).toBe("2026-12-11");
   });
 
-  test("та же серия: старая кончается вчера, новая — с ближайшего раза, отметки делятся", () => {
+  test("same rule: old ends yesterday, new starts at next occurrence, marks split", () => {
     const plan = planRepeatEdit(series, daily, TODAY);
     expect(plan).toEqual({
       kind: "split",
@@ -248,10 +248,10 @@ describe("правка серии: прошлое остаётся, меняет
     });
   });
 
-  test("та же серия «каждые 3 дня» сохраняет шаг; «N раз» — сколько осталось", () => {
+  test("same rule every 3 days keeps cadence; N times adjusts remaining count", () => {
     const every3: RepeatSeries = { date: MON, repeat: { unit: "day", every: 3, count: 5 } };
     const plan = planRepeatEdit(every3, every3.repeat, TODAY);
-    // Разы: 7, 10, 13, 16, 19. До 10-го был один → осталось 4, начиная с 10-го.
+    // Occurrences: 7, 10, 13, 16, 19. One before 10th → 4 remaining starting on 10th.
     expect(plan.kind === "split" && plan.next).toMatchObject({
       date: "2026-12-10",
       repeat: { unit: "day", every: 3, count: 4 },
@@ -260,13 +260,13 @@ describe("правка серии: прошлое остаётся, меняет
     expect(later.kind === "split" && later.next.date).toBe("2026-12-13");
   });
 
-  test("новое правило начинается с дня правки", () => {
+  test("new rule starts on edit day", () => {
     const weekly: RepeatRule = { unit: "week", every: 1, weekdays: [4] };
     const plan = planRepeatEdit(series, weekly, TODAY);
     expect(plan.kind === "split" && plan.next).toMatchObject({ date: TODAY, repeat: weekly });
   });
 
-  test("«Без повтора»: остаётся одно дело на ближайший раз, без отметок", () => {
+  test("No repeat leaves one single task on nearest occurrence without marks", () => {
     const plan = planRepeatEdit(series, null, TODAY);
     expect(plan.kind === "split" && plan.next).toEqual({
       date: TODAY,
@@ -276,14 +276,14 @@ describe("правка серии: прошлое остаётся, меняет
     });
   });
 
-  test("прошлых разов нет — правим само дело", () => {
+  test("no past occurrences — edits task in place", () => {
     expect(planRepeatEdit({ ...series, date: TODAY }, daily, TODAY)).toEqual({ kind: "inPlace" });
     expect(planRepeatEdit({ ...series, date: "2026-12-20" }, null, TODAY)).toEqual({
       kind: "inPlace",
     });
   });
 
-  test("серия уже кончилась — правим само дело", () => {
+  test("already finished series — edits task in place", () => {
     const over: RepeatSeries = {
       date: MON,
       repeat: { unit: "day", every: 1, until: "2026-12-08" },
@@ -292,26 +292,26 @@ describe("правка серии: прошлое остаётся, меняет
   });
 });
 
-describe("раз серии в списках без выбранного дня (#334)", () => {
+describe("series occurrence in lists without selected day (#334)", () => {
   const weekly: RepeatRule = { unit: "week", every: 1, weekdays: [0] };
 
-  test("сегодня есть раз — он; нет — ближайший впереди", () => {
+  test("picks today's occurrence or nearest upcoming", () => {
     expect(currentOccurrence({ date: MON, repeat: daily }, "2026-12-12")).toBe("2026-12-12");
     expect(currentOccurrence({ date: MON, repeat: weekly }, "2026-12-12")).toBe("2026-12-14");
   });
 
-  test("серия ещё не началась — первый раз", () => {
+  test("series not started yet picks first occurrence", () => {
     expect(currentOccurrence({ date: "2026-12-20", repeat: daily }, "2026-12-12")).toBe(
       "2026-12-20",
     );
   });
 
-  test("перенесённый раз пропускается", () => {
+  test("skipped occurrence is skipped over", () => {
     const task = { date: MON, repeat: daily, repeatSkip: ["2026-12-12"] };
     expect(currentOccurrence(task, "2026-12-12")).toBe("2026-12-13");
   });
 
-  test("впереди пусто — последний не перенесённый; без повтора — нет", () => {
+  test("none ahead falls back to last unskipped; non-repeating returns null", () => {
     const repeat: RepeatRule = { unit: "day", every: 1, until: "2026-12-10" };
     expect(currentOccurrence({ date: MON, repeat }, "2026-12-12")).toBe("2026-12-10");
     expect(currentOccurrence({ date: MON, repeat, repeatSkip: ["2026-12-10"] }, "2026-12-12")).toBe(
@@ -321,26 +321,26 @@ describe("раз серии в списках без выбранного дня
   });
 });
 
-describe("снять «сделано» с серии из «Завершено» (#334)", () => {
-  test("бесконечная серия открывается снова, отметки не трогаются", () => {
+describe("unmarking done on a series from Done section (#334)", () => {
+  test("endless series reopens while preserving marks", () => {
     const task = { date: MON, repeat: daily, repeatDone: [MON, "2026-12-08"] };
     expect(reopenedSeries(task, "2026-12-12")).toEqual({ repeatDone: [MON, "2026-12-08"] });
   });
 
-  test("последний раз сегодня — с него снимается отметка", () => {
+  test("last occurrence today clears its completion mark", () => {
     const repeat: RepeatRule = { unit: "day", every: 1, until: "2026-12-12" };
     const task = { date: MON, repeat, repeatDone: [MON, "2026-12-12"] };
     expect(reopenedSeries(task, "2026-12-12")).toEqual({ repeatDone: [MON] });
   });
 
-  test("серия целиком в прошлом — это история, не трогаем", () => {
+  test("series wholly in the past is history — returns null", () => {
     const repeat: RepeatRule = { unit: "day", every: 1, until: "2026-12-10" };
     expect(reopenedSeries({ date: MON, repeat, repeatDone: [MON] }, "2026-12-12")).toBeNull();
   });
 });
 
-describe("редкие случаи правки серии (#327)", () => {
-  test("«каждый год» с 29.02: после правки в 2027 серия остаётся на 29-м в високосный год", () => {
+describe("series edit edge cases (#327)", () => {
+  test("yearly from Feb 29 edited in 2027 stays on Feb 29 in leap years", () => {
     const leap: RepeatSeries = { date: "2024-02-29", repeat: { unit: "year", every: 1 } };
     const plan = planRepeatEdit(leap, leap.repeat, "2027-01-10");
     if (plan.kind !== "split") throw new Error("ждали деление");
@@ -352,7 +352,7 @@ describe("редкие случаи правки серии (#327)", () => {
     expect(repeatLabel(repeat!, date)).toContain("29 февраля");
   });
 
-  test("«каждый месяц» с 31-го без числа в правиле: после правки — снова 31-е", () => {
+  test("monthly from 31st without explicit monthDay keeps 31st after edit", () => {
     const m31: RepeatSeries = { date: "2026-10-31", repeat: { unit: "month", every: 1 } };
     const plan = planRepeatEdit(m31, m31.repeat, "2026-11-10");
     if (plan.kind !== "split") throw new Error("ждали деление");
@@ -360,7 +360,7 @@ describe("редкие случаи правки серии (#327)", () => {
     expect(occursOn(plan.next.repeat!, plan.next.date, "2026-12-31")).toBe(true);
   });
 
-  test("новое правило у кончившейся серии — делим, прошлое не сдвигается", () => {
+  test("new rule on finished series splits without shifting past occurrences", () => {
     const over: RepeatSeries = {
       date: "2026-12-01",
       repeat: { unit: "day", every: 1, until: "2026-12-05" },
@@ -381,19 +381,19 @@ describe("редкие случаи правки серии (#327)", () => {
   });
 });
 
-describe("смена даты после выбора повтора (#336)", () => {
-  // 2026-12-14 — понедельник, 2026-12-15 — вторник.
-  test("«Каждую неделю» переезжает на новый день недели", () => {
+describe("date change after selecting repeat (#336)", () => {
+  // 2026-12-14 is Monday, 2026-12-15 is Tuesday.
+  test("weekly preset shifts to new weekday", () => {
     const rule = presetRule("week", "2026-12-14");
     expect(retargetRule(rule, "2026-12-14", "2026-12-15")).toEqual(
       presetRule("week", "2026-12-15"),
     );
   });
-  test("«Каждый месяц» переезжает на новое число", () => {
+  test("monthly preset shifts to new month day", () => {
     const rule = presetRule("month", "2026-12-14");
     expect(retargetRule(rule, "2026-12-14", "2026-12-15")?.monthDay).toBe(15);
   });
-  test("настроенное правило и «каждый день» не трогаем", () => {
+  test("custom rules and daily repeat are left unchanged", () => {
     const custom = { unit: "week" as const, every: 1, weekdays: [2, 4] };
     expect(retargetRule(custom, "2026-12-14", "2026-12-15")).toBe(custom);
     const fixed = { unit: "month" as const, every: 1, monthDay: 1 };
@@ -401,7 +401,7 @@ describe("смена даты после выбора повтора (#336)", ()
     const daily = presetRule("day", "2026-12-14");
     expect(retargetRule(daily, "2026-12-14", "2026-12-15")).toBe(daily);
   });
-  test("без даты или без повтора — как было", () => {
+  test("missing date or no repeat stays unchanged", () => {
     expect(retargetRule(null, "2026-12-14", "2026-12-15")).toBeNull();
     const rule = presetRule("week", "2026-12-14");
     expect(retargetRule(rule, "2026-12-14", null)).toBe(rule);

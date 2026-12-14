@@ -1,30 +1,29 @@
-// Повтор дела (#84). Будущие разы не хранятся копиями: у дела правило (`repeat`), раз — по дате.
-// Начало серии — дата дела (`date`). Сделанные разы — `repeatDone`, перенесённые — `repeatSkip`.
-// Owner decisions (2026-12-02): simple repeats и «Настроить…» (каждые N, дни недели, число месяца,
-// конец — никогда / до даты / N раз); пропущенный раз гаснет и не переносится; правка меняет
-// только будущие разы — прошлые и сделанные остаются как были.
+// Task recurrence (#84). Future occurrences are not stored as copies: tasks store a rule (`repeat`),
+// keyed per day. Series starts on `date`; done days live in `repeatDone`, moved days in `repeatSkip`.
+// Simple repeats plus "Настроить…" (every N, weekdays, month day, end: never / until date / N times);
+// missed occurrences dim without shifting; editing updates future occurrences while keeping past history.
 import { addDays, type Day, diffDays, weekday, weekStart } from "./dates";
 
 export type RepeatUnit = "day" | "week" | "month" | "year";
 
 export type RepeatRule = {
   unit: RepeatUnit;
-  /** Каждые N дней / недель / месяцев / лет. */
+  /** Every N days / weeks / months / years. */
   every: number;
-  /** Для недели: 0 = пн … 6 = вс. Пусто — день недели начала. */
+  /** For weekly repeat: 0 = Mon … 6 = Sun; defaults to start weekday when empty. */
   weekdays?: number[] | null;
   /**
-   * Для месяца: число 1–31; в коротком месяце — последний день. Пусто — число начала.
-   * Для года — то же число в месяце начала (#327: серия с 29.02 после правки остаётся на 29-м).
+   * For monthly repeat: day 1–31 (clamps to month length); defaults to start day when empty.
+   * For yearly repeat: target day within start month (#327: Feb 29 series stays on 29th across edits).
    */
   monthDay?: number | null;
-  /** Конец: до этой даты включительно. */
+  /** End condition: last inclusive day. */
   until?: Day | null;
-  /** Конец: столько раз. */
+  /** End condition: maximum occurrence count. */
   count?: number | null;
 };
 
-/** Дело, как его видит повтор. */
+/** Task shape used by repeat logic. */
 export type RepeatTask = {
   date: Day | null;
   repeat?: RepeatRule | null;
@@ -34,7 +33,7 @@ export type RepeatTask = {
 
 export const REPEAT_MAX_EVERY = 99;
 export const REPEAT_MAX_COUNT = 999;
-// Дальше этого не ищем раз — защита от правила, у которого разов нет вовсе.
+// Hard search bound to guard against rules that produce no occurrences.
 const MAX_SCAN_DAYS = 366 * 120;
 
 export const WEEKDAYS_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"] as const;
@@ -42,7 +41,7 @@ export const WEEKDAYS_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "
 const ymd = (d: Day) => ({ y: +d.slice(0, 4), m: +d.slice(5, 7), dom: +d.slice(8, 10) });
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 
-/** Правило в порядке: целые в своих пределах, дни недели без повторов и по порядку. */
+/** Validate repeat rule: bounds, unique sorted weekdays, valid end. */
 export function cleanRule(rule: RepeatRule): RepeatRule {
   const every = Math.min(REPEAT_MAX_EVERY, Math.max(1, Math.round(rule.every || 1)));
   const out: RepeatRule = { unit: rule.unit, every };
@@ -57,7 +56,7 @@ export function cleanRule(rule: RepeatRule): RepeatRule {
   return out;
 }
 
-/** Попадает ли день в расписание (без учёта конца серии). start — начало серии. */
+/** Whether day falls on schedule (ignoring series end); start is series start. */
 export function onSchedule(rule: RepeatRule, start: Day, day: Day): boolean {
   if (day < start) return false;
   const every = Math.max(1, rule.every || 1);
@@ -86,7 +85,7 @@ export function onSchedule(rule: RepeatRule, start: Day, day: Day): boolean {
 
 const lastCache = new Map<string, Day | null>();
 
-/** Последний раз серии; null — серия без конца. Если разов нет вовсе — день до начала. */
+/** Last occurrence day of series; null if endless, or day before start if zero occurrences. */
 export function lastOccurrence(rule: RepeatRule, start: Day): Day | null {
   if (!rule.until && !rule.count) return null;
   const key = `${JSON.stringify(rule)}@${start}`;
@@ -115,14 +114,14 @@ export function lastOccurrence(rule: RepeatRule, start: Day): Day | null {
   return last;
 }
 
-/** Есть ли раз серии в этот день — с учётом конца, но без учёта переносов. */
+/** Whether the series has an occurrence on day (respecting end, ignoring skips). */
 export function occursOn(rule: RepeatRule, start: Day, day: Day): boolean {
   if (!onSchedule(rule, start, day)) return false;
   const last = lastOccurrence(rule, start);
   return last === null || day <= last;
 }
 
-/** Разы серии в днях from…to (включительно). */
+/** Series occurrences within days from…to inclusive. */
 export function occurrencesBetween(rule: RepeatRule, start: Day, from: Day, to: Day): Day[] {
   const last = lastOccurrence(rule, start);
   const end = last !== null && last < to ? last : to;
@@ -133,7 +132,7 @@ export function occurrencesBetween(rule: RepeatRule, start: Day, from: Day, to: 
   return out;
 }
 
-/** Первый раз серии не раньше дня from; null — больше разов нет. */
+/** First occurrence not earlier than from; null if none remain. */
 export function nextOccurrence(rule: RepeatRule, start: Day, from: Day): Day | null {
   const last = lastOccurrence(rule, start);
   let d = from < start ? start : from;
@@ -145,9 +144,9 @@ export function nextOccurrence(rule: RepeatRule, start: Day, from: Day): Day | n
 }
 
 /**
- * Раз серии для списков без выбранного дня — проект и «Входящие» (#334): сегодняшний,
- * а если сегодня раза нет — ближайший впереди; впереди пусто — последний (серия дошла
- * до конца). Перенесённые разы пропускаются. null — разов нет вовсе.
+ * Representative occurrence for day-less lists (Project and Inbox, #334): today if active,
+ * otherwise nearest future occurrence, otherwise last occurrence when series has ended.
+ * Skipped occurrences are passed over; returns null if zero occurrences exist.
  */
 export function currentOccurrence(task: RepeatTask, today: Day): Day | null {
   if (!task.repeat || !task.date) return null;
@@ -164,9 +163,9 @@ export function currentOccurrence(task: RepeatTask, today: Day): Day | null {
 }
 
 /**
- * Снять «сделано» с серии в «Завершено» (#334). Серия, которую правило ещё не закончило
- * (или чей последний раз — сегодня и позже), открывается снова, а отметка последнего раза
- * снимается. null — серия целиком в прошлом: это история, её не трогаем.
+ * Reopen a series when unmarking "done" from "Завершено" (#334). Series still active under
+ * its rule (or whose last occurrence is today or later) reopens and clears the last mark.
+ * Returns null if the entire series lies in the past (history stays intact).
  */
 export function reopenedSeries(task: RepeatTask, today: Day): { repeatDone: Day[] } | null {
   if (!task.repeat || !task.date) return null;
@@ -175,7 +174,7 @@ export function reopenedSeries(task: RepeatTask, today: Day): { repeatDone: Day[
   return { repeatDone: (task.repeatDone ?? []).filter((d) => d !== last) };
 }
 
-/** Показывать ли дело с повтором в этот день: раз есть и его не перенесли. */
+/** Whether repeating task should render on day (scheduled and not skipped). */
 export function repeatShownOn(task: RepeatTask, day: Day): boolean {
   if (!task.repeat || !task.date) return false;
   if (task.repeatSkip?.includes(day)) return false;
@@ -184,13 +183,13 @@ export function repeatShownOn(task: RepeatTask, day: Day): boolean {
 
 export type RepeatState = "done" | "missed" | "open";
 
-/** Раз в этот день: сделан, пропущен (прошёл и не сделан — гаснет) или впереди. */
+/** Occurrence state on day: done, skipped (past undone — dimmed), or upcoming. */
 export function repeatStateOn(task: RepeatTask, day: Day, today: Day): RepeatState {
   if (task.repeatDone?.includes(day)) return "done";
   return day < today ? "missed" : "open";
 }
 
-/** Отметить раз сделанным или снять отметку. Список — по порядку, без повторов. */
+/** Mark or unmark an occurrence; keeps list sorted without duplicates. */
 export function toggleDay(days: readonly Day[] | null | undefined, day: Day): Day[] {
   const list = new Set(days ?? []);
   if (list.has(day)) list.delete(day);
@@ -199,8 +198,8 @@ export function toggleDay(days: readonly Day[] | null | undefined, day: Day): Da
 }
 
 /**
- * Серия кончилась: последний раз уже прошёл или отмечен. Такая серия — «сделано» целиком,
- * чтобы не висеть открытым делом во «Входящих» и в проекте. Серия без конца не кончается.
+ * Whether series has finished: last occurrence is past or marked. Marked "done" overall so
+ * it does not stay open in Inbox or Project. Endless series never finishes.
  */
 export function seriesOver(task: RepeatTask, today: Day): boolean {
   if (!task.repeat || !task.date) return false;
@@ -209,9 +208,9 @@ export function seriesOver(task: RepeatTask, today: Day): boolean {
 }
 
 /**
- * Статус серии после правки «на месте» (#84): кончилась по новому правилу — сделана,
- * иначе открыта. Правка названия у кончившейся серии не открывает её снова,
- * а продлённая серия (последний раз впереди) — открывается. Повтор сняли — по старому правилу.
+ * Series status after an in-place edit (#84): done if finished under new rule, else open.
+ * Renaming a finished series keeps it done; extending its rule reopens it. Clearing repeat
+ * falls back to the previous rule state.
  */
 export function editedSeriesState<T>(
   task: RepeatTask & { doneAt: T | null },
@@ -223,7 +222,7 @@ export function editedSeriesState<T>(
   return over ? { status: "done", doneAt: task.doneAt ?? now } : { status: "open", doneAt: null };
 }
 
-// ---------- Подписи ----------
+// ---------- Labels ----------
 
 const MONTHS_GEN = [
   "января",
@@ -240,7 +239,7 @@ const MONTHS_GEN = [
   "декабря",
 ];
 
-/** «1 января» — для конца серии. */
+/** "1 января" — used in series end labels. */
 export function dayMonthLabel(day: Day): string {
   const d = ymd(day);
   return `${d.dom} ${MONTHS_GEN[d.m - 1]}`;
@@ -254,7 +253,7 @@ function plural(n: number, one: string, few: string, many: string): string {
   return many;
 }
 
-/** «Каждый день», «Каждые 3 дня», «Каждую неделю: пн, ср, пт», «Каждый месяц, 15 числа»… */
+/** "Каждый день", "Каждые 3 дня", "Каждую неделю: пн, ср, пт", "Каждый месяц, 15 числа"… */
 export function repeatLabel(rule: RepeatRule, start: Day | null): string {
   const n = Math.max(1, rule.every || 1);
   let text: string;
@@ -287,7 +286,7 @@ export function repeatLabel(rule: RepeatRule, start: Day | null): string {
   return text;
 }
 
-// ---------- Простые повторы шторки ----------
+// ---------- Sheet simple repeat presets ----------
 
 export const REPEAT_PRESETS = [
   ["none", "Без повтора"],
@@ -299,7 +298,7 @@ export const REPEAT_PRESETS = [
 
 export type RepeatPreset = (typeof REPEAT_PRESETS)[number][0];
 
-/** Простой повтор «как в этот день»: неделя — этот день недели, месяц — это число. */
+/** Simple "as on this day" preset rule: weekly uses weekday, monthly uses day of month. */
 export function presetRule(preset: RepeatPreset, day: Day): RepeatRule | null {
   switch (preset) {
     case "none":
@@ -315,7 +314,7 @@ export function presetRule(preset: RepeatPreset, day: Day): RepeatRule | null {
   }
 }
 
-/** Какой простой повтор у правила; null — настроенный (каждые N, несколько дней, конец…). */
+/** Extract simple preset key from a rule; null if customized (every N, multiple weekdays, end…). */
 export function presetOf(
   rule: RepeatRule | null | undefined,
   start: Day | null,
@@ -333,8 +332,8 @@ export const sameRule = (a: RepeatRule | null | undefined, b: RepeatRule | null 
   JSON.stringify(a ? cleanRule(a) : null) === JSON.stringify(b ? cleanRule(b) : null);
 
 /**
- * Дату дела поменяли после выбора повтора (#336): простой «Каждую неделю» / «Каждый месяц»
- * «как в этот день» переезжает на новый день. Настроенное правило не трогаем.
+ * Task date changed after picking repeat (#336): simple weekly / monthly "as on this day"
+ * presets retarget to the new day. Customized rules are left untouched.
  */
 export function retargetRule(
   rule: RepeatRule | null,
@@ -347,13 +346,13 @@ export function retargetRule(
   return sameRule(rule, presetRule(p, from)) ? presetRule(p, to) : rule;
 }
 
-// ---------- Правка серии ----------
+// ---------- Series editing ----------
 
 export type RepeatSeries = RepeatTask & { repeat: RepeatRule; date: Day };
 
 /**
- * С какого дня правка серии действует: с сегодняшнего раза, а если его уже отметили,
- * перенесли или записали на него время — с завтрашнего (он остаётся как был).
+ * First day affected by a series edit: today's occurrence unless already marked, skipped,
+ * or logged time — in which case tomorrow (preserving today as-is).
  */
 export function editFromDay(task: RepeatTask, today: Day, todayTouched: boolean): Day {
   const touched =
@@ -362,11 +361,11 @@ export function editFromDay(task: RepeatTask, today: Day, todayTouched: boolean)
 }
 
 export type RepeatEditPlan =
-  /** Прошлых разов нет (или будущих) — правим само дело. */
+  /** No past (or no future) occurrences — edit the task directly in place. */
   | { kind: "inPlace" }
   /**
-   * Прошлое остаётся у старого дела (его серия кончается накануне from), будущее —
-   * у нового: с этой датой, правилом и отметками с from и дальше.
+   * Past stays on the old task (series ends the day before `from`), while future moves to
+   * a new task starting at this date, rule, and marks from `from` onward.
    */
   | {
       kind: "split";
@@ -381,8 +380,8 @@ export type RepeatEditPlan =
     };
 
 /**
- * Как сохранить правку дела с повтором. rule — правило после правки (null — «Без повтора»).
- * Неизменное правило продолжает ту же серию (тот же шаг «каждые N»); новое — начинается с from.
+ * Plan how to save an edited repeating task. `rule` is the updated rule (null = no repeat).
+ * An unchanged rule continues the same series (keeping "every N" cadence); a changed rule starts at `from`.
  */
 export function planRepeatEdit(
   task: RepeatSeries,
@@ -393,8 +392,8 @@ export function planRepeatEdit(
   const hasPast = occurrencesBetween(old, task.date, task.date, addDays(from, -1)).length > 0;
   const upcoming = nextOccurrence(old, task.date, from);
   const before = (d: Day) => d < from;
-  // Серия кончилась, а правило новое (#327): прошлые разы остаются со старым правилом,
-  // новое — отдельной серией с сегодняшнего раза, иначе прошлое сдвинулось бы.
+  // Previous series had ended while a new rule was added (#327): keep past occurrences on old rule,
+  // start new rule as its own series from today so past history never shifts.
   if (hasPast && !upcoming && rule && !sameRule(rule, old)) {
     return {
       kind: "split",
@@ -414,11 +413,11 @@ export function planRepeatEdit(
   let next: RepeatRule | null;
   let date: Day;
   if (rule && sameRule(rule, old)) {
-    // Та же серия дальше: начало — ближайший раз, «N раз» — сколько осталось.
+    // Continuing same series: starts at nearest occurrence, remaining count reflects what is left.
     date = upcoming;
     next = cleanRule(old);
-    // Исходное число начала — явно (#327): у ближайшего раза оно может быть «урезано»
-    // (28.02 вместо 29.02, 30-е вместо 31-го), и новая серия осталась бы на урезанном.
+    // Carry original anchor day explicitly (#327): the nearest occurrence may be clamped
+    // (Feb 28 vs 29, 30th vs 31st), which would otherwise lock the new series to the clamped day.
     if ((old.unit === "month" || old.unit === "year") && !old.monthDay) {
       next = { ...next, monthDay: ymd(task.date).dom };
     }
@@ -430,7 +429,7 @@ export function planRepeatEdit(
     date = from;
     next = cleanRule(rule);
   } else {
-    // Без повтора: остаётся одно дело — на ближайший раз.
+    // No repeat: single task remains on the nearest occurrence.
     date = upcoming;
     next = null;
   }

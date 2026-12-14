@@ -21,8 +21,8 @@ function note(
   };
 }
 
-describe("лента заметок проекта", () => {
-  test("сначала новые даты, затем более позднее создание; удалённые и чужие скрыты", () => {
+describe("project notes feed", () => {
+  test("newest dates first, then later createdAt; deleted and other-project notes hidden", () => {
     const rows = [
       note("old", "2026-12-06", "2026-12-06T12:00:00Z"),
       note("same-first", "2026-12-08", "2026-12-08T09:00:00Z"),
@@ -42,14 +42,14 @@ describe("лента заметок проекта", () => {
     ]);
   });
 
-  test("дата без года в текущем году, с годом в прошлых", () => {
+  test("date omits year in current year and includes it in past years", () => {
     expect(projectNoteDateText("2026-12-08", "2026-01-03")).toBe("8 декабря");
     expect(projectNoteDateText("2025-12-08", "2026-01-03")).toBe("8 декабря 2025 г.");
   });
 });
 
-describe("фото заметки", () => {
-  test("не удаляет прежнее при сохранении; удаляет при замене или снятии", () => {
+describe("note photo", () => {
+  test("keeps previous photo on text save; retires it when replaced or cleared", () => {
     expect(projectNotePhotoChange("photo-old", "photo-old")).toEqual({
       photoId: "photo-old",
       retiredPhotoId: null,
