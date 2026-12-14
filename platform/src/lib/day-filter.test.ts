@@ -15,8 +15,8 @@ function memoryStore(initial: Record<string, string> = {}) {
   };
 }
 
-describe("фильтр дня (#117)", () => {
-  test("разбор строки", () => {
+describe("day filter (#117)", () => {
+  test("string parsing", () => {
     expect(parseDayFilter(null)).toBe("all");
     expect(parseDayFilter("tasks")).toBe("tasks");
     expect(parseDayFilter("habits")).toBe("habits");
@@ -24,7 +24,7 @@ describe("фильтр дня (#117)", () => {
     expect(parseDayFilter("weird")).toBe("all");
   });
 
-  test("чтение и запись в хранилище", () => {
+  test("reading and writing storage", () => {
     const store = memoryStore();
     expect(readDayFilter(store)).toBe("all");
     writeDayFilter("tasks", store);

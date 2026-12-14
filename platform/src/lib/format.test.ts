@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { dayLabel, dayLabelLong, daysLeft, fmtMin, fmtNum, fmtTime, plural } from "./format";
 
-// Ожидаемые значения сняты с функций прототипа на тех же входах.
-describe("подписи как в прототипе", () => {
+// Expected values captured from the prototype functions for identical inputs.
+describe("labels match prototype", () => {
   test("fmtMin", () => {
     expect(fmtMin(0)).toBe("0м");
     expect(fmtMin(45)).toBe("45м");
@@ -12,7 +12,7 @@ describe("подписи как в прототипе", () => {
     expect(fmtMin(-5)).toBe("0м");
     expect(fmtMin(null)).toBe("0м");
   });
-  test("fmtNum — по-русски, с неразрывным пробелом", () => {
+  test("fmtNum formats Russian numbers with non-breaking space", () => {
     expect(fmtNum(10000)).toBe("10 000");
     expect(fmtNum(2.5)).toBe("2,5");
     expect(fmtNum(null)).toBe("0");
@@ -39,14 +39,14 @@ describe("подписи как в прототипе", () => {
     expect(daysLeft("2026-12-05", "2026-12-06")).toBe("просрочен на 1 день");
     expect(daysLeft("2026-11-25", "2026-12-06")).toBe("просрочен на 11 дней");
   });
-  test("dayLabel: год только если другой", () => {
+  test("dayLabel includes year only when different", () => {
     expect(dayLabel("2026-12-06", "2026-12-06")).toBe("6 декабря");
     expect(dayLabel("2027-03-01", "2026-12-06")).toBe("1 марта 2027 г.");
   });
   test("dayLabelLong", () => {
     expect(dayLabelLong("2026-12-06")).toBe("воскресенье, 6 декабря");
   });
-  test("fmtTime — по часам Финляндии", () => {
+  test("fmtTime uses Finland timezone", () => {
     expect(fmtTime("2026-12-06T12:05:00.000Z")).toBe("6 декабря, 14:05");
     expect(fmtTime("2026-06-30T22:30:00Z")).toBe("1 июля, 01:30");
     expect(fmtTime(null)).toBe("");

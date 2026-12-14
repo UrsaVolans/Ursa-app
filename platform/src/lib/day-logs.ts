@@ -1,5 +1,5 @@
-// Заметки дня (#48): короткие записи в течение дня, отдельно от дневника (#158).
-// В хранилище они уйдут строками со временем в «## Ursa App» дейлика — это мостик (#8), не здесь.
+// Day notes (#48): brief timestamped notes during the day, separate from the diary (#158).
+// In vault sync they become lines under "## Ursa App" in the daily note (handled by the bridge, #8, not here).
 import type { Day } from "./dates";
 
 export type DayLog = {
@@ -13,14 +13,14 @@ export type DayLog = {
 
 const stamp = (v: Date | string) => (v instanceof Date ? v.getTime() : Date.parse(v) || 0);
 
-/** Заметки одного дня без удалённых: по времени, свежая снизу (при одном времени — как записаны). */
+/** Day notes for one day excluding deleted: sorted chronologically, newest last (ties preserve insertion order). */
 export function dayLogsOf<T extends DayLog>(logs: readonly T[], day: Day): T[] {
   return logs
     .filter((l) => !l.deletedAt && l.day === day)
     .sort((a, b) => a.time.localeCompare(b.time) || stamp(a.createdAt) - stamp(b.createdAt));
 }
 
-/** Первая непустая строка заметки — для строки в фильтре «Заметки» (Variant 2). */
+/** First non-empty line of a note — used as row preview in the "Заметки" (Notes) filter (Variant 2). */
 export function firstLine(text: string): string {
   return (
     text
@@ -30,7 +30,7 @@ export function firstLine(text: string): string {
   );
 }
 
-/** Есть ли у заметки ещё текст после первой строки (тогда в строке — «…»). */
+/** Whether the note has additional text after its first line (triggers a trailing "…"). */
 export function hasMore(text: string): boolean {
   return (
     text

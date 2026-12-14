@@ -11,8 +11,8 @@ const log = (id: string, day: string, time: string, extra: Partial<DayLog> = {})
   ...extra,
 });
 
-describe("заметки дня (#48)", () => {
-  test("только этот день и без удалённых", () => {
+describe("day notes (#48)", () => {
+  test("selected day only, excluding deleted entries", () => {
     const logs = [
       log("a", "2026-12-10", "09:00"),
       log("b", "2026-12-11", "09:00"),
@@ -21,7 +21,7 @@ describe("заметки дня (#48)", () => {
     expect(dayLogsOf(logs, "2026-12-10").map((l) => l.id)).toEqual(["a"]);
   });
 
-  test("по времени, свежая снизу; в одну минуту — как записаны", () => {
+  test("ordered by time with newest last; ties keep insertion order", () => {
     const logs = [
       log("late", "2026-12-10", "21:15"),
       log("second", "2026-12-10", "14:32", { createdAt: "2026-12-10T12:32:40Z" }),
@@ -36,17 +36,17 @@ describe("заметки дня (#48)", () => {
     ]);
   });
 
-  test("нет заметок — пустой список", () => {
+  test("no notes returns empty list", () => {
     expect(dayLogsOf([], "2026-12-10")).toEqual([]);
   });
 });
 
-describe("строка заметки в фильтре «Заметки» (Variant 2)", () => {
-  test("первая непустая строка", () => {
+describe("note row in Notes filter (Variant 2)", () => {
+  test("first non-empty line", () => {
     expect(firstLine("  \n Купила хлеб \nи молоко")).toBe("Купила хлеб");
     expect(firstLine("")).toBe("");
   });
-  test("есть ли продолжение", () => {
+  test("whether continuation lines exist", () => {
     expect(hasMore("одна строка")).toBe(false);
     expect(hasMore("первая\n\nвторая")).toBe(true);
     expect(hasMore("первая\n  \n")).toBe(false);
