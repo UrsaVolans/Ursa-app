@@ -1,5 +1,5 @@
-// Долгий тап / мышь меняют порядок вех. setPointerCapture — только после старта (#221),
-// выделение текста выключено на строках (#46).
+// Long press / mouse drag reorders milestones. setPointerCapture is attached only after drag starts (#221),
+// and text selection is disabled on rows (#46).
 import { type RefObject, useEffect, useRef } from "react";
 
 const HOLD_MS = 420;
@@ -84,12 +84,12 @@ export function useMilestoneDrag({
       };
       row.classList.add("is-drag");
       items.forEach((item) => item !== row && item.classList.add("is-shifting"));
-      // Захват только после долгого нажатия: иначе мышиный click у кнопок строки теряется.
+      // Capture only after long press; otherwise mouse click on row buttons is lost.
       if (pointerId !== null) {
         try {
           row.setPointerCapture(pointerId);
         } catch {
-          /* capture не поддерживается или pointer уже отпущен */
+          /* capture unsupported or pointer already released */
         }
       }
       return true;
@@ -130,7 +130,7 @@ export function useMilestoneDrag({
           try {
             navigator.vibrate?.(12);
           } catch {
-            /* вибрация необязательна */
+            /* vibration is optional */
           }
         }
       }, HOLD_MS);

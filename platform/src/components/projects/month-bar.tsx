@@ -1,5 +1,5 @@
-// Полоса месяцев и заливка прогресса года — app/js/projects.js (renderProjects).
-// Высота блока не прыгает при смене года (#77): фиксированный min-height в CSS.
+// Month strip and year progress fill — app/js/projects.js (renderProjects).
+// Keeps block height stable when switching years (#77) via a fixed min-height in CSS.
 import { MONTHS } from "~/lib/format";
 import { monthClass, monthShort, yearProgressFrac } from "~/lib/projects";
 import { cn } from "~/lib/utils";

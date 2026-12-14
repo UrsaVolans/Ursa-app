@@ -1,5 +1,5 @@
-// Шторка настроек проекта (#projEd) — app/js/projects.js openProjEd / paintPe.
-// Вехи для существующего проекта — MilestoneEditor (П5.10 / #198).
+// Project settings sheet (#projEd) — app/js/projects.js openProjEd / paintPe.
+// Milestones for an existing project are handled by MilestoneEditor (P5.10 / #198).
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
@@ -49,7 +49,7 @@ export function ProjectEdit({
   defaultYear: number;
   onSavedYear?: (year: number) => void;
   scrollToMilestones?: boolean;
-  /** Сферы нового проекта сразу — «+» на экране сферы (#5) */
+  /** Initial spheres when creating a project from "+" on the sphere screen (#5). */
   defaultSphereIds?: string[];
 }) {
   const open = target !== null;

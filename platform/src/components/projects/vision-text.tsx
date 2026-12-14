@@ -1,4 +1,4 @@
-// Видение проекта: ссылки коротко (как NoteText), тап открывает настройки (кроме самой ссылки).
+// Project vision: shortened links (like NoteText); tapping opens settings (except on the link itself).
 import { linkSegments } from "~/lib/links";
 
 export function VisionText({ text, onOpenSettings }: { text: string; onOpenSettings: () => void }) {

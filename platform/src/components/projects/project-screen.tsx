@@ -1,5 +1,5 @@
-// Экран проекта: данные, статусы, дела (П5.9 / #197). Образец — app/js/project.js.
-// Заметки и фото проекта — отдельный режим (П5.11 / #199).
+// Project screen: details, statuses, tasks (P5.9 / #197). Based on app/js/project.js.
+// Project notes and photos live in a separate view mode (P5.11 / #199).
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -53,8 +53,8 @@ import { cn } from "~/lib/utils";
 
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
 
-/** Нажатая кнопка статуса: фон, рамка и цвет статуса. Через aria-pressed:, чтобы перебить
- * aria-pressed:bg-sel у Round и bg-gray-soft у Button (tailwind-merge оставит наше). */
+/** Active status button: background, border, and status color. Uses aria-pressed: to override
+ * Round's aria-pressed:bg-sel and Button's bg-gray-soft (tailwind-merge keeps ours). */
 const PRESSED = {
   done: "border-2 border-transparent aria-pressed:border-st-done-line aria-pressed:bg-st-done-bg aria-pressed:text-st-done",
   frozen:
@@ -150,7 +150,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     [spheres],
   );
 
-  // Дело с повтором в списках — своим сегодняшним или ближайшим разом (#334).
+  // Recurring task appears in lists using its today or nearest upcoming occurrence (#334).
   const buckets = useMemo(() => {
     if (!project) return null;
     const cards = boardTasks.map((t) => listCard(t, nowDay));
@@ -268,7 +268,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   );
 
   if (!project || !buckets) {
-    // Нет проекта (удалили / битый id вроде /projects/demo) — шапка с «Назад», как заглушка П5.1.
+    // Project missing (deleted or invalid id like /projects/demo) — header with Back button, like P5.1 stub.
     return (
       <section aria-label="Проект">
         <CloudNotice colls={["projects", "tasks", "habits", "spheres", "milestones"]} />
@@ -329,7 +329,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   return (
     <section aria-label="Проект" data-project-screen>
       <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
-      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      {/* sky and panel are theme D hooks (theme-d.css); ordinary blocks in themes A–C */}
       <div data-slot="sky">
         <div data-slot="phead">
           <Round asChild aria-label="Назад">
@@ -362,7 +362,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             <h2>{project.title || "Без названия"}</h2>
             {projectSpheres.length ? (
               <span data-slot="pjsph">
-                {/* Как в прототипе: точка₁ → название (+N) → точки остальных */}
+                {/* Matches prototype: dot₁ → title (+N) → dots for the remaining spheres */}
                 <i style={{ background: projectSpheres[0]!.color }} aria-hidden="true" />
                 {`${projectSpheres[0]!.title}${projectSpheres.length > 1 ? ` +${projectSpheres.length - 1}` : ""}`}
                 {projectSpheres.slice(1).map((x) => (
@@ -661,7 +661,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   );
 }
 
-/** doneAt нужен для сортировки «Завершено», в BoardTask его нет — подмешиваем. */
+/** doneAt is needed to sort completed tasks; BoardTask omits it, so mix it in here. */
 function boardTasksWithDone(
   board: BoardTask[],
   rows: Row<"tasks">[] | undefined,
