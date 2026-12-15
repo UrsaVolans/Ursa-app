@@ -28,23 +28,25 @@ The values are **identical to the prototype's** (`app/css/base.css`); the automa
 
 Tailwind's style reset (preflight) is **not enabled**: the prototype had none, so browser margins of headings and paragraphs stay as they were there.
 
-## Text
+## Text (refined 2026-12-15, migrated in #441)
+
+Optical scale calibrated for Manrope on 390 px screens and dark glass (keeping `input` at `16 px` to prevent iOS Safari zoom and `tiny` at `11 px` for legibility):
 
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
-| `text-display` | `--fs-display` | 50 | the large day-total number |
-| `text-title` | `--fs-title` | 28 | screen title (month, Projects, Spheres) |
-| `text-h2` | `--fs-h2` | 20 | sheet and dialog titles, years |
-| `text-h3` | `--fs-h3` | 18 | project name, card titles |
+| `text-display` | `--fs-display` | 44 | the large day-total number |
+| `text-title` | `--fs-title` | 24 | screen title (month, Projects, Spheres, Menu) |
+| `text-h2` | `--fs-h2` | 18 | sheet and dialog titles, years, project screen title |
+| `text-h3` | `--fs-h3` | 16 | project card titles, section card titles |
 | `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
-| `text-body` | `--fs-body` | 15 | tasks, "Add…", main text |
-| `text-ui` | `--fs-ui` | 14 | buttons, chips, part-of-day headings, switches; the default size |
-| `text-small` | `--fs-small` | 13 | captions, banners, secondary text |
+| `text-body` | `--fs-body` | 14 | tasks, habits, spheres, "Add…", main text |
+| `text-ui` | `--fs-ui` | 13 | buttons, chips, part-of-day headings, switches, bottom bar; the default size |
+| `text-small` | `--fs-small` | 12 | captions, notices, secondary text |
 | `text-tiny` | `--fs-tiny` | 11 | weekdays, time, small labels |
 
 Exception: the digit inside the deadline ring has its own size, otherwise it does not fit (added by the project screen).
 
-Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-semibold` 600 · `font-bold` 700 · `font-extrabold` 800.
+Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-medium` 500 (row titles in Theme D) · `font-semibold` 600 · `font-bold` 700 (screen & part-of-day titles in Theme D, with `-0.015em` tracking on screen/card titles to counter light-on-dark halation) · `font-extrabold` 800 (legacy Theme A headings).
 
 The font is Manrope (`font-sans`, the default everywhere). It ships inside the application (the package `@fontsource-variable/manrope`), with no requests to external font services.
 
