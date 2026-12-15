@@ -1,4 +1,4 @@
-// Autoshift when opening on a new day (#195). Client-side, matching app/js/autoshift.js.
+// Autoshift when opening on a new day (#195). Client-side, matching prototype
 import { useEffect, useRef } from "react";
 import { toast } from "~/components/ui/toast";
 import { autoshiftToast, planAutoshift } from "~/lib/autoshift";

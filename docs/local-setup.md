@@ -1,6 +1,6 @@
 # Running Ursa Locally on a Mac
 
-For the project owner and for contributors. The application lives in `platform/`. The prototype in `app/` and `server/` is not touched and runs separately. **Docker is not needed.**
+For the project owner and for contributors. The application lives in `platform/`. **Docker is not needed.**
 
 ## One-time setup
 

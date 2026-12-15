@@ -1,6 +1,6 @@
 // Shared motion logic for day and year strips (#330): active underline pill, pulse, center snapping (#89),
 // and deferred edge load-more while the strip is moving (#282). Used by day-strip and projects/year-strip.
-// Based on app/js/today.js (selectDay, scrollSelIntoCenter, extendDays) and app/js/projects.js (extendYears).
+// Based on prototype (selectDay, scrollSelIntoCenter, extendDays) and prototype (extendYears).
 import {
   type Dispatch,
   type SetStateAction,

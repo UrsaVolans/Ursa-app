@@ -8,7 +8,7 @@ import {
 } from "~/server/auth";
 import { clientIp, loginGuard } from "~/server/login-guard";
 
-// Sign-in page matching prototype 1:1 (server/login.html).
+// Sign-in page matching prototype 1:1.
 // Plain HTML form without JavaScript: browser submits password directly via POST.
 
 const MESSAGES = {

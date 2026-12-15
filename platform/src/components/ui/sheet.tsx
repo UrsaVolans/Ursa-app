@@ -1,6 +1,6 @@
 // Bottom sheet (.sheet in prototype) — built on Radix Dialog like shadcn/ui Sheet.
 // Close via "Закрыть" (Close), backdrop tap, Escape, or dragging downward.
-// Drag physics match app/js/nav.js: follows finger down, rubber-bands upward;
+// Drag physics match prototype: follows finger down, rubber-bands upward;
 // releasing past threshold dismisses, otherwise springs back smoothly.
 import { Dialog } from "radix-ui";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";

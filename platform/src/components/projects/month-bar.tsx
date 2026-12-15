@@ -1,4 +1,4 @@
-// Month strip and year progress fill — app/js/projects.js (renderProjects).
+// Month strip and year progress fill — prototype (renderProjects).
 // Keeps block height stable when switching years (#77) via a fixed min-height in CSS.
 import { MONTHS } from "~/lib/format";
 import { monthClass, monthShort, yearProgressFrac } from "~/lib/projects";

@@ -1,5 +1,5 @@
 // "Входящие" (Inbox) and "Когда-нибудь" (Someday) are derived views, never stored (#123, #195).
-// Based on isInbox / isSomeday / inboxGroups in app/js/nav.js.
+// Based on isInbox / isSomeday / inboxGroups in prototype
 import { timeOf } from "./dates";
 import { isInactiveTask, type BoardProject } from "./today-board";
 

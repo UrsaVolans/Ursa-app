@@ -1,5 +1,5 @@
-// "Скачать всё" (Download everything) snapshot file — matches prototype format (app/js/store.js snapshot,
-// app/js/settings.js upload). Backups are excluded. Merge rule: newer updatedAt wins,
+// "Скачать всё" (Download everything) snapshot file — matches prototype format (prototype snapshot,
+// prototype upload). Backups are excluded. Merge rule: newer updatedAt wins,
 // existing records are not erased.
 // Snapshot parsing for P4 (#174) moved here (#201).
 
@@ -10,7 +10,7 @@ export const SCHEMA = 1;
 /** Minutes in a single time entry — bounded by PostgreSQL integer range. */
 const MINUTES_MAX = 2147483647;
 
-/** Prototype collections excluding backups (order matches COLLS in app/js/store.js), plus new platform collections. */
+/** Prototype collections excluding backups (order matches COLLS in prototype), plus new platform collections. */
 export const COLLS = [
   "spheres",
   "projects",
@@ -104,7 +104,7 @@ export function planTotal(plan: Pick<ImportPlan, "add" | "upd" | "same" | "bad">
   return plan.add + plan.upd + plan.same + plan.bad;
 }
 
-/** Matches app/js/settings.js: insert new records, overwrite older updatedAt, leave newer intact. */
+/** Matches prototype: insert new records, overwrite older updatedAt, leave newer intact. */
 export function planImport(dump: SnapshotFile, current: CurrentIndex): ImportPlan {
   let add = 0;
   let upd = 0;

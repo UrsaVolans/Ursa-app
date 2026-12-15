@@ -19,7 +19,7 @@ import {
   type ProjView,
 } from "~/lib/projects";
 
-// Projects: list, year strip, settings sheet (P5.8, #196). Reference: app/js/projects.js.
+// Projects: list, year strip, settings sheet (P5.8, #196). Reference: prototype
 export const Route = createFileRoute("/_app/projects/")({
   staticData: { view: "projects" },
   loader: ({ context }) =>

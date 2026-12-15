@@ -1,4 +1,4 @@
-// Habit create/edit sheet (#habitEd) — app/js/habits.js (11.1).
+// Habit create/edit sheet (#habitEd) — prototype (11.1).
 import { useMemo, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";

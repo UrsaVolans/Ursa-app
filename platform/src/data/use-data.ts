@@ -1,6 +1,6 @@
 // Screen data layer: reading collections and writing mutations via TanStack Query.
 //
-// Matches prototype (app/js/store.js, boot.js, autoshift.js):
+// Matches prototype:
 // - refetches when returning to the app, throttled to at most once every 15 seconds;
 // - server checks updatedAt before saving: if modified on another device, refreshes with
 //   the server copy and shows a conflict toast;

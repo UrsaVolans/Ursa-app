@@ -40,7 +40,7 @@ The DNS record for `ursa.sansart.me` already points to the server and needs no c
 | Build path | `/platform` |
 | Docker file | `Dockerfile` |
 | Docker context path | **empty**, so that the Dockerfile's folder is used. A dot would mean the repository root |
-| Watch paths (if the setting exists) | `platform/**`, so that the application is not rebuilt because of the prototype or documents |
+| Watch paths (if the setting exists) | `platform/**`, so that the application is not rebuilt because of document changes |
 | Domain | `ursa.sansart.me` (after the prototype is stopped, step 3) |
 | Port | `3000` |
 | Health check | `/healthz` (the image already has a `HEALTHCHECK`) |

@@ -1,5 +1,5 @@
 // Today grouping mode (task 8 / P5.6): day parts · spheres · projects · "Сейчас и Потом" (Now & Later).
-// Selection persists for the day until tomorrow via localStorage + settings.groupMode, as in app/js/today.js.
+// Selection persists for the day until tomorrow via localStorage + settings.groupMode, as in prototype
 import type { UiIconName } from "~/components/icons/paths";
 import type { Day } from "./dates";
 import { today } from "./dates";

@@ -1,4 +1,4 @@
-// Icon picker sheet (#iconPick in prototype, openIconPick() in app/js/projects.js):
+// Icon picker sheet (#iconPick in prototype, openIconPick() in prototype):
 // grouped icons, 6 per row; active selection circled; tap picks and closes.
 import { Sheet } from "~/components/ui/sheet";
 import { PickIcon } from "./icon";

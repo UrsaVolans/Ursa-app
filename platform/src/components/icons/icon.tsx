@@ -1,5 +1,5 @@
 // Prototype icons as React components (P3.2, #188).
-// <Icon> mirrors svgOf() from app/js/today.js; <PickIcon> mirrors icSvg() from app/js/spheres.js;
+// <Icon> mirrors svgOf() from prototype; <PickIcon> mirrors icSvg() from prototype;
 // <Glow> renders the sphere-colored glowing circle (glow() in spheres.js).
 import type { ComponentProps, CSSProperties } from "react";
 import { cn } from "~/lib/utils";

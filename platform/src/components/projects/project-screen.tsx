@@ -1,4 +1,4 @@
-// Project screen: details, statuses, tasks (P5.9 / #197). Based on app/js/project.js.
+// Project screen: details, statuses, tasks (P5.9 / #197). Based on prototype
 // Project notes and photos live in a separate view mode (P5.11 / #199).
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";

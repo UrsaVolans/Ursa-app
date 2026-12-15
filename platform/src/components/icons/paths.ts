@@ -1,11 +1,11 @@
-// Prototype icons 1:1 (P3.2, #188), ported from app/ unmodified:
+// Prototype icons 1:1 (P3.2, #188), ported unmodified:
 // inner <svg viewBox="0 0 24 24"> markup strings rendered by <Icon> and <PickIcon> (icon.tsx).
 // Added Lucide icons (#95) live in lucide.ts with source and license;
 // project status "Закрыт" (Closed) — #76.
 
 import { LUCIDE_ICONS, LUCIDE_IN_GROUPS, type LucideIconName } from "./lucide";
 
-/** Sphere icons (app/js/spheres.js, ICONS) — also selectable on projects. */
+/** Sphere icons — also selectable on projects. */
 export const SPHERE_ICONS = {
   people:
     '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .3 5.5 2.7 5.5 5.8"/>',
@@ -26,7 +26,7 @@ export const SPHERE_ICONS = {
     '<path d="M15 4.5 19.5 9 11 17.5 6.5 13z"/><path d="M6.5 13c-2 0-3 1.5-3 3.2 0 1.5-.5 2.6-1 3.3 2.7.2 6.2-.4 7.5-3"/>',
 } as const;
 
-/** Project icons (app/js/spheres.js, PIC, task 9.1). */
+/** Project icons. */
 export const PROJECT_ICONS = {
   bed: '<path d="M3 18v-8m0 4h18v4m0-4v-1.5a2.5 2.5 0 0 0-2.5-2.5H11v4"/><circle cx="7" cy="11.5" r="1.5"/>',
   apple:
@@ -61,7 +61,7 @@ export const PROJECT_ICONS = {
   game: '<rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/>',
 } as const;
 
-/** UI icons: GIC, groupings, project statuses, and markup icons (app/index.html, app/js). */
+/** UI icons: GIC, groupings, project statuses, and markup icons. */
 export const UI_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
@@ -90,7 +90,7 @@ export const UI_ICONS = {
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   tomorrow:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M10 15h5m-2-2 2 2-2 2"/>',
-  /* "Когда" (When) section in task sheet (WHEN_IC in app/js/task-card.js) */
+  /* "Когда" (When) section in task sheet (WHEN_IC in prototype) */
   whenToday:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.6"/>',
   whenNone: '<rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-dasharray="3 2.6"/>',
@@ -161,7 +161,7 @@ export type ProjectIconName = keyof typeof PROJECT_ICONS;
 export type PickIconName = SphereIconName | ProjectIconName | LucideIconName;
 export type UiIconName = keyof typeof UI_ICONS;
 
-/** Prototype icon groups (app/js/projects.js, PIC_GROUPS) — kept verbatim and verified by test. */
+/** Prototype icon groups — kept verbatim and verified by test. */
 export const PROTO_ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] = [
   ["Здоровье", ["leaf", "heart", "bed", "apple", "dumbbell", "moon"]],
   ["Люди", ["people", "smile", "chat", "gift", "phone", "paw"]],

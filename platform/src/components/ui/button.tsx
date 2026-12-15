@@ -1,4 +1,4 @@
-// Ursa buttons matching the prototype 1:1 (app/css/base.css: .btn, .round, .pill).
+// Ursa buttons matching the prototype 1:1.
 // asChild delegates visual styling to another element (e.g. a link), matching shadcn/ui.
 import { type VariantProps, cva } from "class-variance-authority";
 import { Slot } from "radix-ui";

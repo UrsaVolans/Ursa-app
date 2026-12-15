@@ -19,7 +19,7 @@ import {
 } from "~/db/schema";
 import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
 
-// Record ID format — matches okId in prototype (app/js/store.js).
+// Record ID format — matches okId in prototype.
 export const recordId = z
   .string()
   .regex(/^[A-Za-z0-9_.~:@+-]{1,120}$/)

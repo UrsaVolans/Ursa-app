@@ -1,5 +1,5 @@
 // Projects year strip (P5.8): 5 visible years, centered, edge loading without clipping (#89).
-// Based on app/js/projects.js (selectYear, renderYears, extendYears).
+// Based on prototype (selectYear, renderYears, extendYears).
 // Motion, snapping, and extending are shared with the day strip (today/use-strip-motion.ts, #330).
 import { useState } from "react";
 import { type StripRange, useStripMotion } from "~/components/today/use-strip-motion";

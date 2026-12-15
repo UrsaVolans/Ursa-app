@@ -1,5 +1,5 @@
 // Reading and writing records in Postgres — server-only.
-// As in the prototype (app/js/store.js, put): check updatedAt before writing.
+// As in the prototype: check updatedAt before writing.
 // If the server record is newer than what the screen saw, do not overwrite and return the fresh copy.
 import { asc, eq, inArray } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";

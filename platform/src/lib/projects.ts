@@ -1,4 +1,4 @@
-// Projects: statuses, live list, cover tint, deadline ring — app/js/projects.js.
+// Projects: statuses, live list, cover tint, deadline ring — prototype
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
 import { type Day, addDays, dayOf, diffDays, timeOf, today } from "~/lib/dates";
@@ -71,7 +71,7 @@ export function mute(hex: string, k: number): string {
   return "#" + [f(r), f(g), f(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
-/** Lighten color (lighten in app/js/spheres.js). */
+/** Lighten color (lighten in prototype). */
 export function lighten(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16);
   const f = (c: number) => Math.round(c + (255 - c) * k);
@@ -201,7 +201,7 @@ export function projectStartLabel(createdAt: Date | string | null): string {
 const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
 
 /**
- * Deadline caption on the project screen (app/js/project.js):
+ * Deadline caption on the project screen:
  * "осталось N дней" / "дедлайн сегодня" / "просрочен на N дней".
  * Hidden for done, closed, and cancelled projects.
  */
@@ -216,7 +216,7 @@ export function projectDeadlineText(
   return { text: `просрочен на ${-n} ${plural(-n, DAY_FORMS)}`, late: true };
 }
 
-/** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in app/js/projects.js). */
+/** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in prototype). */
 export function projectStats(
   projectId: string,
   tasks: readonly {

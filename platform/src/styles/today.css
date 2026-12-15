@@ -1,4 +1,4 @@
-/* Today day strip (P5.3) — matches app/css/base.css (.days, .day, .daybar).
+/* Today day strip (P5.3) — matches the prototype (.days, .day, .daybar).
    Frame has horizontal padding and overflow:hidden, inside is a strip without side padding:
    week = 100% of strip width so the next day does not peek at the edges (#89). */
 @layer components {
@@ -93,7 +93,7 @@
     animation: daypop var(--daypop-ms) var(--ease);
   }
 
-  /* Parts of day, cards, day total (P5.4) — app/css/base.css .part / .task / .total */
+  /* Parts of day, cards, day total (P5.4) — prototype CSS .part / .task / .total */
   [data-slot="part"] {
     margin-bottom: var(--sp-7);
   }
@@ -137,7 +137,7 @@
     margin-bottom: var(--sp-3);
   }
 
-  /* "Later" is dimmed; becomes bright again when dragging (app/css/base.css .part.later) */
+  /* "Later" is dimmed; becomes bright again when dragging */
   [data-slot="part"].is-later [data-slot="twrap"] {
     opacity: 0.5;
     transition: opacity 0.25s;
@@ -441,7 +441,7 @@
     white-space: nowrap;
   }
 
-  /* Task sheet (P5.5) — app/css/base.css .datechip / .icchip / .hm */
+  /* Task sheet (P5.5) — prototype CSS .datechip / .icchip / .hm */
   [data-slot="sheet-title-hidden"] {
     position: absolute;
     width: 1px;

@@ -1,5 +1,5 @@
 // Today screen logic: day parts, groupings, cards, and day total (#192, #194, #200).
-// Based on fillTasks / groupsFor / dropPatch / renderTotal in app/js/today.js.
+// Based on fillTasks / groupsFor / dropPatch / renderTotal in prototype
 // #118: time on tasks outside Today's list shows as muted rows under total (owner decision of 2026-12-05).
 import { type Day, timeOf, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
@@ -409,7 +409,7 @@ export function prepareGroups(
 
 /**
  * Patch applied to a task/habit when dropped onto another group.
- * Based on dropPatch() in app/js/today.js.
+ * Based on dropPatch() in prototype
  */
 export function dropPatch(
   mode: GroupMode,

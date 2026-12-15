@@ -1,4 +1,4 @@
-// Project cover: mobile image compression and tone detection (light/dark) — app/js/projects.js (shrink, coverTone).
+// Project cover: mobile image compression and tone detection (light/dark) — prototype (shrink, coverTone).
 
 const toneCache = new Map<string, boolean>();
 

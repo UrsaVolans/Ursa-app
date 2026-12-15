@@ -1,4 +1,4 @@
-/* Ursa tokens — 1:1 values from the prototype (app/css/base.css: :root and themes A, B, C).
+/* Ursa tokens — 1:1 values from the prototype.
    The only place where raw numbers and colors live. Everything else consumes them via Tailwind
    utilities (app.css) or var(--…). Description and rules are in docs/design-system.md.
    Theme is set via data-skin attribute on <html> (or on any block for swatches). */
@@ -68,7 +68,7 @@
   --st-closed-bg: var(--chip);
   --st-closed-line: var(--line);
 
-  /* Sphere colors — color picker palette (app/js/spheres.js, COLORS) */
+  /* Sphere colors — color picker palette */
   --sphere-1: #f08a3c;
   --sphere-2: #4cc38a;
   --sphere-3: #3cc4e8;
@@ -128,7 +128,7 @@
   /* Ring around selected sphere color (.swatches button[aria-checked=true]) */
   --swatch-ring: 0 0 0 3px var(--white), 0 0 0 5px var(--sel-strong);
 
-  /* Icons (P3.2): icon glow in sphere color — glow() in app/js/spheres.js.
+  /* Icons (P3.2): icon glow in sphere color — glow() in prototype
      Halo size: 22 for sphere in list, 14 in picker setup, 10 for group on Today. */
   --glow-l: 22px;
   --glow-m: 14px;
@@ -138,7 +138,7 @@
   /* White highlight on icon inside glow (.ic svg in prototype) */
   --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 240, 225, 0.9));
 
-  /* Shell (P5.1): bottom bar, app column, section enter transition — app/css/base.css */
+  /* Shell (P5.1): bottom bar, app column, section enter transition — prototype CSS */
   --app-pad-bottom: 120px;
   --dock-w: 400px;
   --nav-line: rgba(255, 255, 255, 0.6);
@@ -147,7 +147,7 @@
   --nav-label-w: 120px;
   --enter-shift: 4px;
 
-  /* Day strip (P5.3): selected underline and pulse — app/css/base.css .daybar / .dpulse */
+  /* Day strip (P5.3): selected underline and pulse — prototype CSS .daybar / .dpulse */
   --daybar-w: 18px;
   --daybar-h: 4px;
   --daybar-r: 2px;
@@ -190,7 +190,7 @@
     radial-gradient(ellipse 85% 40% at 20% 100%, rgba(252, 226, 212, 0.9), transparent 70%),
     linear-gradient(180deg, #f7f8fe, #f8fbfb 45%, #fdf9f7);
 
-  /* Projects (P5.8): cards, year strip, months — app/css/base.css */
+  /* Projects (P5.8): cards, year strip, months — prototype CSS */
   --yrbar-w: 34px;
   --yrbar-inset: 9px;
   --pcard-h: 152px;

@@ -1,4 +1,4 @@
-# Ursa App (platform): TanStack Start on Bun. Root Dockerfile is for the frozen prototype — leave untouched.
+# Ursa App (platform): TanStack Start on Bun.
 # Builds from platform/ (Dokploy build path: `platform`, Dockerfile: `Dockerfile`).
 # Secrets (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN, URSA_AUTH_SECRET) stay out of the image (Dokploy env only).
 #

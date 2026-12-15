@@ -1,4 +1,4 @@
-// "Идея или баг" (Idea or bug) sheet (P5.14, #202), matching #feedback in app/index.html & app/js/feedback.js.
+// "Идея или баг" (Idea or bug) sheet (P5.14, #202), matching #feedback in the prototype.
 // Styling uses shared primitives; submission opens a GitHub Issue via a server function.
 import { useRouterState } from "@tanstack/react-router";
 import { type FormEvent, useId, useRef, useState } from "react";

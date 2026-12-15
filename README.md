@@ -9,7 +9,6 @@
 A personal life-management application: tasks, projects, spheres of life, habits and a diary, connected into one system and to the author's Obsidian notes vault. The project is developed with the help of AI coding agents and reviewed by its author.
 
 - **Production:** the application runs at `ursa.sansart.me` (since 2026-12-10) on TanStack Start, Bun and PostgreSQL ([stack decisions](docs/stack-decisions.md)).
-- **Legacy prototype:** a static front end with a small Node server, stopped and frozen. It is kept in `app/`, `server/` and `tests/` as a reference and a rollback option.
 
 ## Goals
 
@@ -28,7 +27,6 @@ A personal life-management application: tasks, projects, spheres of life, habits
 | Path | Contents |
 | --- | --- |
 | [platform/](platform) | The application (TanStack Start, Bun, Drizzle, PostgreSQL) |
-| [app/](app), [server/](server), [tests/](tests) | Legacy prototype. Frozen: no features, no fixes |
 | [docs/local-setup.md](docs/local-setup.md) | Running the application locally on a Mac |
 | [docs/deploy.md](docs/deploy.md) | How the application is deployed and how to roll back |
 | [docs/mcp.md](docs/mcp.md) | Connecting an AI agent to the application |
@@ -45,7 +43,7 @@ A personal life-management application: tasks, projects, spheres of life, habits
 
 ## Status
 
-The prototype was replaced on 2026-12-10. One check on a real phone remains ([#203](../../issues/203)).
+The prototype was replaced on 2026-12-10 and removed from the repository ([#434](../../issues/434), reachable in git history). One check on a real phone remains ([#203](../../issues/203)).
 
 Migration tasks belong to the milestone [Migration to TanStack Start](../../milestone/1), summarized in [#175](../../issues/175). New features and ideas belong to [After migration](../../milestone/2); tasks from there that are ready for work may be taken too.
 
@@ -78,16 +76,6 @@ Open `http://localhost:3000`; the page should report that the database is connec
 ## Server
 
 The application runs on a private server at `https://ursa.sansart.me`. Dokploy builds `platform/Dockerfile` from `main`; the database is PostgreSQL in `shared-infra`. Secrets live only in Dokploy. Details: [docs/deploy.md](docs/deploy.md).
-
-## Legacy prototype
-
-From 2026-11-30 to 2026-12-10 the prototype served this address. It is stopped; its deployment and data have not been deleted.
-
-- `server/server.js` is a small server without npm dependencies (Node 22.13+). It serves `app/`, stores records in SQLite (`/data/ursa.sqlite`) and signs in by password.
-- `Dockerfile` builds it for Dokploy; data is kept on a persistent volume `/data`.
-- The environment variable **`URSA_PASSWORD`** (at least 10 characters) is set in the deployment secrets and is never written to code.
-
-Running it locally: `URSA_PASSWORD=<any-password-of-10+-characters> DATA_DIR=./data node server/server.js`, then open `http://127.0.0.1:3000`.
 
 ## Security
 

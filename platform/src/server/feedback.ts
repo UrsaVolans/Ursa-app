@@ -1,5 +1,5 @@
 // The "Idea or bug" feedback becomes an issue in the repository UrsaVolans/Ursa-app (#202).
-// It mirrors the /api/feedback block of server/server.js: the same checks, a limit of 20 per hour and the same codes.
+// It mirrors the /api/feedback block of the prototype server: the same checks, a limit of 20 per hour and the same codes.
 // The GitHub token is read only from URSA_GITHUB_TOKEN and never reaches logs or responses.
 import { z } from "zod";
 

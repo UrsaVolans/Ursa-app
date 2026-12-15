@@ -1,50 +1,9 @@
-// Icons 1:1 with the prototype (P3.2): checked against app/js/spheres.js, today.js, and projects.js.
-// Added Lucide icons (#95) appear at the end of existing groups while keeping old keys intact.
+// Icon picker groups, Lucide additions (#95), and fallback icon resolution.
+// Prototype parity check against prototype lives in git history (#434).
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { pickIconInner } from "./icon";
 import { LUCIDE_IN_GROUPS } from "./lucide";
-import {
-  ICON_GROUPS,
-  LUCIDE_ICONS,
-  PROJECT_ICONS,
-  PROTO_ICON_GROUPS,
-  SPHERE_ICONS,
-  UI_ICONS,
-} from "./paths";
-
-const app = join(import.meta.dir, "../../../../app/js");
-const read = (f: string) => readFileSync(join(app, f), "utf8");
-
-/** Parse `const NAME = { key: '<svg…>', … }` from a prototype JS file */
-function protoObject(src: string, name: string): Record<string, string> {
-  const body = src.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n?\\};`))![1]!;
-  return Object.fromEntries(
-    [...body.matchAll(/(\w+):'((?:[^'\\]|\\.)*)'/g)].map((m) => [m[1], m[2]]),
-  );
-}
-
-test("sphere and project icons match prototype", () => {
-  const spheres = read("spheres.js");
-  expect<Record<string, string>>({ ...SPHERE_ICONS }).toEqual(protoObject(spheres, "ICONS"));
-  expect<Record<string, string>>({ ...PROJECT_ICONS }).toEqual(protoObject(spheres, "PIC"));
-});
-
-test("GIC UI icons match prototype", () => {
-  const gic = protoObject(read("today.js"), "GIC");
-  expect<string>(UI_ICONS.plus).toBe(gic.plus!);
-  expect<string>(UI_ICONS.check).toBe(gic.check!);
-  expect<string>(UI_ICONS.chevronUp).toBe(gic.chevron!);
-  expect<string>(UI_ICONS.none).toBe(gic.none!);
-  expect<string>(UI_ICONS.now).toBe(gic.now!);
-  expect<string>(UI_ICONS.later).toBe(gic.later!);
-});
-
-test("prototype groups match PIC_GROUPS", () => {
-  const raw = read("projects.js").match(/const PIC_GROUPS = (\[.*?\]\]);/)![1]!;
-  expect(PROTO_ICON_GROUPS).toEqual(JSON.parse(raw.replaceAll("'", '"')));
-});
+import { ICON_GROUPS, LUCIDE_ICONS, PROJECT_ICONS, PROTO_ICON_GROUPS, SPHERE_ICONS } from "./paths";
 
 test("icon picker sheet has prototype groups followed by Lucide icons (#95)", () => {
   expect(ICON_GROUPS.map(([g]) => g)).toEqual(PROTO_ICON_GROUPS.map(([g]) => g));

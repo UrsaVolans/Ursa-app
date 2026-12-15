@@ -1,4 +1,4 @@
-// Short tap vs long press (app/js/habits.js → onTapOrHold).
+// Short tap vs long press.
 // Long press opens manual input; click is suppressed after hold fires.
 // Callbacks stay in refs so the effect does not recreate on every render.
 import { type RefObject, useEffect, useRef } from "react";

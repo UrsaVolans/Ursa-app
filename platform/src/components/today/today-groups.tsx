@@ -1,4 +1,4 @@
-// Today blocks across all grouping modes — fillTasks() in app/js/today.js (P5.6 / P5.12).
+// Today blocks across all grouping modes — fillTasks() in prototype (P5.6 / P5.12).
 import { useCallback, useRef, useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";

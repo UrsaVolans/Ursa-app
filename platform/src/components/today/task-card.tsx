@@ -1,4 +1,4 @@
-// Task card on Today — matches taskCard() in app/js/today.js.
+// Task card on Today — matches taskCard() in prototype
 // "−15м" / "+15м" / "…" controls live in the sheet (P5.5); tapping the card opens the sheet.
 // Repeat (#84): ⟳ beside the title; skipped occurrence is dimmed without strikethrough.
 // Notes have three variants in Settings (Variant 2, lib/variants.ts → taskNotes):
@@ -37,7 +37,7 @@ export function TaskCard({
   project: BoardProject | undefined;
   groupMode?: GroupMode;
   groupKey?: string;
-  /** Short date shown in Inbox (app/js/nav.js → .ibdate). */
+  /** Short date shown in Inbox. */
   dateLabel?: string;
   dragOpen?: boolean;
   dragHasDate?: boolean;

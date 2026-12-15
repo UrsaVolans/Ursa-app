@@ -29,7 +29,7 @@ const SHOW: { value: Show; label: string }[] = [
   { value: "habits", label: "Привычки" },
 ];
 
-// "Сегодня" (Today) groupings — matches MODES in app/js/today.js
+// "Сегодня" (Today) groupings — matches MODES in prototype
 const GROUPS = [
   { name: "Утро · день · вечер", icon: "modeParts" },
   { name: "По сферам", icon: "modeSpheres" },

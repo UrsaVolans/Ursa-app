@@ -1,4 +1,4 @@
-// Classic spheres and palette — matches app/js/spheres.js (COLORS, SEED, ICONS).
+// Classic spheres and palette — matches prototype (COLORS, SEED, ICONS).
 // Stored color values are #RRGGBB (matching prototype and seed); picker palette matches --sphere-1…10.
 
 import type { SphereIconName } from "~/components/icons/paths";
