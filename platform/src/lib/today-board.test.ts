@@ -130,7 +130,7 @@ describe("groupings P5.6", () => {
     );
     expect(groups.map((g) => g.key)).toEqual(["s1", "s2", "none"]);
     expect(groups.find((g) => g.key === "s1")!.items.map((t) => t.id)).toEqual(["b"]);
-    expect(groups.find((g) => g.key === "none")!.title).toBe("Без сферы");
+    expect(groups.find((g) => g.key === "none")!.title).toBe("No sphere");
     expect(groups.find((g) => g.key === "s2")!.add).toEqual({ sphereIds: ["s2"] });
   });
 
@@ -144,7 +144,7 @@ describe("groupings P5.6", () => {
     );
     expect(groups.map((g) => [g.key, g.title])).toEqual([
       ["p1", "Сад"],
-      ["none", "Без проекта"],
+      ["none", "No project"],
     ]);
     expect(groups[0]!.add).toEqual({ projectId: "p1" });
   });
@@ -229,12 +229,12 @@ describe("day total and #118", () => {
     expect(out.total).toBe(10 + 5 + 20 + 7 + 3 + 4 + 30);
     expect(out.bySphere).toEqual([{ id: "s1", title: "Здоровье", color: "#4CC38A", minutes: 30 }]);
     expect(out.orphans.map((o) => [o.taskId, o.reason])).toEqual([
-      ["deleted", "удалено"],
-      ["moved", "перенесено"],
-      ["cancel", "отменено"],
-      ["nodate", "без даты"],
-      ["ghost", "удалено"],
-      ["frozen", "проект неактивен"],
+      ["deleted", "deleted"],
+      ["moved", "moved"],
+      ["cancel", "cancelled"],
+      ["nodate", "no date"],
+      ["ghost", "deleted"],
+      ["frozen", "project inactive"],
     ]);
   });
 });

@@ -43,8 +43,8 @@ describe("project notes feed", () => {
   });
 
   test("date omits year in current year and includes it in past years", () => {
-    expect(projectNoteDateText("2026-12-08", "2026-01-03")).toBe("8 декабря");
-    expect(projectNoteDateText("2025-12-08", "2026-01-03")).toBe("8 декабря 2025 г.");
+    expect(projectNoteDateText("2026-12-08", "2026-01-03")).toBe("December 8");
+    expect(projectNoteDateText("2025-12-08", "2026-01-03")).toBe("December 8, 2025");
   });
 });
 

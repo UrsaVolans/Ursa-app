@@ -29,14 +29,14 @@ const COLORS = [
   "#F0605A",
 ];
 const CLASSIC = [
-  ["Семья и друзья", "people", "близкие, друзья, общение"],
-  ["Партнёр", "heart", "отношения, время вдвоём"],
-  ["Карьера", "case", "работа, поиск работы, учёба для работы"],
-  ["Финансы", "coin", "деньги, бюджет, накопления"],
-  ["Здоровье", "leaf", "тело, сон, питание, движение"],
-  ["Дом", "home", "быт, уют, порядок"],
-  ["Досуг и творчество", "smile", "хобби, творчество, игры"],
-  ["Личностный рост", "sprout", "развитие, обучение, осознанность"],
+  ["Family & friends", "people", "close ties, friends, staying in touch"],
+  ["Partner", "heart", "relationship, time together"],
+  ["Career", "case", "work, job search, work-related study"],
+  ["Finance", "coin", "money, budget, savings"],
+  ["Health", "leaf", "body, sleep, food, movement"],
+  ["Home", "home", "household, comfort, order"],
+  ["Leisure & creativity", "smile", "hobbies, creativity, play"],
+  ["Personal growth", "sprout", "growth, learning, awareness"],
 ] as const;
 const sid = (i: number) => `seed-sphere-${i + 1}`;
 
@@ -62,9 +62,9 @@ try {
       .values([
         {
           id: "seed-project-garden",
-          title: "Огород на балконе",
+          title: "Balcony garden",
           icon: "sprout",
-          vision: "Свежая зелень к лету",
+          vision: "Fresh greens by summer",
           year,
           deadline: `${year}-12-20`,
           links: [{ url: "https://example.com", title: "Example" }],
@@ -72,7 +72,7 @@ try {
         },
         {
           id: "seed-project-course",
-          title: "Курс акварели",
+          title: "Watercolor course",
           icon: "smile",
           year,
           status: "frozen",
@@ -95,11 +95,11 @@ try {
         {
           id: "seed-ms-1",
           projectId: "seed-project-garden",
-          title: "Купить ящики",
+          title: "Buy planters",
           order: 1,
           achieved: shift(today, -3),
         },
-        { id: "seed-ms-2", projectId: "seed-project-garden", title: "Первый урожай", order: 2 },
+        { id: "seed-ms-2", projectId: "seed-project-garden", title: "First harvest", order: 2 },
       ])
       .onConflictDoNothing();
 
@@ -108,8 +108,8 @@ try {
       .values([
         {
           id: "seed-task-1",
-          title: "Полить рассаду",
-          note: "Сверить полив с https://example.com/garden",
+          title: "Water seedlings",
+          note: "Check watering schedule at https://example.com/garden",
           date: today,
           dayPart: "morning",
           order: 1,
@@ -118,17 +118,17 @@ try {
         },
         {
           id: "seed-task-2",
-          title: "Позвонить другу",
+          title: "Call a friend",
           date: today,
           dayPart: "evening",
           order: 1,
           firstPlannedDate: shift(today, -2),
-          // Shifted forward twice automatically — displays "перенесено 2×" in row caption (Variant 2)
+          // Shifted forward twice automatically — displays "carried over 2×" in row caption (Variant 2)
           carriedCount: 2,
         },
         {
           id: "seed-task-3",
-          title: "Оплатить счёт за свет",
+          title: "Pay electric bill",
           date: today,
           dayPart: "day",
           order: 1,
@@ -138,7 +138,7 @@ try {
         },
         {
           id: "seed-task-4",
-          title: "Разобрать полку",
+          title: "Tidy the shelf",
           date: shift(today, 1),
           dayPart: "any",
           order: 1,
@@ -146,8 +146,8 @@ try {
         },
         {
           id: "seed-task-5",
-          title: "Идея: купить лампу для рассады",
-          note: "Сравнить https://example.com",
+          title: "Idea: buy a grow lamp",
+          note: "Compare https://example.com",
           order: 1,
         },
       ])
@@ -178,7 +178,7 @@ try {
       .values([
         {
           id: "seed-habit-water",
-          title: "Вода",
+          title: "Water",
           kind: "count",
           goal: 8,
           color: COLORS[2],
@@ -188,10 +188,10 @@ try {
         },
         {
           id: "seed-habit-walk",
-          title: "Прогулка",
+          title: "Walk",
           kind: "time",
           goal: 30,
-          unit: "мин",
+          unit: "min",
           color: COLORS[1],
           dayPart: "evening",
           order: 2,
@@ -199,7 +199,7 @@ try {
         },
         {
           id: "seed-habit-sugar",
-          title: "Без сладкого",
+          title: "No sweets",
           kind: "yesno",
           dir: "quit",
           color: COLORS[7],
@@ -242,7 +242,7 @@ try {
           id: "seed-note-1",
           projectId: "seed-project-garden",
           date: shift(today, -3),
-          text: "Ящики пришли, земля — завтра.",
+          text: "Planters arrived; soil comes tomorrow.",
         },
       ])
       .onConflictDoNothing();
@@ -256,7 +256,7 @@ try {
     select 'tasks', count(*) from ursa.tasks union all
     select 'habits', count(*) from ursa.habits union all
     select 'habit_marks', count(*) from ursa.habit_marks`;
-  console.log(`Тестовые данные на ${today}:`, counts.map((r) => `${r.t} ${r.count}`).join(", "));
+  console.log(`Seed data for ${today}:`, counts.map((r) => `${r.t} ${r.count}`).join(", "));
 } finally {
   await sql.end();
 }

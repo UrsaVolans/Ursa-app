@@ -76,10 +76,10 @@ describe("sphere activity", () => {
   });
 });
 
-test('"N of M days" uses Russian genitive plural', () => {
-  expect(activityText(3, 7)).toBe("3 из 7 дней");
-  expect(activityText(12, 31)).toBe("12 из 31 дня");
-  expect(activityText(0, 30)).toBe("0 из 30 дней");
-  expect(activityText(40, 365)).toBe("40 из 365 дней");
-  expect(activityText(1, 11)).toBe("1 из 11 дней");
+test('"N of M days" labels', () => {
+  expect(activityText(3, 7)).toBe("3 of 7 days");
+  expect(activityText(12, 31)).toBe("12 of 31 days");
+  expect(activityText(0, 30)).toBe("0 of 30 days");
+  expect(activityText(40, 365)).toBe("40 of 365 days");
+  expect(activityText(1, 11)).toBe("1 of 11 days");
 });

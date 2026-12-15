@@ -91,7 +91,7 @@ describe("inbox and someday", () => {
       ],
       [],
     );
-    expect(bySphere.map((g) => g.title)).toEqual(["Здоровье", "Без сферы"]);
+    expect(bySphere.map((g) => g.title)).toEqual(["Здоровье", "No sphere"]);
     expect(bySphere[0]!.items.map((x) => x.id)).toEqual(["mid"]);
   });
 

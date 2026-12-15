@@ -40,7 +40,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
 
   return (
     <div className="flex flex-col gap-sp-6">
-      <p className="m-0 text-small text-ink2">Интерфейс</p>
+      <p className="m-0 text-small text-ink2">Interface</p>
       <Grid>
         {UI.map((k) => (
           <Cell key={k} name={k}>
@@ -49,7 +49,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
         ))}
       </Grid>
 
-      <p className="m-0 text-small text-ink2">Сферы</p>
+      <p className="m-0 text-small text-ink2">Spheres</p>
       <Grid>
         {SPHERE.map((k) => (
           <Cell key={k} name={k}>
@@ -58,7 +58,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
         ))}
       </Grid>
 
-      <p className="m-0 text-small text-ink2">Проекты</p>
+      <p className="m-0 text-small text-ink2">Projects</p>
       <Grid>
         {PROJECT.map((k) => (
           <Cell key={k} name={k}>
@@ -67,7 +67,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
         ))}
       </Grid>
 
-      <p className="m-0 text-small text-ink2">Новые — из Lucide (#95), для сфер и проектов</p>
+      <p className="m-0 text-small text-ink2">New — from Lucide (#95), for spheres and projects</p>
       <Grid>
         {LUCIDE.map((k) => (
           <Cell key={k} name={k}>
@@ -76,7 +76,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
         ))}
       </Grid>
 
-      <p className="m-0 text-small text-ink2">Свечение цветом сферы: список · набор · «Сегодня»</p>
+      <p className="m-0 text-small text-ink2">Sphere-color glow: list · picker · Today</p>
       <div className="flex flex-wrap gap-sp-5">
         {SPHERE.slice(0, 8).map((k, i) => (
           <Glow key={k} color={COLORS[i]!} icon={k} />
@@ -103,7 +103,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
             setOpen(true);
           }}
         >
-          Выбор иконки
+          Choose icon
         </Pill>
       </div>
       <IconPick open={open} onOpenChange={setOpen} value={icon} onPick={setIcon} />

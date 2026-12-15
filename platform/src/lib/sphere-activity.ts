@@ -7,9 +7,9 @@ import { addDays, type Day, diffDays, monthOf, today, weekStart } from "./dates"
 export type ActivityPeriod = "week" | "month" | "year";
 
 export const ACTIVITY_PERIODS: { value: ActivityPeriod; label: string }[] = [
-  { value: "week", label: "Неделя" },
-  { value: "month", label: "Месяц" },
-  { value: "year", label: "Год" },
+  { value: "week", label: "Week" },
+  { value: "month", label: "Month" },
+  { value: "year", label: "Year" },
 ];
 
 /**
@@ -19,9 +19,9 @@ export const ACTIVITY_PERIODS: { value: ActivityPeriod; label: string }[] = [
 export type ActivityView = "bars" | "line" | "map";
 
 export const ACTIVITY_VIEWS: { value: ActivityView; label: string }[] = [
-  { value: "bars", label: "Столбики" },
-  { value: "line", label: "Линия" },
-  { value: "map", label: "Карта" },
+  { value: "bars", label: "Bars" },
+  { value: "line", label: "Line" },
+  { value: "map", label: "Map" },
 ];
 
 /** First and last day of the period containing today. */
@@ -100,8 +100,7 @@ export function sphereActivity(
   };
 }
 
-/** "3 из 7 дней", "12 из 31 дня", "40 из 365 дней" — genitive plural required by "из". */
+/** "3 of 7 days", "12 of 31 days", "40 of 365 days". */
 export function activityText(active: number, total: number): string {
-  const one = total % 10 === 1 && total % 100 !== 11;
-  return `${active} из ${total} ${one ? "дня" : "дней"}`;
+  return `${active} of ${total} days`;
 }

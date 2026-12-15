@@ -36,7 +36,7 @@ export const REPEAT_MAX_COUNT = 999;
 // Hard search bound to guard against rules that produce no occurrences.
 const MAX_SCAN_DAYS = 366 * 120;
 
-export const WEEKDAYS_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"] as const;
+export const WEEKDAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 const ymd = (d: Day) => ({ y: +d.slice(0, 4), m: +d.slice(5, 7), dom: +d.slice(8, 10) });
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -224,76 +224,73 @@ export function editedSeriesState<T>(
 
 // ---------- Labels ----------
 
-const MONTHS_GEN = [
-  "января",
-  "февраля",
-  "марта",
-  "апреля",
-  "мая",
-  "июня",
-  "июля",
-  "августа",
-  "сентября",
-  "октября",
-  "ноября",
-  "декабря",
+const MONTHS_LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
-/** "1 января" — used in series end labels. */
+/** "January 1" — used in series end labels. */
 export function dayMonthLabel(day: Day): string {
   const d = ymd(day);
-  return `${d.dom} ${MONTHS_GEN[d.m - 1]}`;
+  return `${MONTHS_LONG[d.m - 1]} ${d.dom}`;
 }
 
-function plural(n: number, one: string, few: string, many: string): string {
-  const n10 = n % 10;
-  const n100 = n % 100;
-  if (n10 === 1 && n100 !== 11) return one;
-  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
-  return many;
+function pluralEn(n: number, one: string, many: string): string {
+  return n === 1 ? one : many;
 }
 
-/** "Каждый день", "Каждые 3 дня", "Каждую неделю: пн, ср, пт", "Каждый месяц, 15 числа"… */
+/** "Every day", "Every 3 days", "Every week: Mon, Wed, Fri", "Every month, on the 15th"… */
 export function repeatLabel(rule: RepeatRule, start: Day | null): string {
   const n = Math.max(1, rule.every || 1);
   let text: string;
   switch (rule.unit) {
     case "day":
-      text = n === 1 ? "Каждый день" : `Каждые ${n} ${plural(n, "день", "дня", "дней")}`;
+      text = n === 1 ? "Every day" : `Every ${n} ${pluralEn(n, "day", "days")}`;
       break;
     case "week": {
-      text = n === 1 ? "Каждую неделю" : `Каждые ${n} ${plural(n, "неделю", "недели", "недель")}`;
+      text = n === 1 ? "Every week" : `Every ${n} ${pluralEn(n, "week", "weeks")}`;
       const days = rule.weekdays?.length ? rule.weekdays : start ? [weekday(start)] : [];
       if (days.length) text += `: ${days.map((d) => WEEKDAYS_SHORT[d]).join(", ")}`;
       break;
     }
     case "month": {
-      text = n === 1 ? "Каждый месяц" : `Каждые ${n} ${plural(n, "месяц", "месяца", "месяцев")}`;
+      text = n === 1 ? "Every month" : `Every ${n} ${pluralEn(n, "month", "months")}`;
       const dom = rule.monthDay || (start ? ymd(start).dom : 0);
-      if (dom) text += `, ${dom} числа`;
+      if (dom)
+        text += `, on the ${dom}${dom === 1 ? "st" : dom === 2 ? "nd" : dom === 3 ? "rd" : "th"}`;
       break;
     }
     case "year":
-      text = n === 1 ? "Каждый год" : `Каждые ${n} ${plural(n, "год", "года", "лет")}`;
+      text = n === 1 ? "Every year" : `Every ${n} ${pluralEn(n, "year", "years")}`;
       if (start) {
         const dom = rule.monthDay || ymd(start).dom;
-        text += `, ${dom} ${MONTHS_GEN[ymd(start).m - 1]}`;
+        text += `, ${MONTHS_LONG[ymd(start).m - 1]} ${dom}`;
       }
       break;
   }
-  if (rule.until) text += ` · до ${dayMonthLabel(rule.until)}`;
-  else if (rule.count) text += ` · ${rule.count} ${plural(rule.count, "раз", "раза", "раз")}`;
+  if (rule.until) text += ` · until ${dayMonthLabel(rule.until)}`;
+  else if (rule.count) text += ` · ${rule.count} ${pluralEn(rule.count, "time", "times")}`;
   return text;
 }
 
 // ---------- Sheet simple repeat presets ----------
 
 export const REPEAT_PRESETS = [
-  ["none", "Без повтора"],
-  ["day", "Каждый день"],
-  ["week", "Каждую неделю"],
-  ["month", "Каждый месяц"],
-  ["year", "Каждый год"],
+  ["none", "No repeat"],
+  ["day", "Every day"],
+  ["week", "Every week"],
+  ["month", "Every month"],
+  ["year", "Every year"],
 ] as const;
 
 export type RepeatPreset = (typeof REPEAT_PRESETS)[number][0];

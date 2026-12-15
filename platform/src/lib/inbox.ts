@@ -4,11 +4,11 @@ import { timeOf } from "./dates";
 import { isInactiveTask, type BoardProject } from "./today-board";
 
 export const IB_SORTS = [
-  ["new", "Последние внесённые"],
-  ["old", "Сначала первые"],
-  ["date", "По дате"],
-  ["sphere", "По сфере"],
-  ["project", "По проекту"],
+  ["new", "Newest first"],
+  ["old", "Oldest first"],
+  ["date", "By date"],
+  ["sphere", "By sphere"],
+  ["project", "By project"],
 ] as const;
 
 export type IbSort = (typeof IB_SORTS)[number][0];
@@ -137,11 +137,11 @@ export function inboxGroups(
   list.sort(newest);
   return [
     ...live.map((r) => ({
-      title: r.title.trim() || "Без названия",
+      title: r.title.trim() || "Untitled",
       items: list.filter((t) => of(t)?.id === r.id),
     })),
     {
-      title: bySphere ? "Без сферы" : "Без проекта",
+      title: bySphere ? "No sphere" : "No project",
       items: list.filter((t) => !of(t)),
     },
   ].filter((g) => g.items.length);

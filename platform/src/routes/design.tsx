@@ -8,7 +8,7 @@ import { IconsDemo } from "./-design-icons";
 // Design-system showcase page (P3, P3.1, P3.2): components, icons, and tokens across themes A and D.
 // Accessible at /design only after signing in.
 export const Route = createFileRoute("/design")({
-  head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
+  head: () => ({ meta: [{ title: "Samples · Ursa App" }] }),
   component: DesignPage,
 });
 
@@ -110,10 +110,10 @@ const BUTTONS: [string, string, string][] = [
 function DesignPage() {
   return (
     <main className="mx-auto max-w-app-width px-sp-8 py-sp-9">
-      <h1 className="m-0 text-title font-extrabold">Образцы</h1>
+      <h1 className="m-0 text-title font-extrabold">Samples</h1>
       <p className="text-body text-ink2">
-        Компоненты и токены дизайн-системы в темах A и D. Вид — один в один с прототипом. Шторка,
-        меню и подтверждение на время включают тему своего блока.
+        Design-system components and tokens in themes A and D. Sheet, menu, and confirm temporarily
+        apply the theme of their block.
       </p>
       {SKINS.map((s) => (
         <SkinPanel key={s} skin={s} />
@@ -128,17 +128,17 @@ function SkinPanel({ skin }: { skin: Skin }) {
       data-skin={skin}
       className="mt-sp-9 rounded-sheet border border-edge bg-app p-sp-8 text-ink"
     >
-      <h2 className="m-0 text-h2 font-extrabold">Тема {skin}</h2>
+      <h2 className="m-0 text-h2 font-extrabold">Theme {skin}</h2>
 
-      <Block title="Компоненты">
+      <Block title="Components">
         <ComponentsDemo skin={skin} />
       </Block>
 
-      <Block title="Значки">
+      <Block title="Icons">
         <IconsDemo skin={skin} />
       </Block>
 
-      <Block title="Цвета">
+      <Block title="Colors">
         <div className="grid grid-cols-3 gap-sp-4">
           {COLORS.map(([name, cls]) => (
             <div key={name} className="flex items-center gap-sp-3">
@@ -149,7 +149,7 @@ function SkinPanel({ skin }: { skin: Skin }) {
         </div>
       </Block>
 
-      <Block title="Цвета сфер">
+      <Block title="Sphere colors">
         <div className="flex flex-wrap gap-sp-4">
           {SPHERES.map((cls) => (
             <span key={cls} className={cn("size-btn-m rounded-pill", cls)} />
@@ -157,13 +157,13 @@ function SkinPanel({ skin }: { skin: Skin }) {
         </div>
       </Block>
 
-      <Block title="Текст">
+      <Block title="Text">
         {TEXT.map(([name, px, cls]) => (
           <div key={name} className="flex items-baseline gap-sp-5">
             <span className="w-btn-xl flex-none text-tiny text-ink3">
               {name} {px}
             </span>
-            <span className={cls}>Утро 4ч 52м</span>
+            <span className={cls}>Morning 4h 52m</span>
           </div>
         ))}
         <div className="mt-sp-4 flex flex-wrap gap-sp-6 text-body">
@@ -183,7 +183,7 @@ function SkinPanel({ skin }: { skin: Skin }) {
         </div>
       </Block>
 
-      <Block title="Скругления">
+      <Block title="Corner radii">
         <div className="flex flex-wrap gap-sp-5">
           {RADII.map(([name, px, cls]) => (
             <div key={name} className="text-center">
@@ -196,7 +196,7 @@ function SkinPanel({ skin }: { skin: Skin }) {
         </div>
       </Block>
 
-      <Block title="Отступы">
+      <Block title="Spacing">
         {SPACES.map(([name, px, cls]) => (
           <div key={name} className="flex items-center gap-sp-5">
             <span className="w-btn-xl flex-none text-tiny text-ink3">
@@ -207,7 +207,7 @@ function SkinPanel({ skin }: { skin: Skin }) {
         ))}
       </Block>
 
-      <Block title="Круглые кнопки">
+      <Block title="Round buttons">
         <div className="flex items-end gap-sp-6">
           {BUTTONS.map(([name, px, cls]) => (
             <div key={name} className="text-center">

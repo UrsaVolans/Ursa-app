@@ -2,87 +2,116 @@
 import { type Day, TIME_ZONE, dayToDate, diffDays } from "./dates";
 
 export const MONTHS = [
-  "Январь",
-  "Февраль",
-  "Март",
-  "Апрель",
-  "Май",
-  "Июнь",
-  "Июль",
-  "Август",
-  "Сентябрь",
-  "Октябрь",
-  "Ноябрь",
-  "Декабрь",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ] as const;
-export const WEEKDAYS_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"] as const;
+export const WEEKDAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
-/** Minutes: "0м", "45м", "1ч", "4ч 52м". */
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const WEEKDAYS_LONG = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+] as const;
+
+/** Minutes: "0m", "45m", "1h", "4h 52m". */
 export function fmtMin(minutes: number | null | undefined): string {
   const m = Math.max(0, Math.round(minutes || 0));
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return h ? `${h}ч${r ? ` ${r}м` : ""}` : `${r}м`;
+  return h ? `${h}h${r ? ` ${r}m` : ""}` : `${r}m`;
 }
 
-/** Russian number formatting: "10 000", "2,5". */
+/** Number formatting for display: "10,000", "2.5". */
 export const fmtNum = (v: number | null | undefined): string =>
-  (Number(v) || 0).toLocaleString("ru-RU");
+  (Number(v) || 0).toLocaleString("en-US");
 
-/** Russian plural form: plural(5, ["день", "дня", "дней"]) → "дней". */
+/** English plural: plural(5, ["day", "days", "days"]) → "days". */
 export function plural(n: number, forms: readonly [string, string, string]): string {
-  const a = Math.abs(n) % 100;
-  const d = a % 10;
-  return a > 10 && a < 20 ? forms[2] : d === 1 ? forms[0] : d >= 2 && d <= 4 ? forms[1] : forms[2];
+  return Math.abs(n) === 1 ? forms[0] : forms[2];
 }
 
-const DAYS: [string, string, string] = ["день", "дня", "дней"];
+const DAYS: [string, string, string] = ["day", "days", "days"];
 
-/** Project deadline caption: "ещё 3 дня", "дедлайн сегодня", "просрочен на 1 день". */
+/** Project deadline caption: "3 days left", "due today", "1 day overdue". */
 export function daysLeft(deadline: Day, today: Day): string {
   const n = diffDays(today, deadline);
-  if (n === 0) return "дедлайн сегодня";
-  return n > 0 ? `ещё ${n} ${plural(n, DAYS)}` : `просрочен на ${-n} ${plural(-n, DAYS)}`;
+  if (n === 0) return "due today";
+  return n > 0 ? `${n} ${plural(n, DAYS)} left` : `${-n} ${plural(-n, DAYS)} overdue`;
 }
 
-/** Project note date: "6 декабря", or "6 декабря 2025 г." in another year. */
+function monthDom(day: Day): { dom: number; month: number; year: number } {
+  return {
+    year: Number(day.slice(0, 4)),
+    month: Number(day.slice(5, 7)),
+    dom: Number(day.slice(8, 10)),
+  };
+}
+
+/** Project note date: "December 6", or "December 6, 2025" in another year. */
 export function dayLabel(day: Day, today: Day): string {
-  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", timeZone: "UTC" };
-  if (day.slice(0, 4) !== today.slice(0, 4)) opts.year = "numeric";
-  return dayToDate(day).toLocaleDateString("ru-RU", opts);
+  const { dom, month, year } = monthDom(day);
+  const label = `${MONTHS[month - 1]} ${dom}`;
+  if (day.slice(0, 4) !== today.slice(0, 4)) return `${label}, ${year}`;
+  return label;
 }
 
-/** Short date in Inbox: "6 дек.". */
-export const dayLabelShort = (day: Day): string =>
-  dayToDate(day).toLocaleDateString("ru-RU", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+/** Short date in Inbox: "Dec 6". */
+export const dayLabelShort = (day: Day): string => {
+  const { dom, month } = monthDom(day);
+  return `${MONTHS_SHORT[month - 1]} ${dom}`;
+};
 
-/** Date caption in task sheet: "воскресенье, 6 декабря". */
-export const dayLabelLong = (day: Day): string =>
-  dayToDate(day).toLocaleDateString("ru-RU", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
+/** Date caption in task sheet: "Sunday, December 6". */
+export const dayLabelLong = (day: Day): string => {
+  const { dom, month } = monthDom(day);
+  const d = dayToDate(day);
+  const wd = (d.getUTCDay() + 6) % 7;
+  return `${WEEKDAYS_LONG[wd]}, ${MONTHS[month - 1]} ${dom}`;
+};
 
-/** Timestamp in Finland time: "6 декабря, 14:05". */
+/** Timestamp in Finland time: "December 6, 14:05". */
 export function fmtTime(iso: string | null | undefined): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const date = d.toLocaleDateString("ru-RU", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "long",
-    timeZone: TIME_ZONE,
-  });
-  const time = d.toLocaleTimeString("ru-RU", {
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
     timeZone: TIME_ZONE,
-  });
-  return `${date}, ${time}`;
+  }).formatToParts(d);
+  const pick = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return `${pick("month")} ${pick("day")}, ${pick("hour")}:${pick("minute")}`;
 }

@@ -194,6 +194,6 @@ describe("autoshift on stubbed dates (day starts at 04:00)", () => {
           toSomeday: true,
         },
       ]),
-    ).toBe("Перенесено на сегодня: 1 · неделя переносов → в «когда-нибудь»: 1");
+    ).toBe("Moved to today: 1 · week of deferrals → Someday: 1");
   });
 });

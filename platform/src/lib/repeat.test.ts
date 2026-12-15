@@ -188,16 +188,16 @@ describe("on-screen occurrences", () => {
 
 describe("labels and simple repeat presets", () => {
   test("labels", () => {
-    expect(repeatLabel(daily, MON)).toBe("Каждый день");
-    expect(repeatLabel({ unit: "day", every: 3 }, MON)).toBe("Каждые 3 дня");
+    expect(repeatLabel(daily, MON)).toBe("Every day");
+    expect(repeatLabel({ unit: "day", every: 3 }, MON)).toBe("Every 3 days");
     expect(repeatLabel({ unit: "week", every: 1, weekdays: [0, 2, 4] }, MON)).toBe(
-      "Каждую неделю: пн, ср, пт",
+      "Every week: Mon, Wed, Fri",
     );
-    expect(repeatLabel({ unit: "month", every: 1 }, MON)).toBe("Каждый месяц, 7 числа");
-    expect(repeatLabel({ unit: "year", every: 1 }, MON)).toBe("Каждый год, 7 декабря");
-    expect(repeatLabel({ unit: "day", every: 1, count: 21 }, MON)).toBe("Каждый день · 21 раз");
+    expect(repeatLabel({ unit: "month", every: 1 }, MON)).toBe("Every month, on the 7th");
+    expect(repeatLabel({ unit: "year", every: 1 }, MON)).toBe("Every year, December 7");
+    expect(repeatLabel({ unit: "day", every: 1, count: 21 }, MON)).toBe("Every day · 21 times");
     expect(repeatLabel({ unit: "day", every: 1, until: "2027-01-01" }, MON)).toBe(
-      "Каждый день · до 1 января",
+      "Every day · until January 1",
     );
   });
 
@@ -349,7 +349,7 @@ describe("series edit edge cases (#327)", () => {
     expect(occursOn(repeat!, date, "2027-02-28")).toBe(true);
     expect(occursOn(repeat!, date, "2028-02-29")).toBe(true);
     expect(occursOn(repeat!, date, "2028-02-28")).toBe(false);
-    expect(repeatLabel(repeat!, date)).toContain("29 февраля");
+    expect(repeatLabel(repeat!, date)).toContain("February 29");
   });
 
   test("monthly from 31st without explicit monthDay keeps 31st after edit", () => {

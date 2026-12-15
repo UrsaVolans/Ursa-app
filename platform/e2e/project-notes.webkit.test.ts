@@ -13,7 +13,7 @@ const NOTE_SECOND = "Second fictitious note";
 const NOTE_THIRD = "Third fictitious note";
 const NOTE_FOURTH = "Fourth fictitious note";
 const NOTE_EDITED = "Edited fictitious note";
-const OBSIDIAN = "obsidian://open?file=Test%2F%D0%97%D0%B0%D0%BC%D0%B5%D1%82%D0%BA%D0%B0.md";
+const OBSIDIAN = "obsidian://open?file=Test%2FNote.md";
 const EDITED_NOTE_URL = "https://github.com/example/demo";
 const PHOTO = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4/+IOSYhhVMOohuGrAQBsDrMf9OsywwAAAABJRU5ErkJggg==",
@@ -157,9 +157,10 @@ test("first note card: photo aspect, date, and Obsidian link", async () => {
   expect(cardStyle.more).toEqual({ width: 40, height: 40 });
   expect(Math.abs(cardStyle.photo.width / cardStyle.photo.height - 1.6)).toBeLessThan(0.01);
   expect(await first.locator('[data-slot="project-note-date"]').textContent()).toBe(
-    new Date(`${fixtureDate}T12:00:00Z`).toLocaleDateString("ru-RU", {
+    new Date(`${fixtureDate}T12:00:00Z`).toLocaleDateString("en-US", {
       day: "numeric",
       month: "long",
+      timeZone: "UTC",
     }),
   );
   const link = first.getByRole("link", { name: copy.projects.notes.obsidianLinkTitle });

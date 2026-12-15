@@ -23,7 +23,7 @@ import { PendingRows } from "~/lib/pending-rows";
 export const RELOAD_MS = 15_000;
 const LOAD_TIMEOUT_MS = 10_000;
 export const CONFLICT_TEXT =
-  "Эту запись уже поменяли на другом устройстве — показываю свежую, повтори правку";
+  "This record was changed on another device — showing the latest copy; retry your edit";
 
 /** Error code for toasts matching prototype: network error, timeout, or server message. */
 export function errorCode(e: unknown): string {
@@ -75,7 +75,7 @@ export function useCloud(colls: CollName[]) {
   const results = useQueries({ queries: colls.map((c) => collectionQuery(c)) });
   const failed = results.findIndex((r) => r.isError && r.data === undefined);
   if (failed < 0) return { ok: true as const };
-  const reason = `не прочиталось «${colls[failed]}» (код: ${errorCode(results[failed]?.error)})`;
+  const reason = `could not load "${colls[failed]}" (code: ${errorCode(results[failed]?.error)})`;
   return { ok: false as const, reason };
 }
 
@@ -140,13 +140,13 @@ export function useRecords<C extends CollName>(coll: C) {
       toast(CONFLICT_TEXT);
     } else {
       rollback(id);
-      toast(`Не получилось сохранить: запись (код: ${res.code})`);
+      toast(`Could not save: record (code: ${res.code})`);
     }
   };
   const fail = (e: unknown, id: string) => {
     rollback(id);
     console.error(e);
-    toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+    toast(`Could not save: record (code: ${errorCode(e)})`);
   };
 
   const saveM = useMutation({
@@ -172,7 +172,7 @@ export function useRecords<C extends CollName>(coll: C) {
 
   const canWrite = useCallback(() => {
     if (cloud.ok) return true;
-    toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+    toast(`Cloud is offline (${cloud.reason}) — not saving`);
     return false;
   }, [cloud]);
 

@@ -10,7 +10,7 @@ export function IconPick({
   value,
   onPick,
   onCloseAll,
-  title = "Выбор иконки",
+  title = "Choose icon",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;

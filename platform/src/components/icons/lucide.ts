@@ -119,12 +119,12 @@ export type LucideIconName = keyof typeof LUCIDE_ICONS;
 
 /** Placement of added icons in the icon picker: appended to the matching prototype groups. */
 export const LUCIDE_IN_GROUPS: Readonly<Record<string, readonly LucideIconName[]>> = {
-  Здоровье: ["stethoscope", "pill", "brain", "droplet", "footprints", "salad"],
-  Люди: ["baby", "handHeart", "handshake", "partyPopper", "cat", "dog"],
-  Работа: ["code", "presentation", "clipboard", "calendar", "rocket", "award"],
-  Дом: ["sofa", "utensils", "chefHat", "shirt", "wrench", "cart", "car", "flower"],
-  Творчество: ["palette", "guitar", "film", "headphones", "scissors", "penTool"],
-  Учёба: ["languages", "library", "notebook", "microscope", "puzzle"],
-  Деньги: ["piggyBank", "banknote", "trendUp", "receipt", "gem"],
-  Отдых: ["tent", "map", "ticket", "bike", "palm", "waves"],
+  Health: ["stethoscope", "pill", "brain", "droplet", "footprints", "salad"],
+  People: ["baby", "handHeart", "handshake", "partyPopper", "cat", "dog"],
+  Work: ["code", "presentation", "clipboard", "calendar", "rocket", "award"],
+  Home: ["sofa", "utensils", "chefHat", "shirt", "wrench", "cart", "car", "flower"],
+  Creativity: ["palette", "guitar", "film", "headphones", "scissors", "penTool"],
+  Study: ["languages", "library", "notebook", "microscope", "puzzle"],
+  Money: ["piggyBank", "banknote", "trendUp", "receipt", "gem"],
+  Leisure: ["tent", "map", "ticket", "bike", "palm", "waves"],
 };

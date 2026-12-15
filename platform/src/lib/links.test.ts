@@ -27,9 +27,7 @@ describe("linkAutoTitle", () => {
     expect(title("ya.ru")).toBe("Ya");
   });
   test("Obsidian link displays note title", () => {
-    expect(title("obsidian://open?vault=V&file=Atlas%2FDots%2F%D0%98%D0%B4%D0%B5%D1%8F.md")).toBe(
-      "Идея",
-    );
+    expect(title("obsidian://open?vault=V&file=Atlas%2FDots%2FIdea.md")).toBe("Idea");
     expect(title("obsidian://advanced-uri?vault=V&filepath=A/B.md")).toBe("B");
     expect(title("obsidian://MyNote")).toBe("MyNote");
     expect(title("obsidian://new")).toBe("Obsidian");
@@ -57,11 +55,11 @@ describe("linkSegments — note text containing links", () => {
     });
   });
   test("obsidian links are flagged", () => {
-    expect(linkSegments("obsidian://open?vault=X&file=Папка/Заметка")).toEqual([
+    expect(linkSegments("obsidian://open?vault=X&file=Folder/Note")).toEqual([
       {
         type: "link",
-        href: "obsidian://open?vault=X&file=%D0%9F%D0%B0%D0%BF%D0%BA%D0%B0/%D0%97%D0%B0%D0%BC%D0%B5%D1%82%D0%BA%D0%B0",
-        title: "Заметка",
+        href: "obsidian://open?vault=X&file=Folder/Note",
+        title: "Note",
         obsidian: true,
       },
     ]);

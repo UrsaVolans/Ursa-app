@@ -163,14 +163,14 @@ export type UiIconName = keyof typeof UI_ICONS;
 
 /** Prototype icon groups — kept verbatim and verified by test. */
 export const PROTO_ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] = [
-  ["Здоровье", ["leaf", "heart", "bed", "apple", "dumbbell", "moon"]],
-  ["Люди", ["people", "smile", "chat", "gift", "phone", "paw"]],
-  ["Работа", ["case", "laptop", "chart", "target", "pen", "star"]],
-  ["Дом", ["home", "sprout", "key", "cup"]],
-  ["Творчество", ["brush", "music", "camera", "video"]],
-  ["Учёба", ["book", "cap", "bulb", "globe"]],
-  ["Деньги", ["coin", "wallet", "card"]],
-  ["Отдых", ["sun", "plane", "mountain", "game"]],
+  ["Health", ["leaf", "heart", "bed", "apple", "dumbbell", "moon"]],
+  ["People", ["people", "smile", "chat", "gift", "phone", "paw"]],
+  ["Work", ["case", "laptop", "chart", "target", "pen", "star"]],
+  ["Home", ["home", "sprout", "key", "cup"]],
+  ["Creativity", ["brush", "music", "camera", "video"]],
+  ["Study", ["book", "cap", "bulb", "globe"]],
+  ["Money", ["coin", "wallet", "card"]],
+  ["Leisure", ["sun", "plane", "mountain", "game"]],
 ];
 
 export { LUCIDE_ICONS };

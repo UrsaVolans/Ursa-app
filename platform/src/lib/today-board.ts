@@ -10,7 +10,7 @@ import { currentOccurrence, type RepeatRule, repeatShownOn, repeatStateOn } from
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
-export const PARTS = ["Утро", "День", "Вечер", "Любое время"] as const;
+export const PARTS = ["Morning", "Day", "Evening", "Anytime"] as const;
 
 /** "Заметки" (Notes) — shows day notes instead of tasks and habits (Variant 2). */
 export type DayFilter = "all" | "tasks" | "habits" | "notes";
@@ -339,7 +339,7 @@ export function groupsFor(
       .sort((a, b) => rk(a.rec.id) - rk(b.rec.id))
       .map((x) => ({
         key: x.rec.id,
-        title: x.rec.title || "Без названия",
+        title: x.rec.title || "Untitled",
         sphere: mode === "spheres" ? (x.rec as BoardSphere) : null,
         icon: mode === "projects" ? ("project" as const) : undefined,
         projectIcon: mode === "projects" ? ((x.rec as BoardProject).icon ?? null) : null,
@@ -349,7 +349,7 @@ export function groupsFor(
 
     out.push({
       key: "none",
-      title: mode === "spheres" ? "Без сферы" : "Без проекта",
+      title: mode === "spheres" ? "No sphere" : "No project",
       icon: "none",
       items: none,
       add: {},
@@ -361,14 +361,14 @@ export function groupsFor(
     return [
       {
         key: "now",
-        title: "Сейчас",
+        title: "Now",
         icon: "now",
         items: items.filter((t) => itemNowOn(t, day) && !itemDoneOn(t, day, marks)),
         add: { now: true },
       },
       {
         key: "later",
-        title: "Потом",
+        title: "Later",
         icon: "later",
         items: items.filter((t) => !itemNowOn(t, day) || itemDoneOn(t, day, marks)),
         add: {},
@@ -439,7 +439,7 @@ export type OrphanSpend = {
   taskId: string;
   title: string;
   minutes: number;
-  reason: "перенесено" | "без даты" | "удалено" | "отменено" | "проект неактивен";
+  reason: "moved" | "no date" | "deleted" | "cancelled" | "project inactive";
 };
 
 function orphanReason(
@@ -447,12 +447,12 @@ function orphanReason(
   day: Day,
   projects: ReadonlyMap<string, BoardProject>,
 ): OrphanSpend["reason"] | null {
-  if (!task) return "удалено";
-  if (task.deletedAt) return "удалено";
-  if (task.status === "cancelled") return "отменено";
-  if (isInactiveTask(task, projects)) return "проект неактивен";
-  if (!task.date) return "без даты";
-  if (task.date !== day) return "перенесено";
+  if (!task) return "deleted";
+  if (task.deletedAt) return "deleted";
+  if (task.status === "cancelled") return "cancelled";
+  if (isInactiveTask(task, projects)) return "project inactive";
+  if (!task.date) return "no date";
+  if (task.date !== day) return "moved";
   return null;
 }
 
@@ -482,10 +482,10 @@ export function dayTotal(
         bySp.set(sid, (bySp.get(sid) || 0) + e.minutes);
       }
     } else {
-      const reason = orphanReason(t, day, projects) ?? "удалено";
+      const reason = orphanReason(t, day, projects) ?? "deleted";
       orphans.push({
         taskId: e.taskId,
-        title: t?.title?.trim() || "Без названия",
+        title: t?.title?.trim() || "Untitled",
         minutes: e.minutes,
         reason,
       });
