@@ -30,7 +30,7 @@ export function DayTotal({
   return (
     <div data-slot="total">
       <p data-slot="total-big">{fmtMin(total)}</p>
-      <small>за день</small>
+      <small>for the day</small>
       {bySphere.map((sp) => (
         <div key={sp.id} data-slot="bysp">
           <i style={{ background: sp.color }} aria-hidden="true" />
@@ -39,7 +39,7 @@ export function DayTotal({
         </div>
       ))}
       {orphans.length ? (
-        <div data-slot="orphans" aria-label="Время по делам вне списка дня">
+        <div data-slot="orphans" aria-label="Time on tasks outside the day list">
           {orphans.map((o) => (
             <div key={o.taskId + o.reason} data-slot="orphan">
               <span data-slot="orphan-title">{o.title}</span>

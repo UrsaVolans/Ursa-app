@@ -63,7 +63,7 @@ export function DayStrip({
 
   return (
     <div data-slot="days-frame">
-      <div ref={boxRef} data-slot="days" role="group" aria-label="Дни недели" onScroll={onScroll}>
+      <div ref={boxRef} data-slot="days" role="group" aria-label="Weekdays" onScroll={onScroll}>
         {weeks.map((weekMon) => (
           <div key={weekMon} data-slot="week" className="week">
             {Array.from({ length: 7 }, (_, i) => {

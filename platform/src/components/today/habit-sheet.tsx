@@ -82,7 +82,7 @@ export function HabitSheet({
   const open = !!target;
   if (!target) {
     return (
-      <Sheet open={false} onOpenChange={onOpenChange} title="Привычка">
+      <Sheet open={false} onOpenChange={onOpenChange} title="Habit">
         {null}
       </Sheet>
     );
@@ -215,7 +215,7 @@ function HabitSheetBody({
   }, [projectsQ.data, projectId, target.day]);
 
   const projectTitle =
-    (projectId && projects.find((p) => p.id === projectId)?.title) || "Без проекта";
+    (projectId && projects.find((p) => p.id === projectId)?.title) || "No project";
 
   const showKindSwitch = target.mode === "new" && target.fromToday;
   const close = () => onOpenChange(false);
@@ -224,11 +224,11 @@ function HabitSheetBody({
     // Read values directly from DOM inputs: Playwright fill can race ahead of React state.
     const trimmed = (titleRef.current?.value ?? title).trim();
     if (!trimmed) {
-      toast("Нужно название");
+      toast("Title required");
       return;
     }
     if (!weekdays.size) {
-      toast("Выбери хотя бы один день недели");
+      toast("Pick at least one weekday");
       return;
     }
     const goalVal = goalRef.current?.value ?? goal;
@@ -238,7 +238,7 @@ function HabitSheetBody({
     if (kind !== "yesno") {
       goalNum = Number(String(goalVal).replace(",", "."));
       if (!(goalNum > 0) || !Number.isFinite(goalNum)) {
-        toast("Цель — число больше нуля");
+        toast("Goal must be a number greater than zero");
         return;
       }
     }
@@ -246,11 +246,11 @@ function HabitSheetBody({
     const stepNum = Number(stepRaw);
     const stepUsed = kind !== "yesno" && stepRaw !== "";
     if (stepUsed && (!(stepNum >= 0) || !Number.isFinite(stepNum))) {
-      toast("Шаг тапа — число");
+      toast("Tap step must be a number");
       return;
     }
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud offline (${cloud.reason}) — not saving`);
       return;
     }
     if (busy) return;
@@ -295,17 +295,17 @@ function HabitSheetBody({
       });
       if (!res.ok) {
         if (res.code === "conflict") toast(CONFLICT_TEXT);
-        else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+        else toast(`Could not save: record (code: ${res.code})`);
         await qc.invalidateQueries({ queryKey: collectionQuery("habits").queryKey });
         return;
       }
       await qc.invalidateQueries({ queryKey: collectionQuery("habits").queryKey });
       close();
       onSaved?.();
-      toast(editing ? "Сохранено" : "Привычка добавлена 🌱");
+      toast(editing ? "Saved" : "Habit added 🌱");
     } catch (e) {
       console.error(e);
-      toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+      toast(`Could not save: record (code: ${errorCode(e)})`);
     } finally {
       setBusy(false);
     }
@@ -315,24 +315,24 @@ function HabitSheetBody({
     if (!editing) return;
     close();
     const ok = await confirm({
-      title: `Удалить «${editing.title || ""}»?`,
-      text: "Привычка уйдёт из списка. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
+      title: `Delete “${editing.title || ""}”?`,
+      text: "The habit will leave the list. Restore from backup or a file.",
+      yes: "Delete",
       danger: true,
     });
     if (!ok) return;
     habitsRec.remove(editing.id);
     onSaved?.();
-    toast("Привычка удалена");
+    toast("Habit deleted");
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Привычка" : "Новая привычка"}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Habit" : "New habit"}>
       <div data-slot="habit-ed">
         {showKindSwitch ? (
           <div className="mb-sp-7" data-slot="kindsw">
             <Segmented
-              label="Что создать"
+              label="What to create"
               value="habit"
               onChange={(v) => {
                 const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
@@ -349,16 +349,16 @@ function HabitSheetBody({
           id="hbName"
           maxLength={80}
           autoComplete="off"
-          placeholder="Название привычки"
+          placeholder="Habit name"
           enterKeyHint="done"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           autoFocus={!editing}
         />
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Направление</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Direction</p>
         <Segmented
-          label="Направление"
+          label="Direction"
           value={dir}
           onChange={(v) => setDir(v)}
           options={(Object.keys(HABIT_DIRS) as HabitDir[]).map((k) => ({
@@ -367,9 +367,9 @@ function HabitSheetBody({
           }))}
         />
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Как считать</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">How to count</p>
         {/* No mb: gap to next label/row comes solely from its mt or .hm padding */}
-        <div className="flex flex-wrap gap-sp-4" role="radiogroup" aria-label="Тип привычки">
+        <div className="flex flex-wrap gap-sp-4" role="radiogroup" aria-label="Habit type">
           {(Object.keys(HABIT_KINDS) as HabitKind[]).map((k) => (
             <button
               key={k}
@@ -391,7 +391,7 @@ function HabitSheetBody({
 
         {kind !== "yesno" ? (
           <div data-slot="hm-row">
-            <span data-slot="hml">{dir === "quit" ? "Не больше в день" : "Цель на день"}</span>
+            <span data-slot="hml">{dir === "quit" ? "Max per day" : "Daily goal"}</span>
             <input
               ref={goalRef}
               data-slot="hbnum"
@@ -401,13 +401,13 @@ function HabitSheetBody({
               min={0}
               step="any"
               placeholder="0"
-              aria-label="Цель на день"
+              aria-label="Daily goal"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
             />
             {/* Empty small tag with amount matches #hbUnitFix: gap+margin give 16px before unit */}
             <small className="text-tiny">
-              {kind === "time" ? "мин" : kind === "count" ? "раз" : ""}
+              {kind === "time" ? "min" : kind === "count" ? "times" : ""}
             </small>
             {kind === "amount" ? (
               <input
@@ -416,8 +416,8 @@ function HabitSheetBody({
                 className="hbunit"
                 maxLength={20}
                 autoComplete="off"
-                placeholder="Единица: км, л, шаги…"
-                aria-label="Единица"
+                placeholder="Unit: km, L, steps…"
+                aria-label="Unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
               />
@@ -427,7 +427,7 @@ function HabitSheetBody({
 
         {kind !== "yesno" ? (
           <div data-slot="hm-row">
-            <span data-slot="hml">Один тап добавляет</span>
+            <span data-slot="hml">One tap adds</span>
             <input
               ref={stepRef}
               data-slot="hbnum"
@@ -437,27 +437,27 @@ function HabitSheetBody({
               min={0}
               step="any"
               placeholder="—"
-              aria-label="Шаг тапа"
+              aria-label="Tap step"
               value={step}
               onChange={(e) => setStep(e.target.value)}
             />
             <small className="text-tiny">
-              {kind === "time" ? "мин" : kind === "count" ? "раз" : unit.trim()}
+              {kind === "time" ? "min" : kind === "count" ? "times" : unit.trim()}
             </small>
           </div>
         ) : null}
         {kind === "amount" ? (
           <p className="mt-sp-3 mb-sp-5 text-small text-ink3">
-            Пусто — тап по значению открывает ввод числа
+            Empty — tap the value to enter a number
           </p>
         ) : null}
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Дни недели</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Weekdays</p>
         <div
           data-slot="wdays"
           className="grid grid-cols-7 gap-sp-3"
           role="group"
-          aria-label="Дни недели"
+          aria-label="Weekdays"
         >
           {WEEKDAYS_SHORT.map((n, i) => (
             <button
@@ -482,7 +482,7 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Часть дня</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Part of day</p>
         <div className="flex flex-wrap gap-sp-4">
           {PART_KEYS.map((k) => (
             <button
@@ -501,15 +501,15 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Цвет</p>
-        <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Color</p>
+        <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Color">
           {SPHERE_COLORS.map((c) => (
             <button
               key={c}
               type="button"
               role="radio"
               aria-checked={c === color}
-              aria-label={`Цвет ${c}`}
+              aria-label={`Color ${c}`}
               data-c={c}
               className={cn("size-btn-m rounded-pill", c === color && "shadow-swatch")}
               style={{ background: c }}
@@ -518,7 +518,7 @@ function HabitSheetBody({
           ))}
         </div>
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Сферы</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Spheres</p>
         <div className="flex flex-wrap gap-sp-4">
           {spheresLive.map((sp) => (
             <button
@@ -554,13 +554,13 @@ function HabitSheetBody({
           onClick={() => setInBalance(!balanceOn)}
         >
           <span>
-            Учитывать в балансе
-            <small>Выключите для привычек-обязанностей, например таблеток</small>
+            Include in balance
+            <small>Turn off for duty habits, e.g. medication</small>
           </span>
           <i data-slot="sw" aria-hidden="true" />
         </button>
 
-        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Проект</p>
+        <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Project</p>
         <div className="flex flex-wrap gap-sp-4">
           <label
             data-slot="datechip"
@@ -573,15 +573,15 @@ function HabitSheetBody({
             <span>{projectTitle}</span>
             <span aria-hidden="true">▾</span>
             <select
-              aria-label="Проект"
+              aria-label="Project"
               className="absolute inset-0 cursor-pointer opacity-0"
               value={projectId ?? ""}
               onChange={(e) => setProjectId(e.target.value || null)}
             >
-              <option value="">Без проекта</option>
+              <option value="">No project</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title || "Без названия"}
+                  {p.title || "Untitled"}
                 </option>
               ))}
             </select>
@@ -598,8 +598,8 @@ function HabitSheetBody({
             onClick={() => setArchived((a) => !a)}
           >
             <span>
-              В архив
-              <small>Не показывается среди привычек, история остаётся</small>
+              Archive
+              <small>Hidden from habits list; history remains</small>
             </span>
             <i data-slot="sw" aria-hidden="true" />
           </button>
@@ -608,11 +608,11 @@ function HabitSheetBody({
         <div className="mt-sp-8 flex gap-sp-5">
           {editing ? (
             <Button variant="danger" className="flex-1" onClick={() => void onDelete()}>
-              Удалить
+              Delete
             </Button>
           ) : null}
           <Button className="flex-1" onClick={() => void onSave()}>
-            Сохранить
+            Save
           </Button>
         </div>
       </div>

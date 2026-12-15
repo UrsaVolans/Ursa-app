@@ -91,8 +91,8 @@ export function TodayGroups({
     return (
       <div data-slot="parts" data-mode={mode}>
         <div data-slot="part">
-          <p data-slot="nowhint">На этот день привычек нет</p>
-          <AddButton onClick={() => onNewHabit({ part: "any" })}>Добавить привычку</AddButton>
+          <p data-slot="nowhint">No habits scheduled for this day</p>
+          <AddButton onClick={() => onNewHabit({ part: "any" })}>Add habit</AddButton>
         </div>
       </div>
     );
@@ -105,7 +105,7 @@ export function TodayGroups({
         const doneTotal = g.items.filter((t) => itemDoneForCount(t, day, habitMarks)).length;
         const isClosed = !!closed[g.key];
         const canCollapse = !!g.chev;
-        const addLabel = habitOnly ? `Добавить привычку в «${g.title}»` : `Добавить в «${g.title}»`;
+        const addLabel = habitOnly ? `Add habit to “${g.title}”` : `Add to “${g.title}”`;
         const onAdd = () => (habitOnly ? onNewHabit(g.add) : onNewTask(g.add));
 
         return (
@@ -181,7 +181,7 @@ export function TodayGroups({
                 </div>
                 {g.key === "now" && !g.items.length ? (
                   <p data-slot="nowhint">
-                    Перетащи сюда 1–3 {habitOnly ? "привычки" : "дела"} из «Потом»
+                    Drag 1–3 {habitOnly ? "habits" : "tasks"} here from “Later”
                   </p>
                 ) : null}
               </>

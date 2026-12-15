@@ -1,7 +1,7 @@
-// "Повторять задачу" (Repeat task, #84) — inside task sheet via "Повторять" in the "…" menu.
+// "Repeat task" (#84) — inside task sheet via "Repeat" in the "…" menu.
 // Design: full-width pills with an icon on the left and a check mark on the selected one,
-// plus "Готово" (Done). Below simple presets is "Настроить…" (Custom…): every N, weekdays, month day, end.
-// Selection is not persisted immediately; it returns to the task sheet and saves with its "Готово" button.
+// plus "Done". Below simple presets is "Custom…": every N, weekdays, month day, end.
+// Selection is not persisted immediately; it returns to the task sheet and saves with its "Done" button.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
@@ -26,16 +26,16 @@ import { cn } from "~/lib/utils";
 type End = "never" | "until" | "count";
 
 const UNITS: { value: RepeatUnit; label: string }[] = [
-  { value: "day", label: "Дни" },
-  { value: "week", label: "Недели" },
-  { value: "month", label: "Месяцы" },
-  { value: "year", label: "Годы" },
+  { value: "day", label: "Days" },
+  { value: "week", label: "Weeks" },
+  { value: "month", label: "Months" },
+  { value: "year", label: "Years" },
 ];
 
 const ENDS: { value: End; label: string }[] = [
-  { value: "never", label: "Никогда" },
-  { value: "until", label: "До даты" },
-  { value: "count", label: "N раз" },
+  { value: "never", label: "Never" },
+  { value: "until", label: "Until date" },
+  { value: "count", label: "N times" },
 ];
 
 const PRESET_ICONS: Record<RepeatPreset, UiIconName> = {
@@ -115,18 +115,18 @@ export function RepeatPicker({
     <div data-slot="repeat-ed">
       <div className="mb-sp-7 flex items-center gap-sp-5">
         <h3 data-grab className="m-0 flex-1 text-h2 font-extrabold">
-          Повторять задачу
+          Repeat task
         </h3>
         <Button
           type="button"
           className="min-h-btn-m w-auto bg-sel px-sp-7"
           onClick={() => onDone(rule ? cleanRule(rule) : null)}
         >
-          Готово
+          Done
         </Button>
       </div>
 
-      <div role="radiogroup" aria-label="Как повторять" className="flex flex-col gap-sp-4">
+      <div role="radiogroup" aria-label="How to repeat" className="flex flex-col gap-sp-4">
         {REPEAT_PRESETS.map(([key, label]) => (
           <button
             key={key}
@@ -149,14 +149,14 @@ export function RepeatPicker({
           onClick={openCustom}
         >
           <Icon name="settings" size={20} />
-          <span className="flex-1">Настроить…</span>
+          <span className="flex-1">Custom…</span>
           {custom ? <Icon name="check" size={18} stroke={2.4} /> : null}
         </button>
       </div>
 
       {custom ? (
         <div data-slot="repeat-custom" className="mt-sp-7">
-          <p className="mb-sp-5 text-small text-ink2">Каждые</p>
+          <p className="mb-sp-5 text-small text-ink2">Every</p>
           <div data-slot="hm-row">
             <input
               data-slot="hbnum"
@@ -165,7 +165,7 @@ export function RepeatPicker({
               inputMode="numeric"
               min={1}
               max={REPEAT_MAX_EVERY}
-              aria-label="Каждые"
+              aria-label="Every"
               value={every}
               onChange={(e) => {
                 setEvery(e.target.value);
@@ -174,12 +174,12 @@ export function RepeatPicker({
               }}
             />
           </div>
-          <Segmented label="Единица повтора" value={base.unit} onChange={setUnit} options={UNITS} />
+          <Segmented label="Repeat unit" value={base.unit} onChange={setUnit} options={UNITS} />
 
           {base.unit === "week" ? (
             <>
-              <p className="mt-sp-6 mb-sp-5 text-small text-ink2">Дни недели</p>
-              <div className="grid grid-cols-7 gap-sp-3" role="group" aria-label="Дни недели">
+              <p className="mt-sp-6 mb-sp-5 text-small text-ink2">Weekdays</p>
+              <div className="grid grid-cols-7 gap-sp-3" role="group" aria-label="Weekdays">
                 {WEEKDAYS_SHORT.map((n, i) => (
                   <button
                     key={n}
@@ -200,7 +200,7 @@ export function RepeatPicker({
 
           {base.unit === "month" ? (
             <div data-slot="hm-row" className="mt-sp-6">
-              <span data-slot="hml">Число месяца</span>
+              <span data-slot="hml">Day of month</span>
               <input
                 data-slot="hbnum"
                 className="hbnum"
@@ -208,7 +208,7 @@ export function RepeatPicker({
                 inputMode="numeric"
                 min={1}
                 max={31}
-                aria-label="Число месяца"
+                aria-label="Day of month"
                 value={monthDay}
                 onChange={(e) => {
                   setMonthDay(e.target.value);
@@ -219,13 +219,13 @@ export function RepeatPicker({
             </div>
           ) : null}
 
-          <p className="mt-sp-6 mb-sp-5 text-small text-ink2">Конец повтора</p>
-          <Segmented label="Конец повтора" value={end} onChange={setEnd} options={ENDS} />
+          <p className="mt-sp-6 mb-sp-5 text-small text-ink2">End repeat</p>
+          <Segmented label="End repeat" value={end} onChange={setEnd} options={ENDS} />
           {end === "until" ? (
             <Input
               type="date"
               className="mt-sp-5"
-              aria-label="До даты"
+              aria-label="Until date"
               min={day}
               value={base.until ?? ""}
               onChange={(e) => patch({ until: e.target.value || day, count: null })}
@@ -233,7 +233,7 @@ export function RepeatPicker({
           ) : null}
           {end === "count" ? (
             <div data-slot="hm-row" className="mt-sp-5">
-              <span data-slot="hml">Сколько раз</span>
+              <span data-slot="hml">How many times</span>
               <input
                 data-slot="hbnum"
                 className="hbnum"
@@ -241,7 +241,7 @@ export function RepeatPicker({
                 inputMode="numeric"
                 min={1}
                 max={REPEAT_MAX_COUNT}
-                aria-label="Сколько раз"
+                aria-label="How many times"
                 value={count}
                 onChange={(e) => {
                   setCount(e.target.value);

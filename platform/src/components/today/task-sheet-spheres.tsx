@@ -39,7 +39,7 @@ export function SpheresBlock({
 }) {
   return (
     <>
-      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Сферы</p>
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Spheres</p>
       <div data-slot="chips" className="flex flex-wrap gap-sp-4">
         {visible.map((id) => {
           const sp = sphereById.get(id)!;
@@ -68,7 +68,7 @@ export function SpheresBlock({
             className="min-h-btn-m rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
             onClick={onShowAll}
           >
-            ещё…
+            more…
           </button>
         ) : null}
         {allOpen && liveIds.some((id) => !shown.has(id)) ? (
@@ -78,11 +78,11 @@ export function SpheresBlock({
             className="min-h-btn-m rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
             onClick={onCollapse}
           >
-            свернуть
+            collapse
           </button>
         ) : null}
         {!liveIds.length ? (
-          <p className="m-0 text-small text-ink2">Сфер пока нет — дело попадёт во входящие</p>
+          <p className="m-0 text-small text-ink2">No spheres yet — task goes to Inbox</p>
         ) : null}
       </div>
     </>
@@ -109,7 +109,7 @@ export function ProjectBlock({
 }) {
   return (
     <>
-      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Проект</p>
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Project</p>
       <div data-slot="task-project" className="relative">
         <Menu>
           <MenuTrigger asChild>
@@ -124,14 +124,14 @@ export function ProjectBlock({
             >
               <Icon name="navProjects" size={20} />
               <span className="truncate">
-                {project ? project.title.trim() || "Без названия" : "Без проекта"}
+                {project ? project.title.trim() || "Untitled" : "No project"}
               </span>
               <span aria-hidden="true">⌄</span>
             </button>
           </MenuTrigger>
-          <MenuContent label="Проект дела" size="s" align="start">
+          <MenuContent label="Task project" size="s" align="start">
             <MenuRadioGroup value={projectId ?? ""} onValueChange={onChange}>
-              <MenuRadioItem value="">Без проекта</MenuRadioItem>
+              <MenuRadioItem value="">No project</MenuRadioItem>
               {projects.map((p) => {
                 const sps = projectSphereIds(p.id)
                   .map((id) => sphereById.get(id))
@@ -139,7 +139,7 @@ export function ProjectBlock({
                 return (
                   <MenuRadioItem key={p.id} value={p.id}>
                     <span className="flex flex-col">
-                      <span>{p.title.trim() || "Без названия"}</span>
+                      <span>{p.title.trim() || "Untitled"}</span>
                       {sps.length ? <small>{sps.map((s) => s!.title).join(" · ")}</small> : null}
                     </span>
                   </MenuRadioItem>

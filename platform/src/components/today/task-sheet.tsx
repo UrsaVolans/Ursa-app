@@ -107,7 +107,7 @@ export function TaskSheet({
 
   return (
     <SheetFrame open={open} onOpenChange={onOpenChange}>
-      <Dialog.Title data-slot="sheet-title-hidden">Дело</Dialog.Title>
+      <Dialog.Title data-slot="sheet-title-hidden">Task</Dialog.Title>
       {open && target ? (
         <TaskSheetForm
           key={formKey}
@@ -325,7 +325,7 @@ function TaskSheetForm({
       {showKind ? (
         <div className="mb-sp-7" data-slot="kindsw">
           <Segmented
-            label="Что создать"
+            label="What to create"
             value={kind}
             onChange={(v) => {
               const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
@@ -352,7 +352,7 @@ function TaskSheetForm({
         <span className="flex-1" />
         <Round
           size="sm"
-          aria-label="Во входящие"
+          aria-label="To Inbox"
           aria-pressed={!spheres.size && !projectId}
           onClick={() => {
             setSpheres(new Set());
@@ -365,32 +365,30 @@ function TaskSheetForm({
         {editing ? (
           <Menu>
             <MenuTrigger asChild>
-              <Round size="sm" aria-label="Ещё" aria-haspopup="menu">
+              <Round size="sm" aria-label="More" aria-haspopup="menu">
                 <Icon name="more" size={20} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="Ещё" size="s" align="end">
+            <MenuContent label="More" size="s" align="end">
               {canSetNext ? (
                 <MenuItem onSelect={() => onNextStep()}>
                   <Icon name="flag" size={20} />
-                  <span>
-                    {isNextStep ? "Убрать из следующего шага" : "Сделать следующим шагом"}
-                  </span>
+                  <span>{isNextStep ? "Remove from next step" : "Make next step"}</span>
                 </MenuItem>
               ) : null}
               <MenuItem onSelect={() => setView("repeat")}>
                 <Icon name="repeat" size={20} />
-                <span>Повторять</span>
+                <span>Repeat</span>
               </MenuItem>
               {!series || day <= now ? (
                 <MenuItem onSelect={() => void onTomorrow()}>
                   <Icon name="tomorrow" size={20} />
-                  <span>{series ? "Перенести этот раз на завтра" : "Перенести на завтра"}</span>
+                  <span>{series ? "Move this occurrence to tomorrow" : "Move to tomorrow"}</span>
                 </MenuItem>
               ) : null}
               <MenuItem danger onSelect={() => void onDelete()}>
                 <Icon name="trash" size={20} />
-                <span>Удалить</span>
+                <span>Delete</span>
               </MenuItem>
             </MenuContent>
           </Menu>
@@ -401,7 +399,7 @@ function TaskSheetForm({
           disabled={busy}
           onClick={() => void onSave()}
         >
-          Готово
+          Done
         </Button>
       </div>
 
@@ -411,7 +409,7 @@ function TaskSheetForm({
 
       <Input
         ref={titleRef}
-        placeholder="Что сделать?"
+        placeholder="What to do?"
         maxLength={200}
         autoComplete="off"
         enterKeyHint="done"
@@ -425,7 +423,7 @@ function TaskSheetForm({
         }}
       />
       <Textarea
-        placeholder="Заметка — ссылка, подробности…"
+        placeholder="Note — link, details…"
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />

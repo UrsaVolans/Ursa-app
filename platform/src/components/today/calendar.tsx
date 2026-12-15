@@ -198,7 +198,7 @@ function CalendarPanel({
       data-no-ptr=""
       role="dialog"
       aria-modal="true"
-      aria-label="Календарь"
+      aria-label="Calendar"
       tabIndex={-1}
       onTransitionEnd={(e) => {
         if (e.target === e.currentTarget && e.propertyName === "transform" && phase === "leave")
@@ -210,7 +210,7 @@ function CalendarPanel({
         <div data-slot="sky">
           <div data-slot="top">
             <h1>{topMonth.slice(0, 4)}</h1>
-            <Round aria-label="Сегодня" onClick={onToday}>
+            <Round aria-label="Today" onClick={onToday}>
               <Icon name="navToday" size={22} />
             </Round>
           </div>

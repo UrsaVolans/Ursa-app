@@ -70,11 +70,11 @@ export function HabitCard({
   const aria =
     (habit.dir === "quit" && !counted
       ? slip
-        ? "Снять срыв"
-        : "Отметить срыв"
+        ? "Clear slip"
+        : "Mark slip"
       : done && habit.habitKind === "yesno"
-        ? "Снять отметку"
-        : "Отметить") +
+        ? "Clear mark"
+        : "Mark") +
     ": " +
     countText;
 
@@ -104,9 +104,9 @@ export function HabitCard({
             onOpen();
           }}
         >
-          <span data-slot="tt">{habit.title.trim() || "Без названия"}</span>
+          <span data-slot="tt">{habit.title.trim() || "Untitled"}</span>
           {project && !project.deletedAt ? (
-            <span data-slot="meta">{project.title.trim() || "Без названия"}</span>
+            <span data-slot="meta">{project.title.trim() || "Untitled"}</span>
           ) : null}
           {streak ? <span data-slot="tinfo">{streak}</span> : null}
         </button>
@@ -129,9 +129,9 @@ export function HabitCard({
               data-slot="hminus"
               aria-label={
                 habit.habitKind === "count" && step === 1
-                  ? "Убрать один раз"
-                  : `Убрать ${fmtNum(step)}${
-                      habit.habitKind === "time" ? " мин" : habit.unit ? ` ${habit.unit}` : ""
+                  ? "Remove one time"
+                  : `Remove ${fmtNum(step)}${
+                      habit.habitKind === "time" ? " min" : habit.unit ? ` ${habit.unit}` : ""
                     }`
               }
               onClick={(e) => {
@@ -157,7 +157,7 @@ export function HabitCard({
         </span>
         <span
           data-slot="hweek"
-          aria-label="Прогресс по дням недели"
+          aria-label="Weekday progress"
           onClick={(e) => {
             e.stopPropagation();
             onOpen();

@@ -33,7 +33,7 @@ export function useGroupMode() {
       if (cloud.ok) {
         save({ id: "main", groupMode: v });
       } else {
-        toast(`Режим включён, но в облаке не сохранился (${cloud.reason})`);
+        toast(`Groupings enabled, but cloud save failed (${cloud.reason})`);
       }
     },
     [cloud, save],

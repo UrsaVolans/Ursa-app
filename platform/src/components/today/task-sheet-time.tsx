@@ -44,10 +44,10 @@ export function TimeChips({
         aria-controls="task-time"
         aria-label={
           ready
-            ? `Затрачено ${fmtMin(spent)}, ввести вручную`
+            ? `Spent ${fmtMin(spent)}, enter manually`
             : failed
-              ? "Время не загрузилось"
-              : "Время загружается"
+              ? "Time failed to load"
+              : "Time loading"
         }
         disabled={!ready}
         className={cn(
@@ -93,7 +93,7 @@ export function TimeFields({
         inputMode="numeric"
         min={0}
         max={23}
-        aria-label="Часы"
+        aria-label="Hours"
         data-slot="hm"
         value={Math.floor(spent / 60) || ""}
         onChange={(e) => {
@@ -101,13 +101,13 @@ export function TimeFields({
           setDelta(Math.max(0, h * 60 + (spent % 60)) - baseSpent);
         }}
       />
-      <small className="mr-sp-2 text-ink3">ч</small>
+      <small className="mr-sp-2 text-ink3">h</small>
       <input
         type="number"
         inputMode="numeric"
         min={0}
         max={59}
-        aria-label="Минуты"
+        aria-label="Minutes"
         data-slot="hm"
         value={spent % 60 || ""}
         onChange={(e) => {
@@ -115,7 +115,7 @@ export function TimeFields({
           setDelta(Math.max(0, Math.floor(spent / 60) * 60 + m) - baseSpent);
         }}
       />
-      <small className="text-ink3">мин</small>
+      <small className="text-ink3">min</small>
     </div>
   );
 }

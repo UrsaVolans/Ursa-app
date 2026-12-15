@@ -37,15 +37,15 @@ export function HabitMarkSheet({
 
   if (!h || !day) {
     return (
-      <Sheet open={false} onOpenChange={onOpenChange} title="Привычка">
+      <Sheet open={false} onOpenChange={onOpenChange} title="Habit">
         {null}
       </Sheet>
     );
   }
 
   const step = habitStep({ kind: h.habitKind, step: h.step }) || 1;
-  const unit = h.habitKind === "time" ? "мин" : h.habitKind === "amount" ? h.unit || "" : "раз";
-  const unitShort = h.habitKind === "time" ? "м" : "";
+  const unit = h.habitKind === "time" ? "min" : h.habitKind === "amount" ? h.unit || "" : "times";
+  const unitShort = h.habitKind === "time" ? "m" : "";
   const nowText = habitCount(
     { id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal, unit: h.unit },
     day,
@@ -54,7 +54,7 @@ export function HabitMarkSheet({
 
   const apply = async (next: number) => {
     if (!cloudOk) {
-      toast("Облако не на связи — ничего не сохраняю");
+      toast("Cloud offline — not saving");
       return;
     }
     const ok = await onSave(h.id, day, markPatch({ dir: h.dir, goal: h.goal }, next));
@@ -66,7 +66,7 @@ export function HabitMarkSheet({
   const save = async (add: boolean) => {
     const n = parseInput();
     if (!Number.isFinite(n) || n < 0 || (!add && !n && String(raw).trim() === "")) {
-      toast("Введи число");
+      toast("Enter a number");
       return;
     }
     const next = add ? habitValue(marks, h.id, day) + n : n;
@@ -80,11 +80,11 @@ export function HabitMarkSheet({
         if (!o) setRaw("");
         onOpenChange(o);
       }}
-      title={h.title.trim() || "Привычка"}
+      title={h.title.trim() || "Habit"}
     >
       <div data-slot="habit-mark">
         <p data-slot="datainfo" className="mb-sp-2 text-small text-ink2">
-          Сейчас: {nowText}
+          Now: {nowText}
         </p>
         {/* No mb: only .hm padding-top (--sp-2 = 4px) separates from input, matching prototype */}
         <div className="flex flex-wrap gap-sp-4" data-slot="hm-quick">
@@ -92,7 +92,7 @@ export function HabitMarkSheet({
             [
               [`−${fmtNum(step)}${unitShort}`, -step],
               [`+${fmtNum(step)}${unitShort}`, step],
-              ["Снять", null],
+              ["Clear", null],
             ] as const
           ).map(([label, d]) => (
             <button
@@ -117,7 +117,7 @@ export function HabitMarkSheet({
             min={0}
             step="any"
             placeholder="0"
-            aria-label="Сколько"
+            aria-label="Amount"
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
             onKeyDown={(e) => {
@@ -134,10 +134,10 @@ export function HabitMarkSheet({
         </div>
         <div className="mt-sp-8 flex gap-sp-5">
           <Button className="flex-1" onClick={() => void save(true)}>
-            Добавить
+            Add
           </Button>
           <Button className="flex-1" onClick={() => void save(false)}>
-            Ввести итог
+            Set total
           </Button>
         </div>
       </div>

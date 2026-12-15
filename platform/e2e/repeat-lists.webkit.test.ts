@@ -107,7 +107,7 @@ async function newTask(title: string, date: string, inGarden: boolean) {
   await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(title);
   await page.locator('[data-slot="date-input"]').fill(date);
   if (inGarden) {
-    await page.getByRole("button", { name: copy.today.noProject }).tap();
+    await page.getByRole("button", { name: copy.taskSheet.noProject }).tap();
     await page.getByRole("menuitemradio", { name: new RegExp(copy.seed.projects.garden) }).tap();
   }
   await save();

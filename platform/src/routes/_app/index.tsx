@@ -122,7 +122,7 @@ function Today() {
 
   return (
     <section
-      aria-label="Сегодня"
+      aria-label="Today"
       data-slot="today-screen"
       data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
       inert={calendar.phase !== "closed"}
@@ -196,7 +196,7 @@ function Today() {
                 <Pill asChild className="text-ink no-underline">
                   <Link to="/habits" data-all-habits="">
                     <Icon name="repeat" size={18} stroke={2} />
-                    Все привычки
+                    All habits
                   </Link>
                 </Pill>
               </div>

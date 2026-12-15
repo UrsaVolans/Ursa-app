@@ -18,9 +18,9 @@ import { newId } from "~/lib/id";
 export type CreateKind = "task" | "habit" | "note";
 
 export const CREATE_KINDS: { value: CreateKind; label: string }[] = [
-  { value: "task", label: "Дело" },
-  { value: "habit", label: "Привычка" },
-  { value: "note", label: "Заметка" },
+  { value: "task", label: "Task" },
+  { value: "habit", label: "Habit" },
+  { value: "note", label: "Note" },
 ];
 
 /** Draft values from the task or habit sheet, preserved when switching back. */
@@ -49,8 +49,8 @@ export function DayLogs({
   const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
   if (hidden || !logs.length) return null;
   return (
-    <section data-slot="daylogs" aria-label="Заметки дня">
-      <p data-slot="daylogs-title">Заметки дня</p>
+    <section data-slot="daylogs" aria-label="Day notes">
+      <p data-slot="daylogs-title">Day notes</p>
       {logs.map((l) => (
         <button key={l.id} type="button" data-slot="daylog" onClick={() => onOpen(l.id)}>
           <span data-slot="daylog-time">{l.time}</span>
@@ -80,10 +80,10 @@ export function DayNotesList({
       <div data-slot="part" data-g="notes">
         <div data-slot="parthead">
           <h2>
-            ЗАМЕТКИ ДНЯ
+            DAY NOTES
             <span data-slot="count">{logs.length || ""}</span>
           </h2>
-          <Round size="m" data-slot="part-new" aria-label="Новая заметка" onClick={onNew}>
+          <Round size="m" data-slot="part-new" aria-label="New note" onClick={onNew}>
             <Icon name="plus" size={18} stroke={2} />
           </Round>
         </div>
@@ -107,7 +107,7 @@ export function DayNotesList({
             ))}
           </div>
         ) : (
-          <p data-slot="nowhint">Заметок за этот день нет — добавь через «+»</p>
+          <p data-slot="nowhint">No notes for this day — add with “+”</p>
         )}
       </div>
     </div>
@@ -127,7 +127,7 @@ export function DayLogSheet({
   const open = target !== null;
   const editing = target?.mode === "edit";
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Заметка" : "Новая заметка"}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Note" : "New note"}>
       {target ? (
         <DayLogForm
           key={target.mode === "edit" ? `edit:${target.id}` : `new:${target.day}`}
@@ -170,11 +170,11 @@ function DayLogForm({
     if (empty) return;
     if (target.mode === "new") {
       logs.save({ id: newId(), day: target.day, time: clockTime(), text: text.trim() });
-      toast("Заметка добавлена");
+      toast("Note added");
     } else if (editing) {
       if (text.trim() !== editing.text) {
         logs.save({ id: editing.id, text: text.trim() });
-        toast("Сохранено");
+        toast("Saved");
       }
     }
     onClose();
@@ -187,9 +187,9 @@ function DayLogForm({
     onClose();
     const { day, time, text: was } = editing;
     logs.remove(editing.id);
-    toast("Заметка удалена", {
+    toast("Note deleted", {
       action: {
-        label: "Вернуть",
+        label: "Restore",
         run: () => logs.save({ id: newId(), day, time, text: was }),
       },
     });
@@ -200,7 +200,7 @@ function DayLogForm({
       {target.mode === "new" && onSwitchKind ? (
         <div className="mb-sp-7" data-slot="kindsw">
           <Segmented
-            label="Что создать"
+            label="What to create"
             value="note"
             onChange={(v) => {
               if (v === "note") return;
@@ -223,14 +223,14 @@ function DayLogForm({
           </p>
           <Menu>
             <MenuTrigger asChild>
-              <Round size="sm" aria-label="Ещё" aria-haspopup="menu">
+              <Round size="sm" aria-label="More" aria-haspopup="menu">
                 <Icon name="more" size={20} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="Ещё" size="s" align="end">
+            <MenuContent label="More" size="s" align="end">
               <MenuItem danger onSelect={onDelete}>
                 <Icon name="trash" size={20} />
-                <span>Удалить</span>
+                <span>Delete</span>
               </MenuItem>
             </MenuContent>
           </Menu>
@@ -240,15 +240,15 @@ function DayLogForm({
       <Textarea
         ref={textRef}
         rows={3}
-        placeholder="Заметка"
+        placeholder="Note"
         maxLength={2000}
-        aria-label="Текст заметки"
+        aria-label="Note text"
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
 
       <Button className="mt-sp-5 w-full" disabled={empty} onClick={onSave}>
-        Готово
+        Done
       </Button>
     </div>
   );
