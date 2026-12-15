@@ -13,9 +13,6 @@ const EXCLUDED = new Set(["support/copy.ts", "support/language-ratchet.test.ts"]
 // Remove files from this set as each stage completes; the ratchet fails if a clean file stays listed.
 const ALLOWLIST = new Set([
   "diary.webkit.test.ts",
-  "habit-page.webkit.test.ts",
-  "habits-list.webkit.test.ts",
-  "habits.webkit.test.ts",
   "milestones.webkit.test.ts",
   "project-notes.webkit.test.ts",
   "project-screen.webkit.test.ts",
