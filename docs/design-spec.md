@@ -5,10 +5,10 @@
 
 ## 1. Feel and principles
 
-- **Feel on opening:** airy, light, minimalist, harmonious.
-- **Wanted:** a light design.
-- **Unwanted:** visual noise, sub-tasks (they hide part of the work), a complex priority system.
-- **Transparency:** there is **no transparency anywhere** in the original design (2026-11-28). "Faded" states are drawn with solid light colors (a completed task, an empty box, disabled buttons, a deselected sphere on first run). Theme D later reintroduced glass surfaces deliberately; see [design-system.md](design-system.md).
+- **Feel on opening:** airy, calm, minimalist, harmonious.
+- **Visual direction (2026-12-15):** the default theme is **Theme D ("Night Glass")** — dark frosted glass layered over the night aurora sky. **Theme A** remains available in Settings as a light opaque theme, and a paired daytime light-glass theme over a light sky is planned later using the same semantic glass tokens.
+- **Unwanted:** visual noise, nested card-in-card borders ("Russian-doll" framing), sub-tasks (they hide part of the work), a complex priority system, and stressful gamified percentages.
+- **Transparency:** the original Themes A–C used no transparency (2026-11-28), drawing faded states with solid light colors. Theme D deliberately uses layered frosted glass with calibrated inks and a strict elevation hierarchy; see [design-system.md](design-system.md).
 
 ## 2. Screen map
 
@@ -41,7 +41,7 @@ Offers the ready-made eight spheres, a button to add your own, and the ability t
 - Default: Morning / Day / Evening / Any time, each block with a counter and its own "+". A moving time line (a thin line with the current time, passing between tasks) is one of the grouping options.
 - A grouping switch sits next to the settings gear: the same round icon button, opening a menu of modes with icons. The icon for parts of the day is a sunset over the horizon (the first sun-like icon looked like a brightness control).
 - Modes: by parts of the day · by spheres · by projects · **"Now and Later"**.
-- **Now and Later** (an ADHD-friendly mode): the user drags 1–3 tasks to "Now" to focus on them; "Later" is muted. The count is not limited in code. When "Now" is done, the next tasks are dragged from "Later". "Now" holds the dragged tasks; "Later" holds the muted ones and, at its end, the completed ones (#126). The hint inside "Now" is plain text without a plate. In "Later" the other tasks form one muted list.
+- **Now and Later** (an ADHD-friendly mode): the user drags 1–3 tasks to "Now" to focus on them; "Later" is muted. The count is not limited in code. When "Now" is done, the next tasks are dragged from "Later". "Now" holds the dragged tasks; "Later" holds the muted ones and, at its end, the completed ones (#126). The hint inside "Now" is plain text without a plate. In "Later" the other tasks form one muted list. In Theme D, the "Now" block may sit inside a single subtle glass container while "Later" stays flat rows with hairline dividers, separating focus from background without visual noise (2026-12-15).
 - An unfinished task in "Now" moves the next day to "Any time" of the parts-of-day mode.
 - **Memory of the mode:** every day starts in the parts-of-day mode; if the user changes the mode during the day, it is kept until the next day.
 - **A task in several spheres**, in the by-sphere mode, shows only in its first sphere; the other spheres appear as colored dots on the card.
@@ -51,23 +51,25 @@ Offers the ready-made eight spheres, a button to add your own, and the ability t
 - **The sphere icon** in the bottom bar and groupings is a ring made of parts (chosen from several variants).
 - **A new day starts at 04:00:** a task completed before 04:00 counts as the previous day, and carry-over runs after 04:00.
 
-### 3.2 Task card
+### 3.2 Task row and card
 
-- A round checkbox on the left (21 px for tasks and dashed placeholders, 24 px in first run), a title, and a time. Completed tasks fade: a gray check mark in a circle and a struck-through title. The time stays after completion (see 6.4).
-- **Dragging:** a long tap grabs the card, with no handle icon and no dashed placeholder; the card snaps to the target by itself. The same applies to spheres. Dropping into a new place draws the new place immediately and the card glides in smoothly from where it was released.
-- **A task note:** a plate under the card in a tone exactly between the card and the background, with a light shadow, text under the task title, and text vertically centered. It adapts to the text height. In each theme the note's shadow follows the card's shadow.
-- **Shadows:** a common language for all cards: a soft shadow at the bottom; a task with a note has a slightly stronger one because it lies on the note.
+- A round checkbox on the left (21 px for tasks and dashed placeholders, 24 px in first run), a title, and a time. Completed tasks fade: a soft check mark in a circle and a struck-through title. The time stays after completion (see 6.4).
+- **Surface (Theme D vs Theme A, 2026-12-15):** in Theme D, tasks are borderless rows on the single glass panel separated by hairline dividers aligned with the row text (no nested card borders). In Theme A, tasks remain opaque cards with a soft bottom shadow.
+- **Dragging:** a long tap grabs the row/card, with no handle icon and no dashed placeholder; it snaps to the target by itself. The same applies to spheres. Dropping into a new place draws the new place immediately and the item glides in smoothly from where it was released. In Theme D, the dragged row lifts into denser frosted glass.
+- **A task note:** in Theme A, a plate under the card in a tone between the card and the background with a light shadow, adapting to the text height. In Theme D (2026-12-15), the note sits quietly inline beneath the task title (aligned with the text, with a subtle pin/note cue) rather than as a separate box.
+- **Active timer indicator and floating pill (2026-12-15):** while a timer is running on a task, the task row itself shows only a compact, quiet indicator (a subtle glowing dot with elapsed time) rather than full controls, keeping the row uncluttered. Controls live in the floating timer pill above the bottom bar: a compact progress/activity ring, the task title, elapsed time, pause/resume, and a quick-complete (`✓`) button so the user can finish the task directly from the pill without scrolling back to it.
+- **Shadows (Theme A):** a common language for all cards: a soft shadow at the bottom; a task with a note has a slightly stronger one because it lies on the note.
 - **The "…" menu** has icons: reschedule to tomorrow and delete live here. The date control reads in words ("with a date", "tomorrow", "no date") rather than a calendar number.
 - **Spent time** sits under the note. "−15m / +15m" buttons adjust it (in the task sheet: the time between them; a tap on the number opens manual entry).
 - **Task sheet decluttering (#90):** spheres are collapsed to the selected ones and the three most recent, with "more…" for the rest and a soft expand animation; the expanded list collapses by a "collapse" chip, and selected spheres move to the front. "When" uses icons in one row with the selected one named. A "Project" row (a pill with a pop-over) assigns a task to a project from its sheet (#56).
 - **Repeats (#84):** daily / weekly / monthly (+ yearly) rules in the task menu, an end (never / until a date / N times), an icon ⟳, an edit that changes only future occurrences with no "this or all" dialog. A skipped occurrence fades and is not struck through; auto-carry-over does not move it. A completed occurrence can be marked retroactively. A dot above a future day appears only for an occurrence that is an event, not a routine. "Convert to habit" comes after habits.
-- **Count under the list — the day total:** a large, thin, light-gray figure ("4h 52m", the sum of time that day) with an arrow, and below it time per sphere from largest to smallest. Time spent on a task that is not in that day's list (rescheduled, without a date, deleted, cancelled, project inactive) does not change the total; a pale row under the total shows its name, the reason and the time (#118, #192). Sphere totals count only tasks of the day's list.
+- **Count under the list — the day total:** a large, thin figure ("4h 52m", the sum of time that day) with an arrow, and below it time per sphere from largest to smallest. This large display total is kept as a calm visual anchor at the bottom of the list and is never compressed into a small pill. Time spent on a task that is not in that day's list (rescheduled, without a date, deleted, cancelled, project inactive) does not change the total; a pale row under the total shows its name, the reason and the time (#118, #192). Sphere totals count only tasks of the day's list.
 - When a day other than today is selected, a button "↶ Today" appears at the top.
 
 ### 3.3 Day strip
 
 - Day circles in a strip. The selected day grows slightly with a soft shadow; the underline under it **travels dynamically** to the selected circle, and the circle "pops" smoothly on selection. The same animation applies to every day. "↶ Today" returns to today's circle. A short graphite underline marks today (decided after trying nine variants); there are no black outlines anywhere.
-- Day circles can show diary photos for past days (under a dark mask) and a dot for future days that have tasks (#67). Mood is not shown on circles ("too many dots").
+- Day circles can show diary photos for past days (under a dark mask) and a dot for future days that have tasks (#67). Any photo/diary badge on a day circle sits cleanly at the outer bottom-right corner of the circle and never overlaps the day number (2026-12-15). Mood is not shown on circles ("too many dots").
 - The strip is also available through a **month calendar** (#110): it opens from the calendar icon to the left of the month (and by tapping the month name). The main screen slides right and the calendar slides in. A tap on a day selects it; the small calendar icon returns to today. Months are a vertical feed. Weeks start on Monday, and a day circle is the same shared function as in the strip.
 
 ### 3.4 Day notes (#48)
@@ -77,8 +79,9 @@ Short notes during the day, entered from "+" through the switch "Task / Habit / 
 ### 3.5 Pull-down and sheets
 
 - Sheets (settings and others) can be dragged up and down with a finger and return to their place when released. Pulling a sheet all the way down closes it.
+- **Day-summary pull-down (2026-12-15):** pulling the Today panel down reveals summary tiles directly over the sky. In Theme D, these tiles use real frosted glass (with blur and a hairline edge) rather than opaque white cards, matching the sky atmosphere.
 - Refresh by pulling uses an icon without a button, following the system indicator on iPhone, and refreshes the screen the user is on, not "Today" (#50, #55).
-- The bottom bar is a faintly transparent frosted glass: white at 55%, blur, a white edge (#54).
+- The bottom bar is frosted glass, elevated distinctly above the main panel (higher opacity, crisp top specular edge, and shadow in Theme D; white at 55% with blur in Theme A, #54).
 
 ## 4. Projects
 
@@ -109,7 +112,7 @@ Short notes during the day, entered from "+" through the switch "Task / Habit / 
 
 ## 5. Spheres
 
-- **List:** a glowing icon, the name, and under it time · done tasks · habits for the period. The sphere's color is assigned automatically and can be changed in the sphere's settings. Reordering is by long press.
+- **List:** a glowing icon (with a warm inner highlight), the name, under it time · done tasks · habits for the period, and a quiet right chevron (`›`) indicating that tapping opens the sphere screen (2026-12-15). The sphere's color is assigned automatically and can be changed in the sphere's settings. Reordering is by long press. The list has no percentage progress rings, no overall balance score, no priority filters, and no search bar.
 - **Sphere screen (#5):** a halo in the sphere's color, a glowing icon, a large name, ‹ › arrows to neighboring spheres, "what it includes" in gray → vision → activity → the sphere's projects grouped by year with "+". It opens by tapping a sphere; editing is under "…" on the sphere screen, as with a project. Only projects, vision, activity and data for the balance wheel belong on the screen.
 - **Not in the first version:** "Focus on the sphere", AI navigator remarks, "how I want to feel", the balance wheel.
 - **Active day of a sphere:** a task of the sphere is completed, or a habit of the sphere is marked, and at least 15 minutes were spent on the sphere's tasks (#5).
@@ -125,6 +128,8 @@ Three layers that are never merged into a single number:
 3. **How do I feel in it?** A 0–10 rating with history, "when it is wanted".
 
 Rules: computed from the `sphereIds` of tasks, not of projects. Tasks without a sphere form a gray "No sphere" piece in shares and are not in the wheel. A habit has a "Count toward balance" switch (default yes, "quit" habits no); a count habit counts as one item a day; a timed habit counts minutes plus one item. A task in two spheres splits shares equally and counts toward rhythm in both. The week is calendar, from Monday, with a day from 04:00; last week is shown palely. Shares are for day / week / month, rhythm for week / month. Tone is gentle: no red, "3 of 5" instead of a percentage, a sphere without a rhythm shows "last time N days ago", there is no overall rating, and an archived sphere is gray in past periods and absent from the wheel. The wheel: a sector's length is the feeling and the arc is the rhythm. The wheel's center shows the sphere that grew most (most active days gained against last week; ties by minutes; if none grew, the one with most active days); "focus on a sphere" (later) takes the center instead.
+
+**Stars & Wheel pull-down visual presentation (2026-12-15):** the pull-down above the Spheres list reveals frosted-glass tiles directly over the sky, with a compact week-total pill beside the date range and a "Wheel / Stars" segmented switch. In **Stars**, sphere points are connected into a glowing constellation polygon over faint concentric rings (evoking Ursa), with outer color anchors and labels around the circle. Beneath the chart, two gentle frosted-glass insight tiles highlight the most active sphere and the quietest sphere using warm, non-judgmental copy (e.g., *"Most active · 5 of 5 days"* and *"Quietest · last time 4 days ago"* — never percentages, warning icons, or harsh labels such as "lagging").
 
 ## 6. Other screens and parts
 
@@ -145,13 +150,14 @@ Rules: computed from the `sphereIds` of tasks, not of projects. Tasks without a 
   - By quantity: "Steps, 4000 of 10000"; the day is filled partially; with no step a tap opens input.
   - Build: mark each day it is done. Quit: done by default, mark only days with a slip; the streak counts days in a row without slips. For "quit" habits with a count, "No more than per day" is a limit and a slip is only above it. For "yes/no", a tap sets a slip.
   - Editor: color (a 3×7 grid), repeat (weekdays as dots), a daily goal, "One tap adds" step (for build habits: time, count, quantity), reminders and categories are later.
-- **On Today** a habit is shown like a task, with a progress bar and a counter depending on its type. A habit behaves as a task in every grouping (the same groups and dragging, including "Now", #125). A habit card has the habit icon in place of the checkbox, the value at top right (it is also the mark), a small gray "−" beside it (for count and time habits when there is something to remove), and no check mark; when done, the result takes the card's color. The sphere name is removed from the card so that it is narrower, and the progress bar is thicker. The "•••" button is absent; manual input is a long tap on the value. The "Add" button comes first in every block in every mode.
+- **On Today** a habit is shown alongside tasks in every grouping (the same groups and dragging, including "Now", #125), with a progress bar and a counter depending on its type. In Theme A, a habit card has an outline in the habit's color; in Theme D (2026-12-15), habits have no card border and are distinguished by a colored circular icon (with a subtle matching glow) in place of the checkbox and a tinted progress track underneath. For count and quantity habits, a segmented progress bar in the habit's color and a compact paired `− | +` stepper pill on the right make increments and undos explicit and tactile (2026-12-15). The sphere name is omitted from the row so it stays compact; the "•••" button is absent, and manual input opens on a long tap on the counter. The "Add" button comes first in every block in every mode.
 - **A habit starts** on the day it is assigned and is not shown on earlier days; it ends on the day it is finished and is not shown later. The "Add habit" button is always first in "Habits".
 - **The heat map** is inside the habit page.
 
-### 6.3 Settings, shell and misc
+### 6.3 Settings, Menu, shell and misc
 
 - The settings sheet offers themes, the display of rating, and downloading / uploading data. Themes are listed in [design-system.md](design-system.md).
+- **Menu screen (#332, refined 2026-12-15):** displays active section tiles (Habits, Inbox) in standard surface weight, while upcoming ("soon") tiles use a quiet recessed style (reduced opacity, thin dashed outline, no shadow) so active sections stand out immediately.
 - The button labels in the first-run and settings flows follow the vocabulary of the interface in section 7.
 
 ### 6.4 Task rating (task 12)
@@ -165,13 +171,14 @@ A subjective rating of how performing a task felt, from bad to good. It is enter
 
 ## 8. Visual language
 
-- **Font:** Manrope. **Corners:** cards 24 px. **Shadow:** a soft `0 4px 16px` at 5%. **Titles:** bold. **Large thin figures:** light gray.
-- **Themes (decided 2026-11-27):** the three original "Today" designs are kept and switched in settings. A is an almost white background with light-gray cards; B is a light-gray background with white cards (the default on first run); C has misty pastel patches on an almost white background with white cards. The sphere screen is the same in every theme: a white background with a halo in the sphere's color and a light warm gradient icon with a glow. Theme D was added later (see [design-system.md](design-system.md)).
-- **Smart gray (decided 2026-11-28):** neutral grays carry 8% blue (the selected buttons and "Done" are #646B75), applied to all grays in the application (text, lines, plates, backgrounds of A and B, and the tinted base of C). White, sphere colors and the red "Delete" are untouched.
-- **Background:** white (not necessarily 100%, leaving room for accents and glows). The ability to change the background from a palette of soft pastel tones in settings, while tasks stay white and opaque, is in "Later". Dark theme, more colors and spacing details are in "Later" too.
-- **Sphere colors:** every sphere has its own color, assigned automatically, changeable in the sphere's settings. Color lives in icons, dots and numbers rather than in card backgrounds.
+- **Font:** Manrope. **Corners:** cards 24 px, panels and sheets 28 px. **Titles:** bold. **Large thin figures:** display weight 300.
+- **Themes (updated 2026-12-15):** **Theme D ("Night Glass")** — dark frosted glass layered over the night aurora sky — is the default theme. **Theme A** (almost white background with light-gray opaque cards) remains switchable in Settings. The legacy Themes B (light-gray background, white cards) and C (misty lilac-blue pastel) remain disabled in Settings. A paired **light-glass theme** over a daytime sky is planned later using the same semantic glass token layer, so switching between night and day glass requires only a palette and sky swap.
+- **Smart gray (Theme A, decided 2026-11-28):** neutral grays carry 8% blue (selected buttons and "Done" are `#646B75`). In **Theme D (2026-12-15)**, inks and borders use a dedicated cool white-on-dark glass scale calibrated for legibility over dark frosted surfaces; sphere colors and destructive red stay vivid.
+- **Screen consistency (2026-12-15):** in Theme D, all sections — including Diary and Sign-in when updated — follow the same sky-and-glass framing rather than reverting abruptly to Theme B. On wide desktop viewports (`> 440 px`), the glass panel floats cleanly over the full-viewport sky (with rounded corners on all sides and subtle breathing room) rather than clipping flat at the bottom.
+- **Sphere colors:** every sphere has its own color, assigned automatically, changeable in the sphere's settings. Color lives in glowing icons, dots, progress bars and accents rather than in heavy card backgrounds.
 - **Icons:** ready-made or generated, never drawn by hand. In 2026-12 (#95) 48 new icons from the Lucide library were added to the end of the same icon groups, with the source and license beside the paths; old icon keys and colors do not change. Spheres use the same icon sheet as projects. New muted and pastel colors are shown to the owner first; free choice of any color is not needed.
 - **Checkboxes** are made slightly smaller in every place; dashed placeholders match real checkboxes.
-- **Cards in sheets:** white cards on a white sheet are hard to see, so the cards inside a sheet are slightly gray with a slightly stronger shadow in themes B and C.
+- **Cards and fields in sheets:** in Theme A, cards inside a sheet stay legible against the sheet background; in Theme D (2026-12-15), sheets use high-density dark glass (`92%`) with subtly elevated fields and unselected chips (`white 7.5%` + hairline border) so inputs are unmistakably distinct without heavy borders.
+- **Motion and animations (planned):** subtle, tactile animations build on top of this visual language — spring physics on the pull-down panel with light sky parallax, gentle star-glow feedback when inspecting the Stars constellation, progressive segment fill on habit steppers, and smooth morphing of the floating timer pill.
 - **Week and calendar label:** the month has no star.
 - **The date strip text** and other controls follow the sizes in [design-system.md](design-system.md).

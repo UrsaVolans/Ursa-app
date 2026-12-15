@@ -129,7 +129,7 @@ Two weeks of living without the previous task tool, with no desire to go back.
 
 - No paid-tier limitations.
 - Icons are ready-made or generated; none are drawn by hand.
-- Themes are switchable in settings; all three "Today" themes are kept.
+- Themes are switchable in settings: Theme D ("Night Glass", dark frosted glass over the night sky) is the default, alongside light Theme A, with a paired light-glass theme planned later (2026-12-15).
 - Start with a basic version while leaving room to grow.
 - Unfinished tasks move to tomorrow automatically in the evening; after a week of postponements they move to "Someday" on their own, because a weekly review and planning happens anyway.
 
