@@ -93,7 +93,7 @@ function ids(snap: Awaited<ReturnType<typeof loadSnapshot>>, coll: string): stri
   return rows.map((r) => r.id).sort();
 }
 
-describe.skipIf(!hasDb)("скачать, стереть, загрузить", () => {
+describe.skipIf(!hasDb)("download, erase, and upload", () => {
   test("fictitious data round-trips completely and leaves database unchanged", async () => {
     const db = appDb();
     await expect(

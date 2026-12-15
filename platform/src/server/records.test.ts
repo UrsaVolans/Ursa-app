@@ -10,7 +10,7 @@ const hasDb = !!process.env.DATABASE_URL;
 const id = `test-p23-${Date.now().toString(36)}`;
 const draft = { id, title: "Выдуманная сфера", color: "#7B5CFA", icon: "star" };
 
-describe.skipIf(!hasDb)("записи в Postgres", () => {
+describe.skipIf(!hasDb)("records in Postgres", () => {
   afterAll(async () => {
     await appDb().delete(spheres).where(like(spheres.id, "test-p23-%"));
   });
@@ -71,7 +71,7 @@ describe.skipIf(!hasDb)("записи в Postgres", () => {
 });
 
 // Diary (#158): record id is the day itself. Fictitious day far in the past, deleted after the test.
-describe.skipIf(!hasDb)("дневник: запись в день, чью запись удалили", () => {
+describe.skipIf(!hasDb)("diary: saving a day whose entry was deleted", () => {
   const day = "1900-01-02";
   afterAll(async () => {
     await appDb().delete(diary).where(eq(diary.id, day));

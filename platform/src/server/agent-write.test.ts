@@ -26,7 +26,7 @@ const refusal = (p: Promise<unknown>) =>
     (e: unknown) => (e instanceof Refusal ? e.message : `не отказ: ${String(e)}`),
   );
 
-describe.skipIf(!hasDb)("архив дел для агентов", () => {
+describe.skipIf(!hasDb)("task archive for agents", () => {
   afterAll(async () => {
     if (created.length) await appDb().delete(tasks).where(inArray(tasks.id, created));
   });

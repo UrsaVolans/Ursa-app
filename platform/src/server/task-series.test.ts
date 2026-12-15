@@ -45,7 +45,7 @@ const future = (id: string): Draft<"tasks"> => ({
   repeatDone: [],
 });
 
-describe.skipIf(!hasDb)("деление серии (#336)", () => {
+describe.skipIf(!hasDb)("splitting a series (#336)", () => {
   afterAll(async () => {
     await appDb()
       .delete(taskSpheres)

@@ -291,7 +291,7 @@ describe("group counter vs itemDoneOn (P5.12 / #200)", () => {
     expect(itemDoneForCount(sugar, day, marks)).toBe(true);
     expect(itemDoneOn(sugar, day, marks)).toBe(false);
     expect(itemDoneForCount(water, day, marks)).toBe(false);
-    // Matches "Любое время 1/2" in prototype
+    // Prototype habit count label "Любое время 1/2" (any-time part, one of two).
     const items = [sugar, water];
     expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(1);
   });
