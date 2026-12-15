@@ -47,8 +47,8 @@ describe("Download everything file", () => {
     expect(plan.same).toBe(1);
     expect(plan.bad).toBe(2);
     expect(plan.items.map((i) => i.record.id)).toEqual(["new-1", "old-1"]);
-    expect(importConfirmText(plan)).toContain("Добавится: 1");
-    expect(importConfirmText(plan)).toContain("не прочиталось: 2");
+    expect(importConfirmText(plan)).toContain("Will add: 1");
+    expect(importConfirmText(plan)).toContain("could not read: 2");
     expect(planTotal(plan)).toBe(5);
   });
 

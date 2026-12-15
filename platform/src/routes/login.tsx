@@ -12,10 +12,10 @@ import { clientIp, loginGuard } from "~/server/login-guard";
 // Plain HTML form without JavaScript: browser submits password directly via POST.
 
 const MESSAGES = {
-  wrong: "Пароль не подошёл.",
-  many: "Слишком много попыток. Подожди 15 минут.",
-  fail: "Не получилось.",
-  off: "Вход не настроен: на сервере нет пароля.",
+  wrong: "Incorrect password.",
+  many: "Too many attempts. Wait 15 minutes.",
+  fail: "Something went wrong.",
+  off: "Sign-in is not configured: no password on the server.",
 } as const;
 type MessageCode = keyof typeof MESSAGES;
 
@@ -111,7 +111,7 @@ function LoginPage() {
         <input
           type="password"
           name="password"
-          placeholder="Пароль"
+          placeholder="Password"
           autoComplete="current-password"
           autoFocus
           required
@@ -121,7 +121,7 @@ function LoginPage() {
           type="submit"
           className="mt-sp-6 w-full rounded-sm bg-ink p-login-field-pad font-semibold text-white"
         >
-          Войти
+          Sign in
         </button>
       </form>
     </main>

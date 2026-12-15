@@ -1,6 +1,6 @@
 // Settings sheet (P5.13): theme, data summary, download / upload / clear.
 // Reference: #settings in prototype HTML and prototype
-// Scheduled backups belong to P6; summary shows "ещё не было" (none yet).
+// Scheduled backups belong to P6; summary shows "none yet" when there has been no backup.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -65,21 +65,21 @@ export function SettingsSheet({
   const settingsRow = (settingsQ.data ?? []).find((s) => s.id === "main" && !s.deletedAt);
   const lastExport = exportedAt ?? summary.data?.lastExportAt ?? null;
   const info = !summary.data
-    ? "Открываю…"
+    ? "Opening…"
     : [
-        `Записей: ${summary.data.records}`,
-        "Последний бэкап: ещё не было",
-        `Последнее «Скачать всё»: ${lastExport ? fmtTime(lastExport) : "ещё не было"}`,
+        `Records: ${summary.data.records}`,
+        "Last backup: none yet",
+        `Last download everything: ${lastExport ? fmtTime(lastExport) : "none yet"}`,
       ].join(" · ");
   const status = cloud.ok
-    ? `Данные хранятся в облаке приложения · версия схемы ${SCHEMA}`
-    : `Облако не отвечает (${cloud.reason}) — изменения сейчас не сохраняются · версия схемы ${SCHEMA}`;
+    ? `Data is stored in the app cloud · schema version ${SCHEMA}`
+    : `Cloud is unavailable (${cloud.reason}) — changes are not saved right now · schema version ${SCHEMA}`;
 
   function chooseTheme(id: Skin) {
     applySkin(id);
     setSkin(id);
     if (!cloud.ok) {
-      toast("Тема включена, но не сохранится: облако не на связи");
+      toast("Theme applied, but it will not save: cloud is offline");
       return;
     }
     if (settingsRow?.theme === id) return;
@@ -111,13 +111,13 @@ export function SettingsSheet({
       const dump = await exportSnapshotFn();
       const name = exportFileName();
       saveFile(name, JSON.stringify(dump, null, 1));
-      toast(`Файл сохранён: ${name}`);
+      toast(`File saved: ${name}`);
       const at = new Date();
       setExportedAt(at.toISOString());
       if (cloud.ok) save({ id: "main", lastExportAt: at });
     } catch (e) {
       console.error(e);
-      toast("Не получилось скачать");
+      toast("Could not download");
     }
   }
 
@@ -125,87 +125,92 @@ export function SettingsSheet({
     if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is offline (${cloud.reason}) — nothing saved`);
       return;
     }
     let obj: unknown;
     try {
       obj = JSON.parse(await file.text());
     } catch {
-      toast("Это не файл Ursa App: не читается");
+      toast("Not a Ursa App file: could not read");
       return;
     }
     let preview: Awaited<ReturnType<typeof previewImportFn>>;
     try {
       preview = await previewImportFn({ data: { dump: obj } });
     } catch {
-      toast("Это не файл Ursa App");
+      toast("Not a Ursa App file");
       return;
     }
     if (!preview.ok) {
       toast(
         preview.error === "newer"
-          ? "Файл из более новой версии приложения"
-          : "Это не файл Ursa App",
+          ? "File is from a newer version of the app"
+          : "Not a Ursa App file",
       );
       return;
     }
     const total = planTotal(preview.plan);
     if (preview.plan.add + preview.plan.upd === 0) {
-      toast(total ? "Всё из файла уже есть — менять нечего" : "В файле нет записей");
+      toast(
+        total ? "Everything in the file is already here — nothing to change" : "No records in file",
+      );
       return;
     }
     onOpenChange(false);
     const ok = await confirm({
-      title: "Загрузить из файла?",
+      title: "Upload from file?",
       text: importConfirmText(preview.plan),
-      yes: "Загрузить",
+      yes: "Upload",
+      no: "Cancel",
     });
     if (!ok) return;
     try {
       const res = await importSnapshotFn({ data: { dump: obj } });
       await refreshAll(qc);
-      toast(`Готово: загружено ${res.done} из ${res.total}`);
+      toast(`Done: uploaded ${res.done} of ${res.total}`);
     } catch (e) {
       console.error(e);
-      toast("Не получилось загрузить");
+      toast("Could not upload");
     }
   }
 
   async function wipe() {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is offline (${cloud.reason}) — nothing saved`);
       return;
     }
     const n = summary.data?.records ?? 0;
     onOpenChange(false);
     const first = await confirm({
-      title: "Стереть все записи?",
-      text: `Сотрётся записей: ${n}. Бэкапы и настройки останутся — из них и из скачанного файла всё можно вернуть.`,
-      yes: "Дальше",
+      title: "Erase all records?",
+      text: `Records to erase: ${n}. Backups and settings will remain — you can restore everything from them or from a downloaded file.`,
+      yes: "Continue",
+      no: "Cancel",
       danger: true,
     });
     if (!first) return;
     const second = await confirm({
-      title: "Точно стереть?",
-      text: "В самом приложении это не отменить. Вернуть можно только загрузкой файла или из бэкапа.",
-      yes: "Да, стереть всё",
+      title: "Erase for sure?",
+      text: "This cannot be undone in the app. You can restore only by uploading a file or from a backup.",
+      yes: "Yes, erase everything",
+      no: "Cancel",
       danger: true,
     });
     if (!second) return;
     try {
       await wipeDataFn();
       await refreshAll(qc);
-      toast("Стёрто. Бэкапы на месте");
+      toast("Erased. Backups are intact");
     } catch (e) {
       console.error(e);
-      toast("Не получилось стереть");
+      toast("Could not erase");
     }
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Настройки">
-      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Тема</p>
+    <Sheet open={open} onOpenChange={onOpenChange} title="Settings">
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Theme</p>
       <div data-slot="themes">
         {SKINS.map((id) => (
           <button
@@ -220,32 +225,32 @@ export function SettingsSheet({
               <i />
               <i />
             </div>
-            Тема {id}
+            Theme {id}
           </button>
         ))}
       </div>
       <Toggle
         checked={photoDemo}
         onClick={togglePhoto}
-        title="Пример: фото в кружках дней"
-        hint="Твои фото из дневника — только посмотреть, как будет"
+        title="Preview: photos in day circles"
+        hint="Your diary photos — preview only, not saved"
       />
       <Toggle
         checked={msFill}
         onClick={toggleMsFill}
-        title="Этапы: заливка слева направо"
-        hint="Вариант б — подряд по количеству; выключено — вариант а, по делениям с «дырками»"
+        title="Milestones: fill left to right"
+        hint="Variant B — consecutive by count; off — variant A, by segments with gaps"
       />
-      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Варианты — пока выбираем</p>
+      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Variants — still choosing</p>
       {(Object.keys(VARIANTS) as VariantName[]).map((name) => (
         <VariantRow key={name} name={name} />
       ))}
-      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Данные</p>
+      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Data</p>
       <div data-slot="datacard">
         <p data-slot="datainfo">{info}</p>
-        <Button onClick={() => void download()}>Скачать всё</Button>
+        <Button onClick={() => void download()}>Download everything</Button>
         <Button variant="ghost" onClick={() => fileRef.current?.click()}>
-          Загрузить из файла
+          Upload from file
         </Button>
         <input
           ref={fileRef}
@@ -259,7 +264,7 @@ export function SettingsSheet({
           disabled={cloud.ok && summary.data?.records === 0}
           onClick={() => void wipe()}
         >
-          Стереть всё
+          Erase everything
         </Button>
       </div>
       <AgentsSection closeSheet={() => onOpenChange(false)} />

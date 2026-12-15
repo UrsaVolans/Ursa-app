@@ -1,4 +1,4 @@
-// "Агенты" (Agents) section inside Settings (#177): MCP endpoint URL and connected agent list.
+// Agents section inside Settings (#177): MCP endpoint URL and connected agent list.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
@@ -12,9 +12,9 @@ const QUERY = ["agent-connections"] as const;
 async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast("Адрес скопирован");
+    toast("Address copied");
   } catch {
-    toast("Не получилось скопировать — выдели и скопируй вручную");
+    toast("Could not copy — select and copy manually");
   }
 }
 
@@ -30,19 +30,20 @@ export function AgentsSection({ closeSheet }: { closeSheet: () => void }) {
   async function revoke(id: string, agent: string) {
     closeSheet();
     const ok = await confirm({
-      title: "Отключить агента?",
-      text: `«${agent}» сразу потеряет доступ к Урсе. Вернуть можно, только подключив заново.`,
-      yes: "Отключить",
+      title: "Disconnect agent?",
+      text: `“${agent}” will lose access to Ursa immediately. Reconnect only by linking again.`,
+      yes: "Disconnect",
+      no: "Cancel",
       danger: true,
     });
     if (!ok) return;
     try {
       await revokeConnectionFn({ data: { id } });
       await qc.invalidateQueries({ queryKey: QUERY });
-      toast("Агент отключён");
+      toast("Agent disconnected");
     } catch (err) {
       console.error(err);
-      toast("Не получилось отключить агента");
+      toast("Could not disconnect agent");
     }
   }
 
@@ -50,39 +51,41 @@ export function AgentsSection({ closeSheet }: { closeSheet: () => void }) {
 
   return (
     <>
-      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Агенты</p>
+      <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Agents</p>
       <div data-slot="datacard">
         {address ? (
           <>
             <p data-slot="datainfo">
-              Дай агенту этот адрес. Он откроет страницу Урсы, и там ты выберешь: только читать или
-              читать и менять.
+              Give an agent this address. It will open Ursa, and you choose read-only or read and
+              write.
             </p>
             <code data-slot="agent-code" data-testid="agent-address">
               {address}
             </code>
             <Button variant="ghost" onClick={() => void copy(address)}>
-              Скопировать адрес
+              Copy address
             </Button>
           </>
         ) : data ? (
-          <p data-slot="datainfo">Вход для агентов ещё не настроен на сервере.</p>
+          <p data-slot="datainfo">Agent sign-in is not configured on the server yet.</p>
         ) : null}
         {data?.connections.map((c) => (
           <div key={c.id} data-slot="agent-row">
             <span>
               {c.name}
               <small>
-                {c.mode ? MODE_TEXT[c.mode].title : "Без доступа"} ·{" "}
-                {c.lastUsedAt ? `заходил ${fmtTime(c.lastUsedAt.toISOString())}` : "ещё не заходил"}
+                {c.mode ? MODE_TEXT[c.mode].title : "No access"} ·{" "}
+                {c.lastUsedAt
+                  ? `last used ${fmtTime(c.lastUsedAt.toISOString())}`
+                  : "never connected"}
               </small>
             </span>
             <button
               type="button"
-              aria-label={`Отключить: ${c.name}`}
+              aria-label={`Disconnect: ${c.name}`}
               onClick={() => void revoke(c.id, c.name)}
             >
-              Отключить
+              Disconnect
             </button>
           </div>
         ))}
