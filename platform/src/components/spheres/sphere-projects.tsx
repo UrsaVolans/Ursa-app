@@ -47,7 +47,7 @@ export function SphereProjects({
           {inYear ? <span className="count">{inYear}</span> : null}
         </h2>
         {year !== cy ? (
-          <Round size="m" aria-label="Текущий год" onClick={() => selectYear(cy, { pop: true })}>
+          <Round size="m" aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
             <Icon name="undo" size={20} stroke={2} />
           </Round>
         ) : null}
@@ -72,7 +72,7 @@ export function SphereProjects({
             icon={<Icon name="plus" size={19} stroke={2.2} />}
             onClick={() => setEdit("new")}
           >
-            Добавить проект
+            Add project
           </AddButton>
         }
       />

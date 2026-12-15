@@ -49,7 +49,7 @@ test("Today opens after login", async () => {
 test("all sections open from bottom bar", async () => {
   const nav = page.getByRole("navigation", { name: copy.nav.label });
   for (const [name, path, title] of [
-    [copy.nav.projects, "/projects", copy.nav.projects],
+    [copy.nav.projects, "/projects", copy.projects.title],
     [copy.nav.spheres, "/spheres", copy.nav.spheres],
     [copy.nav.menu, "/menu", copy.menu.title],
   ] as const) {
@@ -76,9 +76,9 @@ test("project screen: Projects highlighted in bar, Back returns to list", async 
   await page.goto(E2E_URL + "/projects/demo");
   await page.waitForLoadState("networkidle");
   expect(await current()).toBe(copy.nav.projects);
-  await page.getByRole("link", { name: copy.common.back }).click();
+  await page.getByRole("link", { name: copy.projects.back }).click();
   await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.nav.projects);
+  await shown(copy.projects.title);
 }, 30_000);
 
 test("open screen survives reload (#55)", async () => {
@@ -129,7 +129,7 @@ test("bottom bar opens section at top (#253)", async () => {
   expect(await todayList.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
   await nav.getByRole("link", { name: copy.nav.projects }).click();
   await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.nav.projects);
+  await shown(copy.projects.title);
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(E2E_URL + "/");
   await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
@@ -139,14 +139,14 @@ test("bottom bar opens section at top (#253)", async () => {
   // Projects: scroll down → leave → return — at top
   await nav.getByRole("link", { name: copy.nav.projects }).click();
   await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.nav.projects);
+  await shown(copy.projects.title);
   await scrollPageDown();
   await nav.getByRole("link", { name: copy.nav.spheres }).click();
   await page.waitForURL(E2E_URL + "/spheres");
   await shown(copy.nav.spheres);
   await nav.getByRole("link", { name: copy.nav.projects }).click();
   await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.nav.projects);
+  await shown(copy.projects.title);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
   // Spheres: scroll down → leave → return — at top

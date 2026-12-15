@@ -80,10 +80,10 @@ export function MilestoneBar({
     <div data-slot="pjsec" className="pjsec" data-milestone-section>
       <div className="parthead">
         <h2>
-          ВЕХИ
+          MILESTONES
           {total ? (
             <span className="count">
-              {achieved} из {total}
+              {achieved} of {total}
             </span>
           ) : null}
         </h2>
@@ -93,10 +93,10 @@ export function MilestoneBar({
           type="button"
           data-slot="pjaddv"
           onClick={onAddMilestones}
-          aria-label="Добавить этапы"
+          aria-label="Add milestones"
         >
           <Icon name="plus" size={18} stroke={2} />
-          Добавить этапы
+          Add milestones
         </button>
       ) : (
         <div ref={wrapRef} data-slot="milestone-bar-wrap">
@@ -108,7 +108,7 @@ export function MilestoneBar({
                 data-slot="milestone-tick"
                 data-milestone-tick={milestone.id}
                 aria-pressed={!!milestone.achieved}
-                aria-label={`${milestone.title}${milestone.achieved ? " — достигнут" : ""}`}
+                aria-label={`${milestone.title}${milestone.achieved ? " — achieved" : ""}`}
                 className="h-chk min-w-0 flex-1 rounded-xs border border-line bg-transparent transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--milestone-color)]"
                 style={{ "--milestone-color": sphereColor } as CSSProperties}
                 onClick={() =>
@@ -129,10 +129,10 @@ export function MilestoneBar({
                 } as CSSProperties
               }
             >
-              <b>{selected.title || "Без названия"}</b>
+              <b>{selected.title || "Untitled"}</b>
               {selected.achieved ? (
                 <small>
-                  {dayToDate(selected.achieved).toLocaleDateString("ru-RU", {
+                  {dayToDate(selected.achieved).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "long",
                     year: "numeric",
@@ -144,7 +144,7 @@ export function MilestoneBar({
                 className="min-h-btn-m text-ui"
                 onClick={() => toggleAchievement(selected)}
               >
-                {selected.achieved ? "Снять отметку" : "✓ Достигнут"}
+                {selected.achieved ? "Clear mark" : "✓ Achieved"}
               </Button>
             </div>
           ) : null}

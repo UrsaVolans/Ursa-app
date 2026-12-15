@@ -4,7 +4,7 @@ import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
 import type { ProjectRow, Row } from "~/data/collections";
-import { fmtMin, plural } from "~/lib/format";
+import { fmtMin } from "~/lib/format";
 import {
   PROJECT_STATUSES,
   deadlineDaysWord,
@@ -24,8 +24,6 @@ import { cn } from "~/lib/utils";
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
 
 const C = 2 * Math.PI * 22.5;
-const TASK_FORMS: [string, string, string] = ["дело", "дела", "дел"];
-
 export function ProjectCard({
   project,
   spheres,
@@ -61,7 +59,7 @@ export function ProjectCard({
         data-project-card
         data-card-variant="compact"
         data-id={project.id}
-        aria-label={`${project.title || "Проект"}, ${st.t.toLowerCase()}`}
+        aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
         className={cn(
           "compact",
           project.status && project.status !== "active" && "faded",
@@ -83,21 +81,21 @@ export function ProjectCard({
               </span>
             ) : (
               <span data-slot="pcard-compact-sphere" className="empty">
-                Без сферы
+                No sphere
               </span>
             )}
             <span data-slot="pcard-compact-meta">
               <span>{fmtMin(stats.min)}</span>
               <span>
                 {progress.total
-                  ? `осталось ${progress.remaining} ${plural(progress.remaining, TASK_FORMS)}`
-                  : "нет дел"}
+                  ? `${progress.remaining} ${progress.remaining === 1 ? "task" : "tasks"} left`
+                  : "No tasks"}
               </span>
             </span>
           </span>
           <span data-slot="pcard-compact-middle">
-            <b data-slot="pcard-compact-title" title={project.title || "Без названия"}>
-              {project.title || "Без названия"}
+            <b data-slot="pcard-compact-title" title={project.title || "Untitled"}>
+              {project.title || "Untitled"}
             </b>
             <span data-slot="pcard-compact-leader" aria-hidden="true" />
             <span data-slot="pcard-compact-ring" aria-hidden="true">
@@ -119,9 +117,9 @@ export function ProjectCard({
             </b>
           </span>
           <span data-slot="pcard-compact-dates">
-            <span>Старт: {projectStartLabel(project.createdAt)}</span>
+            <span>Start: {projectStartLabel(project.createdAt)}</span>
             <span>
-              {project.deadline ? `Срок: ${projectCardDateLabel(project.deadline)}` : "Без срока"}
+              {project.deadline ? `Due: ${projectCardDateLabel(project.deadline)}` : "No deadline"}
             </span>
           </span>
         </span>
@@ -135,7 +133,7 @@ export function ProjectCard({
       data-slot="pcard"
       data-project-card
       data-id={project.id}
-      aria-label={`${project.title || "Проект"}, ${st.t.toLowerCase()}`}
+      aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
       className={cn(
         grid && "small",
         project.status && project.status !== "active" && "faded",
@@ -177,7 +175,7 @@ export function ProjectCard({
                 />
               </svg>
               <b>{Math.abs(ring.n)}</b>
-              <small>{ring.late ? "просроч." : deadlineDaysWord(ring.n)}</small>
+              <small>{ring.late ? "overdue" : deadlineDaysWord(ring.n)}</small>
             </span>
           ) : null}
         </div>
@@ -190,7 +188,7 @@ export function ProjectCard({
               {sp.title}
             </span>
           ) : null}
-          <b className="ptitle">{project.title || "Без названия"}</b>
+          <b className="ptitle">{project.title || "Untitled"}</b>
         </div>
         <span className="pnums">
           <Icon name="timer" size={15} />

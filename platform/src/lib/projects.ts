@@ -2,14 +2,14 @@
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
 import { type Day, addDays, dayOf, diffDays, timeOf, today } from "~/lib/dates";
-import { MONTHS, dayLabelShort, daysLeft, plural } from "~/lib/format";
+import { MONTHS, dayLabelShort } from "~/lib/format";
 
 export const PROJECT_STATUSES = {
-  active: { t: "В процессе", icon: "statusActive" as UiIconName },
-  frozen: { t: "Заморожен", icon: "statusFrozen" as UiIconName },
-  done: { t: "Завершён", icon: "statusDone" as UiIconName },
-  closed: { t: "Закрыт", icon: "statusClosed" as UiIconName },
-  cancelled: { t: "Отменён", icon: "statusCancelled" as UiIconName },
+  active: { t: "In progress", icon: "statusActive" as UiIconName },
+  frozen: { t: "Frozen", icon: "statusFrozen" as UiIconName },
+  done: { t: "Completed", icon: "statusDone" as UiIconName },
+  closed: { t: "Closed", icon: "statusClosed" as UiIconName },
+  cancelled: { t: "Cancelled", icon: "statusCancelled" as UiIconName },
 } as const satisfies Record<ProjectStatus, { t: string; icon: UiIconName }>;
 
 /** Project is closed one way or another (done, closed #76, or cancelled): sets closedAt
@@ -19,10 +19,10 @@ export function isEndedStatus(status: ProjectStatus | null | undefined): boolean
 }
 
 export const STATUS_SECTIONS: readonly { key: ProjectStatus; name: string }[] = [
-  { key: "frozen", name: "Заморожены" },
-  { key: "done", name: "Завершены" },
-  { key: "closed", name: "Закрыты" },
-  { key: "cancelled", name: "Отменены" },
+  { key: "frozen", name: "Frozen" },
+  { key: "done", name: "Completed" },
+  { key: "closed", name: "Closed" },
+  { key: "cancelled", name: "Cancelled" },
 ];
 
 export type ProjView = "big" | "grid";
@@ -141,12 +141,20 @@ export function deadlineRing(
     n,
     frac,
     late: n < 0,
-    label: daysLeft(p.deadline, nowDay),
+    label: deadlineRingAriaLabel(p.deadline, nowDay),
   };
 }
 
 export function deadlineDaysWord(n: number): string {
-  return plural(Math.abs(n), ["день", "дня", "дней"]);
+  return Math.abs(n) === 1 ? "day" : "days";
+}
+
+function deadlineRingAriaLabel(deadline: Day, nowDay: Day): string {
+  const n = diffDays(nowDay, deadline);
+  if (n === 0) return "Due today";
+  if (n > 0) return `${n} ${n === 1 ? "day" : "days"} left`;
+  const overdue = -n;
+  return `${overdue} ${overdue === 1 ? "day" : "days"} overdue`;
 }
 
 /** Default deadline is 30 days ahead (matches plusDays(today, 30) in prototype). */
@@ -198,11 +206,9 @@ export function projectStartLabel(createdAt: Date | string | null): string {
   return createdAt ? projectCardDateLabel(dayOf(createdAt)) : "—";
 }
 
-const DAY_FORMS: [string, string, string] = ["день", "дня", "дней"];
-
 /**
  * Deadline caption on the project screen:
- * "осталось N дней" / "дедлайн сегодня" / "просрочен на N дней".
+ * "N days left" / "Due today" / "N days overdue".
  * Hidden for done, closed, and cancelled projects.
  */
 export function projectDeadlineText(
@@ -211,9 +217,10 @@ export function projectDeadlineText(
 ): { text: string; late: boolean } | null {
   if (!p.deadline || isEndedStatus(p.status)) return null;
   const n = diffDays(nowDay, p.deadline);
-  if (n === 0) return { text: "дедлайн сегодня", late: false };
-  if (n > 0) return { text: `осталось ${n} ${plural(n, DAY_FORMS)}`, late: false };
-  return { text: `просрочен на ${-n} ${plural(-n, DAY_FORMS)}`, late: true };
+  if (n === 0) return { text: "Due today", late: false };
+  if (n > 0) return { text: `${n} ${n === 1 ? "day" : "days"} left`, late: false };
+  const overdue = -n;
+  return { text: `${overdue} ${overdue === 1 ? "day" : "days"} overdue`, late: true };
 }
 
 /** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in prototype). */

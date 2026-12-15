@@ -359,7 +359,7 @@ test("sphere projects: by year, shared project appears in both, Add project pres
     const saveDone = page.waitForResponse(
       (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
     );
-    await page.getByRole("button", { name: copy.common.save }).click();
+    await page.getByRole("button", { name: copy.forms.save }).click();
     await card(FROM_PLUS).waitFor();
     await saveDone;
     await page.waitForLoadState("networkidle");

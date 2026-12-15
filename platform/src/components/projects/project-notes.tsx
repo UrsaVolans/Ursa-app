@@ -76,7 +76,7 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
         );
         toast(CONFLICT_TEXT);
       } else {
-        toast("Не получилось сохранить заметку");
+        toast("Could not save note");
       }
       return false;
     }
@@ -87,15 +87,15 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
         projectId,
       ),
     );
-    toast(knownUpdatedAt ? "Сохранено" : "Заметка добавлена");
+    toast(knownUpdatedAt ? "Saved" : "Note added");
     return true;
   };
 
   const remove = async (note: ProjectNote) => {
     const yes = await confirm({
-      title: "Удалить заметку?",
-      text: "Заметка уйдёт из ленты проекта. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
+      title: "Delete note?",
+      text: "The note will leave the project feed. You can restore from a backup or file.",
+      yes: "Delete",
       danger: true,
     });
     if (!yes) return;
@@ -112,14 +112,14 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
         );
         toast(CONFLICT_TEXT);
       } else {
-        toast("Не получилось удалить заметку");
+        toast("Could not delete note");
       }
       return;
     }
     queryClient.setQueryData<ProjectNote[]>(queryKey, (rows) =>
       (rows ?? []).filter((row) => row.id !== note.id),
     );
-    toast("Заметка удалена");
+    toast("Note deleted");
   };
 
   const editing = target && target !== "new" ? target : null;
@@ -132,10 +132,10 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
           icon={<Icon name="plus" size={18} stroke={2} />}
           onClick={() => setTarget("new")}
         >
-          Записать заметку…
+          Add a note…
         </AddButton>
         {query.isError && query.data === undefined ? (
-          <p data-slot="project-notes-error">Не удалось загрузить заметки</p>
+          <p data-slot="project-notes-error">Could not load notes</p>
         ) : notes.length ? (
           notes.map((note) => (
             <ProjectNoteCard
@@ -148,7 +148,7 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
             />
           ))
         ) : query.isPending ? null : (
-          <p data-slot="soon">Пока заметок нет</p>
+          <p data-slot="soon">No notes yet</p>
         )}
       </div>
 
@@ -157,7 +157,7 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
         onOpenChange={(open) => {
           if (!open) setTarget(null);
         }}
-        title={editing ? "Заметка" : "Новая заметка"}
+        title={editing ? "Note" : "New note"}
       >
         {target !== null ? (
           <ProjectNoteForm
@@ -212,25 +212,25 @@ function ProjectNoteCard({
             <Round
               size="m"
               className="pnote-more bg-transparent shadow-none -mt-sp-3 -mr-sp-4 -mb-sp-3 aria-expanded:bg-transparent aria-expanded:text-ink3"
-              aria-label="Действия с заметкой"
+              aria-label="Note actions"
               onClick={(event) => event.stopPropagation()}
             >
               <Icon name="moreThin" size={20} stroke={2} />
             </Round>
           </MenuTrigger>
           <MenuContent
-            label="Действия с заметкой"
+            label="Note actions"
             size="s"
             className="w-mspop-w -mt-sp-1 translate-x-sp-2"
             onClick={(event) => event.stopPropagation()}
           >
             <MenuItem onSelect={onOpen}>
               <Icon name="edit" size={20} />
-              <span>Изменить</span>
+              <span>Edit</span>
             </MenuItem>
             <MenuItem danger onSelect={onDelete}>
               <Icon name="trash" size={20} />
-              <span>Удалить</span>
+              <span>Delete</span>
             </MenuItem>
           </MenuContent>
         </Menu>
@@ -301,7 +301,7 @@ function ProjectNoteForm({
       setNewPhotoData(data);
     } catch (error) {
       console.error("Фото заметки:", error instanceof Error ? error.message : "read");
-      toast("Не получилось сжать фото");
+      toast("Could not compress photo");
     }
   };
 
@@ -310,7 +310,7 @@ function ProjectNoteForm({
     if (saving) return;
     const trimmed = text.trim();
     if (!trimmed) {
-      toast("Напиши заметку");
+      toast("Write a note");
       textRef.current?.focus();
       return;
     }
@@ -333,7 +333,7 @@ function ProjectNoteForm({
       if (ok) onClose();
     } catch (error) {
       console.error("Заметка:", error);
-      toast("Не получилось сохранить заметку");
+      toast("Could not save note");
     } finally {
       setSaving(false);
     }
@@ -342,7 +342,7 @@ function ProjectNoteForm({
   return (
     <form data-slot="project-note-form" onSubmit={(event) => void submit(event)}>
       <label className="text-small text-ink2" htmlFor={dateId}>
-        Дата
+        Date
       </label>
       <Input
         id={dateId}
@@ -351,13 +351,13 @@ function ProjectNoteForm({
         onChange={(event) => setDate(event.target.value)}
       />
       <label className="text-small text-ink2" htmlFor={textId}>
-        Заметка
+        Note
       </label>
       <Textarea
         ref={textRef}
         id={textId}
         rows={4}
-        placeholder="Что произошло?"
+        placeholder="What happened?"
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
@@ -379,15 +379,15 @@ function ProjectNoteForm({
         </div>
       ) : null}
 
-      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Фото</p>
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Photo</p>
       <ProjectNotePhoto photoId={newPhotoData ? null : photoId} localData={newPhotoData} preview />
       <div data-slot="coveract">
-        <label data-slot="icbtn" title="Загрузить фото">
+        <label data-slot="icbtn" title="Upload photo">
           <Icon name="upload" size={21} stroke={1.8} />
           <input
             type="file"
             accept="image/*"
-            aria-label="Загрузить фото"
+            aria-label="Upload photo"
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
@@ -399,8 +399,8 @@ function ProjectNoteForm({
           <button
             type="button"
             data-slot="icbtn"
-            aria-label="Убрать фото"
-            title="Убрать фото"
+            aria-label="Remove photo"
+            title="Remove photo"
             onClick={() => {
               setNewPhotoData(null);
               setPhotoId(null);
@@ -412,7 +412,7 @@ function ProjectNoteForm({
       </div>
       <div className="mt-sp-8">
         <Button type="submit" disabled={saving}>
-          {saving ? "Сохраняю…" : "Сохранить"}
+          {saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </form>
@@ -464,7 +464,7 @@ function ProjectNotePhoto({
       data-photo-id={photoId ?? undefined}
       role={onView && src ? "button" : undefined}
       tabIndex={onView && src ? 0 : undefined}
-      aria-label={onView && src ? "Открыть фото" : undefined}
+      aria-label={onView && src ? "Open photo" : undefined}
       onClick={(event) => {
         if (!src || !onView) return;
         event.stopPropagation();
@@ -480,9 +480,9 @@ function ProjectNotePhoto({
       }}
     >
       {src ? (
-        <img src={src} alt="Фото к заметке" />
+        <img src={src} alt="Note photo" />
       ) : preview && !photoId && !localData ? (
-        <span>Нет фото</span>
+        <span>No photo</span>
       ) : null}
     </div>
   );
@@ -514,12 +514,12 @@ function ProjectPhotoViewer({
         <Dialog.Overlay className="fixed inset-0 z-10 bg-photo-scrim" />
         <Dialog.Content
           data-slot="project-photo-viewer"
-          aria-label="Фото"
+          aria-label="Photo"
           className="fixed inset-0 z-10 grid place-items-center p-sp-7 outline-none"
           onClick={() => onOpenChange(false)}
         >
           {source ? (
-            <img src={source} alt="Фото к заметке" onClick={(event) => event.stopPropagation()} />
+            <img src={source} alt="Note photo" onClick={(event) => event.stopPropagation()} />
           ) : null}
         </Dialog.Content>
       </Dialog.Portal>

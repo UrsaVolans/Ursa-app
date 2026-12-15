@@ -74,7 +74,7 @@ async function addNote(title: string, date: string, text: string, withPhoto: boo
     });
     await sheet.locator('[data-slot="project-note-photo-preview"] img').waitFor();
   }
-  await sheet.getByRole("button", { name: copy.common.save }).click();
+  await sheet.getByRole("button", { name: copy.forms.save }).click();
   await sheet.waitFor({ state: "hidden" });
   await feed().getByText(title, { exact: false }).waitFor();
 }
@@ -82,11 +82,11 @@ async function addNote(title: string, date: string, text: string, withPhoto: boo
 test("open notes tab, create four notes, and assert feed layout", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
 
   await page.getByRole("button", { name: copy.projects.addButton }).click();
   await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(PROJECT);
-  await page.getByRole("button", { name: copy.common.save }).click();
+  await page.getByRole("button", { name: copy.forms.save }).click();
   const projectCard = page.locator("[data-project-card]").filter({ hasText: PROJECT });
   await projectCard.waitFor();
   await projectCard.click();
@@ -253,7 +253,7 @@ test("edit note: sheet geometry, replace photo, and updated text", async () => {
     });
   expect(Math.abs(previewSizes.img.height - previewSizes.box.height)).toBeLessThan(1);
   expect(Math.abs(previewSizes.img.width - previewSizes.box.width)).toBeLessThan(1);
-  await editSheet.getByRole("button", { name: copy.common.save }).click();
+  await editSheet.getByRole("button", { name: copy.forms.save }).click();
   await editSheet.waitFor({ state: "hidden" });
   const edited = cards().filter({ hasText: NOTE_EDITED });
   await edited.waitFor();
@@ -281,7 +281,7 @@ test("remove photo from edited note", async () => {
   });
   await removePhoto.waitFor({ state: "visible" });
   await removePhoto.click();
-  await removeSheet.getByRole("button", { name: copy.common.save }).click();
+  await removeSheet.getByRole("button", { name: copy.forms.save }).click();
   await removeSheet.waitFor({ state: "hidden" });
   await edited.waitFor();
   expect(await edited.locator('[data-slot="project-note-photo"]').count()).toBe(0);
@@ -292,7 +292,7 @@ test("note actions menu layout and delete second note", async () => {
   await second.getByRole("button", { name: copy.projects.notes.noteActions }).click();
   const menu = page.locator('[data-slot="menu"]');
   await menu.waitFor();
-  for (const name of [copy.projects.notes.editMenuItem, copy.common.delete]) {
+  for (const name of [copy.projects.notes.editMenuItem, copy.forms.delete]) {
     const iconBox = await page.getByRole("menuitem", { name }).locator("svg").boundingBox();
     expect(iconBox).toBeTruthy();
     expect(iconBox!.width).toBe(20);
@@ -314,12 +314,12 @@ test("note actions menu layout and delete second note", async () => {
     Math.abs(menuBox!.x - (secondBox!.x + secondBox!.width - 5 - menuBox!.width)),
   ).toBeLessThan(1);
   expect(Math.abs(menuBox!.y - secondBox!.y - 49)).toBeLessThan(1);
-  await page.getByRole("menuitem", { name: copy.common.delete }).click();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
   const confirmDialog = page.getByRole("alertdialog");
   await confirmDialog
     .getByRole("heading", { name: copy.projects.notes.deleteConfirmTitle })
     .waitFor();
-  await confirmDialog.getByRole("button", { name: copy.common.delete }).click();
+  await confirmDialog.getByRole("button", { name: copy.forms.delete }).click();
   await second.waitFor({ state: "hidden" });
   expect(await cards().count()).toBe(3);
 }, 60_000);
@@ -378,12 +378,12 @@ test("lazy photo loading, delete third note, and data tab default", async () => 
 
   const third = cards().filter({ hasText: NOTE_THIRD });
   await third.getByRole("button", { name: copy.projects.notes.noteActions }).click();
-  await page.getByRole("menuitem", { name: copy.common.delete }).click();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
   const photoConfirm = page.getByRole("alertdialog");
   await photoConfirm
     .getByRole("heading", { name: copy.projects.notes.deleteConfirmTitle })
     .waitFor();
-  await photoConfirm.getByRole("button", { name: copy.common.delete }).click();
+  await photoConfirm.getByRole("button", { name: copy.forms.delete }).click();
   await third.waitFor({ state: "hidden" });
   expect(await cards().count()).toBe(2);
 

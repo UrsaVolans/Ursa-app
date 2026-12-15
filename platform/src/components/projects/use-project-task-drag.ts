@@ -69,7 +69,7 @@ export function useProjectTaskDrag({
       const head = document.createElement("div");
       head.className = "parthead";
       const h2 = document.createElement("h2");
-      h2.textContent = (key === "dated" ? "С датой" : "Когда-нибудь").toUpperCase();
+      h2.textContent = (key === "dated" ? "Dated" : "Someday").toUpperCase();
       head.append(h2);
       zone.append(head);
       const next = box.querySelector('[data-sec="next"]');

@@ -45,11 +45,11 @@ async function addMilestone(title: string) {
 test("add milestones: cancel, blank, three rows, and row metrics", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
 
   await page.getByRole("button", { name: copy.projects.addButton }).click();
   await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(PROJECT);
-  await page.getByRole("button", { name: copy.common.save }).click();
+  await page.getByRole("button", { name: copy.forms.save }).click();
   const projectCard = page.locator("[data-project-card]").filter({ hasText: PROJECT });
   await projectCard.waitFor();
   await projectCard.click();
@@ -220,7 +220,7 @@ test("rename milestone and delete with confirmation", async () => {
   await alphaAfterRename
     .getByRole("button", { name: copy.projects.milestones.stageActions })
     .click();
-  await page.getByRole("menuitem", { name: copy.common.delete }).click();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
   const confirm = page.getByRole("alertdialog");
   await confirm
     .getByRole("heading", { name: copy.projects.milestones.deleteConfirmTitle(MILESTONE_ALPHA) })
@@ -230,7 +230,7 @@ test("rename milestone and delete with confirmation", async () => {
   expect(confirmBox!.width).toBe(390);
   // 240: in theme D the sheet has a 1 px glass border at the top
   expect(Math.abs(confirmBox!.height - 240)).toBeLessThan(0.5);
-  await confirm.getByRole("button", { name: copy.common.delete }).click();
+  await confirm.getByRole("button", { name: copy.forms.delete }).click();
   await editor.getByText(MILESTONE_ALPHA, { exact: true }).waitFor({ state: "hidden" });
 }, 60_000);
 
