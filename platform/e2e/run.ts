@@ -65,7 +65,7 @@ async function runTests(origin: string, env: Record<string, string | undefined>)
 
 async function run(cmd: string[], env: Record<string, string | undefined>) {
   const code = await Bun.spawn(cmd, { env, stdout: "inherit", stderr: "inherit" }).exited;
-  if (code !== 0) throw new Error(`${cmd.join(" ")} — код ${code}`);
+  if (code !== 0) throw new Error(`${cmd.join(" ")} exited with code ${code}`);
 }
 
 // Wait until the server responds (first Vite build takes a few seconds)
@@ -77,7 +77,7 @@ async function waitFor(href: string, ms = 60_000) {
     } catch {}
     await Bun.sleep(300);
   }
-  throw new Error(`Сервер не ответил за ${ms / 1000} с: ${href}`);
+  throw new Error(`The server did not respond within ${ms / 1000} s: ${href}`);
 }
 
 process.exit(await main());
