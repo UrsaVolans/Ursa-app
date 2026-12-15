@@ -195,7 +195,8 @@ test("edit note: sheet geometry, replace photo, and updated text", async () => {
   const firstPhotoId = await first
     .locator('[data-slot="project-note-photo"]')
     .getAttribute("data-photo-id");
-  await first.locator('[data-slot="project-note-text"]').click();
+  // The note text contains a link, and a click on that link does not open the editor.
+  await first.locator('[data-slot="project-note-text"] span').first().click();
   const editSheet = page.locator('[data-slot="sheet"][data-state="open"]');
   await editSheet
     .getByRole("heading", { name: copy.projects.notes.editSheetTitle, exact: true })
