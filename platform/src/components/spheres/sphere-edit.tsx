@@ -40,7 +40,7 @@ export function SphereEdit({
         : `${target.id}:${editing?.updatedAt?.getTime() ?? 0}`;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Сфера" : "Новая сфера"}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Sphere" : "New sphere"}>
       {open ? (
         <SphereEditForm
           key={formKey}
@@ -89,7 +89,7 @@ function SphereEditForm({
   const onSave = () => {
     const trimmed = title.trim();
     if (!trimmed) {
-      toast("Нужно название");
+      toast("Name required");
       document.getElementById(nameId)?.focus();
       return;
     }
@@ -103,7 +103,7 @@ function SphereEditForm({
         color,
         icon,
       });
-      toast("Сохранено");
+      toast("Saved");
     } else {
       save({
         id: newId(),
@@ -115,7 +115,7 @@ function SphereEditForm({
         vision: vision.trim(),
         archived: false,
       });
-      toast("Сфера добавлена 🌿");
+      toast("Sphere added 🌿");
       saveSettings({ id: "main", spheresSetup: true });
     }
     onClose();
@@ -125,14 +125,14 @@ function SphereEditForm({
     if (!editing) return;
     onClose();
     const yes = await confirm({
-      title: `Убрать сферу «${editing.title}»?`,
-      text: "Сфера уйдёт из списка. Дела и проекты останутся, у них просто пропадёт эта сфера. Вернуть можно из бэкапа или файла.",
-      yes: "Убрать",
+      title: `Remove sphere “${editing.title}”?`,
+      text: "The sphere will leave the list. Tasks and projects stay; they will simply lose this sphere. You can restore it from a backup or file.",
+      yes: "Remove",
       danger: true,
     });
     if (!yes) return;
     remove(editing.id);
-    toast("Сфера убрана");
+    toast("Sphere removed");
     onRemoved?.();
   };
 
@@ -141,59 +141,59 @@ function SphereEditForm({
       {/* Matches .label in the prototype: without display:block, vertical margins on inline
           labels have no effect and the label sits right against the input (#260). */}
       <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={nameId}>
-        Название
+        Name
       </label>
       <Input
         id={nameId}
         ref={nameRef}
-        aria-label="Название сферы"
+        aria-label="Sphere name"
         maxLength={60}
         autoComplete="off"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
       <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={incId}>
-        Что входит
+        Includes
       </label>
       <Input
         id={incId}
         maxLength={120}
         autoComplete="off"
-        placeholder="например: хобби, творчество, игры"
+        placeholder="for example: hobbies, creativity, games"
         value={includes}
         onChange={(e) => setIncludes(e.target.value)}
       />
       <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={visionId}>
-        Видение
+        Vision
       </label>
       <Textarea
         id={visionId}
         rows={3}
-        placeholder="Какой хочется видеть эту часть жизни"
+        placeholder="How you want this part of life to feel"
         value={vision}
         onChange={(e) => setVision(e.target.value)}
       />
-      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Цвет</p>
-      <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Цвет">
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Color</p>
+      <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Color">
         {SPHERE_COLORS.map((c) => (
           <button
             key={c}
             type="button"
             role="radio"
             aria-checked={c === color}
-            aria-label={`Цвет ${c}`}
+            aria-label={`Color ${c}`}
             onClick={() => setColor(c)}
             className={cn("size-btn-m rounded-pill", c === color && "shadow-swatch")}
             style={{ background: c }}
           />
         ))}
       </div>
-      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Значок</p>
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Icon</p>
       {/* Full set of project icons in the same groups (#95) — shared picker sheet with projects */}
       <button
         type="button"
         data-slot="picbtn"
-        aria-label="Выбрать иконку"
+        aria-label="Choose icon"
         onClick={() => setIconPick(true)}
         className="mb-sp-3"
       >
@@ -208,14 +208,15 @@ function SphereEditForm({
         value={icon}
         onPick={setIcon}
         onCloseAll={onClose}
+        title="Choose icon"
       />
       <div className="mt-sp-8 flex gap-sp-5">
         {editing ? (
           <Button variant="danger" onClick={onDelete}>
-            Убрать
+            Remove
           </Button>
         ) : null}
-        <Button onClick={onSave}>Сохранить</Button>
+        <Button onClick={onSave}>Save</Button>
       </div>
     </>
   );

@@ -62,7 +62,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
 
   const onGo = () => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is unavailable (${cloud.reason}) — not saving`);
       return;
     }
     const pick = rows.filter((r) => r.on && r.title.trim());
@@ -81,7 +81,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
       });
     });
     markSetup();
-    toast(pick.length ? `Сферы на месте: ${pick.length} 🌿` : "Сферы не сохранились");
+    toast(pick.length ? `Spheres ready: ${pick.length} 🌿` : "Spheres were not saved");
     void navigate({ to: "/spheres" });
   };
 
@@ -89,12 +89,12 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
     <>
       <Dialog.Title asChild>
         <h3 data-grab className="m-0 mb-sp-7 flex-1 text-h2 font-extrabold">
-          С чего начнём
+          Where to start
         </h3>
       </Dialog.Title>
       <p className="m-0 mb-sp-2 text-small leading-[1.5] text-ink2">
-        Восемь сфер классического колеса жизни. Сними лишние, переименуй любую — тапни по названию.
-        Свою можно добавить потом на вкладке «Сферы».
+        Eight spheres of the classic life wheel. Uncheck extras, rename any — tap the name. You can
+        add your own later on the Spheres tab.
       </p>
       <div className="mt-sp-4 flex flex-col gap-sp-4">
         {rows.map((r, i) => (
@@ -110,7 +110,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
               type="button"
               role="checkbox"
               aria-checked={r.on}
-              aria-label="Взять сферу"
+              aria-label="Include sphere"
               onClick={() =>
                 setRows((list) => list.map((row, j) => (j === i ? { ...row, on: !row.on } : row)))
               }
@@ -124,7 +124,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
             <Glow color={r.color} icon={r.icon} size="m" />
             <input
               type="text"
-              aria-label="Название сферы"
+              aria-label="Sphere name"
               maxLength={60}
               value={r.title}
               onChange={(e) => {
@@ -138,9 +138,9 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
       </div>
       <div className="mt-sp-8 flex gap-sp-5">
         <Button variant="ghost" onClick={onSkip}>
-          Без сфер пока
+          Not yet
         </Button>
-        <Button onClick={onGo}>Взять эти</Button>
+        <Button onClick={onGo}>Use these</Button>
       </div>
     </>
   );

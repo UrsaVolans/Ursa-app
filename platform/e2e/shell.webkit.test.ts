@@ -50,7 +50,7 @@ test("all sections open from bottom bar", async () => {
   const nav = page.getByRole("navigation", { name: copy.nav.label });
   for (const [name, path, title] of [
     [copy.nav.projects, "/projects", copy.projects.title],
-    [copy.nav.spheres, "/spheres", copy.nav.spheres],
+    [copy.nav.spheres, "/spheres", copy.spheres.title],
     [copy.nav.menu, "/menu", copy.menu.title],
   ] as const) {
     await nav.getByRole("link", { name }).click();
@@ -63,7 +63,7 @@ test("all sections open from bottom bar", async () => {
   expect(await page.getByRole("button", { name: copy.spheres.addButton }).count()).toBe(0);
   await nav.getByRole("link", { name: copy.nav.spheres }).click();
   await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.nav.spheres);
+  await shown(copy.spheres.title);
   // After seed — classic sphere cards and "Add sphere" button (P5.2)
   expect(await page.getByRole("button", { name: copy.spheres.addButton }).count()).toBe(1);
   expect(await page.getByText(copy.seed.spheres.family, { exact: true }).count()).toBeGreaterThan(
@@ -143,7 +143,7 @@ test("bottom bar opens section at top (#253)", async () => {
   await scrollPageDown();
   await nav.getByRole("link", { name: copy.nav.spheres }).click();
   await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.nav.spheres);
+  await shown(copy.spheres.title);
   await nav.getByRole("link", { name: copy.nav.projects }).click();
   await page.waitForURL(E2E_URL + "/projects");
   await shown(copy.projects.title);
@@ -152,12 +152,12 @@ test("bottom bar opens section at top (#253)", async () => {
   // Spheres: scroll down → leave → return — at top
   await nav.getByRole("link", { name: copy.nav.spheres }).click();
   await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.nav.spheres);
+  await shown(copy.spheres.title);
   await scrollPageDown();
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(E2E_URL + "/");
   await nav.getByRole("link", { name: copy.nav.spheres }).click();
   await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.nav.spheres);
+  await shown(copy.spheres.title);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 }, 60_000);

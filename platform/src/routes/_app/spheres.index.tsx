@@ -28,12 +28,12 @@ function Spheres() {
   const navigate = useNavigate();
 
   return (
-    <section aria-label="Сферы">
+    <section aria-label="Spheres">
       <CloudNotice colls={["spheres", "settings"]} />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">
-          <h1>Сферы</h1>
+          <h1>Spheres</h1>
         </div>
       </div>
       <SpherePulldown

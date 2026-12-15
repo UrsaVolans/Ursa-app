@@ -23,7 +23,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
   const sphere = spheres.find((s) => s.id === sphereId && !s.deletedAt);
 
   const back = (
-    <Round asChild aria-label="Назад">
+    <Round asChild aria-label="Back">
       <Link to="/spheres">
         <Icon name="back" stroke={2} />
       </Link>
@@ -33,7 +33,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
   if (!sphere) {
     // Sphere missing (deleted / invalid route) — header with Back button, matching project screen.
     return (
-      <section aria-label="Сфера">
+      <section aria-label="Sphere">
         <CloudNotice colls={["spheres"]} />
         <div data-slot="phead">
           {back}
@@ -51,7 +51,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
 
   return (
     <section
-      aria-label="Сфера"
+      aria-label="Sphere"
       data-sphere-screen
       style={{ "--sc": sphere.color } as CSSProperties}
     >
@@ -61,7 +61,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
         <div data-slot="phead">
           {back}
           <span data-slot="phtitle" />
-          <Round aria-label="Настройки сферы" onClick={openEdit}>
+          <Round aria-label="Sphere settings" onClick={openEdit}>
             <Icon name="more" size={20} />
           </Round>
         </div>
@@ -70,16 +70,16 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
           <Glow color={sphere.color} icon={sphere.icon} size="xl" />
           <div data-slot="sphname">
             <Round
-              aria-label={prev ? `Предыдущая сфера: ${prev.title}` : "Предыдущая сфера"}
+              aria-label={prev ? `Previous sphere: ${prev.title}` : "Previous sphere"}
               disabled={!prev}
               onClick={() => prev && go(prev.id)}
             >
               <Icon name="back" stroke={2} />
             </Round>
-            <h1>{sphere.title.trim() || "Без названия"}</h1>
+            <h1>{sphere.title.trim() || "Untitled"}</h1>
             <Round
               data-slot="sphnext"
-              aria-label={next ? `Следующая сфера: ${next.title}` : "Следующая сфера"}
+              aria-label={next ? `Next sphere: ${next.title}` : "Next sphere"}
               disabled={!next}
               onClick={() => next && go(next.id)}
             >
@@ -96,7 +96,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
         ) : (
           <button type="button" data-slot="pjaddv" onClick={openEdit}>
             <Icon name="plus" size={18} stroke={2} />
-            Добавить видение
+            Add vision
           </button>
         )}
 

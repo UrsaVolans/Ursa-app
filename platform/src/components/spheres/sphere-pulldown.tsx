@@ -105,7 +105,7 @@ export function SpherePulldown({
       } catch {
         // will retry on next load if storage is unavailable
       }
-      toast("Потяни полоску вниз — там колесо баланса");
+      toast("Pull the bar down — the balance wheel is there");
       if (reduced() || drag.current || yRef.current > 0) return;
       const peek =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--btn-xl")) || 0;
@@ -188,7 +188,7 @@ export function SpherePulldown({
             data-no-ptr=""
             aria-expanded={open}
             aria-controls={boxId}
-            aria-label={open ? "Скрыть колесо баланса" : "Показать колесо баланса"}
+            aria-label={open ? "Hide balance wheel" : "Show balance wheel"}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

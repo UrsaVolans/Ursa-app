@@ -80,7 +80,7 @@ test("new Lucide icon saves on sphere and appears in list after reload", async (
   expect(await btn.locator("svg path").first().getAttribute("d")).toBe(STETHOSCOPE_D);
 
   await sheet.getByRole("textbox", { name: copy.spheres.sheet.titleField }).fill(NAME);
-  await sheet.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await sheet.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await sheet.waitFor({ state: "detached", timeout: 15_000 });
 
   const glowPath = () =>

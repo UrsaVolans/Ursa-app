@@ -41,7 +41,7 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
         {text.slice(String(activity.active).length)}
       </p>
       <Segmented
-        label="Период активности"
+        label="Activity period"
         value={period}
         onChange={setPeriod}
         options={ACTIVITY_PERIODS}
@@ -49,7 +49,7 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
       <ActivityChart activity={activity} period={period} view={view} />
       {/* TEMPORARY (#5): chart view switch, remove after the owner chooses */}
       <Segmented
-        label="Вид графика"
+        label="Chart view"
         className="mt-sp-6"
         value={view}
         onChange={(v) => setViews((s) => ({ ...s, [period]: v }))}
@@ -60,7 +60,7 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
 }
 
 const dayTitle = (d: ActivityDay) =>
-  `${dayLabelShort(d.day)}: ${d.minutes ? fmtMin(d.minutes) : "без минут"}${d.active ? " · активный день" : ""}`;
+  `${dayLabelShort(d.day)}: ${d.minutes ? fmtMin(d.minutes) : "no minutes"}${d.active ? " · active day" : ""}`;
 
 /** Day flags for styles and tests: active, ahead. */
 const dayAttrs = (d: ActivityDay) => ({
@@ -79,7 +79,7 @@ function ActivityChart({
   period: ActivityPeriod;
   view: ActivityView;
 }) {
-  const label = `Активность: ${activityText(activity.active, activity.total)}`;
+  const label = `Activity: ${activityText(activity.active, activity.total)}`;
   if (view === "map") return <ActivityMap activity={activity} period={period} label={label} />;
   return (
     <div data-slot="actchart" data-period={period}>

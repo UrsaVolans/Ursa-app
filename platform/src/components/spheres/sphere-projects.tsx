@@ -43,7 +43,7 @@ export function SphereProjects({
     <div data-slot="pjsec" className="pjsec" data-sec="projects">
       <div className="parthead">
         <h2>
-          ПРОЕКТЫ
+          PROJECTS
           {inYear ? <span className="count">{inYear}</span> : null}
         </h2>
         {year !== cy ? (
