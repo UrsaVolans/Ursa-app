@@ -260,6 +260,8 @@
   /* Task sheet (P5.5): hours/minutes inputs, sphere dot in chip */
   --hm-w: 52px;
   --sphere-chip-dot: 10px;
+  /* Sphere screen (#5): gap between cells in the year heat map */
+  --act-gap: 1px;
 }
 
 /* Themes: background, cards, surfaces. Default is B. */
