@@ -78,8 +78,8 @@ describe("projects: deadline and list", () => {
   });
 
   test("short date and start day in Ursa timezone", () => {
-    expect(projectCardDateLabel("2026-12-01")).toBe("1 дек");
-    expect(projectStartLabel("2026-12-01T10:00:00.000Z")).toBe("1 дек");
+    expect(projectCardDateLabel("2026-12-01")).toBe("Dec 1");
+    expect(projectStartLabel("2026-12-01T10:00:00.000Z")).toBe("Dec 1");
     expect(projectStartLabel(null)).toBe("—");
   });
 
@@ -114,7 +114,7 @@ describe("projects: deadline and list", () => {
   });
 
   test("deadline chip caption", () => {
-    expect(formatDeadlineChip("2026-12-20")).toBe("20 дек 2026");
+    expect(formatDeadlineChip("2026-12-20")).toBe("20 dec 2026");
   });
 
   test("deadline text on project screen", () => {

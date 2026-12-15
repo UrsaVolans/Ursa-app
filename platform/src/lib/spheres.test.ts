@@ -12,7 +12,7 @@ describe("classic life spheres preset", () => {
   test("eight spheres and ten colors matching prototype", () => {
     expect(CLASSIC_SPHERES).toHaveLength(8);
     expect(SPHERE_COLORS).toHaveLength(10);
-    expect(CLASSIC_SPHERES[0]?.title).toBe("Семья и друзья");
+    expect(CLASSIC_SPHERES[0]?.title).toBe("Family & friends");
     expect(CLASSIC_SPHERES[7]?.icon).toBe("sprout");
   });
 });

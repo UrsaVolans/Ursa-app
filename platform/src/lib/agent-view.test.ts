@@ -104,7 +104,7 @@ describe("what the agent sees", () => {
     const view = dayView(data, "2026-12-10", "2026-12-10");
     expect(view.isToday).toBe(true);
     expect(view.tasks.map((t) => t.title)).toEqual(["утром", "вечером", "зарядка"]);
-    expect(view.tasks[0]).toMatchObject({ part: "Утро", spheres: ["Здоровье"] });
+    expect(view.tasks[0]).toMatchObject({ part: "Morning", spheres: ["Здоровье"] });
     expect(view.habits).toEqual([
       expect.objectContaining({ title: "вода", done: true, value: 3, goal: 3 }),
     ]);
@@ -116,7 +116,7 @@ describe("what the agent sees", () => {
     expect(on("2026-12-10")).toMatchObject({
       date: "2026-12-10",
       status: "done",
-      repeat: "Каждый день · 30 раз",
+      repeat: "Every day · 30 times",
     });
     expect(on("2026-12-12")).toMatchObject({ date: "2026-12-12", status: "open" });
     expect(on("2026-11-30")).toBeUndefined();

@@ -50,7 +50,7 @@ export function Sheet({
         </Dialog.Title>
         {actions}
         <Dialog.Close asChild>
-          <Round aria-label="Закрыть">
+          <Round aria-label="Close">
             <Icon name="close" size={18} stroke={2} />
           </Round>
         </Dialog.Close>

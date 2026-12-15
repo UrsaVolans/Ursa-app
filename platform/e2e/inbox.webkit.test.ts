@@ -62,7 +62,7 @@ test("inbox task date uses chip pill with dot", async () => {
     .filter({ hasText: INBOX_DATED_TASK })
     .locator('[data-slot="ib-date"]');
   await chip.waitFor();
-  expect(await chip.textContent()).toMatch(/\./);
+  expect(await chip.textContent()).toMatch(/^[A-Z][a-z]{2} \d+$/);
   const bg = await chip.evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe("rgb(226, 228, 230)");
 }, 45_000);

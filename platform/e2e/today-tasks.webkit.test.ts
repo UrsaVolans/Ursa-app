@@ -171,7 +171,7 @@ test("no page errors", () => {
 });
 
 test("row info: auto-carried task shows carried over 2× (Variant 2)", async () => {
-  await page.getByRole("button", { name: copy.today.filter.all }).click();
+  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   const call = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.callFriend });
   expect(await call.locator('[data-slot="tinfo"]').textContent()).toBe(copy.today.carriedCount(2));
   // Task without carryovers has no caption

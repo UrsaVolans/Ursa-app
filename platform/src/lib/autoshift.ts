@@ -75,8 +75,8 @@ export function autoshiftToast(patches: readonly AutoshiftPatch[]): string | nul
   const toSome = patches.filter((p) => p.toSomeday).length;
   if (!toToday && !toSome) return null;
   return [
-    toToday ? `Перенесено на сегодня: ${toToday}` : "",
-    toSome ? `неделя переносов → в «когда-нибудь»: ${toSome}` : "",
+    toToday ? `Moved to today: ${toToday}` : "",
+    toSome ? `week of deferrals → Someday: ${toSome}` : "",
   ]
     .filter(Boolean)
     .join(" · ");

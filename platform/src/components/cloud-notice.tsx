@@ -8,8 +8,8 @@ export function CloudNotice({ colls }: { colls: CollName[] }) {
   if (cloud.ok) return null;
   return (
     <Notice role="alert">
-      Облако не ответило ({cloud.reason}). Смотреть можно, но изменения сейчас не сохраняются —
-      перезагрузи страницу чуть позже.
+      The cloud did not respond ({cloud.reason}). You can still browse, but changes will not save —
+      reload the page a little later.
     </Notice>
   );
 }

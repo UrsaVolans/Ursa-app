@@ -14,7 +14,7 @@ export function clientLabel(name: string | null | undefined, clientId: string): 
   } catch {}
   const title = name?.trim().slice(0, 60);
   if (title && host) return `${title} (${host})`;
-  return title || host || "Агент";
+  return title || host || "Agent";
 }
 
 export async function clientName(clientId: string): Promise<string> {

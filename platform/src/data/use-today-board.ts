@@ -268,7 +268,7 @@ export function useTodayActions(day: Day) {
     },
     onError: (e, _input, ctx) => {
       if (ctx?.prev) qc.setQueryData(timeKey, ctx.prev);
-      toast(`Не получилось сохранить: время (код: ${errorCode(e)})`);
+      toast(`Could not save: time (code: ${errorCode(e)})`);
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: timeKey });
@@ -293,7 +293,7 @@ export function useTodayActions(day: Day) {
     if (task.repeat) {
       const reopened = reopenedSeries(task, today());
       if (!reopened) {
-        toast("Эта серия уже закончилась");
+        toast("This series has already ended");
         return;
       }
       tasks.save({ id: task.id, ...reopened, status: "open", doneAt: null });
@@ -309,7 +309,7 @@ export function useTodayActions(day: Day) {
 
   const adjustSpent = (taskId: string, current: number, delta: number) => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is offline (${cloud.reason}) — not saving`);
       return;
     }
     const next = Math.max(0, Math.min(24 * 60, current + delta));
@@ -327,7 +327,7 @@ export function useTodayActions(day: Day) {
     boardItems: BoardItem[];
   }) => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is offline (${cloud.reason}) — not saving`);
       return;
     }
     const ok = ORDER_KEY[input.mode];
@@ -361,7 +361,7 @@ export function useTodayActions(day: Day) {
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
         },
         (e: unknown) => {
-          toast(`Не получилось сохранить: сферы (код: ${errorCode(e)})`);
+          toast(`Could not save: spheres (code: ${errorCode(e)})`);
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
           void qc.invalidateQueries({ queryKey: tasksKey });
         },
@@ -387,7 +387,7 @@ export function useTodayActions(day: Day) {
 
   const setMark = (habitId: string, markDay: Day, patch: { value: number; slip: boolean }) => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is offline (${cloud.reason}) — not saving`);
       return false;
     }
     const id = habitMarkId(habitId, markDay);
@@ -410,7 +410,7 @@ export function useTodayActions(day: Day) {
     markDay: Day = day,
   ) => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud is offline (${cloud.reason}) — not saving`);
       return { openMark: false };
     }
     const h = {

@@ -5,15 +5,15 @@ import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format"
 import { SPHERE_COLORS } from "./spheres";
 
 export const HABIT_KINDS = {
-  yesno: "Да / нет",
-  time: "По времени",
-  count: "По разам",
-  amount: "По количеству",
+  yesno: "Yes / No",
+  time: "By time",
+  count: "By count",
+  amount: "By amount",
 } as const;
 
 export const HABIT_DIRS = {
-  build: "Создать",
-  quit: "Бросить",
+  build: "Build",
+  quit: "Quit",
 } as const;
 
 export type HabitKind = keyof typeof HABIT_KINDS;
@@ -223,10 +223,10 @@ export function habitCount(
   marks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[],
 ): string {
   const v = habitValue(marks, h.id, day);
-  if (h.dir === "quit" && !habitCounted(h)) return habitSlip(marks, h.id, day) ? "срыв" : "чисто";
-  if (h.kind === "yesno") return habitDone(h, day, marks) ? "сделано" : "не сделано";
-  if (h.kind === "time") return `${fmtMin(v)} из ${fmtMin(h.goal || 0)}`;
-  return `${fmtNum(v)} из ${fmtNum(h.goal || 0)}${h.kind === "amount" && h.unit ? ` ${h.unit}` : ""}`;
+  if (h.dir === "quit" && !habitCounted(h)) return habitSlip(marks, h.id, day) ? "slip" : "clear";
+  if (h.kind === "yesno") return habitDone(h, day, marks) ? "done" : "not done";
+  if (h.kind === "time") return `${fmtMin(v)} of ${fmtMin(h.goal || 0)}`;
+  return `${fmtNum(v)} of ${fmtNum(h.goal || 0)}${h.kind === "amount" && h.unit ? ` ${h.unit}` : ""}`;
 }
 
 export function habitWeek(day: Day): Day[] {
@@ -284,10 +284,10 @@ export function habitListGroups(habits: readonly HabitRecord[]): {
 /** Weekdays summary: "каждый день", "по будням", "по выходным", "пн, ср, пт". */
 export function habitDaysText(days: readonly number[] | null | undefined): string {
   const list = [...new Set(days ?? [])].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
-  if (!list.length || list.length === 7) return "каждый день";
+  if (!list.length || list.length === 7) return "every day";
   const key = list.join("");
-  if (key === "01234") return "по будням";
-  if (key === "56") return "по выходным";
+  if (key === "01234") return "weekdays";
+  if (key === "56") return "weekends";
   return list.map((d) => WEEKDAYS_SHORT[d]).join(", ");
 }
 
@@ -296,14 +296,14 @@ export function habitGoalText(h: Pick<HabitRecord, "kind" | "dir" | "goal" | "un
   if (h.kind === "yesno") return "";
   const g = h.goal || 0;
   const quit = h.dir === "quit";
-  if (h.kind === "time") return quit ? `не больше ${fmtMin(g)}` : fmtMin(g);
+  if (h.kind === "time") return quit ? `at most ${fmtMin(g)}` : fmtMin(g);
   if (h.kind === "count") {
     return quit
-      ? `не больше ${fmtNum(g)} ${plural(g, ["раза", "раз", "раз"])}`
-      : `${fmtNum(g)} ${plural(g, ["раз", "раза", "раз"])}`;
+      ? `at most ${fmtNum(g)} ${plural(g, ["time", "times", "times"])}`
+      : `${fmtNum(g)} ${plural(g, ["time", "times", "times"])}`;
   }
   const v = `${fmtNum(g)}${h.unit ? ` ${h.unit}` : ""}`;
-  return quit ? `не больше ${v}` : v;
+  return quit ? `at most ${v}` : v;
 }
 
 /** Row subtitle in All habits: "8 раз · по будням", "Бросить · каждый день". */
@@ -321,7 +321,7 @@ export function habitArchivedText(
   h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">,
 ): string {
   const end = habitEnd(h);
-  return end ? `Закончена ${dayLabelShort(end)}` : "В архиве";
+  return end ? `Ended ${dayLabelShort(end)}` : "Archived";
 }
 
 // ── Habit page (11.4): heat-map cells, streak, "N of M days" ──
@@ -486,14 +486,14 @@ export function heatYearWeeks(todayDay: Day = today(), weeks = 53): Day[] {
   return Array.from({ length: weeks }, (_, i) => addDays(last, (i - weeks + 1) * 7));
 }
 
-const DAYS_FORMS = ["день", "дня", "дней"] as const;
+const DAYS_FORMS = ["day", "days", "days"] as const;
 
-/** "12 дней подряд · рекорд 31"; quit: "12 дней без срыва · рекорд 31". */
+/** "12 days in a row · best 31"; quit: "12 days without a slip · best 31". */
 export function streakText(s: HabitStreak, dir: HabitDir): string {
-  const what = dir === "quit" ? "без срыва" : "подряд";
-  return `${s.current} ${plural(s.current, DAYS_FORMS)} ${what} · рекорд ${s.best}`;
+  const what = dir === "quit" ? "without a slip" : "in a row";
+  return `${s.current} ${plural(s.current, DAYS_FORMS)} ${what} · best ${s.best}`;
 }
 
-/** "5 из 7 дней", "20 из 31 дня". */
+/** "5 of 7 days", "20 of 31 days". */
 export const periodText = (p: HabitPeriod): string =>
-  `${p.done} из ${p.total} ${plural(p.total, ["дня", "дней", "дней"])}`;
+  `${p.done} of ${p.total} ${plural(p.total, ["day", "days", "days"])}`;

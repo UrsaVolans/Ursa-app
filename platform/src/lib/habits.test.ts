@@ -120,16 +120,16 @@ describe("habits: counter and progress", () => {
       { id: habitMarkId("t", day), habitId: "t", day, value: 15 },
       { id: habitMarkId("q", day), habitId: "q", day, value: 1, slip: true },
     ]);
-    expect(habitCount(H("y", "Y"), day, m)).toBe("не сделано");
-    expect(habitCount(H("t", "T", { kind: "time", goal: 30 }), day, m)).toBe("15м из 30м");
+    expect(habitCount(H("y", "Y"), day, m)).toBe("not done");
+    expect(habitCount(H("t", "T", { kind: "time", goal: 30 }), day, m)).toBe("15m of 30m");
     expect(
       habitCount(H("a", "A", { kind: "amount", goal: 10000, unit: "шагов" }), day, m).replace(
         /\u00a0/g,
         " ",
       ),
-    ).toBe("0 из 10 000 шагов");
-    expect(habitCount(H("q", "Q", { dir: "quit" }), day, m)).toBe("срыв");
-    expect(habitCount(H("q2", "Q2", { dir: "quit" }), day, m)).toBe("чисто");
+    ).toBe("0 of 10,000 шагов");
+    expect(habitCount(H("q", "Q", { dir: "quit" }), day, m)).toBe("slip");
+    expect(habitCount(H("q2", "Q2", { dir: "quit" }), day, m)).toBe("clear");
   });
 
   test("done / slip / percent", () => {
@@ -223,40 +223,40 @@ describe("habits: archive and All habits (11.3)", () => {
   });
 
   test("habitDaysText", () => {
-    expect(habitDaysText([0, 1, 2, 3, 4, 5, 6])).toBe("каждый день");
-    expect(habitDaysText([])).toBe("каждый день");
-    expect(habitDaysText(null)).toBe("каждый день");
-    expect(habitDaysText([4, 3, 2, 1, 0])).toBe("по будням");
-    expect(habitDaysText([6, 5])).toBe("по выходным");
-    expect(habitDaysText([0, 2, 4])).toBe("пн, ср, пт");
+    expect(habitDaysText([0, 1, 2, 3, 4, 5, 6])).toBe("every day");
+    expect(habitDaysText([])).toBe("every day");
+    expect(habitDaysText(null)).toBe("every day");
+    expect(habitDaysText([4, 3, 2, 1, 0])).toBe("weekdays");
+    expect(habitDaysText([6, 5])).toBe("weekends");
+    expect(habitDaysText([0, 2, 4])).toBe("Mon, Wed, Fri");
   });
 
   test("habitGoalText and habitPlanText", () => {
     expect(habitGoalText({ kind: "yesno", dir: "build", goal: 1 })).toBe("");
-    expect(habitGoalText({ kind: "count", dir: "build", goal: 1 })).toBe("1 раз");
-    expect(habitGoalText({ kind: "count", dir: "build", goal: 3 })).toBe("3 раза");
-    expect(habitGoalText({ kind: "count", dir: "build", goal: 8 })).toBe("8 раз");
-    expect(habitGoalText({ kind: "count", dir: "quit", goal: 1 })).toBe("не больше 1 раза");
-    expect(habitGoalText({ kind: "count", dir: "quit", goal: 3 })).toBe("не больше 3 раз");
-    expect(habitGoalText({ kind: "time", dir: "build", goal: 90 })).toBe("1ч 30м");
+    expect(habitGoalText({ kind: "count", dir: "build", goal: 1 })).toBe("1 time");
+    expect(habitGoalText({ kind: "count", dir: "build", goal: 3 })).toBe("3 times");
+    expect(habitGoalText({ kind: "count", dir: "build", goal: 8 })).toBe("8 times");
+    expect(habitGoalText({ kind: "count", dir: "quit", goal: 1 })).toBe("at most 1 time");
+    expect(habitGoalText({ kind: "count", dir: "quit", goal: 3 })).toBe("at most 3 times");
+    expect(habitGoalText({ kind: "time", dir: "build", goal: 90 })).toBe("1h 30m");
     expect(habitGoalText({ kind: "amount", dir: "build", goal: 10000, unit: "шагов" })).toBe(
       fmtNum(10000) + " шагов",
     );
 
-    expect(habitPlanText(H("w", "W", { kind: "count", goal: 8 }))).toBe("8 раз · каждый день");
-    expect(habitPlanText(H("y", "Y"))).toBe("Каждый день");
+    expect(habitPlanText(H("w", "W", { kind: "count", goal: 8 }))).toBe("8 times · every day");
+    expect(habitPlanText(H("y", "Y"))).toBe("Every day");
     expect(habitPlanText(H("q", "Q", { dir: "quit", weekdays: [0, 1, 2, 3, 4] }))).toBe(
-      "Бросить · по будням",
+      "Quit · weekdays",
     );
     expect(habitPlanText(H("qc", "QC", { dir: "quit", kind: "count", goal: 2 }))).toBe(
-      "Не больше 2 раз · каждый день",
+      "At most 2 times · every day",
     );
   });
 
   test("habitArchivedText", () => {
     const h = H("a", "A", { archived: true, endDate: "2026-12-05" });
-    expect(habitArchivedText(h)).toBe(`Закончена ${dayLabelShort("2026-12-05")}`);
-    expect(habitArchivedText(H("b", "B"))).toBe("В архиве");
+    expect(habitArchivedText(h)).toBe(`Ended ${dayLabelShort("2026-12-05")}`);
+    expect(habitArchivedText(H("b", "B"))).toBe("Archived");
   });
 });
 
@@ -390,12 +390,12 @@ describe("habits: streak", () => {
   });
 
   test("streak and period labels", () => {
-    expect(streakText({ current: 12, best: 31 }, "build")).toBe("12 дней подряд · рекорд 31");
-    expect(streakText({ current: 1, best: 1 }, "build")).toBe("1 день подряд · рекорд 1");
-    expect(streakText({ current: 3, best: 8 }, "quit")).toBe("3 дня без срыва · рекорд 8");
-    expect(periodText({ done: 5, total: 7 })).toBe("5 из 7 дней");
-    expect(periodText({ done: 20, total: 31 })).toBe("20 из 31 дня");
-    expect(periodText({ done: 1, total: 3 })).toBe("1 из 3 дней");
+    expect(streakText({ current: 12, best: 31 }, "build")).toBe("12 days in a row · best 31");
+    expect(streakText({ current: 1, best: 1 }, "build")).toBe("1 day in a row · best 1");
+    expect(streakText({ current: 3, best: 8 }, "quit")).toBe("3 days without a slip · best 8");
+    expect(periodText({ done: 5, total: 7 })).toBe("5 of 7 days");
+    expect(periodText({ done: 20, total: 31 })).toBe("20 of 31 days");
+    expect(periodText({ done: 1, total: 3 })).toBe("1 of 3 days");
   });
 });
 

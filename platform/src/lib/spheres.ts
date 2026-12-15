@@ -19,14 +19,14 @@ export const SPHERE_COLORS = [
 export type SphereColor = (typeof SPHERE_COLORS)[number];
 
 export const CLASSIC_SPHERES = [
-  { title: "Семья и друзья", icon: "people", includes: "близкие, друзья, общение" },
-  { title: "Партнёр", icon: "heart", includes: "отношения, время вдвоём" },
-  { title: "Карьера", icon: "case", includes: "работа, поиск работы, учёба для работы" },
-  { title: "Финансы", icon: "coin", includes: "деньги, бюджет, накопления" },
-  { title: "Здоровье", icon: "leaf", includes: "тело, сон, питание, движение" },
-  { title: "Дом", icon: "home", includes: "быт, уют, порядок" },
-  { title: "Досуг и творчество", icon: "smile", includes: "хобби, творчество, игры" },
-  { title: "Личностный рост", icon: "sprout", includes: "развитие, обучение, осознанность" },
+  { title: "Family & friends", icon: "people", includes: "close ties, friends, staying in touch" },
+  { title: "Partner", icon: "heart", includes: "relationship, time together" },
+  { title: "Career", icon: "case", includes: "work, job search, work-related study" },
+  { title: "Finance", icon: "coin", includes: "money, budget, savings" },
+  { title: "Health", icon: "leaf", includes: "body, sleep, food, movement" },
+  { title: "Home", icon: "home", includes: "household, comfort, order" },
+  { title: "Leisure & creativity", icon: "smile", includes: "hobbies, creativity, play" },
+  { title: "Personal growth", icon: "sprout", includes: "growth, learning, awareness" },
 ] as const satisfies ReadonlyArray<{
   title: string;
   icon: SphereIconName;

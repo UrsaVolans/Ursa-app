@@ -65,12 +65,12 @@ describe.skipIf(!hasDb)("task archive for agents", () => {
 
   test("archived task cannot be modified until restored; repeat returns clear refusal", async () => {
     const id = await newTask("Выдуманное дело для отказов");
-    expect(await refusal(restoreTask(id))).toBe("Это дело не в архиве.");
+    expect(await refusal(restoreTask(id))).toBe("This task is not archived.");
     await archiveTask(id);
-    expect(await refusal(archiveTask(id))).toBe("Это дело уже в архиве.");
-    expect(await refusal(archiveTask("net-takogo-dela-272"))).toBe("Нет дела с таким id.");
-    expect(await refusal(setTaskDone(id, true))).toBe("Нет дела с таким id.");
-    expect(await refusal(moveTask(id, { date: null }))).toBe("Нет дела с таким id.");
-    expect(await refusal(restoreTask("net-takogo-dela-272"))).toBe("Нет дела с таким id.");
+    expect(await refusal(archiveTask(id))).toBe("This task is already archived.");
+    expect(await refusal(archiveTask("net-takogo-dela-272"))).toBe("No task with that id.");
+    expect(await refusal(setTaskDone(id, true))).toBe("No task with that id.");
+    expect(await refusal(moveTask(id, { date: null }))).toBe("No task with that id.");
+    expect(await refusal(restoreTask("net-takogo-dela-272"))).toBe("No task with that id.");
   });
 });

@@ -75,10 +75,10 @@ export function ConfirmHost() {
       </Dialog.Description>
       <div className="mt-sp-8 flex gap-sp-5">
         <Button variant="ghost" onClick={() => done(false)}>
-          {ask?.no ?? "Отмена"}
+          {ask?.no ?? "Cancel"}
         </Button>
         <Button variant={ask?.danger ? "destructive" : "primary"} onClick={() => done(true)}>
-          {ask?.yes ?? "Да"}
+          {ask?.yes ?? "Yes"}
         </Button>
       </div>
     </SheetFrame>
