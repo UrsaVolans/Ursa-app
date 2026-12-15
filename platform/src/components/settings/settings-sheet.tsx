@@ -21,7 +21,6 @@ import { toast } from "~/components/ui/toast";
 import { Segmented } from "~/components/ui/segmented";
 import { VARIANTS, type VariantName } from "~/lib/variants";
 import { AgentsSection } from "./agents-section";
-import { ScreenInfo } from "./screen-info";
 import { useVariant } from "./use-variant";
 
 /** SSR sets the initial skin on <html>, so read it directly to avoid flashing theme B. */
@@ -265,7 +264,6 @@ export function SettingsSheet({
       </div>
       <AgentsSection closeSheet={() => onOpenChange(false)} />
       <p className="mt-sp-8 text-small leading-[1.5] text-ink3">{status}</p>
-      <ScreenInfo />
     </Sheet>
   );
 }
