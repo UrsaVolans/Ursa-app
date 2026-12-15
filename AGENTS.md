@@ -161,7 +161,7 @@ The owner may switch between contributors at any moment, for example when a usag
 
 Human collaborators with write access follow the same rules as agents: a branch `issue-<number>-short-name` from a fresh `main`, the label `status: in progress` and a comment when taking a task, a pull request with `Closes #<number>`, then `status: in review`.
 
-- **Never push to `main`.** The repository has no branch protection (a limitation of the free GitHub plan), and `main` is deployed automatically to a site with real data. Work only through pull requests.
+- **Never push to `main`.** `main` is protected on GitHub (direct pushes and force-pushes are blocked for everyone, including the owner), and it is deployed automatically to a site with real data. Work only through pull requests.
 - The owner may assign complex tasks (large changes, migrations, animations, delicate concurrency) to a particular collaborator. An issue assigned to someone is not taken by others.
 - If a task requires one of the actions listed below, the collaborator also stops and asks the owner.
 
