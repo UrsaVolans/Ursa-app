@@ -46,7 +46,7 @@ Optical scale calibrated for Manrope on 390 px screens and dark glass (keeping `
 
 Exception: the digit inside the deadline ring has its own size, otherwise it does not fit (added by the project screen).
 
-Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-medium` 500 (row titles in Theme D) · `font-semibold` 600 · `font-bold` 700 (screen & part-of-day titles in Theme D, with `-0.015em` tracking on screen/card titles to counter light-on-dark halation) · `font-extrabold` 800 (legacy Theme A headings).
+Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-medium` 500 (row titles) · `font-semibold` 600 · `font-bold` 700 (screen & part-of-day titles, with `-0.015em` tracking on screen/card titles to counter light-on-dark halation).
 
 The font is Manrope (`font-sans`, the default everywhere). It ships inside the application (the package `@fontsource-variable/manrope`), with no requests to external font services.
 
@@ -142,28 +142,15 @@ Grays and accents are computed **per theme**. In theme C they are tinted with th
 
 The color of a sphere, project or habit itself is **data** (the `color` field in the database), not styling, so it may be set with `style={{ color: sphere.color }}`.
 
-### Themes
+### Theme (single active design: Night Glass, 2026-12-15)
 
-| | `note` | background (`bg-app`) | `card` | `edge` | `soft` |
-| --- | --- | --- | --- | --- | --- |
-| A | `#F5F6F8` | `#FBFBFC` | `#EEF0F3` | none | `#E2E4E6` |
-| B (disabled; D is built on it) | `#FBFBFC` | `#F6F7F8` | `#FFFFFF` | none | `#ECEFF2` |
-| C (disabled) | `#F2F3F9` | lilac-blue gradient | `#FCFDFE` | `#FFFFFF` | `#DCDEEB` |
-| D "Night Glass" (default, updated 2026-12-15) | inline row note | night aurora sky (`public/frost-sky.webp`, fallback `#0D1636`) | dark frosted glass panel & sky tiles | `white 16–22%` specular hairlines | `white 9%` |
-
-- The screen background is the utility `bg-app` (in theme C a gradient, not a color).
-- The theme is the `data-skin` attribute on `<html>`. The server reads it from settings (`settings.theme`) and serves the page already in the right theme, so nothing flickers on load. To switch on the fly use `applySkin("A")`; to persist the choice use the Settings screen (P5.13).
-- Settings offers only A and D (owner decision of 2026-12-13). A saved B or C is shown as D.
-- `data-skin` can be set on any block, and that theme applies inside it (this is how the `/design` page works).
-- The sign-in page is always in theme B colors, as in the prototype.
-- Two theme-specific detail adjustments from the prototype are tokens: in theme B the selected segment is `chip` (`--seg-on`); in themes B and C a task card inside a sheet is `#FAFAFB` with a stronger shadow (`--sheet-task-*`).
-- Grays and the shadow (`ink2`…`sel-strong`, `--sh`) are written in every theme, so a block with `data-skin` shows its own theme even if the page uses another.
+**Theme D ("Night Glass")** is the **sole active design** of the application. Legacy opaque Themes A, B, and C are retired (owner decision of 2026-12-15) and are removed from Settings and stylesheets during the `#441` migration. All surfaces and inks remain defined through semantic glass tokens (`data-skin="D"` / `:root`) so a paired daytime **Light Glass** theme can be added later by swapping only the token palette and sky image — without carrying legacy card-mode overrides.
 
 ### Theme D "Night Glass" (updated 2026-12-15)
 
-Theme D pairs the night aurora sky (`public/frost-sky.webp`, fallback `#0D1636`) with **dark frosted glass** surfaces and a dedicated light-on-dark glass ink scale. This replaces the earlier light-frost Variant 2 (2026-12-13), which inherited Theme B's light-mode grays over translucent white glass and lost contrast over bright aurora streaks. All surfaces and inks are defined through semantic glass tokens so a paired **light-glass theme** over a daytime sky can be added later by swapping only the token palette and sky image.
+Theme D pairs the calmed night aurora sky (`public/frost-sky.webp`, fallback `#0A0D1A`) with **clean smoked-crystal frosted glass** surfaces and a dedicated light-on-dark glass ink scale. This replaces the earlier light-frost Variant 2 (2026-12-13) and retires legacy Themes A–C.
 
-> **Migration note:** `src/styles/tokens.css` and `src/styles/theme-d.css` still hold the earlier light-frost Variant 2 values until the dedicated Theme D styling task migrates them to the Night Glass specification below.
+> **Migration note:** `src/styles/tokens.css`, `src/styles/theme-d.css`, and Settings currently still retain legacy Theme A/B/C tokens and the earlier Variant 2 light-frost values until `#441` completes the migration to Night Glass as the sole theme.
 
 #### 5-tier frosted glass elevation ladder
 
@@ -244,7 +231,7 @@ New components come from shadcn/ui (`components.json`, folder `src/components/ui
 
 ## When to use what (summary)
 
-- A task and a habit share one row/card base; a habit is distinguished by a **colored outline** in Theme A (2026-11-30) and by a **colored circular icon with a subtle glow plus a progress track/segments** (without a card border) in Theme D (2026-12-15).
-- In Theme D, list items stay flat with hairline dividers; framed containers are reserved for sky tiles, project cards, menu tiles, and the "Now" focus group.
+- A task and a habit share one borderless row base; a habit is distinguished by a **colored circular icon with a subtle glow plus a progress track/segments** (without a card border, 2026-12-15).
+- List items stay flat with hairline dividers; framed frosted containers are reserved for sky tiles, project cards, menu tiles, and the "Now" focus group.
 - A pill is an action with text; a round button is an action with an icon.
 - A sheet is for settings and editing; a pop-over is for a short action in place.
