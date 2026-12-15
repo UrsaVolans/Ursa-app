@@ -167,14 +167,14 @@ Theme D pairs the night aurora sky (`public/frost-sky.webp`, fallback `#0D1636`)
 
 #### 5-tier frosted glass elevation ladder
 
-Avoid nested card-in-card borders ("Russian-doll" framing). Theme D uses **rich multi-layered frosted glass** rather than flat semi-transparent fills: every major glass surface combines deep optical blur with color saturation (`blur(32–40 px) saturate(1.65)`), a top specular rim (`inset 0 1px 0 rgba(255, 255, 255, 0.28)` + soft top-edge sheen), and an ultra-fine frosted micro-grain overlay (`~2–2.5%` opacity inline SVG noise on `::after`, zero scroll lag).
+Avoid nested card-in-card borders ("Russian-doll" framing). Theme D uses **clean smoked-crystal frosted glass** — translucent **white frost (`white 12–24%`) without dark navy pigment**, so glass surfaces gently *lighten* the dark sky into luminous silver-slate rather than sinking into it. Pair crisp optical blur (`blur(16–20 px) saturate(1.12–1.25)`) with a **razor-thin `1 px` directional beveled white specular rim** (`mask-composite` gradient border + crisp `inset 0 1px 0.5px`). Avoid heavy dark-blue tints and avoid large blurry white top inner-shadow bands ("cloudy pillows"). Calm `frost-sky.webp` slightly (`brightness(0.62) saturate(0.72) contrast(1.12)`) so bright cobalt deepens into cosmic charcoal-indigo while emerald and violet aurora still glow softly through the glass.
 
-1. **Sky & sky controls (`[data-slot="sky"]`):** sits directly over the full-screen fixed aurora image (`::before` on `data-slot="app"`). White text (`#FFFFFF`), translucent round buttons (`white 13%`, border `white 24%`, `blur(20 px) saturate(1.5)`).
-2. **Sky tiles (Day summary pull-down, Balance wheel & Stars pull-down):** true dark frosted glass (`rgba(16, 24, 52, 0.46)`, border `white 20%`, `blur(32 px) saturate(1.65)`, specular top rim + micro-grain) directly over the sky — never opaque Theme-B white cards.
-3. **Main panel (`[data-slot="panel"]`, `[data-panel]`):** a single full-width dark frosted surface (`linear-gradient(180deg, rgba(16, 23, 46, 0.54), rgba(11, 17, 36, 0.62))`, `blur(36 px) saturate(1.65)`, top border `white 18%`, specular top rim `inset 0 1px 0 rgba(255, 255, 255, 0.28)` + micro-grain). On phone widths, omit left and right borders to avoid bright vertical edge seams; on wide desktop viewports (`> 440 px`), float the panel cleanly with rounded corners on all sides.
-   - **Inside the panel:** tasks, habits and spheres are borderless rows separated by hairline dividers (`white 8.5%`) aligned with the row text. A subtle translucent container (`white 9%`) is reserved for the "Now" focus group and standalone card grids (Projects, Menu). Dragged rows lift into denser frosted glass with `--pop-sh`.
-4. **Floating dock & timer pill (`[data-slot="nav"]`, timer pill):** denser frosted glass (`rgba(15, 22, 46, 0.66)` for the bottom bar; `rgba(18, 27, 56, 0.78)` for the timer pill; `blur(32 px) saturate(1.65)`; border `white 22%`; elevated shadow + top specular highlight) so floating chrome separates clearly from scrolling rows. Selected dock tab and active segmented pill use crisp luminous white (`rgba(255, 255, 255, 0.94)`) with dark ink (`#111827`).
-5. **Sheets & pop-overs (`[data-slot="sheet"]`, `[data-slot="menu"]`):** deep frosted dark glass (`rgba(16, 23, 46, 0.78)`, `blur(40 px) saturate(1.65)`, specular top rim + micro-grain) — translucent enough that the aurora sky still glows softly through open sheets while keeping text and inputs razor-sharp. Input fields and unselected chips use subtly lifted dark surfaces (`white 8%` with `1 px` border `white 14%`).
+1. **Sky & sky controls (`[data-slot="sky"]`):** sits directly over the full-screen fixed aurora image (`::before` on `data-slot="app"`). White text (`#FFFFFF`), translucent white-frost round buttons (`white 14%`, `blur(16 px) saturate(1.1)`, `1 px` specular rim).
+2. **Sky tiles (Day summary pull-down, Balance wheel & Stars pull-down):** pure translucent white frost (`linear-gradient(160deg, white 19%, white 13%, white 16%)`, `blur(16 px) saturate(1.15)`, `1 px` directional crystal rim, crisp `inset 0 1px 0.5px`) directly over the sky — never opaque Theme-B white cards.
+3. **Main panel (`[data-slot="panel"]`, `[data-panel]`):** a single full-width white-frost sheet (`linear-gradient(180deg, white 17%, white 12%)`, `blur(20 px) saturate(1.12)`, `1 px` top specular rim `inset 0 1px 0.5px`). On phone widths, omit left and right borders to avoid bright vertical edge seams; on wide desktop viewports (`> 440 px`), float the panel cleanly with rounded corners on all sides.
+   - **Inside the panel:** tasks, habits and spheres are borderless rows separated by hairline dividers (`white 12–13%`) aligned with the row text. A subtle translucent container (`white 9%`) is reserved for the "Now" focus group and standalone card grids (Projects, Menu). Dragged rows lift into denser frosted glass with `--pop-sh`.
+4. **Floating dock & timer pill (`[data-slot="nav"]`, timer pill):** bright crystal frost (`linear-gradient(160deg, white 24%, white 15%, white 20%)`, `blur(16 px) saturate(1.25)`, `1 px` directional crystal rim, elevated shadow) for the bottom bar; slightly denser smoked crystal (`rgba(16, 20, 34, 0.52)` with `white 16%` sheen) for the active timer pill so running controls read instantly over scrolling rows. Selected dock tab and active segmented pill use crisp luminous white (`rgba(255, 255, 255, 0.94)`) with dark ink (`#111827`).
+5. **Sheets & pop-overs (`[data-slot="sheet"]`, `[data-slot="menu"]`):** smoked frosted glass (`rgba(18, 22, 36, 0.72)` with `white 10%` top sheen, `blur(28 px) saturate(1.15)`, `1 px` top specular rim) — translucent enough that the aurora glows subtly through open sheets while keeping form text razor-sharp. Input fields and unselected chips use subtly lifted surfaces (`white 8%` with `1 px` border `white 14%`).
 
 #### Calibrated glass tokens (Night Glass)
 
@@ -183,17 +183,17 @@ Avoid nested card-in-card borders ("Russian-doll" framing). Theme D uses **rich 
 | Primary / secondary ink | `#F4F7FF` · `rgba(232, 239, 255, 0.74)` | titles, main text, active controls |
 | Muted / quietest ink | `rgba(214, 224, 255, 0.50)` · `rgba(205, 218, 255, 0.34)` | captions, counts, completed times, chevrons |
 | Line / checkbox stroke | `rgba(220, 232, 255, 0.30)` | empty checkboxes, dashed "Add…" circle |
-| Hairline divider / track | `rgba(255, 255, 255, 0.085)` · `rgba(255, 255, 255, 0.12)` | row dividers, inactive progress tracks |
-| Sky background / fallback | `url("/frost-sky.webp")` · `#0D1636` | full-screen sky layer and iOS status-bar tint |
-| Sky controls | `rgba(255, 255, 255, 0.13)` · border `rgba(255, 255, 255, 0.24)` | header round buttons, past day circles |
-| Sky tiles (pull-down) | `rgba(16, 24, 52, 0.46)` · `blur(32 px) saturate(1.65)` | day summary tiles, Stars constellation & wheel |
-| Main panel | `linear-gradient(180deg, rgba(16, 23, 46, 0.54), rgba(11, 17, 36, 0.62))` · `blur(36 px) saturate(1.65)` | `[data-slot="panel"]`, `[data-panel]`, calendar scroll |
+| Hairline divider / track | `rgba(255, 255, 255, 0.12)` · `rgba(255, 255, 255, 0.14)` | row dividers, inactive progress tracks |
+| Sky background / fallback | `url("/frost-sky.webp")` (`brightness(0.62) saturate(0.72) contrast(1.12)`) · `#0A0D1A` | full-screen sky layer and iOS status-bar tint |
+| Sky controls | `rgba(255, 255, 255, 0.14)` · `blur(16 px) saturate(1.1)` | header round buttons, past day circles, sky pills |
+| Sky tiles (pull-down) | `linear-gradient(160deg, white 19%, white 13%, white 16%)` · `blur(16 px) saturate(1.15)` | day summary tiles, Stars constellation & wheel |
+| Main panel | `linear-gradient(180deg, white 17%, white 12%)` · `blur(20 px) saturate(1.12)` | `[data-slot="panel"]`, `[data-panel]`, calendar scroll |
 | Controls on panel | `rgba(255, 255, 255, 0.09)` · border `rgba(255, 255, 255, 0.16)` | filter pill, inbox, `+`, habit `− \| +` stepper |
 | Selected pill / tab | `rgba(255, 255, 255, 0.94)` with `#111827` ink | active filter, active bottom-bar tab, primary sheet button |
-| Bottom bar / timer pill | `rgba(15, 22, 46, 0.66)` · `rgba(18, 27, 56, 0.78)` · `blur(32 px) saturate(1.65)` | floating dock and active timer pill |
-| Sheet / menu | `rgba(16, 23, 46, 0.78)` · `blur(40 px) saturate(1.65)` · fields `white 8%` | bottom sheets, confirmations, pop-over menus |
-| Micro-grain & specular rim | inline SVG noise `2–2.5%` + `inset 0 1px 0 rgba(255, 255, 255, 0.28)` | major frosted surfaces (`panel`, `sky-tile`, `sheet`, `nav`) |
-| Fallback (no blur / reduce transparency) | `#131B36` (panel/tiles) · `#182242` (dock/sheets/sky buttons) | `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce` |
+| Bottom bar / timer pill | `white 24%→15%→20%` (`blur 16 px`) · `rgba(16, 20, 34, 0.52)` + `white 16%` | floating dock and active timer pill |
+| Sheet / menu | `rgba(18, 22, 36, 0.72)` + `white 10%` (`blur 28 px`) · fields `white 8%` | bottom sheets, confirmations, pop-over menus |
+| Specular crystal rim | `1 px` `mask-composite` gradient (`white 62% → 14% → 56%`) + `inset 0 1px 0.5px` | sky tiles, bottom dock, sheets, panel top edge |
+| Fallback (no blur / reduce transparency) | `#1A2033` (panel/tiles) · `#222940` (dock/sheets/sky buttons) | `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce` |
 
 #### Component rules & performance in Theme D
 
