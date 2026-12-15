@@ -1,7 +1,11 @@
 // P5.7 / #195: Inbox button and sheet at iPhone 390 width.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
+
+const INBOX_DATED_TASK = "Dummy dated task in inbox";
+const INBOX_TASK = "Dummy task from inbox";
 
 let browser: Browser;
 let page: Page;
@@ -28,34 +32,34 @@ afterAll(async () => {
 test("inbox button in filter opens Inbox sheet", async () => {
   const btn = page.locator('[data-slot="inbox-btn"]');
   await btn.waitFor();
-  expect(await btn.getAttribute("aria-label")).toMatch(/Входящие/);
+  expect(await btn.getAttribute("aria-label")).toContain(copy.inbox.title);
   await btn.tap();
-  await page.getByRole("heading", { name: "Входящие" }).waitFor({ timeout: 10_000 });
-  expect(await page.getByRole("button", { name: "Добавить задачу" }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: "Сортировать" }).count()).toBe(1);
-  // Seed: task without date or spheres — "Идея: купить лампу…"
-  await page.getByText("Идея: купить лампу для рассады").first().waitFor();
+  await page.getByRole("heading", { name: copy.inbox.title }).waitFor({ timeout: 10_000 });
+  expect(await page.getByRole("button", { name: copy.inbox.addTask }).count()).toBe(1);
+  expect(await page.getByRole("button", { name: copy.inbox.sortButton }).count()).toBe(1);
+  // Seed: task without date or spheres — ideaLamp.
+  await page.getByText(copy.seed.tasks.ideaLamp).first().waitFor();
 }, 45_000);
 
 test("inbox task date uses chip pill with dot", async () => {
-  if ((await page.getByRole("heading", { name: "Входящие" }).count()) === 0) {
+  if ((await page.getByRole("heading", { name: copy.inbox.title }).count()) === 0) {
     await page.locator('[data-slot="inbox-btn"]').tap();
-    await page.getByRole("heading", { name: "Входящие" }).waitFor();
+    await page.getByRole("heading", { name: copy.inbox.title }).waitFor();
   }
-  await page.getByRole("button", { name: "Добавить задачу" }).tap();
+  await page.getByRole("button", { name: copy.inbox.addTask }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByPlaceholder("Что сделать?").fill("Выдуманная с датой во входящих");
-  // From inbox, date is empty ("когда-нибудь") — set to "Сегодня", clear spheres.
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(INBOX_DATED_TASK);
+  // From inbox, date is empty ("someday") — set to Today, clear spheres.
   await page
     .locator('[data-slot="sheet"][data-state="open"]')
-    .getByRole("button", { name: "Сегодня", exact: true })
+    .getByRole("button", { name: copy.taskSheet.when.today, exact: true })
     .tap();
-  await page.getByRole("button", { name: "Во входящие" }).tap();
-  await page.getByRole("button", { name: "Готово" }).tap();
-  await page.getByRole("heading", { name: "Входящие" }).waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: copy.taskSheet.toInboxButton }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
+  await page.getByRole("heading", { name: copy.inbox.title }).waitFor({ timeout: 10_000 });
   const chip = page
     .locator('[data-slot="sheet"] [data-slot="twrap"]')
-    .filter({ hasText: "Выдуманная с датой во входящих" })
+    .filter({ hasText: INBOX_DATED_TASK })
     .locator('[data-slot="ib-date"]');
   await chip.waitFor();
   expect(await chip.textContent()).toMatch(/\./);
@@ -64,18 +68,20 @@ test("inbox task date uses chip pill with dot", async () => {
 }, 45_000);
 
 test("add from inbox → task sheet without Task / Habit switch, returns to inbox", async () => {
-  if ((await page.getByRole("heading", { name: "Входящие" }).count()) === 0) {
+  if ((await page.getByRole("heading", { name: copy.inbox.title }).count()) === 0) {
     await page.locator('[data-slot="inbox-btn"]').tap();
-    await page.getByRole("heading", { name: "Входящие" }).waitFor();
+    await page.getByRole("heading", { name: copy.inbox.title }).waitFor();
   }
-  await page.getByRole("button", { name: "Добавить задачу" }).tap();
+  await page.getByRole("button", { name: copy.inbox.addTask }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor({ timeout: 10_000 });
-  expect(await page.getByRole("button", { name: "Дело", pressed: true }).count()).toBe(0);
-  await page.getByPlaceholder("Что сделать?").fill("Выдуманная из входящих");
-  await page.getByRole("button", { name: "Готово" }).tap();
+  expect(
+    await page.getByRole("button", { name: copy.taskSheet.kinds.task, pressed: true }).count(),
+  ).toBe(0);
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(INBOX_TASK);
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
-  await page.getByRole("heading", { name: "Входящие" }).waitFor({ timeout: 10_000 });
-  await page.getByText("Выдуманная из входящих").first().waitFor();
+  await page.getByRole("heading", { name: copy.inbox.title }).waitFor({ timeout: 10_000 });
+  await page.getByText(INBOX_TASK).first().waitFor();
 }, 45_000);
 
 test("no page errors", () => {

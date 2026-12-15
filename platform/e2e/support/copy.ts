@@ -66,6 +66,7 @@ export const copy = {
       all: "Все",
       tasks: "Задачи",
       habits: "Привычки",
+      notes: "Заметки",
     },
     addToGroup: (group: string) => `Добавить в «${group}»`,
     dayTotalLabel: "за день",
@@ -109,6 +110,50 @@ export const copy = {
   },
   inbox: {
     title: "Входящие",
+    addTask: "Добавить задачу",
+    sortButton: "Сортировать",
+  },
+  taskSheet: {
+    createKindGroup: "Что создать",
+    kinds: {
+      task: "Дело",
+      habit: "Привычка",
+      note: "Заметка",
+    },
+    titlePlaceholder: "Что сделать?",
+    notePlaceholder: "Заметка — ссылка, подробности…",
+    toInboxButton: "Во входящие",
+    when: {
+      today: "Сегодня",
+      tomorrow: "Завтра",
+      none: "Без даты",
+    },
+    time: {
+      minus15: "−15м",
+      plus15: "+15м",
+      spentPattern: /Затрачено/,
+      spentButton: (label: string) => `Затрачено ${label}, ввести вручную`,
+    },
+    menu: {
+      repeat: "Повторять",
+      moveThisOccurrenceTomorrow: "Перенести этот раз на завтра",
+    },
+    repeatChip: (label: string) => `Повтор: ${label}`,
+  },
+  repeat: {
+    sheetTitle: "Повторять задачу",
+    presets: {
+      everyDay: "Каждый день",
+      custom: "Настроить…",
+    },
+    units: {
+      weeks: "Недели",
+    },
+  },
+  dayLogs: {
+    sectionTitle: "Заметки дня",
+    newNoteButton: "Новая заметка",
+    textInputLabel: "Текст заметки",
   },
   diary: {
     title: "Дневник",

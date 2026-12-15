@@ -2,7 +2,11 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { fmtMin } from "../src/lib/format";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
+
+const NEW_TASK = "Dummy weeding task";
+const NOTE_DRAFT = "dummy note";
 
 let browser: Browser;
 let page: Page;
@@ -44,18 +48,20 @@ test("create task from Add task", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  expect(await page.getByRole("button", { name: "Дело", pressed: true }).count()).toBe(1);
-  await page.getByPlaceholder("Что сделать?").fill("Выдуманная прополка");
-  await page.getByRole("button", { name: "Готово" }).tap();
+  expect(
+    await page.getByRole("button", { name: copy.taskSheet.kinds.task, pressed: true }).count(),
+  ).toBe(1);
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(NEW_TASK);
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
-  await page.getByText("Выдуманная прополка").first().waitFor();
+  await page.getByText(NEW_TASK).first().waitFor();
 }, 45_000);
 
 test("When: selected chip has same padding as others, title is not bold (#294)", async () => {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const ed = page.locator('[data-slot="task-ed"]');
   await ed.waitFor();
-  const m = await ed.evaluate((root) => {
+  const m = await ed.evaluate((root, placeholder) => {
     const css = getComputedStyle(document.documentElement);
     const chips = root.querySelector('[data-slot="whenrow"]')!.children;
     const today = chips[0] as HTMLElement;
@@ -66,11 +72,11 @@ test("When: selected chip has same padding as others, title is not bold (#294)",
       sp5: css.getPropertyValue("--sp-5").trim(),
       gap: tomorrow.getBoundingClientRect().left - today.getBoundingClientRect().right,
       sp4: parseFloat(css.getPropertyValue("--sp-4")),
-      title: getComputedStyle(root.querySelector('[placeholder="Что сделать?"]')!).fontWeight,
+      title: getComputedStyle(root.querySelector(`[placeholder="${placeholder}"]`)!).fontWeight,
     };
-  });
+  }, copy.taskSheet.titlePlaceholder);
   expect(m.pressed).toBe("true");
-  // In prototype .chips .chip.icchip (padding --sp-5) overrides .icchip[aria-pressed] — "Сегодня" is 106.9 px, not 118.9.
+  // In prototype .chips .chip.icchip (padding --sp-5) overrides .icchip[aria-pressed] — Today chip is 106.9 px, not 118.9.
   expect(m.pad).toBe(m.sp5);
   expect(Math.abs(m.gap - m.sp4)).toBeLessThan(0.5);
   // In prototype .field { font: inherit } overrides .tt-in { font-weight: 600 }.
@@ -80,7 +86,7 @@ test("When: selected chip has same padding as others, title is not bold (#294)",
 }, 45_000);
 
 test("tap Add task while previous sheet is closing: new sheet stays open (#277)", async () => {
-  await openCard("Полить рассаду");
+  await openCard(copy.seed.tasks.waterSeedlings);
   // Gap when backdrop is gone while sheet is still sliding out is 0.07 s, and heavy rendering
   // either opens or coalesces it. Freeze the sheet near the end of closing (0.3 s of 0.32):
   // already at the bottom, still in DOM, so the tap reliably hits the gap.
@@ -88,7 +94,7 @@ test("tap Add task while previous sheet is closing: new sheet stays open (#277)"
     content:
       '[data-slot="sheet"][data-state="closed"] { animation-delay: -0.3s; animation-play-state: paused; }',
   });
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
@@ -104,37 +110,41 @@ test("new sheet note: focus does not jump to title (#273)", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  const note = page.getByPlaceholder("Заметка — ссылка, подробности…");
+  const note = page.getByPlaceholder(copy.taskSheet.notePlaceholder);
   await page.waitForTimeout(500); // initial focus in title already occurred
   await note.tap();
-  await note.pressSequentially("выдуманная заметка", { delay: 40 });
+  await note.pressSequentially(NOTE_DRAFT, { delay: 40 });
   await page.waitForTimeout(500); // longer than initial focus delay
   expect(await note.evaluate((el) => el === document.activeElement)).toBe(true);
-  expect(await note.inputValue()).toBe("выдуманная заметка");
+  expect(await note.inputValue()).toBe(NOTE_DRAFT);
   await page.keyboard.press("Escape");
   await sheetClosed();
 }, 45_000);
 
 test("adjust time −15m/+15m in sheet and save", async () => {
-  const wrap = await openCard("Полить рассаду");
-  expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(30));
-  await page.getByRole("button", { name: "+15м" }).tap();
-  expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(45));
-  await page.getByRole("button", { name: "Готово" }).tap();
+  const wrap = await openCard(copy.seed.tasks.waterSeedlings);
+  expect(
+    await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).textContent(),
+  ).toContain(fmtMin(30));
+  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
+  expect(
+    await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).textContent(),
+  ).toContain(fmtMin(45));
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
   await page.waitForFunction(
-    (want) =>
+    ([want, title]) =>
       [...document.querySelectorAll('[data-slot="twrap"]')]
-        .find((el) => el.textContent?.includes("Полить рассаду"))
+        .find((el) => el.textContent?.includes(title))
         ?.querySelector('[data-slot="tm"]')?.textContent === want,
-    fmtMin(45),
+    [fmtMin(45), copy.seed.tasks.waterSeedlings] as const,
   );
   expect(await wrap.locator('[data-slot="tm"]').textContent()).toBe(fmtMin(45));
 }, 45_000);
 
 test("manual time input: spacing under h / min matches prototype (#295)", async () => {
-  await openCard("Полить рассаду");
-  await page.getByRole("button", { name: /Затрачено/ }).tap();
+  await openCard(copy.seed.tasks.waterSeedlings);
+  await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).tap();
   const row = page.locator('[data-slot="ttime"]');
   await row.waitFor();
   const m = await row.evaluate((el) => {
@@ -159,7 +169,7 @@ test("manual time input: spacing under h / min matches prototype (#295)", async 
 
 test("With date picker: input exists and showPicker is available (#94)", async () => {
   // Morning card — not an evening add button sitting under the bottom bar (review remark).
-  await openCard("Полить рассаду");
+  await openCard(copy.seed.tasks.waterSeedlings);
   const input = page.locator('[data-slot="date-input"]');
   expect(await input.count()).toBe(1);
   const hasPicker = await input.evaluate(
@@ -174,14 +184,14 @@ test("With date picker: input exists and showPicker is available (#94)", async (
 }, 45_000);
 
 test("delete task from … menu", async () => {
-  await openCard("Выдуманная прополка");
+  await openCard(NEW_TASK);
   await page
     .locator('[data-slot="task-ed"]')
-    .getByRole("button", { name: "Ещё", exact: true })
+    .getByRole("button", { name: copy.common.more, exact: true })
     .tap();
-  await page.getByRole("menuitem", { name: "Удалить" }).tap();
-  await page.getByRole("button", { name: "Удалить", exact: true }).tap();
-  await page.waitForFunction(() => !document.body.innerText.includes("Выдуманная прополка"));
+  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
+  await page.getByRole("button", { name: copy.common.delete, exact: true }).tap();
+  await page.waitForFunction((title) => !document.body.innerText.includes(title), NEW_TASK);
 }, 45_000);
 
 test("no page errors", () => {

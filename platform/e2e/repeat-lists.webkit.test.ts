@@ -4,15 +4,16 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
-import { dayLabelShort } from "../src/lib/format";
+import { dayLabelShort, fmtMin } from "../src/lib/format";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PROJECT = "/projects/seed-project-garden";
 const STAMP = Date.now().toString(36);
-const IN_INBOX = `Выдуманная зарядка ${STAMP}`;
-const IN_PROJECT = `Выдуманный полив ${STAMP}`;
-const TIMED = `Выдуманная пересадка ${STAMP}`;
+const IN_INBOX = `Dummy workout ${STAMP}`;
+const IN_PROJECT = `Dummy watering ${STAMP}`;
+const TIMED = `Dummy repotting ${STAMP}`;
 
 const T = today();
 const D2 = addDays(T, -2);
@@ -32,7 +33,7 @@ async function goHome() {
 async function goProject() {
   await page.goto(BASE + PROJECT);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 2, name: "Огород на балконе" }).waitFor();
+  await page.getByRole("heading", { level: 2, name: copy.seed.projects.garden }).waitFor();
 }
 
 beforeAll(async () => {
@@ -81,13 +82,13 @@ async function openCard(title: string) {
 async function moreMenu(item: string) {
   await page
     .locator('[data-slot="task-ed"]')
-    .getByRole("button", { name: "Ещё", exact: true })
+    .getByRole("button", { name: copy.common.more, exact: true })
     .tap();
   await page.getByRole("menuitem", { name: item }).tap();
 }
 
 async function save() {
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
   await page.waitForLoadState("networkidle");
 }
@@ -103,24 +104,26 @@ async function tick(wrap: Locator) {
 async function newTask(title: string, date: string, inGarden: boolean) {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByPlaceholder("Что сделать?").fill(title);
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(title);
   await page.locator('[data-slot="date-input"]').fill(date);
   if (inGarden) {
-    await page.getByRole("button", { name: "Без проекта" }).tap();
-    await page.getByRole("menuitemradio", { name: /Огород на балконе/ }).tap();
+    await page.getByRole("button", { name: copy.today.noProject }).tap();
+    await page.getByRole("menuitemradio", { name: new RegExp(copy.seed.projects.garden) }).tap();
   }
   await save();
 }
 
-/** Task recurring "каждый день", started the day before yesterday. */
+/** Task recurring daily, started the day before yesterday. */
 async function newDaily(title: string, inGarden: boolean) {
   await newTask(title, D2, inGarden);
   await selectDay(D2);
   await openCard(title);
-  await moreMenu("Повторять");
-  await page.getByRole("radio", { name: "Каждый день" }).tap();
-  await page.getByRole("button", { name: "Готово" }).tap();
-  await page.getByRole("button", { name: "Повтор: Каждый день" }).waitFor();
+  await moreMenu(copy.taskSheet.menu.repeat);
+  await page.getByRole("radio", { name: copy.repeat.presets.everyDay }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
+  await page
+    .getByRole("button", { name: copy.taskSheet.repeatChip(copy.repeat.presets.everyDay) })
+    .waitFor();
   await save();
 }
 
@@ -135,18 +138,21 @@ async function onlyTodayDone(title: string) {
 }
 
 const spentChip = (label: string) =>
-  page.getByRole("button", { name: `Затрачено ${label}, ввести вручную` });
+  page.getByRole("button", { name: copy.taskSheet.time.spentButton(label) });
 
 /** Zero out task minutes on the selected day and delete the task. */
 async function removeTask(title: string) {
   await openCard(title);
-  const minus = page.getByRole("button", { name: "−15м" });
+  const minus = page.getByRole("button", { name: copy.taskSheet.time.minus15 });
   for (let i = 0; i < 4; i++) await minus.tap();
-  await spentChip("0м").waitFor();
+  await spentChip(fmtMin(0)).waitFor();
   await save();
   await openCard(title);
-  await moreMenu("Удалить");
-  await page.getByRole("alertdialog").getByRole("button", { name: "Удалить", exact: true }).tap();
+  await moreMenu(copy.common.delete);
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: copy.common.delete, exact: true })
+    .tap();
   await sheetClosed();
   await page.waitForLoadState("networkidle");
 }
@@ -177,17 +183,17 @@ test("project: check marks today's occurrence, sheet writes time to today", asyn
   const card = cards(IN_PROJECT);
   expect(await card.locator('[data-slot="ib-date"]').textContent()).toBe(dayLabelShort(T));
   await tick(card);
-  // Did not move to "Завершено".
+  // Did not move to Completed.
   expect(await card.count()).toBe(1);
 
   await openCard(IN_PROJECT);
-  await page.getByRole("button", { name: "+15м" }).tap();
-  await spentChip("15м").waitFor();
+  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
+  await spentChip(fmtMin(15)).waitFor();
   await save();
 
   await onlyTodayDone(IN_PROJECT);
   await selectDay(T);
-  expect(await cards(IN_PROJECT).locator('[data-slot="tm"]').textContent()).toBe("15м");
+  expect(await cards(IN_PROJECT).locator('[data-slot="tm"]').textContent()).toBe(fmtMin(15));
   await removeTask(IN_PROJECT);
 }, 90_000);
 
@@ -196,19 +202,19 @@ test("project: +15m adds to recorded minutes rather than overwriting", async () 
   await newTask(TIMED, TOM, true);
   await selectDay(TOM);
   await openCard(TIMED);
-  await page.getByRole("button", { name: "+15м" }).tap();
-  await page.getByRole("button", { name: "+15м" }).tap();
+  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
+  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
   await save();
 
   await goProject();
   await openCard(TIMED);
-  await spentChip("30м").waitFor();
-  await page.getByRole("button", { name: "+15м" }).tap();
+  await spentChip(fmtMin(30)).waitFor();
+  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
   await save();
 
   await goHome();
   await selectDay(TOM);
-  expect(await cards(TIMED).locator('[data-slot="tm"]').textContent()).toBe("45м");
+  expect(await cards(TIMED).locator('[data-slot="tm"]').textContent()).toBe(fmtMin(45));
   await removeTask(TIMED);
   expect(errors).toEqual([]);
 }, 90_000);
