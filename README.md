@@ -6,9 +6,9 @@
 ![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154?logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/DB-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
 
-A personal life-management application: tasks, projects, spheres of life, habits and a diary, connected into one system and to the author's Obsidian notes vault. The project is developed with the help of AI coding agents and reviewed by its author.
+A personal life-management application: tasks, projects, spheres of life, habits and a diary, connected into one system and optionally synced to a markdown notes vault (such as Obsidian). The project is developed with the help of AI coding agents and reviewed by its author.
 
-- **Production:** the application runs at `ursa.sansart.me` (since 2026-12-10) on TanStack Start, Bun and PostgreSQL ([stack decisions](docs/stack-decisions.md)).
+- **Stack:** TanStack Start, Bun, Drizzle, and PostgreSQL ([stack decisions](docs/stack-decisions.md)).
 
 ## Goals
 
@@ -28,7 +28,7 @@ A personal life-management application: tasks, projects, spheres of life, habits
 | --- | --- |
 | [platform/](platform) | The application (TanStack Start, Bun, Drizzle, PostgreSQL) |
 | [docs/local-setup.md](docs/local-setup.md) | Running the application locally on a Mac |
-| [docs/deploy.md](docs/deploy.md) | How the application is deployed and how to roll back |
+| [docs/deploy.md](docs/deploy.md) | Generic deployment guide: Docker, PostgreSQL, HTTPS proxy, backups, and rollback |
 | [docs/mcp.md](docs/mcp.md) | Connecting an AI agent to the application |
 | [docs/tech-plan.md](docs/tech-plan.md) | Technical plan; this repository holds the authoritative version |
 | [docs/stack-decisions.md](docs/stack-decisions.md) | Why this stack was chosen |
@@ -36,7 +36,7 @@ A personal life-management application: tasks, projects, spheres of life, habits
 | [docs/design-spec.md](docs/design-spec.md) | Design specification: screens, themes, details |
 | [docs/design-system.md](docs/design-system.md) | Design tokens and components |
 | [docs/data-schema.md](docs/data-schema.md) | Data schema |
-| [docs/bridge-agreement.md](docs/bridge-agreement.md) | What the application writes to the notes vault, and where |
+| [docs/bridge-agreement.md](docs/bridge-agreement.md) | Vault-agnostic contract for syncing tasks, project logs, and daily plans |
 | [AGENTS.md](AGENTS.md) | Guide for contributors and agents: picking up tasks, delivering work, review and merge |
 | [SECURITY.md](SECURITY.md) | Security policy |
 | [Issues](../../issues) | Tasks; status and priority are expressed by labels |
@@ -53,7 +53,7 @@ Migration tasks belong to the milestone [Migration to TanStack Start](../../mile
 - ~~**Data migration** (#174)~~ — dropped: the application started from an empty database; the prototype's data stays as an archive
 - [x] **Screens at parity with the prototype** — shell, spheres, Today, task sheet, groupings, inbox, projects, project screen, milestones, notes, habits, settings, "Idea or bug" (#189–#202)
 - [x] **Deployment image** — Dockerfile on Bun, production server, image check in CI, [instructions](docs/deploy.md) (#176)
-- [x] **Rollout to `ursa.sansart.me`** (2026-12-10) — prototype stopped, application deployed through Dokploy, database in `shared-infra` (#176)
+- [x] **Production rollout** (2026-12-10) — legacy prototype replaced by the TanStack Start application on PostgreSQL (#176)
 - [x] **Agent access (MCP)** (2026-12-10) — password sign-in; "read only" or "read and write" modes; [how to connect](docs/mcp.md) (#177)
 - [ ] **Comparison with the prototype** — side-by-side screenshots done (#246); remaining differences are fixed as separate tasks; check on a phone (#203)
 - [ ] **Backups to object storage** — later, after the rollout
@@ -73,9 +73,9 @@ bun run dev
 
 Open `http://localhost:3000`; the page should report that the database is connected. Tooling in `platform/`: Bun only (no Node), **oxlint** and **oxfmt** for linting and formatting (`bun run lint`, `bun run format`), `bun audit` for dependency vulnerabilities, and the latest TypeScript.
 
-## Server
+## Deployment
 
-The application runs on a private server at `https://ursa.sansart.me`. Dokploy builds `platform/Dockerfile` from `main`; the database is PostgreSQL in `shared-infra`. Secrets live only in Dokploy. Details: [docs/deploy.md](docs/deploy.md).
+Ursa runs as a Docker container built from `platform/Dockerfile` with an external PostgreSQL database and an HTTPS reverse proxy. See [docs/deploy.md](docs/deploy.md) for requirements, environment variables, database setup, and rollback instructions.
 
 ## Security
 
@@ -85,6 +85,10 @@ The application runs on a private server at `https://ursa.sansart.me`. Dokploy b
 
 ## Notes
 
-- **The authoritative copies of the specifications are kept in the author's notes vault.** This repository holds copies, updated when the specifications change. Code, the technical plan and tasks live here.
+- **The authoritative specifications live in `docs/` in this repository**, alongside the code, technical plan, and tasks.
 - **There is no real data in this repository.** The author's entries are stored on the server and only the author has access. The repository holds code and documents; tests use fictitious data.
-- **There are no images in this repository.** Screenshots and sketches stay in the notes vault. For test fixtures (photos in day circles, project covers) any royalty-free image source may be used.
+- **Application assets only:** `platform/public/` holds the app icons and background artwork (`frost-sky.webp`). Personal screenshots and photos are kept out of the repository; tests use fictitious data and synthetic or royalty-free fixtures.
+
+## License
+
+No license (all rights reserved). The source code is published for reading only.

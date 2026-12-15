@@ -17,7 +17,7 @@ describe("securityHeaders", () => {
   });
 
   test("HSTS over https by URL", () => {
-    const h = securityHeaders(new Request("https://ursa.sansart.me/"));
+    const h = securityHeaders(new Request("https://example.test/"));
     expect(h["Strict-Transport-Security"]).toBe(HSTS_VALUE);
     expect(h["Strict-Transport-Security"]).not.toContain("includeSubDomains");
     expect(h["Strict-Transport-Security"]).not.toContain("preload");
@@ -25,7 +25,7 @@ describe("securityHeaders", () => {
 
   test("HSTS behind a proxy with x-forwarded-proto: https", () => {
     const h = securityHeaders(
-      new Request("http://ursa.sansart.me/", {
+      new Request("http://example.test/", {
         headers: { "x-forwarded-proto": "https" },
       }),
     );
@@ -33,7 +33,7 @@ describe("securityHeaders", () => {
   });
 
   test("CSP is Report-Only, not enforcing", () => {
-    const https = securityHeaders(new Request("https://ursa.sansart.me/"));
+    const https = securityHeaders(new Request("https://example.test/"));
     expect(https["Content-Security-Policy-Report-Only"]).toContain("default-src 'self'");
     expect(https["Content-Security-Policy-Report-Only"]).toContain("font-src 'self' data:");
     expect(https["Content-Security-Policy"]).toBeUndefined();

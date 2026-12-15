@@ -51,4 +51,4 @@ Bun.serve({
   },
 });
 
-console.log(`Урса слушает порт ${port}`);
+console.log(`Ursa listening on port ${port}`);

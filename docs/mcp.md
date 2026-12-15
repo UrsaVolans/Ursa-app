@@ -1,21 +1,21 @@
 # Agent Access (MCP)
 
-MCP is a common standard through which AI agents (Claude, ChatGPT, Codex and others) connect to applications. Ursa exposes a single address: `https://ursa.sansart.me/mcp`. Related issues: [#177](../../../issues/177) (the task), [#43](../../../issues/43) (agent permissions), [#272](../../../issues/272) (task archive).
+MCP is a common standard through which AI agents (Claude, ChatGPT, Codex and others) connect to applications. Ursa exposes a single address: `https://<your-domain>/mcp`. Related issues: [#177](../../../issues/177) (the task), [#43](../../../issues/43) (agent permissions), [#272](../../../issues/272) (task archive).
 
 Sign-in uses OAuth. No keys have to be copied.
 
 ## Connecting an agent
 
-1. Give the agent the address `https://ursa.sansart.me/mcp` (it is shown in the application: Settings → "Agents").
+1. Give the agent the address `https://<your-domain>/mcp` (the exact URL configured for your instance is shown in the application: Settings → "Agents").
 2. The agent opens an Ursa page in the browser. Sign in with your password.
 3. Choose the access level and click "Connect".
 
 Where to paste the address:
 
 - **Claude** (website and app): open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → Add → Custom → Web.
-- **Claude Code:** `claude mcp add --transport http ursa https://ursa.sansart.me/mcp`, then in a session run `/mcp` → Authenticate.
+- **Claude Code:** `claude mcp add --transport http ursa https://<your-domain>/mcp`, then in a session run `/mcp` → Authenticate.
 - **ChatGPT:** `chatgpt.com/plugins` → Add.
-- **Codex:** `codex mcp add ursa --url https://ursa.sansart.me/mcp`, then `codex mcp login ursa`.
+- **Codex:** `codex mcp add ursa --url https://<your-domain>/mcp`, then `codex mcp login ursa`.
 
 **Disconnecting:** Settings → "Agents" → "Disconnect". It takes effect immediately. To change the access level, disconnect the agent and connect it again.
 
@@ -53,9 +53,10 @@ Images are not returned.
 
 ## Server configuration
 
-The Dokploy application needs the variable `URSA_AUTH_SECRET`, a random string of at least 32 characters. It encrypts the key with which Ursa signs tokens. Without it the application works, but agents cannot be connected.
+The server needs two environment variables for agent connections:
 
-The default address is `https://ursa.sansart.me`; another one is set with the variable `URSA_URL`.
+- `URSA_AUTH_SECRET` — a random string of at least 32 characters used to sign tokens. Without it, the application works normally, but agents cannot be connected.
+- `URSA_URL` — the public origin of the application (for example, `https://ursa.example.com`). In production, agent access stays disabled until `URSA_URL` is set. In local development (`NODE_ENV !== "production"`), it defaults to `http://localhost:3000`.
 
 ## Security review notes
 
