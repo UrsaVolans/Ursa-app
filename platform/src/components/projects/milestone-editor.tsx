@@ -67,31 +67,31 @@ export function MilestoneEditor({
 
   const deleteMilestone = async (id: string, title: string) => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud offline (${cloud.reason}) — nothing saved`);
       return;
     }
     const yes = await confirm({
-      title: `Удалить этап «${title}»?`,
-      text: "Этап уйдёт из списка. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
+      title: `Delete milestone “${title}”?`,
+      text: "The milestone will leave the list. You can restore from a backup or file.",
+      yes: "Delete",
       danger: true,
     });
     if (yes) {
       remove(id);
-      toast("Этап удалён");
+      toast("Milestone deleted");
     }
   };
 
   return (
     <div ref={sectionRef} data-slot="milestone-editor">
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Этапы</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Milestones</p>
       <div ref={listRef} data-slot="milestone-list">
         {milestones.map((milestone) =>
           renameId === milestone.id ? (
             <MilestoneNameInput
               key={milestone.id}
               initialTitle={milestone.title}
-              label="Название этапа"
+              label="Milestone name"
               onSave={(title) => rename(milestone.id, title)}
               onCancel={() => setRenameId(null)}
             />
@@ -107,17 +107,15 @@ export function MilestoneEditor({
                 role="checkbox"
                 data-slot="milestone-check"
                 aria-checked={!!milestone.achieved}
-                aria-label={
-                  milestone.achieved ? "Снять отметку «достигнут»" : "Отметить этап достигнутым"
-                }
+                aria-label={milestone.achieved ? "Clear achieved mark" : "Mark milestone achieved"}
                 onClick={() => toggle(milestone.id, milestone.achieved)}
               >
                 {milestone.achieved ? <Icon name="check" size={13} stroke={3} /> : null}
               </button>
-              <span data-slot="milestone-title">{milestone.title || "Без названия"}</span>
+              <span data-slot="milestone-title">{milestone.title || "Untitled"}</span>
               {milestone.achieved ? (
                 <small data-slot="milestone-date">
-                  {dayToDate(milestone.achieved).toLocaleDateString("ru-RU", {
+                  {dayToDate(milestone.achieved).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
                     year: "numeric",
@@ -128,22 +126,22 @@ export function MilestoneEditor({
                 <MenuTrigger asChild>
                   <Round
                     className="size-ms-more bg-transparent text-ink3 shadow-none"
-                    aria-label="Действия с этапом"
+                    aria-label="Milestone actions"
                   >
                     <Icon name="moreThin" size={20} stroke={2} />
                   </Round>
                 </MenuTrigger>
                 <MenuContent
-                  label="Действия с этапом"
+                  label="Milestone actions"
                   size="s"
                   className="mt-mspop-offset-y translate-x-mspop-offset-x w-mspop-w"
                 >
-                  <MenuItem onSelect={() => setRenameId(milestone.id)}>Переименовать</MenuItem>
+                  <MenuItem onSelect={() => setRenameId(milestone.id)}>Rename</MenuItem>
                   <MenuItem
                     danger
                     onSelect={() => void deleteMilestone(milestone.id, milestone.title)}
                   >
-                    Удалить
+                    Delete
                   </MenuItem>
                 </MenuContent>
               </Menu>
@@ -153,7 +151,7 @@ export function MilestoneEditor({
         {adding ? (
           <MilestoneNameInput
             initialTitle=""
-            label="Название этапа"
+            label="Milestone name"
             onSave={create}
             onCancel={() => setAdding(false)}
           />
@@ -162,13 +160,13 @@ export function MilestoneEditor({
       <AddButton
         onClick={() => {
           if (!cloud.ok) {
-            toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+            toast(`Cloud offline (${cloud.reason}) — nothing saved`);
             return;
           }
           setAdding(true);
         }}
       >
-        Добавить этап
+        Add milestone
       </AddButton>
     </div>
   );
@@ -202,7 +200,7 @@ function MilestoneNameInput({
         autoComplete="off"
         maxLength={200}
         aria-label={label}
-        placeholder="Название этапа"
+        placeholder="Milestone name"
         defaultValue={initialTitle}
         onChange={(event) => {
           valueRef.current = event.target.value;

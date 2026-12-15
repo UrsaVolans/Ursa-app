@@ -7,7 +7,7 @@ import { cn } from "~/lib/utils";
 export function MonthBar({ year }: { year: number }) {
   const frac = yearProgressFrac(year);
   return (
-    <div data-slot="months" role="img" aria-label={`Прошло ${Math.round(frac * 100)} % года`}>
+    <div data-slot="months" role="img" aria-label={`${Math.round(frac * 100)}% of year elapsed`}>
       <i className="mfill" style={{ width: `${(frac * 100).toFixed(2)}%` }} aria-hidden="true" />
       {MONTHS.map((_, i) => (
         <span key={i} className={cn(monthClass(i, year))}>

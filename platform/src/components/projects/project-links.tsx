@@ -38,7 +38,7 @@ export function ProjectLinksEditor({
             <LinkEditor
               key={`edit-${index}`}
               initial={editing.title ?? link.title}
-              placeholder="Имя ссылки"
+              placeholder="Link name"
               maxLength={120}
               onCancel={() => setEditing(null)}
               onSave={(value) => {
@@ -58,7 +58,7 @@ export function ProjectLinksEditor({
                 {...(link.url.startsWith("obsidian:")
                   ? { rel: "noopener" }
                   : { target: "_blank", rel: "noopener noreferrer" })}
-                aria-label={`Открыть ссылку «${link.title}»`}
+                aria-label={`Open link “${link.title}”`}
               >
                 <Icon
                   name={link.url.startsWith("obsidian:") ? "linkObsidian" : "linkWeb"}
@@ -71,17 +71,17 @@ export function ProjectLinksEditor({
                 <MenuTrigger asChild>
                   <Round
                     className="size-ms-more bg-transparent text-ink3 shadow-none"
-                    aria-label={`Действия со ссылкой «${link.title}»`}
+                    aria-label={`Link actions for “${link.title}”`}
                   >
                     <Icon name="moreThin" size={20} stroke={2} />
                   </Round>
                 </MenuTrigger>
-                <MenuContent label="Ссылка" size="s" align="end">
+                <MenuContent label="Link" size="s" align="end">
                   <MenuItem onSelect={() => setEditing({ index, title: link.title })}>
-                    Переименовать
+                    Rename
                   </MenuItem>
                   <MenuItem danger onSelect={() => onChange(links.filter((_, i) => i !== index))}>
-                    Удалить
+                    Delete
                   </MenuItem>
                 </MenuContent>
               </Menu>
@@ -91,7 +91,7 @@ export function ProjectLinksEditor({
         {editing && editing.index === null ? (
           <LinkEditor
             initial=""
-            placeholder="Адрес ссылки"
+            placeholder="Link URL"
             maxLength={2048}
             url
             onCancel={() => setEditing(null)}
@@ -102,7 +102,7 @@ export function ProjectLinksEditor({
               }
               const url = linkParse(value);
               if (!url) {
-                toast("Нужна ссылка http(s) или obsidian://");
+                toast("Link must be http(s) or obsidian://");
                 return;
               }
               onChange([...links, { url: url.href, title: linkAutoTitle(url) }]);
@@ -119,7 +119,7 @@ export function ProjectLinksEditor({
           onClick={() => setEditing({ index: null })}
         >
           <Icon name="plus" size={19} stroke={2.2} className="text-line" />
-          Добавить ссылку
+          Add link
         </button>
       ) : null}
     </>

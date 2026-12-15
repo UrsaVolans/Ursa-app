@@ -27,7 +27,7 @@ beforeAll(async () => {
   await signIn(page);
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
 }, 60_000);
 
 afterAll(async () => {
@@ -65,7 +65,7 @@ test("open project from list: 180px cover, vision, next step", async () => {
   expect(coverBox!.x + coverBox!.width).toBeLessThanOrEqual(appBox!.x + appBox!.width + 1);
 
   // Back link is white (button on theme D night sky), not browser blue link
-  const backColor = await page.getByRole("link", { name: copy.common.back }).evaluate((el) => {
+  const backColor = await page.getByRole("link", { name: copy.projects.back }).evaluate((el) => {
     return getComputedStyle(el).color;
   });
   expect(backColor).toBe("rgb(255, 255, 255)");

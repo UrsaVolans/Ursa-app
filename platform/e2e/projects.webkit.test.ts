@@ -26,7 +26,7 @@ beforeAll(async () => {
   await signIn(page);
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
   await page.locator('[data-slot="yrs"] button[aria-pressed="true"]').waitFor();
 }, 60_000);
 
@@ -35,7 +35,7 @@ afterAll(async () => {
 });
 
 test("header, views, active project from seed", async () => {
-  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.nav.projects);
+  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.projects.title);
   expect(await page.getByRole("button", { name: copy.projects.views.large }).count()).toBe(1);
   expect(await page.getByRole("button", { name: copy.projects.views.grid }).count()).toBe(1);
   expect(await page.getByRole("button", { name: copy.projects.addButton }).count()).toBe(1);
@@ -150,7 +150,7 @@ test("compact project card view toggles via variant without breaking rows", asyn
   await settings.waitFor({ state: "hidden" });
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
   expect(await page.locator('[data-slot="pcard"].compact').count()).toBe(0);
   expect(await page.getByRole("group", { name: copy.projects.views.groupLabel }).count()).toBe(1);
 

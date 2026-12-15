@@ -56,21 +56,21 @@ function Projects() {
   };
 
   return (
-    <section aria-label="Проекты">
+    <section aria-label="Projects">
       <CloudNotice colls={["projects", "spheres"]} />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">
-          <h1>Проекты</h1>
+          <h1>Projects</h1>
           {year !== cy ? (
-            <Round aria-label="Текущий год" onClick={() => selectYear(cy, { pop: true })}>
+            <Round aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
               <Icon name="undo" size={22} stroke={2} />
             </Round>
           ) : null}
           {projectCardVariant === "default" ? (
-            <div data-slot="viewsw" role="group" aria-label="Вид списка">
+            <div data-slot="viewsw" role="group" aria-label="List view">
               <Round
-                aria-label="Крупные карточки"
+                aria-label="Large cards"
                 className="shadow-none aria-pressed:bg-ink"
                 aria-pressed={view === "big"}
                 onClick={() => setViewMode("big")}
@@ -78,7 +78,7 @@ function Projects() {
                 <Icon name="viewBig" size={20} stroke={1.8} />
               </Round>
               <Round
-                aria-label="Сетка в две колонки"
+                aria-label="Two-column grid"
                 className="shadow-none aria-pressed:bg-ink"
                 aria-pressed={view === "grid"}
                 onClick={() => setViewMode("grid")}
@@ -110,7 +110,7 @@ function Projects() {
               icon={<Icon name="plus" size={19} stroke={2.2} />}
               onClick={() => setEdit("new")}
             >
-              Добавить проект
+              Add project
             </AddButton>
           }
         />

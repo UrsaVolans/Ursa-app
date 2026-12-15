@@ -65,7 +65,7 @@ export function ProjectEdit({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={editing ? "Проект" : "Новый проект"}
+      title={editing ? "Project" : "New project"}
       onEscapeKeyDown={(event) => {
         if (document.activeElement?.matches('[data-slot="milestone-input"]')) {
           event.preventDefault();
@@ -158,7 +158,7 @@ function ProjectEditForm({
   const onSave = () => {
     const trimmed = title.trim();
     if (!trimmed) {
-      toast("Нужно название");
+      toast("Name required");
       document.getElementById(nameId)?.focus();
       return;
     }
@@ -181,7 +181,7 @@ function ProjectEditForm({
         obsidianNote: note.trim(),
         closedAt,
       });
-      toast("Сохранено");
+      toast("Saved");
     } else {
       const order = 1 + Math.max(0, ...live.map((p) => p.order || 0));
       save({
@@ -200,7 +200,7 @@ function ProjectEditForm({
         nextTaskId: null,
         closedAt,
       });
-      toast("Проект добавлен ✨");
+      toast("Project added");
     }
     onSavedYear?.(year);
     onClose();
@@ -210,14 +210,14 @@ function ProjectEditForm({
     if (!editing) return;
     onClose();
     const yes = await confirm({
-      title: `Удалить «${editing.title || ""}»?`,
-      text: "Проект уйдёт из списка. Дела останутся, у них просто пропадёт проект. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
+      title: `Delete “${editing.title || ""}”?`,
+      text: "The project will leave the list. Tasks stay, but without this project. You can restore from a backup or file.",
+      yes: "Delete",
       danger: true,
     });
     if (!yes) return;
     remove(editing.id);
-    toast("Проект удалён");
+    toast("Project deleted");
   };
 
   const onFile = async (file: File | undefined) => {
@@ -226,7 +226,7 @@ function ProjectEditForm({
       setCover(await shrinkCover(file));
     } catch (err) {
       console.error(err);
-      toast("Не получилось прочитать картинку");
+      toast("Could not read image");
     }
   };
 
@@ -236,7 +236,7 @@ function ProjectEditForm({
         <button
           type="button"
           data-slot="picbtn"
-          aria-label="Выбрать иконку"
+          aria-label="Pick icon"
           onClick={() => setIconPick(true)}
         >
           <PickIcon name={icon} size={26} />
@@ -249,41 +249,41 @@ function ProjectEditForm({
           ref={nameRef}
           maxLength={80}
           autoComplete="off"
-          placeholder="Название проекта"
+          placeholder="Project name"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
       </div>
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Ссылки</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Links</p>
       <ProjectLinksEditor links={links} onChange={setLinks} />
 
       <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={visionId}>
-        Видение
+        Vision
       </label>
       <Textarea
         id={visionId}
         rows={3}
-        placeholder="Зачем этот проект и каким он будет, когда получится"
+        placeholder="Why this project exists and what success looks like"
         value={vision}
         onChange={(e) => setVision(e.target.value)}
       />
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Обложка</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Cover</p>
       <div
         data-slot="pcover"
         className={cn(okCover(cover) && "has")}
         style={okCover(cover) ? { backgroundImage: `url("${cover}")` } : undefined}
       >
-        <span>Нет картинки — будет цвет сферы</span>
+        <span>No image — sphere color will be used</span>
       </div>
       <div data-slot="coveract">
-        <label data-slot="icbtn" title="Загрузить фото">
+        <label data-slot="icbtn" title="Upload photo">
           <Icon name="upload" size={21} stroke={1.8} />
           <input
             type="file"
             accept="image/*"
-            aria-label="Загрузить фото"
+            aria-label="Upload photo"
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
@@ -295,8 +295,8 @@ function ProjectEditForm({
           <button
             type="button"
             data-slot="icbtn"
-            aria-label="Убрать картинку"
-            title="Убрать картинку"
+            aria-label="Remove cover"
+            title="Remove cover"
             onClick={() => setCover(null)}
           >
             <Icon name="trash" size={21} stroke={1.8} />
@@ -304,7 +304,7 @@ function ProjectEditForm({
         ) : null}
       </div>
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Сферы</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Spheres</p>
       <div data-slot="chips">
         {liveSpheres(spheres).map((sp) => (
           <button
@@ -327,12 +327,12 @@ function ProjectEditForm({
         ))}
       </div>
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Год и дедлайн</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Year and deadline</p>
       <div data-slot="chips">
         <label data-slot="chip" className="relative overflow-hidden">
           <span>{year}</span> ▾
           <select
-            aria-label="Год"
+            aria-label="Year"
             className="absolute inset-0 opacity-0"
             value={year}
             onChange={(e) => setYear(+e.target.value || cy)}
@@ -351,7 +351,7 @@ function ProjectEditForm({
             aria-checked={!!deadline}
             onClick={() => setDeadline((d) => (d ? null : defaultDeadline()))}
           >
-            Дедлайн
+            Deadline
             <i data-slot="sw-sm" aria-hidden="true" />
           </button>
           {deadline ? (
@@ -359,7 +359,7 @@ function ProjectEditForm({
               <span>{formatDeadlineChip(deadline)}</span>
               <input
                 type="date"
-                aria-label="Дата дедлайна"
+                aria-label="Deadline date"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value || null)}
               />
@@ -368,8 +368,8 @@ function ProjectEditForm({
         </div>
       </div>
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Статус</p>
-      <div data-slot="stlist" role="radiogroup" aria-label="Статус">
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Status</p>
+      <div data-slot="stlist" role="radiogroup" aria-label="Status">
         {(Object.keys(PROJECT_STATUSES) as ProjectStatus[]).map((k) => {
           const v = PROJECT_STATUSES[k];
           return (
@@ -391,13 +391,13 @@ function ProjectEditForm({
       {editing ? <MilestoneEditor projectId={editing.id} sectionRef={milestoneSectionRef} /> : null}
 
       <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={noteId}>
-        Заметка в Obsidian
+        Note in Obsidian
       </label>
       <Input
         id={noteId}
         maxLength={2048}
         autoComplete="off"
-        placeholder="obsidian://open?file=Заметка"
+        placeholder="obsidian://open?file=Note"
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
@@ -422,10 +422,10 @@ function ProjectEditForm({
       <div className="mt-sp-8 flex gap-sp-5">
         {editing ? (
           <Button variant="danger" onClick={onDelete}>
-            Удалить
+            Delete
           </Button>
         ) : null}
-        <Button onClick={onSave}>Сохранить</Button>
+        <Button onClick={onSave}>Save</Button>
       </div>
 
       <IconPick

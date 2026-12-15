@@ -164,7 +164,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
 
   const setStatus = (pressed: "done" | "frozen" | "closed" | "cancelled") => {
     if (!project || !cloud.ok) {
-      if (!cloud.ok) toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
       return;
     }
     const next = toggleProjectStatus(statusOf(project), pressed);
@@ -179,13 +179,13 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const setNextTask = useCallback(
     (nextTaskId: string | null) => {
       if (!project || !cloud.ok) {
-        if (!cloud.ok) toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+        if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
         return;
       }
       projects.save({ id: project.id, nextTaskId });
       if (nextTaskId) {
         const t = boardTasks.find((x) => x.id === nextTaskId);
-        toast(`Следующий шаг: ${t?.title || ""}`);
+        toast(`Next step: ${t?.title || ""}`);
       }
     },
     [project, cloud, projects, boardTasks],
@@ -270,10 +270,10 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   if (!project || !buckets) {
     // Project missing (deleted or invalid id like /projects/demo) — header with Back button, like P5.1 stub.
     return (
-      <section aria-label="Проект">
+      <section aria-label="Project">
         <CloudNotice colls={["projects", "tasks", "habits", "spheres", "milestones"]} />
         <div data-slot="phead">
-          <Round asChild aria-label="Назад">
+          <Round asChild aria-label="Back">
             <Link to="/projects">
               <Icon name="back" stroke={2} />
             </Link>
@@ -327,18 +327,18 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   );
 
   return (
-    <section aria-label="Проект" data-project-screen>
+    <section aria-label="Project" data-project-screen>
       <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
       {/* sky and panel are theme D hooks (theme-d.css); ordinary blocks in themes A–C */}
       <div data-slot="sky">
         <div data-slot="phead">
-          <Round asChild aria-label="Назад">
+          <Round asChild aria-label="Back">
             <Link to="/projects">
               <Icon name="back" stroke={2} />
             </Link>
           </Round>
           <span data-slot="phtitle" />
-          <Round aria-label="Настройки проекта" onClick={() => setEdit({ id: project.id })}>
+          <Round aria-label="Project settings" onClick={() => setEdit({ id: project.id })}>
             <Icon name="edit" size={20} />
           </Round>
         </div>
@@ -359,7 +359,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
 
         <div data-slot="pjtitle">
           <div data-slot="pjmeta">
-            <h2>{project.title || "Без названия"}</h2>
+            <h2>{project.title || "Untitled"}</h2>
             {projectSpheres.length ? (
               <span data-slot="pjsph">
                 {/* Matches prototype: dot₁ → title (+N) → dots for the remaining spheres */}
@@ -385,12 +385,12 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
         </div>
 
         <Segmented
-          label="Что показать"
+          label="Show"
           value={showingNotes ? "notes" : "data"}
           onChange={(value) => setNotesView({ projectId, selected: value === "notes" })}
           options={[
-            { value: "data", label: "Данные" },
-            { value: "notes", label: "Заметки" },
+            { value: "data", label: "Data" },
+            { value: "notes", label: "Notes" },
           ]}
           className="project-notes-tabs"
         />
@@ -406,16 +406,16 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             ) : (
               <button type="button" data-slot="pjaddv" onClick={() => setEdit({ id: project.id })}>
                 <Icon name="plus" size={18} stroke={2} />
-                Добавить видение
+                Add vision
               </button>
             )}
 
             <div data-slot="pjstats">
               {(
                 [
-                  ["Затрачено", stats.min ? fmtMin(stats.min) : "--"],
-                  ["Сделано", stats.done || "--"],
-                  ["Привычки", boardHabits.length ? String(boardHabits.length) : "--"],
+                  ["Spent", stats.min ? fmtMin(stats.min) : "--"],
+                  ["Done", stats.done || "--"],
+                  ["Habits", boardHabits.length ? String(boardHabits.length) : "--"],
                 ] as const
               ).map(([k, v]) => (
                 <div key={k}>
@@ -431,16 +431,16 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 data-pjbtn="done"
                 className={cn("pjbtn", PRESSED.done)}
                 aria-pressed={cur === "done"}
-                aria-label="Завершить проект"
+                aria-label="Complete project"
                 onClick={() => setStatus("done")}
               >
-                {cur === "done" ? "Завершён" : "Завершить"}
+                {cur === "done" ? "Completed" : "Complete"}
               </Button>
               <Round
                 data-pjbtn="frozen"
                 className={cn("pjbtn shadow-none", PRESSED.frozen)}
                 aria-pressed={cur === "frozen"}
-                aria-label="Заморозить"
+                aria-label="Freeze"
                 onClick={() => setStatus("frozen")}
               >
                 <Icon name="statusFrozen" size={20} />
@@ -449,7 +449,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 data-pjbtn="closed"
                 className={cn("pjbtn shadow-none", PRESSED.closed)}
                 aria-pressed={cur === "closed"}
-                aria-label="Закрыть проект"
+                aria-label="Close project"
                 onClick={() => setStatus("closed")}
               >
                 <Icon name="statusClosed" size={20} />
@@ -458,7 +458,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 data-pjbtn="cancelled"
                 className={cn("pjbtn shadow-none", PRESSED.cancelled)}
                 aria-pressed={cur === "cancelled"}
-                aria-label="Отменить"
+                aria-label="Cancel"
                 onClick={() => setStatus("cancelled")}
               >
                 <Icon name="statusCancelled" size={20} />
@@ -477,7 +477,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             <div data-slot="pjsec" className="pjsec" data-sec="habits">
               <div className="parthead">
                 <h2>
-                  ПРИВЫЧКИ
+                  HABITS
                   {boardHabits.length ? <span className="count">{boardHabits.length}</span> : null}
                 </h2>
                 <Round
@@ -536,10 +536,10 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
 
             <div data-slot="pjsec" className="pjsec" data-sec="next">
               <div className="parthead">
-                <h2>СЛЕДУЮЩИЙ ШАГ</h2>
+                <h2>NEXT STEP</h2>
               </div>
               <div data-slot="pjslot" className={cn(buckets.next && "has")} id="pjSlot">
-                {buckets.next ? card(buckets.next, true) : "Выбери следующий шаг"}
+                {buckets.next ? card(buckets.next, true) : "Choose the next step"}
               </div>
             </div>
 
@@ -547,7 +547,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               <div data-slot="pjsec" className="pjsec" data-sec="dated">
                 <div className="parthead">
                   <h2>
-                    С ДАТОЙ
+                    DATED
                     <span className="count">{buckets.dated.length}</span>
                   </h2>
                 </div>
@@ -561,7 +561,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               <div data-slot="pjsec" className="pjsec" data-sec="some">
                 <div className="parthead">
                   <h2>
-                    КОГДА-НИБУДЬ
+                    SOMEDAY
                     <span className="count">{buckets.someday.length}</span>
                   </h2>
                 </div>
@@ -574,7 +574,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             <AddButton
               onClick={() => {
                 if (!cloud.ok) {
-                  toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+                  toast(`Cloud offline (${cloud.reason}) — nothing saved`);
                   return;
                 }
                 setSheet({
@@ -587,7 +587,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 });
               }}
             >
-              Добавить задачу
+              Add task
             </AddButton>
 
             {buckets.done.length ? (
@@ -607,7 +607,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                   <Round
                     size="m"
                     aria-expanded={doneOpen}
-                    aria-label={doneOpen ? "Свернуть" : "Развернуть"}
+                    aria-label={doneOpen ? "Collapse" : "Expand"}
                     className="shadow-none"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -617,7 +617,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                     <Icon name={doneOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
                   </Round>
                   <h2>
-                    ЗАВЕРШЕНО
+                    COMPLETED
                     <span className="count">
                       {buckets.done.length}
                       {doneMin ? ` · ${fmtMin(doneMin)}` : ""}

@@ -81,7 +81,7 @@ export function ProjectList({
     <>
       <div ref={listRef} data-slot={listSlot}>
         {active.map(card)}
-        {!active.length ? <p data-slot="nowhint">В {year} году активных проектов нет</p> : null}
+        {!active.length ? <p data-slot="nowhint">No active projects in {year}</p> : null}
       </div>
       {afterActive}
 

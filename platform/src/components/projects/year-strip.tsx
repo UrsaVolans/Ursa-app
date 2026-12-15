@@ -66,7 +66,7 @@ export function YearStrip({
   for (let y = range.from; y <= range.to; y++) years.push(y);
 
   return (
-    <div data-slot="yrs-frame" role="group" aria-label="Год">
+    <div data-slot="yrs-frame" role="group" aria-label="Year">
       <div ref={boxRef} data-slot="yrs" onScroll={onScroll}>
         {years.map((y) => {
           const isSel = y === selected;

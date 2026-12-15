@@ -92,7 +92,7 @@ describe("projects: deadline and list", () => {
     expect(r!.n).toBe(5);
     expect(r!.late).toBe(false);
     expect(r!.frac).toBeGreaterThan(0);
-    expect(r!.label).toMatch(/день|дня|дней/);
+    expect(r!.label).toMatch(/day|days/);
   });
 
   test("overdue deadline", () => {
@@ -120,19 +120,19 @@ describe("projects: deadline and list", () => {
   test("deadline text on project screen", () => {
     expect(projectDeadlineText({ deadline: "2026-07-10", status: "active" }, "2026-07-05")).toEqual(
       {
-        text: "осталось 5 дней",
+        text: "5 days left",
         late: false,
       },
     );
     expect(projectDeadlineText({ deadline: "2026-07-05", status: "active" }, "2026-07-05")).toEqual(
       {
-        text: "дедлайн сегодня",
+        text: "Due today",
         late: false,
       },
     );
     expect(projectDeadlineText({ deadline: "2026-07-01", status: "active" }, "2026-07-05")).toEqual(
       {
-        text: "просрочен на 4 дня",
+        text: "4 days overdue",
         late: true,
       },
     );
@@ -145,16 +145,16 @@ describe("projects: deadline and list", () => {
     expect(projectDeadlineText({ deadline: null, status: "active" }, "2026-07-05")).toBeNull();
   });
 
-  test("Russian plural forms for days in deadline text", () => {
+  test("English day labels in deadline text", () => {
     expect(
       projectDeadlineText({ deadline: "2026-07-06", status: "active" }, "2026-07-05")!.text,
-    ).toBe("осталось 1 день");
+    ).toBe("1 day left");
     expect(
       projectDeadlineText({ deadline: "2026-07-07", status: "active" }, "2026-07-05")!.text,
-    ).toBe("осталось 2 дня");
+    ).toBe("2 days left");
     expect(
       projectDeadlineText({ deadline: "2026-07-26", status: "active" }, "2026-07-05")!.text,
-    ).toBe("осталось 21 день");
+    ).toBe("21 days left");
   });
 
   test("status: tapping active status reverts to open", () => {
