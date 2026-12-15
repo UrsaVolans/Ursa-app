@@ -68,7 +68,9 @@
   /* Extra margin for status-bar height: image reaches the very bottom even if iPhone
      underestimates screen height (#387) */
   height: calc(100lvh + env(safe-area-inset-top));
-  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
+  /* Portrait 9:16 sky. `center` keeps the aurora in frame on a wide window; on a phone the
+     image already covers the full height, so the vertical anchor does not crop it. */
+  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
   pointer-events: none;
 }
 
@@ -114,7 +116,7 @@
 
 /* Calendar slides over Today: same sky, months sit on glass like the panel */
 [data-skin="D"] [data-slot="cal"] {
-  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
+  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
 }
 [data-skin="D"] [data-slot="sky"] [data-slot="cal-wd"] {
   color: var(--frost-on-sky-ink2);
