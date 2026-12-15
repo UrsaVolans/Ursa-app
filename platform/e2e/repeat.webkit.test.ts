@@ -4,9 +4,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
+import { signIn as sessionSignIn } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const STAMP = Date.now().toString(36);
 const TITLE = `Выдуманные витамины ${STAMP}`;
 const RENAMED = `Выдуманные витамины утром ${STAMP}`;
@@ -21,14 +20,7 @@ let page: Page;
 const errors: string[] = [];
 
 async function signIn() {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().includes("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  await sessionSignIn(page);
   await page.locator('[data-slot="parts"]').waitFor();
 }
 

@@ -1,47 +1,40 @@
 // P5.13 / #201: settings sheet. WebKit, iPhone 390 width. Erase is not tested here —
 // it would wipe the shared test database; the download → erase → upload round-trip is in snapshot.test.ts.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Page } from "playwright";
+import { copy } from "./support/copy";
+import { type AppSession, openApp } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
-
-let browser: Browser;
+let session: AppSession;
 let page: Page;
 
 beforeAll(async () => {
-  browser = await webkit.launch();
-  page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  session = await openApp();
+  page = session.page;
 }, 60_000);
 
 afterAll(async () => {
-  await browser?.close();
+  await session?.close();
 });
 
 test("gear opens settings: themes, summary, download", async () => {
-  await page.getByRole("button", { name: "Настройки" }).click();
-  await page.getByRole("heading", { level: 3, name: "Настройки" }).waitFor();
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
-  const themeD = page.getByRole("button", { name: "Тема D" });
+  const themeD = page.getByRole("button", { name: copy.settings.themeD });
   expect(await themeD.getAttribute("aria-pressed")).toBe("true");
-  expect(await page.getByRole("button", { name: /^Тема [BC]$/ }).count()).toBe(0);
-  await page.getByText(/Записей: \d+/).waitFor();
-  expect(await page.getByText("Последний бэкап: ещё не было").isVisible()).toBe(true);
+  expect(await page.getByRole("button", { name: copy.settings.disabledThemePattern }).count()).toBe(
+    0,
+  );
+  await page.getByText(copy.settings.recordsPattern).waitFor();
+  expect(await page.getByText(copy.settings.noBackupYet).isVisible()).toBe(true);
 
-  await page.getByRole("button", { name: "Тема A" }).click();
+  await page.getByRole("button", { name: copy.settings.themeA }).click();
   await page.locator("html[data-skin=A]").waitFor();
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Скачать всё" }).click(),
+    page.getByRole("button", { name: copy.settings.downloadAll }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^ursa-app-\d{4}-\d{2}-\d{2}\.json$/);
   const file = await download.path();
@@ -51,7 +44,7 @@ test("gear opens settings: themes, summary, download", async () => {
   expect(dump.data.spheres.length).toBeGreaterThan(0);
 
   // Restore default theme for remaining checks
-  await page.getByRole("button", { name: "Тема D" }).click();
+  await page.getByRole("button", { name: copy.settings.themeD }).click();
   await page.locator('html[data-skin="D"]').waitFor();
-  await page.getByRole("button", { name: "Закрыть" }).click();
+  await page.getByRole("button", { name: copy.common.close }).click();
 }, 45_000);

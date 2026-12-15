@@ -1,35 +1,29 @@
-// P5.14 / #202: "Идея или баг" sheet. WebKit, iPhone 390 width.
+// P5.14 / #202: Feedback ("Idea or bug") sheet. WebKit, iPhone 390 width.
 // GitHub submission is not exercised here: test DB has no token and external requests are disallowed.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Page } from "playwright";
+import { copy } from "./support/copy";
+import { type AppSession, openApp } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
+const TEST_TITLE = "Fictitious test idea";
+const TEST_DETAILS = "Detailed description without personal data";
 
-let browser: Browser;
+let session: AppSession;
 let page: Page;
-const errors: string[] = [];
+let errors: string[];
 
 beforeAll(async () => {
-  browser = await webkit.launch();
-  page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  session = await openApp();
+  page = session.page;
+  errors = session.errors;
 }, 60_000);
 
 afterAll(async () => {
-  await browser?.close();
+  await session?.close();
 });
 
 test("feedback round button opens sheet; inputs and toggle match prototype", async () => {
-  const launch = page.getByRole("button", { name: "Идея или баг" });
+  const launch = page.getByRole("button", { name: copy.nav.feedbackButton });
   expect(await launch.isVisible()).toBe(true);
 
   const sizes = await page.evaluate(() => {
@@ -49,17 +43,17 @@ test("feedback round button opens sheet; inputs and toggle match prototype", asy
   expect(sizes.dock.right).toBeLessThanOrEqual(390);
 
   await launch.click();
-  await page.getByRole("heading", { level: 3, name: "Идея или баг" }).waitFor();
+  await page.getByRole("heading", { level: 3, name: copy.feedback.title }).waitFor();
 
-  const bug = page.getByRole("button", { name: "Баг" });
-  const idea = page.getByRole("button", { name: "Идея" });
+  const bug = page.getByRole("button", { name: copy.feedback.bug });
+  const idea = page.getByRole("button", { name: copy.feedback.idea });
   expect(await bug.getAttribute("aria-pressed")).toBe("true");
   await idea.click();
   expect(await idea.getAttribute("aria-pressed")).toBe("true");
   expect(await bug.getAttribute("aria-pressed")).toBe("false");
 
-  const title = page.getByLabel("Коротко");
-  const text = page.getByLabel("Подробнее");
+  const title = page.getByLabel(copy.feedback.shortLabel);
+  const text = page.getByLabel(copy.feedback.detailsLabel);
   expect(await title.getAttribute("maxlength")).toBe("120");
   expect(await text.getAttribute("maxlength")).toBe("4000");
   expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
@@ -90,21 +84,21 @@ test("feedback round button opens sheet; inputs and toggle match prototype", asy
   expect(Math.abs(layout.text.top - 619)).toBeLessThan(2);
   expect(Math.abs(layout.send.top - 772)).toBeLessThan(2);
 
-  await title.fill("Выдуманная идея");
-  await text.fill("Подробное описание без личных данных");
-  await page.getByRole("button", { name: "Закрыть" }).click();
+  await title.fill(TEST_TITLE);
+  await text.fill(TEST_DETAILS);
+  await page.getByRole("button", { name: copy.common.close }).click();
 
   // Sheet closed, yet text is preserved — matching the prototype
   await launch.click();
-  await page.getByRole("heading", { level: 3, name: "Идея или баг" }).waitFor();
-  expect(await title.inputValue()).toBe("Выдуманная идея");
-  expect(await text.inputValue()).toBe("Подробное описание без личных данных");
+  await page.getByRole("heading", { level: 3, name: copy.feedback.title }).waitFor();
+  expect(await title.inputValue()).toBe(TEST_TITLE);
+  expect(await text.inputValue()).toBe(TEST_DETAILS);
 
-  // Empty "Коротко" is not submitted; focus returns to the input
+  // Empty title is not submitted; focus returns to the input
   await title.fill("");
-  await page.getByRole("button", { name: "Отправить" }).click();
+  await page.getByRole("button", { name: copy.feedback.send }).click();
   expect(await title.evaluate((el) => el === document.activeElement)).toBe(true);
 
-  await page.getByRole("button", { name: "Закрыть" }).click();
+  await page.getByRole("button", { name: copy.common.close }).click();
   expect(errors).toEqual([]);
 }, 45_000);

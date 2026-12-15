@@ -7,9 +7,9 @@ import { type Browser, type Page, webkit } from "playwright";
 import { addMonths, monthGrid } from "../src/lib/calendar";
 import { addDays, monthOf, today, weekday } from "../src/lib/dates";
 import { MONTHS } from "../src/lib/format";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const SHOTS = process.env.E2E_SHOTS;
 
 let browser: Browser;
@@ -27,12 +27,7 @@ beforeAll(async () => {
   });
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page.waitForURL(BASE + "/");
-  await page.waitForLoadState("networkidle");
+  await signIn(page);
   await page.locator('[data-slot="days"] [data-slot="day"].today').waitFor();
 }, 60_000);
 

@@ -3,9 +3,9 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type BrowserContext, type Page, webkit } from "playwright";
 import { addDays, today } from "~/lib/dates";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const PROJECT = "Выдуманный проект для проверки заметок";
 const OBSIDIAN = "obsidian://open?file=Test%2F%D0%97%D0%B0%D0%BC%D0%B5%D1%82%D0%BA%D0%B0.md";
 const PHOTO = Buffer.from(
@@ -31,14 +31,7 @@ beforeAll(async () => {
     deviceScaleFactor: 2,
   });
   page = await context.newPage();
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  await signIn(page);
 }, 60_000);
 
 afterAll(async () => {

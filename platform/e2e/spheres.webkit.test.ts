@@ -7,9 +7,9 @@ import { type Browser, type Page, webkit } from "playwright";
 import { addDays, diffDays, today, weekStart } from "../src/lib/dates";
 import { currentYear } from "../src/lib/projects";
 import { activityRange, activityText } from "../src/lib/sphere-activity";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 /** Slightly longer than HOLD_MS (420) in use-long-press-reorder */
 const HOLD_MS = 500;
 
@@ -26,14 +26,7 @@ afterAll(async () => {
 });
 
 async function loginAndOpenSpheres() {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  await signIn(page);
   await page.goto(BASE + "/spheres");
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: "Сферы", exact: true }).waitFor();

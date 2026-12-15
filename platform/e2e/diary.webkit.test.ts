@@ -5,9 +5,9 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { today } from "../src/lib/dates";
 import { DIARY_HINTS } from "../src/lib/diary";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const FIRST = "Выдуманная запись дневника e2e";
 const SECOND = "Выдуманная запись дневника e2e, правка";
 const AFTER_DELETE = "Выдуманная запись дневника после удаления e2e";
@@ -78,12 +78,7 @@ beforeAll(async () => {
   });
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page.waitForURL(BASE + "/");
-  await page.waitForLoadState("networkidle");
+  await signIn(page);
   // Diary tab was removed (#332) — open by URL
   await page.goto(BASE + "/diary");
   await page.waitForURL(BASE + "/diary");
