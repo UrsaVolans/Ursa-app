@@ -99,6 +99,43 @@ export const copy = {
   },
   spheres: {
     addButton: "Добавить сферу",
+    sheet: {
+      title: "Сфера",
+      newTitle: "Новая сфера",
+      titleField: "Название сферы",
+      visionLabel: "Видение",
+      pickIcon: "Выбрать иконку",
+    },
+    screen: {
+      settingsButton: "Настройки сферы",
+      addVision: "Добавить видение",
+      nextSpherePattern: /^Следующая сфера/,
+      prevSpherePattern: /^Предыдущая сфера/,
+    },
+    activity: {
+      chartViewGroup: "Вид графика",
+      periodGroup: "Период активности",
+      views: {
+        line: "Линия",
+        map: "Карта",
+      },
+      periods: {
+        month: "Месяц",
+        year: "Год",
+      },
+    },
+    icons: {
+      pickerTitle: "Выбор иконки",
+    },
+    dash: {
+      regionLabel: "Баланс сфер за неделю",
+      showWheel: "Показать колесо баланса",
+      strongestHeading: "Сильнее всего",
+      ofSevenDaysPattern: /из 7 дней/,
+      viewGroup: "Вид баланса",
+      stars: "Звёзды",
+      wheel: "Колесо",
+    },
   },
   menu: {
     title: "Меню",
@@ -286,6 +323,10 @@ export const copy = {
   },
   diary: {
     title: "Дневник",
+    favoriteDay: "Любимый день",
+    entryField: "Запись дня",
+    entryActions: "Действия с записью",
+    emptyYear: (year: string) => `В ${year} году записей нет`,
   },
   settings: {
     openButton: "Настройки",
@@ -314,6 +355,11 @@ export const copy = {
       tab: "Как сейчас",
       compact: "Компактные",
     },
+    spheresPulldown: {
+      group: "Шторка «Сфер»",
+      stars: "Звёзды",
+      wheel: "Колесо",
+    },
   },
   feedback: {
     title: "Идея или баг",
@@ -334,6 +380,7 @@ export const copy = {
       family: "Семья и друзья",
       partner: "Партнёр",
       career: "Карьера",
+      careerIncludes: "работа, поиск работы, учёба для работы",
       finance: "Финансы",
       health: "Здоровье",
       home: "Дом",

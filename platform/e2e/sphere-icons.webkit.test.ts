@@ -1,13 +1,14 @@
 // #95: spheres share the full project icon set in the same groups plus new Lucide icons;
-// picker uses the same "Выбор иконки" sheet as projects. WebKit, iPhone 390×844.
+// picker uses the same icon picker sheet as projects. WebKit, iPhone 390×844.
 // Data from db:seed (fictitious); test sphere is fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { ICON_GROUPS } from "../src/components/icons/paths";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const NAME = "Выдуманная сфера значков e2e";
+const NAME = "Fictitious sphere icons e2e";
 /** First path of stethoscope icon from Lucide (lucide.ts) */
 const STETHOSCOPE_D = "M11 2v2";
 // This path is a short zero-width stroke: Playwright considers it hidden, wait for "attached".
@@ -45,15 +46,15 @@ afterAll(async () => {
   await browser?.close();
 });
 
-const newSphere = () => page.getByRole("dialog", { name: "Новая сфера" });
-const picker = () => page.getByRole("dialog", { name: "Выбор иконки" });
+const newSphere = () => page.getByRole("dialog", { name: copy.spheres.sheet.newTitle });
+const picker = () => page.getByRole("dialog", { name: copy.spheres.icons.pickerTitle });
 
 test("sphere sheet opens Icon picker: project groups and new icons", async () => {
-  await page.getByRole("button", { name: "Добавить сферу" }).first().click();
+  await page.getByRole("button", { name: copy.spheres.addButton }).first().click();
   const sheet = newSphere();
   await sheet.waitFor();
-  await settled(sheet.getByRole("button", { name: "Выбрать иконку" }));
-  await sheet.getByRole("button", { name: "Выбрать иконку" }).click();
+  await settled(sheet.getByRole("button", { name: copy.spheres.sheet.pickIcon }));
+  await sheet.getByRole("button", { name: copy.spheres.sheet.pickIcon }).click();
   const pick = picker();
   await pick.waitFor();
   await settled(pick.getByRole("button").first());
@@ -62,22 +63,24 @@ test("sphere sheet opens Icon picker: project groups and new icons", async () =>
   for (const [group, keys] of ICON_GROUPS) {
     expect(await pick.getByRole("button", { name: group, exact: true }).count()).toBe(keys.length);
   }
-  // "Здоровье": six prototype icons and six new ones
-  expect(await pick.getByRole("button", { name: "Здоровье", exact: true }).count()).toBe(12);
+  // Health group: six prototype icons and six new ones
+  expect(
+    await pick.getByRole("button", { name: copy.seed.spheres.health, exact: true }).count(),
+  ).toBe(12);
 }, 45_000);
 
 test("new Lucide icon saves on sphere and appears in list after reload", async () => {
   const pick = picker();
-  // Seventh in "Здоровье" — first of the new icons, stethoscope
-  await pick.getByRole("button", { name: "Здоровье", exact: true }).nth(6).click();
+  // Seventh in health — first of the new icons, stethoscope
+  await pick.getByRole("button", { name: copy.seed.spheres.health, exact: true }).nth(6).click();
   await pick.waitFor({ state: "detached" });
 
   const sheet = newSphere();
-  const btn = sheet.getByRole("button", { name: "Выбрать иконку" });
+  const btn = sheet.getByRole("button", { name: copy.spheres.sheet.pickIcon });
   expect(await btn.locator("svg path").first().getAttribute("d")).toBe(STETHOSCOPE_D);
 
-  await sheet.getByRole("textbox", { name: "Название сферы" }).fill(NAME);
-  await sheet.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await sheet.getByRole("textbox", { name: copy.spheres.sheet.titleField }).fill(NAME);
+  await sheet.getByRole("button", { name: copy.common.save, exact: true }).click();
   await sheet.waitFor({ state: "detached", timeout: 15_000 });
 
   const glowPath = () =>

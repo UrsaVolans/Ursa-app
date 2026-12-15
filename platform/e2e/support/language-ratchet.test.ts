@@ -11,13 +11,7 @@ const EXCLUDED = new Set(["support/copy.ts", "support/language-ratchet.test.ts"]
 
 // Legacy files awaiting migration in stages 1-9 of #438.
 // Remove files from this set as each stage completes; the ratchet fails if a clean file stays listed.
-const ALLOWLIST = new Set([
-  "diary.webkit.test.ts",
-  "run.ts",
-  "sphere-dash.webkit.test.ts",
-  "sphere-icons.webkit.test.ts",
-  "spheres.webkit.test.ts",
-]);
+const ALLOWLIST = new Set(["run.ts"]);
 
 const CYRILLIC_RE = /[\u0410-\u042f\u0430-\u044f\u0401\u0451]/g;
 
