@@ -1,5 +1,5 @@
-/* Привычки (П5.12): шторка и карточка — один в один с app/css/habits.css.
-   Размеры только токенами дизайн-системы. */
+/* Habits (P5.12): sheet and card match app/css/habits.css 1:1.
+   Sizes use design-system tokens only. */
 [data-slot="habit-ed"] [data-slot="kindsw"] {
   flex: none;
   margin-bottom: var(--sp-7);
@@ -8,7 +8,7 @@
   margin-top: var(--sp-7);
 }
 
-/* .hm в прототипе: gap --sp-3, padding --sp-2 --sp-1 --sp-3; без min-height у полей */
+/* .hm in the prototype: gap --sp-3, padding --sp-2 --sp-1 --sp-3; no min-height on inputs */
 [data-slot="hm-row"] {
   display: flex;
   align-items: center;
@@ -45,17 +45,17 @@ input.hbunit {
   text-align: left;
 }
 [data-slot="hm-row"] small {
-  font-size: var(--fs-tiny); /* решение Марины: без нового токена */
+  font-size: var(--fs-tiny); /* owner decision: no new token */
   color: var(--ink3);
   margin-right: var(--sp-2);
 }
 
-/* Карточка привычки на «Сегодня» */
+/* Habit card on Today */
 [data-slot="card"].habit-card {
   align-items: center;
   flex-wrap: wrap;
 }
-/* Как в прототипе: .habit .tbody меняет gap/min-height, padding --sp-2 0 остаётся от .tbody */
+/* As in the prototype: .habit .tbody overrides gap/min-height, while padding --sp-2 0 stays from .tbody */
 [data-slot="card"].habit-card [data-slot="tbody"] {
   display: flex;
   flex-direction: column;

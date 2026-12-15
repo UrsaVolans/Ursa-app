@@ -1,5 +1,5 @@
-// Первый запуск: «С чего начнём» — 8 классических сфер (#onboard в прототипе).
-// Открывается, если сфер нет и spheresSetup ещё не отмечен; можно снять лишние и переименовать.
+// First run: "С чего начнём" — 8 classic life spheres (#onboard in the prototype).
+// Opens when no spheres exist and spheresSetup is unset; users can uncheck and rename them.
 import { useNavigate } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
@@ -146,7 +146,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
   );
 }
 
-/** Гейт первого запуска: как boot.js — через 600 мс, если сфер нет и setup не отмечен. */
+/** First-run gate: matches boot.js — opens after 600 ms when no spheres exist and setup is unset. */
 export function OnboardGate() {
   const spheresQ = useCollection("spheres");
   const settingsQ = useCollection("settings");

@@ -1,8 +1,8 @@
-// Заголовки безопасности для ответов (#328): базовые + HSTS за HTTPS
-// и CSP только как Report-Only (пока ничего не блокирует).
+// Security headers for responses (#328): baseline + HSTS behind HTTPS
+// and CSP as Report-Only for now (does not block anything yet).
 import { isHttps } from "./auth";
 
-/** Базовые заголовки — и локально, и на боевом. */
+/** Baseline headers — both locally and in production. */
 const BASE_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
@@ -10,18 +10,18 @@ const BASE_HEADERS: Record<string, string> = {
 };
 
 /**
- * Черновик CSP: Report-Only, без блокировки. Что сломалось бы при включении всерьёз (#328, PR #373):
- * встроенные скрипты гидратации TanStack Start (`script-src 'self'` без nonce) и возврат к агенту
- * после согласия на подключение (`form-action 'self'`, перенаправление на чужой адрес).
- * `font-src data:` — шрифт Manrope, часть которого сборка встраивает в CSS.
+ * Draft CSP: Report-Only, non-blocking. What would break if enforced (#328, PR #373):
+ * inline TanStack Start hydration scripts (`script-src 'self'` without nonce) and returning to an agent
+ * after connection consent (`form-action 'self'`, redirect to an external URL).
+ * `font-src data:` — Manrope font, part of which the build inlines into CSS.
  */
 export const CSP_REPORT_ONLY =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'";
 
-/** HSTS на год, без includeSubDomains и preload (решение Марины, #328). */
+/** HSTS for one year, without includeSubDomains or preload (owner decision, #328). */
 export const HSTS_VALUE = "max-age=31536000";
 
-/** Заголовки для ответа: HSTS только за HTTPS (локальный http не трогаем). */
+/** Response headers: HSTS only behind HTTPS (leave local http untouched). */
 export function securityHeaders(request: Request): Record<string, string> {
   const headers: Record<string, string> = {
     ...BASE_HEADERS,

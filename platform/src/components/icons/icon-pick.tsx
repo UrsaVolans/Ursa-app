@@ -1,5 +1,5 @@
-// Шторка «Выбор иконки» (#iconPick в прототипе, openIconPick() в app/js/projects.js):
-// значки по группам, шесть в ряд; выбранный обведён. Тап — выбрать и закрыть.
+// Icon picker sheet (#iconPick in prototype, openIconPick() in app/js/projects.js):
+// grouped icons, 6 per row; active selection circled; tap picks and closes.
 import { Sheet } from "~/components/ui/sheet";
 import { PickIcon } from "./icon";
 import { ICON_GROUPS, type PickIconName } from "./paths";
@@ -13,10 +13,10 @@ export function IconPick({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Значок, который стоит сейчас */
+  /** Currently selected icon key */
   value: string | null | undefined;
   onPick: (icon: PickIconName) => void;
-  /** Тап по затемнению закрывает и шторку, из которой открыт выбор (как closeSheets в прототипе) */
+  /** Tapping backdrop scrim also closes the parent sheet that opened the picker (closeSheets in prototype) */
   onCloseAll?: () => void;
 }) {
   return (
@@ -39,7 +39,7 @@ export function IconPick({
               <button
                 key={k}
                 type="button"
-                // Как в прототипе: подпись — имя группы
+                // Accessible label uses group name, matching prototype
                 aria-label={group}
                 aria-pressed={value === k}
                 onClick={() => {

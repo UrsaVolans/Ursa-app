@@ -1,68 +1,68 @@
-# Выкат новой версии в Dokploy
+# Deploying the New Version to Dokploy
 
-Это П6 ([#176](../../../issues/176)). Решение Марины 09.12: временного адреса нет, новая версия встаёт **сразу на `ursa.sansart.me`**, а прототип перед этим сохраняется на мак и **останавливается (не удаляется)**. Порядок и причины — [tech-plan.md](tech-plan.md), раздел 6.
+This is task P6 ([#176](../../../issues/176)). Decision of 2026-12-09: there is no temporary address. The new version goes **directly to `ursa.sansart.me`**, and the prototype is first saved to the owner's computer and then **stopped (not deleted)**. Order and reasons: [tech-plan.md](tech-plan.md), section 6.
 
-**Выкачено 10.12.2026.** Приложение в Dokploy — `ursa-new` (проект «Ursa App»), база `ursa` с владельцем `ursa` — в `shared-infra` (внутренний адрес `sharedinfra-postgres-kb5mcx:5432`). Приложение прототипа `Ursa` остановлено: домен убран, автодеплой выключен.
+**Rolled out on 2026-12-10.** The Dokploy application is `ursa-new` (project "Ursa App"). The database `ursa`, owned by the login `ursa`, lives in `shared-infra` (internal address `sharedinfra-postgres-kb5mcx:5432`). The prototype application `Ursa` is stopped: its domain is removed and auto-deploy is off.
 
-## Порядок выката
+## Rollout order
 
-Каждый следующий шаг — только когда прошёл предыдущий.
+Perform each step only after the previous one succeeded.
 
-1. **Копия прототипа на мак** (делает Марина; настоящие данные агенты не открывают):
-   - в прототипе: Настройки → «Скачать всё», файл сохранить на мак (в нём все разделы, включая фото);
-   - проверить, что файл открывается и в нём есть записи. Пока это не сделано, прототип не останавливаем;
-   - файл базы `ursa.sqlite` с сервера **не забираем** (решение Марины 10.12): сервер пускает только по SSH-ключу, а база и так остаётся в томе `ursa-data`.
-2. **Postgres в `shared-infra`:** логин `ursa` и база. Логину нужно право **создавать схемы в своей базе** — первая миграция выполняет `create schema if not exists ursa`, а Postgres проверяет это право, даже если схема уже есть (проверено на тестовой базе: без права миграция падает с `permission denied for database`). Пример для общей базы:
+1. **Copy the prototype to the owner's computer** (done by the owner; agents never open real data):
+   - In the prototype: Settings → "Download everything" (a Russian-language button), and save the file on the computer. It holds all sections, including photos.
+   - Check that the file opens and contains records. Until this is done, do not stop the prototype.
+   - The database file `ursa.sqlite` is **not** taken from the server (decision of 2026-12-10): the server only accepts SSH keys, and the database stays in the `ursa-data` volume anyway.
+2. **Postgres in `shared-infra`:** a login `ursa` and a database. The login needs the right to **create schemas in its own database**: the first migration runs `create schema if not exists ursa`, and Postgres checks that right even when the schema exists (verified on a test database: without it the migration fails with `permission denied for database`). Example for a shared database:
 
    ```sql
-   create role ursa login password '<длинный пароль — в секреты Dokploy>';
-   grant connect, create on database <база> to ursa;
+   create role ursa login password '<a long password — store it in Dokploy secrets>';
+   grant connect, create on database <database> to ursa;
    ```
 
-   Схему `ursa` создаст миграция, она же станет её владельцем. Вариант проще: отдельная база `create database ursa owner ursa;`.
-3. **Остановить прототип** в Dokploy (его приложение, которое собирает `main`):
-   - выключить автодеплой (иначе пуш в `main` может запустить его снова);
-   - убрать у него домен `ursa.sansart.me`;
-   - остановить приложение. Приложение и том `ursa-data` **не удалять**.
-4. **Создать приложение новой версии** (таблица ниже), домен — `ursa.sansart.me` (HTTPS выдаёт Dokploy), запустить сборку.
-5. **Проверить** (раздел ниже), затем Марина проверяет на телефоне (#203). Войти нужно заново: имя куки то же (`ursa_session`), но сессий прототипа в новой базе нет.
+   The migration creates the `ursa` schema and becomes its owner. A simpler variant is a separate database: `create database ursa owner ursa;`.
+3. **Stop the prototype** in Dokploy (the application that builds `main`):
+   - turn off auto-deploy (otherwise a push to `main` could start it again);
+   - remove the domain `ursa.sansart.me` from it;
+   - stop the application. **Do not delete** the application or the `ursa-data` volume.
+4. **Create the new application** (table below), set the domain to `ursa.sansart.me` (Dokploy issues HTTPS), and start a build.
+5. **Verify** (next sections); then the owner checks on a phone (#203). Signing in again is required: the cookie name is the same (`ursa_session`), but the prototype's sessions do not exist in the new database.
 
-**Откат:** убрать домен у нового приложения, вернуть домен прототипу и запустить его приложение — том на месте, данные целы. Удалять приложение и том прототипа можно только по отдельному «да» Марины, не раньше чем через неделю после замены.
+**Rollback:** remove the domain from the new application, give it back to the prototype and start the prototype application. The volume is in place and data is intact. Deleting the prototype application and its volume requires a separate approval from the owner and not earlier than a week after the replacement.
 
-DNS-запись для `ursa.sansart.me` уже указывает на сервер, менять её не нужно.
+The DNS record for `ursa.sansart.me` already points to the server and needs no change.
 
-## Приложение в Dokploy
+## Application in Dokploy
 
-| Настройка | Значение |
+| Setting | Value |
 | --- | --- |
-| Репозиторий и ветка | `UrsaVolans/Ursa-app`, `main` |
-| Тип сборки | Dockerfile |
-| Путь сборки (Build Path) | `/platform` |
-| Docker File | `Dockerfile` |
-| Docker Context Path | **пусто** — тогда берётся папка Dockerfile. Точка означала бы корень репозитория |
-| Следить за путями (если есть такая настройка) | `platform/**` — чтобы приложение не пересобиралось из-за прототипа и документов |
-| Домен | `ursa.sansart.me` (после остановки прототипа, шаг 3) |
-| Порт | `3000` |
-| Проверка «жив ли» | `/healthz` (в образе уже есть `HEALTHCHECK`) |
+| Repository and branch | `UrsaVolans/Ursa-app`, `main` |
+| Build type | Dockerfile |
+| Build path | `/platform` |
+| Docker file | `Dockerfile` |
+| Docker context path | **empty**, so that the Dockerfile's folder is used. A dot would mean the repository root |
+| Watch paths (if the setting exists) | `platform/**`, so that the application is not rebuilt because of the prototype or documents |
+| Domain | `ursa.sansart.me` (after the prototype is stopped, step 3) |
+| Port | `3000` |
+| Health check | `/healthz` (the image already has a `HEALTHCHECK`) |
 
-**Переменные окружения** (только в секретах Dokploy, в репозиторий не попадают). Вкладка Environment, верхнее поле **Environment Settings** — не Build-time Secrets: оттуда работающий сервер их не видит.
+**Environment variables** (only in Dokploy secrets, never in the repository). Use the Environment tab, the top field **Environment Settings**, not Build-time Secrets: a running server cannot see those.
 
-| Переменная | Что |
+| Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | адрес базы для логина `ursa` (внутри сети Dokploy, наружу порт не открываем) |
-| `URSA_PASSWORD` | пароль входа, тот же, что у прототипа (не короче 10 символов) |
-| `URSA_GITHUB_TOKEN` | токен кнопки «Идея или баг» (право только на Issues); пусто — кнопка скажет «Отправка ещё не настроена» |
-| `URSA_AUTH_SECRET` | случайная строка не короче 32 символов, нужна для подключения агентов ([mcp.md](mcp.md)); пусто — приложение работает, агентов подключить нельзя |
+| `DATABASE_URL` | Database address for the login `ursa` (inside the Dokploy network; the port is not opened externally) |
+| `URSA_PASSWORD` | Sign-in password, the same as the prototype's (at least 10 characters) |
+| `URSA_GITHUB_TOKEN` | Token for the "Idea or bug" button (permission for Issues only). If empty, the button reports that sending is not configured yet |
+| `URSA_AUTH_SECRET` | A random string of at least 32 characters, needed for connecting agents ([mcp.md](mcp.md)). If empty, the application works but agents cannot be connected |
 
-Миграции применяются сами при каждом старте контейнера (`prod/migrate.ts`), потом запускается сервер (`prod/server.ts`). Если база недоступна, контейнер падает, причина видна в логах.
+Migrations are applied automatically on every container start (`prod/migrate.ts`), then the server starts (`prod/server.ts`). If the database is unreachable, the container fails and the reason is visible in the logs.
 
-## Как проверить после выката
+## Verification after rollout
 
-1. `https://<адрес>/healthz` отвечает `ok`.
-2. `https://<адрес>/login` открывается; вход с паролем из секретов.
-3. После входа — первый запуск с чистой базой («Без сфер пока»).
-4. Дальше — проверка Мариной на телефоне на `ursa.sansart.me` (#203).
+1. `https://<address>/healthz` answers `ok`.
+2. `https://<address>/login` opens; sign in with the password from the secrets.
+3. After sign-in, the first run with an empty database appears (no spheres yet).
+4. Then the owner checks on a phone at `ursa.sansart.me` (#203).
 
-## Как образ проверяется без Docker на маке
+## How the image is verified without Docker on the Mac
 
-Docker на маке Марины не стоит (локально — без него). Образ собирается и проверяется в CI (шаг `Docker image` в `platform-ci`): сборка, миграции, `/healthz` и состояние `healthy`. Боевой сервер без Docker можно проверить на маке: `bun run build`, затем `bun run start` (нужны `DATABASE_URL` и `URSA_PASSWORD`).
+Docker is not installed on the author's Mac (local work runs without it). The image is built and checked in CI (the `Docker image` step of `platform-ci`): build, migrations, `/healthz` and the `healthy` state. The production server can be checked on a Mac without Docker: `bun run build`, then `bun run start` (`DATABASE_URL` and `URSA_PASSWORD` are required).

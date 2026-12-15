@@ -21,8 +21,8 @@ function milestone(id: string, options: Partial<Row<"milestones">> = {}): Row<"m
   };
 }
 
-describe("вехи проекта", () => {
-  test("сортировка по order, потом createdAt; удалённые и чужие проекты скрыты", () => {
+describe("project milestones", () => {
+  test("sorted by order then createdAt; deleted and other-project rows hidden", () => {
     const rows = [
       milestone("third", { order: 3 }),
       milestone("second-later", { order: 2, createdAt: new Date("2026-12-03T10:00:00Z") }),
@@ -38,7 +38,7 @@ describe("вехи проекта", () => {
     ]);
   });
 
-  test("новая веха получает максимальный order плюс один", () => {
+  test("new milestone gets max order plus one", () => {
     const rows = [
       milestone("first", { order: 1 }),
       milestone("last", { order: 5 }),
@@ -49,7 +49,7 @@ describe("вехи проекта", () => {
     expect(nextMilestoneOrder([], "demo-project")).toBe(1);
   });
 
-  test("счётчик — достигнутые из общего количества", () => {
+  test("counter reports achieved out of total", () => {
     expect(
       milestoneProgress([
         milestone("one", { achieved: "2026-12-08" }),
@@ -59,7 +59,7 @@ describe("вехи проекта", () => {
     ).toEqual({ achieved: 2, total: 3 });
   });
 
-  test("карточка центрируется, но не выходит за края полосы", () => {
+  test("card centers over tick without overflowing bar edges", () => {
     expect(milestoneCardLeft(5, 240, 350)).toBe(0);
     expect(milestoneCardLeft(175, 240, 350)).toBe(55);
     expect(milestoneCardLeft(345, 240, 350)).toBe(110);

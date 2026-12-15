@@ -3,7 +3,7 @@ import { ProjectScreen } from "~/components/projects/project-screen";
 import { collectionQuery } from "~/data/use-data";
 import { taskSpheresQuery } from "~/data/use-today-board";
 
-// Экран проекта: данные, статусы, дела (П5.9 / #197). Образец — app/js/project.js.
+// Project screen: details, statuses, tasks (P5.9 / #197). Reference: app/js/project.js.
 export const Route = createFileRoute("/_app/projects/$projectId")({
   staticData: { view: "project" },
   loader: ({ context }) =>

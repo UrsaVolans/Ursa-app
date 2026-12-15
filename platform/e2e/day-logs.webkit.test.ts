@@ -1,12 +1,12 @@
-// #48: заметки дня — «Заметка» в «+» рядом с «Дело / Привычка», блок «Заметки дня» под итогом дня.
-// WebKit, iPhone 390×844. Данные — db:seed (выдуманные).
+// #48: day notes — "Заметка" in "+" beside "Дело / Привычка", "Заметки дня" block below day total.
+// WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, clockTime, today } from "../src/lib/dates";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
-// Свои слова, чтобы не пересечься с другими файлами тестов (там «заметка» — у дел).
+// Distinct wording so it does not collide with other test files (which use "заметка" for task notes).
 const TEXT = "Выдуманная запись дня e2e";
 const EDITED = "Выдуманная запись дня e2e, поправлено";
 const TOMORROW_TEXT = "Выдуманная запись на завтра e2e";
@@ -15,7 +15,7 @@ let browser: Browser;
 let page: Page;
 const errors: string[] = [];
 
-/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+/** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
 async function sheetSettled(ed: Locator) {
   await ed.evaluate((el) =>
     Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
@@ -34,7 +34,7 @@ const row = (text: string) =>
     has: page.locator('[data-slot="daylog-text"]').getByText(text, { exact: true }),
   });
 
-/** «+» в «Утро» → шторка дела → «Заметка». */
+/** "+" in "Утро" → task sheet → "Заметка". */
 async function openNewNote() {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
@@ -78,7 +78,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("в «+» три кнопки: «Дело / Привычка / Заметка»; в привычке — тоже", async () => {
+test("+ has three options: Task / Habit / Note; same in habit sheet", async () => {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
@@ -88,7 +88,7 @@ test("в «+» три кнопки: «Дело / Привычка / Заметк
     .getByRole("button")
     .allTextContents();
   expect(labels).toEqual(["Дело", "Привычка", "Заметка"]);
-  // Название дела переходит в текст заметки, а «Дело» возвращает шторку дела.
+  // Task title carries over into note text, and "Дело" returns to the task sheet.
   await page.getByPlaceholder("Что сделать?").fill("Выдуманный черновик e2e");
   await kind("Заметка").tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
@@ -101,9 +101,9 @@ test("в «+» три кнопки: «Дело / Привычка / Заметк
   await taskEd.waitFor();
   await sheetSettled(taskEd);
   expect(await kind("Дело").getAttribute("aria-pressed")).toBe("true");
-  // Текст заметки возвращается в название дела, а не пропадает (#338).
+  // Note text carries back into task title instead of disappearing (#338).
   expect(await page.getByPlaceholder("Что сделать?").inputValue()).toBe("Выдуманный черновик e2e");
-  // Из привычки — тоже в заметку.
+  // From habit sheet — also switches to note.
   await kind("Привычка").tap();
   const habitEd = page.locator('[data-slot="habit-ed"]');
   await habitEd.waitFor();
@@ -113,26 +113,26 @@ test("в «+» три кнопки: «Дело / Привычка / Заметк
   await sheetSettled(ed);
   await page.keyboard.press("Escape");
   await sheetClosed();
-  // Ничего не сохранено: блока нет.
+  // Nothing saved: block is not shown.
   expect(await block().count()).toBe(0);
 }, 60_000);
 
-test("заметка сохраняется на выбранный день с текущим временем и не попадает к делам", async () => {
+test("note saves to selected day with current time and stays out of tasks", async () => {
   const before = clockTime();
   await addNote(TEXT);
   const after = clockTime();
   const time = await row(TEXT).locator('[data-slot="daylog-time"]').textContent();
   expect([before, after]).toContain(time!);
   expect(await block().locator('[data-slot="daylogs-title"]').textContent()).toBe("Заметки дня");
-  // Не в группировках «Сегодня»: там только дела и привычки.
+  // Not in Today groupings: only tasks and habits belong there.
   expect(await page.locator('[data-slot="parts"]').getByText(TEXT).count()).toBe(0);
-  // После перезагрузки — на месте.
+  // Still there after reload.
   await page.reload();
   await page.waitForLoadState("networkidle");
   await row(TEXT).waitFor();
 }, 60_000);
 
-test("заметка завтрашнего дня — только в завтрашнем дне", async () => {
+test("tomorrow's note appears only on tomorrow", async () => {
   const tomorrow = addDays(today(), 1);
   await page.locator(`[data-slot="days"] [data-slot="day"][data-d="${tomorrow}"]`).tap();
   await page.waitForSelector(`[data-slot="days"] [data-d="${tomorrow}"].sel`);
@@ -144,12 +144,12 @@ test("заметка завтрашнего дня — только в завт�
   expect(await row(TOMORROW_TEXT).count()).toBe(0);
 }, 60_000);
 
-test("тап — правка в той же шторке, «…» — удалить, «Вернуть» в тосте", async () => {
+test("tap edits in same sheet, … deletes, Undo in toast restores", async () => {
   await row(TEXT).tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  // Правка — без переключателя «Дело / Привычка / Заметка».
+  // Edit mode has no "Дело / Привычка / Заметка" switch.
   expect(await page.getByRole("group", { name: "Что создать" }).count()).toBe(0);
   const box = ed.getByRole("textbox", { name: "Текст заметки" });
   expect(await box.inputValue()).toBe(TEXT);
@@ -165,7 +165,7 @@ test("тап — правка в той же шторке, «…» — удал�
   await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
   await page.getByRole("menuitem", { name: "Удалить" }).tap();
   await row(EDITED).waitFor({ state: "detached" });
-  // Удалено сразу, без вопроса; «Вернуть» в тосте возвращает заметку с тем же временем.
+  // Deleted immediately without confirmation; "Вернуть" in toast restores the note with the same time.
   await page.getByRole("button", { name: "Вернуть" }).tap();
   await row(EDITED).waitFor();
 
@@ -175,11 +175,11 @@ test("тап — правка в той же шторке, «…» — удал�
   await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
   await page.getByRole("menuitem", { name: "Удалить" }).tap();
   await row(EDITED).waitFor({ state: "detached" });
-  // Сегодня заметок больше нет — блока нет.
+  // No notes left today — block disappears.
   await block().waitFor({ state: "detached" });
 }, 60_000);
 
-test("дело из «+» создаётся как раньше", async () => {
+test("task from + still creates normally", async () => {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
@@ -195,12 +195,12 @@ test("дело из «+» создаётся как раньше", async () => {
   expect(await block().count()).toBe(0);
 }, 60_000);
 
-test("фильтр «Заметки»: только заметки дня, «+», первая строка, тап — шторка", async () => {
+test("Notes filter: day notes only, +, first line, tap opens sheet", async () => {
   const filters = page.getByRole("group", { name: "Фильтр дел и привычек" });
   await filters.getByRole("button", { name: "Заметки", exact: true }).tap();
   const list = page.locator('[data-slot="parts"][data-mode="notes"]');
   await list.waitFor();
-  // Дел и привычек нет, итога дня и блока заметок под ним — тоже
+  // No tasks or habits, no day total or notes block below it either
   expect(await page.locator('[data-slot="twrap"]').count()).toBe(0);
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
@@ -230,12 +230,12 @@ test("фильтр «Заметки»: только заметки дня, «+»
   await note.waitFor({ state: "detached" });
   await list.locator('[data-slot="nowhint"]').waitFor();
 
-  // Фильтр помнится до перезагрузки вкладки; вернуть «Все», чтобы другим проверкам было как было
+  // Filter persists across tab reload; restore "Все" so other checks start clean
   await filters.getByRole("button", { name: "Все", exact: true }).tap();
   await page.locator('[data-slot="parts"]:not([data-mode="notes"])').waitFor();
 }, 60_000);
 
-test("поле заметки — не меньше 16 px; нет ошибок страницы", async () => {
+test("note input is at least 16 px; no page errors", async () => {
   const ed = await openNewNote();
   const size = await ed
     .getByRole("textbox", { name: "Текст заметки" })

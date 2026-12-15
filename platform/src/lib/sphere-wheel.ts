@@ -1,20 +1,20 @@
-// Колесо баланса и «Звёзды» в шторке «Сфер» (Variant 2) — на настоящих данных недели.
-// Оценок «по ощущениям» в базе пока нет, поэтому сектор колеса — активные дни сферы за неделю
-// (дело сделано, привычка отмечена или ≥ 15 минут, как balanceActiveDays), из 7.
-// «Звёзды»: чем дальше от центра — тем больше доля недели (balanceShares), размер — сколько сделано.
+// Balance wheel and "Звёзды" (Stars) in the Spheres sheet (Variant 2) — computed from live weekly data.
+// Subjective ratings do not exist yet, so wheel sectors show active days per sphere out of 7
+// (done task, marked habit, or ≥ 15 minutes, matching balanceActiveDays).
+// Stars: distance from center tracks weekly share (balanceShares); size tracks completed items.
 import { balanceActiveDays, type BalanceData, balanceShares } from "./balance";
 import { type Day } from "./dates";
 
 export type WheelSphere = { id: string; title: string; color: string };
 
 export type WheelRow = WheelSphere & {
-  /** Активные дни за неделю, 0…7 */
+  /** Active days this week, 0…7 */
   days: number;
-  /** Доля недели, % (время + штуки, как на «Сферах») */
+  /** Share of the week, % (time + items, matching Spheres) */
   share: number;
-  /** Минуты за неделю */
+  /** Minutes this week */
   minutes: number;
-  /** Сделанные дела и отмеченные дни привычек */
+  /** Completed tasks and marked habit days */
   count: number;
 };
 
@@ -37,7 +37,7 @@ export function wheelRows(
   });
 }
 
-/** Среднее активных дней по сферам, с одним знаком: «4,3». */
+/** Mean active days across spheres formatted to 1 decimal place: "4,3". */
 export function wheelAverage(rows: readonly WheelRow[]): string {
   if (!rows.length) return "0";
   const avg = rows.reduce((a, r) => a + r.days, 0) / rows.length;
@@ -47,20 +47,20 @@ export function wheelAverage(rows: readonly WheelRow[]): string {
 const pt = (cx: number, r: number, a: number) =>
   `${(cx + r * Math.sin(a)).toFixed(2)} ${(cx - r * Math.cos(a)).toFixed(2)}`;
 
-/** Сектор кольца от r0 до r1 между углами a0…a1 (радианы, 0 — вверх, по часовой). */
+/** Annular sector path from r0 to r1 between angles a0…a1 (radians, 0 = up, clockwise). */
 export function sectorPath(cx: number, r0: number, r1: number, a0: number, a1: number): string {
   const lg = a1 - a0 > Math.PI ? 1 : 0;
   return `M${pt(cx, r0, a0)}L${pt(cx, r1, a0)}A${r1} ${r1} 0 ${lg} 1 ${pt(cx, r1, a1)}L${pt(cx, r0, a1)}A${r0} ${r0} 0 ${lg} 0 ${pt(cx, r0, a0)}Z`;
 }
 
-/** Дуга по внешнему краю сектора. */
+/** Arc along the outer edge of a sector. */
 export function arcPath(cx: number, r: number, a0: number, a1: number): string {
   return `M${pt(cx, r, a0)}A${r} ${r} 0 0 1 ${pt(cx, r, a1)}`;
 }
 
 export type StarPoint = { id: string; a: number; r: number; x: number; y: number; size: number };
 
-/** Звёзды: угол по порядку сфер, расстояние — доля относительно самой большой, размер — штуки. */
+/** Stars layout: angle follows sphere order, radius scales with top share, size scales with items. */
 export function starPoints(rows: readonly WheelRow[], c = 100, R = 88): StarPoint[] {
   const n = rows.length || 1;
   const top = Math.max(1, ...rows.map((r) => r.share));

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { openDatePicker } from "./show-picker";
 
 describe("openDatePicker (#94)", () => {
-  test("зовёт showPicker, если есть", () => {
+  test("calls showPicker when supported", () => {
     let called = 0;
     const input = {
       showPicker: () => {
@@ -15,7 +15,7 @@ describe("openDatePicker (#94)", () => {
     expect(called).toBe(1);
   });
 
-  test("без showPicker — focus и click", () => {
+  test("falls back to focus and click without showPicker", () => {
     let focus = 0;
     let click = 0;
     const input = {
@@ -31,7 +31,7 @@ describe("openDatePicker (#94)", () => {
     expect(click).toBe(1);
   });
 
-  test("null — ничего", () => {
+  test("handles null safely", () => {
     expect(() => openDatePicker(null)).not.toThrow();
   });
 });

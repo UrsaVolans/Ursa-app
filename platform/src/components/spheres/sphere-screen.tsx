@@ -1,7 +1,7 @@
-// Экран сферы (#5): шапка — ореол цвета сферы, светящийся значок, крупное название, ‹ › к соседним
-// сферам по порядку, «что входит» серым; ниже — видение, активность и проекты сферы по годам.
-// Правка сферы — шторка по «…», как у проекта (решение Марины 11.12).
-// Образец — «Экран сферы» образца А (дизайн-спек 27.11, 02.12).
+// Sphere screen (#5): header with sphere-colored halo, glowing icon, large title, ‹ › to adjacent
+// spheres in order, muted "includes"; below: vision, activity, and sphere projects by year.
+// Editing a sphere is a sheet opened by "…", as with a project (owner decision of 2026-12-11).
+// Design: see the sphere screen in docs/design-spec.md.
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
@@ -31,7 +31,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
   );
 
   if (!sphere) {
-    // Нет сферы (убрали / битый адрес) — шапка с «Назад», как у экрана проекта.
+    // Sphere missing (deleted / invalid route) — header with Back button, matching project screen.
     return (
       <section aria-label="Сфера">
         <CloudNotice colls={["spheres"]} />
@@ -44,7 +44,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
   }
 
   const { prev, next } = sphereNeighbors(spheres, sphere.id);
-  // Листание не копит историю: «Назад» с любой сферы — сразу в список.
+  // Swiping/stepping between spheres does not build history: Back returns straight to the list.
   const go = (id: string) =>
     void navigate({ to: "/spheres/$sphereId", params: { sphereId: id }, replace: true });
   const openEdit = () => setEdit({ id: sphere.id });
@@ -56,7 +56,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
       style={{ "--sc": sphere.color } as CSSProperties}
     >
       <CloudNotice colls={["spheres", "projects"]} />
-      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      {/* sky and panel are theme D hooks (theme-d.css); ordinary blocks in themes A–C */}
       <div data-slot="sky">
         <div data-slot="phead">
           {back}

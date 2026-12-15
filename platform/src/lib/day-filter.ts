@@ -1,4 +1,4 @@
-// Фильтр «Все / Задачи / Привычки» на «Сегодня» (#117): в sessionStorage, как lifeapp.screen.
+// "Все / Задачи / Привычки" (All / Tasks / Habits) filter on Today (#117): persisted in sessionStorage like lifeapp.screen.
 import type { DayFilter } from "./today-board";
 
 export const DAY_FILTER_KEY = "ursa.today-filter";
@@ -34,6 +34,6 @@ export function writeDayFilter(filter: DayFilter, store: Store | null = browserS
     if (filter === "all") store.removeItem(DAY_FILTER_KEY);
     else store.setItem(DAY_FILTER_KEY, filter);
   } catch {
-    // приватный режим и т. п.
+    // private browsing, etc.
   }
 }

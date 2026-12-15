@@ -1,8 +1,8 @@
-/* Каркас приложения (П5.1) — один в один с app/css/base.css и app/css/feedback.css:
-   колонка .app, нижняя панель .navdock, «Идея или баг», появление раздела, «потянуть вниз».
-   Значения — только токенами (tokens.css). */
+/* App shell (P5.1) — 1:1 with app/css/base.css and app/css/feedback.css:
+   .app column, .navdock bottom bar, "Idea or bug", section enter transition, pull-down.
+   Values use tokens only (tokens.css). */
 @layer components {
-  /* Колонка шириной с телефон по центру; фон темы — на body, на всё окно */
+  /* Centered phone-width column; theme background lives on body, covering the whole viewport */
   [data-slot="app"] {
     max-width: var(--app-width);
     margin: 0 auto;
@@ -12,7 +12,7 @@
     position: relative;
   }
 
-  /* Появление раздела при переходе; при первом показе после загрузки — без него (#86) */
+  /* Section enter transition on navigation; skipped on initial display after load (#86) */
   [data-slot="view"][data-enter] {
     animation: view-enter 0.25s ease;
   }
@@ -29,7 +29,7 @@
     z-index: 5;
   }
 
-  /* Матовое стекло (01.12): панель и круглая кнопка рядом */
+  /* Frosted glass: bottom bar and round button beside it */
   [data-slot="nav"],
   [data-slot="feedback-launch"] {
     display: flex;
@@ -48,7 +48,7 @@
     flex: 1;
   }
 
-  /* #116: значок и подпись в одну строку; невыбранные — узкие, выбранная забирает остальное */
+  /* #116: icon and label on one line; unselected items stay narrow, selected takes remaining space */
   [data-slot="nav"] a {
     height: var(--nav-btn);
     border-radius: var(--r-pill);
@@ -97,7 +97,7 @@
     transition-delay: 0s, 0.12s, 0s, 0s;
   }
 
-  /* Отдельная круглая кнопка «Идея или баг» рядом с панелью (#11) */
+  /* Separate round "Idea or bug" button beside the bar (#11) */
   [data-slot="feedback-launch"] {
     height: 100%;
     aspect-ratio: 1;
@@ -110,7 +110,7 @@
     pointer-events: none;
   }
 
-  /* «Потянуть вниз»: как в iPhone — 8 лучиков проявляются по одному, после отпускания крутятся шагами */
+  /* Pull-down: iPhone-style — 8 ticks appear one by one, then spin in steps after release */
   [data-slot="ptr"] {
     position: fixed;
     top: calc(env(safe-area-inset-top) + var(--sp-4));
@@ -181,7 +181,7 @@
     animation: ptr-spin 1s steps(8) infinite;
   }
 
-  /* Шапка раздела (.top) и пустой раздел (.empty) */
+  /* Section header (.top) and empty section (.empty) */
   [data-slot="top"] {
     display: flex;
     align-items: center;
@@ -199,7 +199,7 @@
     gap: var(--sp-4);
   }
 
-  /* Карточки сфер: перетаскивание долгим тапом (app/js/spheres.js, .sph.drag / .shifting) */
+  /* Sphere cards: long-press drag reordering (app/js/spheres.js, .sph.drag / .shifting) */
   [data-sphere-card] {
     transition:
       transform 0.2s var(--ease),
@@ -215,7 +215,7 @@
     transition: transform 0.22s var(--ease);
   }
 
-  /* Снятая сфера в первом запуске (.obrow.off .ic) — без прозрачности, серым */
+  /* Unchecked sphere during first-run setup (.obrow.off .ic) — no opacity fade, greyed out */
   [data-ob-off] [data-slot="glow"] {
     filter: grayscale(1) brightness(1.35);
   }

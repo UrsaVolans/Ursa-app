@@ -1,5 +1,5 @@
-// П5.8 / #196: список проектов, полоса годов, месяцы без прыжка (#77), края (#89).
-// WebKit, iPhone 390×844. Данные — db:seed (выдуманные).
+// P5.8 / #196: project list, year strip, months without jump (#77), edges (#89).
+// WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { currentYear } from "../src/lib/projects";
@@ -38,7 +38,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("шапка, виды, активный проект из seed", async () => {
+test("header, views, active project from seed", async () => {
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Проекты");
   expect(await page.getByRole("button", { name: "Крупные карточки" }).count()).toBe(1);
   expect(await page.getByRole("button", { name: "Сетка в две колонки" }).count()).toBe(1);
@@ -46,12 +46,12 @@ test("шапка, виды, активный проект из seed", async () =
   await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).waitFor();
 }, 30_000);
 
-test("на карточке те же время и число дел, что на экране проекта (#256)", async () => {
+test("card shows same time and task count as project screen (#256)", async () => {
   const nums = page
     .locator("[data-project-card]")
     .filter({ hasText: "Огород на балконе" })
     .locator(".pnums em");
-  // Минуты приезжают отдельным запросом: ждём, пока вместо «--» появится время.
+  // Minutes arrive in a separate request: wait until time replaces "--".
   await nums.first().filter({ hasText: /\d/ }).waitFor();
   const [time, done] = await nums.allTextContents();
 
@@ -65,14 +65,14 @@ test("на карточке те же время и число дел, что н
   await page.locator('[data-slot="yrs"] button[aria-pressed="true"]').waitFor();
 }, 30_000);
 
-test("переключатель вида: крупные ↔ сетка", async () => {
+test("view switcher: large ↔ grid", async () => {
   await page.getByRole("button", { name: "Сетка в две колонки" }).click();
   expect(await page.locator('[data-slot="pgrid"] [data-project-card]').count()).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Крупные карточки" }).click();
   expect(await page.locator('[data-slot="plist"] [data-project-card]').count()).toBeGreaterThan(0);
 }, 30_000);
 
-test("полоса месяцев не прыгает при смене года (#77)", async () => {
+test("month strip does not jump when changing year (#77)", async () => {
   const cy = currentYear();
   const neighbor = cy === 2026 ? 2025 : cy - 1;
 
@@ -92,12 +92,12 @@ test("полоса месяцев не прыгает при смене года
   expect(Math.abs(after.top - before.top)).toBeLessThan(1.5);
   expect(Math.abs(after.height - before.height)).toBeLessThan(1.5);
 
-  // Назад к текущему
+  // Back to current year
   await page.getByRole("button", { name: "Текущий год" }).click();
   await page.waitForTimeout(400);
 }, 30_000);
 
-test("крайние видимые годы целиком внутри полосы (#89)", async () => {
+test("outermost visible years fit completely inside the strip (#89)", async () => {
   await page.waitForFunction(
     () => {
       const strip = document.querySelector('[data-slot="yrs"]')!;
@@ -117,7 +117,7 @@ test("крайние видимые годы целиком внутри пол�
   );
 }, 30_000);
 
-test("добавить проект открывает шторку «Новый проект»", async () => {
+test("add project opens New project sheet", async () => {
   await page.getByRole("button", { name: "Добавить проект" }).click();
   await page.getByRole("heading", { level: 3, name: "Новый проект", exact: true }).waitFor();
   expect(await page.getByPlaceholder("Название проекта").count()).toBe(1);
@@ -127,7 +127,7 @@ test("добавить проект открывает шторку «Новый
   });
 }, 30_000);
 
-test("компактный вид карточек проектов включается вариантом и не ломает ряды", async () => {
+test("compact project card view toggles via variant without breaking rows", async () => {
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => localStorage.removeItem("lifeapp.v.projectCards"));
@@ -197,7 +197,7 @@ test("компактный вид карточек проектов включа
       cardRight: el.getBoundingClientRect().right,
     };
   });
-  // 348: у стеклянной панели темы D обводка по 1 px
+  // 348: theme D glass panel has a 1 px border
   expect(geometry.width).toBe(348);
   expect(geometry.titleRight).toBeLessThan(geometry.ringLeft);
   expect(geometry.countRight).toBeLessThanOrEqual(geometry.cardRight);

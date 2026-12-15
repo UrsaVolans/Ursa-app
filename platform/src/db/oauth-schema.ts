@@ -1,6 +1,6 @@
-// Вход для агентов по OAuth (#177): таблицы Better Auth — клиенты, согласия, токены и ключи подписи.
-// Читает и пишет их сама библиотека, поэтому имена полей — её, менять нельзя. Тот же набор, что в Tonaris.
-// Пользователь здесь один — владелец; вход в приложение по паролю эти таблицы не использует (там ursa.sessions).
+// Agent OAuth access (#177): Better Auth tables for clients, consents, tokens, and signing keys.
+// Managed by the library itself, so column names must not be renamed.
+// Single user is the owner; app password login does not use these tables (it uses ursa.sessions).
 import { boolean, index, integer, jsonb, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { stamp, ursa } from "./pg";
 
@@ -24,7 +24,7 @@ export const oauthUsers = ursa.table("oauth_user", {
 
 const userId = () => text().references(() => oauthUsers.id, { onDelete: "cascade" });
 
-/** Короткая сессия на время подключения агента: открывается, только если владелец уже вошёл в Урсу. */
+/** Short-lived session during agent authorization: created only when the owner is already signed in. */
 export const oauthSessions = ursa.table(
   "oauth_session",
   {
@@ -40,7 +40,7 @@ export const oauthSessions = ursa.table(
   (t) => [index().on(t.userId)],
 );
 
-/** Не используется, но без этой таблицы Better Auth не запускается. */
+/** Unused directly, but Better Auth requires this table to initialize. */
 export const oauthAccounts = ursa.table(
   "oauth_account",
   {
@@ -74,7 +74,7 @@ export const oauthVerifications = ursa.table(
   (t) => [index().on(t.identifier)],
 );
 
-/** Ключи, которыми подписаны токены агентов. Закрытый ключ лежит зашифрованным (URSA_AUTH_SECRET). */
+/** Signing keys for agent tokens. Private key material is encrypted with URSA_AUTH_SECRET. */
 export const oauthJwks = ursa.table("oauth_jwks", {
   id: id(),
   publicKey: text().notNull(),
@@ -85,7 +85,7 @@ export const oauthJwks = ursa.table("oauth_jwks", {
   expiresAt: stamp(),
 });
 
-/** Приложения агентов (Claude, ChatGPT, Codex…), которые приходили подключаться. */
+/** Agent OAuth client registrations attempting to connect. */
 export const oauthClients = ursa.table(
   "oauth_client",
   {
@@ -119,7 +119,7 @@ export const oauthClients = ursa.table(
     jwksUri: text(),
     grantTypes: text().array(),
     responseTypes: text().array(),
-    // Имя поля библиотеки; само по себе оно превратилось бы в require_p_k_c_e.
+    // Explicit column name required by library; snake_case auto-mapping would produce require_p_k_c_e.
     requirePKCE: boolean("require_pkce"),
     dpopBoundAccessTokens: boolean().default(false),
     referenceId: text(),
@@ -135,7 +135,7 @@ const clientId = () =>
     .notNull()
     .references(() => oauthClients.clientId, { onDelete: "cascade" });
 
-/** Для чего выдаются токены: только для /mcp. */
+/** Token audience permissions: scoped exclusively to /mcp. */
 export const oauthResources = ursa.table("oauth_resource", {
   id: id(),
   identifier: text().notNull().unique(),
@@ -168,7 +168,7 @@ export const oauthClientResources = ursa.table(
   (t) => [uniqueIndex().on(t.clientId, t.resourceId), index().on(t.resourceId)],
 );
 
-/** Подключение агента = согласие владельца. Права (читать или читать и менять) — в scopes. */
+/** Agent connection = owner consent; granted permissions (read vs read-write) live in scopes. */
 export const oauthConsents = ursa.table(
   "oauth_consent",
   {
@@ -179,7 +179,7 @@ export const oauthConsents = ursa.table(
     resources: text().array(),
     requestedUserInfoClaims: text().array(),
     scopes: text().array().notNull(),
-    // Наше поле, библиотека его не пишет: когда агент заходил в последний раз.
+    // Custom app column not written by the library: tracks last time the agent accessed /mcp.
     lastUsedAt: stamp(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -245,7 +245,7 @@ export const oauthAccessTokens = ursa.table(
   ],
 );
 
-/** Использованные подписи клиентов (так входит ChatGPT), чтобы ни одну не приняли дважды. */
+/** Used client-assertion JTIs (replay prevention when agents authenticate with client assertions). */
 export const oauthClientAssertions = ursa.table("oauth_client_assertion", {
   id: id(),
   expiresAt: stamp().notNull(),

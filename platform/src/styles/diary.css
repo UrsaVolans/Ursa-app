@@ -1,4 +1,4 @@
-/* Дневник (#158): лента дней и карточка «дата · ♡ · текст». Вид — как у заметок проекта. */
+/* Diary (#158): day feed and card "date · ♡ · text". Styled like project notes. */
 @layer components {
   [data-slot="diary-feed"] {
     display: flex;
@@ -36,7 +36,7 @@
     border-radius: var(--r-pill);
     color: var(--ink3);
   }
-  /* ♡ поставлен — сердечко закрашено */
+  /* ♡ set — heart is filled */
   [data-slot="diary-fav"][aria-pressed="true"] {
     color: var(--late);
   }
@@ -57,7 +57,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  /* Пустая запись — подсказка серым */
+  /* Empty entry — muted placeholder */
   [data-slot="diary-text"].empty {
     color: var(--ink3);
   }

@@ -1,4 +1,4 @@
-// Лента заметок и шторка проекта (П5.11 / #199). Фото отдельно запрашивается при видимости.
+// Project notes feed and note sheet (P5.11 / #199). Photos are fetched lazily when visible.
 import { Dialog } from "radix-ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";

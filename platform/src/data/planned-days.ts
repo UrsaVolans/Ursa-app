@@ -1,5 +1,5 @@
-// Будущие дни с открытыми делами для полосы дней (П5.3 / #67) и календаря месяца (#110).
-// Полный слой задач — в П5.4; здесь только чтение для точек.
+// Future days with open tasks for the day strip (P5.3 / #67) and month calendar (#110).
+// Full task layer lives in P5.4; this only fetches planned days for dots.
 import { queryOptions } from "@tanstack/react-query";
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -19,7 +19,7 @@ const shortErrors = createMiddleware({ type: "function" }).server(async ({ next 
   }
 });
 
-/** Список дней (строки YYYY-MM-DD), над которыми нужна точка. */
+/** List of day strings (YYYY-MM-DD) that need an indicator dot. */
 export const listPlannedDays = createServerFn({ method: "GET" })
   .middleware([shortErrors])
   .handler(async (): Promise<Day[]> => {
@@ -41,7 +41,7 @@ export const listPlannedDays = createServerFn({ method: "GET" })
     return [...plannedDays(openTasks, projectRows, day)].filter(isDay).sort();
   });
 
-/** Один запрос точек на полосу дней и календарь: перечитываем не чаще раза в 15 секунд. */
+/** Single shared query for day strip and calendar dots: refreshes at most every 15s. */
 export const plannedDaysQuery = queryOptions({
   queryKey: ["planned-days"],
   queryFn: () => listPlannedDays(),

@@ -8,10 +8,10 @@ import { Toaster } from "~/components/ui/toast";
 import appCss from "~/styles/app.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  // Тема из настроек — до отрисовки, чтобы страница сразу пришла в своей теме.
+  // Read theme from settings before rendering so the page arrives in its skin immediately.
   beforeLoad: async () => ({ skin: await currentSkin() }),
   head: ({ match }) => ({
-    // Как в <head> прототипа (app/index.html): иконки, манифест, вид на экране «Домой».
+    // Matches prototype <head> (app/index.html): icons, manifest, Home Screen appearance.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
@@ -19,8 +19,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Ursa" },
-      // Тема D: небо заходит под часы — так хочет Марина (14.12), не менять на default.
-      // Белую полосу внизу это само не лечит и не объясняет — см. #387.
+      // Theme D: the sky extends under the status bar, as the owner wants (2026-12-14); do not change to default.
+      // Note: alone this neither fixes nor explains the white bottom bar — see #387.
       {
         name: "apple-mobile-web-app-status-bar-style",
         content: match.context.skin === "D" ? "black-translucent" : "default",

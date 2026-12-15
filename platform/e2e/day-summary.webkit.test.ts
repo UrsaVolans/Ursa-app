@@ -1,8 +1,8 @@
-// Variant 2: шторка со сводкой дня на «Сегодня». Этап 1 — за ручку; этап 2 — шапка на месте,
-// список прокручивается в панели, шторка тянется за фильтр и за список у верха, открытая
-// сводка запоминается, «потянуть, чтобы обновить» на «Сегодня» нет. WebKit, iPhone 390×844.
-// Пальцем — синтетические touch-события (в WebKit без iOS нельзя new Touch()): проверяем,
-// чей жест — шторки или прокрутки; саму прокрутку пальцем браузер в тесте не делает.
+// Variant 2: day-summary pull-down on Today. Stage 1 — by handle; Stage 2 — header fixed,
+// list scrolls inside panel, pull-down drags by filter and list at top, open summary
+// is remembered, no pull-to-refresh on Today. WebKit, iPhone 390×844.
+// Touch gestures use synthetic touch events (in WebKit without iOS, new Touch() is unavailable):
+// tests verify gesture routing (sheet vs. scroll); browser-native touch scrolling is not exercised here.
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -15,7 +15,7 @@ let page: Page;
 const errors: string[] = [];
 let firstTest = true;
 
-/** Сброс экрана к чистому состоянию: чтобы один упавший тест не ломал все следующие (#386). */
+/** Reset screen to a clean state so one failed test does not break subsequent ones (#386). */
 async function resetToday() {
   await page.mouse.up().catch(() => {});
   await page.setViewportSize({ width: 390, height: 844 });
@@ -45,7 +45,7 @@ beforeAll(async () => {
 }, 60_000);
 
 beforeEach(async () => {
-  // Первый тест проверяет подсказку при первом запуске — до записи summaryHint в localStorage
+  // First test checks the first-run hint before summaryHint is written to localStorage
   if (firstTest) {
     firstTest = false;
     return;
@@ -62,7 +62,7 @@ const box = () => page.locator('[data-slot="summary-box"]');
 const scroller = () => page.locator('[data-slot="today-scroll"]');
 const height = async () => (await box().boundingBox())?.height ?? 0;
 
-/** Сводка раскрыта целиком: панель сдвинута на высоту сводки и пружина доехала (will-change снят). */
+/** Summary is fully open: panel is shifted by the summary height and spring settled (will-change cleared). */
 const waitOpen = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
@@ -75,16 +75,16 @@ const waitOpen = () =>
       panel.style.willChange === ""
     );
   });
-/** Сводка закрыта: щели нет, панель на месте, пружина доехала (will-change снят). */
+/** Summary is closed: no gap, panel in place, spring settled (will-change cleared). */
 const waitClosed = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
     const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
-    // Без will-change пружина ещё качается около нуля и на миг возвращает доли пикселя
+    // Without waiting for will-change clear, the spring still oscillates near zero and briefly returns subpixels
     return b.offsetHeight === 0 && panel.style.transform === "" && panel.style.willChange === "";
   });
 
-/** Жест пальцем от (x, y) на dy вниз (минус — вверх), шагами, как на телефоне. */
+/** Touch drag from (x, y) by dy downward (negative = upward) in steps, like on a phone. */
 async function swipe(x: number, y: number, dy: number, steps = 10) {
   await page.evaluate(
     ({ x, y, dy, steps }) => {
@@ -105,19 +105,19 @@ async function swipe(x: number, y: number, dy: number, steps = 10) {
   );
 }
 
-test("первый запуск: подсказка, шторка закрыта", async () => {
+test("first run: hint, pull-down closed", async () => {
   await page.getByText("Потяни полоску вниз — там сводка дня").waitFor();
-  // Подсказка приоткрывает и закрывает шторку
+  // Hint peeks and closes the pull-down
   await waitClosed();
   expect(await grip().getAttribute("aria-expanded")).toBe("false");
 }, 30_000);
 
-test("тап по ручке открывает сводку на настоящих данных; Escape закрывает", async () => {
+test("tap handle opens summary with real data; Escape closes", async () => {
   await page.getByRole("button", { name: "Показать сводку дня" }).click();
   const sum = page.getByRole("region", { name: "Сводка дня" });
   await waitOpen();
   expect(await grip().getAttribute("aria-expanded")).toBe("true");
-  // «Дела»: N из M — столько же, сколько дел на «Сегодня»
+  // "Дела": N of M matches the number of tasks on Today
   const total = await page.locator('[data-slot="twrap"]:not(:has([data-habit]))').count();
   const tiles = sum.locator('[data-slot="sum-tile"][data-k="tasks"] b');
   expect(await tiles.textContent()).toMatch(new RegExp(` из ${total}$`));
@@ -129,7 +129,7 @@ test("тап по ручке открывает сводку на настоящ
   await waitClosed();
 }, 30_000);
 
-test("тянуть ручку вниз — открывается, вверх — закрывается", async () => {
+test("drag handle down opens, up closes", async () => {
   const g = (await grip().boundingBox())!;
   const x = g.x + g.width / 2;
   const y = g.y + g.height / 2;
@@ -144,7 +144,7 @@ test("тянуть ручку вниз — открывается, вверх �
   await waitOpen();
   expect(await grip().getAttribute("aria-expanded")).toBe("true");
 
-  // Ручка уехала вниз вместе с панелью
+  // Handle moved down together with the panel
   const g2 = (await grip().boundingBox())!;
   expect(g2.y).toBeGreaterThan(g.y + 100);
   await page.mouse.move(x, g2.y + g2.height / 2);
@@ -158,7 +158,7 @@ test("тянуть ручку вниз — открывается, вверх �
   await waitClosed();
 }, 30_000);
 
-test("шапка на месте: прокручивается список в панели, а не страница", async () => {
+test("header stays fixed: list scrolls inside panel, not page", async () => {
   const head = page.getByRole("heading", { level: 1 });
   const before = (await head.boundingBox())!.y;
   const room = await scroller().evaluate((el) => el.scrollHeight - el.clientHeight);
@@ -173,23 +173,23 @@ test("шапка на месте: прокручивается список в �
   await scroller().evaluate((el) => (el.scrollTop = 0));
 }, 30_000);
 
-test("пальцем: со списка у верха — шторка, из середины списка — прокрутка, за фильтр — шторка", async () => {
+test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet", async () => {
   const card = (await page
     .locator('[data-slot="twrap"] [data-slot="card"]')
     .first()
     .boundingBox())!;
   const x = card.x + card.width / 2;
 
-  // Список у самого верха: вниз — открывается
+  // List at top: drag down opens
   await swipe(x, card.y + card.height / 2, 320);
   await waitOpen();
-  // Открытая сводка: вверх по списку — закрывается (карточки уехали под нижнюю панель,
-  // тянем за заголовок части дня — он тоже в списке). С запасом после первого шага pullClaim (-45 px)
+  // Open summary: drag up on list closes (cards moved below bottom bar,
+  // drag by part heading — it is also inside the list), with margin past the initial pullClaim step (-45 px)
   const head = (await page.locator('[data-slot="parthead"] h2').first().boundingBox())!;
   await swipe(head.x + head.width / 2, head.y + head.height / 2, -450);
   await waitClosed();
 
-  // Список прокручен: тянуть вниз — это прокрутка, шторка не двигается
+  // Scrolled list: drag down scrolls, pull-down does not move
   await scroller().evaluate((el) => (el.scrollTop = 200));
   const mid = (await scroller().boundingBox())!;
   await swipe(x, mid.y + mid.height / 2, 200);
@@ -197,7 +197,7 @@ test("пальцем: со списка у верха — шторка, из с�
   expect(await grip().getAttribute("aria-expanded")).toBe("false");
   expect(await height()).toBe(0);
 
-  // За фильтр — шторка, даже когда список прокручен
+  // By filter: drags pull-down even when list is scrolled
   const f = (await page.locator('[data-slot="filters"]').boundingBox())!;
   await swipe(f.x + f.width / 2, f.y + f.height / 2, 320);
   await waitOpen();
@@ -206,14 +206,14 @@ test("пальцем: со списка у верха — шторка, из с�
   await scroller().evaluate((el) => (el.scrollTop = 0));
 }, 30_000);
 
-test("на «Сегодня» нет «потянуть, чтобы обновить»", async () => {
+test("no pull-to-refresh on Today", async () => {
   const head = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
   await swipe(head.x + head.width / 2, head.y + head.height / 2, 200);
   await page.waitForTimeout(100);
   expect(await page.locator('[data-slot="ptr"]').getAttribute("data-on")).toBeNull();
 }, 30_000);
 
-test("открытая сводка запоминается между заходами", async () => {
+test("open summary state persists across visits", async () => {
   await page.getByRole("button", { name: "Показать сводку дня" }).click();
   await waitOpen();
   await page.waitForLoadState("networkidle");
@@ -231,9 +231,9 @@ test("открытая сводка запоминается между захо
   expect(await height()).toBe(0);
 }, 30_000);
 
-test("перетаскивание дела докручивает список у краёв", async () => {
+test("dragging a task auto-scrolls the list near edges", async () => {
   const card = page.locator('[data-slot="twrap"] [data-slot="card"]').first();
-  // Порядок сверяем по id: проект и минуты в карточке догружаются позже названия
+  // Compare order by id: project and minutes on the card load after the title
   const firstId = () => page.locator('[data-slot="twrap"]').first().getAttribute("data-id");
   const before = await firstId();
   const b = (await card.boundingBox())!;
@@ -247,7 +247,7 @@ test("перетаскивание дела докручивает список 
   await page.waitForTimeout(HOLD_MS);
   await page.waitForFunction(() => document.querySelector('[data-slot="twrap"].is-drag') != null);
 
-  // К нижнему краю (над нижней панелью) — список едет вниз, дело остаётся под пальцем
+  // Near bottom edge (above bottom bar) — list scrolls down, task stays under the pointer
   await page.mouse.move(x, dock.y - 8, { steps: 8 });
   await page.waitForFunction(() => {
     const s = document.querySelector('[data-slot="today-scroll"]') as HTMLElement;
@@ -256,7 +256,7 @@ test("перетаскивание дела докручивает список 
   const dragged = (await page.locator('[data-slot="twrap"].is-drag').boundingBox())!;
   expect(Math.abs(dragged.y + dragged.height / 2 - (dock.y - 8))).toBeLessThan(40);
 
-  // К верхнему краю — обратно наверх, и отпустить там, где взяли: ничего не меняется
+  // Near top edge — back up, then drop where picked up: nothing changes
   await page.mouse.move(x, list.y + 8, { steps: 8 });
   await page.waitForFunction(
     () => (document.querySelector('[data-slot="today-scroll"]') as HTMLElement).scrollTop === 0,
@@ -267,8 +267,8 @@ test("перетаскивание дела докручивает список 
   expect(await firstId()).toBe(before);
 }, 30_000);
 
-test("открытая сводка помещается целиком, карточки не обрезаны", async () => {
-  // iPhone 16 Pro без статус-бара и полоски снизу (874 − 62 − 34)
+test("open summary fits completely, cards not clipped", async () => {
+  // iPhone 16 Pro excluding status bar and home indicator (874 − 62 − 34)
   await page.setViewportSize({ width: 402, height: 778 });
   await page.getByRole("button", { name: "Показать сводку дня" }).click();
   await waitOpen();
@@ -282,6 +282,6 @@ test("открытая сводка помещается целиком, кар�
   await page.setViewportSize({ width: 390, height: 844 });
 }, 30_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
-// П5.11 / #199: заметки, ссылки, фото и ленивая загрузка. WebKit, iPhone 390×844.
-// Все проекты, заметки и изображения здесь выдуманные.
+// P5.11 / #199: notes, links, photos, and lazy loading. WebKit, iPhone 390×844.
+// All projects, notes, and images here are fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type BrowserContext, type Page, webkit } from "playwright";
 import { addDays, today } from "~/lib/dates";
@@ -12,7 +12,7 @@ const PHOTO = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4/+IOSYhhVMOohuGrAQBsDrMf9OsywwAAAABJRU5ErkJggg==",
   "base64",
 );
-// Вертикальное фото 20×50 — чтобы проверить обрезку по центру, а не только 16:10.
+// Vertical 20×50 photo to test center cropping rather than 16:10 only.
 const VERTICAL_PHOTO = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAABQAAAAyCAIAAADTHmxxAAAA6UlEQVR4nJ3CMSsEAACG4e/nGAwGSpEoRaKuSNQViboiUVfeRF2RqCsSdUWiFIm6IlFXJMpgMBgMBoPB4Ef4D+/TkyZe9TTzoqeFJz2tPOhpp6Gnk3s93dzq6eVaTz91PYNc6SlwoWeEMz1jnOopcqJnkiM90xzoKVHTM8e+ngV29ZTZ1gNVPSts6amwoWedNT2bVPRUWdWzw7KePZb01CjrOWRRzzHzek6Z1XNOSc8lM3rqTOm5YULPHUU9Dcb1PDKq55lhPa8U9LwxpOedAT0f9On5pFfPFz16vunS80OHnl/a9fzRpv8DkkXeQOsDSlMAAAAASUVORK5CYII=",
   "base64",
@@ -45,7 +45,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("создать, заменить фото, открыть фото, удалить и проверить ленту", async () => {
+test("create, replace photo, view photo, delete, and verify feed", async () => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(BASE + "/projects");
@@ -112,7 +112,7 @@ test("создать, заменить фото, открыть фото, уда
   const addButton = feed.getByRole("button", { name: "Записать заметку…" });
   const addBox = await addButton.boundingBox();
   expect(switchBox && addBox).toBeTruthy();
-  // 348: у стеклянной панели темы D обводка по 1 px
+  // 348: theme D glass panel has a 1 px border
   expect(switchBox!.width).toBe(348);
   expect(switchBox!.height).toBe(50);
   expect(Math.abs(addBox!.y - switchBox!.y - switchBox!.height - 16)).toBeLessThan(1);
@@ -163,7 +163,7 @@ test("создать, заменить фото, открыть фото, уда
   await link.click();
   expect(await page.locator('[data-slot="sheet"][data-state="open"]').count()).toBe(0);
 
-  // Фото открывается крупно и закрывается тапом; повторное открытие — Escape.
+  // Photo opens full-size and closes on tap; second open closes on Escape.
   const fourth = cards().filter({ hasText: "Четвёртая выдуманная заметка" });
   const fourthPhoto = fourth.locator('[data-slot="project-note-photo"]');
   await fourthPhoto.scrollIntoViewIfNeeded();
@@ -181,7 +181,7 @@ test("создать, заменить фото, открыть фото, уда
   await page.keyboard.press("Escape");
   await viewer.waitFor({ state: "hidden" });
 
-  // Правка меняет текст и дату, а новое фото заменяет старое.
+  // Editing updates text and date, and a new photo replaces the old one.
   const firstPhotoId = await first
     .locator('[data-slot="project-note-photo"]')
     .getAttribute("data-photo-id");
@@ -203,7 +203,7 @@ test("создать, заменить фото, открыть фото, уда
       save: box(sheet.querySelector('[data-slot="button"][type="submit"]')),
     };
   });
-  // +1 ко всему: в теме D у шторки сверху обводка стекла
+  // +1 to all: theme D sheet has a glass top border
   expect(Math.abs(editorGeometry.sheetHeight - 673)).toBeLessThan(1);
   expect(Math.abs(editorGeometry.date.top - 122.3)).toBeLessThan(1);
   expect(Math.abs(editorGeometry.text.top - 207.8)).toBeLessThan(1);
@@ -246,7 +246,7 @@ test("создать, заменить фото, открыть фото, уда
     .getAttribute("data-photo-id");
   expect(replacementPhotoId).not.toBe(firstPhotoId);
 
-  // Снятие фото сохраняет заметку и убирает медиа-карточку.
+  // Removing photo saves note and removes media card.
   expect(await edited.locator('[data-slot="project-note-photo"]').count()).toBe(1);
   await edited.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(100);
@@ -265,7 +265,7 @@ test("создать, заменить фото, открыть фото, уда
   await edited.waitFor();
   expect(await edited.locator('[data-slot="project-note-photo"]').count()).toBe(0);
 
-  // Удаление заметки требует подтверждения и оставляет ленту на месте.
+  // Deleting a note requires confirmation and leaves the feed intact.
   const second = cards().filter({ hasText: "Вторая выдуманная заметка" });
   await second.getByRole("button", { name: "Действия с заметкой" }).click();
   const menu = page.locator('[data-slot="menu"]');
@@ -299,7 +299,7 @@ test("создать, заменить фото, открыть фото, уда
   await second.waitFor({ state: "hidden" });
   expect(await cards().count()).toBe(3);
 
-  // Новый таб без TanStack Query-кэша должен загрузить только фото карточек в окне.
+  // A fresh tab without TanStack Query cache should load only photos of cards in viewport.
   const photoIds = await cards()
     .locator('[data-slot="project-note-photo"]')
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-photo-id")).filter(Boolean));
@@ -312,10 +312,10 @@ test("создать, заменить фото, открыть фото, уда
       if (body.includes("data:image/jpeg;base64,")) photoResponses.push(body);
       if (body.includes("Исправленная заметка")) noteListResponses.push(body);
     } catch {
-      // Соединение может закрыться при завершении навигации.
+      // Connection may close when navigation finishes.
     }
   });
-  // Фото в ленте — ленивые (IntersectionObserver): networkidle может наступить до запроса (#322).
+  // Feed photos are lazy-loaded (IntersectionObserver): networkidle may fire before the request (#322).
   const photoLoaded = secondPage.waitForResponse(
     async (response) => {
       try {
@@ -360,7 +360,7 @@ test("создать, заменить фото, открыть фото, уда
   await third.waitFor({ state: "hidden" });
   expect(await cards().count()).toBe(2);
 
-  // Переключение в «Данные» и повторный вход всегда начинают с «Данные».
+  // Switching to "Данные" and reopening always starts on "Данные".
   await notesTab.click();
   await dataTab.click();
   expect(await dataTab.getAttribute("aria-pressed")).toBe("true");

@@ -1,4 +1,4 @@
-// Вход в оба приложения и загрузка одного и того же файла «Скачать всё» через их собственную кнопку «Загрузить из файла».
+// Logs into both apps and uploads the same "Download everything" file via each app's "Загрузить из файла" button.
 import { webkit } from "playwright";
 import { S, PASS, APPS } from "./lib.mjs";
 const which = process.argv[2];
@@ -16,7 +16,7 @@ p.on("pageerror", (e) => errs.push(String(e)));
 p.on("console", (m) => {
   if (m.type() === "error") errs.push("console: " + m.text().slice(0, 200));
 });
-// Сервер прототипа ставит cookie с Secure, а WebKit не хранит такие по http, поэтому берём cookie запросом и кладём вручную.
+// Prototype server sets Secure cookies, which WebKit does not store over http, so we fetch the cookie via request and inject it manually.
 if (which === "proto") {
   const r = await fetch(base + "/login", {
     method: "POST",
@@ -53,7 +53,7 @@ await p.waitForTimeout(600);
 await p.locator("input[type=file]").first().setInputFiles(`${S}/snapshot.json`);
 await p.waitForTimeout(800);
 await p.screenshot({ path: `${S}/setup-${which}-2-upload-confirm.png` });
-// подтверждение — или тост «уже есть», если данные уже загружены
+// confirmation — or "уже есть" toast if data is already loaded
 const yes = p.getByRole("button", { name: /^(Да|Загрузить)$/ }).last();
 const already = p.getByText(/уже есть|загружено \d+ из \d+/);
 try {

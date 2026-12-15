@@ -6,7 +6,7 @@ export default defineConfig({
   out: "./drizzle",
   casing: "snake_case",
   schemaFilter: ["ursa"],
-  // Служебная таблица миграций — тоже в схеме ursa: у Урсы будет свой логин с правами только на неё.
+  // Migrations tracking table also lives in schema ursa so the app DB role needs privileges only on ursa.
   migrations: { schema: "ursa", table: "__drizzle_migrations" },
   dbCredentials: { url: process.env.DATABASE_URL ?? "" },
 });

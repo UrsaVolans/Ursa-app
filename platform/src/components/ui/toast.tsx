@@ -1,6 +1,6 @@
-// Тост — короткая надпись внизу экрана на 2,4 секунды, как toast() в прототипе (app/js/today.js).
-// Звать можно откуда угодно: toast("Текст").
-// С отменой: toast("Заметка удалена", { action: { label: "Вернуть", run } }) — висит дольше.
+// Toast — brief bottom-of-screen message shown for 2.4 s, matching toast() in app/js/today.js.
+// Callable anywhere: toast("Текст").
+// With undo action: toast("Заметка удалена", { action: { label: "Вернуть", run } }) — stays longer.
 import { useSyncExternalStore } from "react";
 import { cn } from "~/lib/utils";
 
@@ -36,7 +36,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Ставится один раз в корне приложения. */
+/** Mounted once at the app root. */
 export function Toaster() {
   const s = useSyncExternalStore(
     subscribe,

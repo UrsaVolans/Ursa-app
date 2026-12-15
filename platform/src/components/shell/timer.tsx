@@ -1,7 +1,7 @@
-// Таймер у дел и привычек «по времени» (Variant 2): ▶ в строке, плавающая пилюля над нижней
-// панелью на любом экране, пауза / стоп. Стоп записывает минуты: делу — во время за день
-// (time_entries), привычке — в отметку дня. Привычка дошла до цели — запись и уведомление.
-// Состояние — в localStorage (lib/timer.ts), поэтому переходы и перезагрузка его не теряют.
+// Task and timed-habit timer (Variant 2): ▶ in row, floating pill above bottom bar on all screens,
+// pause / stop controls. Stopping logs minutes to time_entries for tasks or day check-ins for habits;
+// reaching a habit's daily goal records minutes and notifies automatically.
+// State persists in localStorage (lib/timer.ts) across navigation and reloads.
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -28,7 +28,7 @@ import {
 } from "~/lib/timer";
 import { cn } from "~/lib/utils";
 
-// ── Общее состояние: одно на вкладку, синхронно с другими вкладками через storage ──
+// ── Shared state: single timer per browser, synced across tabs via storage ──
 
 let state: TimerState | null = null;
 let loaded = false;
@@ -63,7 +63,7 @@ function setState(next: TimerState | null) {
     if (next) localStorage.setItem(TIMER_KEY, JSON.stringify(next));
     else localStorage.removeItem(TIMER_KEY);
   } catch {
-    // приватный режим: таймер живёт, пока открыта вкладка
+    // Private browsing mode: timer still lives for the current tab session
   }
   emit();
 }
@@ -74,7 +74,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Текущий таймер (на сервере — нет). */
+/** Current running/paused timer (none during SSR). */
 export function useTimer(): TimerState | null {
   return useSyncExternalStore(
     subscribe,
@@ -83,7 +83,7 @@ export function useTimer(): TimerState | null {
   );
 }
 
-/** Часы, которые тикают, пока таймер идёт. */
+/** Clock ticker updating while the timer is actively running. */
 function useNow(running: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -94,7 +94,7 @@ function useNow(running: boolean): number {
   return now;
 }
 
-// ── Запись минут ──
+// ── Minute logging ──
 
 function useRecorder() {
   const qc = useQueryClient();
@@ -133,7 +133,7 @@ function useRecorder() {
   };
 }
 
-/** Управление таймером из строки и из пилюли. */
+/** Timer actions shared between row buttons and floating pill. */
 export function useTimerControls() {
   const record = useRecorder();
   const stop = async () => {
@@ -144,7 +144,7 @@ export function useTimerControls() {
     await record(s, ms);
   };
   return {
-    /** ▶ в строке: свой таймер — пауза или продолжение; чужой идёт — записать его и начать новый. */
+    /** Row ▶ action: pause/resume active item, or record previous timer before starting new one. */
     toggle: async (item: TimerItem) => {
       const now = Date.now();
       if (state && state.kind === item.kind && state.id === item.id) {
@@ -162,7 +162,7 @@ export function useTimerControls() {
       setState(state.runningSince === null ? resumeTimer(state, now) : pauseTimer(state, now));
     },
     stop,
-    /** Привычка набрала цель: записать ровно остаток до цели и сказать. */
+    /** Habit goal reached: record exact remaining minutes to target and notify. */
     finish: async (s: TimerState) => {
       setState(null);
       await record(s, (s.leftMin ?? 0) * 60_000, true);
@@ -171,7 +171,7 @@ export function useTimerControls() {
   };
 }
 
-// ── Уведомление в конце ──
+// ── Goal completion alerts ──
 
 function askNotify() {
   try {
@@ -179,7 +179,7 @@ function askNotify() {
       void Notification.requestPermission();
     }
   } catch {
-    // не страшно: будет тост и вибрация
+    // Safe to ignore: toast and vibration remain as fallback
   }
 }
 
@@ -189,20 +189,20 @@ function notifyGoal(s: TimerState) {
   try {
     navigator.vibrate?.([20, 60, 20]);
   } catch {
-    // нет вибрации
+    // Vibration unavailable
   }
   try {
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
       new Notification("Урса", { body: text, tag: "ursa-timer" });
     }
   } catch {
-    // iOS без установки на экран «Домой» уведомлений не даёт — хватит тоста
+    // Outside Home Screen installation, iOS omits Notifications — toast suffices
   }
 }
 
-// ── Кнопка в строке ──
+// ── Row button ──
 
-/** ▶ у дела или привычки по времени; когда идёт — время и пауза. */
+/** ▶ trigger on open tasks and timed habits; shows elapsed clock and pause when active. */
 export function RowTimerButton({ item, className }: { item: TimerItem; className?: string }) {
   const s = useTimer();
   const { toggle } = useTimerControls();
@@ -243,7 +243,7 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
   );
 }
 
-// ── Плавающая пилюля над нижней панелью ──
+// ── Floating pill above bottom bar ──
 
 const RING = 2 * Math.PI * 15;
 
@@ -257,11 +257,11 @@ export function TimerPill() {
   const goalReached = !!s && left !== null && left <= 0;
 
   useEffect(() => {
-    // finish сразу убирает таймер — второй раз не сработает
+    // finish clears the timer immediately so this will not fire twice
     if (s && goalReached) void finish(s);
   }, [goalReached, s, finish]);
 
-  // Отметка на <html> для отступов (тост выше пилюли) — и при первом показе после загрузки
+  // Flag <html> for bottom spacing so toasts clear the pill (including on initial mount)
   useEffect(() => {
     if (s) document.documentElement.dataset.timing = "";
     else delete document.documentElement.dataset.timing;

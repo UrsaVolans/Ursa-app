@@ -1,5 +1,5 @@
-// Хук варианта (src/lib/variants.ts): читает localStorage и обновляется сразу, когда вариант
-// сменили в «Настройках» этой вкладки или на другой вкладке. На сервере — запасной вариант.
+// Variant hook (src/lib/variants.ts): reads localStorage and updates live across settings changes
+// in the current or sibling tabs; returns the default during SSR.
 import { useCallback, useSyncExternalStore } from "react";
 import {
   readVariant,

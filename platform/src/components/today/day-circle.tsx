@@ -1,6 +1,6 @@
-// Кружок дня — общий для полосы дней (П5.3) и календаря месяца (#110):
-// число и день недели, «сегодня», прошедший день, точка над будущим днём с делами (#67).
-// Вид — today.css (.day). Фото дневника в прошедших днях добавит #160 — здесь, сразу в оба места.
+// Day circle — shared by the day strip (P5.3) and month calendar (#110):
+// date number and weekday, today highlight, past day, dot over future planned days (#67).
+// Styled in today.css (.day). Diary photo on past days will be added in #160 in both places.
 import type { Ref } from "react";
 import { type Day, weekday } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
@@ -28,11 +28,11 @@ export function DayCircle({
   day: Day;
   today: Day;
   selected: boolean;
-  /** Будущий день с открытыми делами — точка (#67) */
+  /** Future day with open tasks — dot indicator (#67) */
   planned: boolean;
-  /** Пульс после тапа (полоса дней) */
+  /** Tap pulse animation (day strip) */
   pulse?: boolean;
-  /** День недели под числом; в календаре подписи — над сеткой */
+  /** Weekday label below the number; the calendar shows weekday labels above the grid */
   showWeekday?: boolean;
   ref?: Ref<HTMLButtonElement>;
   onSelect: () => void;

@@ -1,4 +1,4 @@
-// Вид тепловой карты (11.4): разбор и запись в хранилище браузера.
+// Heat-map view mode (11.4): parsing and browser storage persistence.
 import { describe, expect, test } from "bun:test";
 import { HEAT_VIEW_KEY, parseHeatView, readHeatView, writeHeatView } from "./heat-view";
 
@@ -16,15 +16,15 @@ function memoryStore(initial: Record<string, string> = {}) {
   };
 }
 
-describe("вид тепловой карты (11.4)", () => {
-  test("разбор строки", () => {
+describe("heat-map view mode (11.4)", () => {
+  test("string parsing", () => {
     expect(parseHeatView(null)).toBe("both");
     expect(parseHeatView("year")).toBe("year");
     expect(parseHeatView("month")).toBe("month");
     expect(parseHeatView("weird")).toBe("both");
   });
 
-  test("чтение и запись", () => {
+  test("reading and writing", () => {
     const store = memoryStore();
     expect(readHeatView(store)).toBe("both");
     writeHeatView("year", store);

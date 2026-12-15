@@ -1,6 +1,6 @@
-// Общее движение полос дней и годов (#330): полоска под выбранным, пульс, доводка до центра (#89),
-// догрузка у края — отложенная, пока полоса в движении (#282). Используют day-strip и projects/year-strip.
-// Образец — app/js/today.js (selectDay, scrollSelIntoCenter, extendDays) и app/js/projects.js (extendYears).
+// Shared motion logic for day and year strips (#330): active underline pill, pulse, center snapping (#89),
+// and deferred edge load-more while the strip is moving (#282). Used by day-strip and projects/year-strip.
+// Based on app/js/today.js (selectDay, scrollSelIntoCenter, extendDays) and app/js/projects.js (extendYears).
 import {
   type Dispatch,
   type SetStateAction,
@@ -13,10 +13,10 @@ import {
 } from "react";
 import { scrollSelIntoCenter } from "./scroll-center";
 
-/** Окно ленты: от и до включительно (понедельники недель или годы). */
+/** Strip window: inclusive from/to bounds (week Mondays or years). */
 export type StripRange<T> = { from: T; to: T };
 
-/** Сколько длится движение после тапа или «↶»: догрузка ждёт, доводка не вмешивается. */
+/** Motion duration after tap or "↶": edge loading waits and snapping stays idle during this window. */
 const MOTION_MS = 450;
 
 export function useStripMotion<T extends string | number>({
@@ -29,15 +29,15 @@ export function useStripMotion<T extends string | number>({
   edgeGap,
 }: {
   selected: T;
-  /** Увеличивается при тапе / «↶» — пульс и плавный переезд полоски */
+  /** Increments on tap / "↶" — triggers tap pulse and smooth pill slide */
   motionNonce: number;
   range: StripRange<T>;
   setRange: Dispatch<SetStateAction<StripRange<T>>>;
-  /** Окно на шаг шире: dir −1 — влево, 1 — вправо. Задавать вне компонента, чтобы не менялась. */
+  /** Extend range by one step: dir -1 left, 1 right. Define outside component for stability. */
   step: (r: StripRange<T>, dir: -1 | 1) => StripRange<T>;
-  /** Элементы ленты: пока их нет, о крае не судим */
+  /** Strip items: skip edge checks while empty */
   itemSelector: string;
-  /** Сколько px до края — пора догружать. Задавать вне компонента. */
+  /** Distance from edge in px at which more items load. Define outside component. */
   edgeGap: (box: HTMLElement) => number;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -89,7 +89,7 @@ export function useStripMotion<T extends string | number>({
     return () => window.removeEventListener("resize", onResize);
   }, [moveBar]);
 
-  // Пока полоса в движении, догрузку откладываем: запоминаем сторону и пробуем после.
+  // Defer edge loading while the strip is moving: remember direction and retry afterward.
   const extend = useCallback(
     function extendStrip(dir: -1 | 1) {
       if (Date.now() < motionUntil.current) {
@@ -114,7 +114,7 @@ export function useStripMotion<T extends string | number>({
       const prevWidth = box?.scrollWidth ?? 0;
       setRange((r) => {
         const next = step(r, dir);
-        // Слева добавилось — сдвигаем прокрутку на ширину нового, чтобы лента не прыгнула.
+        // Items were prepended on the left — adjust scrollLeft by added width so strip does not jump.
         requestAnimationFrame(() => {
           const el = boxRef.current;
           if (!el) return;
@@ -143,10 +143,10 @@ export function useStripMotion<T extends string | number>({
     });
   };
 
-  // После жеста/плавной прокрутки — довести выбранный ровно в центр (#89).
-  // Пока ждёт отложенная догрузка (extendDir), не доводим: своя прокрутка к центру
-  // отменила бы её, и элементы у края не появились бы (#282). После догрузки полоса
-  // всё равно встаёт по центру — это делает перерисовка по смене range.
+  // After gesture or smooth scroll settles, snap selected item cleanly to center (#89).
+  // While deferred edge loading (extendDir) is pending, skip centering: our scroll would
+  // cancel it and edge items would fail to appear (#282). After extension, re-rendering on range
+  // change centers the strip cleanly anyway.
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -165,7 +165,7 @@ export function useStripMotion<T extends string | number>({
     };
   }, [paint]);
 
-  /** Пульс доиграл — снимаем, если он ещё на этом элементе. */
+  /** Clear pulse once finished if still attached to the same element. */
   const endPulse = (key: T) => {
     if (pulse === key) setPulse(null);
   };

@@ -1,6 +1,6 @@
-// Логика «Сегодня»: части дня, группировки, карточки и итог (#192, #194, #200).
-// Образец — fillTasks / groupsFor / dropPatch / renderTotal в app/js/today.js.
-// #118: время у дел вне списка дня — бледные строки под итогом (решение Марины 05.12).
+// Today screen logic: day parts, groupings, cards, and day total (#192, #194, #200).
+// Based on fillTasks / groupsFor / dropPatch / renderTotal in app/js/today.js.
+// #118: time on tasks outside Today's list shows as muted rows under total (owner decision of 2026-12-05).
 import { type Day, timeOf, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
@@ -12,7 +12,7 @@ export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
 export const PARTS = ["Утро", "День", "Вечер", "Любое время"] as const;
 
-/** «Заметки» — заметки дня вместо дел и привычек (Variant 2). */
+/** "Заметки" (Notes) — shows day notes instead of tasks and habits (Variant 2). */
 export type DayFilter = "all" | "tasks" | "habits" | "notes";
 
 export type BoardTask = {
@@ -32,21 +32,21 @@ export type BoardTask = {
   deletedAt: Date | string | null;
   createdAt: Date | string;
   sphereIds: string[];
-  /** Повтор (#84): правило, сделанные и перенесённые разы. */
+  /** Repeat (#84): rule, completed days, and skipped days. */
   repeat?: RepeatRule | null;
   repeatDone?: readonly Day[] | null;
   repeatSkip?: readonly Day[] | null;
-  /** Раз повтора на доске: его день. date и status у такой карточки — этого раза. */
+  /** Repeating occurrence on the board: its day (card date and status reflect this occurrence). */
   repeatDay?: Day;
-  /** Раз повтора на доске: начало серии (date самого дела). */
+  /** Repeating occurrence on the board: series start day (original task date). */
   repeatStart?: Day;
-  /** Раз повтора прошёл и не сделан — карточка гаснет, но без зачёркивания. */
+  /** Occurrence is past and undone — card renders dimmed without strikethrough. */
   missed?: boolean;
-  /** Сколько раз дело само переехало на следующий день (автоперенос). */
+  /** Number of times the task shifted forward automatically (autoshift). */
   carriedCount?: number;
 };
 
-/** Привычка на доске «Сегодня» — в тех же группах, что и дела (11.2). */
+/** Habit item on the Today board — lives in the same groups as tasks (11.2). */
 export type BoardHabit = {
   itemKind: "habit";
   id: string;
@@ -104,7 +104,7 @@ export type TimeEntry = {
   deletedAt?: Date | string | null;
 };
 
-/** Дело из неактивного проекта не видно в «Сегодня». */
+/** Tasks in inactive projects are hidden from Today. */
 export function isInactiveTask(
   task: Pick<BoardTask, "projectId">,
   projects: ReadonlyMap<string, BoardProject>,
@@ -115,9 +115,9 @@ export function isInactiveTask(
 }
 
 /**
- * Карточка для списков без выбранного дня — проект и «Входящие» (#334). Открытая серия —
- * сегодняшним или ближайшим разом: дата и день раза — его. Статус остаётся статусом серии,
- * чтобы списки раскладывали дело как обычно; отмечен ли раз, говорит cardDone.
+ * Card for day-less lists — Project and Inbox (#334). An open series appears as today's or its
+ * nearest occurrence (`date` and `repeatDay` match that occurrence). `status` keeps the series
+ * status so lists sort it normally; `cardDone` reports whether that occurrence is marked done.
  */
 export function listCard<T extends BoardTask>(t: T, now: Day): T {
   if (!t.repeat || t.status !== "open") return t;
@@ -132,14 +132,14 @@ export function listCard<T extends BoardTask>(t: T, now: Day): T {
   };
 }
 
-/** Зачёркнута ли карточка: у раза повтора — отмечен ли этот раз, у остальных — статус. */
+/** Whether the card should show strikethrough: occurrence mark for repeating, status otherwise. */
 export function cardDone(t: Pick<BoardTask, "status" | "repeatDay" | "repeatDone">): boolean {
   return t.repeatDay ? !!t.repeatDone?.includes(t.repeatDay) : t.status === "done";
 }
 
 /**
- * Дела дня. Дело с повтором (#84) — своим разом в каждый день по расписанию: дата — этот день,
- * статус — сделан ли этот раз (статус самой серии не важен).
+ * Tasks for a day. Repeating tasks (#84) expand into their scheduled occurrence for that day,
+ * with `date` set to that day and `status` reflecting that occurrence (ignoring overall series status).
  */
 export function tasksForDay<T extends BoardTask>(
   tasks: readonly T[],
@@ -172,7 +172,7 @@ export type PartGroup = {
   items: BoardTask[];
 };
 
-/** Группы по частям дня (режим «parts»). */
+/** Groups keyed by day part ("parts" mode). */
 export function partGroups(items: readonly BoardTask[]): PartGroup[] {
   return PART_KEYS.map((key, i) => ({
     key,
@@ -187,7 +187,7 @@ export function partGroups(items: readonly BoardTask[]): PartGroup[] {
   }));
 }
 
-/** Дело в «Сейчас»: nowDay совпадает с датой дела. */
+/** Task is in "Сейчас" (Now): nowDay matches task date. */
 export function isNow(t: Pick<BoardTask, "nowDay" | "date">): boolean {
   return !!t.nowDay && t.nowDay === t.date;
 }
@@ -213,14 +213,14 @@ export type BoardGroup = {
   title: string;
   items: BoardItem[];
   add: BoardGroupAdd;
-  /** Сфера группы — свечение в шапке (режим spheres). */
+  /** Group sphere — header glow tint (spheres mode). */
   sphere?: BoardSphere | null;
-  /** Значок UI или проекта (parts/now/none/project). */
+  /** UI icon or project icon (parts/now/none/project). */
   icon?: "chevron" | "none" | "now" | "later" | "project";
   projectIcon?: string | null;
-  /** «Потом» приглушено. */
+  /** "Потом" (Later) group renders dimmed. */
   dim?: boolean;
-  /** Части дня — шеврон сворачивания. */
+  /** Day part blocks show collapse chevrons. */
   chev?: boolean;
 };
 
@@ -230,13 +230,13 @@ function liveProject(id: string | null | undefined, projects: ReadonlyMap<string
   return p && !p.deletedAt ? p : null;
 }
 
-/** «Сейчас» для дела или привычки (прототип: nowOn). */
+/** Whether task or habit is in "Сейчас" (prototype: nowOn). */
 export function itemNowOn(t: BoardItem, day: Day): boolean {
   if (isBoardHabit(t)) return t.nowDay === day;
   return isNow(t);
 }
 
-/** Сделано для дела или привычки (прототип: doneOn; у «бросить» — без срыва не «done»). */
+/** Done state for task or habit (prototype: doneOn; clean quit habits are not marked "done"). */
 export function itemDoneOn(
   t: BoardItem,
   day: Day,
@@ -249,7 +249,7 @@ export function itemDoneOn(
   return doneOn(t);
 }
 
-/** Счётчик группы (прототип today.js:302): habitDone для всех привычек, в т.ч. «бросить» без срыва. */
+/** Group counter done check (prototype today.js:302): counts habitDone for all habits including clean quit habits. */
 export function itemDoneForCount(
   t: BoardItem,
   day: Day,
@@ -284,9 +284,9 @@ function sortInGroup(
 }
 
 /**
- * Группы для режима: части дня / сферы / проекты / «Сейчас и Потом».
- * «Без сферы» / «Без проекта» всегда в конце; в now сделанные — в «Потом» (#126).
- * Привычки живут в тех же группах, что и дела (#125 / П5.12).
+ * Build groups for a grouping mode: day parts / spheres / projects / "Сейчас и Потом" (Now & Later).
+ * "Без сферы" / "Без проекта" stay last; in `now`, completed items move to "Потом" (#126).
+ * Habits live alongside tasks in the same groups (#125 / P5.12).
  */
 export function groupsFor(
   mode: GroupMode,
@@ -387,7 +387,7 @@ export function groupsFor(
   }));
 }
 
-/** Отсортировать дела внутри групп и отфильтровать пустые при habitOnly (кроме now). */
+/** Sort items inside each group and drop empty groups when habitOnly is set (except now). */
 export function prepareGroups(
   mode: GroupMode,
   items: readonly BoardItem[],
@@ -408,8 +408,8 @@ export function prepareGroups(
 }
 
 /**
- * Что меняется у дела/привычки при перетаскивании в другую группу.
- * Образец — dropPatch() в app/js/today.js.
+ * Patch applied to a task/habit when dropped onto another group.
+ * Based on dropPatch() in app/js/today.js.
  */
 export function dropPatch(
   mode: GroupMode,
@@ -424,7 +424,7 @@ export function dropPatch(
   }
   if (key === from) return {};
   if (mode === "projects") return { projectId: key === "none" ? null : key };
-  // spheres: первая живая сфера задаёт группу; при переносе подменяем её
+  // spheres: first live sphere determines the group; moving replaces it
   const cur = t.sphereIds;
   if (key === "none") return { sphereIds: [] };
   if (from === "none" || !from || !cur.includes(from)) {
@@ -456,7 +456,7 @@ function orphanReason(
   return null;
 }
 
-/** Итог дня: сумма минут, по сферам, бледные строки для времени вне списка (#118). */
+/** Day total: total minutes, breakdown by sphere, and muted orphan rows for off-list time (#118). */
 export function dayTotal(
   day: Day,
   entries: readonly TimeEntry[],

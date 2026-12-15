@@ -11,14 +11,14 @@ function memStore() {
   };
 }
 
-describe("варианты на устройстве", () => {
-  test("пусто или чужое значение — запасной вариант", () => {
+describe("on-device variants", () => {
+  test("empty or unknown value falls back to default", () => {
     expect(parseVariant("taskNotes", null)).toBe("tab");
     expect(parseVariant("taskNotes", "что-то")).toBe("tab");
     expect(parseVariant("taskNotes", "icon")).toBe("icon");
   });
 
-  test("запись и чтение; запасной вариант не хранится", () => {
+  test("read and write; default value clears storage entry", () => {
     const s = memStore();
     writeVariant("taskNotes", "icon", s);
     expect(s.m.get(VARIANTS.taskNotes.key)).toBe("icon");
@@ -28,7 +28,7 @@ describe("варианты на устройстве", () => {
     expect(readVariant("taskNotes", s)).toBe("tab");
   });
 
-  test("хранилище недоступно — запасной вариант", () => {
+  test("unavailable storage falls back to default", () => {
     const broken = {
       getItem: () => {
         throw new Error("нет");
@@ -45,13 +45,13 @@ describe("варианты на устройстве", () => {
     expect(readVariant("taskNotes", null)).toBe("tab");
   });
 
-  test("у каждого варианта запасное значение — одно из своих", () => {
+  test("each variant has a valid default among its options", () => {
     for (const def of Object.values(VARIANTS)) {
       expect(def.options.some((o) => o.value === def.fallback)).toBe(true);
     }
   });
 
-  test("карточки проектов по умолчанию старые, компактные запоминаются", () => {
+  test("project cards default to legacy style; compact persists on device", () => {
     const s = memStore();
     expect(readVariant("projectCards", s)).toBe("default");
     writeVariant("projectCards", "compact", s);

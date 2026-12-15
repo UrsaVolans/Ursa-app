@@ -20,8 +20,8 @@ const data: BalanceData = {
   today: "2026-12-13",
 };
 
-describe("колесо сфер", () => {
-  test("активные дни, доли и минуты за неделю", () => {
+describe("sphere wheel", () => {
+  test("active days, shares, and minutes for the week", () => {
     const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
     expect(rows.map((r) => r.days)).toEqual([2, 1]);
     expect(rows[0]!.minutes).toBe(30);
@@ -31,7 +31,7 @@ describe("колесо сфер", () => {
     expect(wheelAverage([])).toBe("0");
   });
 
-  test("геометрия: сектор и дуга — пути SVG, звёзды дальше у большей доли", () => {
+  test("geometry: sector and arc are valid SVG paths; stars with larger share sit farther out", () => {
     expect(sectorPath(100, 34, 96, 0, Math.PI / 2)).toMatch(/^M.+Z$/);
     expect(arcPath(100, 96, 0, 1)).toMatch(/^M.+A96 96/);
     const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);

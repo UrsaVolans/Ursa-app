@@ -12,7 +12,7 @@ updates:
           - "patch"
     open-pull-requests-limit: 5
     labels:
-      - "зависимости"
+      - "dependencies"
     commit-message:
       prefix: "deps"
 
@@ -22,4 +22,4 @@ updates:
       interval: "weekly"
       day: "monday"
     labels:
-      - "зависимости"
+      - "dependencies"

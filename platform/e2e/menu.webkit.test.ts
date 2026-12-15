@@ -1,4 +1,4 @@
-// Экран «Меню» (#332): плитки; «скоро» без перехода; на /habits подсвечено «Меню».
+// Menu screen (#332): tiles; "soon" has no navigation; /habits highlights Menu.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -22,7 +22,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("вкладка «Меню»: плитки и переход к привычкам", async () => {
+test("Menu tab: tiles and navigation to habits", async () => {
   const nav = page.getByRole("navigation", { name: "Разделы" });
   await nav.getByRole("link", { name: "Меню" }).click();
   await page.waitForURL(BASE + "/menu");
@@ -31,7 +31,7 @@ test("вкладка «Меню»: плитки и переход к привы�
 
   expect(await page.locator("[data-menu-tile]").count()).toBe(6);
   expect(await page.locator("[data-menu-tile][data-soon]").count()).toBe(4);
-  // Круглых кнопок в шапке нет — только заголовок (решение Марины)
+  // No round buttons in the header — only the title (owner decision)
   expect(await page.locator('[data-slot="top"] [data-slot="round"]').count()).toBe(0);
 
   await page.getByRole("link", { name: "Привычки" }).click();
@@ -39,12 +39,12 @@ test("вкладка «Меню»: плитки и переход к привы�
   await page.getByRole("heading", { level: 1, name: "Все привычки" }).waitFor();
   expect(await nav.getByRole("link", { name: "Меню" }).getAttribute("aria-current")).toBe("page");
 
-  // «Назад» — туда, откуда пришли
+  // Back returns where we came from
   await page.getByRole("link", { name: "Назад" }).click();
   await page.waitForURL(BASE + "/menu");
 }, 45_000);
 
-test("«Входящие» открывают шторку; «скоро» ничего не открывают", async () => {
+test("Inbox opens sheet; soon tiles do nothing", async () => {
   await page.goto(BASE + "/menu");
   await page.waitForURL(BASE + "/menu");
   await page.waitForLoadState("networkidle");

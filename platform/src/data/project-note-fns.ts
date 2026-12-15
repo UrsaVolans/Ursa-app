@@ -1,4 +1,4 @@
-// Серверные функции заметок проекта: список без фото и запрос картинки только по id.
+// Server functions for project notes: fetch list without photos, and fetch each image lazily by id.
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { recordId } from "~/data/collections";

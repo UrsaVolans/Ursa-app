@@ -1,6 +1,6 @@
-// Короткий тап vs долгий тап (app/js/habits.js → onTapOrHold).
-// Долгий тап открывает ручной ввод; после hold клик не срабатывает.
-// Колбэки в ref — эффект не пересоздаётся на каждый рендер (замечание Halti).
+// Short tap vs long press (app/js/habits.js → onTapOrHold).
+// Long press opens manual input; click is suppressed after hold fires.
+// Callbacks stay in refs so the effect does not recreate on every render.
 import { type RefObject, useEffect, useRef } from "react";
 
 const HOLD_MS = 500;

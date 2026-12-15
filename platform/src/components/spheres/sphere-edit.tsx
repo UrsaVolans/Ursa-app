@@ -1,5 +1,5 @@
-// Шторка сферы (#sphereEd) — название, что входит, видение (экран сферы, #5), цвет, значок,
-// сохранить / убрать.
+// Sphere edit sheet (#sphereEd) — title, includes, vision (sphere screen, #5), color, icon,
+// save / delete.
 import { useId, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
@@ -26,12 +26,12 @@ export function SphereEdit({
   target: SphereEditTarget;
   onOpenChange: (open: boolean) => void;
   spheres: Row<"spheres">[];
-  /** Сферу убрали — экран сферы уходит в список (#5). */
+  /** Sphere was deleted — navigate back from the sphere screen to the list (#5). */
   onRemoved?: () => void;
 }) {
   const open = target !== null;
   const editing = target && target !== "new" ? spheres.find((s) => s.id === target.id) : null;
-  // key сбрасывает поля при каждом открытии — без setState в эффекте
+  // key resets fields on every open without setState inside an effect
   const formKey =
     target === null
       ? "closed"
@@ -79,7 +79,7 @@ function SphereEditForm({
   const incId = useId();
   const visionId = useId();
 
-  // Фокус на название у новой сферы — как setTimeout 350 в прототипе
+  // Auto-focus title for a new sphere — matches setTimeout 350 in the prototype
   const nameRef = (el: HTMLInputElement | null) => {
     if (el && !editing) {
       window.setTimeout(() => el.focus(), 350);
@@ -138,8 +138,8 @@ function SphereEditForm({
 
   return (
     <>
-      {/* Как .label в прототипе: без display:block — у inline подписи вертикальные
-          отступы не действуют, подпись почти касается поля (#260). */}
+      {/* Matches .label in the prototype: without display:block, vertical margins on inline
+          labels have no effect and the label sits right against the input (#260). */}
       <label className="mt-sp-3 mb-sp-5 text-small text-ink2" htmlFor={nameId}>
         Название
       </label>
@@ -189,7 +189,7 @@ function SphereEditForm({
         ))}
       </div>
       <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Значок</p>
-      {/* Весь набор значков проектов по тем же группам (#95) — та же шторка, что у проекта */}
+      {/* Full set of project icons in the same groups (#95) — shared picker sheet with projects */}
       <button
         type="button"
         data-slot="picbtn"

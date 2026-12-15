@@ -1,10 +1,10 @@
-// Отзыв «Идея или баг» → задача в Issues репозитория UrsaVolans/Ursa-app (#202).
-// Образец — блок /api/feedback в server/server.js: те же проверки, лимит 20 в час и коды.
-// Токен GitHub читаем только из URSA_GITHUB_TOKEN; в логи и ответы он не попадает.
+// The "Idea or bug" feedback becomes an issue in the repository UrsaVolans/Ursa-app (#202).
+// It mirrors the /api/feedback block of server/server.js: the same checks, a limit of 20 per hour and the same codes.
+// The GitHub token is read only from URSA_GITHUB_TOKEN and never reaches logs or responses.
 import { z } from "zod";
 
 export const GITHUB_ISSUES_URL = "https://api.github.com/repos/UrsaVolans/Ursa-app/issues";
-export const FEEDBACK_LABELS = ["идея", "Клод Халти", "приоритет: средний"] as const;
+export const FEEDBACK_LABELS = ["priority: medium"] as const;
 export const MAX_PER_HOUR = 20;
 export const MAX_TITLE = 120;
 export const MAX_TEXT = 4000;
@@ -33,12 +33,12 @@ export type FeedbackResult =
     };
 
 export type FeedbackDeps = {
-  /** Подменяется в тесте: наружу запросы не уходят. */
+  /** Overridden in tests so no outbound network requests are made. */
   fetch: (input: string, init: RequestInit) => Promise<Response>;
-  /** Имя переменной — как в прототипе: URSA_GITHUB_TOKEN. */
+  /** Env variable name matches prototype: URSA_GITHUB_TOKEN. */
   env: (name: string) => string | undefined;
   now: () => number;
-  /** В лог — только статус и короткое сообщение GitHub, без заголовка отзыва и токена. */
+  /** Log only HTTP status and short GitHub message, omitting feedback title and token. */
   log: (message: string) => void;
 };
 
@@ -49,14 +49,14 @@ const defaultDeps: FeedbackDeps = {
   log: (message) => console.error(message),
 };
 
-/** Дата внизу задачи — как в прототипе: 08.12.2026. */
+/** Date footer matching prototype format: 08.12.2026. */
 function sentDate(ms: number): string {
   return new Date(ms).toLocaleDateString("ru-RU");
 }
 
 /**
- * Отправитель с собственной памятью лимита. В приложении — один общий (ниже),
- * в тесте — свой, чтобы проверки не мешали друг другу.
+ * Sender with isolated rate-limit state. App uses a single shared instance below;
+ * tests create separate instances for isolation.
  */
 export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
   const sentAt: number[] = [];
@@ -73,15 +73,15 @@ export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
     const hourAgo = now - 3_600_000;
     while (sentAt.length && sentAt[0]! < hourAgo) sentAt.shift();
     if (sentAt.length >= MAX_PER_HOUR) return { ok: false, code: "rate_limited" };
-    // Как в прототипе: попытка считается, даже если GitHub потом ответит ошибкой.
+    // Matches prototype: attempt counts toward limit even if GitHub later returns an error.
     sentAt.push(now);
 
-    const footer = `Экран: ${screen || "не указан"}, отправлено из Ursa ${sentDate(now)}`;
+    const footer = `Screen: ${screen || "not specified"}, sent from Ursa ${sentDate(now)}`;
     const body = [
       text,
       footer,
-      // Отдельной метки bug больше нет (решение 08.12): тип — строкой в конце.
-      kind === "bug" ? "Тип: баг" : "",
+      // There is no separate bug label: the type is a line at the end.
+      kind === "bug" ? "Type: bug" : "",
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -111,7 +111,7 @@ export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
         const data = (await response.json()) as { message?: unknown };
         if (typeof data.message === "string") message = data.message.slice(0, 160);
       } catch {
-        /* тело ответа не JSON — остаётся только статус */
+        /* non-JSON error body — keep HTTP status only */
       }
       deps.log(`feedback: GitHub ответил ${response.status}${message ? ` ${message}` : ""}`);
       return { ok: false, code: "github_error", status: response.status, message };
@@ -122,11 +122,11 @@ export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
       const data = (await response.json()) as { number?: unknown };
       if (typeof data.number === "number" && Number.isFinite(data.number)) number = data.number;
     } catch {
-      /* номер не обязателен: задача уже создана */
+      /* issue number optional: issue was already created */
     }
     return { ok: true, number };
   };
 }
 
-/** Общий отправитель приложения: лимит 20 в час на процесс, как в прототипе. */
+/** Shared app sender: 20 submissions per hour per process, matching prototype. */
 export const sendFeedback = createFeedbackSender();

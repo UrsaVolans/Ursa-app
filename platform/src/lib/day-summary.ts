@@ -1,13 +1,13 @@
-// Сводка дня в шторке «Сегодня» (Variant 2): серия и «сделано за неделю» по настоящим данным.
-// Кольца «Дела» и «Привычки» считает экран по тем же правилам, что счётчики частей дня;
-// баланс сфер за день — balanceShares из lib/balance.ts.
+// Day summary inside the Today sheet (Variant 2): streak and weekly done count from live data.
+// Tasks and Habits rings are computed on screen using day-part rules;
+// daily sphere balance uses balanceShares from lib/balance.ts.
 import { type BalanceTask, taskDoneDays } from "./balance";
 import { addDays, type Day, weekStart } from "./dates";
 import type { HabitMarkRecord } from "./habits";
 
 export type SummaryHabit = { id: string; dir: string; deletedAt?: Date | string | null };
 
-/** Дни, когда что-то сделано: дело (и раз повтора) или отметка привычки «создать» больше нуля. */
+/** Days where something was completed: task (or repeating occurrence) or build habit mark > 0. */
 export function activeDays(
   tasks: readonly BalanceTask[],
   habits: readonly SummaryHabit[],
@@ -25,8 +25,8 @@ export function activeDays(
 export type SummaryStreak = { current: number; best: number };
 
 /**
- * Серия: дни подряд с чем-то сделанным, по день `day` включительно. Сегодня, пока ничего
- * не сделано, серию не рвёт (считаем со вчера). best — самая длинная серия за всё время.
+ * Streak: consecutive days with completions up through `day` inclusive. Before anything is done
+ * today, today does not break the streak (counts from yesterday). `best` is the all-time max streak.
  */
 export function summaryStreak(active: ReadonlySet<Day>, day: Day, todayDay: Day): SummaryStreak {
   let current = 0;
@@ -46,7 +46,7 @@ export function summaryStreak(active: ReadonlySet<Day>, day: Day, todayDay: Day)
   return { current, best: Math.max(best, current) };
 }
 
-/** Сколько сделано по дням недели дня `day` (пн…вс): дела и отметки привычек «создать». */
+/** Completions per day across the week of `day` (Mon…Sun): done tasks and build habit marks. */
 export function weekDone(
   day: Day,
   tasks: readonly BalanceTask[],
@@ -67,9 +67,9 @@ export function weekDone(
   return week.map((d) => ({ day: d, count: counts.get(d)! }));
 }
 
-// ---------- Шторка: пружина и «резинка» (как в прототипе «шторка со сводкой дня») ----------
+// ---------- Sheet physics: spring and rubber band ----------
 
-/** Тянут дальше края — сопротивление растёт (резинка). */
+/** Resistance increases when pulling beyond the open bound (rubber band). */
 export function rubber(raw: number, max: number): number {
   const rb = (x: number, d: number) => (1 - 1 / ((x * 0.55) / d + 1)) * d;
   if (max <= 0) return 0;
@@ -78,12 +78,12 @@ export function rubber(raw: number, max: number): number {
   return raw;
 }
 
-/** Куда доехать после отпускания: с учётом скорости броска (px/с). */
+/** Target position after release, accounting for flick velocity (px/s). */
 export function settleTarget(y: number, velocity: number, max: number): number {
   return y + velocity * 0.2 > max / 2 ? max : 0;
 }
 
-/** Один шаг пружины (полузатухающей), dt в секундах. */
+/** Advance damped spring by one step; dt is in seconds. */
 export function springStep(
   y: number,
   v: number,
@@ -103,15 +103,15 @@ export function springStep(
   return done ? { y: target, v: 0, done } : { y, v, done };
 }
 
-// ---------- Этап 2: чей жест на панели «Сегодня» — шторки или прокрутки списка ----------
+// ---------- Stage 2: arbitrating Today panel drag vs list scroll ----------
 
-/** Что было при касании: сводка открыта, список у самого верха, палец на ручке или фильтре. */
+/** State at touch start: summary open, list at top, finger on handle or filter bar. */
 export type PullStart = { open: boolean; atTop: boolean; zone: boolean };
 
 /**
- * Решение по первым пикселям: «wait» — палец ещё не сдвинулся дальше slop; «pull» — тянем
- * шторку; «pass» — не наш жест (прокрутка списка или свайп вбок). Открытую сводку двигает
- * любой вертикальный жест; закрытую — только вниз и только с фильтра или со списка у верха.
+ * Initial-pixel decision: "wait" while within slop; "pull" to drag the sheet; "pass" to yield
+ * (list scroll or horizontal swipe). When open, any vertical drag moves the sheet; when closed,
+ * only downward drags from the filter bar or from a list scrolled to top claim the sheet.
  */
 export function pullClaim(
   dx: number,
@@ -126,8 +126,8 @@ export function pullClaim(
 }
 
 /**
- * Скорость автопрокрутки списка (px/с), пока дело тащат у края: у верхнего края — вверх
- * (минус), у нижнего — вниз; чем ближе к краю, тем быстрее. Вне полос у краёв — 0.
+ * Auto-scroll speed (px/s) while dragging a task near the list edges: negative (up) near top,
+ * positive (down) near bottom, scaling faster closer to the edge; 0 outside edge bands.
  */
 export function edgeSpeed(y: number, top: number, bottom: number, edge: number, max: number) {
   if (bottom - top < edge * 2) return 0;

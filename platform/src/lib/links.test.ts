@@ -7,11 +7,11 @@ const title = (raw: string) => {
 };
 
 describe("linkParse", () => {
-  test("без схемы — https", () => {
+  test("defaults missing scheme to https", () => {
     expect(linkParse("github.com/x")?.href).toBe("https://github.com/x");
     expect(linkParse(" www.Example.org ")?.href).toBe("https://www.example.org/");
   });
-  test("только http(s) и obsidian", () => {
+  test("accepts http(s) and obsidian only", () => {
     expect(linkParse("mailto:a@b.c")).toBeNull();
     expect(linkParse("javascript:alert(1)")).toBeNull();
     expect(linkParse("file:///etc/passwd")).toBeNull();
@@ -21,12 +21,12 @@ describe("linkParse", () => {
 });
 
 describe("linkAutoTitle", () => {
-  test("сайт — из домена", () => {
+  test("web link displays domain name", () => {
     expect(title("https://github.com/UrsaVolans")).toBe("GitHub");
     expect(title("https://www.my-cool_site.co.uk/x")).toBe("My Cool Site");
     expect(title("ya.ru")).toBe("Ya");
   });
-  test("Obsidian — имя заметки", () => {
+  test("Obsidian link displays note title", () => {
     expect(title("obsidian://open?vault=V&file=Atlas%2FDots%2F%D0%98%D0%B4%D0%B5%D1%8F.md")).toBe(
       "Идея",
     );
@@ -36,15 +36,15 @@ describe("linkAutoTitle", () => {
   });
 });
 
-describe("linkSegments — текст заметки с ссылками", () => {
-  test("знаки препинания после ссылки остаются текстом", () => {
+describe("linkSegments — note text containing links", () => {
+  test("trailing punctuation after links stays plain text", () => {
     expect(linkSegments("Посмотреть https://github.com/a/b, потом.")).toEqual([
       { type: "text", text: "Посмотреть " },
       { type: "link", href: "https://github.com/a/b", title: "GitHub", obsidian: false },
       { type: "text", text: ", потом." },
     ]);
   });
-  test("скобки: свои внутри ссылки сохраняются", () => {
+  test("balanced parentheses inside URLs stay part of the link", () => {
     const parts = linkSegments("(см. https://example.com/a_(b)) и ещё");
     expect(parts[1]).toEqual({
       type: "link",
@@ -56,7 +56,7 @@ describe("linkSegments — текст заметки с ссылками", () =>
       href: "https://example.com/a",
     });
   });
-  test("obsidian помечается", () => {
+  test("obsidian links are flagged", () => {
     expect(linkSegments("obsidian://open?vault=X&file=Папка/Заметка")).toEqual([
       {
         type: "link",
@@ -66,14 +66,14 @@ describe("linkSegments — текст заметки с ссылками", () =>
       },
     ]);
   });
-  test("без ссылок и пусто", () => {
+  test("no links and empty input", () => {
     expect(linkSegments("без ссылок")).toEqual([{ type: "text", text: "без ссылок" }]);
     expect(linkSegments("")).toEqual([]);
     expect(linkSegments(null)).toEqual([]);
   });
 });
 
-test("linksInText — разные ссылки по порядку", () => {
+test("linksInText extracts mixed links in order", () => {
   expect(
     linksInText("https://gitlab.com/a и https://GitLab.com/a, и https://ya.ru").map((u) => u.href),
   ).toEqual(["https://gitlab.com/a", "https://ya.ru/"]);

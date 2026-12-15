@@ -1,5 +1,5 @@
-// Режим группировки «Сегодня» (задача 8 / П5.6): части дня · сферы · проекты · «Сейчас и Потом».
-// Выбранный днём режим держится до завтра; localStorage + settings.groupMode, как в app/js/today.js.
+// Today grouping mode (task 8 / P5.6): day parts · spheres · projects · "Сейчас и Потом" (Now & Later).
+// Selection persists for the day until tomorrow via localStorage + settings.groupMode, as in app/js/today.js.
 import type { UiIconName } from "~/components/icons/paths";
 import type { Day } from "./dates";
 import { today } from "./dates";
@@ -45,7 +45,7 @@ export function modeOf(k: string | null | undefined) {
   return GROUP_MODES.find((m) => m.k === k) ?? GROUP_MODES[0];
 }
 
-/** Разобрать JSON режима; чужой ключ — null. */
+/** Parse stored mode JSON; returns null for unknown keys. */
 export function parseGroupMode(raw: unknown): GroupModeValue | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as { m?: unknown; day?: unknown; at?: unknown };
@@ -72,13 +72,13 @@ export function writeLocalGroupMode(
   try {
     store.setItem(GROUP_MODE_KEY, JSON.stringify(value));
   } catch {
-    // приватный режим и т. п.
+    // private browsing, etc.
   }
 }
 
 /**
- * Текущий режим: новее из settings и localStorage, и только если день = сегодня.
- * Иначе — части дня (как curMode в прототипе).
+ * Active mode: newer between settings and localStorage, provided its day equals today;
+ * otherwise defaults to day parts (matches curMode in prototype).
  */
 export function curMode(
   settingsMode: GroupModeValue | null | undefined,

@@ -1,4 +1,4 @@
-// Экран «Сегодня» (П5.4): сборка доски из коллекций + минуты и сферы.
+// Today screen assembly (P5.4): combines collections with daily minutes and sphere links.
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { Row } from "~/data/collections";
@@ -71,7 +71,7 @@ export type TodayBoardView = {
   error: unknown;
 };
 
-/** Доска выбранного дня: дела, привычки, проекты, сферы, минуты. */
+/** Board data for the selected day: tasks, habits, projects, spheres, minutes. */
 export function useTodayBoard(day: Day): TodayBoardView {
   const tasksQ = useCollection("tasks");
   const habitsQ = useCollection("habits");
@@ -236,7 +236,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
   ]);
 }
 
-/** Отметка «сделано», −15м / +15м, отметки привычек, сохранение после перетаскивания. */
+/** Completion toggle, "−15м" / "+15м" adjustments, habit marks, and drag-and-drop persistence. */
 export function useTodayActions(day: Day) {
   const qc = useQueryClient();
   const tasks = useRecords("tasks");
@@ -276,7 +276,7 @@ export function useTodayActions(day: Day) {
   });
 
   const toggleDone = (task: BoardTask) => {
-    // Раз повтора (#84): отмечается только этот день, в том числе задним числом.
+    // Repeating occurrence (#84): toggles only this day, including retroactively.
     if (task.repeat && task.repeatDay && task.repeatStart) {
       const repeatDone = toggleDay(task.repeatDone, task.repeatDay);
       const series = { date: task.repeatStart, repeat: task.repeat, repeatDone };
@@ -289,7 +289,7 @@ export function useTodayActions(day: Day) {
       });
       return;
     }
-    // Серия в «Завершено» (#334): открыть снова, историю не трогать.
+    // Repeating series in "Завершено" (Done, #334): reopen without modifying past history.
     if (task.repeat) {
       const reopened = reopenedSeries(task, today());
       if (!reopened) {
@@ -317,7 +317,7 @@ export function useTodayActions(day: Day) {
     spentM.mutate({ taskId, minutes: next });
   };
 
-  /** После отпускания перетаскивания: порядок в блоке + patch группы (как endTaskDrag). */
+  /** Persist drag-and-drop reorder: updates item orders in target group plus group patch (matches endTaskDrag). */
   const applyDrop = (input: {
     mode: GroupMode;
     taskId: string;
@@ -403,7 +403,7 @@ export function useTodayActions(day: Day) {
     return true;
   };
 
-  /** Тап по отметке. markDay — другой день (клетка месяца на странице привычки, 11.4). */
+  /** Quick tap on habit mark. `markDay` overrides target day (e.g. habit page month cell, 11.4). */
   const tapHabit = (
     habit: BoardHabit,
     marks: ReadonlyMap<string, HabitMarkRecord>,

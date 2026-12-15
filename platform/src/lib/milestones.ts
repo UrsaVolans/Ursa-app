@@ -2,7 +2,7 @@ import type { Row } from "~/data/collections";
 
 export type Milestone = Row<"milestones">;
 
-/** Вехи проекта: сначала порядок, при равном порядке — время создания. */
+/** Project milestones: ordered by order, then createdAt on ties. */
 export function sortMilestones(rows: Milestone[], projectId: string): Milestone[] {
   return rows
     .filter((milestone) => !milestone.deletedAt && milestone.projectId === projectId)
@@ -11,7 +11,7 @@ export function sortMilestones(rows: Milestone[], projectId: string): Milestone[
     );
 }
 
-/** Новая веха встаёт после наибольшего активного order. */
+/** New milestone is placed after the highest active order. */
 export function nextMilestoneOrder(rows: Milestone[], projectId: string): number {
   return (
     1 +
@@ -31,7 +31,7 @@ export function milestoneProgress(rows: Milestone[]): { achieved: number; total:
   };
 }
 
-/** Карточка остаётся в пределах полосы, даже у первого и последнего делений. */
+/** Card stays clamped inside bar bounds even at first and last ticks. */
 export function milestoneCardLeft(center: number, cardWidth: number, barWidth: number): number {
   return Math.max(0, Math.min(center - cardWidth / 2, Math.max(0, barWidth - cardWidth)));
 }

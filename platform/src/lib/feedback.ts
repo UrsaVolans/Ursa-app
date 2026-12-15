@@ -1,4 +1,4 @@
-// Название открытого раздела для отзыва — как aria-label у .view в прототипе.
+// Current screen label included in feedback reports — matches .view aria-label in prototype.
 export function screenForPath(pathname: string): string {
   if (pathname === "/") return "Сегодня";
   if (pathname === "/projects" || pathname === "/projects/") return "Проекты";

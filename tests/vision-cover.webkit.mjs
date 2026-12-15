@@ -1,5 +1,5 @@
 // npm install && npx playwright install webkit && npm run test:vision-cover
-// Экран проекта: обложка, название, видение (#31 откатила Марина).
+// Экран проекта: обложка, название, видение (#31 was reverted by the owner).
 // Карточка в списке «Проекты»: сфера выше названия (#68).
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -99,7 +99,7 @@ try {
   console.log('OK: на карточке проекта сфера выше названия');
 
   // #100: на светлой обложке название, статус, сфера и цифры — без тени;
-  // прозрачность надписей 50 %, круг с иконкой — 32 % (решение Марины 05.12).
+  // прозрачность надписей 50 %, круг с иконкой — 32 % (owner decision of 2026-12-05).
   await page.waitForSelector('#projList .pcard[data-id="project-light"].lightcover');
   const lightCard = await page.evaluate(() => {
     const card = document.querySelector('#projList .pcard[data-id="project-light"]');

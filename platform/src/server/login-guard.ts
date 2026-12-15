@@ -1,6 +1,6 @@
-// Защита от перебора пароля — как в прототипе (временное решение там же):
-// 5 неудачных попыток с одного адреса → 15 минут вход с него закрыт.
-// Каждая неудача отодвигает окно ещё на 15 минут. Хранится в памяти процесса.
+// Brute-force login protection — matches prototype temporary guard:
+// 5 failed attempts from one IP lock out logins from that IP for 15 minutes.
+// Each subsequent failure extends the window by another 15 minutes. Stored in memory.
 
 export const MAX_FAILS = 5;
 export const BLOCK_MS = 15 * 60_000;
@@ -32,15 +32,15 @@ export class LoginGuard {
   }
 }
 
-// Один сторож на процесс; в globalThis — чтобы горячая перезагрузка в dev его не сбрасывала.
+// Single guard per process; stored on globalThis so dev HMR does not reset it.
 const holder = globalThis as typeof globalThis & { __ursaLoginGuard?: LoginGuard };
 export function loginGuard(): LoginGuard {
   holder.__ursaLoginGuard ??= new LoginGuard();
   return holder.__ursaLoginGuard;
 }
 
-// Адрес клиента. За прокси Dokploy (Traefik) последний адрес в X-Forwarded-For
-// дописывает сам прокси — его не подделать. Первый адрес клиент может написать любой.
+// Client IP: behind Dokploy proxy (Traefik), the last entry in X-Forwarded-For is appended
+// by the proxy and cannot be spoofed, whereas earlier entries are client-controlled.
 export function clientIp(request: Request): string {
   const xf = request.headers.get("x-forwarded-for");
   const last = xf?.split(",").at(-1)?.trim();

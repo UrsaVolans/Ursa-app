@@ -1,6 +1,6 @@
-// Образцы компонентов (П3.1) для страницы /design — в каждой теме.
-// Шторка, меню и подтверждение открываются поверх всей страницы, поэтому перед открытием
-// вся страница на время переключается в тему этого блока (без сохранения в настройки).
+// Component samples (P3.1) for the /design page across every theme.
+// Sheet, menu, and confirm open over the full page, so before opening,
+// the entire page switches temporarily to the theme of that block (without saving to settings).
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -29,7 +29,7 @@ const SHOW: { value: Show; label: string }[] = [
   { value: "habits", label: "Привычки" },
 ];
 
-// Группировка «Сегодня» — как MODES в app/js/today.js
+// "Сегодня" (Today) groupings — matches MODES in app/js/today.js
 const GROUPS = [
   { name: "Утро · день · вечер", icon: "modeParts" },
   { name: "По сферам", icon: "modeSpheres" },

@@ -1,6 +1,6 @@
-// #95: у сферы — весь набор значков проектов по тем же группам и новые значки из Lucide;
-// выбор — та же шторка «Выбор иконки», что у проекта. WebKit, iPhone 390×844.
-// Данные — db:seed (выдуманные); сфера теста — выдуманная.
+// #95: spheres share the full project icon set in the same groups plus new Lucide icons;
+// picker uses the same "Выбор иконки" sheet as projects. WebKit, iPhone 390×844.
+// Data from db:seed (fictitious); test sphere is fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { ICON_GROUPS } from "../src/components/icons/paths";
@@ -8,15 +8,15 @@ import { ICON_GROUPS } from "../src/components/icons/paths";
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const NAME = "Выдуманная сфера значков e2e";
-/** Первый путь значка stethoscope из Lucide (lucide.ts) */
+/** First path of stethoscope icon from Lucide (lucide.ts) */
 const STETHOSCOPE_D = "M11 2v2";
-// Этот путь — короткий штрих нулевой ширины: Playwright считает его невидимым, ждём «attached».
+// This path is a short zero-width stroke: Playwright considers it hidden, wait for "attached".
 
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
 
-/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+/** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
 async function settled(el: Locator) {
   await el.evaluate((node) =>
     Promise.all(
@@ -53,7 +53,7 @@ afterAll(async () => {
 const newSphere = () => page.getByRole("dialog", { name: "Новая сфера" });
 const picker = () => page.getByRole("dialog", { name: "Выбор иконки" });
 
-test("шторка сферы открывает «Выбор иконки»: группы проекта и новые значки", async () => {
+test("sphere sheet opens Icon picker: project groups and new icons", async () => {
   await page.getByRole("button", { name: "Добавить сферу" }).first().click();
   const sheet = newSphere();
   await sheet.waitFor();
@@ -63,17 +63,17 @@ test("шторка сферы открывает «Выбор иконки»: г
   await pick.waitFor();
   await settled(pick.getByRole("button").first());
 
-  // Все значки всех групп — у кнопок подпись группы, как в прототипе
+  // All icons from all groups — buttons carry group label, matching prototype
   for (const [group, keys] of ICON_GROUPS) {
     expect(await pick.getByRole("button", { name: group, exact: true }).count()).toBe(keys.length);
   }
-  // «Здоровье»: шесть значков прототипа и шесть новых
+  // "Здоровье": six prototype icons and six new ones
   expect(await pick.getByRole("button", { name: "Здоровье", exact: true }).count()).toBe(12);
 }, 45_000);
 
-test("новый значок из Lucide сохраняется у сферы и виден в списке после перезагрузки", async () => {
+test("new Lucide icon saves on sphere and appears in list after reload", async () => {
   const pick = picker();
-  // Седьмой в «Здоровье» — первый из новых, stethoscope
+  // Seventh in "Здоровье" — first of the new icons, stethoscope
   await pick.getByRole("button", { name: "Здоровье", exact: true }).nth(6).click();
   await pick.waitFor({ state: "detached" });
 
@@ -101,6 +101,6 @@ test("новый значок из Lucide сохраняется у сферы �
   expect(await glowPath().getAttribute("d")).toBe(STETHOSCOPE_D);
 }, 45_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });

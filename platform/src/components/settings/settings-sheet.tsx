@@ -1,6 +1,6 @@
-// Шторка настроек (П5.13): тема, сводка, скачать / загрузить / стереть.
-// Образец — #settings в app/index.html и app/js/settings.js.
-// Бэкапы по расписанию — П6, в сводке пока «ещё не было».
+// Settings sheet (P5.13): theme, data summary, download / upload / clear.
+// Reference: #settings in app/index.html and app/js/settings.js.
+// Scheduled backups belong to P6; summary shows "ещё не было" (none yet).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -21,17 +21,16 @@ import { toast } from "~/components/ui/toast";
 import { Segmented } from "~/components/ui/segmented";
 import { VARIANTS, type VariantName } from "~/lib/variants";
 import { AgentsSection } from "./agents-section";
-import { ScreenInfo } from "./screen-info";
 import { useVariant } from "./use-variant";
 
-/** Тема уже стоит на <html> (её отдаёт сервер), поэтому читаем её, а не мигаем на B. */
+/** SSR sets the initial skin on <html>, so read it directly to avoid flashing theme B. */
 function initialSkin(): Skin {
   if (typeof document === "undefined") return DEFAULT_SKIN;
   const current = document.documentElement.dataset.skin;
   return isSkin(current) ? current : DEFAULT_SKIN;
 }
 
-/** localStorage может быть недоступен (приватный режим) — тогда как по умолчанию. */
+/** localStorage may throw in private browsing — fall back to defaults. */
 function readLocal(key: string): string | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage.getItem(key);
@@ -93,7 +92,7 @@ export function SettingsSheet({
     try {
       localStorage.setItem("lifeapp.photoDemo", next ? "on" : "off");
     } catch {
-      /* не страшно: пример и так только на экране */
+      /* Safe to ignore: demo preview only */
     }
   }
 
@@ -103,7 +102,7 @@ export function SettingsSheet({
     try {
       localStorage.setItem("lifeapp.msFill", next ? "b" : "a");
     } catch {
-      /* см. выше */
+      /* See above */
     }
   }
 
@@ -265,7 +264,6 @@ export function SettingsSheet({
       </div>
       <AgentsSection closeSheet={() => onOpenChange(false)} />
       <p className="mt-sp-8 text-small leading-[1.5] text-ink3">{status}</p>
-      <ScreenInfo />
     </Sheet>
   );
 }
@@ -292,7 +290,7 @@ function Toggle({
   );
 }
 
-/** Спорный вариант из Variant 2: хранится на этом устройстве (src/lib/variants.ts). */
+/** Experimental UI variant from Variant 2, stored per device (src/lib/variants.ts). */
 function VariantRow({ name }: { name: VariantName }) {
   const [value, setValue] = useVariant(name);
   const def = VARIANTS[name];

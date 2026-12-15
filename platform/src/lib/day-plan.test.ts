@@ -23,8 +23,8 @@ function task(extra: Partial<PlanTask> & { date?: string | null }): PlanTask {
   };
 }
 
-describe("точки над днями (#67)", () => {
-  test("дело с повтором (#84) точку не зажигает — ни в начале серии, ни в разы", () => {
+describe("future day indicator dots (#67)", () => {
+  test("repeating task (#84) never lights a dot — neither on series start nor occurrences", () => {
     const tasks = [
       task({ date: "2026-12-10", repeat: { unit: "day", every: 1 } }),
       task({ date: "2026-12-12" }),
@@ -32,10 +32,10 @@ describe("точки над днями (#67)", () => {
     expect([...plannedDays(tasks, projects, today)]).toEqual(["2026-12-12"]);
   });
 
-  test("открытое дело на будущем дне — точка; сегодня, прошлое, сделано, отменено, удалено — нет", () => {
+  test("open task on future day lights a dot; today, past, done, cancelled, and deleted do not", () => {
     const tasks = [
       task({ date: "2026-12-10" }),
-      task({ date: "2026-12-10", status: "open" }), // два дела — одна точка
+      task({ date: "2026-12-10", status: "open" }), // two tasks collapse to one dot
       task({ date: "2026-12-11", status: "done" }),
       task({ date: "2026-12-12", status: "cancelled" }),
       task({ date: "2026-12-13", deletedAt: "2026-12-01T00:00:00.000Z" }),
@@ -46,7 +46,7 @@ describe("точки над днями (#67)", () => {
     expect([...plannedDays(tasks, projects, today)].sort()).toEqual(["2026-12-10"]);
   });
 
-  test("дело неактивного проекта точку не зажигает", () => {
+  test("task in inactive project does not light a dot", () => {
     expect(
       isInactiveTask(task({ projectId: "p-frozen" }), new Map(projects.map((p) => [p.id, p]))),
     ).toBe(true);

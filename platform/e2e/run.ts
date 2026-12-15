@@ -1,15 +1,15 @@
-// Сквозные тесты одной командой: bun run test:e2e
-// 1. Отдельная тестовая база ursa_e2e на том же Postgres (рабочая база не трогается):
-//    создаётся, если её нет, схема ursa пересоздаётся с нуля, затем миграции и выдуманные данные.
-// 2. Приложение на http://127.0.0.1:3100 с этой базой и выдуманным паролем.
-// 3. bun test e2e — проверки через fetch и экранные в WebKit (Playwright), ширина 390 px.
-// Уже запущенное приложение: E2E_URL=http://127.0.0.1:3000 bun run test:e2e — тогда база и сервер не трогаются.
+// End-to-end tests in one command: bun run test:e2e
+// 1. Separate test database ursa_e2e on the same Postgres (working database is untouched):
+//    created if missing, ursa schema is recreated from scratch, then migrations and fictitious seed data.
+// 2. App served on http://127.0.0.1:3100 with this database and a fictitious password.
+// 3. bun test e2e — fetch checks and WebKit (Playwright) screen tests at 390 px width.
+// Against an already running app: E2E_URL=http://127.0.0.1:3000 bun run test:e2e — database and server are left untouched.
 import postgres from "postgres";
 
 const TEST_DB = "ursa_e2e";
 const PORT = 3100;
 const PASSWORD = "ursa-e2e-password";
-// Выдуманный секрет для подключения агентов, только для тестов.
+// Fictitious secret for agent connection tests only.
 const AUTH_SECRET = "ursa-e2e-auth-secret-not-a-real-one-0000";
 
 async function main() {
@@ -21,7 +21,7 @@ async function main() {
   url.pathname = "/" + TEST_DB;
   const testUrl = url.toString();
 
-  // База создаётся один раз; пересоздаём только схему ursa и только в тестовой базе.
+  // Database is created once; recreate only the ursa schema and only inside the test database.
   const admin = postgres(base, { max: 1, onnotice: () => {} });
   const [found] = await admin`select 1 from pg_database where datname = ${TEST_DB}`;
   if (!found) await admin.unsafe(`create database ${TEST_DB}`);
@@ -54,7 +54,7 @@ async function main() {
 }
 
 async function runTests(origin: string, env: Record<string, string | undefined>) {
-  // WebKit-запуск в beforeAll: дефолтный timeout 5 с маловат на CI, когда браузеров несколько.
+  // WebKit launch in beforeAll: default 5 s timeout is tight on CI when multiple browsers run.
   const proc = Bun.spawn(["bun", "test", "e2e", "--timeout", "60000"], {
     env: { ...env, E2E_URL: origin },
     stdout: "inherit",
@@ -68,7 +68,7 @@ async function run(cmd: string[], env: Record<string, string | undefined>) {
   if (code !== 0) throw new Error(`${cmd.join(" ")} — код ${code}`);
 }
 
-// Ждём, пока сервер ответит (первая сборка vite — несколько секунд)
+// Wait until the server responds (first Vite build takes a few seconds)
 async function waitFor(href: string, ms = 60_000) {
   const until = Date.now() + ms;
   while (Date.now() < until) {

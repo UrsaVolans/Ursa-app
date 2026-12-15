@@ -1,5 +1,5 @@
-// Серверные функции слоя данных: экран зовёт их как обычные функции,
-// TanStack Start превращает вызов в запрос к серверу. Каждый вход проверяет Zod.
+// Data-layer server functions: called like regular functions on screen while TanStack Start
+// turns them into RPC requests. Every input is validated with Zod.
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { COLL_NAMES, collections, recordId } from "~/data/collections";
@@ -8,8 +8,8 @@ import { splitTaskSeries } from "~/server/task-series";
 
 const coll = z.enum(COLL_NAMES);
 
-// Наружу — только короткий код ошибки, как в прототипе («invalid», «server_error»).
-// Подробности (текст запроса к базе и т. п.) — только в лог сервера.
+// Only short error codes cross the wire (matching prototype: "invalid", "server_error").
+// Full details (DB query errors, etc.) go to server logs only.
 const shortErrors = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
     return await next();
@@ -28,7 +28,7 @@ export const listCollection = createServerFn({ method: "GET" })
 const saveInput = z
   .object({ coll, record: z.unknown(), knownUpdatedAt: z.date().nullable() })
   .strict()
-  // Поля записи проверяет схема своей коллекции: лишние и неверные — отказ.
+  // Fields are validated by the collection's Zod schema; unknown or invalid values are rejected.
   .transform((input, ctx) => {
     const parsed = collections[input.coll].record.safeParse(input.record);
     if (!parsed.success) {
@@ -50,7 +50,7 @@ export const removeRecordFn = createServerFn({ method: "POST" })
   .validator(z.object({ coll, id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
   .handler(({ data }) => removeRecord(data.coll, data.id, data.knownUpdatedAt));
 
-/** Деление серии дела с повтором одной транзакцией (#336): старое закрыть, будущее создать. */
+/** Split a repeating task series inside a single transaction (#336): close old, create future. */
 export const splitTaskSeriesFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(

@@ -1,5 +1,5 @@
-// 11.3 / #6: «Все привычки» и архив — кнопка в фильтре «Привычки», список, архив и «Вернуть».
-// WebKit, iPhone 390×844. Данные — db:seed (выдуманные). E2E_SHOTS=<папка> — снимки экрана.
+// 11.3 / #6: "Все привычки" and archive — button in "Привычки" filter, list, archive, and "Вернуть".
+// WebKit, iPhone 390×844. Data from db:seed (fictitious). E2E_SHOTS=<folder> — screenshots.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
@@ -13,7 +13,7 @@ let browser: Browser;
 let page: Page;
 const errors: string[] = [];
 
-/** Дождаться, пока шторка встанет: во время выезда WebKit может промахнуться тапом (как в #281). */
+/** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
 async function sheetSettled(ed: Locator) {
   await ed.evaluate((el) =>
     Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
@@ -45,12 +45,12 @@ afterAll(async () => {
 
 async function shot(name: string) {
   if (!SHOTS) return;
-  await page.waitForTimeout(400); // тост и появление раздела
+  await page.waitForTimeout(400); // toast and section transition
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
 const allHabits = () => page.getByRole("link", { name: "Все привычки" });
-// Название — точно: «Вода» без exact нашла бы и «Выдуманная вода e2e» из habits.webkit.test.ts.
+// Exact name: "Вода" without exact would also match "Выдуманная вода e2e" from habits.webkit.test.ts.
 const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name, { exact: true });
 const row = (list: "active" | "archive", name: string) =>
   page.locator(`[data-list="${list}"] [data-habit-row]`).filter({ has: title(name) });
@@ -69,7 +69,7 @@ async function backToToday() {
   await page.locator('[data-slot="parts"]').waitFor();
 }
 
-/** Выбрать завтра в полосе дней и дождаться карточек этого дня (привычка сида «Вода» — каждый день). */
+/** Select tomorrow in the day strip and wait for that day's cards (seeded habit "Вода" is daily). */
 async function selectTomorrow() {
   const tomorrow = addDays(today(), 1);
   const btn = page.locator(`[data-slot="days"] [data-slot="day"][data-d="${tomorrow}"]`);
@@ -78,13 +78,13 @@ async function selectTomorrow() {
   await todayCard("Вода").waitFor();
 }
 
-test("кнопка «Все привычки» — только в фильтре «Привычки»", async () => {
+test("All habits button appears only in Habits filter", async () => {
   await page.getByRole("button", { name: "Все", exact: true }).click();
   expect(await allHabits().count()).toBe(0);
 
   await page.getByRole("button", { name: "Привычки", exact: true }).click();
   await allHabits().waitFor();
-  // Внизу: после всех блоков привычек
+  // At the bottom: after all habit blocks
   const below = await page.evaluate(() => {
     const link = document.querySelector("[data-all-habits]");
     const parts = document.querySelector('[data-slot="parts"]');
@@ -101,7 +101,7 @@ test("кнопка «Все привычки» — только в фильтр�
   await shot("1-today-all-habits");
 }, 45_000);
 
-test("открывает список: активные привычки, «Меню» в панели подсвечено", async () => {
+test("opens list: active habits, Menu highlighted in bottom bar", async () => {
   await openList();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(await page.getByRole("heading", { name: "Все привычки" }).count()).toBe(1);
@@ -114,7 +114,7 @@ test("открывает список: активные привычки, «Ме
   expect(await row("active", "Без сладкого").locator('[data-slot="meta"]').textContent()).toBe(
     "Бросить · по будням",
   );
-  // «Добавить привычку» — первой в блоке, архива пока нет
+  // "Добавить привычку" is first in the block; no archive yet
   const first = await page.evaluate(
     () =>
       document
@@ -126,11 +126,11 @@ test("открывает список: активные привычки, «Ме
   expect(await page.locator('[data-g="archive"]').count()).toBe(0);
 
   const nav = page.getByRole("navigation", { name: "Разделы" });
-  // На /habits в панели подсвечено «Меню» (#332), даже если зашли с «Сегодня»
+  // On /habits, "Меню" is highlighted in the bottom bar (#332) even when navigated from Today
   expect(await nav.getByRole("link", { name: "Меню" }).getAttribute("aria-current")).toBe("page");
 }, 45_000);
 
-test("добавить привычку из списка", async () => {
+test("add habit from list", async () => {
   await page.locator('[data-g="active"] [data-slot="add"]').click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
@@ -144,8 +144,8 @@ test("добавить привычку из списка", async () => {
   await shot("2-list-active");
 }, 45_000);
 
-test("«В архив» в шторке убирает привычку в архив", async () => {
-  // Тап по строке — страница привычки (11.4), настройки — по «…»
+test("Archive in sheet moves habit to archive", async () => {
+  // Tap row — habit page (11.4); settings — via "…"
   await row("active", NAME).locator('[data-slot="tbody"]').click();
   await page.waitForURL(/\/habits\/[^/]+$/);
   await page.locator("[data-habit-page]").waitFor();
@@ -165,7 +165,7 @@ test("«В архив» в шторке убирает привычку в ар�
   const archive = page.locator('[data-g="archive"]');
   await archive.waitFor();
   expect(await archive.locator('[data-slot="count"]').textContent()).toBe("1");
-  // Архив свёрнут, пока не открыть
+  // Archive stays collapsed until opened
   const toggle = archive.locator('[data-slot="part-toggle"]');
   expect(await toggle.getAttribute("aria-expanded")).toBe("false");
   expect(await row("archive", NAME).count()).toBe(0);
@@ -180,14 +180,14 @@ test("«В архив» в шторке убирает привычку в ар�
   await row("archive", NAME).scrollIntoViewIfNeeded();
   await shot("3-list-archive");
 
-  // На «Сегодня» привычка видна по день архива включительно, завтра её уже нет
+  // On Today, the habit remains visible through the archive day inclusive, then disappears tomorrow
   await backToToday();
-  await allHabits().waitFor(); // фильтр «Привычки» запомнен
+  await allHabits().waitFor(); // "Привычки" filter is remembered
   await selectTomorrow();
   expect(await todayCard(NAME).count()).toBe(0);
 }, 60_000);
 
-test("«Вернуть» возвращает привычку в список и на «Сегодня»", async () => {
+test("Restore returns habit to list and Today", async () => {
   await openList();
   const archive = page.locator('[data-g="archive"]');
   await archive.locator('[data-slot="part-toggle"]').click();
@@ -203,8 +203,8 @@ test("«Вернуть» возвращает привычку в список �
   await todayCard(NAME).waitFor();
 }, 60_000);
 
-test("нет ошибок страницы", async () => {
-  // Гидратация из sessionStorage фильтра — не считаем ошибкой (как в habits.webkit.test.ts).
+test("no page errors", async () => {
+  // Hydration mismatch from filter sessionStorage is not treated as an error (matching habits.webkit.test.ts).
   const real = errors.filter((e) => !e.includes("Hydration failed"));
   expect(real).toEqual([]);
 });

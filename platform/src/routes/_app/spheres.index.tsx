@@ -8,8 +8,8 @@ import { SphereList } from "~/components/spheres/sphere-list";
 import { SpherePulldown } from "~/components/spheres/sphere-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
 
-// «Сферы» и первый запуск (П5.2, #190). Образец — app/js/spheres.js, шторки #onboard / #sphereEd.
-// Тап по сфере открывает её экран (#5), правка — там, в «…»; здесь шторка — только «Добавить сферу».
+// Spheres and first-run onboarding (P5.2, #190). Reference: app/js/spheres.js, #onboard / #sphereEd.
+// Tapping a sphere opens its screen (#5) where editing lives under "…"; sheet here is only for adding a sphere.
 export const Route = createFileRoute("/_app/spheres/")({
   staticData: { view: "spheres" },
   loader: ({ context }) =>
@@ -30,7 +30,7 @@ function Spheres() {
   return (
     <section aria-label="Сферы">
       <CloudNotice colls={["spheres", "settings"]} />
-      {/* sky и panel — опоры темы D (theme-d.css); в темах A–C обычные блоки */}
+      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">
           <h1>Сферы</h1>

@@ -1,9 +1,9 @@
-# Ursa App (новая версия): TanStack Start на Bun. Корневой Dockerfile — прототипа, его не трогаем.
-# Сборка идёт из папки platform/ (Dokploy: путь сборки `platform`, Dockerfile — `Dockerfile`).
-# Секреты (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN, URSA_AUTH_SECRET) в образ не попадают: только в настройках Dokploy.
+# Ursa App (platform): TanStack Start on Bun. Root Dockerfile is for the frozen prototype — leave untouched.
+# Builds from platform/ (Dokploy build path: `platform`, Dockerfile: `Dockerfile`).
+# Secrets (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN, URSA_AUTH_SECRET) stay out of the image (Dokploy env only).
 #
-# Версия Bun — единственный источник правды: .bun-version. Dockerfile сам файл не читает
-# (Dokploy без --build-arg), поэтому дефолт ARG должен совпадать; CI падает при расхождении.
+# Bun version source of truth: .bun-version. Dockerfile cannot read that file directly
+# (Dokploy runs without --build-arg), so ARG default must stay in sync; CI fails on mismatch.
 
 ARG BUN_VERSION=1.4.5
 FROM oven/bun:${BUN_VERSION}-alpine AS build
@@ -25,5 +25,5 @@ COPY prod ./prod
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:3000/healthz || exit 1
-# Сначала миграции, потом сервер: если база недоступна, контейнер падает и это видно в логах Dokploy.
+# Run migrations before server start: if DB is unreachable, the container fails loudly in Dokploy logs.
 CMD ["sh", "-c", "bun prod/migrate.ts && exec bun prod/server.ts"]

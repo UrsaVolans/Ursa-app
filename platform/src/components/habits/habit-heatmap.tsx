@@ -1,5 +1,5 @@
-// Тепловая карта привычки (11.4): год как у GitHub (53 недели × 7 дней) и месяцы крупными клетками,
-// листаются пальцем; тап по клетке месяца отмечает день задним числом.
+// Habit heat map (11.4): GitHub-style year grid (53 weeks × 7 days) and swipeable month cards;
+// tapping a cell in the month grid toggles or logs check-ins retroactively.
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Card } from "~/components/ui/card";
@@ -22,12 +22,12 @@ type Marks = ReadonlyMap<string, HabitMarkRecord>;
 
 const OFF: HabitCell = { state: "off", share: 0 };
 
-/** Заливка клетки: цвет привычки (--hc на карте) с долей --hf. */
+/** Cell fill using habit color (--hc on map) scaled by --hf opacity. */
 const fillStyle = (c: HabitCell) => ({ ["--hf" as string]: `${heatPercent(c)}%` });
 
 const monthShort = (month: string) => MONTHS[Number(month.slice(5)) - 1]!.slice(0, 3).toLowerCase();
 
-/** Год: столбцы — недели с понедельника, последняя — текущая; будущие дни не рисуются. */
+/** Year grid: columns are Monday-first weeks ending with current week; future days omitted. */
 export function HeatYear({
   habit,
   marks,
@@ -44,7 +44,7 @@ export function HeatYear({
   }, [habit, weeks, marks, todayDay]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Как у GitHub: открывается на сегодняшней неделе (справа)
+  // Matching GitHub: open scrolled to today's week on the right
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollLeft = el.scrollWidth;
@@ -91,7 +91,7 @@ export function HeatYear({
   );
 }
 
-/** Месяцы: по слайду на месяц, листаются пальцем (scroll-snap); открывается текущий. */
+/** Month carousel: one slide per month using scroll-snap, opening on current month. */
 export function HeatMonths({
   habit,
   marks,
@@ -103,7 +103,7 @@ export function HeatMonths({
   marks: Marks;
   months: string[];
   todayDay: Day;
-  /** Тап по прошедшему дню или сегодня, если он по расписанию. */
+  /** Tap on today or a scheduled past day. */
   onTap?: (day: Day) => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -111,7 +111,7 @@ export function HeatMonths({
     () => habitCellMap(habit, months.flatMap(monthDays), marks, todayDay),
     [habit, months, marks, todayDay],
   );
-  // Открывается на текущем месяце — только при открытии, дальше листает сама
+  // Initialize scroll offset to current month on mount only, then let user swipe freely
   const openAt = useRef(Math.max(0, months.indexOf(monthOf(todayDay))));
   useLayoutEffect(() => {
     const el = scrollRef.current;
