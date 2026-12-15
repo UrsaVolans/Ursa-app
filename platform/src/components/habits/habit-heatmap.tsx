@@ -57,7 +57,7 @@ export function HeatYear({
           <span key={n}>{i % 2 === 0 && i < 6 ? n : ""}</span>
         ))}
       </div>
-      <div ref={scrollRef} data-slot="hy-scroll" role="img" aria-label="Отметки за год">
+      <div ref={scrollRef} data-slot="hy-scroll" role="img" aria-label="Marks for the year">
         <div data-slot="hy-months" aria-hidden="true">
           {weeks.map((w, i) => {
             const end = addDays(w, 6);
@@ -134,7 +134,7 @@ export function HeatMonths({
               <div data-slot="hm-head">
                 <Round
                   size="m"
-                  aria-label="Предыдущий месяц"
+                  aria-label="Previous month"
                   disabled={i === 0}
                   onClick={() => flip(-1)}
                 >
@@ -143,7 +143,7 @@ export function HeatMonths({
                 <h3>{monthTitle(m)}</h3>
                 <Round
                   size="m"
-                  aria-label="Следующий месяц"
+                  aria-label="Next month"
                   disabled={i === months.length - 1}
                   onClick={() => flip(1)}
                 >
@@ -195,7 +195,7 @@ function monthTitle(month: string) {
 
 function cellLabel(h: HabitRecord, d: Day, c: HabitCell, marks: Marks, todayDay: Day) {
   const date = dayLabel(d, todayDay);
-  if (c.state === "off") return `${date}: не по расписанию`;
+  if (c.state === "off") return `${date}: not scheduled`;
   if (c.state === "future") return date;
   return `${date}: ${habitCount(h, d, marks)}`;
 }

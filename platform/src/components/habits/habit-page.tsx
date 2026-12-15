@@ -27,9 +27,9 @@ import { HEAT_VIEW_DEFAULT, type HeatView, readHeatView, writeHeatView } from "~
 import type { BoardHabit } from "~/lib/today-board";
 
 const VIEWS: { value: HeatView; label: string }[] = [
-  { value: "year", label: "Год" },
-  { value: "month", label: "Месяц" },
-  { value: "both", label: "Оба" },
+  { value: "year", label: "Year" },
+  { value: "month", label: "Month" },
+  { value: "both", label: "Both" },
 ];
 
 export function HabitPage({ habitId }: { habitId: string }) {
@@ -84,13 +84,13 @@ export function HabitPage({ habitId }: { habitId: string }) {
 
   const head = (settings: boolean) => (
     <div data-slot="phead">
-      <Round aria-label="Назад" onClick={goBack}>
+      <Round aria-label="Back" onClick={goBack}>
         <Icon name="back" stroke={2} />
       </Round>
       <span data-slot="phtitle" />
       {settings ? (
         <Round
-          aria-label="Настройки привычки"
+          aria-label="Habit settings"
           onClick={() => setSheet({ mode: "edit", habitId, day: nowDay })}
         >
           <Icon name="more" size={20} />
@@ -102,7 +102,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
   if (!habit || !stats) {
     // Missing habit (deleted or invalid ID) — render header with Back button matching Project screen.
     return (
-      <section aria-label="Привычка">
+      <section aria-label="Habit">
         <CloudNotice colls={["habits", "habitMarks"]} />
         {head(false)}
       </section>
@@ -120,7 +120,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
 
   const tapDay = (day: string) => {
     if (!actions.cloud.ok) {
-      toast(`Облако не на связи (${actions.cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud offline (${actions.cloud.reason}) — not saving`);
       return;
     }
     // Yes/No and Quit Yes/No toggle immediately on tap like on Today;
@@ -131,7 +131,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
 
   return (
     <section
-      aria-label="Привычка"
+      aria-label="Habit"
       data-habit-page
       style={{ ["--hc" as string]: habit.color }}
       className={habit.archived ? "is-archived" : undefined}
@@ -146,7 +146,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
             <Icon name="repeat" size={22} stroke={2.2} />
           </span>
           <div data-slot="pjmeta">
-            <h2>{habit.title.trim() || "Без названия"}</h2>
+            <h2>{habit.title.trim() || "Untitled"}</h2>
             {spheres.length ? (
               <span data-slot="pjsph">
                 {/* Matching Project screen: first sphere dot → name (+N) → remaining dots */}
@@ -159,33 +159,33 @@ export function HabitPage({ habitId }: { habitId: string }) {
             ) : null}
             {project ? (
               <Link to="/projects/$projectId" params={{ projectId: project.id }} data-slot="hpproj">
-                {project.title.trim() || "Без названия"}
+                {project.title.trim() || "Untitled"}
               </Link>
             ) : null}
           </div>
-          {habit.archived ? <span data-slot="hparch">В архиве</span> : null}
+          {habit.archived ? <span data-slot="hparch">Archived</span> : null}
         </div>
       </div>
 
       <div data-slot="panel">
         <div data-slot="hpstats">
           <div data-slot="hpstreak">
-            <small>Серия</small>
+            <small>Streak</small>
             <b>{streakMain}</b>
             <span>· {streakBest}</span>
           </div>
           <div data-slot="hpweek">
-            <small>За неделю</small>
+            <small>This week</small>
             <b>{periodText(stats.week)}</b>
           </div>
           <div data-slot="hpmonth">
-            <small>За месяц</small>
+            <small>This month</small>
             <b>{periodText(stats.month)}</b>
           </div>
         </div>
 
         <div data-slot="hpheat">
-          <Segmented label="Вид тепловой карты" options={VIEWS} value={view} onChange={setView} />
+          <Segmented label="Heat map view" options={VIEWS} value={view} onChange={setView} />
           {view !== "month" ? <HeatYear habit={habit} marks={marks} todayDay={nowDay} /> : null}
           {view !== "year" ? (
             <HeatMonths

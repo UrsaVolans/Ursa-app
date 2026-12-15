@@ -45,20 +45,20 @@ function Habits() {
   // Restore is equivalent to disabling "В архив" (Archive) in the sheet.
   const restore = (h: HabitRecord) => {
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud offline (${cloud.reason}) — not saving`);
       return;
     }
     save({ id: h.id, ...habitArchiveFields(h, false, h.startDate) });
-    toast("Привычка вернулась из архива");
+    toast("Habit restored from archive");
   };
 
   return (
-    <section aria-label="Все привычки">
+    <section aria-label="All habits">
       <CloudNotice colls={["habits", "projects"]} />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">
-          <Round asChild aria-label="Назад">
+          <Round asChild aria-label="Back">
             {/* Direct URL visit falls back to a plain link to Today */}
             <Link
               to="/"
@@ -71,7 +71,7 @@ function Habits() {
               <Icon name="back" stroke={2} />
             </Link>
           </Round>
-          <h1>Все привычки</h1>
+          <h1>All habits</h1>
         </div>
       </div>
       <div data-slot="panel">
