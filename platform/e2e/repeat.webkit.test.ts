@@ -1,14 +1,15 @@
-// #84: task recurrence. "…" → "Повторять" → "Каждый день"; skipped occurrence dims without carrying over;
+// #84: task recurrence. "…" -> Repeat -> Every day; skipped occurrence dims without carrying over;
 // backdated mark; editing changes future occurrences only; a single occurrence can be moved to tomorrow.
 // WebKit, 390 px, fictitious data. Days are relative to actual today (day starts at 4:00).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
+import { copy } from "./support/copy";
 import { signIn as sessionSignIn } from "./support/session";
 
 const STAMP = Date.now().toString(36);
-const TITLE = `Выдуманные витамины ${STAMP}`;
-const RENAMED = `Выдуманные витамины утром ${STAMP}`;
+const TITLE = `Dummy vitamins ${STAMP}`;
+const RENAMED = `Dummy vitamins morning ${STAMP}`;
 
 const T = today();
 const D2 = addDays(T, -2);
@@ -69,7 +70,7 @@ async function openCard(title: string) {
 async function moreMenu(item: string) {
   await page
     .locator('[data-slot="task-ed"]')
-    .getByRole("button", { name: "Ещё", exact: true })
+    .getByRole("button", { name: copy.common.more, exact: true })
     .tap();
   await page.getByRole("menuitem", { name: item }).tap();
 }
@@ -86,31 +87,35 @@ test("task becomes recurring: … → Repeat → Every day", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByPlaceholder("Что сделать?").fill(TITLE);
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(TITLE);
   await page.locator('[data-slot="date-input"]').fill(D2);
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
 
   await selectDay(D2);
   await openCard(TITLE);
-  await moreMenu("Повторять");
-  await page.getByRole("heading", { name: "Повторять задачу" }).waitFor();
-  await page.getByRole("radio", { name: "Каждый день" }).tap();
-  expect(await page.getByRole("radio", { name: "Каждый день" }).getAttribute("aria-checked")).toBe(
-    "true",
-  );
+  await moreMenu(copy.taskSheet.menu.repeat);
+  await page.getByRole("heading", { name: copy.repeat.sheetTitle }).waitFor();
+  await page.getByRole("radio", { name: copy.repeat.presets.everyDay }).tap();
+  expect(
+    await page
+      .getByRole("radio", { name: copy.repeat.presets.everyDay })
+      .getAttribute("aria-checked"),
+  ).toBe("true");
   await shot("repeat-sheet");
   if (process.env.E2E_SHOTS) {
-    await page.getByRole("radio", { name: "Настроить…" }).tap();
-    await page.getByRole("button", { name: "Недели" }).tap();
+    await page.getByRole("radio", { name: copy.repeat.presets.custom }).tap();
+    await page.getByRole("button", { name: copy.repeat.units.weeks }).tap();
     await shot("repeat-custom");
-    await page.getByRole("radio", { name: "Каждый день" }).tap();
+    await page.getByRole("radio", { name: copy.repeat.presets.everyDay }).tap();
   }
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
   // Back in the task sheet: recurrence label replaces dates.
-  await page.getByRole("button", { name: "Повтор: Каждый день" }).waitFor();
+  await page
+    .getByRole("button", { name: copy.taskSheet.repeatChip(copy.repeat.presets.everyDay) })
+    .waitFor();
   await shot("task-sheet-repeat");
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
 
   await cards(TITLE).first().locator('[data-slot="trep"]').waitFor();
@@ -166,8 +171,8 @@ test("edit changes future occurrences only: past and done ones stay intact", asy
   await openCard(TITLE);
   // Series dates are not edited — recurrence label appears instead.
   expect(await page.locator('[data-slot="date-input"]').isVisible()).toBe(false);
-  await page.getByPlaceholder("Что сделать?").fill(RENAMED);
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(RENAMED);
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
   await cards(RENAMED).first().waitFor();
 
@@ -187,7 +192,7 @@ test("edit changes future occurrences only: past and done ones stay intact", asy
 test("single occurrence can move to tomorrow: leaves today, becomes one-off tomorrow", async () => {
   await selectDay(T);
   await openCard(RENAMED);
-  await moreMenu("Перенести этот раз на завтра");
+  await moreMenu(copy.taskSheet.menu.moveThisOccurrenceTomorrow);
   await sheetClosed();
   await page.waitForLoadState("networkidle");
   expect(await cards(RENAMED).count()).toBe(0);

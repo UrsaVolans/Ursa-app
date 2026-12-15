@@ -1,14 +1,19 @@
-// #48: day notes — "Заметка" in "+" beside "Дело / Привычка", "Заметки дня" block below day total.
+// #48: day notes — Note in "+" beside Task / Habit, Day notes block below day total.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, clockTime, today } from "../src/lib/dates";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
-// Distinct wording so it does not collide with other test files (which use "заметка" for task notes).
-const TEXT = "Выдуманная запись дня e2e";
-const EDITED = "Выдуманная запись дня e2e, поправлено";
-const TOMORROW_TEXT = "Выдуманная запись на завтра e2e";
+// Distinct wording so it does not collide with other test files (which use "note" for task notes).
+const TEXT = "Dummy day log e2e";
+const EDITED = "Dummy day log e2e, edited";
+const TOMORROW_TEXT = "Dummy tomorrow day log e2e";
+const DRAFT_TITLE = "Dummy draft e2e";
+const TASK_BESIDE_NOTES = "Dummy task beside notes e2e";
+const MULTILINE_FIRST = "Dummy first line e2e";
+const MULTILINE_NOTE = `${MULTILINE_FIRST}\nand continuation`;
 
 let browser: Browser;
 let page: Page;
@@ -26,20 +31,23 @@ async function sheetClosed() {
 }
 
 const kind = (name: string) =>
-  page.getByRole("group", { name: "Что создать" }).getByRole("button", { name, exact: true });
+  page.getByRole("group", { name: copy.taskSheet.createKindGroup }).getByRole("button", {
+    name,
+    exact: true,
+  });
 const block = () => page.locator('[data-slot="daylogs"]');
 const row = (text: string) =>
   page.locator('[data-slot="daylog"]').filter({
     has: page.locator('[data-slot="daylog-text"]').getByText(text, { exact: true }),
   });
 
-/** "+" in "Утро" → task sheet → "Заметка". */
+/** "+" in morning -> task sheet -> Note. */
 async function openNewNote() {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
   await sheetSettled(taskEd);
-  await kind("Заметка").tap();
+  await kind(copy.taskSheet.kinds.note).tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
@@ -48,8 +56,8 @@ async function openNewNote() {
 
 async function addNote(text: string) {
   const ed = await openNewNote();
-  await ed.getByRole("textbox", { name: "Текст заметки" }).fill(text);
-  await ed.getByRole("button", { name: "Готово", exact: true }).tap();
+  await ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(text);
+  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
   await sheetClosed();
   await row(text).waitFor();
 }
@@ -78,31 +86,37 @@ test("+ has three options: Task / Habit / Note; same in habit sheet", async () =
   await taskEd.waitFor();
   await sheetSettled(taskEd);
   const labels = await page
-    .getByRole("group", { name: "Что создать" })
+    .getByRole("group", { name: copy.taskSheet.createKindGroup })
     .getByRole("button")
     .allTextContents();
-  expect(labels).toEqual(["Дело", "Привычка", "Заметка"]);
-  // Task title carries over into note text, and "Дело" returns to the task sheet.
-  await page.getByPlaceholder("Что сделать?").fill("Выдуманный черновик e2e");
-  await kind("Заметка").tap();
+  expect(labels).toEqual([
+    copy.taskSheet.kinds.task,
+    copy.taskSheet.kinds.habit,
+    copy.taskSheet.kinds.note,
+  ]);
+  // Task title carries over into note text, and Task returns to the task sheet.
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(DRAFT_TITLE);
+  await kind(copy.taskSheet.kinds.note).tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  expect(await ed.getByRole("textbox", { name: "Текст заметки" }).inputValue()).toBe(
-    "Выдуманный черновик e2e",
+  expect(await ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).inputValue()).toBe(
+    DRAFT_TITLE,
   );
-  await kind("Дело").tap();
+  await kind(copy.taskSheet.kinds.task).tap();
   await taskEd.waitFor();
   await sheetSettled(taskEd);
-  expect(await kind("Дело").getAttribute("aria-pressed")).toBe("true");
+  expect(await kind(copy.taskSheet.kinds.task).getAttribute("aria-pressed")).toBe("true");
   // Note text carries back into task title instead of disappearing (#338).
-  expect(await page.getByPlaceholder("Что сделать?").inputValue()).toBe("Выдуманный черновик e2e");
+  expect(await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).inputValue()).toBe(
+    DRAFT_TITLE,
+  );
   // From habit sheet — also switches to note.
-  await kind("Привычка").tap();
+  await kind(copy.taskSheet.kinds.habit).tap();
   const habitEd = page.locator('[data-slot="habit-ed"]');
   await habitEd.waitFor();
   await sheetSettled(habitEd);
-  await kind("Заметка").tap();
+  await kind(copy.taskSheet.kinds.note).tap();
   await ed.waitFor();
   await sheetSettled(ed);
   await page.keyboard.press("Escape");
@@ -117,7 +131,9 @@ test("note saves to selected day with current time and stays out of tasks", asyn
   const after = clockTime();
   const time = await row(TEXT).locator('[data-slot="daylog-time"]').textContent();
   expect([before, after]).toContain(time!);
-  expect(await block().locator('[data-slot="daylogs-title"]').textContent()).toBe("Заметки дня");
+  expect(await block().locator('[data-slot="daylogs-title"]').textContent()).toBe(
+    copy.dayLogs.sectionTitle,
+  );
   // Not in Today groupings: only tasks and habits belong there.
   expect(await page.locator('[data-slot="parts"]').getByText(TEXT).count()).toBe(0);
   // Still there after reload.
@@ -132,7 +148,7 @@ test("tomorrow's note appears only on tomorrow", async () => {
   await page.waitForSelector(`[data-slot="days"] [data-d="${tomorrow}"].sel`);
   expect(await row(TEXT).count()).toBe(0);
   await addNote(TOMORROW_TEXT);
-  await page.getByRole("button", { name: "Сегодня" }).tap();
+  await page.getByRole("button", { name: copy.today.backToToday }).tap();
   await page.waitForSelector('[data-slot="days"] [data-slot="day"].today.sel');
   await row(TEXT).waitFor();
   expect(await row(TOMORROW_TEXT).count()).toBe(0);
@@ -143,12 +159,12 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  // Edit mode has no "Дело / Привычка / Заметка" switch.
-  expect(await page.getByRole("group", { name: "Что создать" }).count()).toBe(0);
-  const box = ed.getByRole("textbox", { name: "Текст заметки" });
+  // Edit mode has no Task / Habit / Note switch.
+  expect(await page.getByRole("group", { name: copy.taskSheet.createKindGroup }).count()).toBe(0);
+  const box = ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel });
   expect(await box.inputValue()).toBe(TEXT);
   await box.fill(EDITED);
-  await ed.getByRole("button", { name: "Готово", exact: true }).tap();
+  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
   await sheetClosed();
   await row(EDITED).waitFor();
   expect(await row(TEXT).count()).toBe(0);
@@ -156,18 +172,18 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   await row(EDITED).tap();
   await ed.waitFor();
   await sheetSettled(ed);
-  await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
-  await page.getByRole("menuitem", { name: "Удалить" }).tap();
+  await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
+  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
   await row(EDITED).waitFor({ state: "detached" });
-  // Deleted immediately without confirmation; "Вернуть" in toast restores the note with the same time.
-  await page.getByRole("button", { name: "Вернуть" }).tap();
+  // Deleted immediately without confirmation; Restore in toast restores the note with the same time.
+  await page.getByRole("button", { name: copy.common.restore }).tap();
   await row(EDITED).waitFor();
 
   await row(EDITED).tap();
   await ed.waitFor();
   await sheetSettled(ed);
-  await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
-  await page.getByRole("menuitem", { name: "Удалить" }).tap();
+  await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
+  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
   await row(EDITED).waitFor({ state: "detached" });
   // No notes left today — block disappears.
   await block().waitFor({ state: "detached" });
@@ -178,61 +194,53 @@ test("task from + still creates normally", async () => {
   const taskEd = page.locator('[data-slot="task-ed"]');
   await taskEd.waitFor();
   await sheetSettled(taskEd);
-  await page.getByPlaceholder("Что сделать?").fill("Выдуманное дело рядом с заметками e2e");
-  await page.getByRole("button", { name: "Готово" }).tap();
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(TASK_BESIDE_NOTES);
+  await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
-  await page
-    .locator('[data-slot="parts"]')
-    .getByText("Выдуманное дело рядом с заметками e2e")
-    .first()
-    .waitFor();
+  await page.locator('[data-slot="parts"]').getByText(TASK_BESIDE_NOTES).first().waitFor();
   expect(await block().count()).toBe(0);
 }, 60_000);
 
 test("Notes filter: day notes only, +, first line, tap opens sheet", async () => {
-  const filters = page.getByRole("group", { name: "Фильтр дел и привычек" });
-  await filters.getByRole("button", { name: "Заметки", exact: true }).tap();
+  const filters = page.getByRole("group", { name: copy.today.filter.groupLabel });
+  await filters.getByRole("button", { name: copy.today.filter.notes, exact: true }).tap();
   const list = page.locator('[data-slot="parts"][data-mode="notes"]');
   await list.waitFor();
   // No tasks or habits, no day total or notes block below it either
   expect(await page.locator('[data-slot="twrap"]').count()).toBe(0);
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
-  await list.getByRole("button", { name: "Новая заметка" }).tap();
+  await list.getByRole("button", { name: copy.dayLogs.newNoteButton }).tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  await ed
-    .getByRole("textbox", { name: "Текст заметки" })
-    .fill("Выдуманная первая строка e2e\nи продолжение");
-  await ed.getByRole("button", { name: "Готово", exact: true }).tap();
+  await ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(MULTILINE_NOTE);
+  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
   await sheetClosed();
-  const note = list
-    .locator('[data-slot="daynote"]')
-    .filter({ hasText: "Выдуманная первая строка" });
+  const note = list.locator('[data-slot="daynote"]').filter({ hasText: MULTILINE_FIRST });
   await note.waitFor();
   expect(await note.locator('[data-slot="daynote-text"]').textContent()).toBe(
-    "Выдуманная первая строка e2e…",
+    `${MULTILINE_FIRST}…`,
   );
   expect(await list.locator('[data-slot="count"]').textContent()).toBe("1");
 
   await note.tap();
   await ed.waitFor();
   await sheetSettled(ed);
-  await ed.getByRole("button", { name: "Ещё", exact: true }).tap();
-  await page.getByRole("menuitem", { name: "Удалить" }).tap();
+  await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
+  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
   await note.waitFor({ state: "detached" });
   await list.locator('[data-slot="nowhint"]').waitFor();
 
-  // Filter persists across tab reload; restore "Все" so other checks start clean
-  await filters.getByRole("button", { name: "Все", exact: true }).tap();
+  // Filter persists across tab reload; restore All so other checks start clean
+  await filters.getByRole("button", { name: copy.today.filter.all, exact: true }).tap();
   await page.locator('[data-slot="parts"]:not([data-mode="notes"])').waitFor();
 }, 60_000);
 
 test("note input is at least 16 px; no page errors", async () => {
   const ed = await openNewNote();
   const size = await ed
-    .getByRole("textbox", { name: "Текст заметки" })
+    .getByRole("textbox", { name: copy.dayLogs.textInputLabel })
     .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(size).toBeGreaterThanOrEqual(16);
   await page.keyboard.press("Escape");
