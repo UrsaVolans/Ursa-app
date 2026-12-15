@@ -15,8 +15,6 @@ const ALLOWLIST = new Set([
   "diary.webkit.test.ts",
   "milestones.webkit.test.ts",
   "project-notes.webkit.test.ts",
-  "project-screen.webkit.test.ts",
-  "projects.webkit.test.ts",
   "run.ts",
   "sphere-dash.webkit.test.ts",
   "sphere-icons.webkit.test.ts",

@@ -3,9 +3,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { currentYear } from "../src/lib/projects";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
+const LONG_PROJECT_TITLE =
+  "Dummy very long project title for checking single-line overflow clipping on phone";
 
 let browser: Browser;
 let page: Page;
@@ -23,7 +26,7 @@ beforeAll(async () => {
   await signIn(page);
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
   await page.locator('[data-slot="yrs"] button[aria-pressed="true"]').waitFor();
 }, 60_000);
 
@@ -32,23 +35,26 @@ afterAll(async () => {
 });
 
 test("header, views, active project from seed", async () => {
-  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Проекты");
-  expect(await page.getByRole("button", { name: "Крупные карточки" }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: "Сетка в две колонки" }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: "Добавить проект" }).count()).toBe(1);
-  await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).waitFor();
+  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.nav.projects);
+  expect(await page.getByRole("button", { name: copy.projects.views.large }).count()).toBe(1);
+  expect(await page.getByRole("button", { name: copy.projects.views.grid }).count()).toBe(1);
+  expect(await page.getByRole("button", { name: copy.projects.addButton }).count()).toBe(1);
+  await page
+    .locator("[data-project-card]")
+    .filter({ hasText: copy.seed.projects.garden })
+    .waitFor();
 }, 30_000);
 
 test("card shows same time and task count as project screen (#256)", async () => {
   const nums = page
     .locator("[data-project-card]")
-    .filter({ hasText: "Огород на балконе" })
+    .filter({ hasText: copy.seed.projects.garden })
     .locator(".pnums em");
   // Minutes arrive in a separate request: wait until time replaces "--".
   await nums.first().filter({ hasText: /\d/ }).waitFor();
   const [time, done] = await nums.allTextContents();
 
-  await page.locator("[data-project-card]").filter({ hasText: "Огород на балконе" }).click();
+  await page.locator("[data-project-card]").filter({ hasText: copy.seed.projects.garden }).click();
   const stats = page.locator('[data-slot="pjstats"] b');
   await stats.first().filter({ hasText: /\d/ }).waitFor();
   expect((await stats.allTextContents()).slice(0, 2)).toEqual([time!, done!]);
@@ -59,9 +65,9 @@ test("card shows same time and task count as project screen (#256)", async () =>
 }, 30_000);
 
 test("view switcher: large ↔ grid", async () => {
-  await page.getByRole("button", { name: "Сетка в две колонки" }).click();
+  await page.getByRole("button", { name: copy.projects.views.grid }).click();
   expect(await page.locator('[data-slot="pgrid"] [data-project-card]').count()).toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Крупные карточки" }).click();
+  await page.getByRole("button", { name: copy.projects.views.large }).click();
   expect(await page.locator('[data-slot="plist"] [data-project-card]').count()).toBeGreaterThan(0);
 }, 30_000);
 
@@ -86,7 +92,7 @@ test("month strip does not jump when changing year (#77)", async () => {
   expect(Math.abs(after.height - before.height)).toBeLessThan(1.5);
 
   // Back to current year
-  await page.getByRole("button", { name: "Текущий год" }).click();
+  await page.getByRole("button", { name: copy.projects.currentYearButton }).click();
   await page.waitForTimeout(400);
 }, 30_000);
 
@@ -111,13 +117,17 @@ test("outermost visible years fit completely inside the strip (#89)", async () =
 }, 30_000);
 
 test("add project opens New project sheet", async () => {
-  await page.getByRole("button", { name: "Добавить проект" }).click();
-  await page.getByRole("heading", { level: 3, name: "Новый проект", exact: true }).waitFor();
-  expect(await page.getByPlaceholder("Название проекта").count()).toBe(1);
-  await page.getByRole("button", { name: "Закрыть" }).click();
-  await page.getByRole("heading", { level: 3, name: "Новый проект", exact: true }).waitFor({
-    state: "hidden",
-  });
+  await page.getByRole("button", { name: copy.projects.addButton }).click();
+  await page
+    .getByRole("heading", { level: 3, name: copy.projects.sheet.newTitle, exact: true })
+    .waitFor();
+  expect(await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).count()).toBe(1);
+  await page.getByRole("button", { name: copy.common.close }).click();
+  await page
+    .getByRole("heading", { level: 3, name: copy.projects.sheet.newTitle, exact: true })
+    .waitFor({
+      state: "hidden",
+    });
 }, 30_000);
 
 test("compact project card view toggles via variant without breaking rows", async () => {
@@ -126,41 +136,43 @@ test("compact project card view toggles via variant without breaking rows", asyn
   await page.evaluate(() => localStorage.removeItem("lifeapp.v.projectCards"));
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Настройки" }).click();
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
   const settings = page.locator('[data-slot="sheet"][data-state="open"]');
   const variant = settings.locator('[data-variant="projectCards"]');
   await variant.waitFor();
   expect(
     await variant
-      .getByRole("button", { name: "Как сейчас", exact: true })
+      .getByRole("button", { name: copy.variants.projectCards.tab, exact: true })
       .getAttribute("aria-pressed"),
   ).toBe("true");
 
-  await settings.getByRole("button", { name: "Закрыть" }).click();
+  await settings.getByRole("button", { name: copy.common.close }).click();
   await settings.waitFor({ state: "hidden" });
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
   expect(await page.locator('[data-slot="pcard"].compact').count()).toBe(0);
-  expect(await page.getByRole("group", { name: "Вид списка" }).count()).toBe(1);
+  expect(await page.getByRole("group", { name: copy.projects.views.groupLabel }).count()).toBe(1);
 
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Настройки" }).click();
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
   const settingsForCompact = page.locator('[data-slot="sheet"][data-state="open"]');
   const compactVariant = settingsForCompact.locator('[data-variant="projectCards"]');
   await compactVariant.waitFor();
-  await compactVariant.getByRole("button", { name: "Компактные", exact: true }).click();
-  await settingsForCompact.getByRole("button", { name: "Закрыть" }).click();
+  await compactVariant
+    .getByRole("button", { name: copy.variants.projectCards.compact, exact: true })
+    .click();
+  await settingsForCompact.getByRole("button", { name: copy.common.close }).click();
   await settingsForCompact.waitFor({ state: "hidden" });
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  expect(await page.getByRole("group", { name: "Вид списка" }).count()).toBe(0);
+  expect(await page.getByRole("group", { name: copy.projects.views.groupLabel }).count()).toBe(0);
 
   const cards = page.locator('[data-slot="pcard"][data-card-variant="compact"]');
   await cards.first().waitFor();
   expect(await page.locator('[data-slot="pgrid"]').count()).toBe(0);
-  const card = cards.filter({ hasText: "Огород на балконе" }).first();
+  const card = cards.filter({ hasText: copy.seed.projects.garden }).first();
   await card.waitFor();
   for (const slot of [
     "pcard-compact-top",
@@ -171,12 +183,14 @@ test("compact project card view toggles via variant without breaking rows", asyn
     expect(await card.locator(`[data-slot="${slot}"]`).count()).toBe(1);
   }
   expect(await card.locator('[data-slot="pcard-compact-meta"]').textContent()).toContain(
-    "осталось",
+    copy.projects.card.remainingPrefix,
   );
   expect(await card.locator('[data-slot="pcard-compact-count"]').textContent()).toMatch(
     /\d+ \/ \d+/,
   );
-  expect(await card.locator('[data-slot="pcard-compact-dates"]').textContent()).toContain("Старт:");
+  expect(await card.locator('[data-slot="pcard-compact-dates"]').textContent()).toContain(
+    copy.projects.card.startPrefix,
+  );
   const geometry = await card.evaluate((el) => {
     const title = el.querySelector('[data-slot="pcard-compact-title"]')!.getBoundingClientRect();
     const ring = el.querySelector('[data-slot="pcard-compact-ring"]')!.getBoundingClientRect();
@@ -194,10 +208,10 @@ test("compact project card view toggles via variant without breaking rows", asyn
   expect(geometry.width).toBe(348);
   expect(geometry.titleRight).toBeLessThan(geometry.ringLeft);
   expect(geometry.countRight).toBeLessThanOrEqual(geometry.cardRight);
-  const longGeometry = await card.evaluate((el) => {
+  const longGeometry = await card.evaluate((el, longTitle) => {
     const title = el.querySelector('[data-slot="pcard-compact-title"]')!;
     const original = title.textContent;
-    title.textContent = "Очень длинное выдуманное название проекта для проверки ряда на телефоне";
+    title.textContent = longTitle;
     const titleBox = title.getBoundingClientRect();
     const ringBox = el.querySelector('[data-slot="pcard-compact-ring"]')!.getBoundingClientRect();
     const style = getComputedStyle(title);
@@ -208,7 +222,7 @@ test("compact project card view toggles via variant without breaking rows", asyn
       whiteSpace: style.whiteSpace,
       overflow: style.overflow,
     };
-  });
+  }, LONG_PROJECT_TITLE);
   expect(longGeometry.titleRight).toBeLessThan(longGeometry.ringLeft);
   expect(longGeometry.whiteSpace).toBe("nowrap");
   expect(longGeometry.overflow).toBe("hidden");

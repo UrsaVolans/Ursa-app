@@ -189,8 +189,52 @@ export const copy = {
     menu: {
       repeat: "Повторять",
       moveThisOccurrenceTomorrow: "Перенести этот раз на завтра",
+      removeFromNextStep: "Убрать из следующего шага",
     },
     repeatChip: (label: string) => `Повтор: ${label}`,
+  },
+  projects: {
+    addButton: "Добавить проект",
+    currentYearButton: "Текущий год",
+    views: {
+      groupLabel: "Вид списка",
+      large: "Крупные карточки",
+      grid: "Сетка в две колонки",
+    },
+    statuses: {
+      active: "В процессе",
+      frozen: "Заморожен",
+      done: "Завершён",
+      closed: "Закрыт",
+      cancelled: "Отменён",
+    },
+    sections: {
+      frozen: "Заморожены",
+      done: "Завершены",
+      closed: "Закрыты",
+      cancelled: "Отменены",
+    },
+    card: {
+      remainingPrefix: "осталось",
+      startPrefix: "Старт:",
+    },
+    sheet: {
+      newTitle: "Новый проект",
+      titlePlaceholder: "Название проекта",
+    },
+    screen: {
+      chooseNextStep: "Выбери следующий шаг",
+      addTask: "Добавить задачу",
+      completedSection: "ЗАВЕРШЕНО",
+      habitsStub: "Появятся вместе с привычками",
+      actions: {
+        complete: "Завершить проект",
+        completeLabel: "Завершить",
+        freeze: "Заморозить",
+        close: "Закрыть проект",
+        cancel: "Отменить",
+      },
+    },
   },
   repeat: {
     sheetTitle: "Повторять задачу",
@@ -233,6 +277,10 @@ export const copy = {
       icon: "Б · значок",
       noteButton: "Заметка",
     },
+    projectCards: {
+      tab: "Как сейчас",
+      compact: "Компактные",
+    },
   },
   feedback: {
     title: "Идея или баг",
@@ -261,6 +309,7 @@ export const copy = {
     },
     projects: {
       garden: "Огород на балконе",
+      gardenVision: "Свежая зелень к лету",
       course: "Курс акварели",
     },
     tasks: {
