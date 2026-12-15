@@ -57,7 +57,7 @@ async function writeToday(text: string) {
   await sheetSettled(form);
   await form.getByRole("textbox", { name: copy.diary.entryField }).fill(text);
   const saved = diarySaved();
-  await form.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await form.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await form.waitFor({ state: "detached", timeout: 15_000 });
   expect((await saved).ok()).toBe(true);
   await page.waitForFunction(
@@ -171,11 +171,11 @@ test("heart toggles on and off, persists after reload", async () => {
 
 test("delete from … restores empty card; new entry on same day saves", async () => {
   await todayCard().getByRole("button", { name: copy.diary.entryActions }).click();
-  await page.getByRole("menuitem", { name: copy.common.delete }).click();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
   const removed = diarySaved();
   await page
     .getByRole("alertdialog")
-    .getByRole("button", { name: copy.common.delete, exact: true })
+    .getByRole("button", { name: copy.forms.delete, exact: true })
     .click();
   expect((await removed).ok()).toBe(true);
   await page.waitForFunction(

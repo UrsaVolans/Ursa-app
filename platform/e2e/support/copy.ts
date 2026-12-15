@@ -25,7 +25,7 @@ export const copy = {
     restore: "Restore",
     more: "More",
   },
-  // Save and Delete on the task, habit, and day-note sheets. Other screens still use common.save / common.delete.
+  // Save and Delete on the task, habit, day-note, and diary sheets. common.save / common.delete stay for legacy tests.
   forms: {
     save: "Save",
     delete: "Delete",
@@ -145,9 +145,14 @@ export const copy = {
     },
   },
   menu: {
-    title: "Меню",
-    habits: "Привычки",
-    inbox: "Входящие",
+    title: "Menu",
+    habits: "Habits",
+    inbox: "Inbox",
+    soon: "Soon",
+    purchases: "Purchases",
+    events: "Events",
+    medicine: "Medicine",
+    diary: "Diary",
   },
   habits: {
     allTitle: "All habits",
@@ -334,12 +339,13 @@ export const copy = {
     textInputLabel: "Note text",
   },
   diary: {
-    title: "Дневник",
-    todayLabel: "Сегодня",
-    favoriteDay: "Любимый день",
-    entryField: "Запись дня",
-    entryActions: "Действия с записью",
-    emptyYear: (year: string) => `В ${year} году записей нет`,
+    title: "Diary",
+    todayLabel: "Today",
+    favoriteDay: "Favorite day",
+    entryField: "Day entry",
+    entryActions: "Entry actions",
+    edit: "Edit",
+    emptyYear: (year: string) => `No entries in ${year}.`,
   },
   settings: {
     openButton: "Settings",

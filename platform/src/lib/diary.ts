@@ -3,11 +3,11 @@ import { type Day, today } from "./dates";
 
 /** Random prompt shown in an empty entry (the owner will refine them). */
 export const DIARY_HINTS = [
-  "Как прошёл день?",
-  "Что запомнилось сегодня?",
-  "Что сегодня было важным?",
-  "Что хочется сохранить из этого дня?",
-  "Как ты сегодня?",
+  "How was your day?",
+  "What do you want to remember from today?",
+  "What mattered today?",
+  "What do you want to keep from this day?",
+  "How are you today?",
 ] as const;
 
 export function randomHint(rand: () => number = Math.random): string {

@@ -17,7 +17,10 @@ import { dayLabel } from "~/lib/format";
 
 type Entry = Row<"diary">;
 
-const dateText = (day: Day, now: Day) => (day === now ? "Сегодня" : dayLabel(day, now));
+const dateText = (day: Day, now: Day) => (day === now ? "Today" : dayLabel(day, now));
+
+const deleteConfirmTitle = (day: Day, now: Day) =>
+  `Delete entry for ${day === now ? "today" : dayLabel(day, now)}?`;
 
 // Picked once per page load in browser only (SSR has no random hint to avoid hydration mismatch).
 let pickedHint: string | null = null;
@@ -46,14 +49,14 @@ export function DiaryFeed({ year }: { year: number }) {
 
   const remove = async (item: DiaryItem<Entry>) => {
     const yes = await confirm({
-      title: `Удалить запись за ${item.day === now ? "сегодня" : dayLabel(item.day, now)}?`,
-      text: "Запись уйдёт из дневника. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
+      title: deleteConfirmTitle(item.day, now),
+      text: "The entry will be removed from the diary. You can restore it from a backup or file.",
+      yes: "Delete",
       danger: true,
     });
     if (!yes) return;
     records.remove(item.day);
-    toast("Запись удалена");
+    toast("Entry deleted");
   };
 
   const editItem = editing ? feed.find((i) => i.day === editing) : undefined;
@@ -74,7 +77,7 @@ export function DiaryFeed({ year }: { year: number }) {
             />
           ))
         ) : (
-          <p data-slot="soon">В {year} году записей нет</p>
+          <p data-slot="soon">No entries in {year}.</p>
         )}
       </div>
 
@@ -125,7 +128,7 @@ function DiaryCard({
         <button
           type="button"
           data-slot="diary-fav"
-          aria-label="Любимый день"
+          aria-label="Favorite day"
           aria-pressed={fav}
           onClick={onFav}
         >
@@ -137,19 +140,19 @@ function DiaryCard({
               <Round
                 size="m"
                 className="diary-more bg-transparent shadow-none aria-expanded:bg-transparent aria-expanded:text-ink3"
-                aria-label="Действия с записью"
+                aria-label="Entry actions"
               >
                 <Icon name="moreThin" size={20} stroke={2} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="Действия с записью" size="s" className="w-mspop-w">
+            <MenuContent label="Entry actions" size="s" className="w-mspop-w">
               <MenuItem onSelect={onOpen}>
                 <Icon name="edit" size={20} />
-                <span>Изменить</span>
+                <span>Edit</span>
               </MenuItem>
               <MenuItem danger onSelect={onDelete}>
                 <Icon name="trash" size={20} />
-                <span>Удалить</span>
+                <span>Delete</span>
               </MenuItem>
             </MenuContent>
           </Menu>
@@ -186,14 +189,14 @@ function DiaryForm({
       }}
     >
       <Textarea
-        aria-label="Запись дня"
+        aria-label="Day entry"
         rows={8}
         placeholder={hint}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
       <div className="mt-sp-6">
-        <Button type="submit">Сохранить</Button>
+        <Button type="submit">Save</Button>
       </div>
     </form>
   );

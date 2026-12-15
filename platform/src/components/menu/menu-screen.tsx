@@ -27,12 +27,12 @@ type MenuTile =
     };
 
 const TILES: MenuTile[] = [
-  { id: "habits", label: "Привычки", icon: { kind: "ui", name: "repeat" }, action: "habits" },
-  { id: "inbox", label: "Входящие", icon: { kind: "ui", name: "inbox" }, action: "inbox" },
-  { id: "purchases", label: "Покупки", icon: { kind: "pick", name: "cart" }, soon: true },
-  { id: "events", label: "События", icon: { kind: "pick", name: "calendar" }, soon: true },
-  { id: "medicine", label: "Медицина", icon: { kind: "pick", name: "pill" }, soon: true },
-  { id: "diary", label: "Дневник", icon: { kind: "ui", name: "diary" }, soon: true },
+  { id: "habits", label: "Habits", icon: { kind: "ui", name: "repeat" }, action: "habits" },
+  { id: "inbox", label: "Inbox", icon: { kind: "ui", name: "inbox" }, action: "inbox" },
+  { id: "purchases", label: "Purchases", icon: { kind: "pick", name: "cart" }, soon: true },
+  { id: "events", label: "Events", icon: { kind: "pick", name: "calendar" }, soon: true },
+  { id: "medicine", label: "Medicine", icon: { kind: "pick", name: "pill" }, soon: true },
+  { id: "diary", label: "Diary", icon: { kind: "ui", name: "diary" }, soon: true },
 ];
 
 const TILE_LOOK =
@@ -63,11 +63,11 @@ export function MenuScreen() {
   };
 
   return (
-    <section aria-label="Меню">
+    <section aria-label="Menu">
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in theme A */}
       <div data-slot="sky">
         <div data-slot="top">
-          <h1>Меню</h1>
+          <h1>Menu</h1>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export function MenuScreen() {
                 >
                   {tile.label}
                 </span>
-                {"soon" in tile ? <span className="text-small font-semibold">скоро</span> : null}
+                {"soon" in tile ? <span className="text-small font-semibold">Soon</span> : null}
               </>
             );
 
