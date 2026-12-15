@@ -22,7 +22,7 @@ describe("linkParse", () => {
 
 describe("linkAutoTitle", () => {
   test("web link displays domain name", () => {
-    expect(title("https://github.com/UrsaVolans")).toBe("GitHub");
+    expect(title("https://github.com/example")).toBe("GitHub");
     expect(title("https://www.my-cool_site.co.uk/x")).toBe("My Cool Site");
     expect(title("ya.ru")).toBe("Ya");
   });

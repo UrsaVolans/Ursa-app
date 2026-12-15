@@ -39,7 +39,7 @@ export function loginGuard(): LoginGuard {
   return holder.__ursaLoginGuard;
 }
 
-// Client IP: behind Dokploy proxy (Traefik), the last entry in X-Forwarded-For is appended
+// Client IP: behind a reverse proxy, the last entry in X-Forwarded-For is appended
 // by the proxy and cannot be spoofed, whereas earlier entries are client-controlled.
 export function clientIp(request: Request): string {
   const xf = request.headers.get("x-forwarded-for");

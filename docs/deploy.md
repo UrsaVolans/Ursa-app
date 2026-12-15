@@ -1,68 +1,115 @@
-# Deploying the New Version to Dokploy
+# Deploying Ursa App
 
-This is task P6 ([#176](../../../issues/176)). Decision of 2026-12-09: there is no temporary address. The new version goes **directly to `ursa.sansart.me`**, and the prototype is first saved to the owner's computer and then **stopped (not deleted)**. Order and reasons: [tech-plan.md](tech-plan.md), section 6.
+This guide covers deploying the production application from `platform/` using Docker, PostgreSQL, and an HTTPS reverse proxy.
 
-**Rolled out on 2026-12-10.** The Dokploy application is `ursa-new` (project "Ursa App"). The database `ursa`, owned by the login `ursa`, lives in `shared-infra` (internal address `sharedinfra-postgres-kb5mcx:5432`). The prototype application `Ursa` is stopped: its domain is removed and auto-deploy is off.
+## Requirements
 
-## Rollout order
+- **PostgreSQL** (version 16 or newer; CI runs against PostgreSQL 18), reachable from the application container over a private network.
+- **Docker** (or any OCI-compatible container platform).
+- **A reverse proxy with HTTPS** (Caddy, Nginx, Traefik, or a PaaS proxy) forwarding traffic to container port `3000`.
+- **A domain name** pointing to the reverse proxy.
 
-Perform each step only after the previous one succeeded.
+## 1. Database setup
 
-1. **Copy the prototype to the owner's computer** (done by the owner; agents never open real data):
-   - In the prototype: Settings → "Download everything" (a Russian-language button), and save the file on the computer. It holds all sections, including photos.
-   - Check that the file opens and contains records. Until this is done, do not stop the prototype.
-   - The database file `ursa.sqlite` is **not** taken from the server (decision of 2026-12-10): the server only accepts SSH keys, and the database stays in the `ursa-data` volume anyway.
-2. **Postgres in `shared-infra`:** a login `ursa` and a database. The login needs the right to **create schemas in its own database**: the first migration runs `create schema if not exists ursa`, and Postgres checks that right even when the schema exists (verified on a test database: without it the migration fails with `permission denied for database`). Example for a shared database:
+Create a PostgreSQL role and database for the application. The role needs the right to **create schemas in its own database**: the first migration runs `create schema if not exists ursa`, and PostgreSQL checks that privilege even when the schema already exists.
 
-   ```sql
-   create role ursa login password '<a long password — store it in Dokploy secrets>';
-   grant connect, create on database <database> to ursa;
-   ```
+Separate database (simplest):
 
-   The migration creates the `ursa` schema and becomes its owner. A simpler variant is a separate database: `create database ursa owner ursa;`.
-3. **Stop the prototype** in Dokploy (the application that builds `main`):
-   - turn off auto-deploy (otherwise a push to `main` could start it again);
-   - remove the domain `ursa.sansart.me` from it;
-   - stop the application. **Do not delete** the application or the `ursa-data` volume.
-4. **Create the new application** (table below), set the domain to `ursa.sansart.me` (Dokploy issues HTTPS), and start a build.
-5. **Verify** (next sections); then the owner checks on a phone (#203). Signing in again is required: the cookie name is the same (`ursa_session`), but the prototype's sessions do not exist in the new database.
+```sql
+create role ursa login password '<a long random password — store in runtime secrets>';
+create database ursa owner ursa;
+```
 
-**Rollback:** remove the domain from the new application, give it back to the prototype and start the prototype application. The volume is in place and data is intact. Deleting the prototype application and its volume requires a separate approval from the owner and not earlier than a week after the replacement.
+Shared database:
 
-The DNS record for `ursa.sansart.me` already points to the server and needs no change.
+```sql
+create role ursa login password '<a long random password — store in runtime secrets>';
+grant connect, create on database <database> to ursa;
+```
 
-## Application in Dokploy
+The first migration creates the `ursa` schema and makes the `ursa` role its owner. Keep the database port private on the internal network; do not expose it publicly.
+
+## 2. Building the image
+
+Build `platform/Dockerfile` using `platform/` as the build context:
+
+```bash
+docker build -t ursa-platform ./platform
+```
+
+The image runs on Bun (version pinned in `platform/.bun-version` and matched by `ARG BUN_VERSION` in `platform/Dockerfile`). Keep build context scoped to `platform/` rather than the repository root so `COPY package.json bun.lock ./` and `COPY . .` resolve cleanly.
+
+## 3. Environment variables
+
+Provide secrets and configuration only through runtime environment variables, never in the repository and never as Docker build-time secrets (which are not visible to the running server).
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string for the `ursa` role (e.g. `postgres://ursa:<password>@<host>:5432/ursa`) |
+| `URSA_PASSWORD` | Yes | Sign-in password, at least 10 characters |
+| `URSA_AUTH_SECRET` | For agents | Random string of at least 32 characters for agent OAuth ([mcp.md](mcp.md)). If empty, the app works without agent connections |
+| `URSA_URL` | For agents in production | Public `https://` origin of the app (e.g. `https://ursa.example.com`). In production without `URSA_URL`, agent OAuth stays disabled even when `URSA_AUTH_SECRET` is set |
+| `URSA_GITHUB_TOKEN` | For feedback | GitHub token with `Issues` scope only for the "Idea or bug" sheet. If empty, sending reports that it is not configured |
+| `URSA_GITHUB_REPO` | For feedback | Target GitHub repository in `owner/name` format for the "Idea or bug" sheet. If empty or invalid, sending reports that it is not configured |
+| `PORT` | No | Listening port inside the container; defaults to `3000` |
+
+## 4. Startup, migrations, and health check
+
+On every container start, `platform/Dockerfile` runs:
+
+1. `bun prod/migrate.ts` — applies pending Drizzle migrations from `platform/drizzle/` into the `ursa` schema. If the database is unreachable or credentials are invalid, the process exits immediately with a non-zero code so the failure is visible in container logs.
+2. `exec bun prod/server.ts` — starts the production server on `PORT` (`3000` by default).
+
+The endpoint `GET /healthz` is unauthenticated and returns `200 ok` with `Cache-Control: no-store`. The `Dockerfile` includes a built-in `HEALTHCHECK` against `http://127.0.0.1:3000/healthz`.
+
+## 5. Reverse proxy and HTTPS
+
+Terminate TLS at the reverse proxy and forward HTTP requests to port `3000`. Configure the proxy to forward two headers:
+
+- **`X-Forwarded-Proto`** (`https`): used to issue `Secure` session cookies and `Strict-Transport-Security` headers.
+- **`X-Forwarded-For`**: the proxy must **append** the real client IP to `X-Forwarded-For`. Login rate limiting (`platform/src/server/login-guard.ts`) reads the **last** entry in `X-Forwarded-For`, because earlier entries can be spoofed by clients.
+
+## 6. Example: deploying on Dokploy
+
+As one concrete example, on a PaaS such as Dokploy:
 
 | Setting | Value |
 | --- | --- |
-| Repository and branch | `UrsaVolans/Ursa-app`, `main` |
 | Build type | Dockerfile |
 | Build path | `/platform` |
 | Docker file | `Dockerfile` |
-| Docker context path | **empty**, so that the Dockerfile's folder is used. A dot would mean the repository root |
-| Watch paths (if the setting exists) | `platform/**`, so that the application is not rebuilt because of document changes |
-| Domain | `ursa.sansart.me` (after the prototype is stopped, step 3) |
+| Docker context path | **empty** (uses the Dockerfile folder `platform/`; `.` would use the repository root) |
+| Watch paths | `platform/**` (avoids rebuilding on documentation changes) |
 | Port | `3000` |
-| Health check | `/healthz` (the image already has a `HEALTHCHECK`) |
+| Health check | `/healthz` |
 
-**Environment variables** (only in Dokploy secrets, never in the repository). Use the Environment tab, the top field **Environment Settings**, not Build-time Secrets: a running server cannot see those.
+Put all variables from section 3 in **Environment Settings** (runtime environment), not Build-time Secrets, and attach your domain with automatic HTTPS.
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Database address for the login `ursa` (inside the Dokploy network; the port is not opened externally) |
-| `URSA_PASSWORD` | Sign-in password, the same as the prototype's (at least 10 characters) |
-| `URSA_GITHUB_TOKEN` | Token for the "Idea or bug" button (permission for Issues only). If empty, the button reports that sending is not configured yet |
-| `URSA_AUTH_SECRET` | A random string of at least 32 characters, needed for connecting agents ([mcp.md](mcp.md)). If empty, the application works but agents cannot be connected |
+## 7. Backups
 
-Migrations are applied automatically on every container start (`prod/migrate.ts`), then the server starts (`prod/server.ts`). If the database is unreachable, the container fails and the reason is visible in the logs.
+Back up the PostgreSQL database regularly (for example with scheduled `pg_dump` runs or managed volume snapshots) and store a second copy off-server in encrypted object storage (such as an S3-compatible bucket). Because the database holds personal notes and diary entries, always encrypt off-server backups.
 
-## Verification after rollout
+## 8. Updating and rolling back
 
-1. `https://<address>/healthz` answers `ok`.
-2. `https://<address>/login` opens; sign in with the password from the secrets.
-3. After sign-in, the first run with an empty database appears (no spheres yet).
-4. Then the owner checks on a phone at `ursa.sansart.me` (#203).
+- **Updating:** build and deploy the new image from `platform/Dockerfile`. Migrations run automatically before the server starts. Back up the database before deploying a release that changes the schema.
+- **Rolling back:** redeploy the previous container image tag or commit. If the newer release applied an irreversible schema or data migration, restore the PostgreSQL backup taken before the upgrade.
 
-## How the image is verified without Docker on the Mac
+## 9. Verification
 
-Docker is not installed on the author's Mac (local work runs without it). The image is built and checked in CI (the `Docker image` step of `platform-ci`): build, migrations, `/healthz` and the `healthy` state. The production server can be checked on a Mac without Docker: `bun run build`, then `bun run start` (`DATABASE_URL` and `URSA_PASSWORD` are required).
+After starting or updating the deployment:
+
+1. `https://<your-domain>/healthz` returns `ok`.
+2. `https://<your-domain>/login` opens and accepts `URSA_PASSWORD`.
+3. If agent connections are configured, Settings → "Agents" displays `https://<your-domain>/mcp`.
+
+## Verifying the image without local Docker
+
+The container image is built and verified on every CI run (`Docker image` step in `.github/workflows/platform-ci.yml`): build, migrations, `/healthz`, redirect on `/`, and the `healthy` container status. To verify the production server locally without Docker:
+
+```bash
+cd platform
+bun run build
+bun run start
+```
+
+(`DATABASE_URL` and `URSA_PASSWORD` must be set in `.env` or the shell environment.)

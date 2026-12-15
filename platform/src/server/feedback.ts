@@ -1,9 +1,9 @@
-// The "Idea or bug" feedback becomes an issue in the repository UrsaVolans/Ursa-app (#202).
+// The "Idea or bug" feedback becomes an issue in the configured GitHub repository (#202).
 // It mirrors the /api/feedback block of the prototype server: the same checks, a limit of 20 per hour and the same codes.
-// The GitHub token is read only from URSA_GITHUB_TOKEN and never reaches logs or responses.
+// The GitHub token and repository are read only from URSA_GITHUB_TOKEN and URSA_GITHUB_REPO; the token never reaches logs or responses.
 import { z } from "zod";
 
-export const GITHUB_ISSUES_URL = "https://api.github.com/repos/UrsaVolans/Ursa-app/issues";
+const GITHUB_REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 export const FEEDBACK_LABELS = ["priority: medium"] as const;
 export const MAX_PER_HOUR = 20;
 export const MAX_TITLE = 120;
@@ -35,7 +35,7 @@ export type FeedbackResult =
 export type FeedbackDeps = {
   /** Overridden in tests so no outbound network requests are made. */
   fetch: (input: string, init: RequestInit) => Promise<Response>;
-  /** Env variable name matches prototype: URSA_GITHUB_TOKEN. */
+  /** Env variables: URSA_GITHUB_TOKEN and URSA_GITHUB_REPO. */
   env: (name: string) => string | undefined;
   now: () => number;
   /** Log only HTTP status and short GitHub message, omitting feedback title and token. */
@@ -67,7 +67,9 @@ export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
     const { kind, title, text = "", screen = "" } = parsed.data;
 
     const token = String(deps.env("URSA_GITHUB_TOKEN") || "").trim();
-    if (!token) return { ok: false, code: "not_configured" };
+    const repo = String(deps.env("URSA_GITHUB_REPO") || "").trim();
+    if (!token || !GITHUB_REPO_RE.test(repo)) return { ok: false, code: "not_configured" };
+    const issuesUrl = `https://api.github.com/repos/${repo}/issues`;
 
     const now = deps.now();
     const hourAgo = now - 3_600_000;
@@ -88,7 +90,7 @@ export function createFeedbackSender(deps: FeedbackDeps = defaultDeps) {
 
     let response: Response;
     try {
-      response = await deps.fetch(GITHUB_ISSUES_URL, {
+      response = await deps.fetch(issuesUrl, {
         method: "POST",
         headers: {
           Accept: "application/vnd.github+json",

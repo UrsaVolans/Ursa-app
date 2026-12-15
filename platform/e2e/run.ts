@@ -16,7 +16,7 @@ async function main() {
   if (process.env.E2E_URL) return runTests(process.env.E2E_URL, process.env);
 
   const base = process.env.DATABASE_URL;
-  if (!base) throw new Error("DATABASE_URL не задан: скопируй .env.example в .env");
+  if (!base) throw new Error("DATABASE_URL is not set: copy .env.example to .env");
   const url = new URL(base);
   url.pathname = "/" + TEST_DB;
   const testUrl = url.toString();

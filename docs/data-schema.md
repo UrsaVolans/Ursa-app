@@ -115,7 +115,7 @@ Slots `h00`–`h23` (hourly) and `d00`–`d29` (daily): time, schema version, a 
 
 ## How the boxes lived in the sandbox cloud (task 3, 2026-11-28)
 
-> **Since 2026-11-30 the application runs on a server** (`ursa.sansart.me`, a SQLite database, one record up to 8 MB). The sandbox limits below no longer apply; the "one item — one record" layout and the chunked backups stayed the same. The move to PostgreSQL and off-server backups is issue #18.
+> **Historical note:** The sandbox limits below no longer apply. The legacy server originally used SQLite before the application moved to PostgreSQL on the current platform (see [PostgreSQL tables](#postgresql-tables-p2-2026-12-06) below).
 
 - Cloud limits: one record up to 256 KB, at most 25,000 records in total.
 - Spheres, projects, milestones, tasks, habits, notes and the outbox are **one record per item**: `tasks/<id>`, `projects/<id>`…

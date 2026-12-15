@@ -22,13 +22,24 @@ const MIN_SECRET = 32;
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
-/** Env settings. Without URSA_AUTH_SECRET, agent OAuth is disabled while the app keeps working. */
+let warnedMissingUrl = false;
+
+/**
+ * Env settings. Without URSA_AUTH_SECRET (or URSA_URL in production),
+ * agent OAuth is disabled while the app keeps working.
+ */
 export function oauthConfig() {
   const secret = process.env.URSA_AUTH_SECRET ?? "";
   if (secret.length < MIN_SECRET) return null;
-  const fallback =
-    process.env.NODE_ENV === "production" ? "https://ursa.sansart.me" : "http://localhost:3000";
-  const url = new URL(process.env.URSA_URL || fallback).origin;
+  const rawUrl = process.env.URSA_URL?.trim();
+  if (!rawUrl && process.env.NODE_ENV === "production") {
+    if (!warnedMissingUrl) {
+      warnedMissingUrl = true;
+      console.warn("Agent OAuth is disabled: URSA_URL must be set in production.");
+    }
+    return null;
+  }
+  const url = new URL(rawUrl || "http://localhost:3000").origin;
   return { url, secret, resource: `${url}/mcp` };
 }
 

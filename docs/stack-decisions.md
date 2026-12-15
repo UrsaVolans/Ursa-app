@@ -16,11 +16,11 @@
 | Number of databases | **One Postgres server for all applications**, with a schema and a login per application | The database server is shared; the server parts of applications are separate |
 | Server part | **Separate for each application** | How to connect a next application (shared code, one repository or not) will be decided when it appears |
 | Design system | **Tailwind + shadcn/ui**, built from **our own** variables | The interface was refined on the prototype and is ported **one to one**; shadcn is adapted to the look of Ursa, not the other way round |
-| Backups | **Cloudflare R2** (built-in Dokploy backups), a second copy on the owner's computer; to be set up closer to the release | Chosen among R2, Backblaze B2, Hetzner Storage Box and a local copy. R2 has a free tier and Dokploy supports it; a local copy gives "three copies, two places, one at home" |
+| Backups | **An S3-compatible bucket** (scheduled database dumps) plus a local copy; to be set up after rollout | Off-server object storage plus a local copy gives "three copies, two places, one at home" |
 | Local development | **No Docker:** PostgreSQL through DBngin, Bun directly on the Mac. **Docker only for deployment** | Docker is heavy on the owner's computer |
-| Server | VPS with 4 GB RAM, 2 ARM cores, 64 GB disk — sufficient | About 1.7–2 GB is used (system, Dokploy, Postgres, applications). Optimizations come closer to production |
+| Server | **A small VPS** — sufficient | The runtime footprint of the app and Postgres is modest; optimizations come closer to production |
 | Prototype | **Frozen**: features go to the "After migration" milestone | Otherwise the rewrite chases a moving target |
-| Test address | **Not needed** — this is a replacement, not a new version | Everything is verified locally; before the replacement "Download everything" is taken, and the old database is kept until comparison is finished |
+| Test address | **Not needed** — this is a replacement, not a new version | Everything is verified locally and in CI before replacing the running deployment |
 
 ## Considered and rejected
 

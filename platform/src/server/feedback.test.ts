@@ -1,6 +1,9 @@
 // Stubbed GitHub client: no outbound network requests; tests use fictitious data.
 import { describe, expect, test } from "bun:test";
-import { FEEDBACK_LABELS, GITHUB_ISSUES_URL, createFeedbackSender } from "./feedback";
+import { FEEDBACK_LABELS, createFeedbackSender } from "./feedback";
+
+const TEST_REPO = "example-owner/example-repo";
+const TEST_ISSUES_URL = `https://api.github.com/repos/${TEST_REPO}/issues`;
 
 type Payload = { title: string; body: string; labels: string[] };
 type Call = { url: string; init: RequestInit; payload: Payload };
@@ -8,17 +11,22 @@ type Call = { url: string; init: RequestInit; payload: Payload };
 function fakeGithub(makeResponse: () => Response) {
   const calls: Call[] = [];
   const fetch = async (input: string, init: RequestInit) => {
-    if (input !== GITHUB_ISSUES_URL) throw new Error(`Внешний запрос в тесте запрещён: ${input}`);
+    if (input !== TEST_ISSUES_URL) throw new Error(`Внешний запрос в тесте запрещён: ${input}`);
     calls.push({ url: input, init, payload: JSON.parse(String(init.body)) as Payload });
     return makeResponse();
   };
   return { calls, fetch };
 }
 
+const envFrom =
+  (vars: Record<string, string | undefined>) =>
+  (name: string): string | undefined =>
+    vars[name];
+
 function configured(fetch: (input: string, init: RequestInit) => Promise<Response>) {
   return createFeedbackSender({
     fetch,
-    env: () => "fake-test-token",
+    env: envFrom({ URSA_GITHUB_TOKEN: "fake-test-token", URSA_GITHUB_REPO: TEST_REPO }),
     now: () => Date.UTC(2026, 11, 8, 12),
     log: () => {},
   });
@@ -34,12 +42,14 @@ describe("feedback to Issues", () => {
   test("idea: title and text trimmed, screen and labels match issue spec", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 42 }));
     const logs: string[] = [];
-    let envName = "";
+    const envNames: string[] = [];
     const send = createFeedbackSender({
       fetch,
       env: (name) => {
-        envName = name;
-        return "fake-test-token";
+        envNames.push(name);
+        if (name === "URSA_GITHUB_TOKEN") return "fake-test-token";
+        if (name === "URSA_GITHUB_REPO") return `  ${TEST_REPO}  `;
+        return undefined;
       },
       now: () => Date.UTC(2026, 11, 8, 12),
       log: (m) => logs.push(m),
@@ -53,7 +63,7 @@ describe("feedback to Issues", () => {
     });
 
     expect(result).toEqual({ ok: true, number: 42 });
-    expect(envName).toBe("URSA_GITHUB_TOKEN");
+    expect(envNames).toEqual(["URSA_GITHUB_TOKEN", "URSA_GITHUB_REPO"]);
     expect(calls).toHaveLength(1);
     expect((calls[0]!.init.headers as Record<string, string>).Authorization).toBe(
       "Bearer fake-test-token",
@@ -112,7 +122,7 @@ describe("feedback to Issues", () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 1 }));
     const send = createFeedbackSender({
       fetch,
-      env: () => undefined,
+      env: envFrom({ URSA_GITHUB_REPO: TEST_REPO }),
       now: () => Date.UTC(2026, 11, 8, 12),
       log: () => {},
     });
@@ -124,12 +134,40 @@ describe("feedback to Issues", () => {
     expect(calls).toHaveLength(0);
   });
 
+  test("without or with invalid URSA_GITHUB_REPO returns not_configured with zero requests", async () => {
+    const { calls, fetch } = fakeGithub(() => status(201, { number: 1 }));
+    for (const repo of [
+      undefined,
+      "",
+      "   ",
+      "owner-only",
+      "owner/",
+      "/repo",
+      "a/b/c",
+      "owner/bad repo",
+      "https://github.com/owner/repo",
+    ]) {
+      const send = createFeedbackSender({
+        fetch,
+        env: envFrom({ URSA_GITHUB_TOKEN: "fake-test-token", URSA_GITHUB_REPO: repo }),
+        now: () => Date.UTC(2026, 11, 8, 12),
+        log: () => {},
+      });
+
+      expect(await send({ kind: "idea", title: "Выдуманная идея" })).toEqual({
+        ok: false,
+        code: "not_configured",
+      });
+    }
+    expect(calls).toHaveLength(0);
+  });
+
   test("rate limit 20 per hour resets after an hour", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 1 }));
     let now = Date.UTC(2026, 11, 8, 12);
     const send = createFeedbackSender({
       fetch,
-      env: () => "fake-test-token",
+      env: envFrom({ URSA_GITHUB_TOKEN: "fake-test-token", URSA_GITHUB_REPO: TEST_REPO }),
       now: () => now,
       log: () => {},
     });
@@ -154,7 +192,7 @@ describe("feedback to Issues", () => {
     const logs: string[] = [];
     const send = createFeedbackSender({
       fetch,
-      env: () => "fake-test-token",
+      env: envFrom({ URSA_GITHUB_TOKEN: "fake-test-token", URSA_GITHUB_REPO: TEST_REPO }),
       now: () => Date.UTC(2026, 11, 8, 12),
       log: (m) => logs.push(m),
     });
@@ -173,7 +211,7 @@ describe("feedback to Issues", () => {
       fetch: async () => {
         throw new TypeError("network down");
       },
-      env: () => "fake-test-token",
+      env: envFrom({ URSA_GITHUB_TOKEN: "fake-test-token", URSA_GITHUB_REPO: TEST_REPO }),
       now: () => Date.UTC(2026, 11, 8, 12),
       log: (m) => logs.push(m),
     });

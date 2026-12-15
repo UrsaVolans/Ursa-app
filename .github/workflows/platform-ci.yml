@@ -36,7 +36,7 @@ jobs:
         with:
           bun-version-file: platform/.bun-version
 
-      # The Dockerfile does not read .bun-version (Dokploy passes no --build-arg), so the ARG default must match.
+      # The Dockerfile does not read .bun-version (the deployment platform passes no --build-arg), so the ARG default must match.
       - name: Check Bun version matches Dockerfile
         run: |
           set -euo pipefail
