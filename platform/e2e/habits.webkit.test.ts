@@ -1,9 +1,14 @@
 // P5.12 / #200: habits — sheet, cards on Today, marks, block on project screen.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
+import { fmtMin } from "../src/lib/format";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
+const WATER_HABIT = "Dummy water e2e";
+const ZEN_HABIT = "Dummy zen e2e";
+const BALANCE_NAME = "Dummy pills e2e";
 
 let browser: Browser;
 let page: Page;
@@ -40,62 +45,62 @@ test("create habit from + and see card", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByRole("button", { name: "Привычка", exact: true }).click();
+  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
-  await ed.getByPlaceholder("Название привычки").fill("Выдуманная вода e2e");
-  await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(WATER_HABIT);
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
-  const card = page
-    .locator('[data-slot="card"].habit-card')
-    .filter({ hasText: "Выдуманная вода e2e" });
+  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
   await card.waitFor();
-  expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(/не сделано/);
+  expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(
+    copy.habits.card.notDonePattern,
+  );
   expect(await card.locator('[data-slot="hweek"] [data-slot="hday"]').count()).toBe(7);
 }, 60_000);
 
 test("yes/no mark and Habits filter", async () => {
-  const card = page
-    .locator('[data-slot="card"].habit-card')
-    .filter({ hasText: "Выдуманная вода e2e" });
+  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
   await card.locator('[data-slot="hval"]').click();
   await page.waitForFunction(
-    () =>
+    (name) =>
       [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes("Выдуманная вода e2e"))
+        .find((el) => el.textContent?.includes(name))
         ?.classList.contains("is-done") === true,
+    WATER_HABIT,
   );
-  expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(/сделано/);
+  expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(
+    copy.habits.card.donePattern,
+  );
 
-  await page.getByRole("button", { name: "Привычки", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
   expect(await page.locator('[data-slot="card"].habit-card').count()).toBeGreaterThan(0);
   expect(await page.locator('[data-slot="twrap"] [data-slot="ring"]').count()).toBe(0);
-  await page.getByRole("button", { name: "Все", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
 }, 45_000);
 
 test("time-based habit: tap +15 and manual input", async () => {
-  await page.getByRole("button", { name: "Привычки", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
   await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
-  await ed.getByPlaceholder("Название привычки").fill("Выдуманный дзен e2e");
-  await ed.getByRole("radio", { name: "По времени", exact: true }).click();
+  await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(ZEN_HABIT);
+  await ed.getByRole("radio", { name: copy.habits.kinds.time, exact: true }).click();
   await ed.locator('[data-slot="hbnum"]').first().fill("30");
-  await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  const card = page
-    .locator('[data-slot="card"].habit-card')
-    .filter({ hasText: "Выдуманный дзен e2e" });
+  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: ZEN_HABIT });
   await card.waitFor();
   await card.locator('[data-slot="hval"]').click();
   await page.waitForFunction(
-    () =>
+    ({ name, expected }) =>
       [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes("Выдуманный дзен e2e"))
+        .find((el) => el.textContent?.includes(name))
         ?.querySelector('[data-slot="hcount"]')
         ?.textContent?.replace(/\s+/g, " ")
-        .includes("15м из 30м") === true,
+        .includes(expected) === true,
+    { name: ZEN_HABIT, expected: copy.habits.card.progress(fmtMin(15), fmtMin(30)) },
   );
 
   const val = card.locator('[data-slot="hval"]');
@@ -105,39 +110,42 @@ test("time-based habit: tap +15 and manual input", async () => {
   const mark = page.locator('[data-slot="habit-mark"]');
   await mark.waitFor();
   await mark.locator('[data-slot="hbnum"]').fill("45");
-  await mark.getByRole("button", { name: "Ввести итог", exact: true }).click();
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('[data-slot="hcount"]')].some((el) =>
-      (el.textContent || "").replace(/\s+/g, " ").includes("45м из 30м"),
-    ),
+  await mark.getByRole("button", { name: copy.habits.mark.setTotal, exact: true }).click();
+  await page.waitForFunction(
+    (expected) =>
+      [...document.querySelectorAll('[data-slot="hcount"]')].some((el) =>
+        (el.textContent || "").replace(/\s+/g, " ").includes(expected),
+      ),
+    copy.habits.card.progress(fmtMin(45), fmtMin(30)),
   );
   await page.keyboard.press("Escape");
   await mark.waitFor({ state: "detached" });
 }, 60_000);
 
 test("Include in balance (#151): defaults by type, disabled stays disabled after reload", async () => {
-  const BALANCE_NAME = "Выдуманные таблетки e2e";
-  // "Привычки" filter remained active from the previous test: "+" opens the habit sheet directly.
+  // Habits filter remained active from the previous test: "+" opens the habit sheet directly.
   await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  const sw = ed.getByRole("switch", { name: /^Учитывать в балансе/ });
+  const sw = ed.getByRole("switch", { name: copy.habits.sheet.includeInBalancePattern });
   const dirBtn = (name: string) =>
-    ed.getByRole("group", { name: "Направление" }).getByRole("button", { name, exact: true });
+    ed
+      .getByRole("group", { name: copy.habits.sheet.directionGroup })
+      .getByRole("button", { name, exact: true });
   expect(await sw.getAttribute("aria-checked")).toBe("true"); // "create" — enabled
-  await dirBtn("Бросить").click();
+  await dirBtn(copy.habits.dirs.quit).click();
   expect(await sw.getAttribute("aria-checked")).toBe("false"); // "quit" — disabled
-  await dirBtn("Создать").click();
+  await dirBtn(copy.habits.dirs.build).click();
   expect(await sw.getAttribute("aria-checked")).toBe("true");
   await sw.click();
   expect(await sw.getAttribute("aria-checked")).toBe("false");
-  await ed.getByPlaceholder("Название привычки").fill(BALANCE_NAME);
-  await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(BALANCE_NAME);
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  // Reload in "Все" filter ("Привычки" from sessionStorage diverges between SSR and client).
-  await page.getByRole("button", { name: "Все", exact: true }).click();
+  // Reload in the All filter (the Habits filter from sessionStorage diverges between SSR and client).
+  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
@@ -148,7 +156,7 @@ test("Include in balance (#151): defaults by type, disabled stays disabled after
   await page.waitForURL(/\/habits\/[^/]+$/);
   const habitPage = page.locator("[data-habit-page]");
   await habitPage.waitFor();
-  await habitPage.getByRole("button", { name: "Настройки привычки" }).click();
+  await habitPage.getByRole("button", { name: copy.habits.page.settingsButton }).click();
   await ed.waitFor();
   await sheetSettled(ed);
   expect(await sw.getAttribute("aria-checked")).toBe("false");
@@ -166,20 +174,20 @@ test("habits block on project screen", async () => {
   expect(await page.locator('[data-slot="soon"]').count()).toBe(0);
   const habitsSec = page.locator('[data-slot="pjsec"][data-sec="habits"]');
   expect(
-    await habitsSec.getByRole("button", { name: "Добавить привычку" }).count(),
+    await habitsSec.getByRole("button", { name: copy.habits.addButton }).count(),
   ).toBeGreaterThan(0);
 }, 45_000);
 
 test("inputs >= 16px and no page errors", async () => {
-  // Without full reload — "Привычки" filter in sessionStorage causes hydration mismatch with SSR.
-  const nav = page.getByRole("navigation", { name: "Разделы" });
-  await nav.getByRole("link", { name: "Сегодня" }).click();
+  // Without full reload — the Habits filter in sessionStorage causes hydration mismatch with SSR.
+  const nav = page.getByRole("navigation", { name: copy.nav.label });
+  await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
-  await page.getByRole("button", { name: "Все", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByRole("button", { name: "Привычка", exact: true }).click();
+  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
@@ -190,29 +198,35 @@ test("inputs >= 16px and no page errors", async () => {
   expect(sizes.length).toBeGreaterThan(0);
   expect(sizes.every((s) => s >= 16)).toBe(true);
 
-  // Prototype parity at 390px: "Да / нет" chip ~85.9, "Как считать" label with mt --sp-3.
-  const yesnoChip = ed.getByRole("radio", { name: "Да / нет", exact: true });
+  // Prototype parity at 390px: Yes/No chip ~85.9, "How to track" label with mt --sp-3.
+  const yesnoChip = ed.getByRole("radio", { name: copy.habits.kinds.yesno, exact: true });
   const chipBox = await yesnoChip.boundingBox();
   expect(chipBox?.width ?? 0).toBeGreaterThan(80);
   expect(chipBox?.width ?? 0).toBeLessThan(92);
   expect(await yesnoChip.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("16px");
-  const how = ed.getByText("Как считать", { exact: true });
+  const how = ed.getByText(copy.habits.sheet.howToCount, { exact: true });
   expect(await how.evaluate((el) => getComputedStyle(el).marginTop)).toBe("6px");
 
-  // Between type chips and "Дни недели", only the label's mt (--sp-3 = 6), no mb on the chip block.
-  const gapKindsToDays = await page.evaluate(() => {
-    const sheet = document.querySelector('[data-slot="habit-ed"]');
-    const kinds = sheet?.querySelector('[aria-label="Тип привычки"]');
-    const days = [...(sheet?.querySelectorAll("p") ?? [])].find((el) =>
-      el.textContent?.includes("Дни недели"),
-    );
-    if (!kinds || !days) return -1;
-    return days.getBoundingClientRect().top - kinds.getBoundingClientRect().bottom;
-  });
+  // Between type chips and weekdays label, only the label's mt (--sp-3 = 6), no mb on the chip block.
+  const gapKindsToDays = await page.evaluate(
+    ({ kindGroup, weekdaysLabel }) => {
+      const sheet = document.querySelector('[data-slot="habit-ed"]');
+      const kinds = sheet?.querySelector(`[aria-label="${kindGroup}"]`);
+      const days = [...(sheet?.querySelectorAll("p") ?? [])].find((el) =>
+        el.textContent?.includes(weekdaysLabel),
+      );
+      if (!kinds || !days) return -1;
+      return days.getBoundingClientRect().top - kinds.getBoundingClientRect().bottom;
+    },
+    {
+      kindGroup: copy.habits.sheet.kindGroup,
+      weekdaysLabel: copy.habits.sheet.weekdaysLabel,
+    },
+  );
   expect(gapKindsToDays).toBeGreaterThanOrEqual(5);
   expect(gapKindsToDays).toBeLessThanOrEqual(7);
 
-  await ed.getByRole("radio", { name: "По разам", exact: true }).click();
+  await ed.getByRole("radio", { name: copy.habits.kinds.count, exact: true }).click();
   const hml = ed.locator('[data-slot="hml"]').first();
   await hml.waitFor();
   expect(await hml.evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
@@ -229,7 +243,7 @@ test("inputs >= 16px and no page errors", async () => {
   expect(hbnumH).toBeLessThan(40); // no min-height: --btn-m (prototype ~39.2)
 
   // Count habit: ~16px between number and unit (gap + empty small.margin-right).
-  await ed.getByRole("radio", { name: "По количеству", exact: true }).click();
+  await ed.getByRole("radio", { name: copy.habits.kinds.amount, exact: true }).click();
   const unitGap = await page.evaluate(() => {
     const row = document.querySelector('[data-slot="habit-ed"] [data-slot="hm-row"]');
     const num = row?.querySelector('[data-slot="hbnum"]');

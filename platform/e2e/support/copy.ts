@@ -107,6 +107,58 @@ export const copy = {
   },
   habits: {
     allTitle: "Все привычки",
+    addButton: "Добавить привычку",
+    kinds: {
+      yesno: "Да / нет",
+      time: "По времени",
+      count: "По разам",
+      amount: "По количеству",
+    },
+    dirs: {
+      build: "Создать",
+      quit: "Бросить",
+    },
+    days: {
+      everyDay: "каждый день",
+      everyDayCapitalized: "Каждый день",
+      weekdays: "по будням",
+    },
+    card: {
+      donePattern: /^сделано$/,
+      notDonePattern: /^не сделано$/,
+      progress: (value: string, goal: string) => `${value} из ${goal}`,
+    },
+    mark: {
+      setTotal: "Ввести итог",
+    },
+    sheet: {
+      titlePlaceholder: "Название привычки",
+      directionGroup: "Направление",
+      howToCount: "Как считать",
+      kindGroup: "Тип привычки",
+      weekdaysLabel: "Дни недели",
+      includeInBalancePattern: /^Учитывать в балансе/,
+      archivePattern: /В архив/,
+    },
+    list: {
+      timesGoal: (n: number) => `${n} раз`,
+      archivedPrefixPattern: /^Закончена /,
+      restoreHabitButton: (title: string) => `Вернуть «${title}» из архива`,
+    },
+    page: {
+      settingsButton: "Настройки привычки",
+      heatmapViewGroup: "Вид тепловой карты",
+      views: {
+        year: "Год",
+        month: "Месяц",
+        both: "Оба",
+      },
+      oneDayStreak: "1 день подряд",
+      bestRecord: (n: number) => `· рекорд ${n}`,
+      weekPeriodOneOfPattern: /^1 из [1-7] (дня|дней)$/,
+      monthPeriodOneOfPattern: /^1 из \d+ (дня|дней)$/,
+      noSlipSuffixPattern: /без срыва$/,
+    },
   },
   inbox: {
     title: "Входящие",

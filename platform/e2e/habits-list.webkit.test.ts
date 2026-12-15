@@ -1,13 +1,14 @@
-// 11.3 / #6: "Все привычки" and archive — button in "Привычки" filter, list, archive, and "Вернуть".
+// 11.3 / #6: "All habits" and archive — button in Habits filter, list, archive, and Restore.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious). E2E_SHOTS=<folder> — screenshots.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.E2E_SHOTS ?? "";
-const NAME = "Выдуманная растяжка e2e";
+const NAME = "Dummy stretching e2e";
 
 let browser: Browser;
 let page: Page;
@@ -44,8 +45,8 @@ async function shot(name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
-const allHabits = () => page.getByRole("link", { name: "Все привычки" });
-// Exact name: "Вода" without exact would also match "Выдуманная вода e2e" from habits.webkit.test.ts.
+const allHabits = () => page.getByRole("link", { name: copy.habits.allTitle });
+// Exact name: seeded water habit without exact could also match another test's habit.
 const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name, { exact: true });
 const row = (list: "active" | "archive", name: string) =>
   page.locator(`[data-list="${list}"] [data-habit-row]`).filter({ has: title(name) });
@@ -59,25 +60,25 @@ async function openList() {
 }
 
 async function backToToday() {
-  await page.getByRole("link", { name: "Назад" }).click();
+  await page.getByRole("link", { name: copy.common.back }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
 }
 
-/** Select tomorrow in the day strip and wait for that day's cards (seeded habit "Вода" is daily). */
+/** Select tomorrow in the day strip and wait for that day's cards (seeded water habit is daily). */
 async function selectTomorrow() {
   const tomorrow = addDays(today(), 1);
   const btn = page.locator(`[data-slot="days"] [data-slot="day"][data-d="${tomorrow}"]`);
   await btn.tap();
   await page.waitForSelector(`[data-slot="days"] [data-d="${tomorrow}"].sel`);
-  await todayCard("Вода").waitFor();
+  await todayCard(copy.seed.habits.water).waitFor();
 }
 
 test("All habits button appears only in Habits filter", async () => {
-  await page.getByRole("button", { name: "Все", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   expect(await allHabits().count()).toBe(0);
 
-  await page.getByRole("button", { name: "Привычки", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
   await allHabits().waitFor();
   // At the bottom: after all habit blocks
   const below = await page.evaluate(() => {
@@ -88,10 +89,10 @@ test("All habits button appears only in Habits filter", async () => {
   });
   expect(below).toBe(true);
 
-  await page.getByRole("button", { name: "Задачи", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.tasks, exact: true }).click();
   expect(await allHabits().count()).toBe(0);
 
-  await page.getByRole("button", { name: "Привычки", exact: true }).click();
+  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
   await allHabits().scrollIntoViewIfNeeded();
   await shot("1-today-all-habits");
 }, 45_000);
@@ -99,17 +100,17 @@ test("All habits button appears only in Habits filter", async () => {
 test("opens list: active habits, Menu highlighted in bottom bar", async () => {
   await openList();
   await page.evaluate(() => window.scrollTo(0, 0));
-  expect(await page.getByRole("heading", { name: "Все привычки" }).count()).toBe(1);
-  for (const name of ["Вода", "Прогулка", "Без сладкого"]) {
+  expect(await page.getByRole("heading", { name: copy.habits.allTitle }).count()).toBe(1);
+  for (const name of [copy.seed.habits.water, copy.seed.habits.walk, copy.seed.habits.noSugar]) {
     await row("active", name).waitFor();
   }
-  expect(await row("active", "Вода").locator('[data-slot="meta"]').textContent()).toBe(
-    "8 раз · каждый день",
-  );
-  expect(await row("active", "Без сладкого").locator('[data-slot="meta"]').textContent()).toBe(
-    "Бросить · по будням",
-  );
-  // "Добавить привычку" is first in the block; no archive yet
+  expect(
+    await row("active", copy.seed.habits.water).locator('[data-slot="meta"]').textContent(),
+  ).toBe(`${copy.habits.list.timesGoal(8)} · ${copy.habits.days.everyDay}`);
+  expect(
+    await row("active", copy.seed.habits.noSugar).locator('[data-slot="meta"]').textContent(),
+  ).toBe(`${copy.habits.dirs.quit} · ${copy.habits.days.weekdays}`);
+  // Add habit button is first in the block; no archive yet
   const first = await page.evaluate(
     () =>
       document
@@ -120,9 +121,11 @@ test("opens list: active habits, Menu highlighted in bottom bar", async () => {
   expect(first).toBe(true);
   expect(await page.locator('[data-g="archive"]').count()).toBe(0);
 
-  const nav = page.getByRole("navigation", { name: "Разделы" });
-  // On /habits, "Меню" is highlighted in the bottom bar (#332) even when navigated from Today
-  expect(await nav.getByRole("link", { name: "Меню" }).getAttribute("aria-current")).toBe("page");
+  const nav = page.getByRole("navigation", { name: copy.nav.label });
+  // On /habits, Menu is highlighted in the bottom bar (#332) even when navigated from Today
+  expect(await nav.getByRole("link", { name: copy.nav.menu }).getAttribute("aria-current")).toBe(
+    "page",
+  );
 }, 45_000);
 
 test("add habit from list", async () => {
@@ -131,8 +134,8 @@ test("add habit from list", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   expect(await ed.locator('[data-slot="kindsw"]').count()).toBe(0);
-  await ed.getByPlaceholder("Название привычки").fill(NAME);
-  await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(NAME);
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   await row("active", NAME).waitFor();
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -144,16 +147,16 @@ test("Archive in sheet moves habit to archive", async () => {
   await row("active", NAME).locator('[data-slot="tbody"]').click();
   await page.waitForURL(/\/habits\/[^/]+$/);
   await page.locator("[data-habit-page]").waitFor();
-  await page.getByRole("button", { name: "Настройки привычки" }).click();
+  await page.getByRole("button", { name: copy.habits.page.settingsButton }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  const sw = ed.getByRole("switch", { name: /В архив/ });
+  const sw = ed.getByRole("switch", { name: copy.habits.sheet.archivePattern });
   await sw.click();
   expect(await sw.getAttribute("aria-checked")).toBe("true");
-  await ed.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
-  await page.getByRole("button", { name: "Назад" }).click();
+  await page.getByRole("button", { name: copy.common.back }).click();
   await page.waitForURL(BASE + "/habits");
 
   await row("active", NAME).waitFor({ state: "detached" });
@@ -167,17 +170,17 @@ test("Archive in sheet moves habit to archive", async () => {
   await toggle.click();
   await row("archive", NAME).waitFor();
   expect(await row("archive", NAME).locator('[data-slot="meta"]').textContent()).toMatch(
-    /^Закончена /,
+    copy.habits.list.archivedPrefixPattern,
   );
-  expect(await page.getByRole("button", { name: `Вернуть «${NAME}» из архива` }).isVisible()).toBe(
-    true,
-  );
+  expect(
+    await page.getByRole("button", { name: copy.habits.list.restoreHabitButton(NAME) }).isVisible(),
+  ).toBe(true);
   await row("archive", NAME).scrollIntoViewIfNeeded();
   await shot("3-list-archive");
 
   // On Today, the habit remains visible through the archive day inclusive, then disappears tomorrow
   await backToToday();
-  await allHabits().waitFor(); // "Привычки" filter is remembered
+  await allHabits().waitFor(); // Habits filter is remembered
   await selectTomorrow();
   expect(await todayCard(NAME).count()).toBe(0);
 }, 60_000);
@@ -186,11 +189,13 @@ test("Restore returns habit to list and Today", async () => {
   await openList();
   const archive = page.locator('[data-g="archive"]');
   await archive.locator('[data-slot="part-toggle"]').click();
-  await page.getByRole("button", { name: `Вернуть «${NAME}» из архива` }).click();
+  await page.getByRole("button", { name: copy.habits.list.restoreHabitButton(NAME) }).click();
 
   await row("active", NAME).waitFor();
   await archive.waitFor({ state: "detached" });
-  expect(await row("active", NAME).locator('[data-slot="meta"]').textContent()).toBe("Каждый день");
+  expect(await row("active", NAME).locator('[data-slot="meta"]').textContent()).toBe(
+    copy.habits.days.everyDayCapitalized,
+  );
 
   await backToToday();
   await allHabits().waitFor();
