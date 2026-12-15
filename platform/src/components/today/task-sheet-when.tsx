@@ -57,13 +57,13 @@ export function WhenBlock({
 
   return (
     <>
-      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Когда</p>
+      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">When</p>
       {repeat ? (
         <div data-slot="whenrow" className="mb-sp-4 flex flex-wrap gap-sp-4">
           <button
             type="button"
             data-slot="repeat-chip"
-            aria-label={`Повтор: ${repeatLabel(repeat, repeatStart)}`}
+            aria-label={`Repeat: ${repeatLabel(repeat, repeatStart)}`}
             className="flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-sel px-sp-7 text-ui font-semibold text-white"
             onClick={onRepeat}
           >
@@ -78,9 +78,9 @@ export function WhenBlock({
       >
         {(
           [
-            ["today", "Сегодня"],
-            ["tomorrow", "Завтра"],
-            ["none", "Без даты"],
+            ["today", "Today"],
+            ["tomorrow", "Tomorrow"],
+            ["none", "No date"],
           ] as const
         ).map(([key, label]) => (
           <IconChip
@@ -106,12 +106,12 @@ export function WhenBlock({
               custom && "ml-sp-4 max-w-[60vw]",
             )}
           >
-            С датой
+            Pick date
           </span>
           <input
             ref={dateRef}
             type="date"
-            aria-label="Выбрать дату"
+            aria-label="Pick date"
             value={date ?? ""}
             data-slot="date-input"
             onPointerDown={() => openDatePicker(dateRef.current)}
@@ -121,7 +121,7 @@ export function WhenBlock({
         </label>
         {custom && date ? (
           <p data-slot="whenline" className="basis-full text-small text-ink2">
-            {new Date(date + "T12:00").toLocaleDateString("ru-RU", {
+            {new Date(date + "T12:00").toLocaleDateString("en-US", {
               weekday: "long",
               day: "numeric",
               month: "long",

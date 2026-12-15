@@ -189,8 +189,8 @@ test("delete task from … menu", async () => {
     .locator('[data-slot="task-ed"]')
     .getByRole("button", { name: copy.common.more, exact: true })
     .tap();
-  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
-  await page.getByRole("button", { name: copy.common.delete, exact: true }).tap();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
+  await page.getByRole("button", { name: copy.forms.delete, exact: true }).tap();
   await page.waitForFunction((title) => !document.body.innerText.includes(title), NEW_TASK);
 }, 45_000);
 

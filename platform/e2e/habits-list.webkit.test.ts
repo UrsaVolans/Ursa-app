@@ -45,7 +45,7 @@ async function shot(name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
-const allHabits = () => page.getByRole("link", { name: copy.habits.allTitle });
+const allHabits = () => page.getByRole("link", { name: copy.habits.todayLink });
 // Exact name: seeded water habit without exact could also match another test's habit.
 const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name, { exact: true });
 const row = (list: "active" | "archive", name: string) =>
@@ -135,7 +135,7 @@ test("add habit from list", async () => {
   await sheetSettled(ed);
   expect(await ed.locator('[data-slot="kindsw"]').count()).toBe(0);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(NAME);
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   await row("active", NAME).waitFor();
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -154,7 +154,7 @@ test("Archive in sheet moves habit to archive", async () => {
   const sw = ed.getByRole("switch", { name: copy.habits.sheet.archivePattern });
   await sw.click();
   expect(await sw.getAttribute("aria-checked")).toBe("true");
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   await page.getByRole("button", { name: copy.common.back }).click();
   await page.waitForURL(BASE + "/habits");

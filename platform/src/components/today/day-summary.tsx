@@ -69,43 +69,43 @@ export function DaySummary({
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(day, i - 6));
 
   return (
-    <section data-slot="day-summary" aria-label="Сводка дня">
+    <section data-slot="day-summary" aria-label="Day summary">
       <div data-slot="sum-head">
-        <h2>СВОДКА ДНЯ</h2>
+        <h2>DAY SUMMARY</h2>
         <small>{dayLabelShort(day)}</small>
       </div>
       <div data-slot="sum-grid">
         <div data-slot="sum-tile" data-k="tasks">
-          <h3>Дела</h3>
+          <h3>Tasks</h3>
           <div data-slot="sum-kpi">
             <Ring done={tDone} total={dayTasks.length} />
             <div>
               <b>
                 {tDone}
-                <small> из {dayTasks.length}</small>
+                <small> of {dayTasks.length}</small>
               </b>
-              <span>осталось {dayTasks.length - tDone}</span>
+              <span>{dayTasks.length - tDone} left</span>
             </div>
           </div>
         </div>
         <div data-slot="sum-tile" data-k="habits">
-          <h3>Привычки</h3>
+          <h3>Habits</h3>
           <div data-slot="sum-kpi">
             <Ring done={hDone} total={habits.length} />
             <div>
               <b>
                 {hDone}
-                <small> из {habits.length}</small>
+                <small> of {habits.length}</small>
               </b>
-              <span>за день</span>
+              <span>for the day</span>
             </div>
           </div>
         </div>
         <div data-slot="sum-tile" data-k="streak">
-          <h3>Серия</h3>
+          <h3>Streak</h3>
           <b>
             {streak.current}
-            <small> {plural(streak.current, ["день", "дня", "дней"])}</small>
+            <small> {plural(streak.current, ["day", "days", "days"])}</small>
           </b>
           <div data-slot="sum-dots" aria-hidden="true">
             {last7.map((d) => (
@@ -115,10 +115,10 @@ export function DaySummary({
               />
             ))}
           </div>
-          <span>рекорд — {streak.best}</span>
+          <span>record — {streak.best}</span>
         </div>
         <div data-slot="sum-tile" data-k="week">
-          <h3>Сделано за неделю</h3>
+          <h3>Done this week</h3>
           <div
             data-slot="sum-bars"
             role="img"
@@ -139,7 +139,7 @@ export function DaySummary({
           </div>
         </div>
         <div data-slot="sum-tile" data-k="balance" className="wide">
-          <h3>Баланс сфер за день</h3>
+          <h3>Sphere balance for the day</h3>
           {shares.length ? (
             <>
               <div data-slot="sum-stack" aria-hidden="true">
@@ -154,14 +154,14 @@ export function DaySummary({
                 {shares.map((s) => (
                   <span key={s.id}>
                     <i style={{ background: sphere(s.id)?.color ?? "var(--line)" }} />
-                    {s.id === NO_SPHERE ? "Без сферы" : (sphere(s.id)?.title ?? "Сфера")}{" "}
+                    {s.id === NO_SPHERE ? "No sphere" : (sphere(s.id)?.title ?? "Sphere")}{" "}
                     <b>{s.share}%</b>
                   </span>
                 ))}
               </div>
             </>
           ) : (
-            <span>Пока ничего не сделано — доли появятся с первым делом</span>
+            <span>Nothing done yet — shares appear with the first task</span>
           )}
         </div>
       </div>

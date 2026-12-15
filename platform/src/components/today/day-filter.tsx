@@ -8,10 +8,10 @@ import type { DayFilter } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
 const OPTIONS: { value: DayFilter; label: string }[] = [
-  { value: "all", label: "Все" },
-  { value: "tasks", label: "Задачи" },
-  { value: "habits", label: "Привычки" },
-  { value: "notes", label: "Заметки" },
+  { value: "all", label: "All" },
+  { value: "tasks", label: "Tasks" },
+  { value: "habits", label: "Habits" },
+  { value: "notes", label: "Notes" },
 ];
 
 export function DayFilterBar({
@@ -29,7 +29,7 @@ export function DayFilterBar({
   return (
     <div data-slot="filters" className="mb-sp-8 flex gap-sp-4">
       <Segmented
-        label="Фильтр дел и привычек"
+        label="Tasks and habits filter"
         options={OPTIONS}
         value={value}
         onChange={onChange}
@@ -37,7 +37,7 @@ export function DayFilterBar({
       <button
         type="button"
         data-slot="inbox-btn"
-        aria-label={empty ? "Входящие и когда-нибудь: пусто" : "Входящие и когда-нибудь"}
+        aria-label={empty ? "Inbox and Someday: empty" : "Inbox and Someday"}
         className={cn(
           "grid size-btn-l flex-none place-items-center rounded-pill bg-soft text-ink shadow-card transition-colors",
           empty && "text-line",

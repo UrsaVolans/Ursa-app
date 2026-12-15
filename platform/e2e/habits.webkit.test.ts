@@ -49,7 +49,7 @@ test("create habit from + and see card", async () => {
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(WATER_HABIT);
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
   await card.waitFor();
@@ -87,7 +87,7 @@ test("time-based habit: tap +15 and manual input", async () => {
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(ZEN_HABIT);
   await ed.getByRole("radio", { name: copy.habits.kinds.time, exact: true }).click();
   await ed.locator('[data-slot="hbnum"]').first().fill("30");
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: ZEN_HABIT });
@@ -141,7 +141,7 @@ test("Include in balance (#151): defaults by type, disabled stays disabled after
   await sw.click();
   expect(await sw.getAttribute("aria-checked")).toBe("false");
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(BALANCE_NAME);
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   // Reload in the All filter (the Habits filter from sessionStorage diverges between SSR and client).

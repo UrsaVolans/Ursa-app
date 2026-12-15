@@ -63,7 +63,7 @@ test("tap habit title on Today opens its page", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(TITLE);
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: TITLE });
@@ -250,7 +250,7 @@ test("habit card on project screen opens habit page", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(PROJECT_HABIT);
-  await ed.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = sec.locator('[data-slot="card"].habit-card').filter({ hasText: PROJECT_HABIT });
@@ -273,10 +273,10 @@ test("delete from … on habit page returns back and removes card", async () => 
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  await ed.getByRole("button", { name: copy.common.delete, exact: true }).click();
+  await ed.getByRole("button", { name: copy.forms.delete, exact: true }).click();
   await page
     .getByRole("alertdialog")
-    .getByRole("button", { name: copy.common.delete, exact: true })
+    .getByRole("button", { name: copy.forms.delete, exact: true })
     .click();
   await page.waitForURL(/\/projects\/[^/]+$/);
   await sec.waitFor();

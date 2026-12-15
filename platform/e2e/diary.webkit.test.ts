@@ -93,9 +93,7 @@ afterAll(async () => {
 test("today's empty card is at the top: Today, prompt from list, year strip", async () => {
   const first = page.locator('[data-slot="diary-card"]').first();
   expect(await first.getAttribute("data-day")).toBe(now);
-  expect(await first.locator('[data-slot="diary-date"]').textContent()).toBe(
-    copy.today.backToToday,
-  );
+  expect(await first.locator('[data-slot="diary-date"]').textContent()).toBe(copy.diary.todayLabel);
   await page.waitForFunction(
     (day) =>
       !!document.querySelector(

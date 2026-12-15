@@ -107,7 +107,7 @@ async function newTask(title: string, date: string, inGarden: boolean) {
   await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(title);
   await page.locator('[data-slot="date-input"]').fill(date);
   if (inGarden) {
-    await page.getByRole("button", { name: copy.today.noProject }).tap();
+    await page.getByRole("button", { name: copy.taskSheet.noProject }).tap();
     await page.getByRole("menuitemradio", { name: new RegExp(copy.seed.projects.garden) }).tap();
   }
   await save();
@@ -148,10 +148,10 @@ async function removeTask(title: string) {
   await spentChip(fmtMin(0)).waitFor();
   await save();
   await openCard(title);
-  await moreMenu(copy.common.delete);
+  await moreMenu(copy.forms.delete);
   await page
     .getByRole("alertdialog")
-    .getByRole("button", { name: copy.common.delete, exact: true })
+    .getByRole("button", { name: copy.forms.delete, exact: true })
     .tap();
   await sheetClosed();
   await page.waitForLoadState("networkidle");

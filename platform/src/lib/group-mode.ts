@@ -5,10 +5,10 @@ import type { Day } from "./dates";
 import { today } from "./dates";
 
 export const GROUP_MODES = [
-  { k: "parts", name: "Утро · день · вечер", icon: "modeParts" as UiIconName },
-  { k: "spheres", name: "По сферам", icon: "modeSpheres" as UiIconName },
-  { k: "projects", name: "По проектам", icon: "modeProjects" as UiIconName },
-  { k: "now", name: "Сейчас и Потом", icon: "modeNow" as UiIconName },
+  { k: "parts", name: "Morning · day · evening", icon: "modeParts" as UiIconName },
+  { k: "spheres", name: "By spheres", icon: "modeSpheres" as UiIconName },
+  { k: "projects", name: "By projects", icon: "modeProjects" as UiIconName },
+  { k: "now", name: "Now and Later", icon: "modeNow" as UiIconName },
 ] as const;
 
 export type GroupMode = (typeof GROUP_MODES)[number]["k"];

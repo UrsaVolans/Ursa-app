@@ -203,7 +203,7 @@ export function SummaryPulldown({
       } catch {
         // will retry on next load if storage is unavailable
       }
-      toast("Потяни полоску вниз — там сводка дня");
+      toast("Pull the bar down for the day summary");
       // Skip peek if screen slid away (month calendar open), or summary is already open/dragging
       const busy = () => !!drag.current || yRef.current > 0;
       if (reduced() || busy() || panelRef.current?.closest("[data-cal]")) return;
@@ -363,7 +363,7 @@ export function SummaryPulldown({
           data-slot="summary-grip"
           aria-expanded={open}
           aria-controls={summaryId}
-          aria-label={open ? "Скрыть сводку дня" : "Показать сводку дня"}
+          aria-label={open ? "Hide day summary" : "Show day summary"}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

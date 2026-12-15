@@ -60,7 +60,7 @@ export function TodayHeader({
         </button>
       </h1>
       {selected !== today ? (
-        <Round aria-label="Сегодня" onClick={onBackToday}>
+        <Round aria-label="Today" onClick={onBackToday}>
           <Icon name="undo" size={22} stroke={2} />
         </Round>
       ) : null}
@@ -70,7 +70,7 @@ export function TodayHeader({
         }}
       >
         <MenuTrigger asChild>
-          <Round aria-label={`Группировка: ${current.name}`} aria-haspopup="menu">
+          <Round aria-label={`Groupings: ${current.name}`} aria-haspopup="menu">
             <Icon name={current.icon} size={22} />
           </Round>
         </MenuTrigger>
@@ -78,7 +78,7 @@ export function TodayHeader({
           align=end aligns right edge to mode button. Negative offset shifts the menu
           right toward the gear button (prototype .modepop right:0) → x 100–370 at 390 px width.
         */}
-        <MenuContent label="Группировка дел" alignOffset={-alignToGear}>
+        <MenuContent label="Groupings" alignOffset={-alignToGear}>
           <MenuRadioGroup value={mode} onValueChange={(v) => onModeChange(v as GroupMode)}>
             {GROUP_MODES.map((m) => (
               <MenuRadioItem key={m.k} value={m.k}>
@@ -89,7 +89,7 @@ export function TodayHeader({
           </MenuRadioGroup>
         </MenuContent>
       </Menu>
-      <Round aria-label="Настройки" type="button" onClick={() => setSettingsOpen(true)}>
+      <Round aria-label="Settings" type="button" onClick={() => setSettingsOpen(true)}>
         <Icon name="settings" size={22} />
       </Round>
       <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />

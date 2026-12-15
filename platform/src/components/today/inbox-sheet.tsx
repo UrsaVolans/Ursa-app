@@ -114,7 +114,7 @@ export function InboxSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Входящие"
+      title="Inbox"
       className="max-h-sheet-inbox min-h-sheet-inbox-min"
       actions={
         <Menu
@@ -123,7 +123,7 @@ export function InboxSheet({
           }}
         >
           <MenuTrigger asChild>
-            <Round aria-label="Сортировать" aria-haspopup="menu">
+            <Round aria-label="Sort" aria-haspopup="menu">
               <Icon name="sort" size={20} />
             </Round>
           </MenuTrigger>
@@ -131,7 +131,7 @@ export function InboxSheet({
             size m = 270 px. align=end aligns right edge to sort button;
             negative offset shifts toward "Закрыть" (Close, prototype right: sp-8) → x 100–370.
           */}
-          <MenuContent label="Сортировка" alignOffset={-alignToClose}>
+          <MenuContent label="Sort" alignOffset={-alignToClose}>
             <MenuRadioGroup value={sort} onValueChange={changeSort}>
               {IB_SORTS.map(([k, name]) => (
                 <MenuRadioItem key={k} value={k}>
@@ -144,7 +144,7 @@ export function InboxSheet({
       }
     >
       <AddButton className="mb-sp-4" onClick={onAdd}>
-        Добавить задачу
+        Add task
       </AddButton>
       <div data-slot="ib-list" className="flex flex-col gap-sp-4">
         {groups.map((g, i) => (
@@ -177,7 +177,7 @@ export function InboxSheet({
       </div>
       {items.length === 0 ? (
         <div data-slot="empty" className="px-sp-4 py-sp-9 text-center text-body text-ink3">
-          <p className="m-0">Пусто — всё разложено по местам 🌿</p>
+          <p className="m-0">Empty — everything is sorted 🌿</p>
         </div>
       ) : null}
     </Sheet>

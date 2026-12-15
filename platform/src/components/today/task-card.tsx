@@ -45,7 +45,7 @@ export function TaskCard({
   onOpen: () => void;
 }) {
   const done = cardDone(task);
-  const title = task.title.trim() || "Без названия";
+  const title = task.title.trim() || "Untitled";
   const live = spheres.filter((s) => !s.deletedAt && !s.archived);
   const [noteMode] = useVariant("taskNotes");
   const note = task.note.trim() ? task.note : "";
@@ -80,7 +80,7 @@ export function TaskCard({
         <button
           type="button"
           data-slot="ring"
-          aria-label={done ? "Снять отметку" : "Отметить сделанным"}
+          aria-label={done ? "Clear mark" : "Mark done"}
           onClick={(e) => {
             e.stopPropagation();
             onToggleDone();
@@ -92,14 +92,14 @@ export function TaskCard({
           <span data-slot="tt">
             {title}
             {task.repeat ? (
-              <span data-slot="trep" role="img" aria-label="повторяется">
+              <span data-slot="trep" role="img" aria-label="repeats">
                 <Icon name="repeat" size={14} stroke={2} />
               </span>
             ) : null}
           </span>
           <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
           {!done && carriedText(task.carriedCount) ? (
-            <span data-slot="tinfo" title="Сколько раз дело само переехало на следующий день">
+            <span data-slot="tinfo" title="How many times the task auto-moved to the next day">
               {carriedText(task.carriedCount)}
             </span>
           ) : null}
@@ -140,7 +140,7 @@ function NoteButton({ text }: { text: string }) {
         <button
           type="button"
           data-slot="tnote-btn"
-          aria-label="Заметка"
+          aria-label="Note"
           className="grid size-btn-m flex-none place-items-center rounded-pill text-ink3"
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
@@ -153,7 +153,7 @@ function NoteButton({ text }: { text: string }) {
           align="end"
           sideOffset={0}
           data-slot="tnote-pop"
-          aria-label="Заметка"
+          aria-label="Note"
           className="z-10 mt-sp-3 w-menu-w-s rounded-md bg-white p-sp-6 shadow-pop outline-none"
           onClick={(e) => e.stopPropagation()}
         >
@@ -180,8 +180,8 @@ function TaskMeta({
     const rest = live.filter((sp) => sp !== own);
     const aria =
       rest.length > 0
-        ? `${own.title}, ещё: ${rest.map((sp) => sp.title).join(", ")}${
-            project ? `, проект: ${project.title.trim() || "Без названия"}` : ""
+        ? `${own.title}, also: ${rest.map((sp) => sp.title).join(", ")}${
+            project ? `, project: ${project.title.trim() || "Untitled"}` : ""
           }`
         : undefined;
     return (
@@ -191,7 +191,7 @@ function TaskMeta({
         {rest.map((sp) => (
           <i key={sp.id} style={{ background: sp.color }} title={sp.title} aria-hidden="true" />
         ))}
-        {project ? ` · ${project.title.trim() || "Без названия"}` : null}
+        {project ? ` · ${project.title.trim() || "Untitled"}` : null}
       </span>
     );
   }
@@ -208,7 +208,7 @@ function TaskMeta({
           {extra}
         </>
       ) : null}
-      {project ? `${first ? " · " : ""}${project.title.trim() || "Без названия"}` : null}
+      {project ? `${first ? " · " : ""}${project.title.trim() || "Untitled"}` : null}
     </span>
   );
 }

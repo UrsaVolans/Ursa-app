@@ -88,7 +88,7 @@ export function useTaskSheetActions({
       projectsRec.save({ id: project.id, nextTaskId: null });
     } else {
       projectsRec.save({ id: project.id, nextTaskId: editing.id });
-      toast(`Следующий шаг: ${editing.title || ""}`);
+      toast(`Next step: ${editing.title || ""}`);
     }
   };
 
@@ -109,7 +109,7 @@ export function useTaskSheetActions({
       return;
     }
     if (!cloud.ok) {
-      toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
+      toast(`Cloud offline (${cloud.reason}) — not saving`);
       return;
     }
     if (busy) return;
@@ -135,7 +135,7 @@ export function useTaskSheetActions({
       });
       if (!res.ok) {
         if (res.code === "conflict") toast(CONFLICT_TEXT);
-        else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+        else toast(`Could not save: record (code: ${res.code})`);
         await refreshBoard();
         return;
       }
@@ -174,14 +174,14 @@ export function useTaskSheetActions({
       onClose();
       if (fromInbox) {
         onSaved?.({ from: "inbox", editing: !!editing, stillInInbox });
-        if (!stillInInbox) toast("Разложено — ушло из входящих");
+        if (!stillInInbox) toast("Sorted — removed from Inbox");
       } else {
         onSaved?.({ editing: !!editing, stillInInbox });
-        if (!editing) toast(date ? "Добавлено" : "Добавлено в «когда-нибудь»");
+        if (!editing) toast(date ? "Added" : "Added to Someday");
       }
     } catch (e) {
       console.error(e);
-      toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+      toast(`Could not save: record (code: ${errorCode(e)})`);
     } finally {
       setBusy(false);
     }
@@ -208,7 +208,7 @@ export function useTaskSheetActions({
     const res = await saveRecordFn({ data: { coll: "tasks", record, knownUpdatedAt: known } });
     if (res.ok) return true;
     if (res.code === "conflict") toast(CONFLICT_TEXT);
-    else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+    else toast(`Could not save: record (code: ${res.code})`);
     await refreshBoard();
     return false;
   };
@@ -270,7 +270,7 @@ export function useTaskSheetActions({
           });
           if (!res.ok) {
             if (res.code === "conflict") toast(CONFLICT_TEXT);
-            else toast(`Не получилось сохранить: запись (код: ${res.code})`);
+            else toast(`Could not save: record (code: ${res.code})`);
             await refreshBoard();
             return;
           }
@@ -283,7 +283,7 @@ export function useTaskSheetActions({
       onSaved?.({ from: target.from, editing: true, stillInInbox: false });
     } catch (e) {
       console.error(e);
-      toast(`Не получилось сохранить: запись (код: ${errorCode(e)})`);
+      toast(`Could not save: record (code: ${errorCode(e)})`);
     } finally {
       setBusy(false);
     }
@@ -311,10 +311,10 @@ export function useTaskSheetActions({
       await setTaskSphereLinks({ data: { taskId: copyId, sphereIds: sphereIdsOf(task.id) } });
       await refreshBoard();
       onClose();
-      toast("Этот раз перенесён на завтра");
+      toast("This occurrence moved to tomorrow");
     } catch (e) {
       console.error(e);
-      toast(`Не получилось перенести (код: ${errorCode(e)})`);
+      toast(`Could not move (code: ${errorCode(e)})`);
     }
   };
 
@@ -323,16 +323,16 @@ export function useTaskSheetActions({
     const snapshot = editing;
     onClose();
     const ok = await confirm({
-      title: `Удалить «${snapshot.title || ""}»?`,
+      title: `Delete “${snapshot.title || ""}”?`,
       text: snapshot.repeat
-        ? "Дело с повтором уйдёт из всех дней, и из прошлых тоже. Вернуть можно из бэкапа или файла."
-        : "Дело уйдёт из всех списков. Вернуть можно из бэкапа или файла.",
-      yes: "Удалить",
+        ? "A repeating task will leave every day, including past ones. Restore from backup or a file."
+        : "The task will leave all lists. Restore from backup or a file.",
+      yes: "Delete",
       danger: true,
     });
     if (!ok) return;
     remove(snapshot.id);
-    toast("Удалено");
+    toast("Deleted");
   };
 
   const onTomorrow = async () => {
@@ -353,15 +353,15 @@ export function useTaskSheetActions({
       if (res.ok) {
         await refreshBoard();
         onClose();
-        toast("Перенесено на завтра");
+        toast("Moved to tomorrow");
       } else if (res.code === "conflict") {
         toast(CONFLICT_TEXT);
       } else {
-        toast(`Не получилось перенести (код: ${res.code})`);
+        toast(`Could not move (code: ${res.code})`);
       }
     } catch (e) {
       console.error(e);
-      toast(`Не получилось перенести (код: ${errorCode(e)})`);
+      toast(`Could not move (code: ${errorCode(e)})`);
     }
   };
 
