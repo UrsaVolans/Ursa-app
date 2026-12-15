@@ -1,0 +1,81 @@
+name: docs-check
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.md", ".github/workflows/docs-check.yml"]
+  pull_request:
+    paths: ["**/*.md", ".github/workflows/docs-check.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check relative Markdown links
+        run: |
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          files = subprocess.check_output(["git", "ls-files", "*.md"], text=True).splitlines()
+          github_rel_re = re.compile(r"^((?:\.\./)+)(issues|milestone)(?:/.*)?$")
+          link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          errors = []
+
+          for rel_file in files:
+              md_path = Path(rel_file)
+              text = md_path.read_text(encoding="utf-8")
+              text = re.sub(r"```.*?```", "", text, flags=re.S)
+              text = re.sub(r"`[^`]*`", "", text)
+
+              for match in link_re.finditer(text):
+                  raw_target = match.group(1).strip()
+                  if raw_target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+
+                  target = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
+                  if not target:
+                      continue
+                  if target.startswith("<") and target.endswith(">"):
+                      target = target[1:-1]
+                  else:
+                      target = target.split()[0]
+
+                  gh_match = github_rel_re.match(target)
+                  if gh_match:
+                      up_count = len(gh_match.group(1)) // 3
+                      expected_depth = len(md_path.parent.parts) + 2
+                      if up_count != expected_depth:
+                          errors.append(
+                              f"{rel_file}: {raw_target} has {up_count} '../' segments, expected {expected_depth}"
+                          )
+                      continue
+
+                  resolved = (root / md_path.parent / target).resolve()
+                  try:
+                      resolved.relative_to(root)
+                  except ValueError:
+                      errors.append(f"{rel_file}: {raw_target} escapes repository root")
+                      continue
+
+                  if not resolved.exists():
+                      errors.append(f"{rel_file}: {raw_target} -> {resolved.relative_to(root)} does not exist")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Checked {len(files)} markdown files: 0 broken links.")
+          PY

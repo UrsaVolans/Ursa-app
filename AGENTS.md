@@ -95,7 +95,7 @@ The interface is still in Russian until it is translated (#435). The documentati
 
 ### Checks before a pull request
 
-`bun run lint` · `bun run typecheck` · `bun test src` (unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/local-setup.md](docs/local-setup.md).
+`bun run check` (`lint`, `format --check`, `typecheck`, and unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/local-setup.md](docs/local-setup.md).
 
 ### Naming
 
@@ -132,6 +132,7 @@ Several tasks may be in progress at the same time if they do not touch the same 
   If you are unsure which zone a task belongs to, ask in a comment on the issue.
 - Before opening a pull request, update from `main` (`git fetch origin && git rebase origin/main`), rerun the checks and the tests, and only then open it.
 - If a conflict appears in your branch after another pull request is merged, resolve it in your branch without losing anything that was already merged. If you cannot, ask in the issue.
+- After the pull request is merged, remove the temporary `git worktree` and delete the local branch (`git worktree remove ../ursa-issue-<number>` and `git branch -d issue-<number>-short-name`).
 
 ## Handing a task over
 
