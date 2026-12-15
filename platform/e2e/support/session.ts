@@ -1,0 +1,99 @@
+// Shared WebKit launch and sign-in helpers for end-to-end screen tests.
+import {
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+  webkit,
+} from "playwright";
+import { copy } from "./copy";
+
+export const E2E_URL = process.env.E2E_URL ?? "http://127.0.0.1:3000";
+export const E2E_PASSWORD = process.env.URSA_PASSWORD ?? "";
+
+export const DEFAULT_VIEWPORT = { width: 390, height: 844 } as const;
+
+export type SignInOptions = {
+  baseUrl?: string;
+  password?: string;
+  waitForPath?: string;
+};
+
+export type OpenAppOptions = BrowserContextOptions &
+  SignInOptions & {
+    onPageError?: (message: string) => void;
+    /** Optional selector to wait for once sign-in lands on the target page. */
+    waitForSelector?: string;
+  };
+
+export type AppSession = {
+  browser: Browser;
+  context: BrowserContext;
+  page: Page;
+  errors: string[];
+  close: () => Promise<void>;
+};
+
+/** Fills the login form using `copy.login` and clicks submit. */
+export async function submitLoginForm(page: Page, password: string = E2E_PASSWORD): Promise<void> {
+  await page.getByPlaceholder(copy.login.passwordPlaceholder).fill(password);
+  await page.getByRole("button", { name: copy.login.submit }).click();
+}
+
+/**
+ * Navigates to `waitForPath` (default `"/"`), signs in when redirected to `/login`,
+ * and waits for the landing route to finish loading.
+ */
+export async function signIn(page: Page, options: SignInOptions = {}): Promise<void> {
+  const baseUrl = options.baseUrl ?? E2E_URL;
+  const password = options.password ?? E2E_PASSWORD;
+  const waitForPath = options.waitForPath ?? "/";
+
+  if (!page.url().includes("/login")) {
+    await page.goto(baseUrl + waitForPath);
+    await page.waitForLoadState("networkidle");
+  }
+  if (page.url().includes("/login")) {
+    await submitLoginForm(page, password);
+    await page.waitForURL(baseUrl + waitForPath);
+    await page.waitForLoadState("networkidle");
+  }
+}
+
+/**
+ * Launches WebKit at iPhone 390x844 (overridable via context options), attaches a
+ * `pageerror` collector, signs in, and returns `{ browser, context, page, errors, close }`.
+ */
+export async function openApp(options: OpenAppOptions = {}): Promise<AppSession> {
+  const { baseUrl, password, waitForPath, onPageError, waitForSelector, ...contextOptions } =
+    options;
+  const browser = await webkit.launch();
+  const context = await browser.newContext({
+    viewport: DEFAULT_VIEWPORT,
+    ...contextOptions,
+  });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => {
+    errors.push(error.message);
+    onPageError?.(error.message);
+  });
+
+  try {
+    await signIn(page, { baseUrl, password, waitForPath });
+    if (waitForSelector) {
+      await page.locator(waitForSelector).waitFor();
+    }
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
+
+  return {
+    browser,
+    context,
+    page,
+    errors,
+    close: () => browser.close(),
+  };
+}
