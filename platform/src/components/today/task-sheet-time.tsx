@@ -35,7 +35,7 @@ export function TimeChips({
         disabled={!ready}
         onClick={() => setDelta((d) => Math.max(-baseSpent, d - 15))}
       >
-        −15м
+        −15m
       </button>
       <button
         type="button"
@@ -65,7 +65,7 @@ export function TimeChips({
         disabled={!ready}
         onClick={() => setDelta((d) => d + 15)}
       >
-        +15м
+        +15m
       </button>
     </>
   );

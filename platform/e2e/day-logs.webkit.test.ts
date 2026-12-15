@@ -173,7 +173,7 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
   await row(EDITED).waitFor({ state: "detached" });
   // Deleted immediately without confirmation; Restore in toast restores the note with the same time.
   await page.getByRole("button", { name: copy.common.restore }).tap();
@@ -183,7 +183,7 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
   await row(EDITED).waitFor({ state: "detached" });
   // No notes left today — block disappears.
   await block().waitFor({ state: "detached" });
@@ -228,7 +228,7 @@ test("Notes filter: day notes only, +, first line, tap opens sheet", async () =>
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.common.delete }).tap();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
   await note.waitFor({ state: "detached" });
   await list.locator('[data-slot="nowhint"]').waitFor();
 

@@ -18,12 +18,17 @@ export const copy = {
   common: {
     back: "Назад",
     close: "Закрыть",
-    save: "Save",
+    save: "Сохранить",
     done: "Done",
     cancel: "Отмена",
-    delete: "Delete",
+    delete: "Удалить",
     restore: "Restore",
     more: "More",
+  },
+  // Save and Delete on the task, habit, and day-note sheets. Other screens still use common.save / common.delete.
+  forms: {
+    save: "Save",
+    delete: "Delete",
   },
   parts: {
     morning: "Утро",
@@ -49,7 +54,7 @@ export const copy = {
     weekdaysShort: ["пн", "вт", "ср", "чт", "пт", "сб", "вс"],
   },
   errors: {
-    saveFailedPrefix: "Could not",
+    saveFailedPrefix: "Не получилось",
     conflictSnippet: "уже поменяли",
   },
   today: {
@@ -144,6 +149,7 @@ export const copy = {
   },
   habits: {
     allTitle: "Все привычки",
+    todayLink: "All habits",
     addButton: "Добавить привычку",
     kinds: {
       yesno: "Да / нет",
@@ -166,16 +172,16 @@ export const copy = {
       progress: (value: string, goal: string) => `${value} из ${goal}`,
     },
     mark: {
-      setTotal: "Ввести итог",
+      setTotal: "Set total",
     },
     sheet: {
-      titlePlaceholder: "Название привычки",
-      directionGroup: "Направление",
-      howToCount: "Как считать",
-      kindGroup: "Тип привычки",
-      weekdaysLabel: "Дни недели",
-      includeInBalancePattern: /^Учитывать в балансе/,
-      archivePattern: /В архив/,
+      titlePlaceholder: "Habit name",
+      directionGroup: "Direction",
+      howToCount: "How to count",
+      kindGroup: "Habit type",
+      weekdaysLabel: "Weekdays",
+      includeInBalancePattern: /^Include in balance/,
+      archivePattern: /^Archive/,
     },
     list: {
       timesGoal: (n: number) => `${n} раз`,
@@ -219,8 +225,8 @@ export const copy = {
       none: "No date",
     },
     time: {
-      minus15: "−15м",
-      plus15: "+15м",
+      minus15: "−15m",
+      plus15: "+15m",
       spentPattern: /Spent/,
       spentButton: (label: string) => `Spent ${label}, enter manually`,
     },
@@ -324,13 +330,14 @@ export const copy = {
   },
   diary: {
     title: "Дневник",
+    todayLabel: "Сегодня",
     favoriteDay: "Любимый день",
     entryField: "Запись дня",
     entryActions: "Действия с записью",
     emptyYear: (year: string) => `В ${year} году записей нет`,
   },
   settings: {
-    openButton: "Настройки",
+    openButton: "Settings",
     title: "Настройки",
     themeA: "Тема A",
     themeD: "Тема D",
@@ -350,7 +357,7 @@ export const copy = {
       tab: "Как сейчас",
       show: "А · сразу",
       icon: "Б · значок",
-      noteButton: "Заметка",
+      noteButton: "Note",
     },
     projectCards: {
       tab: "Как сейчас",

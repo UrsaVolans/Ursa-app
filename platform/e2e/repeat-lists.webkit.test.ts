@@ -148,10 +148,10 @@ async function removeTask(title: string) {
   await spentChip(fmtMin(0)).waitFor();
   await save();
   await openCard(title);
-  await moreMenu(copy.common.delete);
+  await moreMenu(copy.forms.delete);
   await page
     .getByRole("alertdialog")
-    .getByRole("button", { name: copy.common.delete, exact: true })
+    .getByRole("button", { name: copy.forms.delete, exact: true })
     .tap();
   await sheetClosed();
   await page.waitForLoadState("networkidle");
