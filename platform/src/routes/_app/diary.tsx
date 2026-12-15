@@ -33,7 +33,7 @@ function Diary() {
       <div data-slot="top">
         <h1>Дневник</h1>
         {year !== cy ? (
-          <Round aria-label="Текущий год" onClick={() => selectYear(cy, { pop: true })}>
+          <Round aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
             <Icon name="undo" size={22} stroke={2} />
           </Round>
         ) : null}
