@@ -3,7 +3,7 @@
 // is remembered, no pull-to-refresh on Today. WebKit, iPhone 390×844.
 // Touch gestures use synthetic touch events (in WebKit without iOS, new Touch() is unavailable):
 // tests verify gesture routing (sheet vs. scroll); browser-native touch scrolling is not exercised here.
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -13,6 +13,21 @@ const HOLD_MS = 500;
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
+let firstTest = true;
+
+/** Reset screen to a clean state so one failed test does not break subsequent ones (#386). */
+async function resetToday() {
+  await page.mouse.up().catch(() => {});
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    localStorage.setItem("lifeapp.summaryHint", "1");
+    localStorage.removeItem("lifeapp.summaryOpen");
+  });
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="parts"]').waitFor();
+  await waitClosed();
+}
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -29,6 +44,15 @@ beforeAll(async () => {
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
 
+beforeEach(async () => {
+  // First test checks the first-run hint before summaryHint is written to localStorage
+  if (firstTest) {
+    firstTest = false;
+    return;
+  }
+  await resetToday();
+});
+
 afterAll(async () => {
   await browser?.close();
 });
@@ -38,7 +62,7 @@ const box = () => page.locator('[data-slot="summary-box"]');
 const scroller = () => page.locator('[data-slot="today-scroll"]');
 const height = async () => (await box().boundingBox())?.height ?? 0;
 
-/** Summary is fully open: panel is shifted by the summary height. */
+/** Summary is fully open: panel is shifted by the summary height and spring settled (will-change cleared). */
 const waitOpen = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
@@ -47,7 +71,8 @@ const waitOpen = () =>
     return (
       b.offsetHeight > 0 &&
       Math.abs(b.offsetHeight - inner.offsetHeight) < 1 &&
-      Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1
+      Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1 &&
+      panel.style.willChange === ""
     );
   });
 /** Summary is closed: no gap, panel in place, spring settled (will-change cleared). */
@@ -110,7 +135,10 @@ test("drag handle down opens, up closes", async () => {
   const y = g.y + g.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(x, y + i * 30);
+  for (let i = 1; i <= 10; i++) {
+    await page.mouse.move(x, y + i * 30);
+    await page.waitForTimeout(16);
+  }
   expect(await height()).toBeGreaterThan(100);
   await page.mouse.up();
   await waitOpen();
@@ -121,7 +149,11 @@ test("drag handle down opens, up closes", async () => {
   expect(g2.y).toBeGreaterThan(g.y + 100);
   await page.mouse.move(x, g2.y + g2.height / 2);
   await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(x, g2.y - i * 40);
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(x, g2.y - i * 40);
+    await page.waitForTimeout(16);
+  }
+  expect(await height()).toBeLessThan(100);
   await page.mouse.up();
   await waitClosed();
 }, 30_000);
@@ -152,9 +184,9 @@ test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet
   await swipe(x, card.y + card.height / 2, 320);
   await waitOpen();
   // Open summary: drag up on list closes (cards moved below bottom bar,
-  // drag by part heading — it is also inside the list)
+  // drag by part heading — it is also inside the list), with margin past the initial pullClaim step (-45 px)
   const head = (await page.locator('[data-slot="parthead"] h2').first().boundingBox())!;
-  await swipe(head.x + head.width / 2, head.y + head.height / 2, -320);
+  await swipe(head.x + head.width / 2, head.y + head.height / 2, -450);
   await waitClosed();
 
   // Scrolled list: drag down scrolls, pull-down does not move

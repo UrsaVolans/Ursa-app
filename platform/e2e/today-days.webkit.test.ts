@@ -134,11 +134,16 @@ test("tap day: pulse, underline, center, ↶; no clipping at 390 px", async () =
   await dayBtn(neighbor!).tap();
   await page.waitForSelector(`[data-slot="days"] [data-d="${neighbor}"].sel`);
   expect(await dayBtn(neighbor!).evaluate((el) => el.classList.contains("dpulse"))).toBe(true);
-  await page.waitForTimeout(150);
-  const midBar = await page
-    .locator('[data-slot="daybar"]')
-    .evaluate((el) => getComputedStyle(el).transform);
-  expect(midBar).not.toBe(beforeBar);
+  // The indicator starts inside requestAnimationFrame (useStripMotion): on slow WebKit, a fixed
+  // 150 ms pause may not be enough before the first transition frame (#386)
+  await page.waitForFunction(
+    (prev) => {
+      const bar = document.querySelector('[data-slot="daybar"]');
+      return !!bar && getComputedStyle(bar).transform !== prev;
+    },
+    beforeBar,
+    { timeout: 3000 },
+  );
   expect(await page.getByRole("button", { name: "Сегодня" }).count()).toBe(1);
 
   await checkCentered(neighbor!);
@@ -223,13 +228,15 @@ test("scrolling to edge right after tapping a day loads more days (#282)", async
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
   );
-  // Tap, then 0.4 s later scroll to edge: end of strip motion window (450 ms), where
-  // centering used to cancel delayed loading. Track timing inside the page.
+  // Tap, then ~0.4 s later scroll to edge: end of strip motion window (450 ms), where
+  // centering used to cancel delayed loading. Wait one rAF after tap so smooth scrolling
+  // to the day starts, then jump to the edge with behavior: "instant" to avoid racing on slow WebKit (#282, #386).
   await page.evaluate(async (d) => {
     const strip = document.querySelector('[data-slot="days"]')!;
     strip.querySelector<HTMLElement>(`[data-slot="day"][data-d="${d}"]`)!.click();
-    await new Promise((r) => setTimeout(r, 410));
-    strip.scrollLeft = strip.scrollWidth;
+    await new Promise((r) => requestAnimationFrame(r));
+    await new Promise((r) => setTimeout(r, 380));
+    strip.scrollTo({ left: strip.scrollWidth, behavior: "instant" });
   }, target!);
   await page.waitForFunction(
     (n) => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length > n,
