@@ -1,14 +1,22 @@
 // P5.10 / #198: project milestones (#96). WebKit, iPhone 390×844; all records are fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PROJECT = "Проект для проверки этапов";
+const PROJECT = "Fictitious milestones project";
+const MILESTONE_CANCELLED = "Cancelled fictitious stage";
+const MILESTONE_ALPHA = "Fictitious milestone Alpha";
+const MILESTONE_BETA = "Fictitious milestone Beta";
+const MILESTONE_GAMMA = "Fictitious milestone Gamma";
+const MILESTONE_DELTA = "Fictitious milestone Delta";
 const HOLD_MS = 500;
 
 let browser: Browser;
 let page: Page;
+let editor: import("playwright").Locator;
+let section: import("playwright").Locator;
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -26,51 +34,56 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("create, mark, rename, delete, and drag milestones; card on timeline", async () => {
+async function addMilestone(title: string) {
+  await editor.getByRole("button", { name: copy.projects.milestones.addStageButton }).click();
+  const input = editor.getByRole("textbox", { name: copy.projects.milestones.stageNameLabel });
+  await input.fill(title);
+  await input.press("Enter");
+  await editor.getByText(title, { exact: true }).waitFor();
+}
+
+test("add milestones: cancel, blank, three rows, and row metrics", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
 
-  await page.getByRole("button", { name: "Добавить проект" }).click();
-  await page.getByPlaceholder("Название проекта").fill(PROJECT);
-  await page.getByRole("button", { name: "Сохранить" }).click();
+  await page.getByRole("button", { name: copy.projects.addButton }).click();
+  await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(PROJECT);
+  await page.getByRole("button", { name: copy.common.save }).click();
   const projectCard = page.locator("[data-project-card]").filter({ hasText: PROJECT });
   await projectCard.waitFor();
   await projectCard.click();
   await page.getByRole("heading", { level: 2, name: PROJECT, exact: true }).waitFor();
 
-  const section = page.locator("[data-milestone-section]");
-  await section.getByRole("button", { name: "Добавить этапы" }).click();
-  const editor = page.locator('[data-slot="milestone-editor"]');
+  section = page.locator("[data-milestone-section]");
+  await section.getByRole("button", { name: copy.projects.milestones.addStagesButton }).click();
+  editor = page.locator('[data-slot="milestone-editor"]');
   await page.waitForTimeout(400);
   const drawer = page.locator('[data-slot="sheet"][data-state="open"]');
   expect(await drawer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  await editor.getByText("Этапы", { exact: true }).waitFor({ state: "visible" });
+  await editor.getByText(copy.projects.milestones.sectionTitle, { exact: true }).waitFor({
+    state: "visible",
+  });
 
-  const addMilestone = async (title: string) => {
-    await editor.getByRole("button", { name: "Добавить этап" }).click();
-    const input = editor.getByRole("textbox", { name: "Название этапа" });
-    await input.fill(title);
-    await input.press("Enter");
-    await editor.getByText(title, { exact: true }).waitFor();
-  };
-  await editor.getByRole("button", { name: "Добавить этап" }).click();
-  const cancelledInput = editor.getByRole("textbox", { name: "Название этапа" });
-  await cancelledInput.fill("Отменённый выдуманный этап");
+  await editor.getByRole("button", { name: copy.projects.milestones.addStageButton }).click();
+  const cancelledInput = editor.getByRole("textbox", {
+    name: copy.projects.milestones.stageNameLabel,
+  });
+  await cancelledInput.fill(MILESTONE_CANCELLED);
   await cancelledInput.press("Escape");
   expect(await editor.locator("[data-milestone-id]").count()).toBe(0);
 
-  await editor.getByRole("button", { name: "Добавить этап" }).click();
-  const emptyInput = editor.getByRole("textbox", { name: "Название этапа" });
+  await editor.getByRole("button", { name: copy.projects.milestones.addStageButton }).click();
+  const emptyInput = editor.getByRole("textbox", { name: copy.projects.milestones.stageNameLabel });
   await emptyInput.fill("   ");
   await emptyInput.press("Enter");
   expect(await editor.locator("[data-milestone-id]").count()).toBe(0);
 
-  await addMilestone("Выдуманный этап Альфа");
-  await addMilestone("Выдуманный этап Бета");
-  await addMilestone("Выдуманный этап Гамма");
+  await addMilestone(MILESTONE_ALPHA);
+  await addMilestone(MILESTONE_BETA);
+  await addMilestone(MILESTONE_GAMMA);
 
-  let rows = editor.locator("[data-milestone-id]");
+  const rows = editor.locator("[data-milestone-id]");
   expect(await rows.count()).toBe(3);
   const rowMetrics = await rows.first().evaluate((row) => {
     const box = (el: Element | null) => {
@@ -103,9 +116,11 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
     strokeWidth: "2",
     linecap: "round",
   });
-  expect(await editor.getByRole("textbox", { name: "Название этапа" }).count()).toBe(0);
+  expect(
+    await editor.getByRole("textbox", { name: copy.projects.milestones.stageNameLabel }).count(),
+  ).toBe(0);
   const addStyle = await editor
-    .getByRole("button", { name: "Добавить этап" })
+    .getByRole("button", { name: copy.projects.milestones.addStageButton })
     .evaluate((button) => {
       const style = getComputedStyle(button);
       return {
@@ -117,19 +132,21 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
   expect(addStyle.height).toBe(48);
   expect(addStyle.fontWeight).toBe("400");
   expect(addStyle.fontSize).toBe("15px");
+}, 60_000);
 
-  const betaRow = rows.filter({ hasText: "Выдуманный этап Бета" });
+test("mark milestone done and drag reorder", async () => {
+  let rows = editor.locator("[data-milestone-id]");
+  const betaRow = rows.filter({ hasText: MILESTONE_BETA });
   await betaRow.getByRole("checkbox").click();
-  expect(await betaRow.textContent()).toMatch(/\d+ дек\./);
+  expect(await betaRow.textContent()).toMatch(copy.projects.milestones.shortMonthPattern);
   expect(
     await betaRow.locator('[data-slot="milestone-title"]').evaluate((el) => {
       return getComputedStyle(el).textDecorationLine;
     }),
   ).not.toContain("line-through");
 
-  // Mouse drag: capture starts only after long press.
-  const gammaRow = rows.filter({ hasText: "Выдуманный этап Гамма" });
-  const alphaRow = rows.filter({ hasText: "Выдуманный этап Альфа" });
+  const gammaRow = rows.filter({ hasText: MILESTONE_GAMMA });
+  const alphaRow = rows.filter({ hasText: MILESTONE_ALPHA });
   const gammaBox = await gammaRow.boundingBox();
   const alphaBox = await alphaRow.boundingBox();
   expect(gammaBox && alphaBox).toBeTruthy();
@@ -170,18 +187,18 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
   }
   await page.mouse.up();
   await page.waitForFunction(
-    () =>
-      document
-        .querySelector<HTMLElement>("[data-milestone-id]")
-        ?.textContent?.includes("Выдуманный этап Гамма") ?? false,
-    undefined,
+    (title) =>
+      document.querySelector<HTMLElement>("[data-milestone-id]")?.textContent?.includes(title) ??
+      false,
+    MILESTONE_GAMMA,
     { timeout: 5000 },
   );
+}, 60_000);
 
-  // Rename is an inline input; Enter saves.
-  rows = editor.locator("[data-milestone-id]");
-  const betaAfterDrag = rows.filter({ hasText: "Выдуманный этап Бета" });
-  await betaAfterDrag.getByRole("button", { name: "Действия с этапом" }).click();
+test("rename milestone and delete with confirmation", async () => {
+  let rows = editor.locator("[data-milestone-id]");
+  const betaAfterDrag = rows.filter({ hasText: MILESTONE_BETA });
+  await betaAfterDrag.getByRole("button", { name: copy.projects.milestones.stageActions }).click();
   const menuBox = await page.locator('[data-slot="menu"]').boundingBox();
   const rowBox = await betaAfterDrag.boundingBox();
   expect(menuBox).toBeTruthy();
@@ -189,42 +206,48 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
   expect(menuBox!.width).toBe(220);
   expect(Math.abs(menuBox!.x - (rowBox!.x + rowBox!.width - menuBox!.width))).toBeLessThan(1);
   expect(Math.abs(menuBox!.y - rowBox!.y - 36)).toBeLessThan(1);
-  await page.getByRole("menuitem", { name: "Переименовать" }).click();
-  const renameInput = editor.getByRole("textbox", { name: "Название этапа" });
-  await renameInput.fill("Выдуманный этап Дельта");
-  await renameInput.press("Enter");
-  await editor.getByText("Выдуманный этап Дельта", { exact: true }).waitFor();
-
-  // Deletion asks confirmation, then smoothly disappears from the list.
-  const alphaAfterRename = editor.locator("[data-milestone-id]").filter({
-    hasText: "Выдуманный этап Альфа",
+  await page.getByRole("menuitem", { name: copy.projects.milestones.rename }).click();
+  const renameInput = editor.getByRole("textbox", {
+    name: copy.projects.milestones.stageNameLabel,
   });
-  await alphaAfterRename.getByRole("button", { name: "Действия с этапом" }).click();
-  await page.getByRole("menuitem", { name: "Удалить" }).click();
+  await renameInput.fill(MILESTONE_DELTA);
+  await renameInput.press("Enter");
+  await editor.getByText(MILESTONE_DELTA, { exact: true }).waitFor();
+
+  const alphaAfterRename = editor.locator("[data-milestone-id]").filter({
+    hasText: MILESTONE_ALPHA,
+  });
+  await alphaAfterRename
+    .getByRole("button", { name: copy.projects.milestones.stageActions })
+    .click();
+  await page.getByRole("menuitem", { name: copy.common.delete }).click();
   const confirm = page.getByRole("alertdialog");
   await confirm
-    .getByRole("heading", { name: "Удалить этап «Выдуманный этап Альфа»?" })
+    .getByRole("heading", { name: copy.projects.milestones.deleteConfirmTitle(MILESTONE_ALPHA) })
     .waitFor({ state: "visible" });
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
   // 240: in theme D the sheet has a 1 px glass border at the top
   expect(Math.abs(confirmBox!.height - 240)).toBeLessThan(0.5);
-  await confirm.getByRole("button", { name: "Удалить" }).click();
-  await editor.getByText("Выдуманный этап Альфа", { exact: true }).waitFor({ state: "hidden" });
+  await confirm.getByRole("button", { name: copy.common.delete }).click();
+  await editor.getByText(MILESTONE_ALPHA, { exact: true }).waitFor({ state: "hidden" });
+}, 60_000);
 
-  await page.getByRole("button", { name: "Закрыть" }).click();
+test("timeline card, achievement toggle, and settings persistence", async () => {
+  await page.getByRole("button", { name: copy.common.close }).click();
   await page.locator('[data-slot="sheet"][data-state="open"]').waitFor({ state: "hidden" });
   const ticks = section.locator('[data-slot="milestone-tick"]');
   expect(await ticks.count()).toBe(2);
-  expect(await section.locator(".count").textContent()).toBe("1 из 2");
+  expect(await section.locator(".count").textContent()).toBe(
+    copy.projects.milestones.progressCount(1, 2),
+  );
 
-  // Tap a tick to show the card; completion toggles from the timeline.
-  const completedTick = section.getByRole("button", { name: /Выдуманный этап Дельта/ });
+  const completedTick = section.getByRole("button", { name: new RegExp(MILESTONE_DELTA) });
   await completedTick.click();
   const card = section.locator('[data-slot="milestone-card"]');
   await card.waitFor({ state: "visible" });
-  expect(await card.textContent()).toContain("Выдуманный этап Дельта");
+  expect(await card.textContent()).toContain(MILESTONE_DELTA);
   const cardBox = await card.boundingBox();
   const barBox = await section.locator('[data-slot="milestone-bar-wrap"]').boundingBox();
   expect(cardBox && barBox).toBeTruthy();
@@ -235,7 +258,7 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
   const tickMetrics = await completedTick.boundingBox();
   expect(tickMetrics).toBeTruthy();
   expect(tickMetrics!.height).toBe(22);
-  expect(await card.textContent()).toMatch(/\d+ декабря 20\d\d/);
+  expect(await card.textContent()).toMatch(copy.projects.milestones.longMonthPattern);
   const completedColor = await completedTick.evaluate((el) => {
     const expected = document.createElement("div");
     expected.style.backgroundColor = (el as HTMLElement).style.getPropertyValue(
@@ -248,15 +271,21 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
   });
   expect(completedColor.actual).toBe(completedColor.expected);
 
-  await card.getByRole("button", { name: "Снять отметку" }).click();
-  await section.locator(".count").filter({ hasText: "0 из 2" }).waitFor();
+  await card.getByRole("button", { name: copy.projects.milestones.unmarkAchieved }).click();
+  await section
+    .locator(".count")
+    .filter({ hasText: copy.projects.milestones.progressCount(0, 2) })
+    .waitFor();
   await expectTickPressed(completedTick, "false");
-  expect(await card.textContent()).not.toMatch(/\d+ декабря 20\d\d/);
-  await card.getByRole("button", { name: "✓ Достигнут" }).click();
+  expect(await card.textContent()).not.toMatch(copy.projects.milestones.longMonthPattern);
+  await card.getByRole("button", { name: copy.projects.milestones.markAchieved }).click();
   await expectTickPressed(completedTick, "true");
-  expect(await card.textContent()).toMatch(/\d+ декабря 20\d\d/);
-  await card.getByRole("button", { name: "Снять отметку" }).click();
-  await section.locator(".count").filter({ hasText: "0 из 2" }).waitFor();
+  expect(await card.textContent()).toMatch(copy.projects.milestones.longMonthPattern);
+  await card.getByRole("button", { name: copy.projects.milestones.unmarkAchieved }).click();
+  await section
+    .locator(".count")
+    .filter({ hasText: copy.projects.milestones.progressCount(0, 2) })
+    .waitFor();
   await completedTick.click();
   await card.waitFor({ state: "hidden" });
   await completedTick.click();
@@ -264,10 +293,9 @@ test("create, mark, rename, delete, and drag milestones; card on timeline", asyn
   await page.getByRole("heading", { level: 2, name: PROJECT }).click();
   await card.waitFor({ state: "hidden" });
 
-  // Reopen settings from the timeline to verify the list persisted.
-  await page.getByRole("button", { name: "Настройки проекта" }).click();
-  await editor.getByText("Выдуманный этап Дельта", { exact: true }).waitFor({ state: "visible" });
-  await editor.getByText("Выдуманный этап Гамма", { exact: true }).waitFor({ state: "visible" });
+  await page.getByRole("button", { name: copy.projects.screen.projectSettings }).click();
+  await editor.getByText(MILESTONE_DELTA, { exact: true }).waitFor({ state: "visible" });
+  await editor.getByText(MILESTONE_GAMMA, { exact: true }).waitFor({ state: "visible" });
 }, 60_000);
 
 async function expectTickPressed(tick: import("playwright").Locator, value: string) {

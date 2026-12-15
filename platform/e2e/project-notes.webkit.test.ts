@@ -2,12 +2,19 @@
 // All projects, notes, and images here are fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type BrowserContext, type Page, webkit } from "playwright";
-import { addDays, today } from "~/lib/dates";
+import { addDays, today } from "../src/lib/dates";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PROJECT = "Выдуманный проект для проверки заметок";
+const PROJECT = "Fictitious notes project";
+const NOTE_FIRST = "First fictitious note";
+const NOTE_SECOND = "Second fictitious note";
+const NOTE_THIRD = "Third fictitious note";
+const NOTE_FOURTH = "Fourth fictitious note";
+const NOTE_EDITED = "Edited fictitious note";
 const OBSIDIAN = "obsidian://open?file=Test%2F%D0%97%D0%B0%D0%BC%D0%B5%D1%82%D0%BA%D0%B0.md";
+const EDITED_NOTE_URL = "https://github.com/example/demo";
 const PHOTO = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4/+IOSYhhVMOohuGrAQBsDrMf9OsywwAAAABJRU5ErkJggg==",
   "base64",
@@ -21,6 +28,10 @@ const VERTICAL_PHOTO = Buffer.from(
 let browser: Browser;
 let context: BrowserContext;
 let page: Page;
+let pageErrors: string[] = [];
+let fixtureDate: string;
+let notesTab: import("playwright").Locator;
+let dataTab: import("playwright").Locator;
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -31,6 +42,8 @@ beforeAll(async () => {
     deviceScaleFactor: 2,
   });
   page = await context.newPage();
+  pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   await signIn(page);
 }, 60_000);
 
@@ -38,71 +51,70 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("create, replace photo, view photo, delete, and verify feed", async () => {
-  const pageErrors: string[] = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
+function feed() {
+  return page.locator('[data-slot="project-notes-feed"]');
+}
+
+function cards() {
+  return feed().locator('[data-slot="project-note-card"]');
+}
+
+async function addNote(title: string, date: string, text: string, withPhoto: boolean) {
+  await feed().getByRole("button", { name: copy.projects.notes.addButton }).click();
+  const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
+  await sheet.getByRole("heading", { name: copy.projects.notes.newSheetTitle }).waitFor();
+  expect(await sheet.getByLabel(copy.projects.notes.dateLabel).inputValue()).toBe(today());
+  await sheet.getByLabel(copy.projects.notes.dateLabel).fill(date);
+  await sheet.getByLabel(copy.projects.notes.textLabel).fill(text);
+  if (withPhoto) {
+    await sheet.getByLabel(copy.projects.notes.uploadPhoto).setInputFiles({
+      name: "fictitious-photo.png",
+      mimeType: "image/png",
+      buffer: PHOTO,
+    });
+    await sheet.locator('[data-slot="project-note-photo-preview"] img').waitFor();
+  }
+  await sheet.getByRole("button", { name: copy.common.save }).click();
+  await sheet.waitFor({ state: "hidden" });
+  await feed().getByText(title, { exact: false }).waitFor();
+}
+
+test("open notes tab, create four notes, and assert feed layout", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.nav.projects, exact: true }).waitFor();
 
-  await page.getByRole("button", { name: "Добавить проект" }).click();
-  await page.getByPlaceholder("Название проекта").fill(PROJECT);
-  await page.getByRole("button", { name: "Сохранить" }).click();
+  await page.getByRole("button", { name: copy.projects.addButton }).click();
+  await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(PROJECT);
+  await page.getByRole("button", { name: copy.common.save }).click();
   const projectCard = page.locator("[data-project-card]").filter({ hasText: PROJECT });
   await projectCard.waitFor();
   await projectCard.click();
   await page.getByRole("heading", { level: 2, name: PROJECT, exact: true }).waitFor();
 
-  const dataTab = page.getByRole("button", { name: "Данные", exact: true });
-  const notesTab = page.getByRole("button", { name: "Заметки", exact: true });
+  dataTab = page.getByRole("button", { name: copy.projects.notes.dataTab, exact: true });
+  notesTab = page.getByRole("button", { name: copy.projects.notes.tab, exact: true });
   expect(await dataTab.getAttribute("aria-pressed")).toBe("true");
   await notesTab.click();
-  const feed = page.locator('[data-slot="project-notes-feed"]');
-  await feed.waitFor();
-  await feed.getByText("Пока заметок нет", { exact: true }).waitFor();
+  await feed().waitFor();
+  await feed().getByText(copy.projects.notes.emptyFeed, { exact: true }).waitFor();
   expect(await page.locator('[data-slot="pjstats"]').count()).toBe(0);
   expect(await page.locator("[data-milestone-section]").count()).toBe(0);
 
-  const addNote = async (title: string, date: string, text: string, withPhoto: boolean) => {
-    await feed.getByRole("button", { name: "Записать заметку…" }).click();
-    const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
-    await sheet.getByRole("heading", { name: "Новая заметка" }).waitFor();
-    expect(await sheet.getByLabel("Дата").inputValue()).toBe(today());
-    await sheet.getByLabel("Дата").fill(date);
-    await sheet.getByLabel("Заметка").fill(text);
-    if (withPhoto) {
-      await sheet.getByLabel("Загрузить фото").setInputFiles({
-        name: "выдуманное-фото.png",
-        mimeType: "image/png",
-        buffer: PHOTO,
-      });
-      await sheet.locator('[data-slot="project-note-photo-preview"] img').waitFor();
-    }
-    await sheet.getByRole("button", { name: "Сохранить" }).click();
-    await sheet.waitFor({ state: "hidden" });
-    await feed.getByText(title, { exact: false }).waitFor();
-  };
-
-  const date = today();
+  fixtureDate = today();
+  await addNote(NOTE_FIRST, fixtureDate, `${NOTE_FIRST}: link ${OBSIDIAN}`, true);
   await addNote(
-    "Первая выдуманная заметка",
-    date,
-    `Первая выдуманная заметка: ссылка ${OBSIDIAN}`,
-    true,
-  );
-  await addNote(
-    "Вторая выдуманная заметка",
-    addDays(date, -1),
-    "Вторая выдуманная заметка: запись без фото",
+    NOTE_SECOND,
+    addDays(fixtureDate, -1),
+    `${NOTE_SECOND}: entry without photo`,
     false,
   );
-  await addNote("Третья выдуманная заметка", date, "Третья выдуманная заметка: с фото", true);
-  await addNote("Четвёртая выдуманная заметка", date, "Четвёртая выдуманная заметка: с фото", true);
+  await addNote(NOTE_THIRD, fixtureDate, `${NOTE_THIRD}: with photo`, true);
+  await addNote(NOTE_FOURTH, fixtureDate, `${NOTE_FOURTH}: with photo`, true);
 
-  const cards = () => feed.locator('[data-slot="project-note-card"]');
   expect(await cards().count()).toBe(4);
   const switchBox = await page.locator("[data-project-screen] .project-notes-tabs").boundingBox();
-  const addButton = feed.getByRole("button", { name: "Записать заметку…" });
+  const addButton = feed().getByRole("button", { name: copy.projects.notes.addButton });
   const addBox = await addButton.boundingBox();
   expect(switchBox && addBox).toBeTruthy();
   // 348: theme D glass panel has a 1 px border
@@ -118,8 +130,10 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
     };
   });
   expect(addStyle).toEqual({ height: 48, size: "15px", weight: "400" });
+}, 60_000);
 
-  const first = cards().filter({ hasText: "Первая выдуманная заметка" });
+test("first note card: photo aspect, date, and Obsidian link", async () => {
+  const first = cards().filter({ hasText: NOTE_FIRST });
   await first.scrollIntoViewIfNeeded();
   const cardBox = await first.boundingBox();
   const firstPhoto = first.locator('[data-slot="project-note-photo"]');
@@ -143,26 +157,27 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
   expect(cardStyle.more).toEqual({ width: 40, height: 40 });
   expect(Math.abs(cardStyle.photo.width / cardStyle.photo.height - 1.6)).toBeLessThan(0.01);
   expect(await first.locator('[data-slot="project-note-date"]').textContent()).toBe(
-    new Date(`${date}T12:00:00Z`).toLocaleDateString("ru-RU", {
+    new Date(`${fixtureDate}T12:00:00Z`).toLocaleDateString("ru-RU", {
       day: "numeric",
       month: "long",
     }),
   );
-  const link = first.getByRole("link", { name: "Заметка" });
+  const link = first.getByRole("link", { name: copy.projects.notes.obsidianLinkTitle });
   expect(await link.getAttribute("href")).toBe(OBSIDIAN);
   await link.evaluate((el) =>
     el.addEventListener("click", (event) => event.preventDefault(), { once: true }),
   );
   await link.click();
   expect(await page.locator('[data-slot="sheet"][data-state="open"]').count()).toBe(0);
+}, 60_000);
 
-  // Photo opens full-size and closes on tap; second open closes on Escape.
-  const fourth = cards().filter({ hasText: "Четвёртая выдуманная заметка" });
+test("photo viewer closes on tap and on Escape", async () => {
+  const fourth = cards().filter({ hasText: NOTE_FOURTH });
   const fourthPhoto = fourth.locator('[data-slot="project-note-photo"]');
   await fourthPhoto.scrollIntoViewIfNeeded();
   await fourthPhoto.locator("img").waitFor();
   await fourthPhoto.click();
-  const viewer = page.getByRole("dialog", { name: "Фото" });
+  const viewer = page.getByRole("dialog", { name: copy.projects.notes.photoDialog });
   await viewer.waitFor();
   expect(
     await viewer.locator("img").evaluate((img) => (img as HTMLImageElement).naturalWidth),
@@ -173,14 +188,19 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
   await viewer.waitFor();
   await page.keyboard.press("Escape");
   await viewer.waitFor({ state: "hidden" });
+}, 60_000);
 
-  // Editing updates text and date, and a new photo replaces the old one.
+test("edit note: sheet geometry, replace photo, and updated text", async () => {
+  const first = cards().filter({ hasText: NOTE_FIRST });
   const firstPhotoId = await first
     .locator('[data-slot="project-note-photo"]')
     .getAttribute("data-photo-id");
-  await first.locator('[data-slot="project-note-text"]').click();
+  // The note text contains a link, and a click on that link does not open the editor.
+  await first.locator('[data-slot="project-note-text"] span').first().click();
   const editSheet = page.locator('[data-slot="sheet"][data-state="open"]');
-  await editSheet.getByRole("heading", { name: "Заметка", exact: true }).waitFor();
+  await editSheet
+    .getByRole("heading", { name: copy.projects.notes.editSheetTitle, exact: true })
+    .waitFor();
   const editorGeometry = await editSheet.evaluate((sheet) => {
     const sheetBox = sheet.getBoundingClientRect();
     const box = (el: Element | null) => {
@@ -204,15 +224,19 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
   expect(editorGeometry.photo.height).toBe(120);
   expect(Math.abs(editorGeometry.photo.top - 417)).toBeLessThan(1);
   expect(Math.abs(editorGeometry.save.top - 601)).toBeLessThan(1);
-  expect(await editSheet.getByLabel("Заметка").inputValue()).toContain(OBSIDIAN);
+  expect(await editSheet.getByLabel(copy.projects.notes.textLabel).inputValue()).toContain(
+    OBSIDIAN,
+  );
   const oldDate = "2025-12-08";
-  await editSheet.getByLabel("Дата").fill(oldDate);
+  await editSheet.getByLabel(copy.projects.notes.dateLabel).fill(oldDate);
   await editSheet
-    .getByLabel("Заметка")
-    .fill("Исправленная заметка с выдуманной ссылкой https://github.com/example/demo");
-  expect(await editSheet.getByRole("link", { name: "GitHub" }).count()).toBe(1);
-  await editSheet.getByLabel("Загрузить фото").setInputFiles({
-    name: "заменённое-фото.png",
+    .getByLabel(copy.projects.notes.textLabel)
+    .fill(`${NOTE_EDITED} with fictitious link ${EDITED_NOTE_URL}`);
+  expect(
+    await editSheet.getByRole("link", { name: copy.projects.notes.githubLinkTitle }).count(),
+  ).toBe(1);
+  await editSheet.getByLabel(copy.projects.notes.uploadPhoto).setInputFiles({
+    name: "replaced-photo.png",
     mimeType: "image/png",
     buffer: VERTICAL_PHOTO,
   });
@@ -229,47 +253,52 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
     });
   expect(Math.abs(previewSizes.img.height - previewSizes.box.height)).toBeLessThan(1);
   expect(Math.abs(previewSizes.img.width - previewSizes.box.width)).toBeLessThan(1);
-  await editSheet.getByRole("button", { name: "Сохранить" }).click();
+  await editSheet.getByRole("button", { name: copy.common.save }).click();
   await editSheet.waitFor({ state: "hidden" });
-  const edited = cards().filter({ hasText: "Исправленная заметка" });
+  const edited = cards().filter({ hasText: NOTE_EDITED });
   await edited.waitFor();
   expect(await edited.locator('[data-slot="project-note-date"]').textContent()).toContain("2025");
   const replacementPhotoId = await edited
     .locator('[data-slot="project-note-photo"]')
     .getAttribute("data-photo-id");
   expect(replacementPhotoId).not.toBe(firstPhotoId);
+}, 60_000);
 
-  // Removing photo saves note and removes media card.
+test("remove photo from edited note", async () => {
+  const edited = cards().filter({ hasText: NOTE_EDITED });
   expect(await edited.locator('[data-slot="project-note-photo"]').count()).toBe(1);
   await edited.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(100);
-  await edited.getByRole("button", { name: "Действия с заметкой" }).click();
-  await page.getByRole("menuitem", { name: "Изменить" }).click();
+  await edited.getByRole("button", { name: copy.projects.notes.noteActions }).click();
+  await page.getByRole("menuitem", { name: copy.projects.notes.editMenuItem }).click();
   const removeSheet = page.locator('[data-slot="sheet"][data-state="open"]');
-  await removeSheet.getByRole("heading", { name: "Заметка", exact: true }).waitFor();
-  const removePhoto = removeSheet.getByRole("button", { name: "Убрать фото" });
+  await removeSheet
+    .getByRole("heading", { name: copy.projects.notes.editSheetTitle, exact: true })
+    .waitFor();
+  const removePhoto = removeSheet.getByRole("button", { name: copy.projects.notes.removePhoto });
   await removeSheet.evaluate((sheet) => {
     sheet.scrollTop = sheet.scrollHeight;
   });
   await removePhoto.waitFor({ state: "visible" });
   await removePhoto.click();
-  await removeSheet.getByRole("button", { name: "Сохранить" }).click();
+  await removeSheet.getByRole("button", { name: copy.common.save }).click();
   await removeSheet.waitFor({ state: "hidden" });
   await edited.waitFor();
   expect(await edited.locator('[data-slot="project-note-photo"]').count()).toBe(0);
+}, 60_000);
 
-  // Deleting a note requires confirmation and leaves the feed intact.
-  const second = cards().filter({ hasText: "Вторая выдуманная заметка" });
-  await second.getByRole("button", { name: "Действия с заметкой" }).click();
+test("note actions menu layout and delete second note", async () => {
+  const second = cards().filter({ hasText: NOTE_SECOND });
+  await second.getByRole("button", { name: copy.projects.notes.noteActions }).click();
   const menu = page.locator('[data-slot="menu"]');
   await menu.waitFor();
-  for (const name of ["Изменить", "Удалить"]) {
+  for (const name of [copy.projects.notes.editMenuItem, copy.common.delete]) {
     const iconBox = await page.getByRole("menuitem", { name }).locator("svg").boundingBox();
     expect(iconBox).toBeTruthy();
     expect(iconBox!.width).toBe(20);
     expect(iconBox!.height).toBe(20);
   }
-  const moreButton = second.getByRole("button", { name: "Действия с заметкой" });
+  const moreButton = second.getByRole("button", { name: copy.projects.notes.noteActions });
   expect(await moreButton.getAttribute("aria-expanded")).toBe("true");
   const moreStyle = await moreButton.evaluate((button) => {
     const style = getComputedStyle(button);
@@ -285,14 +314,17 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
     Math.abs(menuBox!.x - (secondBox!.x + secondBox!.width - 5 - menuBox!.width)),
   ).toBeLessThan(1);
   expect(Math.abs(menuBox!.y - secondBox!.y - 49)).toBeLessThan(1);
-  await page.getByRole("menuitem", { name: "Удалить" }).click();
+  await page.getByRole("menuitem", { name: copy.common.delete }).click();
   const confirmDialog = page.getByRole("alertdialog");
-  await confirmDialog.getByRole("heading", { name: "Удалить заметку?" }).waitFor();
-  await confirmDialog.getByRole("button", { name: "Удалить" }).click();
+  await confirmDialog
+    .getByRole("heading", { name: copy.projects.notes.deleteConfirmTitle })
+    .waitFor();
+  await confirmDialog.getByRole("button", { name: copy.common.delete }).click();
   await second.waitFor({ state: "hidden" });
   expect(await cards().count()).toBe(3);
+}, 60_000);
 
-  // A fresh tab without TanStack Query cache should load only photos of cards in viewport.
+test("lazy photo loading, delete third note, and data tab default", async () => {
   const photoIds = await cards()
     .locator('[data-slot="project-note-photo"]')
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-photo-id")).filter(Boolean));
@@ -303,7 +335,7 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
     try {
       const body = await response.text();
       if (body.includes("data:image/jpeg;base64,")) photoResponses.push(body);
-      if (body.includes("Исправленная заметка")) noteListResponses.push(body);
+      if (body.includes(NOTE_EDITED)) noteListResponses.push(body);
     } catch {
       // Connection may close when navigation finishes.
     }
@@ -321,7 +353,7 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
   );
   await secondPage.goto(page.url());
   await secondPage.waitForLoadState("networkidle");
-  await secondPage.getByRole("button", { name: "Заметки", exact: true }).click();
+  await secondPage.getByRole("button", { name: copy.projects.notes.tab, exact: true }).click();
   const secondFeed = secondPage.locator('[data-slot="project-notes-feed"]');
   await secondFeed.waitFor();
   await secondFeed.scrollIntoViewIfNeeded();
@@ -344,16 +376,18 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
   expect(photoResponses.length).toBeLessThanOrEqual(visiblePhotos);
   await secondPage.close();
 
-  const third = cards().filter({ hasText: "Третья выдуманная заметка" });
-  await third.getByRole("button", { name: "Действия с заметкой" }).click();
-  await page.getByRole("menuitem", { name: "Удалить" }).click();
+  const third = cards().filter({ hasText: NOTE_THIRD });
+  await third.getByRole("button", { name: copy.projects.notes.noteActions }).click();
+  await page.getByRole("menuitem", { name: copy.common.delete }).click();
   const photoConfirm = page.getByRole("alertdialog");
-  await photoConfirm.getByRole("heading", { name: "Удалить заметку?" }).waitFor();
-  await photoConfirm.getByRole("button", { name: "Удалить" }).click();
+  await photoConfirm
+    .getByRole("heading", { name: copy.projects.notes.deleteConfirmTitle })
+    .waitFor();
+  await photoConfirm.getByRole("button", { name: copy.common.delete }).click();
   await third.waitFor({ state: "hidden" });
   expect(await cards().count()).toBe(2);
 
-  // Switching to "Данные" and reopening always starts on "Данные".
+  // Switching to the data tab and reopening always starts on the data tab.
   await notesTab.click();
   await dataTab.click();
   expect(await dataTab.getAttribute("aria-pressed")).toBe("true");
@@ -362,7 +396,9 @@ test("create, replace photo, view photo, delete, and verify feed", async () => {
   await page.locator("[data-project-card]").filter({ hasText: PROJECT }).click();
   await page.getByRole("heading", { level: 2, name: PROJECT, exact: true }).waitFor();
   expect(
-    await page.getByRole("button", { name: "Данные", exact: true }).getAttribute("aria-pressed"),
+    await page
+      .getByRole("button", { name: copy.projects.notes.dataTab, exact: true })
+      .getAttribute("aria-pressed"),
   ).toBe("true");
   expect(await page.locator('[data-slot="project-notes-feed"]').count()).toBe(0);
   expect(pageErrors).toEqual([]);
