@@ -5,6 +5,7 @@
 // tests verify gesture routing (sheet vs. scroll); browser-native touch scrolling is not exercised here.
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -99,21 +100,21 @@ async function swipe(x: number, y: number, dy: number, steps = 10) {
 }
 
 test("first run: hint, pull-down closed", async () => {
-  await page.getByText("Потяни полоску вниз — там сводка дня").waitFor();
+  await page.getByText(copy.summary.hint).waitFor();
   // Hint peeks and closes the pull-down
   await waitClosed();
   expect(await grip().getAttribute("aria-expanded")).toBe("false");
 }, 30_000);
 
 test("tap handle opens summary with real data; Escape closes", async () => {
-  await page.getByRole("button", { name: "Показать сводку дня" }).click();
-  const sum = page.getByRole("region", { name: "Сводка дня" });
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
+  const sum = page.getByRole("region", { name: copy.summary.regionLabel });
   await waitOpen();
   expect(await grip().getAttribute("aria-expanded")).toBe("true");
-  // "Дела": N of M matches the number of tasks on Today
+  // Tasks tile: N of M matches the number of tasks on Today
   const total = await page.locator('[data-slot="twrap"]:not(:has([data-habit]))').count();
   const tiles = sum.locator('[data-slot="sum-tile"][data-k="tasks"] b');
-  expect(await tiles.textContent()).toMatch(new RegExp(` из ${total}$`));
+  expect(await tiles.textContent()).toMatch(copy.summary.ofTotalPattern(total));
   expect(await sum.locator('[data-k="week"] [data-slot="sum-bars"] i').count()).toBe(7);
   expect(await sum.locator('[data-k="balance"]').count()).toBe(1);
 
@@ -194,7 +195,7 @@ test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet
   const f = (await page.locator('[data-slot="filters"]').boundingBox())!;
   await swipe(f.x + f.width / 2, f.y + f.height / 2, 320);
   await waitOpen();
-  await page.getByRole("button", { name: "Скрыть сводку дня" }).click();
+  await page.getByRole("button", { name: copy.summary.hideButton }).click();
   await waitClosed();
   await scroller().evaluate((el) => (el.scrollTop = 0));
 }, 30_000);
@@ -207,7 +208,7 @@ test("no pull-to-refresh on Today", async () => {
 }, 30_000);
 
 test("open summary state persists across visits", async () => {
-  await page.getByRole("button", { name: "Показать сводку дня" }).click();
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
   await waitOpen();
   await page.waitForLoadState("networkidle");
   await page.reload();
@@ -215,7 +216,7 @@ test("open summary state persists across visits", async () => {
   await waitOpen();
   await page.locator('[data-slot="summary-grip"][aria-expanded="true"]').waitFor({ timeout: 5000 });
 
-  await page.getByRole("button", { name: "Скрыть сводку дня" }).click();
+  await page.getByRole("button", { name: copy.summary.hideButton }).click();
   await waitClosed();
   await page.reload();
   await page.locator('[data-slot="parts"]').waitFor();
@@ -263,7 +264,7 @@ test("dragging a task auto-scrolls the list near edges", async () => {
 test("open summary fits completely, cards not clipped", async () => {
   // iPhone 16 Pro excluding status bar and home indicator (874 − 62 − 34)
   await page.setViewportSize({ width: 402, height: 778 });
-  await page.getByRole("button", { name: "Показать сводку дня" }).click();
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
   await waitOpen();
   const cut = await page
     .locator('[data-slot="summary-inner"]')

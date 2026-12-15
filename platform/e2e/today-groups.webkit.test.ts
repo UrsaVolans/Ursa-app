@@ -1,6 +1,7 @@
 // P5.6 / #194: groupings and mouse drag-and-drop. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const HOLD_MS = 500;
@@ -29,38 +30,56 @@ afterAll(async () => {
 });
 
 async function setMode(name: RegExp | string) {
-  await page.getByRole("button", { name: /Группировка:/ }).click();
+  await page.getByRole("button", { name: copy.today.groupingButtonPattern }).click();
   await page.getByRole("menuitemradio", { name }).click();
   await page.waitForTimeout(200);
 }
 
 test("mode menu: spheres, projects, Now and Later", async () => {
-  await setMode(/По сферам/);
+  await setMode(copy.today.groupModes.spheres);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("spheres");
-  expect(await page.getByRole("heading", { name: /БЕЗ СФЕРЫ/ }).count()).toBe(1);
-  expect(await page.getByRole("heading", { name: /ЗДОРОВЬЕ|ДОМ/ }).count()).toBeGreaterThan(0);
+  expect(
+    await page.getByRole("heading", { name: new RegExp(`^${copy.today.noSphere}`, "i") }).count(),
+  ).toBe(1);
+  expect(
+    await page
+      .getByRole("heading", {
+        name: new RegExp(`^(${copy.seed.spheres.health}|${copy.seed.spheres.home})`, "i"),
+      })
+      .count(),
+  ).toBeGreaterThan(0);
 
-  await setMode(/По проектам/);
+  await setMode(copy.today.groupModes.projects);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("projects");
-  expect(await page.getByRole("heading", { name: /БЕЗ ПРОЕКТА/ }).count()).toBe(1);
+  expect(
+    await page.getByRole("heading", { name: new RegExp(`^${copy.today.noProject}`, "i") }).count(),
+  ).toBe(1);
 
-  await setMode(/Сейчас и Потом/);
+  await setMode(copy.today.groupModes.now);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("now");
-  expect(await page.getByRole("heading", { name: /^СЕЙЧАС/ }).count()).toBe(1);
-  expect(await page.getByRole("heading", { name: /^ПОТОМ/ }).count()).toBe(1);
-  expect(await page.getByText(/Перетащи сюда 1–3 дела из «Потом»/).count()).toBe(1);
+  expect(
+    await page.getByRole("heading", { name: new RegExp(`^${copy.today.nowHeading}`, "i") }).count(),
+  ).toBe(1);
+  expect(
+    await page
+      .getByRole("heading", { name: new RegExp(`^${copy.today.laterHeading}`, "i") })
+      .count(),
+  ).toBe(1);
+  expect(await page.getByText(copy.today.nowEmptyTasksHint).count()).toBe(1);
 
-  await setMode(/Утро · день · вечер/);
+  await setMode(copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 45_000);
 
 test("mouse drag from Later to Now persists", async () => {
-  await setMode(/Сейчас и Потом/);
-  await page.getByRole("button", { name: "Задачи" }).click();
+  await setMode(copy.today.groupModes.now);
+  await page.getByRole("button", { name: copy.today.filter.tasks }).click();
 
   const later = page.locator('[data-slot="part"][data-g="later"]');
   const now = page.locator('[data-slot="part"][data-g="now"]');
-  const card = later.locator('[data-slot="twrap"]').filter({ hasText: "Полить рассаду" });
+  const card = later
+    .locator('[data-slot="twrap"]')
+    .filter({ hasText: copy.seed.tasks.waterSeedlings });
   expect(await card.count()).toBe(1);
   expect(await now.locator('[data-slot="twrap"]').count()).toBe(0);
 
@@ -87,11 +106,11 @@ test("mouse drag from Later to Now persists", async () => {
   await page.mouse.up();
 
   await page.waitForFunction(
-    () => {
+    (title) => {
       const n = document.querySelector('[data-slot="part"][data-g="now"]');
-      return !!n?.textContent?.includes("Полить рассаду");
+      return !!n?.textContent?.includes(title);
     },
-    undefined,
+    copy.seed.tasks.waterSeedlings,
     { timeout: 8000 },
   );
 
@@ -100,14 +119,17 @@ test("mouse drag from Later to Now persists", async () => {
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
-  // "now" mode for today persists — task is in "Сейчас"
-  await setMode(/Сейчас и Потом/);
+  // "now" mode for today persists — task is in "Now"
+  await setMode(copy.today.groupModes.now);
   expect(
-    await page.locator('[data-slot="part"][data-g="now"]').getByText("Полить рассаду").count(),
+    await page
+      .locator('[data-slot="part"][data-g="now"]')
+      .getByText(copy.seed.tasks.waterSeedlings)
+      .count(),
   ).toBe(1);
 
-  // Restore day parts: otherwise subsequent e2e tests (today-tasks) see "Сейчас/Потом" from settings
-  await setMode(/Утро · день · вечер/);
+  // Restore day parts: otherwise subsequent e2e tests (today-tasks) see "Now/Later" from settings
+  await setMode(copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 60_000);
 

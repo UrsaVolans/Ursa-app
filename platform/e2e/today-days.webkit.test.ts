@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type ConsoleMessage, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
-import { MONTHS } from "../src/lib/format";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -96,11 +96,13 @@ async function stripSettled() {
 }
 
 test("header: month, grouping, settings; ↶ hidden on today", async () => {
-  const month = MONTHS[Number(today().slice(5, 7)) - 1];
+  const month = copy.dates.months[Number(today().slice(5, 7)) - 1];
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(month);
-  expect(await page.getByRole("button", { name: /^Группировка:/ }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: "Настройки" }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: "Сегодня" }).count()).toBe(0);
+  expect(await page.getByRole("button", { name: copy.today.groupingButtonPattern }).count()).toBe(
+    1,
+  );
+  expect(await page.getByRole("button", { name: copy.settings.openButton }).count()).toBe(1);
+  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
 }, 30_000);
 
 test("tap day: pulse, underline, center, ↶; no clipping at 390 px", async () => {
@@ -139,14 +141,14 @@ test("tap day: pulse, underline, center, ↶; no clipping at 390 px", async () =
     beforeBar,
     { timeout: 3000 },
   );
-  expect(await page.getByRole("button", { name: "Сегодня" }).count()).toBe(1);
+  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(1);
 
   await checkCentered(neighbor!);
   await waitEdgesInside();
 
-  await page.getByRole("button", { name: "Сегодня" }).tap();
+  await page.getByRole("button", { name: copy.today.backToToday }).tap();
   await page.waitForSelector('[data-slot="days"] [data-slot="day"].today.sel');
-  expect(await page.getByRole("button", { name: "Сегодня" }).count()).toBe(0);
+  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
   await checkCentered(today());
   await waitEdgesInside();
 }, 30_000);
@@ -247,8 +249,8 @@ test("scrolling to edge right after tapping a day loads more days (#282)", async
 test("filter persists after reload without hydration warning", async () => {
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
-  const filters = page.getByRole("group", { name: "Фильтр дел и привычек" });
-  await filters.getByRole("button", { name: "Задачи", exact: true }).click();
+  const filters = page.getByRole("group", { name: copy.today.filter.groupLabel });
+  await filters.getByRole("button", { name: copy.today.filter.tasks, exact: true }).click();
 
   const hydrationWarnings: string[] = [];
   const collectConsoleError = (message: ConsoleMessage) => {
@@ -260,16 +262,16 @@ test("filter persists after reload without hydration warning", async () => {
     await page.reload();
     await page.waitForLoadState("networkidle");
 
-    const reloadedFilters = page.getByRole("group", { name: "Фильтр дел и привычек" });
+    const reloadedFilters = page.getByRole("group", { name: copy.today.filter.groupLabel });
     await reloadedFilters.waitFor();
     expect(
       await reloadedFilters
-        .getByRole("button", { name: "Задачи", exact: true })
+        .getByRole("button", { name: copy.today.filter.tasks, exact: true })
         .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(
       await reloadedFilters
-        .getByRole("button", { name: "Все", exact: true })
+        .getByRole("button", { name: copy.today.filter.all, exact: true })
         .getAttribute("aria-pressed"),
     ).toBe("false");
     expect(hydrationWarnings).toEqual([]);
