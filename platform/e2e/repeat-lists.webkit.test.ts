@@ -5,9 +5,9 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { dayLabelShort } from "../src/lib/format";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const PROJECT = "/projects/seed-project-garden";
 const STAMP = Date.now().toString(36);
 const IN_INBOX = `Выдуманная зарядка ${STAMP}`;
@@ -24,14 +24,7 @@ let page: Page;
 const errors: string[] = [];
 
 async function goHome() {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().includes("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  await signIn(page);
   await page.locator('[data-slot="parts"]').waitFor();
 }
 

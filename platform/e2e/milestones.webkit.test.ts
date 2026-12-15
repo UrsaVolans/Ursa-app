@@ -1,9 +1,9 @@
 // P5.10 / #198: project milestones (#96). WebKit, iPhone 390×844; all records are fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const PROJECT = "Проект для проверки этапов";
 const HOLD_MS = 500;
 
@@ -19,14 +19,7 @@ beforeAll(async () => {
     deviceScaleFactor: 2,
     reducedMotion: "no-preference",
   });
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  await signIn(page);
 }, 60_000);
 
 afterAll(async () => {

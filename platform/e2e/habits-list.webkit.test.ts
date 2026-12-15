@@ -3,9 +3,9 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const SHOTS = process.env.E2E_SHOTS ?? "";
 const NAME = "Выдуманная растяжка e2e";
 
@@ -30,12 +30,7 @@ beforeAll(async () => {
   });
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page.waitForURL(BASE + "/");
-  await page.waitForLoadState("networkidle");
+  await signIn(page);
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
 

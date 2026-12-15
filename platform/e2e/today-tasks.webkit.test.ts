@@ -2,9 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { fmtMin } from "../src/lib/format";
-
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
+import { signIn } from "./support/session";
 
 let browser: Browser;
 let page: Page;
@@ -21,12 +19,7 @@ beforeAll(async () => {
   });
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page.waitForURL(BASE + "/");
-  await page.waitForLoadState("networkidle");
+  await signIn(page);
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
 

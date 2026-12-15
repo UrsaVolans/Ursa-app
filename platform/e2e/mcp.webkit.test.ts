@@ -5,10 +5,16 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
 import { type Browser, type Page, webkit } from "playwright";
+import { copy } from "./support/copy";
+import {
+  DEFAULT_VIEWPORT,
+  E2E_PASSWORD,
+  E2E_URL,
+  signIn,
+  submitLoginForm,
+} from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
-const RESOURCE = BASE + "/mcp";
+const RESOURCE = E2E_URL + "/mcp";
 const SCOPE = "ursa:read ursa:write offline_access";
 const STAMP = Date.now();
 
@@ -38,7 +44,7 @@ const redirectUri = () => `http://127.0.0.1:${callback.port}/callback`;
 beforeAll(async () => {
   callback = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response("ok") });
   browser = await webkit.launch();
-  page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page = await browser.newPage({ viewport: DEFAULT_VIEWPORT });
 }, 60_000);
 
 afterAll(async () => {
@@ -64,7 +70,7 @@ function mcpPost(headers: Record<string, string>, body: unknown = LIST_TOOLS) {
 const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 async function register(name: string): Promise<string> {
-  const res = await fetch(BASE + "/auth/oauth2/register", {
+  const res = await fetch(E2E_URL + "/auth/oauth2/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -91,11 +97,11 @@ function authorizeRequest(clientId: string) {
     code_challenge_method: "S256",
     resource: RESOURCE,
   });
-  return { verifier, url: `${BASE}/auth/oauth2/authorize?${query}` };
+  return { verifier, url: `${E2E_URL}/auth/oauth2/authorize?${query}` };
 }
 
 function tokenRequest(form: Record<string, string>) {
-  return fetch(BASE + "/auth/oauth2/token", {
+  return fetch(E2E_URL + "/auth/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(form),
@@ -113,7 +119,7 @@ const refresh = (clientId: string, tokens: Tokens) =>
   });
 
 /** Clicked a button on the consent page — what the agent received. */
-async function answerConsent(button: "Подключить" | "Отмена"): Promise<URL> {
+async function answerConsent(button: string): Promise<URL> {
   await page.getByRole("button", { name: button }).click();
   await page.waitForURL((url) => url.pathname === "/callback");
   return new URL(page.url());
@@ -134,13 +140,7 @@ async function exchange(clientId: string, answer: URL, verifier: string): Promis
 }
 
 async function signInIfAsked() {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (!page.url().includes("/login")) return;
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page.waitForURL(BASE + "/");
-  await page.waitForLoadState("networkidle");
+  await signIn(page);
 }
 
 async function mcpClient(token: string) {
@@ -162,8 +162,8 @@ async function mcpClient(token: string) {
   return { client, call, read, toolNames };
 }
 
-const READER = `Читатель ${STAMP}`;
-const WRITER = `Помощник ${STAMP}`;
+const READER = `Reader ${STAMP}`;
+const WRITER = `Writer ${STAMP}`;
 let readerId = "";
 let reader: Tokens;
 let writerId = "";
@@ -173,21 +173,28 @@ test("unauthenticated request is rejected and hints login endpoint to agent", as
   const res = await mcpPost({});
   expect(res.status).toBe(401);
   expect(res.headers.get("www-authenticate")).toContain("resource_metadata=");
-  expect((await mcpPost(bearer(PASSWORD))).status).toBe(401);
+  expect((await mcpPost(bearer(E2E_PASSWORD))).status).toBe(401);
   expect((await mcpPost({ "x-api-key": "ursa_" + "a".repeat(43) })).status).toBe(401);
 
-  const resource = await (await fetch(BASE + "/.well-known/oauth-protected-resource/mcp")).json();
-  expect(resource).toMatchObject({ resource: RESOURCE, authorization_servers: [BASE + "/auth"] });
-  const server = await (await fetch(BASE + "/.well-known/oauth-authorization-server/auth")).json();
+  const resource = await (
+    await fetch(E2E_URL + "/.well-known/oauth-protected-resource/mcp")
+  ).json();
+  expect(resource).toMatchObject({
+    resource: RESOURCE,
+    authorization_servers: [E2E_URL + "/auth"],
+  });
+  const server = await (
+    await fetch(E2E_URL + "/.well-known/oauth-authorization-server/auth")
+  ).json();
   expect(server).toMatchObject({
-    authorization_endpoint: BASE + "/auth/oauth2/authorize",
-    token_endpoint: BASE + "/auth/oauth2/token",
+    authorization_endpoint: E2E_URL + "/auth/oauth2/authorize",
+    token_endpoint: E2E_URL + "/auth/oauth2/token",
   });
 });
 
 test("only connection endpoints from the library are exposed externally", async () => {
   for (const path of ["/auth/token", "/auth/get-session", "/auth/oauth2/consent"]) {
-    expect((await fetch(BASE + path, { redirect: "manual" })).status).toBe(404);
+    expect((await fetch(E2E_URL + path, { redirect: "manual" })).status).toBe(404);
   }
 });
 
@@ -195,17 +202,18 @@ test("unauthenticated owner sees password first, then access choice; defaults to
   readerId = await register(READER);
   const { url, verifier } = authorizeRequest(readerId);
   await page.goto(url);
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
+  await submitLoginForm(page);
 
-  await page.getByRole("heading", { name: `${READER} хочет подключиться к Урсе` }).waitFor();
+  await page.getByRole("heading", { name: copy.oauth.connectHeading(READER) }).waitFor();
   // Dev server may reload a newly opened page on first visit.
   await page.waitForLoadState("networkidle");
-  expect(await page.getByRole("radio", { name: /Только читать/ }).isChecked()).toBe(true);
+  expect(await page.getByRole("radio", { name: copy.oauth.readOnlyPattern }).isChecked()).toBe(
+    true,
+  );
   if (process.env.E2E_SHOTS) {
     await page.screenshot({ path: `${process.env.E2E_SHOTS}/consent.png`, fullPage: true });
   }
-  reader = await exchange(readerId, await answerConsent("Подключить"), verifier);
+  reader = await exchange(readerId, await answerConsent(copy.oauth.connect), verifier);
   expect(reader.scope.split(" ")).not.toContain("ursa:write");
 }, 45_000);
 
@@ -221,9 +229,9 @@ test("read-only mode exposes no write tools at all", async () => {
   expect((await agent.read("search_tasks")).total).toBeGreaterThan(0);
   expect(Array.isArray((await agent.read("get_day")).tasks)).toBe(true);
 
-  const attempt = await agent.call("add_task", { title: "не должно появиться" }).catch(() => null);
+  const attempt = await agent.call("add_task", { title: "should not appear" }).catch(() => null);
   expect(attempt === null || attempt.isError === true).toBe(true);
-  expect((await agent.read("search_tasks", { query: "не должно появиться" })).total).toBe(0);
+  expect((await agent.read("search_tasks", { query: "should not appear" })).total).toBe(0);
   await agent.client.close();
 }, 45_000);
 
@@ -243,9 +251,9 @@ test("agent using legacy protocol version (2025) also connects", async () => {
 });
 
 test("denying consent gives agent nothing", async () => {
-  await page.goto(authorizeRequest(await register(`Чужой ${STAMP}`)).url);
+  await page.goto(authorizeRequest(await register(`Stranger ${STAMP}`)).url);
   await page.waitForLoadState("networkidle");
-  const answer = await answerConsent("Отмена");
+  const answer = await answerConsent(copy.common.cancel);
   expect(answer.searchParams.get("error")).toBe("access_denied");
   expect(answer.searchParams.get("code")).toBeNull();
 }, 45_000);
@@ -255,15 +263,15 @@ test("read and write mode: adds, completes, reschedules, and marks habit", async
   const { url, verifier } = authorizeRequest(writerId);
   await page.goto(url);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("radio", { name: /Читать и менять/ }).check();
-  writer = await exchange(writerId, await answerConsent("Подключить"), verifier);
+  await page.getByRole("radio", { name: copy.oauth.readWritePattern }).check();
+  writer = await exchange(writerId, await answerConsent(copy.oauth.connect), verifier);
 
   const agent = await mcpClient(writer.access_token);
   expect(await agent.toolNames()).toEqual([...READ_TOOLS, ...WRITE_TOOLS].sort());
 
   const today = (await agent.read("get_day")).day;
   const sphere = (await agent.read("list_spheres")).spheres[0];
-  const title = `Дело от агента ${STAMP}`;
+  const title = `Agent task ${STAMP}`;
   const added = await agent.read("add_task", { title, date: today, sphere_ids: [sphere.id] });
   expect(added).toMatchObject({ title, date: today, status: "open", spheres: [sphere.title] });
 
@@ -273,7 +281,7 @@ test("read and write mode: adds, completes, reschedules, and marks habit", async
   // #272: archive hides task for both agent and Today in app; restore brings it back.
   const dayIds = async () => (await agent.read("get_day")).tasks.map((t: { id: string }) => t.id);
   const onToday = async () => {
-    await page.goto(BASE + "/");
+    await page.goto(E2E_URL + "/");
     await page.waitForLoadState("networkidle");
     return page.getByText(title, { exact: true }).count();
   };
@@ -300,10 +308,10 @@ test("read and write mode: adds, completes, reschedules, and marks habit", async
     date: "2030-01-15",
     part: "evening",
   });
-  expect(moved).toMatchObject({ title, date: "2030-01-15", part: "Вечер" });
+  expect(moved).toMatchObject({ title, date: "2030-01-15", part: copy.parts.evening });
   expect((await agent.read("move_task", { id: added.id, date: null })).date).toBeUndefined();
 
-  const unknown = await agent.call("move_task", { id: added.id, project_id: "net-takogo" });
+  const unknown = await agent.call("move_task", { id: added.id, project_id: "no-such-project" });
   expect(unknown.isError).toBe(true);
 
   const habit = (await agent.read("get_day")).habits[0];
@@ -321,7 +329,7 @@ test("read and write mode: adds, completes, reschedules, and marks habit", async
 }, 90_000);
 
 test("token refreshes even after logging out of the app", async () => {
-  await page.request.post(BASE + "/logout", { headers: { Origin: BASE } });
+  await page.request.post(E2E_URL + "/logout", { headers: { Origin: E2E_URL } });
   const res = await refresh(readerId, reader);
   expect(res.status).toBe(200);
   reader = (await res.json()) as Tokens;
@@ -330,7 +338,7 @@ test("token refreshes even after logging out of the app", async () => {
 
 test("settings list connected agents; disconnected agent loses access immediately", async () => {
   await signInIfAsked();
-  await page.getByRole("button", { name: "Настройки" }).click();
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
   expect(await page.getByTestId("agent-address").innerText()).toBe(RESOURCE);
   await page.getByText(READER).waitFor();
   await page.getByText(WRITER).waitFor();
@@ -339,9 +347,11 @@ test("settings list connected agents; disconnected agent loses access immediatel
     await page.screenshot({ path: `${process.env.E2E_SHOTS}/connections.png` });
   }
 
-  await page.getByRole("button", { name: `Отключить: ${READER}` }).click();
-  await page.getByRole("button", { name: "Отключить", exact: true }).click();
-  await page.getByText("Агент отключён").waitFor();
+  await page.getByRole("button", { name: copy.settings.agents.disconnectButton(READER) }).click();
+  await page
+    .getByRole("button", { name: copy.settings.agents.disconnectConfirm, exact: true })
+    .click();
+  await page.getByText(copy.settings.agents.disconnectedToast).waitFor();
 
   expect((await mcpPost(bearer(reader.access_token))).status).toBe(401);
   expect((await refresh(readerId, reader)).ok).toBe(false);

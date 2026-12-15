@@ -4,9 +4,9 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { ICON_GROUPS } from "../src/components/icons/paths";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const NAME = "Выдуманная сфера значков e2e";
 /** First path of stethoscope icon from Lucide (lucide.ts) */
 const STETHOSCOPE_D = "M11 2v2";
@@ -35,12 +35,7 @@ beforeAll(async () => {
   });
   page.on("pageerror", (e) => errors.push(e.message));
 
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await page.getByPlaceholder("Пароль").fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page.waitForURL(BASE + "/");
-  await page.waitForLoadState("networkidle");
+  await signIn(page);
   await page.goto(BASE + "/spheres");
   await page.waitForLoadState("networkidle");
   await page.locator("[data-sphere-card]").first().waitFor();

@@ -25,6 +25,64 @@ export const copy = {
     restore: "Вернуть",
     more: "Ещё",
   },
+  parts: {
+    evening: "Вечер",
+  },
+  spheres: {
+    addButton: "Добавить сферу",
+  },
+  menu: {
+    title: "Меню",
+    habits: "Привычки",
+    inbox: "Входящие",
+  },
+  habits: {
+    allTitle: "Все привычки",
+  },
+  inbox: {
+    title: "Входящие",
+  },
+  diary: {
+    title: "Дневник",
+  },
+  settings: {
+    openButton: "Настройки",
+    title: "Настройки",
+    themeA: "Тема A",
+    themeD: "Тема D",
+    disabledThemePattern: /^Тема [BC]$/,
+    recordsPattern: /Записей: \d+/,
+    noBackupYet: "Последний бэкап: ещё не было",
+    downloadAll: "Скачать всё",
+    agents: {
+      disconnectButton: (name: string) => `Отключить: ${name}`,
+      disconnectConfirm: "Отключить",
+      disconnectedToast: "Агент отключён",
+    },
+  },
+  variants: {
+    taskNotes: {
+      group: "Заметки в делах",
+      tab: "Как сейчас",
+      show: "А · сразу",
+      icon: "Б · значок",
+      noteButton: "Заметка",
+    },
+  },
+  feedback: {
+    title: "Идея или баг",
+    bug: "Баг",
+    idea: "Идея",
+    shortLabel: "Коротко",
+    detailsLabel: "Подробнее",
+    send: "Отправить",
+  },
+  oauth: {
+    connect: "Подключить",
+    connectHeading: (client: string) => `${client} хочет подключиться к Урсе`,
+    readOnlyPattern: /Только читать/,
+    readWritePattern: /Читать и менять/,
+  },
   seed: {
     spheres: {
       family: "Семья и друзья",
@@ -43,6 +101,7 @@ export const copy = {
     tasks: {
       waterSeedlings: "Полить рассаду",
       waterSeedlingsNote: "Сверить полив с https://example.com/garden",
+      waterSeedlingsNoteSnippet: "Сверить полив",
       callFriend: "Позвонить другу",
       payBill: "Оплатить счёт за свет",
       tidyShelf: "Разобрать полку",

@@ -1,20 +1,21 @@
 // End-to-end login verification: bun run test:e2e (e2e/run.ts starts the app on the test DB).
 // Against a running app: E2E_URL=http://127.0.0.1:3000 bun run test:e2e — password from .env.
 import { describe, expect, test } from "bun:test";
+import { copy } from "./support/copy";
+import { E2E_PASSWORD, E2E_URL } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
+const WRONG_PASSWORD = "wrong-password";
 const html = { Accept: "text/html" };
 
 function get(path: string, cookie = "") {
-  return fetch(BASE + path, { redirect: "manual", headers: { ...html, cookie } });
+  return fetch(E2E_URL + path, { redirect: "manual", headers: { ...html, cookie } });
 }
 
 function post(path: string, body: Record<string, string>, cookie = "", ip = "e2e-1") {
-  return fetch(BASE + path, {
+  return fetch(E2E_URL + path, {
     method: "POST",
     redirect: "manual",
-    headers: { Origin: BASE, cookie, "X-Forwarded-For": ip },
+    headers: { Origin: E2E_URL, cookie, "X-Forwarded-For": ip },
     body: new URLSearchParams(body),
   });
 }
@@ -33,14 +34,14 @@ describe("login", () => {
   });
 
   test("wrong password shows error message", async () => {
-    const res = await post("/login", { password: "не-тот-пароль" }, "", "e2e-wrong");
+    const res = await post("/login", { password: WRONG_PASSWORD }, "", "e2e-wrong");
     expect(res.headers.get("location")).toBe("/login?e=wrong");
-    expect(await (await get("/login?e=wrong")).text()).toContain("Пароль не подошёл.");
+    expect(await (await get("/login?e=wrong")).text()).toContain(copy.login.wrongPassword);
   });
 
   test("login → app → logout → login again", async () => {
-    expect(PASSWORD.length).toBeGreaterThanOrEqual(10);
-    const login = await post("/login", { password: PASSWORD });
+    expect(E2E_PASSWORD.length).toBeGreaterThanOrEqual(10);
+    const login = await post("/login", { password: E2E_PASSWORD });
     expect(login.status).toBe(303);
     expect(login.headers.get("location")).toBe("/");
     const set = login.headers.get("set-cookie") ?? "";
@@ -61,9 +62,12 @@ describe("login", () => {
   });
 
   test("server functions without login return 401; cross-site returns 403", async () => {
-    const own = await fetch(BASE + "/_serverFn/x", { method: "POST", headers: { Origin: BASE } });
+    const own = await fetch(E2E_URL + "/_serverFn/x", {
+      method: "POST",
+      headers: { Origin: E2E_URL },
+    });
     expect(own.status).toBe(401);
-    const evil = await fetch(BASE + "/_serverFn/x", {
+    const evil = await fetch(E2E_URL + "/_serverFn/x", {
       method: "POST",
       headers: { Origin: "https://evil.example" },
     });
@@ -72,8 +76,8 @@ describe("login", () => {
 
   test("after 5 failures, IP is locked out for 15 minutes", async () => {
     const ip = `e2e-brute-${Date.now()}`;
-    for (let i = 0; i < 5; i++) await post("/login", { password: "не-тот-пароль" }, "", ip);
-    const res = await post("/login", { password: PASSWORD }, "", ip);
+    for (let i = 0; i < 5; i++) await post("/login", { password: WRONG_PASSWORD }, "", ip);
+    const res = await post("/login", { password: E2E_PASSWORD }, "", ip);
     expect(res.headers.get("location")).toBe("/login?e=many");
     expect(res.headers.get("set-cookie")).toBeNull();
   }, 15_000);

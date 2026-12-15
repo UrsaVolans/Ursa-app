@@ -2,9 +2,8 @@
 // WebKit, iPhone 390×844. Time is fast-forwarded via localStorage — no need to wait minutes in a test.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { signIn } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
 const KEY = "lifeapp.timer";
 
 let browser: Browser;
@@ -15,14 +14,7 @@ beforeAll(async () => {
   browser = await webkit.launch();
   page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
+  await signIn(page);
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
 

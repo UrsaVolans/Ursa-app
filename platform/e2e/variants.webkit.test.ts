@@ -1,45 +1,36 @@
 // Variant 2: on-device toggles for disputed design variants in Settings and task notes.
 // WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Page } from "playwright";
+import { copy } from "./support/copy";
+import { type AppSession, openApp } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const PASSWORD = process.env.URSA_PASSWORD ?? "";
-
-let browser: Browser;
+let session: AppSession;
 let page: Page;
-const errors: string[] = [];
+let errors: string[];
 
 beforeAll(async () => {
-  browser = await webkit.launch();
-  page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  if (page.url().endsWith("/login")) {
-    await page.getByPlaceholder("Пароль").fill(PASSWORD);
-    await page.getByRole("button", { name: "Войти" }).click();
-    await page.waitForURL(BASE + "/");
-    await page.waitForLoadState("networkidle");
-  }
-  await page.locator('[data-slot="parts"]').waitFor();
+  session = await openApp({ hasTouch: true, waitForSelector: '[data-slot="parts"]' });
+  page = session.page;
+  errors = session.errors;
 }, 60_000);
 
 afterAll(async () => {
   await page?.evaluate(() => localStorage.removeItem("lifeapp.v.taskNotes"));
-  await browser?.close();
+  await session?.close();
 });
 
-const wrap = () => page.locator('[data-slot="twrap"]').filter({ hasText: "Полить рассаду" });
+const wrap = () =>
+  page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.waterSeedlings });
 
 async function pickNotes(label: string) {
-  await page.getByRole("button", { name: "Настройки" }).click();
-  const group = page.getByRole("group", { name: "Заметки в делах" });
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  const group = page.getByRole("group", { name: copy.variants.taskNotes.group });
   await group.getByRole("button", { name: label }).click();
   expect(await group.getByRole("button", { name: label }).getAttribute("aria-pressed")).toBe(
     "true",
   );
-  await page.getByRole("button", { name: "Закрыть" }).click();
+  await page.getByRole("button", { name: copy.common.close }).click();
 }
 
 test("default matches current: note tab under card", async () => {
@@ -48,7 +39,7 @@ test("default matches current: note tab under card", async () => {
 }, 30_000);
 
 test("variant A: note inside task without tab; choice persists after reload", async () => {
-  await pickNotes("А · сразу");
+  await pickNotes(copy.variants.taskNotes.show);
   await page.waitForFunction(() =>
     document.querySelector('[data-slot="twrap"][data-note-mode="show"] [data-slot="tnote-in"]'),
   );
@@ -61,18 +52,18 @@ test("variant A: note inside task without tab; choice persists after reload", as
 }, 30_000);
 
 test("variant B: icon on task, note in popover, task sheet stays closed", async () => {
-  await pickNotes("Б · значок");
-  const btn = wrap().getByRole("button", { name: "Заметка" });
+  await pickNotes(copy.variants.taskNotes.icon);
+  const btn = wrap().getByRole("button", { name: copy.variants.taskNotes.noteButton });
   await btn.waitFor();
   expect(await wrap().locator('[data-slot="tnote-in"], [data-slot="tnote"]').count()).toBe(0);
   await btn.click();
   const pop = page.locator('[data-slot="tnote-pop"]');
   await pop.waitFor();
-  expect(await pop.textContent()).toContain("Сверить полив");
+  expect(await pop.textContent()).toContain(copy.seed.tasks.waterSeedlingsNoteSnippet);
   // Task sheet did not open
   expect(await page.locator('[role="dialog"]:not([data-slot="tnote-pop"])').count()).toBe(0);
   await page.keyboard.press("Escape");
   await pop.waitFor({ state: "detached" });
-  await pickNotes("Как сейчас");
+  await pickNotes(copy.variants.taskNotes.tab);
   expect(errors).toEqual([]);
 }, 40_000);

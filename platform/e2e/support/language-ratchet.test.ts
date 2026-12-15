@@ -13,18 +13,13 @@ const EXCLUDED = new Set(["support/copy.ts", "support/language-ratchet.test.ts"]
 // Remove files from this set as each stage completes; the ratchet fails if a clean file stays listed.
 const ALLOWLIST = new Set([
   "calendar.webkit.test.ts",
-  "data.test.ts",
   "day-logs.webkit.test.ts",
   "day-summary.webkit.test.ts",
   "diary.webkit.test.ts",
-  "feedback.webkit.test.ts",
   "habit-page.webkit.test.ts",
   "habits-list.webkit.test.ts",
   "habits.webkit.test.ts",
   "inbox.webkit.test.ts",
-  "login.test.ts",
-  "mcp.webkit.test.ts",
-  "menu.webkit.test.ts",
   "milestones.webkit.test.ts",
   "project-notes.webkit.test.ts",
   "project-screen.webkit.test.ts",
@@ -32,18 +27,14 @@ const ALLOWLIST = new Set([
   "repeat-lists.webkit.test.ts",
   "repeat.webkit.test.ts",
   "run.ts",
-  "settings.webkit.test.ts",
-  "shell.webkit.test.ts",
   "sphere-dash.webkit.test.ts",
   "sphere-icons.webkit.test.ts",
   "spheres.webkit.test.ts",
   "task-sheet.webkit.test.ts",
-  "theme-d.webkit.test.ts",
   "timer.webkit.test.ts",
   "today-days.webkit.test.ts",
   "today-groups.webkit.test.ts",
   "today-tasks.webkit.test.ts",
-  "variants.webkit.test.ts",
 ]);
 
 const CYRILLIC_RE = /[\u0410-\u042f\u0430-\u044f\u0401\u0451]/g;
