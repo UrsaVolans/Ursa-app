@@ -8,8 +8,8 @@ import {
   sphereProjects,
 } from "./spheres";
 
-describe("классический набор", () => {
-  test("восемь сфер и десять цветов, как в прототипе", () => {
+describe("classic life spheres preset", () => {
+  test("eight spheres and ten colors matching prototype", () => {
     expect(CLASSIC_SPHERES).toHaveLength(8);
     expect(SPHERE_COLORS).toHaveLength(10);
     expect(CLASSIC_SPHERES[0]?.title).toBe("Семья и друзья");
@@ -17,8 +17,8 @@ describe("классический набор", () => {
   });
 });
 
-describe("liveSpheres и nextSphereColor", () => {
-  test("скрывает удалённые и архивные, сортирует по order", () => {
+describe("liveSpheres and nextSphereColor", () => {
+  test("hides deleted and archived spheres and sorts by order", () => {
     const list = liveSpheres([
       { id: "b", color: SPHERE_COLORS[1], order: 2 },
       { id: "a", color: SPHERE_COLORS[0], order: 1 },
@@ -28,7 +28,7 @@ describe("liveSpheres и nextSphereColor", () => {
     expect(list.map((s) => s.id)).toEqual(["a", "b"]);
   });
 
-  test("берёт первый свободный цвет", () => {
+  test("picks first unused color", () => {
     expect(nextSphereColor([])).toBe(SPHERE_COLORS[0]);
     expect(
       nextSphereColor([
@@ -48,16 +48,16 @@ describe("sphereNeighbors (#5)", () => {
     { id: "c", color: "#000000", order: 3 },
   ];
 
-  test("соседи по порядку, удалённые и архивные пропускаются", () => {
+  test("adjacent neighbors in order, skipping deleted and archived", () => {
     expect(sphereNeighbors(list, "b")).toMatchObject({ prev: { id: "a" }, next: { id: "c" } });
   });
 
-  test("по краям соседа нет", () => {
+  test("no wrap-around at edges", () => {
     expect(sphereNeighbors(list, "a").prev).toBeNull();
     expect(sphereNeighbors(list, "c").next).toBeNull();
   });
 
-  test("сферы нет среди живых — соседей нет", () => {
+  test("missing sphere has no neighbors", () => {
     expect(sphereNeighbors(list, "old")).toEqual({ prev: null, next: null });
     expect(sphereNeighbors(undefined, "a")).toEqual({ prev: null, next: null });
   });
@@ -71,12 +71,12 @@ describe("sphereProjects (#5)", () => {
     { id: "p4" },
   ];
 
-  test("проект в нескольких сферах — в каждой", () => {
+  test("project in multiple spheres appears in each", () => {
     expect(sphereProjects(projects, "s1").map((p) => p.id)).toEqual(["p1", "p2"]);
     expect(sphereProjects(projects, "s2").map((p) => p.id)).toEqual(["p2"]);
   });
 
-  test("без сфер и без списка — пусто", () => {
+  test("no spheres and empty project list return empty", () => {
     expect(sphereProjects(projects, "s3")).toEqual([]);
     expect(sphereProjects(undefined, "s1")).toEqual([]);
   });

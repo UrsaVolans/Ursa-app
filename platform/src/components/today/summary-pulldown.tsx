@@ -1,11 +1,11 @@
-// Шторка со сводкой дня на «Сегодня» (Variant 2), этап 2. Шапка и полоса дней стоят на месте,
-// ниже — панель: ручка, фильтр и список дел, который прокручивается внутри панели
-// ([data-slot="today-scroll"]), а не всей страницей. Сводка лежит под панелью; шторка сдвигает
-// панель вниз (translate3d), а сводку обрезает по щели между шапкой и панелью — без перерисовки
-// списка. Тянуть можно за ручку (палец и мышь), за фильтр и за список, когда он у самого верха;
-// открытую сводку закрывает жест вверх по панели. «Потянуть, чтобы обновить» на «Сегодня» нет
-// (решение Марины 13.12): данные обновляются сами, а при открытии сводки — свежие.
-// Открытая сводка запоминается на устройстве. Пружина, резинка и выбор жеста — lib/day-summary.ts.
+// Today day summary sheet (Variant 2), stage 2. Header and day strip stay fixed while
+// below sits the panel: handle, filter, and task list scrolling inside the panel
+// ([data-slot="today-scroll"]) rather than the whole page. Summary sits underneath; the sheet
+// shifts the panel down (translate3d) and clips the summary to the gap between header and panel
+// without redrawing the list. Drag by the handle (touch and mouse), the filter bar, or the list
+// when at the very top; an upward swipe on the panel closes an open summary. Today has no pull-to-refresh
+// (owner decision of 2026-12-13): data refreshes by itself, and opening the summary refetches it.
+// Open state persists on device. Spring, rubber, and gesture arbitration live in lib/day-summary.ts.
 import { useQueryClient } from "@tanstack/react-query";
 import {
   type ReactNode,
@@ -42,7 +42,7 @@ function writeOpen(open: boolean) {
   try {
     localStorage.setItem(OPEN_KEY, open ? "1" : "0");
   } catch {
-    // не запомнится — в следующий раз закрыта
+    // will remain closed on next load if storage is unavailable
   }
 }
 
@@ -53,11 +53,11 @@ export function SummaryPulldown({
   filters,
   children,
 }: {
-  /** Сводка дня — под панелью */
+  /** Day summary content below the panel */
   summary: ReactNode;
-  /** Строка фильтра — сверху панели, за неё тоже можно тянуть */
+  /** Filter bar at the top of the panel — also acts as a drag handle */
   filters: ReactNode;
-  /** Список дня — прокручивается внутри панели */
+  /** Day list scrolling inside the panel */
   children: ReactNode;
 }) {
   const qc = useQueryClient();
@@ -88,17 +88,17 @@ export function SummaryPulldown({
     }
   }, []);
 
-  /** Доехать пружиной до target. remember — запомнить, открыта ли сводка (не для подсказки). */
+  /** Animate with spring to target; remember persists open state (false for peek hint). */
   const springTo = useCallback(
     (target: number, velocity = 0, k?: number, remember = true) => {
       cancelAnimationFrame(anim.current);
       const goingOpen = target > 0;
-      // Подстраиваться под высоту сводки — только у раскрытой целиком (не у подсказки-приоткрытия)
+      // Auto-resize height to fit summary only when fully opened (not during the peek hint)
       full.current = goingOpen && target >= max() - 1;
       setOpen(goingOpen);
       if (remember) {
         writeOpen(goingOpen);
-        // Открыли сводку — подтянуть устаревшие данные, без кнопки и без «потянуть, чтобы обновить»
+        // Summary opened — refresh stale queries without needing a button or pull-to-refresh
         if (goingOpen) void qc.refetchQueries({ type: "active", stale: true });
       }
       const panel = panelRef.current;
@@ -128,7 +128,7 @@ export function SummaryPulldown({
     [apply, qc],
   );
 
-  /** Отпустили после перетаскивания: доехать с учётом скорости броска. */
+  /** Released after dragging: settle using release velocity. */
   const release = useCallback(
     (d: Drag) => {
       const a = d.samples[0]!;
@@ -140,7 +140,7 @@ export function SummaryPulldown({
     [springTo],
   );
 
-  /** Палец или мышь сдвинулись на dy от начала перетаскивания. */
+  /** Finger or pointer moved dy px from drag start. */
   const follow = useCallback(
     (d: Drag, dy: number) => {
       const raw = d.base + dy;
@@ -152,7 +152,7 @@ export function SummaryPulldown({
     [apply],
   );
 
-  // Сводка не выше, чем помещается над нижней панелью: фильтр всегда виден. Длиннее — прокрутка
+  // Cap summary height to available space above the bottom bar so filter stays visible; taller content scrolls
   useEffect(() => {
     const scroll = scrollRef.current;
     const inner = innerRef.current;
@@ -167,7 +167,7 @@ export function SummaryPulldown({
     return () => ro.disconnect();
   }, []);
 
-  // Высота сводки поменялась (данные пришли, другой день) — открытая шторка подстраивается
+  // Summary height changed (data arrived or day switched) — keep open sheet aligned
   useEffect(() => {
     const inner = innerRef.current;
     if (!inner || typeof ResizeObserver === "undefined") return;
@@ -178,8 +178,8 @@ export function SummaryPulldown({
     return () => ro.disconnect();
   }, [open, apply]);
 
-  // Сводку оставили открытой — так и показываем, без анимации (до первого кадра);
-  // подпись ручки и inert сводки догонят следом, как фильтр дня (useDayFilter)
+  // Restore previously open summary immediately before first paint without animation;
+  // handle label and inert attributes follow right after, like day filter (useDayFilter)
   useLayoutEffect(() => {
     if (!readOpen()) return;
     full.current = true;
@@ -187,7 +187,7 @@ export function SummaryPulldown({
     startTransition(() => setOpen(true));
   }, [apply]);
 
-  // Подсказка при первом запуске: шторка чуть приоткрывается и закрывается
+  // First-run hint: sheet peeks open slightly and closes
   useEffect(() => {
     let seen = false;
     try {
@@ -196,15 +196,15 @@ export function SummaryPulldown({
       seen = true;
     }
     if (seen) return;
-    // Отмечаем, только когда подсказка правда показана (в dev эффект запускается дважды)
+    // Mark as seen only when hint actually plays (effects run twice in dev StrictMode)
     const t = window.setTimeout(async () => {
       try {
         localStorage.setItem(HINT_KEY, "1");
       } catch {
-        // не запомнится — покажется ещё раз
+        // will retry on next load if storage is unavailable
       }
       toast("Потяни полоску вниз — там сводка дня");
-      // Экран ушёл (открыт календарь месяца), сводку уже открыли или тянут — только подсказка
+      // Skip peek if screen slid away (month calendar open), or summary is already open/dragging
       const busy = () => !!drag.current || yRef.current > 0;
       if (reduced() || busy() || panelRef.current?.closest("[data-cal]")) return;
       const peek =
@@ -219,10 +219,10 @@ export function SummaryPulldown({
 
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
 
-  // Палец на панели: за фильтр, за список у верха, а при открытой сводке — за любое место.
-  // touchmove с preventDefault вешаем на документ только на время такого жеста: обычная
-  // прокрутка списка его не ждёт (как в «потянуть вниз», #44). Слушаем на погружении — раньше
-  // перетаскивания дел (use-task-drag), чтобы оно видело, что жест уже занят шторкой.
+  // Touch on panel: drag via filter, list when at top, or anywhere while summary is open.
+  // Attach non-passive touchmove on document only for the active gesture so normal list
+  // scroll stays unblocked (matches pull-to-refresh, #44). Capture phase runs before task drag
+  // (use-task-drag) so task drag sees the gesture is already owned by the sheet.
   useEffect(() => {
     const panel = panelRef.current;
     const scroll = scrollRef.current;
@@ -235,7 +235,7 @@ export function SummaryPulldown({
       d: Drag | null;
     } | null = null;
 
-    /** Жест кончился: снять слушатели; если тянули шторку — доехать. */
+    /** Gesture ended: remove listeners and settle sheet if it was being dragged. */
     const finish = () => {
       document.removeEventListener("touchmove", move, { capture: true });
       document.removeEventListener("touchend", end, { capture: true });
@@ -251,13 +251,13 @@ export function SummaryPulldown({
       const t = [...e.touches].find((x) => x.identifier === g!.id);
       if (!t || e.touches.length !== 1) return finish();
       if (!g.d) {
-        // Дело уже тащат долгим нажатием — жест его, не шторки
+        // Task is already being long-press dragged — gesture belongs to it, not the sheet
         if (panel!.querySelector('[data-slot="twrap"].is-drag')) return finish();
         const claim = pullClaim(t.clientX - g.x, t.clientY - g.y, g.start, MOVE_PX);
         if (claim === "wait") return;
         if (claim === "pass") return finish();
         cancelAnimationFrame(anim.current);
-        // Отсчёт с этого места — без скачка на первых пикселях
+        // Measure dy from the claim point to avoid jumping on initial threshold pixels
         g.d = {
           startY: t.clientY,
           base: yRef.current,
@@ -267,7 +267,7 @@ export function SummaryPulldown({
         drag.current = g.d;
         panel!.style.willChange = "transform";
       }
-      // Шторка тянется: список не прокручивается, долгое нажатие на дело отменяется
+      // Sheet is dragging: prevent list scroll and cancel any pending task long-press
       if (e.cancelable) e.preventDefault();
       follow(g.d, t.clientY - g.d.startY);
     }
@@ -279,14 +279,14 @@ export function SummaryPulldown({
       if (g) finish();
       if (e.touches.length !== 1) return;
       const el = e.target instanceof Element ? e.target : null;
-      // Ручка тянется сама (pointer-события, и пальцем, и мышью)
+      // Handle drags via its own pointer events (supports both touch and mouse)
       if (!el || el.closest('[data-slot="summary-grip"]')) return;
       const s = {
         open: yRef.current > 0,
         atTop: scroll.scrollTop <= 0,
         zone: !!el.closest('[data-slot="filters"]'),
       };
-      // Жест не может стать шторкой — ничего не вешаем, прокрутка как обычно
+      // Gesture cannot claim the sheet — attach nothing and let scrolling proceed normally
       if (!s.open && !s.atTop && !s.zone) return;
       const t = e.touches[0]!;
       g = { id: t.identifier, x: t.clientX, y: t.clientY, start: s, d: null };
@@ -327,7 +327,7 @@ export function SummaryPulldown({
   const onPointerUp = () => {
     const d = drag.current;
     drag.current = null;
-    if (!d || !d.moved) return; // тап — обработает onClick
+    if (!d || !d.moved) return; // tap is handled by onClick
     release(d);
     suppressClick.current = true;
   };
@@ -342,7 +342,7 @@ export function SummaryPulldown({
 
   return (
     <>
-      {/* Сводка под панелью: места в потоке не занимает, видна в щели, пока панель сдвинута */}
+      {/* Summary below panel: out of flow, revealed in the gap while the panel shifts down */}
       <div data-slot="summary-dock">
         <div
           ref={boxRef}

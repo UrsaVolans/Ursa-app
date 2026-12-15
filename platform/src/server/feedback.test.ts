@@ -1,4 +1,4 @@
-// Поддельный GitHub: наружу запросы не уходят, всё проверяется на выдуманных данных.
+// Stubbed GitHub client: no outbound network requests; tests use fictitious data.
 import { describe, expect, test } from "bun:test";
 import { FEEDBACK_LABELS, GITHUB_ISSUES_URL, createFeedbackSender } from "./feedback";
 
@@ -30,8 +30,8 @@ const status = (code: number, body: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 
-describe("отзыв в Issues", () => {
-  test("идея: заголовок и текст обрезаны, экран и метки как в задаче", async () => {
+describe("feedback to Issues", () => {
+  test("idea: title and text trimmed, screen and labels match issue spec", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 42 }));
     const logs: string[] = [];
     let envName = "";
@@ -60,14 +60,14 @@ describe("отзыв в Issues", () => {
     );
     expect(calls[0]!.payload.title).toBe("Новая кнопка");
     expect(calls[0]!.payload.body).toMatch(
-      /^Первая строка\nВторая строка\n\nЭкран: Проекты, отправлено из Ursa \d{2}\.\d{2}\.\d{4}$/,
+      /^Первая строка\nВторая строка\n\nScreen: Проекты, sent from Ursa \d{2}\.\d{2}\.\d{4}$/,
     );
     expect(calls[0]!.payload.labels).toEqual([...FEEDBACK_LABELS]);
     expect(logs).toEqual([]);
     expect(JSON.stringify(result)).not.toContain("fake-test-token");
   });
 
-  test("баг: в конце текста «Тип: баг», метки те же", async () => {
+  test('bug: the text ends with "Type: bug", same labels', async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 43 }));
     const send = configured(fetch);
 
@@ -75,21 +75,21 @@ describe("отзыв в Issues", () => {
 
     expect(result).toEqual({ ok: true, number: 43 });
     expect(calls[0]!.payload.body).toMatch(
-      /^Экран: Сферы, отправлено из Ursa \d{2}\.\d{2}\.\d{4}\n\nТип: баг$/,
+      /^Screen: Сферы, sent from Ursa \d{2}\.\d{2}\.\d{4}\n\nType: bug$/,
     );
     expect(calls[0]!.payload.labels).toEqual([...FEEDBACK_LABELS]);
     expect(calls[0]!.payload.labels).not.toContain("bug");
   });
 
-  test("без экрана — «не указан», пустой текст не мешает", async () => {
+  test("omitted screen uses fallback; empty text is allowed", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 44 }));
     const send = configured(fetch);
 
     expect((await send({ kind: "idea", title: "Без экрана" })).ok).toBe(true);
-    expect(calls[0]!.payload.body).toMatch(/^Экран: не указан, отправлено из Ursa /);
+    expect(calls[0]!.payload.body).toMatch(/^Screen: not specified, sent from Ursa /);
   });
 
-  test("кривой отзыв до GitHub не доходит", async () => {
+  test("malformed feedback never reaches GitHub", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 1 }));
     const send = configured(fetch);
     const bad = [
@@ -108,7 +108,7 @@ describe("отзыв в Issues", () => {
     expect(calls).toHaveLength(0);
   });
 
-  test("без URSA_GITHUB_TOKEN — not_configured и ни одного запроса", async () => {
+  test("without URSA_GITHUB_TOKEN returns not_configured with zero requests", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 1 }));
     const send = createFeedbackSender({
       fetch,
@@ -124,7 +124,7 @@ describe("отзыв в Issues", () => {
     expect(calls).toHaveLength(0);
   });
 
-  test("лимит 20 отправок в час, через час снова можно", async () => {
+  test("rate limit 20 per hour resets after an hour", async () => {
     const { calls, fetch } = fakeGithub(() => status(201, { number: 1 }));
     let now = Date.UTC(2026, 11, 8, 12);
     const send = createFeedbackSender({
@@ -148,7 +148,7 @@ describe("отзыв в Issues", () => {
     expect(calls).toHaveLength(21);
   });
 
-  test("ошибка GitHub: код, статус и сообщение — без токена в ответе и логе", async () => {
+  test("GitHub error logs status and message without leaking token", async () => {
     const message = "Resource not accessible by integration";
     const { fetch } = fakeGithub(() => status(403, { message }));
     const logs: string[] = [];
@@ -167,7 +167,7 @@ describe("отзыв в Issues", () => {
     expect(logs.join("\n")).not.toContain("fake-test-token");
   });
 
-  test("GitHub недоступен: github_unavailable, в логе только имя ошибки", async () => {
+  test("GitHub unreachable returns github_unavailable and logs error name only", async () => {
     const logs: string[] = [];
     const send = createFeedbackSender({
       fetch: async () => {

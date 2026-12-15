@@ -1,21 +1,21 @@
-/* Шторка со сводкой дня на «Сегодня» (Variant 2) — components/today/summary-pulldown.tsx,
-   day-summary.tsx. Плитки — классы .glass в теме D (PR 361), в A/B/C — карточки темы.
-   Этап 2: экран «Сегодня» — на высоту окна. Шапка и полоса дней стоят на месте, страница
-   не прокручивается; прокручивается список в панели ([data-slot="today-scroll"]). Сводка
-   лежит под панелью; шторка сдвигает панель transform-ом, а сводку открывает высотой
-   её обрезки (summary-box) — список при этом не перерисовывается. */
+/* Day-summary pull-down on Today (Variant 2) — components/today/summary-pulldown.tsx,
+   day-summary.tsx. Tiles use .glass classes in theme D (PR 361), theme cards in A/B/C.
+   Stage 2: Today screen matches viewport height. Header and day strip stay fixed, page
+   does not scroll; list scrolls inside the panel ([data-slot="today-scroll"]). Summary
+   sits under the panel; the pull-down shifts the panel with transform and reveals the summary
+   by expanding its clip height (summary-box) without re-rendering the list. */
 @layer components {
-  /* Окно не прокручивается и не тянется резинкой: тянется только шторка */
+  /* Window neither scrolls nor rubber-bands: only the pull-down stretches */
   html:has([data-slot="today-screen"]) {
     overscroll-behavior-y: none;
   }
   [data-slot="app"]:has(> [data-slot="view"] > [data-slot="today-screen"]) {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
+    height: calc(100dvh + var(--screen-gap));
     min-height: 0;
     padding-bottom: 0;
-    /* Сдвинутая вниз панель не удлиняет страницу */
+    /* Panel shifted downward does not lengthen the page */
     overflow-y: clip;
   }
   [data-slot="view"]:has(> [data-slot="today-screen"]),
@@ -39,8 +39,8 @@
   [data-slot="panel"] > [data-slot="filters"] {
     flex: none;
   }
-  /* Список дня: прокручивается сам. Поля по бокам — чтобы тени карточек не обрезались;
-     снизу — место под нижнюю панель (раньше это был отступ всей колонки) */
+  /* Day list: scrolls on its own. Side padding prevents clipping card shadows;
+     bottom reserves space for the bottom bar (previously this was column padding) */
   [data-slot="today-scroll"] {
     flex: 1;
     min-height: 0;
@@ -49,14 +49,14 @@
     margin: 0 calc(-1 * var(--sp-8));
     padding: 0 var(--sp-8) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
   }
-  /* Пока идёт таймер — ещё место под пилюлю (timer.css) */
+  /* While timer is running — extra space for the pill (timer.css) */
   html[data-timing] [data-slot="today-scroll"] {
     padding-bottom: calc(
       env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
     );
   }
 
-  /* Сводка под панелью: в потоке места не занимает, видна в щели над сдвинутой панелью */
+  /* Summary under the panel: takes no flow space, visible in the gap above the shifted panel */
   [data-slot="summary-dock"] {
     position: relative;
     z-index: 0;
@@ -70,12 +70,12 @@
     right: 0;
     height: 0;
     overflow: hidden;
-    /* высоту ставит пружина */
+    /* height is driven by the spring */
   }
   [data-slot="summary-inner"] {
     padding-bottom: var(--sp-6);
     opacity: var(--p, 0);
-    /* Выше места над нижней панелью сводка не бывает (max-height ставит шторка) — прокрутка */
+    /* Summary never exceeds space above the bottom bar (max-height set by the pull-down) — scrolls */
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
@@ -111,8 +111,9 @@
     justify-content: space-between;
     padding: 0 var(--sp-2);
   }
-  /* как заголовок части дня */
+  /* styled like a part-of-day heading */
   [data-slot="sum-head"] h2 {
+    margin: 0;
     font-size: var(--fs-ui);
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -140,6 +141,8 @@
     grid-column: 1 / -1;
   }
   [data-slot="sum-tile"] h3 {
+    /* without reset, browser adds top/bottom margins to heading — summary does not fit */
+    margin: 0;
     font-size: var(--fs-small);
     font-weight: 600;
     color: var(--ink2);
@@ -246,5 +249,158 @@
   }
   [data-slot="sum-legend"] b {
     font-size: var(--fs-small);
+  }
+}
+
+/* Spheres pull-down (Variant 2): balance wheel and Stars — components/spheres/sphere-dash.tsx */
+@layer components {
+  /* Slides out between header and panel: height driven by the spring (spheres/sphere-pulldown.tsx).
+     Side padding prevents clipping tile shadows */
+  [data-slot="dash-box"] {
+    height: 0;
+    overflow: hidden;
+    margin: 0 calc(-1 * var(--sp-8));
+  }
+  [data-slot="dash-inner"] {
+    padding: 0 var(--sp-8) var(--sp-6);
+    opacity: var(--p, 0);
+  }
+  [data-slot="sphere-dash"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    padding-top: var(--sp-6);
+  }
+  [data-slot="sphere-dash"] [data-slot="segmented"] {
+    flex: none;
+  }
+  [data-slot="wheel"],
+  [data-slot="stars"] {
+    position: relative;
+    width: 100%;
+    max-width: var(--menu-w-s);
+    margin: 0 auto;
+  }
+  /* Stars have labels around the circle — they need the full tile width, otherwise text shrinks */
+  [data-slot="stars"] {
+    max-width: none;
+  }
+  [data-slot="wheel"] svg,
+  [data-slot="stars"] svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  [data-slot="wheel-grid"] {
+    fill: none;
+    stroke: var(--soft);
+    stroke-width: var(--sp-1);
+  }
+  [data-slot="wheel-bg"] {
+    fill: var(--soft);
+    opacity: 0.5;
+  }
+  [data-slot="wheel-sec"] {
+    fill: var(--c);
+    opacity: 0.55;
+    transition: opacity 0.2s var(--ease);
+  }
+  [data-slot="wheel-arc"] {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: var(--sp-2);
+    stroke-linecap: round;
+  }
+  [data-slot="wheel"].has [data-slot="wheel-sec"] {
+    opacity: 0.25;
+  }
+  [data-slot="wheel"].has [data-slot="wheel-sec"][data-on] {
+    opacity: 0.9;
+  }
+  [data-slot="wheel-hit"] {
+    fill: transparent;
+    cursor: pointer;
+    outline: none;
+  }
+  [data-slot="wheel-hit"]:focus-visible {
+    stroke: var(--accent);
+    stroke-width: var(--sp-1);
+  }
+  [data-slot="wheel-core"] {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+  }
+  [data-slot="wheel-core"] b {
+    font-size: var(--fs-h2);
+    font-weight: 800;
+    color: var(--ink);
+  }
+  [data-slot="wheel-core"] span {
+    max-width: calc(var(--btn-xl) + var(--sp-8));
+    font-size: var(--fs-tiny);
+    line-height: 1.2;
+    color: var(--ink3);
+  }
+  [data-slot="wheel-note"],
+  [data-slot="wheel-picked"] {
+    margin: 0;
+    font-size: var(--fs-tiny);
+    color: var(--ink3);
+    text-align: center;
+  }
+  [data-slot="wheel-picked"] {
+    font-size: var(--fs-small);
+    color: var(--ink2);
+  }
+  [data-slot="wheel-name"] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    min-width: 0;
+    font-size: var(--fs-body) !important;
+  }
+  [data-slot="wheel-name"] i {
+    flex: none;
+    width: var(--sp-4);
+    height: var(--sp-4);
+    margin-top: calc((1lh - var(--sp-4)) / 2);
+    border-radius: var(--r-pill);
+  }
+  [data-slot="star-ln"] {
+    stroke: var(--c);
+    stroke-width: var(--sp-1);
+    opacity: 0.5;
+  }
+  [data-slot="star-core"] {
+    fill: var(--ink3);
+  }
+  [data-slot="star"] {
+    cursor: pointer;
+    outline: none;
+  }
+  [data-slot="star-glow"] {
+    fill: var(--c);
+    opacity: 0.18;
+  }
+  [data-slot="star-dot"] {
+    fill: var(--c);
+  }
+  [data-slot="star-lb"] {
+    font-size: var(--fs-tiny);
+    fill: var(--ink2);
+  }
+  [data-slot="stars"].has [data-slot="star"]:not([data-on]) {
+    opacity: 0.35;
+  }
+  [data-slot="star"]:focus-visible [data-slot="star-dot"] {
+    stroke: var(--accent);
+    stroke-width: var(--sp-1);
   }
 }

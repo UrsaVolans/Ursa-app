@@ -1,7 +1,7 @@
-// Дневник (#158): лента дней, подсказка в пустой записи. Одна запись на день, номер — сам день.
+// Diary (#158): day feed and empty-entry prompt. One entry per day, keyed by the day string itself.
 import { type Day, today } from "./dates";
 
-/** Подсказка в пустой записи — случайная из списка (Марина поправит). */
+/** Random prompt shown in an empty entry (the owner will refine them). */
 export const DIARY_HINTS = [
   "Как прошёл день?",
   "Что запомнилось сегодня?",
@@ -23,12 +23,12 @@ export type DiaryEntry = {
   deletedAt: Date | string | null;
 };
 
-/** Карточка ленты: день и его запись (пусто — сегодняшняя карточка без записи). */
+/** Feed card: a day and its entry (undefined for today's empty prompt card). */
 export type DiaryItem<E extends DiaryEntry = DiaryEntry> = { day: Day; entry: E | null };
 
 /**
- * Лента выбранного года: свежий день сверху. В текущем году сегодняшняя карточка — всегда
- * наверху, даже пустая. Удалённые записи не показываются.
+ * Feed for the selected year, newest day first. In the current year, today's card always
+ * leads even if empty. Deleted entries are omitted.
  */
 export function diaryFeed<E extends DiaryEntry>(
   entries: readonly E[],
@@ -45,7 +45,7 @@ export function diaryFeed<E extends DiaryEntry>(
   return items;
 }
 
-/** Годы, в которых есть записи, — для полосы годов. */
+/** Years with at least one entry, for the year strip. */
 export function diaryYears(entries: readonly DiaryEntry[]): number[] {
   const years = new Set<number>();
   for (const e of entries) if (!e.deletedAt) years.add(Number(e.day.slice(0, 4)));

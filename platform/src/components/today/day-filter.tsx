@@ -1,4 +1,4 @@
-// «Все / Задачи / Привычки / Заметки» + коробочка входящих (#117, #195, Variant 2).
+// "Все / Задачи / Привычки / Заметки" (All / Tasks / Habits / Notes) filter + Inbox icon (#117, #195, Variant 2).
 import { startTransition, useEffect, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { useInboxCount } from "~/components/today/inbox-sheet";
@@ -50,7 +50,7 @@ export function DayFilterBar({
   );
 }
 
-/** Состояние фильтра с записью в sessionStorage. */
+/** Filter state persisted in sessionStorage. */
 export function useDayFilter() {
   const [filter, setFilter] = useState<DayFilter>("all");
   useEffect(() => {

@@ -5,14 +5,14 @@ import { cn } from "~/lib/utils";
 import { ComponentsDemo } from "./-design-components";
 import { IconsDemo } from "./-design-icons";
 
-// Страница-образец дизайн-системы (П3, П3.1, П3.2): компоненты, значки и токены во всех трёх темах.
-// Марина сравнивает её с прототипом. Адрес — /design, только после входа.
+// Design-system showcase page (P3, P3.1, P3.2): components, icons, and tokens across themes A and D.
+// Accessible at /design only after signing in.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Образцы · Ursa App" }] }),
   component: DesignPage,
 });
 
-// Классы пишем целиком (а не собираем из кусочков) — так Tailwind их находит.
+// Write full Tailwind class names verbatim (never assemble dynamically) so Tailwind detects them.
 const COLORS: [string, string][] = [
   ["ink", "bg-ink"],
   ["ink2", "bg-ink2"],
@@ -112,8 +112,8 @@ function DesignPage() {
     <main className="mx-auto max-w-app-width px-sp-8 py-sp-9">
       <h1 className="m-0 text-title font-extrabold">Образцы</h1>
       <p className="text-body text-ink2">
-        Компоненты и токены дизайн-системы во всех трёх темах. Вид — один в один с прототипом.
-        Шторка, меню и подтверждение на время включают тему своего блока.
+        Компоненты и токены дизайн-системы в темах A и D. Вид — один в один с прототипом. Шторка,
+        меню и подтверждение на время включают тему своего блока.
       </p>
       {SKINS.map((s) => (
         <SkinPanel key={s} skin={s} />

@@ -1,11 +1,11 @@
-// Слой данных на экране: чтение коллекций и запись через TanStack Query.
+// Screen data layer: reading collections and writing mutations via TanStack Query.
 //
-// Как в прототипе (app/js/store.js, boot.js, autoshift.js):
-// - перечитываем, когда возвращаешься в приложение, но не чаще раза в 15 секунд;
-// - перед записью сервер сверяет «изменено»: если запись уже поменяли на другом
-//   устройстве — показываем свежую и тост «повтори правку»;
-// - облако не ответило при загрузке — смотреть можно, менять нельзя (плашка).
-// Отличие (по задаче #186): правка видна сразу, до ответа сервера; ошибка — откат и тост.
+// Matches prototype (app/js/store.js, boot.js, autoshift.js):
+// - refetches when returning to the app, throttled to at most once every 15 seconds;
+// - server checks updatedAt before saving: if modified on another device, refreshes with
+//   the server copy and shows a conflict toast;
+// - if cloud fetch fails on load, screens stay read-only with an offline notice.
+// Difference (#186): edits appear optimistically before server response; errors roll back with a toast.
 import {
   queryOptions,
   useMutation,
@@ -25,7 +25,7 @@ const LOAD_TIMEOUT_MS = 10_000;
 export const CONFLICT_TEXT =
   "Эту запись уже поменяли на другом устройстве — показываю свежую, повтори правку";
 
-/** Код ошибки для тоста, как в прототипе: сеть, тайм-аут или сообщение сервера. */
+/** Error code for toasts matching prototype: network error, timeout, or server message. */
 export function errorCode(e: unknown): string {
   if (e instanceof DOMException && e.name === "TimeoutError") return "timeout";
   if (e instanceof TypeError) return "network";
@@ -47,12 +47,12 @@ export const collectionQuery = <C extends CollName>(coll: C) =>
     retry: false,
   });
 
-/** Все записи коллекции, включая помеченные «удалено» (как в прототипе — фильтрует экран). */
+/** All collection rows including soft-deleted ones (screens filter as in prototype). */
 export function useCollection<C extends CollName>(coll: C) {
   return useQuery(collectionQuery(coll));
 }
 
-/** «Потянуть вниз»: перечитать всё сейчас, не дожидаясь 15 секунд. */
+/** Pull-to-refresh: refetch everything immediately without waiting 15 seconds. */
 export function refreshAll(qc: QueryClient) {
   return Promise.all([
     qc.invalidateQueries({ queryKey: ["coll"] }),
@@ -62,14 +62,14 @@ export function refreshAll(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: ["project-spheres"] }),
     qc.invalidateQueries({ queryKey: ["day-time"] }),
     qc.invalidateQueries({ queryKey: ["project-time"] }),
-    qc.invalidateQueries({ queryKey: ["time-range"] }), // минуты активности сферы (#5)
+    qc.invalidateQueries({ queryKey: ["time-range"] }), // sphere activity minutes (#5)
     qc.invalidateQueries({ queryKey: ["project-notes"] }),
   ]);
 }
 
 /**
- * Облако на связи? Нет — если коллекция так и не загрузилась.
- * Если загрузилась, а потом перечитать не вышло — данные на экране остаются, как в прототипе.
+ * Whether cloud sync is online: false if initial load failed and left no cached data.
+ * If cached data exists and a subsequent refetch fails, cached data stays usable (matches prototype).
  */
 export function useCloud(colls: CollName[]) {
   const results = useQueries({ queries: colls.map((c) => collectionQuery(c)) });
@@ -79,7 +79,7 @@ export function useCloud(colls: CollName[]) {
   return { ok: false as const, reason };
 }
 
-/** Что вернуть при ошибке — своё на каждую коллекцию и QueryClient (очередь правок общая). */
+/** Per-collection, per-QueryClient rollback state (mutation queue stays shared). */
 const pendingByClient = new WeakMap<QueryClient, Map<CollName, PendingRows<{ id: string }>>>();
 function pendingOf(qc: QueryClient, coll: CollName) {
   let byColl = pendingByClient.get(qc);
@@ -97,7 +97,7 @@ function upsert<T extends { id: string }>(rows: T[] | undefined, row: T): T[] {
 }
 
 const SERVER_KEYS = ["createdAt", "updatedAt", "deletedAt"] as const;
-/** Запись без полей, которые ставит сервер, — чтобы сохранить её целиком. */
+/** Record without server-managed fields, ready for full-record submission. */
 export function draftOf<C extends CollName>(row: Row<C>): Draft<C> {
   const out: Record<string, unknown> = { ...row };
   for (const k of SERVER_KEYS) delete out[k];
@@ -105,9 +105,9 @@ export function draftOf<C extends CollName>(row: Row<C>): Draft<C> {
 }
 
 /**
- * Запись в коллекцию: save(правка) и remove(id).
- * Правка — часть полей записи с её id; остальное берётся из того, что уже на экране.
- * Записи одного номера уходят на сервер строго по очереди.
+ * Collection writes: save(patch) and remove(id).
+ * A patch contains updated fields plus `id`; remaining fields come from the cached row.
+ * Writes for the same record ID execute sequentially on the server.
  */
 export function useRecords<C extends CollName>(coll: C) {
   const qc = useQueryClient();
@@ -119,7 +119,7 @@ export function useRecords<C extends CollName>(coll: C) {
 
   const pending = pendingOf(qc, coll) as PendingRows<Row<C>>;
 
-  // Ошибка — откатываем только свою запись, а не весь список (#325).
+  // On error, roll back only this record rather than the whole list (#325).
   const rollback = (id: string) =>
     qc.setQueryData<Row<C>[]>(key, (list) => PendingRows.restore(list, id, pending.fallback(id)));
   const optimistic = async (row: Row<C>) => {
@@ -150,7 +150,7 @@ export function useRecords<C extends CollName>(coll: C) {
   };
 
   const saveM = useMutation({
-    // known читаем в момент отправки: предыдущая правка той же записи уже вернула свежее «изменено».
+    // Read knownUpdatedAt at dispatch time so chained edits use the prior server-confirmed timestamp.
     mutationFn: (row: Row<C>) =>
       saveRecordFn({ data: { coll, record: draftOf(row), knownUpdatedAt: known(row.id) } }),
     onMutate: (row) => optimistic(row),
@@ -179,7 +179,7 @@ export function useRecords<C extends CollName>(coll: C) {
   const save = (patch: Partial<Draft<C>> & { id: string }) => {
     if (!canWrite()) return;
     const current = rows().find((r) => r.id === patch.id);
-    // Новая запись: «изменено» пока нет — ставим самое раннее время, сервер поставит настоящее.
+    // New record: has no updatedAt yet — pass epoch so server replaces it with now.
     const base =
       current ?? ({ createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null } as Row<C>);
     saveM.mutate({ ...base, ...patch } as Row<C>);

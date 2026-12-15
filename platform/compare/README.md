@@ -1,35 +1,35 @@
-# Сверка прототипа и новой версии (П5.15а)
+# Prototype vs. New Version Visual Comparison (P5.15a)
 
-Скрипты снимают одни и те же экраны и шторки в прототипе (`app/`) и в новой версии
-(`platform/`) на одинаковых **выдуманных** данных, в трёх темах, на ширине 390 px.
-Всё, что создаётся, лежит в `compare/.work/` (не в git).
+These scripts capture the same screens and sheets in the prototype (`app/`) and the new version
+(`platform/`) using identical **fictitious** data across three themes at a 390 px width.
+All generated artifacts live in `compare/.work/` (not tracked in git).
 
-## Файлы
+## Files
 
-- `make-snapshot.mjs` — выдуманный файл «Скачать всё» (89 записей).
-- `setup.mjs proto|next` — вход и загрузка файла кнопкой «Загрузить из файла».
-  Если данные уже на месте, принимает тост «уже есть» и всё равно пишет `state-*.json`.
-- `scenarios.mjs` — сценарии (экраны и шторки) по подписям, которые видит человек.
-  Тап вместо click (у карточек долгий тап для перетаскивания). Навигация — `link` или `button`.
-- `run.mjs proto|next [шаблон]` — прогон по трём темам; снимки и метрики DOM (`.json`) в `.work/out/<версия>/<тема>/`.
-  Между сценариями сбрасывает `lifeapp.screen` и открывает «Сегодня».
-- `metrics.mjs` — метрики DOM: положение, размер, цвет, шрифт, скругление, тень у кнопок, ссылок, заголовков, полей, текстов и значков; допуск 1 px.
-- `diff.mjs [шаблон]` — попарное сравнение для **всех** сценариев: пиксели (`pixelmatch`, порог 0,5 %) и метрики. Пиксели с порогом 0,1 пропускают тонкие различия цвета, поэтому «совпало» — только когда совпало и то, и другое.
-  Сценарии из `NOT_COMPARED` (`scenarios.mjs`) не снимаются и не сравниваются: долгий тап проверяет Марина на iPhone (#203), а шаг сценария меняет данные.
-- `create-db.mjs` — пустая база `ursa_shots`, только если её ещё нет (ничего не удаляет).
-- `lib.mjs` — WebKit 390×844, порты 3200/3300.
+- `make-snapshot.mjs` — fictitious "Download everything" dataset (89 records).
+- `setup.mjs proto|next` — signs in and uploads the file via the "Загрузить из файла" button.
+  If data is already present, accepts the "уже есть" toast and still writes `state-*.json`.
+- `scenarios.mjs` — scenarios (screens and sheets) matched by user-visible labels.
+  Uses tap instead of click (cards have a long-press handler for drag reordering). Navigation uses `link` or `button`.
+- `run.mjs proto|next [pattern]` — runs across three themes; saves screenshots and DOM metrics (`.json`) to `.work/out/<version>/<theme>/`.
+  Resets `lifeapp.screen` and opens Today between scenarios.
+- `metrics.mjs` — DOM metrics: position, size, color, font, border radius, and shadow on buttons, links, headings, inputs, text, and icons; 1 px tolerance.
+- `diff.mjs [pattern]` — pairwise comparison across **all** scenarios: pixels (`pixelmatch`, 0.5% threshold) and metrics. Pixels at 0.1 threshold miss subtle color differences, so "matched" requires both pixels and metrics to match.
+  Scenarios in `NOT_COMPARED` (`scenarios.mjs`) are neither captured nor compared: the long tap is checked by the owner on an iPhone (#203), and the scenario step mutates data.
+- `create-db.mjs` — creates an empty `ursa_shots` database if it does not exist yet (deletes nothing).
+- `lib.mjs` — WebKit 390×844, ports 3200/3300.
 
-## Как поднять (из `platform/`, всё локально)
+## How to Run (from `platform/`, everything local)
 
-Порты 3200 (прототип) и 3300 (новая версия). Порт 3000 — dev-сервер садовника, его не трогать.
-Новая версия запускается **из своей рабочей копии** (`git worktree`).
+Ports 3200 (prototype) and 3300 (new version). Port 3000 is the maintainer's dev server; do not touch it.
+The new version runs **from its own working copy** (`git worktree`).
 
 ```bash
 bun install
-cp <основная-папка-проекта>/platform/.env .env        # адрес Postgres, выдуманный пароль
-bun compare/create-db.mjs                               # пустая база ursa_shots, если её нет
-DATABASE_URL=<адрес из вывода> bun --bun drizzle-kit migrate
-# URSA_PASSWORD для этих серверов — ursa-shots-password (см. lib.mjs)
+cp <main-repo-dir>/platform/.env .env                  # Postgres URL, fictitious password
+bun compare/create-db.mjs                               # empty ursa_shots DB if missing
+DATABASE_URL=<url-from-output> bun --bun drizzle-kit migrate
+# URSA_PASSWORD for these servers is ursa-shots-password (see lib.mjs)
 bun compare/make-snapshot.mjs
 
 mkdir -p compare/.work/proto-data
@@ -42,7 +42,7 @@ bun compare/run.mjs proto && bun compare/run.mjs next
 bun compare/diff.mjs
 ```
 
-Опционально один сценарий: `bun compare/run.mjs proto 01-today`.
+Optionally run a single scenario: `bun compare/run.mjs proto 01-today`.
 
-Заметка: сервер прототипа ставит cookie с флагом `Secure`, а WebKit не хранит такие по http, поэтому `setup.mjs`
-берёт cookie запросом и кладёт в браузер вручную. Новая версия входит обычной формой.
+Note: the prototype server sets `Secure` cookies, which WebKit does not store over HTTP, so `setup.mjs`
+fetches the cookie via request and injects it into the browser manually. The new version signs in via the normal form.

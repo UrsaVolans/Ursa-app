@@ -1,4 +1,4 @@
-// Блоки «Сегодня» во всех режимах группировки — fillTasks() в app/js/today.js (П5.6 / П5.12).
+// Today blocks across all grouping modes — fillTasks() in app/js/today.js (P5.6 / P5.12).
 import { useCallback, useRef, useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -134,7 +134,7 @@ export function TodayGroups({
                   </h2>
                 </>
               )}
-              {/* Добавить — только этим плюсиком (#145): Round M 40 px, как в гайде и в Figma */}
+              {/* Add only via this "+" button (#145): Round M 40 px, matching the guide */}
               <Round size="m" data-slot="part-new" aria-label={addLabel} onClick={onAdd}>
                 <Icon name="plus" size={18} stroke={2} />
               </Round>

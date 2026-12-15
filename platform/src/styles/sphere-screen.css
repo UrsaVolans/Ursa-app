@@ -1,6 +1,6 @@
-/* Экран сферы (#5): ореол цвета сферы сверху, крупный светящийся значок, название с ‹ ›, активность,
-   «что входит» серым. Шапка «Назад / …» и видение — общие с экраном проекта (projects.css).
-   Размеры только токенами; цвет сферы — данные (--sc, ставит экран). */
+/* Sphere screen (#5): sphere-colored halo at the top, large glowing icon, title with ‹ ›, activity,
+   "included" list in muted grey. "Back / …" header and vision are shared with the project screen (projects.css).
+   Sizes via tokens only; sphere color comes from data (--sc, set by the screen). */
 @layer components {
   [data-sphere-screen] {
     --sph-halo-h: calc(var(--btn-xl) * 5);
@@ -8,7 +8,7 @@
     isolation: isolate;
   }
 
-  /* Ореол: цвет сферы мягко заливает верх экрана и тает к краям */
+  /* Halo: sphere color softly fills the top of the screen and fades toward the edges */
   [data-sphere-screen]::before {
     content: "";
     position: absolute;
@@ -47,11 +47,11 @@
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
-  /* У крайней сферы стрелки нет, но место остаётся — название не съезжает */
+  /* Edge spheres have no arrow, but the space remains so the title does not shift */
   [data-slot="sphname"] [data-slot="round"]:disabled {
     visibility: hidden;
   }
-  /* › — тот же значок, что ‹, зеркально */
+  /* › uses the same icon as ‹, mirrored */
   [data-slot="sphnext"] svg {
     transform: scaleX(-1);
   }
@@ -62,7 +62,7 @@
     font-size: var(--fs-ui);
   }
 
-  /* ── Активность (#5): «N из M дней», график по дням. Цвет — --sc, сплошной ── */
+  /* ── Activity (#5): "N of M days", daily chart. Color is --sc, solid ── */
   [data-sphere-screen] {
     --act-h: calc(var(--btn-xl) * 2);
   }
@@ -83,7 +83,7 @@
     margin-top: var(--sp-7);
   }
 
-  /* Столбики: высота — доля от самого большого дня; у активного дня без минут — риска */
+  /* Bars: height is share of the largest day; active day with zero minutes shows a tick */
   [data-slot="actbars"] {
     display: flex;
     align-items: flex-end;
@@ -107,7 +107,7 @@
     min-height: var(--sp-2);
   }
 
-  /* Линия: точки — минуты дня; активный день — закрашенная точка */
+  /* Line: points are day minutes; active day uses a filled dot */
   [data-slot="actline"] {
     position: relative;
     height: var(--act-h);
@@ -154,7 +154,7 @@
     text-align: center;
   }
 
-  /* Тепловая карта: активный день — цвет сферы, остальные — серые, впереди — пустые с рамкой */
+  /* Heat map: active day uses sphere color, others are grey, future days are outlined */
   [data-slot="actmap"] {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));

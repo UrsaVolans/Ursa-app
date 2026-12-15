@@ -1,5 +1,5 @@
-// Список карточек сфер — как renderSpheres() в app/js/spheres.js: свечение, порядок долгим тапом.
-// Тап по карточке открывает экран сферы (#5).
+// Sphere cards list — matches renderSpheres() in app/js/spheres.js: glow, long-press reorder.
+// Tapping a card opens the sphere screen (#5).
 import { useRef } from "react";
 import { Glow } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -69,7 +69,7 @@ export function SphereList({
               <Glow color={sp.color} icon={sp.icon} className="m-sp-2" />
               <span className="flex min-w-0 flex-1 flex-col gap-sp-1">
                 <b className="text-body font-bold">{sp.title || "Без названия"}</b>
-                {/* Время и привычки появятся с экранами дел/привычек; пока нули, как без данных */}
+                {/* Time and habits will populate once task/habit screens are connected; zeros match missing data */}
                 <small className="text-small text-ink2">0м · 0 дел · 0 привычек — за неделю</small>
               </span>
             </button>

@@ -1,113 +1,121 @@
-# Технический план — своё приложение для жизни
+# Technical Plan — Ursa App
 
-> **Откуда этот план**
-> Составлен Claude по [продуктовому](product-spec.md) и [дизайн-спеку](design-spec.md) и [образцам стиля](https://claude.ai/artifact/MHUYtM5afrw7wmoLtV1PAT); развилки решены вопросами по одному, ответы Marmar — дословно в спеках. «План принят» — 27.11.2026.
->
-> **Главная версия плана — этот файл** (с 30.11.2026). Задачи по шагам — в [Issues](../../../issues); копия плана в хранилище обновляется раз в месяц.
+> **About this plan**
+> Based on the [product](product-spec.md) and [design](design-spec.md) specifications. Accepted on 2026-11-27. **This file is the authoritative version of the plan** (since 2026-11-30). Tasks are tracked in [Issues](../../../issues); a copy of the plan in the author's notes vault is refreshed monthly.
 
-> **Решение 06.12.2026 — прототип становится полноценной версией** («план принят» Марины). Подробно — раздел «Платформа» в конце. Прототип заморожен целиком (уточнение Марины 06.12): ни функций, ни багфиксов, облако с ним не трогаем до замены. Новые функции — только после переезда.
+> **Decision of 2026-12-06 — the prototype becomes a full version.** See section 6, "Platform". The prototype is frozen: no features and no bug fixes. New features belong to the "After migration" milestone.
 
-## 1. Модель данных — сразу как на сервере
+## 1. Data model — as on the server from the start
 
-Каждая вещь — отдельная запись; записи лежат «ящиками», каждый ящик потом станет таблицей на сервере. Подробно — [Схема данных (Ursa App)](data-schema.md).
+Every item is a separate record. Records are grouped into "boxes", and each box later becomes a table on the server. Details: [data-schema.md](data-schema.md).
 
-- **Ящики:** сферы · проекты · этапы · дела · время по делам · привычки · отметки привычек · заметки проекта · настройки · ящик на отправку · бэкапы
-- **Три правила для всех записей:** постоянный номер (не меняется при переезде) · время последней правки · удаление — пометка «удалено», не стирание
-- **«Входящие» и «Когда-нибудь» вычисляются, а не хранятся:** нет сфер и нет проекта → во входящих; нет даты → в когда-нибудь
-- **Дело** может относиться к нескольким сферам; внутри проекта сферы проекта подставляются сами
-- **Оценка дела** — одно число по шкале «плохо → хорошо», без подписей; иконка появляется только у сделанного дела на месте ▶; ставить не обязательно; вид (цвет / цифры / иконки) меняется без переделки данных; в настройках — «Показывать оценку»
-- **Этапы** (до 03.12 — «вехи», #96) — отдельный короткий список у проекта (название, порядок, «достигнут» с датой), к делам не привязаны
+- **Boxes:** spheres · projects · milestones · tasks · time per task · habits · habit marks · project notes · settings · outbox · backups.
+- **Three rules for all records:** a permanent id (unchanged by migration) · a last-update time · deletion is a "deleted" mark, not erasure.
+- **Inbox and Someday are computed, not stored.** No sphere and no project → Inbox. No date → Someday.
+- **A task** may belong to several spheres; inside a project the project's spheres are filled in automatically.
+- **Task rating** is a single number on a "bad → good" scale, without labels. The icon appears only on a completed task, in place of ▶. Rating is optional. The presentation (color, digits, icons) can change without reworking data. A "Show rating" setting controls visibility.
+- **Milestones** (called "stages" until 2026-12-03, #96) are a separate short list on a project: name, order, "reached" with a date. They are not linked to tasks.
 
-## 2. Хранение и защита данных (урок тетради Харады)
+## 2. Data storage and protection
 
-- Данные — в облаке артефакта, доступ только у Marmar
-- **Каждая запись хранится отдельно**, а не одним большим файлом — сохранение меняет одно дело, «записать пустоту поверх всего» нечем
-- Пока облако не ответило — «Открываю…» и ничего не сохраняется; не ответило за 10 секунд — данные только для чтения и честная надпись, что изменения не сохраняются
-- **Автобэкапы:** полная копия раз в час (последние 24) и раз в день (последние 30), в отдельном ящике
-- **«Скачать всё»** — один файл со всем; **«Загрузить из файла»** сначала показывает, сколько чего добавится, потом аккуратно сливает, ничего не затирая; «Стереть всё» — отдельно, с двойным подтверждением
+- Data lives in the cloud sandbox; only the author has access.
+- **Every record is stored separately,** not as one large file. A save changes one task, and there is no way to "write emptiness over everything".
+- Until the cloud responds, the application shows "Opening…" and saves nothing. If there is no response within 10 seconds, the data is read-only and an honest notice says that changes are not saved.
+- **Automatic backups:** a full copy every hour (the last 24) and every day (the last 30), in a separate box.
+- **"Download everything"** writes one file with all data. **"Upload from file"** first shows how much of each kind will be added, then merges carefully without overwriting anything. **"Erase everything"** is separate and requires double confirmation.
 
-## 3. Мостик в хранилище
+## 3. Bridge to the notes vault
 
-Договорённость одна — [Договорённость мостика (Ursa App)](bridge-agreement.md). Трубы разные:
-- **Артефакт:** мостик — Claude (скилл по образцу vault-todoist; /today, /compress, по просьбе)
-- **Сервер:** мостик — маленький скрипт на маке, без Claude и без токенов
+There is one agreement: [bridge-agreement.md](bridge-agreement.md). The transports differ:
 
-Что куда (решения 27.11):
-- Дела проекта → раздел «Задачи (зеркало Ursa App)» в заметке проекта — тот же формат, что у зеркала Todoist
-- Заметки из приложения → «## Лог» проекта, с датой
-- Разовые дела и план дня → дейлик, раздел «## План на сегодня — из Ursa App»; сделанное ✅, несделанное ▫️, без дубля в Task Log
-- Привычки — пока никуда
+- **Cloud sandbox:** the bridge is an AI agent running a skill (on a daily briefing, on a compress command, or on request).
+- **Server:** the bridge is a small script on the author's computer, with no agent and no tokens.
 
-## 4. Три темы
+What goes where (decisions of 2026-11-27):
 
-Все цвета, фоны и тени — один набор переменных; темы A, B, C — три таких набора, переключатель в настройках, **по умолчанию B** (светло-серый фон, белые карточки). Общее: Manrope, скругление 24 px, мягкая тень. Экран сферы с ореолом её цвета — одинаковый во всех темах. Сменный пастельный фон — в «Потом».
+- Project tasks → the "Tasks (mirror of Ursa App)" section of the project note, in the same format as the previous task tool's mirror.
+- Notes from the application → the project's "## Log", with a date.
+- One-off tasks and the day plan → the daily note, section "## Plan for today — from Ursa App". Completed items are marked ✅, unfinished ▫️, with no duplicate in the task log.
+- Habits go nowhere for now.
 
-**Большой экран** (браузер на маке, 28.11): пока как в телефоне — колонка по центру. Своя раскладка (дела и проекты сразу на всём экране, может быть диаграммы) — в «Потом».
+## 4. Themes
 
-## 5. Задачи — каждую можно проверить отдельно
+> **2026-12-13, owner decision:** theme D, "Text on glass", is developed further and is the default; themes B and C are disabled and A remains. The paragraph below describes the original prototype design; the current themes are described in [design-system.md](design-system.md).
 
-- [x] **1. Договорённость мостика + схема данных** (подтверждено 28.11) — две заметки в этой папке. *Проверка: Marmar читает и соглашается*
-- [x] **2. Каркас** (проверено 28.11 на телефоне и айпаде; правки по живому — в дизайн-спеке)**:** пустое приложение, нижняя панель Сегодня / Проекты / Сферы, три темы; на большом экране — колонка шириной с телефон по центру, фон темы на весь экран (решено 28.11; своя раскладка для большого экрана — потом). *Проверка: открывается на телефоне и в браузере на маке, темы переключаются*
-- [x] **3. Защита данных** (проверено 28.11: добавить → скачать → стереть → загрузить; Claude видит бэкапы и дела в облаке) — до настоящих дел. *Проверка: добавить → скачать → стереть → загрузить, всё на месте; Claude видит бэкапы*
-- [x] **4. Сферы + первый запуск** (проверено 28.11; добавлены по живому: свечение значков, порядок пальцем)**:** 8 классических, переименовать, добавить свою
-- [x] **5. «Сегодня»** (проверено 28.11; по живому — меню «…» с иконками, затрачено в ч и мин под заметкой, умный серый с 8 % синего во всех темах, C без прозрачности, лента дней с переезжающей полоской)**:** части дня, добавление в блоке, карточка −15м / +15м / «…», заметка у дела, сделанное бледнеет и зачёркнуто, перетаскивание дел между блоками долгим тапом (без значка с точками), счётчик дня по сферам, листание дней и «↶ Сегодня»
-- [x] **6. Входящие / Когда-нибудь** (проверено 28.11; «Добавить задачу» в шторке наверху, после разбора — возврат в шторку)**:** коробочка в верхней панели и при создании дела
-- [x] **7. Автоперенос** (проверено 28.11 на подставных датах)**:** несделанное → на завтра; неделя переносов → в когда-нибудь. *Проверка на подставных датах*
-- [x] **8. Группировки «Сегодня»** (проверено 29.11; по живому — значок у шестерёнки с меню режимов, «Без сферы» / «Без проекта» всегда на месте, сфера группы при «+» — только подсказка, значок сферы на карточке, новый день с 4 утра, значок сфер — кольцо из частей)**:** по частям дня / сферам / проектам / **«Сейчас и Потом»** (СДВГ-режим: в «Сейчас» перетаскиваю 1–3 дела, «Потом» приглушено; без программного ограничения)
-- [ ] **9. Проекты:** крупные карточки и сетка, экран данных, шторка настроек, этапы, «следующий шаг», заметки и лента «только заметки», ссылка в Obsidian
-  - План задачи 9 принят 29.11 — четыре шага, каждый проверяется отдельно:
-  - [x] 9.1 (проверено 29.11; по живому — карточка: иконка и кольцо дедлайна справа сверху, название над сферой, пастель без картинки, статус надписью, иконкой и затуханием; ряд из 5 лет с плавающим штрихом; прогресс года заливкой под месяцами; вкладка «Дневник» зарезервирована; перечитывание облака и сверка перед записью) Список проектов (крупные карточки / сетка) + создание и шторка настроек (значок, название, видение, картинка, год, дедлайн, сферы, заметка в Obsidian, удалить)
-  - [x] 9.2 (собран и проверен на живом 29.11; по живому — статусы тапом без окон и с цветом, открытые дела всегда остаются в проекте, дело можно вытащить из «Следующего шага» перетаскиванием или через «…», иконка на обложке слева сверху, дедлайн текстом под статусом, плавное приземление карточки без серых плашек) Экран проекта — режим данных: обложка, значок, сфера, название, статус, видение, плашки «затрачено / сделано», завершить / заморозить / отменить, дела проекта со «следующим шагом» наверху, сферы проекта подставляются делам
-    - План 9.2 принят 29.11 с дополнением Marmar: «надо еще учитывать привычки, они тоже могут быть частью проекта» → на экране проекта блок «Привычки» (пока пустой, наполнится в задаче 11; в схеме у привычки уже есть проект), ⟳ на карточке считает привычки проекта
-  - [ ] 9.3 Этапы (бывшие «Вехи»)
-  - [ ] 9.4 Заметки: поле на экране данных, лента «только заметки», ссылка в Obsidian
-    - Обсуждено 30.11 ([#4](../../../issues/4)): заметка = дата, текст, одно фото; лента — внутри проекта (переключатель «данные / заметки»); строка «Записать заметку…» наверху ленты, с плюсом (05.12); правка тапом, удаление через «…»; ссылки `obsidian://` в тексте заметки, дела и видения показываются именем заметки; фото в хранилище — решаем с мостиком (13)
-  - Ограничения: картинка по ссылке в артефакте не показывается — обложка загружается с телефона и сжимается (ссылки — на сервере); график активности проекта — вместе с задачей 10; кольцо прогресса — по-прежнему отложено
-- [ ] **10. Экран сферы:** ореол, проекты, видение, активность
-- [ ] **11. Привычки:** 4 типа × создать/бросить, на «Сегодня» и фильтр Все / Задачи / Привычки, тепловая карта внутри привычки
-- [ ] **12. Оценка дела:** у сделанного остаётся время, рядом — тихая метка оценки; попробовать два ввода (вертикальный слайдер и пять точек, как в дневнике образца А) и цвета, которые не спорят со сферами; переключатель в настройках
-- [ ] **13. Мостик:** ящик на отправку + скилл. *Проверка на тестовом проекте и тестовом дне*
-- [ ] **14. Тестовая неделя** на живых делах → правки
+All colors, backgrounds and shadows are one set of variables. Themes A, B and C are three such sets, switched in settings; **B is the default** (light-gray background, white cards). Common to all: Manrope, a 24 px corner radius, a soft shadow. The sphere screen with a halo of its color is identical in every theme. A changeable pastel background is in "Later".
 
-## 6. Платформа — замена прототипа полноценной версией (06.12.2026)
+**Large screens** (a desktop browser): the layout is the same as on a phone — a centered column. A dedicated layout (tasks and projects at once across the whole screen, perhaps charts) is in "Later".
 
-На прототипе отладили интерфейс; теперь он **целиком, один в один** переносится на настоящую платформу. Это не новая версия рядом, а замена: новая Урса встаёт на `ursa.sansart.me` вместо прототипа.
+## 5. Prototype tasks (history)
 
-**Стек (решения Марины 06.12):**
-- **TanStack Start** (React) — экраны и серверная часть Урсы в одном приложении: свой `/api`, потом свой `/mcp`
-- **Bun** — запуск и сборка
-- **PostgreSQL** — настоящие таблицы, а не JSON-ящики; описываются в **Drizzle**, данные на входе проверяет **Zod**
-- **Tailwind + shadcn/ui** — основа дизайн-системы; собирается из **наших** переменных: темы A / B / C, Manrope, скругление 24 px, тени, цвета сфер. Компоненты shadcn подгоняются под вид Урсы, а не наоборот
-- **Один сервер Postgres на все будущие приложения**, у каждого приложения — своя схема (`ursa`, потом другие) и свой логин с правами только на неё. Серверная часть у каждого приложения своя. Как связывать следующее приложение с Урсой — решим, когда оно появится
-- **Бэкапы — Cloudflare R2** (встроенные бэкапы Dokploy), вторая копия — на мак. **Настройка отложена (решение Марины 09.12): R2 — позже, после замены.** Проверить шифрование, когда дойдём: в бэкапах будет дневник
-- **Локально — без Docker:** Postgres через приложение DBngin, Bun прямо на маке (совет Дениса). **Docker — только для деплоя** в Dokploy
-- **Сервер** (4 ГБ, 2 ARM, 64 ГБ) — по оценке хватает с запасом; оптимизации (своп, чистка образов, настройка Postgres) — ближе к продакшну, по инструкциям садовника
+All of these were verified on a phone and a tablet on the dates shown, with adjustments made after live use recorded in the design specification.
 
-**Заморозка прототипа (уточнено 06.12):** прототип — статический фронтенд, на котором отработали сценарии; он только образец. Его код (`app/`, `server/`) и приложение в Dokploy не меняем совсем — ни функций, ни багов; единственное исключение — остановка приложения при замене (П6, порядок выката ниже). Баги прототипа, которые важны, записаны в задачи переезда как «не повторить». Все новые функции и идеи — в вехе «После переезда», метка `готово к работе` (готовые) или `идея` (сырые); берутся только после П6 (метку `заморожено` убрали 08.12 — её заменяет веха).
+| # | Task | State |
+| --- | --- | --- |
+| 1 | Bridge agreement and data schema | Done 2026-11-28 |
+| 2 | Shell: an empty application with a bottom bar (Today / Projects / Spheres) and three themes. On a large screen a phone-width column is centered | Done 2026-11-28 |
+| 3 | Data protection: add → download → erase → upload leaves everything in place; backups visible to the agent | Done 2026-11-28 |
+| 4 | Spheres and first run: 8 classic spheres, rename, add your own | Done 2026-11-28 |
+| 5 | Today: parts of the day, adding inside a block, card with −15m / +15m / "…", note on a task, completed tasks fade and are struck through, drag between blocks by long press, per-sphere day counter, day browsing and "↶ Today" | Done 2026-11-28 |
+| 6 | Inbox / Someday: a box in the top bar and in task creation | Done 2026-11-28 |
+| 7 | Auto-carry-over: unfinished → tomorrow; a week of carry-overs → Someday. Verified on substituted dates | Done 2026-11-28 |
+| 8 | Today groupings: by part of day / sphere / project / **"Now and Later"** (an ADHD-friendly mode: 1–3 tasks are dragged to "Now", "Later" is muted, no hard limit) | Done 2026-11-29 |
+| 9 | Projects: large cards and a grid, data screen, settings sheet, milestones, "next step", notes with a "notes only" feed, link to Obsidian | See below |
+| 10 | Sphere screen: halo, projects, vision, activity | Open |
+| 11 | Habits: 4 types × create/quit, on Today with an All / Tasks / Habits filter, heat map inside a habit | Open |
+| 12 | Task rating: time stays on a completed task with a quiet rating mark; try two inputs (vertical slider and five dots) and colors that do not compete with sphere colors | Open |
+| 13 | Bridge: outbox box and skill. Verified on a test project and a test day | Open |
+| 14 | Test week on real tasks → fixes | Open |
 
-**Образец — прототип:** каждый экран новой версии сверяется с ним по скриншотам рядом, пока не совпадёт; скриншоты делает агент (WebKit, ширина iPhone, [#246](../../../issues/246)). **Сверка на живом телефоне — только после деплоя** (решение Марины 09.12): её делает Марина на выкаченной версии (П5.15, П6); до выката проверок на телефоне в задачах нет. К тому времени прототип остановлен, поэтому образцом служат скриншоты агента ([#246](../../../issues/246)) и прототип, запущенный на маке из репозитория (`bun server/server.js`).
+Task 9 was accepted on 2026-11-29 as four independently verifiable steps:
 
-**Порядок выката (решения Марины 09.12; пункты 1, 2 и 4 переписаны в тот же день — временного адреса нет):**
-1. **Сначала копия прототипа на мак.** Марина делает «Скачать всё» в настройках прототипа и проверяет, что файл открывается. Пока копия не проверена, прототип не останавливаем. Файл базы `ursa.sqlite` с сервера не забираем (решение Марины 10.12): хватает «Скачать всё», а база и так остаётся в томе `ursa-data`. Агенты настоящие данные прототипа не открывают.
-2. **Прототип останавливается, а не удаляется:** в Dokploy выключается автодеплой его приложения (иначе пуш в `main` может запустить его снова) и приложение останавливается; том `ursa-data` остаётся. Новая версия встаёт **сразу на `ursa.sansart.me`**, без временного адреса и без части «рядом с прототипом».
-3. Данные **не переносятся**: Марина ведёт Урсу с нуля, «Скачать всё» из прототипа для этого не нужен (копия из п. 1 — архив, а не перенос). Старая база прототипа (SQLite, том `ursa-data`) остаётся как архив.
-4. Марина проверяет новую версию на `ursa.sansart.me` на телефоне (сверка П5.15 переезжает сюда); расхождения — новыми задачами в этой вехе. На телефоне нужно войти заново: имя куки то же (`ursa_session`), но сессий прототипа в новой базе нет.
-5. **Откат:** убрать домен у нового приложения, включить обратно приложение прототипа (одна кнопка, том на месте). Удалять приложение и том прототипа — только по отдельному «да» Марины.
-6. В Dokploy заведён `shared-infra` — общая инфраструктура для приложений (Postgres); имя сервиса, схема `ursa` и свой логин с правами только на неё уточняются в П6. Пароль входа — тот же, что у прототипа (лежит в секретах Dokploy, в репозиторий не попадает). Бэкапы в R2 — позже.
+- **9.1 (done 2026-11-29)** — project list (large cards / grid), creation and settings sheet (icon, name, vision, picture, year, deadline, spheres, Obsidian note, delete). Card details: icon and deadline ring at top right, name above the sphere, pastel without a picture, status shown as text, icon and fade; a row of five years with a floating underline; year progress as a fill under the months; the Diary tab reserved.
+- **9.2 (done 2026-11-29)** — project screen in data mode: cover, icon, sphere, name, status, vision, "spent / done" badges, complete / freeze / cancel, project tasks with the "next step" on top, project spheres inherited by tasks. Open tasks always remain in the project; a task can be dragged out of "Next step" or moved through "…". The project screen also has a "Habits" block, because habits can be part of a project; the schema already links a habit to a project.
+- **9.3** — Milestones (formerly "Stages").
+- **9.4** — Notes: a field on the data screen, a "notes only" feed, a link to Obsidian. Agreed on 2026-11-30 ([#4](../../../issues/4)): a note is a date, a text and one photo; the feed lives inside the project (a "data / notes" switch); a "Write a note…" row with a plus on top of the feed; edit by tap, delete through "…"; `obsidian://` links in note text, and for tasks and visions they are shown by note name; where photos go in the vault is decided together with the bridge (13).
+- Constraints: an image by link is not shown in the sandbox, so a cover is uploaded from the phone and compressed (links work on the server); a project activity chart goes with task 10; the progress ring remains deferred.
 
-**Где можно ошибиться:** прототип не останавливаем, пока копия не сохранена и не открыта · после остановки откат — один шаг (см. порядок выката), поэтому приложение и том `ursa-data` прототипа не удалять (минимум неделю после замены) · агенты знают React и Start хуже, чем чистый JS — маленькие шаги и проверка.
+## 6. Platform — replacing the prototype with a full version (2026-12-06)
 
-**Задачи** — веха «Переезд на TanStack Start» в Issues, сводка — [#175](../../../issues/175). В задаче строка «Начинать после» — пока те задачи не закрыты, не брать.
+The interface was refined on the prototype; now it is ported **entirely and one to one** to a real platform. This is a replacement, not a second version alongside: the new Ursa takes over `ursa.sansart.me` from the prototype.
 
-- [x] **П1. Скелет и локальная установка** ([#171](../../../issues/171)): TanStack Start + Bun, Postgres через DBngin, `.env.example`, инструкция для Марины и Кими
-- [x] **П1.1 Автотесты** ([#183](../../../issues/183)): `bun test` для логики, Playwright WebKit для экранов, в CI
-- [ ] **П2. Таблицы** ([#172](../../../issues/172)): схема `ursa` в Drizzle, выдуманные тестовые данные
-- [ ] **П2.1 Даты и ссылки** ([#184](../../../issues/184)): новый день с 4:00, время Финляндии, ссылки — из `core.js`, с тестами
-- [ ] **П2.2 Вход** ([#185](../../../issues/185)): пароль, сессии в Postgres
-- [ ] **П2.3 Слой данных** ([#186](../../../issues/186)): серверные функции + Zod + TanStack Query; без сети — только смотреть
-- [ ] **П3. Токены и три темы** ([#173](../../../issues/173)); **П3.1 Компоненты** ([#187](../../../issues/187)); **П3.2 Иконки** ([#188](../../../issues/188)); [design-system.md](design-system.md) переписывается под Tailwind
-- ~~**П4. Перенос данных** ([#174](../../../issues/174))~~ — снята (решение Марины 07.12): данные прототипа не переносятся, новая Урса начинается с чистой базы
-- [ ] **П5. Экраны один в один:** П5.1 каркас ([#189](../../../issues/189)) → П5.2 первый запуск и «Сферы» ([#190](../../../issues/190)) → П5.3 полоса дней ([#191](../../../issues/191)) → П5.4 части дня и карточки ([#192](../../../issues/192)) → П5.5 шторка дела ([#193](../../../issues/193)) → П5.6 группировки и перетаскивание ([#194](../../../issues/194)) → П5.7 входящие и автоперенос ([#195](../../../issues/195)) → П5.8 «Проекты» ([#196](../../../issues/196)) → П5.9 экран проекта ([#197](../../../issues/197)) → П5.10 вехи ([#198](../../../issues/198)) → П5.11 заметки и фото ([#199](../../../issues/199)) → П5.12 привычки ([#200](../../../issues/200)) → П5.13 настройки ([#201](../../../issues/201)) → П5.14 «Идея или баг» ([#202](../../../issues/202))
-- [ ] **П5.15 Сверка с прототипом** ([#203](../../../issues/203)): скриншоты рядом — агент ([#246](../../../issues/246)); проверка на телефоне — Марина, уже на выкаченной версии (`ursa.sansart.me`, чистая база), расхождения — новыми задачами
-- [x] **П6. Деплой и замена** ([#176](../../../issues/176)) — выкачено 10.12: Dockerfile на Bun (#252), копия данных прототипа на маке, прототип остановлен, приложение в Dokploy на `ursa.sansart.me`, база — в `shared-infra`, план отката. Бэкапы в R2 — позже. Инструкция по выкату — [deploy.md](deploy.md)
-- После переезда: **П7. MCP** ([#177](../../../issues/177)) — вход по OAuth, как в Tonaris, два режима: «только читать» и «читать и менять», без удаления ([mcp.md](mcp.md)); и все функции из вехи «После переезда»
+**Stack (owner decisions of 2026-12-06):**
+
+- **TanStack Start** (React): screens and the server side of Ursa in one application, with its own `/api` and later its own `/mcp`.
+- **Bun**: runtime and build.
+- **PostgreSQL**: real tables instead of JSON boxes, described in **Drizzle**; incoming data is validated by **Zod**.
+- **Tailwind + shadcn/ui**: the basis of the design system, built from **our own** variables: themes, Manrope, a 24 px radius, shadows, sphere colors. shadcn components are adapted to the look of Ursa, not the other way round.
+- **One Postgres server for all future applications,** with a separate schema (`ursa`, later others) and a login limited to that schema for each application. The server part is separate for each application. How to link the next application with Ursa will be decided when it appears.
+- **Backups to Cloudflare R2** (built-in Dokploy backups) with a second copy on the author's computer. **Setup postponed (decision of 2026-12-09): after the replacement.** Check encryption when the time comes, because backups will contain the diary.
+- **Local development without Docker:** PostgreSQL through DBngin and Bun directly on the Mac. **Docker only for deployment** to Dokploy.
+- **Server** (4 GB RAM, 2 ARM cores, 64 GB disk) is estimated to be sufficient with a margin; optimizations (swap, image cleanup, Postgres tuning) come closer to production.
+
+**Prototype freeze (clarified 2026-12-06).** The prototype is a static front end on which scenarios were refined. Its code (`app/`, `server/`) and its Dokploy application are not changed at all: no features and no bug fixes; the single exception is stopping the application at the replacement (P6). Important prototype bugs are recorded in migration tasks as "do not repeat". All new features and ideas go to the "After migration" milestone.
+
+**Reference — the prototype.** Each screen of the new version was compared against the prototype with side-by-side screenshots until it matched. Screenshots are produced by an agent (WebKit, phone width, [#246](../../../issues/246)). **Verification on a real phone happens only after deployment** (decision of 2026-12-09) and is done by the owner on the deployed version (P5.15, P6). By then the prototype is stopped, so the reference is the agent's screenshots and the prototype run on a Mac from the repository (`bun server/server.js`).
+
+**Rollout order (decisions of 2026-12-09, with items 1, 2 and 4 rewritten the same day; there is no temporary address):**
+
+1. **A copy of the prototype first, on the owner's computer.** The owner runs "Download everything" in the prototype settings and checks that the file opens. Until the copy is verified, the prototype is not stopped. The database file `ursa.sqlite` is not taken from the server (decision of 2026-12-10): "Download everything" is enough, and the database remains in the `ursa-data` volume anyway. Agents do not open the prototype's real data.
+2. **The prototype is stopped, not deleted.** Auto-deploy of its Dokploy application is turned off (otherwise a push to `main` could start it again) and the application is stopped; the `ursa-data` volume stays. The new version goes **directly to `ursa.sansart.me`**, with no temporary address and no "alongside the prototype" stage.
+3. **Data is not migrated.** The owner starts Ursa from scratch; "Download everything" from the prototype is not needed for that (the copy from step 1 is an archive, not a transfer). The old prototype database (SQLite, `ursa-data` volume) remains as an archive.
+4. **The owner checks the new version on a phone** at `ursa.sansart.me` (the P5.15 comparison moves here); differences become new tasks in this milestone. The owner has to sign in again: the cookie name is the same (`ursa_session`), but the prototype's sessions do not exist in the new database.
+5. **Rollback:** remove the domain from the new application and switch the prototype application back on (one button; the volume is in place). Deleting the prototype application and volume requires a separate approval from the owner.
+6. `shared-infra` exists in Dokploy as shared infrastructure for applications (Postgres); the service name, the `ursa` schema and the schema-limited login are fixed in P6. The sign-in password is the same as the prototype's (stored in Dokploy secrets, never in the repository). Backups to R2 come later.
+
+**Where mistakes are possible.** Do not stop the prototype until the copy is saved and opened. After stopping, rollback is one step, so the prototype application and its `ursa-data` volume must not be deleted (at least a week after the replacement). Agents know React and Start less well than plain JavaScript, so work in small steps and verify.
+
+**Tasks** belong to the milestone "Migration to TanStack Start" in Issues, summarized in [#175](../../../issues/175). A line "Start after" in a task means: do not take it until those tasks are closed.
+
+- [x] **P1. Skeleton and local setup** ([#171](../../../issues/171)): TanStack Start + Bun, Postgres through DBngin, `.env.example`, setup instructions.
+- [x] **P1.1 Automated tests** ([#183](../../../issues/183)): `bun test` for logic, Playwright WebKit for screens, in CI.
+- [x] **P2. Tables** ([#172](../../../issues/172)): the `ursa` schema in Drizzle, fictitious test data.
+- [x] **P2.1 Dates and links** ([#184](../../../issues/184)): new day at 04:00, Finland time, links, with tests.
+- [x] **P2.2 Sign-in** ([#185](../../../issues/185)): password, sessions in Postgres.
+- [x] **P2.3 Data layer** ([#186](../../../issues/186)): server functions + Zod + TanStack Query; read-only without a network.
+- [x] **P3. Tokens and themes** ([#173](../../../issues/173)); **P3.1 Components** ([#187](../../../issues/187)); **P3.2 Icons** ([#188](../../../issues/188)); [design-system.md](design-system.md) is rewritten for Tailwind.
+- ~~**P4. Data migration** ([#174](../../../issues/174))~~ — dropped (decision of 2026-12-07): prototype data is not migrated and the new Ursa starts with an empty database.
+- [x] **P5. Screens at parity:** P5.1 shell ([#189](../../../issues/189)) → P5.2 first run and Spheres ([#190](../../../issues/190)) → P5.3 day strip ([#191](../../../issues/191)) → P5.4 parts of the day and cards ([#192](../../../issues/192)) → P5.5 task sheet ([#193](../../../issues/193)) → P5.6 groupings and drag ([#194](../../../issues/194)) → P5.7 inbox and auto-carry-over ([#195](../../../issues/195)) → P5.8 Projects ([#196](../../../issues/196)) → P5.9 project screen ([#197](../../../issues/197)) → P5.10 milestones ([#198](../../../issues/198)) → P5.11 notes and photos ([#199](../../../issues/199)) → P5.12 habits ([#200](../../../issues/200)) → P5.13 settings ([#201](../../../issues/201)) → P5.14 "Idea or bug" ([#202](../../../issues/202)).
+- [ ] **P5.15 Comparison with the prototype** ([#203](../../../issues/203)): side-by-side screenshots by an agent ([#246](../../../issues/246)); a phone check by the owner on the deployed version (`ursa.sansart.me`, empty database); differences become new tasks.
+- [x] **P6. Deployment and replacement** ([#176](../../../issues/176)) — rolled out on 2026-12-10: Dockerfile on Bun (#252), a copy of the prototype data on the owner's computer, the prototype stopped, the application in Dokploy at `ursa.sansart.me`, the database in `shared-infra`, a rollback plan. Backups to R2 come later. Instructions: [deploy.md](deploy.md).
+- After the migration: **P7. MCP** ([#177](../../../issues/177)) — OAuth sign-in with two modes, "read only" and "read and write", without deletion ([mcp.md](mcp.md)); and all features from the "After migration" milestone.

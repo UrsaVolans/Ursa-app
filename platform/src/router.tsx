@@ -4,12 +4,12 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
-  // Свой кэш на каждый запрос к серверу и один на вкладку браузера.
+  // Isolated cache per server request and one shared instance per browser tab.
   const queryClient = new QueryClient();
-  // Без scrollRestoration: иначе при возврате на раздел нижней панелью
-  // восстанавливается прежняя прокрутка, а в прототипе раздел открывается сверху (#253).
+  // Disable scrollRestoration so returning to a section via the bottom bar opens it at top,
+  // matching prototype behavior (#253).
   const router = createRouter({ routeTree, context: { queryClient }, scrollRestoration: false });
-  // Данные, загруженные на сервере, сразу попадают в кэш браузера — без второй загрузки.
+  // SSR-fetched query data hydrates the browser cache immediately without refetching.
   setupRouterSsrQueryIntegration({ router, queryClient });
   return router;
 }

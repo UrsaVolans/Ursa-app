@@ -1,11 +1,11 @@
-// Значки прототипа — один в один (П3.2, #188), перенесены из app/ без правок:
-// содержимое <svg viewBox="0 0 24 24"> как строка. Рисуют их <Icon> и <PickIcon> (icon.tsx).
-// Новые значки из библиотеки Lucide (#95) — в lucide.ts, рядом с источником и лицензией;
-// «Закрыт» у проекта — #76.
+// Prototype icons 1:1 (P3.2, #188), ported from app/ unmodified:
+// inner <svg viewBox="0 0 24 24"> markup strings rendered by <Icon> and <PickIcon> (icon.tsx).
+// Added Lucide icons (#95) live in lucide.ts with source and license;
+// project status "Закрыт" (Closed) — #76.
 
 import { LUCIDE_ICONS, LUCIDE_IN_GROUPS, type LucideIconName } from "./lucide";
 
-/** Значки сфер (app/js/spheres.js, ICONS) — их же можно поставить проекту. */
+/** Sphere icons (app/js/spheres.js, ICONS) — also selectable on projects. */
 export const SPHERE_ICONS = {
   people:
     '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .3 5.5 2.7 5.5 5.8"/>',
@@ -26,7 +26,7 @@ export const SPHERE_ICONS = {
     '<path d="M15 4.5 19.5 9 11 17.5 6.5 13z"/><path d="M6.5 13c-2 0-3 1.5-3 3.2 0 1.5-.5 2.6-1 3.3 2.7.2 6.2-.4 7.5-3"/>',
 } as const;
 
-/** Значки проектов (app/js/spheres.js, PIC, задача 9.1). */
+/** Project icons (app/js/spheres.js, PIC, task 9.1). */
 export const PROJECT_ICONS = {
   bed: '<path d="M3 18v-8m0 4h18v4m0-4v-1.5a2.5 2.5 0 0 0-2.5-2.5H11v4"/><circle cx="7" cy="11.5" r="1.5"/>',
   apple:
@@ -61,7 +61,7 @@ export const PROJECT_ICONS = {
   game: '<rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/>',
 } as const;
 
-/** Значки интерфейса: GIC, группировки, статусы проекта и значки из разметки (app/index.html, app/js). */
+/** UI icons: GIC, groupings, project statuses, and markup icons (app/index.html, app/js). */
 export const UI_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
@@ -90,7 +90,7 @@ export const UI_ICONS = {
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   tomorrow:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M10 15h5m-2-2 2 2-2 2"/>',
-  /* «Когда» в шторке дела (WHEN_IC в app/js/task-card.js) */
+  /* "Когда" (When) section in task sheet (WHEN_IC in app/js/task-card.js) */
   whenToday:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.6"/>',
   whenNone: '<rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-dasharray="3 2.6"/>',
@@ -109,15 +109,18 @@ export const UI_ICONS = {
   navProjects: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/>',
   navSpheres:
     '<circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/>',
+  // 2×2 grid — "Меню" (Menu) tab (#332); same icon shape as viewGrid
+  navMenu:
+    '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   diary:
     '<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/>',
   feedback:
     '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M9 6h6a3 3 0 0 1 3 3v6"/>',
   minus: '<path d="M6 12h12"/>',
-  // Таймер (Variant 2): запуск и пауза
+  // Timer (Variant 2): start and pause
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pause: '<path d="M9 5.5v13M15 5.5v13"/>',
-  // Заметка у дела (Variant 2, вариант Б) — sticky-note из Lucide (ISC, см. lucide.ts)
+  // Task note icon (Variant 2, option B) — sticky-note from Lucide (ISC, see lucide.ts)
   note: '<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/>',
   timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.5M10 3h4"/>',
   checks: '<path d="m3 13 4 4 8-9M11 16l1 1 8-9"/>',
@@ -139,26 +142,26 @@ export const UI_ICONS = {
   statusFrozen:
     '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
   statusDone: '<path d="m5 12 5 5 9-10"/>',
-  // «Закрыт» (#76): наполовину закрашенный кружок — работа была, но не до конца.
+  // "Закрыт" (Closed, #76): half-filled circle indicating work started but not completed.
   statusClosed:
     '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
   statusCancelled: '<circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/>',
 } as const;
 
-/** Значки с заливкой вместо обводки. */
+/** Icons rendered with solid fill instead of stroke. */
 export const FILLED: ReadonlySet<string> = new Set(["more"]);
 
-/** «Потянуть вниз» (#ptr): восемь лучей. */
+/** Pull-to-refresh spinner (#ptr): eight rays. */
 export const SPINNER_ICON =
   '<line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(0 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(45 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(90 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(135 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(180 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(225 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(270 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(315 12 12)"/>';
 
 export type SphereIconName = keyof typeof SPHERE_ICONS;
 export type ProjectIconName = keyof typeof PROJECT_ICONS;
-/** Значок сферы или проекта — то, что хранится в поле icon. */
+/** Sphere or project icon key stored in the record `icon` field. */
 export type PickIconName = SphereIconName | ProjectIconName | LucideIconName;
 export type UiIconName = keyof typeof UI_ICONS;
 
-/** Группы прототипа (app/js/projects.js, PIC_GROUPS) — без изменений, автотест сверяет. */
+/** Prototype icon groups (app/js/projects.js, PIC_GROUPS) — kept verbatim and verified by test. */
 export const PROTO_ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] = [
   ["Здоровье", ["leaf", "heart", "bed", "apple", "dumbbell", "moon"]],
   ["Люди", ["people", "smile", "chat", "gift", "phone", "paw"]],
@@ -173,8 +176,8 @@ export const PROTO_ICON_GROUPS: readonly (readonly [string, readonly PickIconNam
 export { LUCIDE_ICONS };
 
 /**
- * Группы в шторке «Выбор иконки» — у проекта и у сферы (#95): значки прототипа, следом
- * новые из Lucide в тех же группах. Старые ключи не меняются — ничего не слетит у сохранённых.
+ * Icon groups in the "Выбор иконки" (Choose icon) sheet for projects and spheres (#95):
+ * prototype icons followed by Lucide icons in matching groups; old keys stay intact.
  */
 export const ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] =
   PROTO_ICON_GROUPS.map(([group, keys]) => [group, [...keys, ...(LUCIDE_IN_GROUPS[group] ?? [])]]);

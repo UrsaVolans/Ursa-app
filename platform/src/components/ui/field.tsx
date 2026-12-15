@@ -1,5 +1,5 @@
-// Поле ввода и поле заметки (.field в прототипе). Текст в поле — 16 px (text-input):
-// меньше нельзя, иначе iPhone приближает экран при тапе.
+// Text input and note textarea (.field in prototype). Font size is 16 px (text-input)
+// to prevent Safari/iPhone from auto-zooming on focus.
 import { type ComponentProps, forwardRef } from "react";
 import { cn } from "~/lib/utils";
 
@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, ComponentProps<"input">>(funct
   return <input ref={ref} data-slot="input" className={cn(field, className)} {...props} />;
 });
 
-/** Заметка — растягивается по высоте вручную, как в прототипе. */
+/** Resizable note textarea matching the prototype. */
 export function Textarea({ className, rows = 2, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea

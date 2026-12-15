@@ -1,20 +1,20 @@
-# Как запустить Урсу на маке
+# Running Ursa Locally on a Mac
 
-Для Марины и для Кими (OpenCode). Новая платформа лежит в папке `platform/`. Прототип в `app/` и `server/` не трогаем, он работает отдельно. **Docker не нужен.**
+For the project owner and for contributors. The application lives in `platform/`. The prototype in `app/` and `server/` is not touched and runs separately. **Docker is not needed.**
 
-## Один раз: поставить программы
+## One-time setup
 
-1. **DBngin** (база данных): https://dbngin.com/download. Перетащи в «Программы» и открой.
-   - Нажми «+» → PostgreSQL → версия `18.4_arm` → порт `5432` → Create → Start. Зелёный значок значит, что база работает.
-2. **Bun** (запускает приложение). В Terminal:
+1. **DBngin** (database manager): https://dbngin.com/download. Drag it to Applications and open it.
+   - Click "+" → PostgreSQL → version `18.4_arm` → port `5432` → Create → Start. A green indicator means the database is running.
+2. **Bun** (runs the application). In a terminal:
    ```
    curl -fsSL https://bun.com/install | bash
    ```
-   Закрой Terminal, открой заново, проверь: `bun --version`.
+   Close the terminal, open it again and check: `bun --version`.
 
-## Запуск
+## Starting the application
 
-В Terminal, в папке с проектом:
+In a terminal, in the project folder:
 
 ```
 cd platform
@@ -25,36 +25,36 @@ bun run db:seed
 bun run dev
 ```
 
-- `cp .env.example .env` делается один раз. Если `.env` уже был раньше — допиши в него строку `URSA_PASSWORD=…` из `.env.example` (появилась в П2.2).
-- `bun run db:migrate` создаёт таблицы Урсы (схема `ursa`) — повторять, когда в проекте появились новые миграции. `bun run db:seed` кладёт выдуманные тестовые данные; повторный запуск ничего не дублирует.
-- Начать базу с нуля (только локально!): в DBngin открой базу и выполни `drop schema ursa cascade;`, потом снова `db:migrate` и `db:seed`.
-- Когда в Terminal появится `Local: http://localhost:3000/`, открой этот адрес на маке.
-- Сначала откроется страница входа «Ursa App». Пароль — из строки `URSA_PASSWORD` в файле `platform/.env` (на маке — выдуманный `ursa-local-dev`).
-- После входа — заглушка «Урса» со списком сфер из базы (выдуманные данные из `db:seed`); имя сферы можно поменять прямо там. Вход держится год; выйти — кнопка «Выйти» на заглушке.
-- Автотесты логики: `bun run test`.
-- Сквозные и экранные тесты: `bun run test:e2e`. Запускать отдельно от `bun run dev` не нужно: команда сама создаёт тестовую базу `ursa_e2e` (рабочая база не трогается), кладёт в неё выдуманные данные, поднимает приложение на порту 3100 и проверяет его в WebKit на ширине iPhone (390 px). Один раз перед первым запуском поставь браузер: `bunx playwright install webkit`.
-- Проверить уже запущенное приложение: `E2E_URL=http://127.0.0.1:3000 bun run test:e2e` (пароль — из `.env`).
+- `cp .env.example .env` is done once. If `.env` already exists, append the line `URSA_PASSWORD=…` from `.env.example` (added in P2.2).
+- `bun run db:migrate` creates the Ursa tables (schema `ursa`); repeat it whenever new migrations appear. `bun run db:seed` loads fictitious test data; running it again duplicates nothing.
+- To start the database from scratch (**local only**): open the database in DBngin and run `drop schema ursa cascade;`, then run `db:migrate` and `db:seed` again.
+- When the terminal shows `Local: http://localhost:3000/`, open that address on the Mac.
+- The sign-in page "Ursa App" opens first. The password is the `URSA_PASSWORD` line in `platform/.env` (on the author's Mac a fictitious `ursa-local-dev`).
+- After sign-in, a placeholder page lists the spheres from the database (fictitious data from `db:seed`); a sphere can be renamed in place. A session lasts a year; sign out with the sign-out button on the placeholder.
+- Unit tests: `bun run test`.
+- End-to-end and screen tests: `bun run test:e2e`. There is no need to run `bun run dev` separately: the command creates a test database `ursa_e2e` (the working database is untouched), fills it with fictitious data, starts the application on port 3100 and checks it in WebKit at phone width (390 px). Install the browser once before the first run: `bunx playwright install webkit`.
+- To check an application that is already running: `E2E_URL=http://127.0.0.1:3000 bun run test:e2e` (the password comes from `.env`).
 
-## Открыть на телефоне
+## Opening it on a phone
 
-1. Телефон и мак должны быть в одной Wi-Fi-сети.
-2. В Terminal рядом с `Local` будет строчка `Network: http://192.168.…:3000/`. Если её нет, узнай адрес мака: «Системные настройки» → Wi-Fi → «Подробнее» → IP-адрес.
-3. Введи этот адрес в браузере телефона.
+1. The phone and the Mac must be on the same Wi-Fi network.
+2. In the terminal, next to `Local` there is a line `Network: http://192.168.…:3000/`. If it is missing, find the Mac's address: System Settings → Wi-Fi → Details → IP address.
+3. Enter that address in the phone's browser.
 
-Остановить приложение: в Terminal нажми `Ctrl + C`.
+To stop the application, press `Ctrl + C` in the terminal.
 
-## Если что-то не так
+## Troubleshooting
 
-| Что видно | Что делать |
+| Symptom | What to do |
 | --- | --- |
-| Плашка «Облако не ответило…» или ошибка вместо страницы | Проверь, что в DBngin сервер зелёный, порт `5432`, и что файл `.env` есть в папке `platform/` |
-| «Вход не настроен: на сервере нет пароля» | В `platform/.env` нет строки `URSA_PASSWORD` или пароль короче 10 символов. Допиши её и перезапусти `bun run dev` |
-| «Слишком много попыток» | 5 неверных паролей подряд — вход с этого адреса закрыт на 15 минут. Или перезапусти `bun run dev` |
-| `command not found: bun` | Закрой и снова открой Terminal. Если не помогло, перечитай шаг про Bun |
-| На телефоне не открывается | Проверь Wi-Fi (одна сеть), попробуй выключить VPN на маке и телефоне |
-| Порт 3000 занят | Закрой другой запуск (`Ctrl + C`) или перезагрузи Terminal |
+| A notice "Облако не ответило…" ("The cloud did not respond…") or an error instead of the page | Check that the server in DBngin is green, the port is `5432`, and the file `.env` exists in `platform/` |
+| "Вход не настроен: на сервере нет пароля" ("Sign-in is not configured: the server has no password") | `platform/.env` has no `URSA_PASSWORD` line, or the password is shorter than 10 characters. Add it and restart `bun run dev` |
+| "Слишком много попыток" ("Too many attempts") | Five wrong passwords in a row lock sign-in from that address for 15 minutes. Or restart `bun run dev` |
+| `command not found: bun` | Close and reopen the terminal. If that does not help, repeat the Bun step |
+| Does not open on the phone | Check Wi-Fi (same network); try turning off the VPN on the Mac and the phone |
+| Port 3000 is busy | Stop the other run (`Ctrl + C`) or restart the terminal |
 
-## Правила
+## Rules
 
-- Настоящие ключи пишем только в `.env`. Этот файл в `.gitignore` и не попадает в git. В `.env.example` лежат только выдуманные значения.
-- Пароль у локальной базы пустой. Это нормально для работы на своём маке; на сервере будет по-другому.
+- Real keys are written only to `.env`. That file is in `.gitignore` and never reaches git. `.env.example` holds fictitious values only.
+- The local database has an empty password. That is acceptable for work on a personal Mac; the server is different.

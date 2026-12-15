@@ -1,8 +1,8 @@
-/* Календарь месяца (#110): панель на весь экран выезжает слева, «Сегодня» уезжает вправо.
-   Переезд — только transform, с длительностью и плавностью шторки (0.32 s, --ease);
-   при prefers-reduced-motion переходы выключает app.css. Кружок дня — today.css (.day). */
+/* Month calendar (#110): full-screen panel slides in from the left, Today slides right.
+   Transition uses transform only, matching sheet duration and easing (0.32 s, --ease);
+   app.css disables transitions under prefers-reduced-motion. Day circle is in today.css (.day). */
 @layer components {
-  /* «Сегодня» уезжает вправо на ширину экрана, пока открыт календарь */
+  /* Today slides right by the screen width while the calendar is open */
   [data-slot="today-screen"][data-cal] {
     transition: transform 0.32s var(--ease);
     will-change: transform;
@@ -10,14 +10,14 @@
   [data-slot="today-screen"][data-cal="open"] {
     transform: translate3d(100vw, 0, 0);
   }
-  /* Уехавший экран не расширяет страницу: без этого её можно сдвинуть вбок (#339).
-     clip, а не hidden — не создаёт прокрутку и не ломает position: sticky. */
+  /* Off-screen panel must not widen the page: without this it can be panned sideways (#339).
+     clip rather than hidden — does not create a scroll container or break position: sticky. */
   html:has([data-slot="today-screen"][data-cal]),
   body:has([data-slot="today-screen"][data-cal]) {
     overflow-x: clip;
   }
 
-  /* Под нижней панелью (z 5) и шторками; фон — как у экрана, в теме C — тот же градиент */
+  /* Below bottom bar (z 5) and sheets; background matches the screen, same gradient in theme C */
   [data-slot="cal"] {
     position: fixed;
     inset: 0;
@@ -40,13 +40,13 @@
     margin: 0 auto;
     padding-top: calc(env(safe-area-inset-top) + var(--sp-8));
   }
-  /* Шапка и подписи не листаются: жест с них не должен прокручивать страницу под календарём */
-  [data-slot="cal-col"] > [data-slot="top"] {
+  /* Header and labels do not scroll: dragging on them must not scroll the page under the calendar */
+  [data-slot="cal-col"] [data-slot="top"] {
     padding: 0 var(--sp-8);
     touch-action: none;
   }
 
-  /* Подписи дней недели — в тех же 7 столбцах, что и сетка месяца */
+  /* Weekday labels in the same 7 columns as the month grid */
   [data-slot="cal-wd"],
   [data-slot="cal-grid"] {
     display: grid;
@@ -62,7 +62,7 @@
     touch-action: none;
   }
 
-  /* Лента месяцев. position — чтобы offsetTop месяца считался от начала ленты */
+  /* Month feed. position so month offsetTop is measured from the top of the feed */
   [data-slot="cal-scroll"] {
     position: relative;
     flex: 1;
@@ -77,8 +77,8 @@
     display: none;
   }
 
-  /* Отступ сверху — паддингом, а не полем заголовка: у первого месяца и у месяца,
-     прокрученного наверх, он одинаковый */
+  /* Top spacing via padding rather than heading margin: identical for the first month
+     and a month scrolled to the top */
   [data-slot="cal-month"] {
     padding-top: var(--sp-7);
   }
@@ -89,20 +89,20 @@
     line-height: 1.1;
   }
 
-  /* Между строками — место под штрих выбранного дня */
+  /* Space between rows for the selected-day underline */
   [data-slot="cal-grid"] {
     row-gap: var(--sp-7);
   }
   [data-slot="cal-grid"] > * {
     width: 100%;
   }
-  /* Заготовка месяца: одна пустая клетка на строку — та же высота, что у кружка */
+  /* Month placeholder: one empty cell per row — same height as the day circle */
   [data-slot="cal-gap"] {
     grid-column: 1;
     aspect-ratio: 1;
   }
 
-  /* Выбранный день — штрих под кружком, как полоска под выбранным в полосе дней */
+  /* Selected day: underline below the circle, matching the indicator in the day strip */
   [data-slot="cal"] .day.sel::after {
     content: "";
     position: absolute;
@@ -116,8 +116,13 @@
     pointer-events: none;
   }
 
-  /* Название месяца в шапке «Сегодня» — кнопка, вид как у заголовка */
+  /* Calendar icon and month title in Today header form one button styled like the title;
+     height matches nearby round buttons for a comfortable touch target */
   [data-slot="month-btn"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-4);
+    min-height: var(--btn-l);
     text-align: left;
   }
 }

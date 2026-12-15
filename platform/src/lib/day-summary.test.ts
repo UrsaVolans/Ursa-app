@@ -28,8 +28,8 @@ const m = (habitId: string, day: string, value = 1, slip = false) => ({
   slip,
 });
 
-describe("сводка дня", () => {
-  test("активные дни: дела и привычки «создать», без срывов и «бросить»", () => {
+describe("day summary", () => {
+  test("active days: tasks and build habits, excluding slips and quit habits", () => {
     const days = activeDays([t("a", "2026-12-10"), t("b", "2026-12-11", "open")], habits, [
       m("h1", "2026-12-12"),
       m("h1", "2026-12-09", 0),
@@ -38,7 +38,7 @@ describe("сводка дня", () => {
     expect([...days].sort()).toEqual(["2026-12-10", "2026-12-12"]);
   });
 
-  test("серия: сегодня без дел не рвёт; рекорд", () => {
+  test("streak: empty today does not break it; tracks best record", () => {
     const set = new Set(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-11", "2026-12-12"]);
     expect(summaryStreak(set as never, "2026-12-13", "2026-12-13")).toEqual({
       current: 2,
@@ -51,8 +51,8 @@ describe("сводка дня", () => {
     });
   });
 
-  test("неделя с понедельника", () => {
-    // 13.12.2026 — воскресенье; неделя 07…13
+  test("Monday-start week", () => {
+    // 2026-12-13 is Sunday; week 07…13
     const w = weekDone(
       "2026-12-13",
       [t("a", "2026-12-07"), t("b", "2026-12-07"), t("c", "2026-12-14")],
@@ -63,7 +63,7 @@ describe("сводка дня", () => {
     expect(w[0]!.day).toBe("2026-12-07");
   });
 
-  test("резинка, куда доехать, пружина", () => {
+  test("rubber resistance, settle target, spring step", () => {
     expect(rubber(50, 100)).toBe(50);
     expect(rubber(150, 100)).toBeLessThan(150);
     expect(rubber(150, 100)).toBeGreaterThan(100);
@@ -76,23 +76,23 @@ describe("сводка дня", () => {
   });
 });
 
-describe("pullClaim: чей жест на панели", () => {
+describe("pullClaim: gesture arbitration on panel", () => {
   const closedTop = { open: false, atTop: true, zone: false };
-  test("пока палец почти на месте — ждём", () => {
+  test("waits while finger stays within slop", () => {
     expect(pullClaim(2, 5, closedTop)).toBe("wait");
   });
-  test("вбок — не наш (полоса дней, свайп)", () => {
+  test("horizontal drag is passed (day strip, swipe)", () => {
     expect(pullClaim(20, 10, closedTop)).toBe("pass");
   });
-  test("список у верха, вниз — шторка; вверх — прокрутка", () => {
+  test("list at top: downward drags sheet, upward scrolls", () => {
     expect(pullClaim(0, 10, closedTop)).toBe("pull");
     expect(pullClaim(0, -10, closedTop)).toBe("pass");
   });
-  test("список прокручен — вниз это прокрутка, но с фильтра — шторка", () => {
+  test("scrolled list: downward scrolls list, except on filter bar which pulls sheet", () => {
     expect(pullClaim(0, 10, { open: false, atTop: false, zone: false })).toBe("pass");
     expect(pullClaim(0, 10, { open: false, atTop: false, zone: true })).toBe("pull");
   });
-  test("открытая сводка — любой вертикальный жест двигает шторку", () => {
+  test("open summary lets any vertical gesture move the sheet", () => {
     const open = { open: true, atTop: false, zone: false };
     expect(pullClaim(0, -10, open)).toBe("pull");
     expect(pullClaim(0, 10, open)).toBe("pull");
@@ -100,17 +100,17 @@ describe("pullClaim: чей жест на панели", () => {
   });
 });
 
-describe("edgeSpeed: автопрокрутка у краёв", () => {
-  test("в середине — стоим", () => {
+describe("edgeSpeed: edge auto-scroll", () => {
+  test("idle in the middle", () => {
     expect(edgeSpeed(300, 100, 700, 60, 900)).toBe(0);
   });
-  test("у верха — вверх, у низа — вниз, у самого края — быстрее", () => {
+  test("negative near top, positive near bottom, faster closer to the edge", () => {
     expect(edgeSpeed(130, 100, 700, 60, 900)).toBe(-450);
     expect(edgeSpeed(90, 100, 700, 60, 900)).toBe(-900);
     expect(edgeSpeed(670, 100, 700, 60, 900)).toBe(450);
     expect(edgeSpeed(800, 100, 700, 60, 900)).toBe(900);
   });
-  test("список ниже двух полос — без автопрокрутки", () => {
+  test("disabled when container is shorter than two edge zones", () => {
     expect(edgeSpeed(110, 100, 200, 60, 900)).toBe(0);
   });
 });

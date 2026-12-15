@@ -1,4 +1,4 @@
-// Логика шторки дела (П5.5) — как openTaskEd / paintEd / saveTask в app/js/task-card.js.
+// Task sheet pure logic (P5.5) — matches openTaskEd / paintEd / saveTask in app/js/task-card.js.
 import { addDays, type Day, timeOf, today } from "./dates";
 import type { PartKey, TimeEntry } from "./today-board";
 import { PART_KEYS, PARTS } from "./today-board";
@@ -25,7 +25,7 @@ export function dateForWhen(key: Exclude<WhenKey, "custom">, now: Day = today())
   return null;
 }
 
-/** 3 последние сферы + выбранные + добор по порядку (recentSpheres / orderSpheres). */
+/** 3 most recent spheres + selected spheres + remaining in order (recentSpheres / orderSpheres). */
 export function orderSheetSpheres(
   liveIds: readonly string[],
   selected: ReadonlySet<string>,
@@ -47,7 +47,7 @@ export function orderSheetSpheres(
   return { shown, order };
 }
 
-/** Сферы для компактного ряда: выбранные + shown, иначе все. */
+/** Spheres for compact row: selected + shown, or all when expanded. */
 export function visibleSheetSpheres(
   liveIds: readonly string[],
   selected: ReadonlySet<string>,
@@ -89,12 +89,12 @@ export function nextOrderInPart(
 
 export { PART_KEYS, PARTS };
 
-/** Сколько минут записано у дела среди записей одного дня. */
+/** Total minutes logged on a task across one day's time entries. */
 export function spentOf(rows: readonly TimeEntry[] | undefined, taskId: string): number {
   return rows?.find((e) => e.taskId === taskId && !e.deletedAt)?.minutes ?? 0;
 }
 
-/** Сферы недавних дел: сначала из последних изменённых, без повторов. */
+/** Spheres from recent tasks: newest-updated first, deduplicated. */
 export function recentSphereIds(
   tasks: readonly { id: string; deletedAt?: unknown; updatedAt?: Date | string | null }[],
   sphereIdsOf: (taskId: string) => readonly string[],
@@ -113,14 +113,14 @@ export function recentSphereIds(
   return out;
 }
 
-/** Выбор сфер не менялся: те же, что были при открытии шторки. */
+/** Whether sphere selection matches the set at sheet open. */
 export function sameSphereSet(initial: readonly string[], now: ReadonlySet<string>): boolean {
   return now.size === initial.length && initial.every((id) => now.has(id));
 }
 
 /**
- * Проекты для меню дела: активные этого года (или без года) по порядку;
- * выбранный проект остаётся в списке, даже если он из другого года или закрыт.
+ * Projects shown in task sheet menu: active projects from current year (or yearless), ordered;
+ * the already selected project remains in the list even if from another year or closed.
  */
 export function sheetProjects<
   P extends {
@@ -145,12 +145,12 @@ export function sheetProjects<
   return list;
 }
 
-/** Длина названия дела — как в Zod-схеме tasks.title. */
+/** Max task title length — matches Zod schema tasks.title. */
 export const TASK_TITLE_MAX = 200;
 
 /**
- * Текст из другой шторки («Заметка → Дело», #338) — в название и описание дела, ничего не теряя:
- * первая строка (до 200 знаков) — название, остальное — описание.
+ * Split text carried over from another sheet ("Заметка → Дело", #338) into title and note
+ * without dropping anything: first line (up to 200 chars) becomes title, remainder becomes note.
  */
 export function taskPresetFromText(text: string): { title: string; note: string } {
   const clean = text.trim();

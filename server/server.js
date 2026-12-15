@@ -143,7 +143,7 @@ async function api(req, res, url) {
     if (feedbackCalls.length >= 20) return json(res, 429, { code: 'rate_limited' });
     feedbackCalls.push(now);
 
-    const labels = ['идея', 'садовник', 'приоритет: средний'];
+    const labels = ['priority: medium'];
     if (kind === 'bug') labels.push('bug');
     const footer = 'Экран: ' + (screen || 'не указан') + ', отправлено из Ursa ' + new Date(now).toLocaleDateString('ru-RU');
     let gh;

@@ -1,30 +1,29 @@
-// Таймер у дел и привычек «по времени» (Variant 2, product-spec: «не забывать, что счётчик включён»).
-// Один на всё приложение. Время считается по часам (Date.now), поэтому таймер не теряется
-// при переходах между экранами, при перезагрузке и пока приложение закрыто: состояние
-// лежит в localStorage устройства. Здесь только логика без React; пилюля — components/shell/timer.
+// Timer for tasks and timed habits (Variant 2, product-spec: "remember the counter is running").
+// Single global timer. Uses wall clock (Date.now) so it survives route changes, reloads,
+// and closed tabs via device localStorage. Pure logic only; UI pill lives in components/shell/timer.
 import type { Day } from "./dates";
 
 export const TIMER_KEY = "lifeapp.timer";
 
-/** Меньше этого — ничего не записываем («нажала случайно»). */
+/** Shorter runs are ignored on stop (accidental tap). */
 export const MIN_RECORD_MS = 5_000;
 
 export type TimerItem = {
   kind: "task" | "habit";
   id: string;
   title: string;
-  /** Цвет сферы или привычки — для точки в пилюле */
+  /** Sphere or habit color — used for the dot in the pill */
   color: string;
-  /** День, в который запишутся минуты (день запуска) */
+  /** Day to credit the logged minutes (start day) */
   day: Day;
-  /** Привычка: сколько минут оставалось до цели в момент запуска */
+  /** Habit: minutes remaining toward goal when started */
   leftMin?: number;
 };
 
 export type TimerState = TimerItem & {
-  /** Когда пошёл текущий отрезок; null — на паузе */
+  /** Timestamp when the current segment started; null when paused */
   runningSince: number | null;
-  /** Набранное до текущего отрезка, мс */
+  /** Accumulated duration prior to the current segment, ms */
   accMs: number;
 };
 
@@ -46,19 +45,19 @@ export function resumeTimer(s: TimerState, now: number): TimerState {
   return { ...s, runningSince: now };
 }
 
-/** Привычка: сколько осталось до цели, мс (не меньше 0); у дела — null. */
+/** Habit: ms remaining toward goal (clamped at 0); null for tasks. */
 export function leftMs(s: TimerState, now: number): number | null {
   if (s.kind !== "habit" || s.leftMin === undefined) return null;
   return Math.max(0, s.leftMin * 60_000 - elapsedMs(s, now));
 }
 
-/** Минуты к записи: меньше 5 секунд — 0, иначе округление, но не меньше 1. */
+/** Minutes to record: 0 if under 5 seconds, otherwise rounded with a 1-minute minimum. */
 export function minutesToRecord(ms: number): number {
   if (ms < MIN_RECORD_MS) return 0;
   return Math.max(1, Math.round(ms / 60_000));
 }
 
-/** Доля круга в пилюле: у привычки — путь к цели, у дела — секундная стрелка минуты. */
+/** Ring fill fraction in the pill: goal progress for habits, minute second-hand for tasks. */
 export function timerProgress(s: TimerState, now: number): number {
   const ms = elapsedMs(s, now);
   if (s.kind === "habit" && s.leftMin) return Math.min(1, ms / (s.leftMin * 60_000));
@@ -74,7 +73,7 @@ export function clockText(ms: number): string {
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
 
-/** Из localStorage: битое или чужое — нет таймера. */
+/** Read from localStorage: invalid or mismatched state returns null. */
 export function parseTimer(raw: string | null | undefined): TimerState | null {
   if (!raw) return null;
   try {

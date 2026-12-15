@@ -1,17 +1,17 @@
-// Полоса годов «Проекты» (П5.8): 5 видимых лет, центр, догрузка у края, без обрезки (#89).
-// Образец — app/js/projects.js (selectYear, renderYears, extendYears).
-// Движение, доводка и догрузка — общие с полосой дней (today/use-strip-motion.ts, #330).
+// Projects year strip (P5.8): 5 visible years, centered, edge loading without clipping (#89).
+// Based on app/js/projects.js (selectYear, renderYears, extendYears).
+// Motion, snapping, and extending are shared with the day strip (today/use-strip-motion.ts, #330).
 import { useState } from "react";
 import { type StripRange, useStripMotion } from "~/components/today/use-strip-motion";
 import { currentYear } from "~/lib/projects";
 import { cn } from "~/lib/utils";
 
-/** Догрузка — по году в сторону прокрутки. */
+/** Extend by one year toward the scroll direction. */
 function stepYears(r: StripRange<number>, dir: -1 | 1): StripRange<number> {
   return dir < 0 ? { from: r.from - 1, to: r.to } : { from: r.from, to: r.to + 1 };
 }
 
-/** Догружать, когда до края меньше 24 px. */
+/** Load more when within 24 px of an edge. */
 function yearEdgeGap(): number {
   return 24;
 }
@@ -24,7 +24,7 @@ export function YearStrip({
 }: {
   selected: number;
   motionNonce: number;
-  /** Годы проектов — расширяют ленту заранее */
+  /** Project years — expand the strip range upfront. */
   yearsHint: number[];
   onSelect: (year: number, opts?: { pop?: boolean }) => void;
 }) {
@@ -41,7 +41,7 @@ export function YearStrip({
     return { from: lo, to: hi };
   });
 
-  // Выбранный или годы проектов ушли за край — расширяем окно (как yrsFrom/yrsTo).
+  // Expand the window if selected year or project years go outside the current bounds (like yrsFrom/yrsTo).
   let needFrom = Math.min(range.from, selected - 3, cy - 5);
   let needTo = Math.max(range.to, selected + 3, cy + 5);
   for (const y of yearsHint) {

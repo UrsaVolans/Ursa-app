@@ -1,4 +1,4 @@
-// П5.10 / #198: этапы проекта (в коде — milestones, #96). WebKit, iPhone 390×844; все записи выдуманные.
+// P5.10 / #198: project milestones (#96). WebKit, iPhone 390×844; all records are fictitious.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -33,7 +33,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("создать, отметить, переименовать, удалить и перетащить этапы; карточка на полосе", async () => {
+test("create, mark, rename, delete, and drag milestones; card on timeline", async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: "Проекты", exact: true }).waitFor();
@@ -134,7 +134,7 @@ test("создать, отметить, переименовать, удалит
     }),
   ).not.toContain("line-through");
 
-  // Перетаскивание мышью: захват начинается только после долгого нажатия.
+  // Mouse drag: capture starts only after long press.
   const gammaRow = rows.filter({ hasText: "Выдуманный этап Гамма" });
   const alphaRow = rows.filter({ hasText: "Выдуманный этап Альфа" });
   const gammaBox = await gammaRow.boundingBox();
@@ -185,7 +185,7 @@ test("создать, отметить, переименовать, удалит
     { timeout: 5000 },
   );
 
-  // Переименовать — строка инлайн, Enter сохраняет.
+  // Rename is an inline input; Enter saves.
   rows = editor.locator("[data-milestone-id]");
   const betaAfterDrag = rows.filter({ hasText: "Выдуманный этап Бета" });
   await betaAfterDrag.getByRole("button", { name: "Действия с этапом" }).click();
@@ -202,7 +202,7 @@ test("создать, отметить, переименовать, удалит
   await renameInput.press("Enter");
   await editor.getByText("Выдуманный этап Дельта", { exact: true }).waitFor();
 
-  // Удаление подтверждается, затем мягко исчезает из списка.
+  // Deletion asks confirmation, then smoothly disappears from the list.
   const alphaAfterRename = editor.locator("[data-milestone-id]").filter({
     hasText: "Выдуманный этап Альфа",
   });
@@ -215,7 +215,8 @@ test("создать, отметить, переименовать, удалит
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
-  expect(Math.abs(confirmBox!.height - 239)).toBeLessThan(0.5);
+  // 240: in theme D the sheet has a 1 px glass border at the top
+  expect(Math.abs(confirmBox!.height - 240)).toBeLessThan(0.5);
   await confirm.getByRole("button", { name: "Удалить" }).click();
   await editor.getByText("Выдуманный этап Альфа", { exact: true }).waitFor({ state: "hidden" });
 
@@ -225,7 +226,7 @@ test("создать, отметить, переименовать, удалит
   expect(await ticks.count()).toBe(2);
   expect(await section.locator(".count").textContent()).toBe("1 из 2");
 
-  // Тап по делению показывает карточку, достижение toggles с полосы.
+  // Tap a tick to show the card; completion toggles from the timeline.
   const completedTick = section.getByRole("button", { name: /Выдуманный этап Дельта/ });
   await completedTick.click();
   const card = section.locator('[data-slot="milestone-card"]');
@@ -270,7 +271,7 @@ test("создать, отметить, переименовать, удалит
   await page.getByRole("heading", { level: 2, name: PROJECT }).click();
   await card.waitFor({ state: "hidden" });
 
-  // Ещё раз открыть настройки с полосы и убедиться, что список сохранён.
+  // Reopen settings from the timeline to verify the list persisted.
   await page.getByRole("button", { name: "Настройки проекта" }).click();
   await editor.getByText("Выдуманный этап Дельта", { exact: true }).waitFor({ state: "visible" });
   await editor.getByText("Выдуманный этап Гамма", { exact: true }).waitFor({ state: "visible" });

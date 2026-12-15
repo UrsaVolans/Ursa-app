@@ -7,8 +7,8 @@ import {
   writeLocalGroupMode,
 } from "./group-mode";
 
-describe("режим группировки", () => {
-  test("parseGroupMode — только известный ключ и день", () => {
+describe("grouping mode", () => {
+  test("parseGroupMode accepts valid keys and day only", () => {
     expect(parseGroupMode(null)).toBeNull();
     expect(parseGroupMode({ m: "nope", day: "2026-12-08", at: "x" })).toBeNull();
     expect(parseGroupMode({ m: "now", day: "08.12", at: "x" })).toBeNull();
@@ -21,7 +21,7 @@ describe("режим группировки", () => {
     );
   });
 
-  test("curMode — свежий побеждает; чужой день → parts", () => {
+  test("curMode prefers newer value; mismatched day falls back to parts", () => {
     const older = makeGroupMode("spheres", "2026-12-08");
     older.at = "2026-12-08T08:00:00.000Z";
     const newer = makeGroupMode("projects", "2026-12-08");

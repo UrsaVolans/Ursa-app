@@ -1,4 +1,4 @@
-// Список вех в шторке настроек проекта (П5.10 / #198).
+// Milestones list inside the project settings sheet (P5.10 / #198).
 import { useCallback, useMemo, useRef, useState, type Ref } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";

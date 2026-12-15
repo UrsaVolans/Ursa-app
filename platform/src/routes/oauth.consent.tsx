@@ -4,10 +4,10 @@ import { consentClientFn } from "~/data/connection-fns";
 import { MODE_TEXT, offeredModes } from "~/lib/agent-access";
 import { answerConsent } from "~/server/oauth";
 
-// «Агент просит доступ» (#177): владелец выбирает режим или отказывает.
-// Форма обычная, без JavaScript, как на странице входа.
+// Agent OAuth consent screen (#177): owner picks scope or denies access.
+// Plain HTML form without JavaScript, matching the login page.
 
-/** Запрос агента приезжает в одном параметре, чтобы не исказиться по дороге (oauth.ts). */
+/** Agent request query arrives packed in a single parameter to preserve formatting (oauth.ts). */
 function unpack(q: string): string {
   try {
     return atob(q.replace(/-/g, "+").replace(/_/g, "/"));

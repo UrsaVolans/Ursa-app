@@ -1,12 +1,12 @@
-// Общая прокрутка выбранного элемента в центр полосы — как scrollSelIntoCenter в app/js/today.js (#51).
+// Shared helper to scroll selected element to strip center — matches scrollSelIntoCenter in app/js/today.js (#51).
 
-/** Плавность: при prefers-reduced-motion — мгновенно. */
+/** Smoothness: instant when prefers-reduced-motion is enabled. */
 export function calendarScrollBehavior(smooth: boolean): ScrollBehavior {
   if (typeof matchMedia === "undefined") return smooth ? "smooth" : "auto";
   return smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
 }
 
-/** Поставить элемент в центр полосы по горизонтали. */
+/** Scroll an element horizontally into the center of a strip container. */
 export function scrollSelIntoCenter(box: HTMLElement, sel: HTMLElement, smooth: boolean): void {
   if (!sel.offsetWidth) return;
   const br = box.getBoundingClientRect();

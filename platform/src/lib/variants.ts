@@ -1,20 +1,20 @@
-// Варианты, между которыми Марина ещё выбирает (Variant 2, 13.12): переключатели в «Настройках».
-// Хранятся на устройстве (localStorage), как флаг фроста (#354): в базу не пишем, пока не выбран финал.
-// Новый спорный вариант — новая строка в VARIANTS; экран читает его через useVariant() (variants-hook).
+// Variants under owner evaluation (Variant 2): toggles in Settings.
+// Stored per device in localStorage (like the frosted glass flag, #354) without DB persistence yet.
+// Add new disputed variants in VARIANTS; screens read them via useVariant().
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export type VariantOption = { value: string; label: string };
 
 export type VariantDef = {
-  /** Ключ в localStorage */
+  /** localStorage key */
   key: string;
-  /** Подпись в «Настройках» */
+  /** Label in Settings */
   title: string;
-  /** Подсказка под подписью */
+  /** Caption below the label */
   hint: string;
   options: readonly VariantOption[];
-  /** Значение, пока ничего не выбрано (и при сбое хранилища) */
+  /** Fallback when unset or storage fails */
   fallback: string;
 };
 
@@ -40,22 +40,22 @@ export const VARIANTS = {
     ],
     fallback: "default",
   },
-  frostBack: {
-    key: "lifeapp.v.frostBack",
-    title: "Фон «Сегодня» в теме D",
-    hint: "Как сейчас — небо только сверху; картинка — небо на весь экран под стеклом",
+  spheresView: {
+    key: "lifeapp.v.spheresView",
+    title: "Шторка «Сфер»",
+    hint: "Какой вид открывать первым: колесо баланса или звёзды; в самой шторке тоже можно переключить",
     options: [
-      { value: "top", label: "Как сейчас" },
-      { value: "full", label: "Картинка на фоне" },
+      { value: "wheel", label: "Колесо" },
+      { value: "stars", label: "Звёзды" },
     ],
-    fallback: "top",
+    fallback: "wheel",
   },
 } as const satisfies Record<string, VariantDef>;
 
 export type VariantName = keyof typeof VARIANTS;
 export type VariantValue<N extends VariantName> = (typeof VARIANTS)[N]["options"][number]["value"];
 
-/** Событие в окне, когда вариант сменили в этой же вкладке (storage приходит только из других). */
+/** Window event fired when a variant changes in the same tab (storage event covers other tabs). */
 export const VARIANT_EVENT = "ursa:variant";
 
 function browserStore(): Store | null {
@@ -66,7 +66,7 @@ function browserStore(): Store | null {
   }
 }
 
-/** Значение из хранилища или запасное, если там пусто или что-то чужое. */
+/** Value from storage, or fallback when empty or invalid. */
 export function parseVariant<N extends VariantName>(
   name: N,
   raw: string | null | undefined,
@@ -98,7 +98,7 @@ export function writeVariant<N extends VariantName>(
     if (value === def.fallback) store.removeItem(def.key);
     else store.setItem(def.key, value);
   } catch {
-    // приватный режим: вариант просто не запомнится
+    // private browsing: choice will simply not persist
   }
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(VARIANT_EVENT, { detail: name }));

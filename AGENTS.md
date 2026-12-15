@@ -1,173 +1,205 @@
-# Правила для агентов — Ursa App
+# Agent and Contributor Guide — Ursa App
 
-Эти правила читает каждый агент (OpenCode, Claude Code и другие) перед тем, как взять задачу. Задачи — во вкладке **Issues** этого репозитория. Хозяйка проекта — Марина; **Халти** — садовник (Claude), ведёт план и порядок задач, проверяет и сливает все PR. В задачах и PR «садовник» и «Халти» — одно и то же, метка — `Клод Халти`.
+This file is read by every contributor, human or AI agent, before taking a task. Tasks live in the **Issues** tab of this repository. Roles:
 
-## Прототип заморожен, идёт переезд на платформу (решение Марины 06.12)
+- **Project owner** — the author of the project. Sets priorities, makes product and design decisions, approves the actions listed in [Actions that require the owner's approval](#actions-that-require-the-owners-approval).
+- **Contributor** — anyone who implements a task, human or agent. Contributors are interchangeable: any of them may take any open task, and a task may be handed from one to another at any time (see [Handing a task over](#handing-a-task-over)).
+- **Reviewer** — a contributor who reviews a pull request. Any contributor may review and merge (see [Review and merge](#review-and-merge)).
 
-- **10.12 прототип заменён:** на `ursa.sansart.me` работает новая версия из `platform/`. Приложение прототипа в Dokploy остановлено; удалять его и том `ursa-data` нельзя без «да» Марины. Переезд закрывается проверкой Марины на телефоне (#203).
-- В `app/` и `server/` — **прототип**: статический фронтенд, на котором отработали сценарии. Он **заморожен целиком** (уточнение Марины 06.12): ни функций, ни багфиксов. Он только образец.
-- Задачи — в двух вехах (milestones): **«Переезд на TanStack Start»** — правки «как в прототипе» и баги переезда; **«После переезда»** — новые функции и идеи. **С 11.12 (решение Марины) брать можно задачи из обеих вех**, если у них метка `готово к работе`. Задачи с меткой `идея` не берём: их сначала разбирает садовник. Новая функция делается по описанию в задаче, а не «как в прототипе».
-- Прототип заменяется полноценной версией: **TanStack Start (React) + Bun + PostgreSQL (Drizzle, Zod) + Tailwind + shadcn/ui**. Интерфейс переносится **один в один**, образец — прототип. Подробно и задачи П1–П7 — [техплан, раздел 6](docs/tech-plan.md).
-- Локально — **без Docker**: Postgres через DBngin, Bun на маке. Docker — только для деплоя.
-- В `platform/` — **только Bun**, Node не используем ни для чего (запуск, скрипты, тесты). Линтинг и форматирование — **oxlint** и **oxfmt** (`bun run lint`, `bun run format`). TypeScript — всегда последняя версия. Зависимости обновляем регулярно (`bun outdated` / `bun update`), не копим долг.
-- Карта кода ниже — для новой версии (`platform/`), переписана 11.12. Прототип (`app/`) нужен только как образец вида и поведения — ищи в нём через `grep -n`, карты для него больше нет.
-- Новая платформа — в папке `platform/` (с П1). Как запустить на маке: [docs/local-setup.md](docs/local-setup.md).
+## Project status
 
-## Что где
+- Since 2026-12-10 the production deployment runs the application from `platform/` (TanStack Start + React, Bun, PostgreSQL with Drizzle and Zod, Tailwind, shadcn/ui). It holds the owner's real data.
+- `app/`, `server/` and the root `tests/` folder contain the **legacy prototype**: a static front end and a small Node server. It is **frozen**: no features, no bug fixes. It is kept only as a historical reference. Its deployment is stopped; the deployment and its data volume must not be deleted without the owner's approval.
+- The migration is closed by one remaining manual check (#203).
+- Tasks belong to one of two milestones: **Migration to TanStack Start** (parity fixes and migration bugs) and **After migration** (new features and ideas). Tasks from both milestones may be taken when they carry the label `status: ready`. A new feature is built from the description in its issue, not from the prototype.
+- Locally the project runs **without Docker**: Bun and a local PostgreSQL. Docker is used only for deployment. See [docs/local-setup.md](docs/local-setup.md).
+- Inside `platform/` use **Bun only**: no Node for running, scripts or tests. Linting and formatting use **oxlint** and **oxfmt** (`bun run lint`, `bun run format`). TypeScript stays on the latest version. Update dependencies regularly (`bun outdated`, `bun update`) instead of accumulating debt.
 
-- **Задачи** — Issues. Статус, исполнитель и приоритет — метками.
-- **План** — [docs/tech-plan.md](docs/tech-plan.md), главная версия здесь.
-- **Спеки** — `docs/`: продуктовый, дизайн, схема данных, мостик; почему выбран стек — [stack-decisions.md](docs/stack-decisions.md). Главная версия спеков — в хранилище Марины, здесь копия; если спек и задача расходятся — спроси, не выбирай сам.
-- **Код** — `platform/`. Деплой: Dokploy на сервере собирает `platform/` из ветки `main` → `ursa.sansart.me` ([deploy.md](docs/deploy.md)). Это боевой сайт с настоящими данными Марины.
+## Where things are
 
-## Карта кода — читай только нужный файл
+- **Tasks** — Issues. Status, priority and owner involvement are expressed by labels.
+- **Plan** — [docs/tech-plan.md](docs/tech-plan.md); this repository holds the authoritative version.
+- **Specifications** — `docs/`: [product](docs/product-spec.md), [design](docs/design-spec.md), [design system](docs/design-system.md), [data schema](docs/data-schema.md), [vault bridge](docs/bridge-agreement.md), [agent access (MCP)](docs/mcp.md), and the reasons for the stack in [docs/stack-decisions.md](docs/stack-decisions.md). If a specification and an issue disagree, ask in the issue; do not choose on your own.
+- **Code** — `platform/`. How it is deployed: [docs/deploy.md](docs/deploy.md).
 
-Код — в `platform/` (TanStack Start + React, Bun, Postgres через Drizzle, Tailwind). **Не открывай все файлы подряд:** найди нужное место через `grep -n` и читай только этот кусок. В начале почти каждого файла — строка-комментарий, что в нём и какой части прототипа он соответствует.
+## Code map — read only the file you need
 
-### Как всё связано
+The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Drizzle, Tailwind). **Do not open files one after another.** Locate the place with `grep -n` and read only that part. Almost every file starts with a comment line saying what it contains and which part of the prototype it corresponds to.
 
-- **Экран** — маршрут в `src/routes/_app/` → компоненты в `src/components/<раздел>/` → логика без React в `src/lib/`.
-- **Данные:** таблица в `src/db/schema.ts` → коллекция и Zod-проверка в `src/data/collections.ts` → на экране `useCollection("…")` / `useRecords("…")` (`src/data/use-data.ts`) → на сервере `src/server/records.ts`. Подробно — [data-schema.md](docs/data-schema.md), «Слой данных».
-- **Новое поле или таблица:** `src/db/schema.ts` → `bun run db:generate` (миграция в `platform/drizzle/`, руками её не пишем) → `collections.ts` → строка в `docs/data-schema.md` → проверить «Скачать всё / Загрузить» (`src/server/snapshot.ts` — выгрузка, `snapshot-apply.ts` — загрузка, `src/lib/snapshot.ts`) и агентов (`src/server/agent-*.ts`).
-- **Дни:** день — строка `2026-11-27` по времени Финляндии, новый день с 4:00 — только функциями из `src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`), не считать заново.
+### How the pieces fit together
 
-### Папки и файлы
+- **Screen** — a route in `src/routes/_app/` → components in `src/components/<section>/` → React-free logic in `src/lib/`.
+- **Data** — a table in `src/db/schema.ts` → a collection with its Zod schema in `src/data/collections.ts` → on screen `useCollection("…")` / `useRecords("…")` (`src/data/use-data.ts`) → on the server `src/server/records.ts`. Details: [docs/data-schema.md](docs/data-schema.md), section "Data layer".
+- **New field or table** — `src/db/schema.ts` → `bun run db:generate` (the migration goes to `platform/drizzle/`; never write it by hand) → `collections.ts` → a row in `docs/data-schema.md` → check "Download everything / Upload" (`src/server/snapshot.ts` exports, `snapshot-apply.ts` imports, `src/lib/snapshot.ts`) and the agent access layer (`src/server/agent-*.ts`).
+- **Days** — a day is a string such as `2026-11-27` in Finland time, and a new day starts at 04:00. Always use the functions in `src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`); never recompute.
 
-| Где | Что внутри |
+### Folders and files
+
+| Where | What it contains |
 | --- | --- |
-| `src/routes/_app.tsx` | Каркас: колонка шириной с телефон, разделы, нижняя панель |
-| `src/routes/_app/index.tsx` | «Сегодня»: шапка, полоса дней, календарь месяца, группировки, шторки, итог дня, заметки дня. Экран на высоту окна: шапка на месте, список прокручивается в панели (`[data-slot="today-scroll"]`), а не окно |
-| `src/routes/_app/habits.index.tsx` | «Все привычки» (кнопка внизу фильтра «Привычки»): активные и архив, «Вернуть» |
-| `src/routes/_app/projects.index.tsx` | «Проекты»: список, годы, шторка настроек |
-| `src/routes/_app/projects.$projectId.tsx` | Экран проекта |
-| `src/routes/_app/habits.$habitId.tsx` | Страница привычки (11.4): серия, «N из M дней», тепловая карта, настройки по «…» |
-| `src/routes/_app/spheres.index.tsx` | «Сферы» и первый запуск |
-| `src/routes/_app/spheres.$sphereId.tsx` | Экран сферы (#5): шапка, видение, активность, проекты по годам; правка — в «…» |
-| `src/routes/_app/diary.tsx` | «Дневник»: полоса годов, лента записей (#158) |
-| `src/routes/login.tsx`, `logout.tsx` | Вход и выход |
-| `src/routes/mcp.ts`, `oauth.consent.tsx` | Вход для агентов (MCP, OAuth), страница согласия |
-| `src/routes/design.tsx` | Страница-образец дизайн-системы `/design`: компоненты, значки, токены |
-| `src/components/ui/` | Общие части: кнопка, карточка, шторка, меню «…», подтверждение, поле, сегмент-переключатель, «Добавить…», тост, плашка |
-| `src/components/today/` | «Сегодня»: полоса дней (`day-strip`; движение, доводка и догрузка — общий хук `use-strip-motion` с полосой годов, #330), кружок дня — общий с календарём (`day-circle`), календарь месяца (`calendar`, стили — `calendar.css`), шапка, фильтр, группировки (`today-groups`), карточки и шторки дела и привычки (шторка дела: `task-sheet` — форма, `task-sheet-actions` — сохранение, блоки `task-sheet-time` / `-when` / `-spheres`), входящие, итог дня, заметки дня, их шторка и фильтр «Заметки» (`day-logs`), шторка со сводкой дня (`summary-pulldown`: панель с фильтром и прокручиваемым списком, тяга за ручку, фильтр и список у верха; плитки — `day-summary`; стили и высота экрана — `summary.css`), перетаскивание (`use-task-drag`, с автопрокруткой списка у краёв) |
-| `src/components/habits/` | «Все привычки»: список активных и архив (`habit-list`); страница привычки (`habit-page`), тепловая карта «Год / Месяц» (`habit-heatmap`) |
-| `src/components/projects/` | «Проекты» и экран проекта: карточка, список, полоса годов (`year-strip`) и месяцев, настройки, ссылки, вехи, заметки и фото |
-| `src/components/spheres/` | «Сферы»: список, шторка сферы, первый запуск, порядок долгим тапом; экран сферы (`sphere-screen`, активность — `sphere-activity`, проекты по годам — `sphere-projects` на карточках и полосе годов из `projects/`, стили — `sphere-screen.css`) |
-| `src/components/diary/` | «Дневник»: лента дней, карточка дня с ♡, шторка записи |
-| `src/components/settings/` | Шторка настроек, раздел «Агенты» |
-| `src/components/feedback/` | Шторка «Идея или баг» |
-| `src/components/shell/` | Нижняя панель, «потянуть вниз» (везде, кроме «Сегодня» и «Дневника»), таймер с плавающей пилюлей (`timer`, логика — `lib/timer.ts`) |
-| `src/components/icons/` | Значки (`paths.ts`; новые из Lucide — `lucide.ts`, #95), компонент `Icon`, выбор значка |
-| `src/lib/` | Логика без экрана, у каждого файла тест рядом (`*.test.ts`): `dates`, `today-board` (части дня, группировки, итог), `task-sheet`, `task-save` (записи шторки дела: «Готово», правка серии, перенос), `habits` (и серия, клетки тепловой карты), `heat-view` (вид карты), `projects` (статусы, дедлайн), `milestones`, `spheres`, `autoshift`, `inbox`, `day-plan` (точки над днями), `day-logs` (заметки дня), `calendar` (месяцы календаря, сетка с понедельника), `links`, `format`, `snapshot`, `agent-view` / `agent-access`, `balance` (баланс сфер: активный день, доли, ритм), `sphere-activity` (периоды и «N из M дней» экрана сферы), `diary` (лента и подсказки дневника), `row-info` (подписи строк «Сегодня»: «перенесено N×», серия), `variants` (спорные варианты Variant 2 на устройстве, переключатели в «Настройках»), `day-summary` (сводка дня: серия, неделя, пружина шторки, чей жест — шторки или прокрутки, автопрокрутка у краёв) |
-| `src/data/` | Слой данных: `collections.ts`, `use-data.ts`, серверные функции `*-fns.ts`, сборка «Сегодня» (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
-| `src/db/` | Таблицы (`schema.ts`, `oauth-schema.ts`), подключение, выдуманные данные `seed.ts` (`bun run db:seed`) |
-| `src/server/` | Только сервер: записи (`records.ts`), вход (`auth.ts`, `login-guard.ts`), «Скачать всё» (`snapshot.ts`; загрузка в базу — `snapshot-apply.ts`, значения из файла — `snapshot-values.ts`), заголовки безопасности (`security-headers.ts`: HSTS за HTTPS, CSP Report-Only, #328), MCP (`mcp.ts`, `agent-data.ts` — чтение, `agent-write.ts` — запись), OAuth, отзывы в Issues, заметки проекта |
-| `src/styles/` | `tokens.css` — **все** числа и цвета дизайн-системы (темы A, B, C, D); `app.css` — подключение к Tailwind; остальные — стили разделов; `theme-d.css` — тема D «Текст на стекле» (небо `data-slot="sky"`, стекло `data-slot="panel"`) |
-| `e2e/` | Экранные тесты в WebKit, 390 px: `<раздел>.webkit.test.ts`, запуск `bun run test:e2e` |
-| `compare/` | Сверка скриншотами прототипа и новой версии (#246) |
-| `prod/` | Боевой сервер и миграции для Docker |
-| `drizzle/` | Миграции базы — создаются `bun run db:generate` |
+| `src/routes/_app.tsx` | Shell: a phone-width column, sections, bottom bar |
+| `src/routes/_app/index.tsx` | Today: header, day strip, month calendar, groupings, sheets, day total, day notes. The screen is exactly as tall as the window: the header stays in place and the list scrolls inside a panel (`[data-slot="today-scroll"]`), not the window |
+| `src/routes/_app/habits.index.tsx` | All habits (from the Menu and from the button at the bottom of the Habits filter): active and archived, "Restore" |
+| `src/routes/_app/projects.index.tsx` | Projects: list, year strip, settings sheet |
+| `src/routes/_app/projects.$projectId.tsx` | Project screen |
+| `src/routes/_app/habits.$habitId.tsx` | Habit page (11.4): streak, "N of M days", heat map, settings under "…" |
+| `src/routes/_app/spheres.index.tsx` | Spheres and first run |
+| `src/routes/_app/spheres.$sphereId.tsx` | Sphere screen (#5): header, vision, activity, projects by year; editing under "…" |
+| `src/routes/_app/menu.tsx` | Menu (#332): title and a 2×3 grid of tiles (habits, inbox, "soon") |
+| `src/routes/_app/diary.tsx` | Diary: year strip, feed of entries (#158); there is no bottom-bar tab, it opens by address |
+| `src/routes/login.tsx`, `logout.tsx` | Sign in and sign out |
+| `src/routes/mcp.ts`, `oauth.consent.tsx` | Agent access (MCP, OAuth) and the consent page |
+| `src/routes/design.tsx` | `/design`: the design-system showcase (components, icons, tokens) |
+| `src/components/ui/` | Shared parts: button, card, sheet, "…" menu, confirmation, field, segmented control, "Add…" button, toast, notice |
+| `src/components/today/` | Today: day strip (`day-strip`; motion, snapping and loading more use the shared hook `use-strip-motion`, also used by the year strip, #330), day circle shared with the calendar (`day-circle`), month calendar (`calendar`, styles in `calendar.css`), header, filter, groupings (`today-groups`), task and habit cards and sheets (task sheet: `task-sheet` is the form, `task-sheet-actions` saves, blocks `task-sheet-time` / `-when` / `-spheres`), inbox, day total, day notes with their sheet and the "Notes" filter (`day-logs`), the day-summary pull-down (`summary-pulldown`: a panel with a filter and a scrollable list, dragged by a handle, filter and list pinned to the top; tiles in `day-summary`; styles and screen height in `summary.css`), drag and drop (`use-task-drag`, with auto-scroll at the edges) |
+| `src/components/habits/` | All habits: active list and archive (`habit-list`); habit page (`habit-page`); "Year / Month" heat map (`habit-heatmap`) |
+| `src/components/projects/` | Projects and the project screen: card, list, year strip (`year-strip`) and month strip, settings, links, milestones, notes and photos |
+| `src/components/spheres/` | Spheres: list, sphere sheet, first run, reordering by long press; sphere screen (`sphere-screen`; activity in `sphere-activity`; projects by year in `sphere-projects`, reusing cards and the year strip from `projects/`; styles in `sphere-screen.css`); the sheet above the list with the balance wheel and weekly stars (`sphere-dash`, calculation in `lib/sphere-wheel`, slide-in in `sphere-pulldown`) |
+| `src/components/menu/` | Menu (#332): section tiles (`menu-screen`) |
+| `src/components/diary/` | Diary: feed of days, day card with a heart, entry sheet |
+| `src/components/settings/` | Settings sheet, "Agents" section |
+| `src/components/feedback/` | "Idea or bug" sheet |
+| `src/components/shell/` | Bottom bar (the Menu tab replaced Diary, #332), pull-down (everywhere except Today and Diary), timer with a floating pill (`timer`, logic in `lib/timer.ts`) |
+| `src/components/icons/` | Icons (`paths.ts`; new ones from Lucide in `lucide.ts`, #95), the `Icon` component, the icon picker |
+| `src/lib/` | Logic without UI; every file has a test next to it (`*.test.ts`): `dates`; `today-board` (parts of the day, groupings, total); `task-sheet`; `task-save` (task-sheet writes: "Done", editing a series, rescheduling); `habits` (plus streak and heat-map cells); `heat-view`; `projects` (statuses, deadline); `milestones`; `spheres`; `autoshift`; `inbox`; `day-plan` (dots above days); `day-logs` (day notes); `calendar` (months, Monday-first grid); `links`; `format`; `snapshot`; `agent-view` / `agent-access`; `balance` (sphere balance: active day, shares, rhythm); `sphere-activity` (periods and "N of M days" on the sphere screen); `diary` (feed and prompts); `row-info` (Today row captions: "carried over N×", streak); `variants` (disputed design variants, "Variant 2", switchable on a device from Settings); `day-summary` (day summary: streak, week, sheet spring, deciding whether a gesture belongs to the sheet or to scrolling, edge auto-scroll); `sphere-wheel` (balance wheel and weekly stars) |
+| `src/data/` | Data layer: `collections.ts`, `use-data.ts`, server functions `*-fns.ts`, assembly of Today (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
+| `src/db/` | Tables (`schema.ts`, `oauth-schema.ts`), connection, fictitious seed data `seed.ts` (`bun run db:seed`) |
+| `src/server/` | Server only: records (`records.ts`), sign-in (`auth.ts`, `login-guard.ts`), "Download everything" (`snapshot.ts`; loading into the database in `snapshot-apply.ts`, values from the file in `snapshot-values.ts`), security headers (`security-headers.ts`: HSTS behind HTTPS, CSP in report-only mode, #328), MCP (`mcp.ts`; `agent-data.ts` reads, `agent-write.ts` writes), OAuth, feedback to Issues, project notes |
+| `src/styles/` | `tokens.css` holds **all** numbers and colors of the design system (themes A–D are in the file; Settings offers A and D, D is the default, and B and C are disabled); `app.css` connects Tailwind; the other files are per-section styles; `theme-d.css` is theme D, "Text on glass" (sky `data-slot="sky"`, glass `data-slot="panel"`) |
+| `e2e/` | Screen tests in WebKit at 390 px: `<section>.webkit.test.ts`, run with `bun run test:e2e` |
+| `compare/` | Screenshot comparison of the prototype and the new version (#246) |
+| `prod/` | Production server and migrations for Docker |
+| `drizzle/` | Database migrations, generated by `bun run db:generate` |
 
-### Проверки перед PR
+### Current UI terms
 
-`bun run lint` · `bun run typecheck` · `bun test src` (юнит-тесты) · `bun run test:e2e` (экранные — те, что касаются твоего места). Запуск на маке — [docs/local-setup.md](docs/local-setup.md).
+The interface is still in Russian until it is translated (#435). The documentation uses English names:
 
-### Имена
-
-- **Имена `id`, классов и `data-…` — так, чтобы их не прятал блокировщик рекламы** (решение Марины, 01.12, #35: у неё на iPhone стоит блокировщик, и кнопка `#addProj` пропала). Нельзя: начинать с `ad` (`addX`, `ad-`, `ads`), а также `banner`, `sponsor`, `promo`, `popup-ad` и похожие рекламные слова. Добавить что-то — `newX`, `createX`; плашка с сообщением — `notice`.
-- Новый экран или крупная часть — новый файл в нужной папке; новая папка или заметный файл — строка в эту карту.
-
-## Метки (упрощено, решение Марины 08.12)
-
-| Группа | Метки |
+| Russian label | Documentation term |
 | --- | --- |
-| Статус | `идея` · `готово к работе` · `в работе` · `на проверке` (закрытая задача = готово) |
-| Кто | `Клод Халти` — задача или вопрос к Халти · `Марина` — может сделать только Марина. Остальные задачи общие: метки агента нет |
-| Приоритет | `приоритет: высокий` · `приоритет: средний` · `приоритет: низкий` |
-| Стоп | `нужно «да» Марины` |
+| Сегодня | Today |
+| Сферы | Spheres |
+| Проекты | Projects |
+| Дневник | Diary |
+| Меню | Menu |
+| Входящие | Inbox |
+| Когда-нибудь | Someday |
+| Привычки | Habits |
+| Вехи | Milestones |
+| Заметки | Notes |
+| Настройки | Settings |
+| Идея или баг | Idea or bug |
+| Шторка | Sheet (bottom sheet) |
+| Потянуть вниз | Pull-down |
+| Итог дня | Day total |
+| Группировки | Groupings |
 
-Меток отдельных агентов (`opencode`, `grok`, `claude-code`) и метки `проверено агентом` больше нет.
+### Checks before a pull request
 
-## Как брать задачу
+`bun run lint` · `bun run typecheck` · `bun test src` (unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/local-setup.md](docs/local-setup.md).
 
-Любой агент (Кими, Грок, Claude Code, бесплатная модель OpenCode) может взять любую общую задачу.
+### Naming
 
-1. Бери задачу с меткой **`готово к работе`** из любой вехи («Переезд на TanStack Start» или «После переезда»). Из нескольких бери ту, где приоритет выше. Если в задаче есть строка «Начинать после #N», а #N ещё открыта — не бери. Задачи с меткой `Клод Халти` или `Марина` не бери, как и задачи, которые Марина отдала Денису.
-2. Глянь, что сейчас `в работе`: задачу из той же зоны (см. ниже) не бери, возьми другую.
-3. Сразу смени метку на **`в работе`** и напиши в задаче комментарий «Беру — <твоё имя>» (Кими, Грок, Claude Code…), чтобы было видно, кто делает.
-4. Прочитай задачу и связанные спеки целиком. Непонятно — не догадывайся: напиши вопрос комментарием, верни `готово к работе` и поставь метку `Клод Халти`.
+- **`id`, class and `data-…` names must not be hidden by content blockers.** Do not start a name with `ad` (`addX`, `ad-`, `ads`) and do not use `banner`, `sponsor`, `promo`, `popup-ad` or similar advertising words. Use `newX` or `createX` instead; a message strip is called `notice`.
+- A new screen or a major part gets a new file in the appropriate folder. A new folder or a notable file gets a row in the code map above.
 
-## Несколько задач сразу (разрешение Марины, 30.11)
+## Labels
 
-Можно держать в работе несколько задач одновременно, если они не трогают одно и то же место.
+| Group | Labels |
+| --- | --- |
+| Status | `status: ready` — may be taken · `status: in progress` — taken by a contributor · `status: in review` — a pull request is open. An open issue without a status label is backlog and is not available for pick-up. A closed issue is done. |
+| Priority | `priority: high` · `priority: medium` · `priority: low` |
+| Owner | `needs owner` — requires a decision or a manual action from the project owner. Contributors do not pick these tasks up. |
+| Automation | `dependencies` — dependency updates opened by Dependabot |
 
-- Каждая задача — своя ветка от **свежего** `main` и своя рабочая папка (`git worktree add ../ursa-issue-<номер> -b issue-<номер>-коротко origin/main`), чтобы правки разных задач не смешались.
-- **Параллельно нельзя** задачи из одной зоны — их делать по очереди, даже если их взяли разные агенты:
-  - **полосы дней и годов** (`#days`, `.yrs`, `.daybar`, кнопки ↶);
-  - **экран проекта** (вехи, заметки, обложка и видение, настройки проекта);
-  - **стили целиком** (перевод на дизайн-систему, общие правки CSS) — пока идёт такая задача, других не брать.
-  Не уверена, в какой зоне задача, — спроси садовника комментарием.
-- Перед тем как открыть PR — подтянуть `main` (`git fetch origin && git rebase origin/main`), снова прогнать проверки и автотесты (см. «Проверки перед PR») и только потом открывать.
-- Если после слияния одного PR в другом появился конфликт — решить его в своей ветке, ничего не потерять из уже слитого; не получается — вопрос садовнику.
+Every task that is ready for work carries a status label and a priority label.
 
-## Агенты и проверка (решение Марины 08.12)
+## Picking up a task
 
-Кими работает в OpenCode на маке Марины (подписка Go). Грок — в облаке, через подключённый к репозиторию Grok; его инструкция — [docs/grok-bot.md](docs/grok-bot.md). Бесплатные модели OpenCode и младшие модели Claude — [docs/free-models.md](docs/free-models.md). Лимиты у всех конечные — маленькими шагами и без лишних прогонов.
+1. Take an issue labeled `status: ready`. When several are available, take the one with the higher priority. Skip an issue that says "Start after #N" while #N is still open, an issue labeled `needs owner`, and an issue explicitly assigned to someone else.
+2. Check what is currently `status: in progress`. Do not take a task from the same zone (see below); pick another.
+3. Right away set the label `status: in progress` and comment "Taking this — <your tool or model name>", so that it is visible who is working on it.
+4. Read the issue and the related specifications completely. If something is unclear, do not guess: comment with the question, replace `status: in progress` with `needs owner`, and stop. The owner restores `status: ready` after answering.
 
-- **Проверяет все PR Халти.** Агенты друг друга не проверяют.
-  - Что смотреть: задача сделана целиком; ничего лишнего не тронуто; размеры только токенами дизайн-системы, нет «голых» px; поля ввода не меньше 16 px; имена без `ad…`/`banner`; нет секретов и настоящих данных Марины; `bun run lint`, `bun run typecheck` и автотесты проходят.
-  - Замечания — один комментарий в PR списком по пунктам. Их исправляет автор PR, потом Халти смотрит ещё раз.
-  - Замечаний нет — **Халти сливает PR сам** и коротко пишет Марине, что вошло.
-- **Сливает только Халти.** Остальные агенты PR не сливают — ни свои, ни чужие.
+## Several tasks at once
 
-## Денис (коллаборатор, с 11.12; решение Марины)
+Several tasks may be in progress at the same time if they do not touch the same place.
 
-Денис (GitHub `zunhdev`) — человек, подключён к репозиторию с правом записи. Ему отдают **только тяжёлые и сложные задачи** (решение Марины 12.12) — те, которым нужны сильные модели: большие, с миграциями, анимациями, тонкими гонками (например, повтор дела, календарь месяца, архив дел для агентов). Обычные и мелкие задачи, в том числе баги с понятным решением, ему не отдают — их делают Халти и другие агенты. Какие именно — говорит Марина. Задачу, которую она отдала Денису, другие агенты не берут.
+- Every task gets its own branch from a **fresh** `main` and its own working directory, so changes do not mix: `git worktree add ../ursa-issue-<number> -b issue-<number>-short-name origin/main`.
+- Tasks from the same **zone** are done one after another, even when different contributors took them:
+  - **day and year strips** (the Today day strip, the year strips, the back buttons);
+  - **project screen** (milestones, notes, cover and vision, project settings);
+  - **global styles** (design-system migration, shared CSS changes) — while such a task is in progress, take no other task.
+  If you are unsure which zone a task belongs to, ask in a comment on the issue.
+- Before opening a pull request, update from `main` (`git fetch origin && git rebase origin/main`), rerun the checks and the tests, and only then open it.
+- If a conflict appears in your branch after another pull request is merged, resolve it in your branch without losing anything that was already merged. If you cannot, ask in the issue.
 
-- Правила те же, что у агентов: ветка `issue-<номер>-коротко` от свежего `main`, метка `в работе` и комментарий «Беру — Денис», PR с `Closes #<номер>`, потом метка `на проверке`.
-- **В `main` не пушить никогда.** Защиты ветки у репозитория нет (бесплатный GitHub), а `main` сам выкатывается на `ursa.sansart.me` с настоящими данными Марины. Только через PR.
-- PR Дениса смотрит и сливает Халти, как остальные; свой PR он не сливает.
-- Если задача требует чего-то из раздела «Что НЕЛЬЗЯ без «да» Марины», он тоже останавливается и спрашивает Марину.
+## Handing a task over
 
-## Как сдавать работу
+The owner may switch between contributors at any moment. Leave every task in a state another contributor can continue:
 
-- Работай в отдельной ветке: `issue-<номер>-коротко`. В `main` напрямую не пушь.
-- Открой pull request, в описании — `Closes #<номер>`.
-- Ту же строку `Closes #<номер>` пиши **в сообщении коммита**, который доделывает задачу, отдельной строкой. Тогда задача закроется после слияния в `main`, даже если PR открывал не ты и в описании пометки нет. Если задача сделана не целиком — пиши `К задаче #<номер>`, без `Closes`.
-- В описании PR коротко, по-русски: что сделано, что не сделано и почему, как проверить.
-- Смени метку задачи на **`на проверке`**. Дальше PR смотрит и сливает Халти; задача закроется сама. Свои PR Халти тоже сливает сам, дев-сервер во время работы сам запускает и останавливает.
-- Нашёл баг или идею по ходу — заведи новую задачу с меткой `идея`. Не чини то, что не входит в твою задачу. Баг новой версии — в веху «Переезд…»; новая функция — в веху «После переезда».
+- Commit and push the branch regularly, in small steps.
+- When you stop before the task is finished, leave a comment on the issue: what is done, what remains, which files and decisions matter, how to run the checks. Keep `status: in progress` and the branch name in the comment.
+- When you continue someone else's task, read that comment and the branch first, then add a comment "Continuing from <branch or pull request>".
+- Work in small steps, read only the files you need, and do not rerun the whole test suite repeatedly.
 
-## Дизайн-система
+## Review and merge
 
-- **Новая версия (`platform/`, с П3):** размеры текста, отступы, скругления, кнопки, тени и цвета — **только токенами** из [docs/design-system.md](docs/design-system.md): классами Tailwind (`text-body`, `p-sp-7`, `rounded-card`, `bg-card` …) или `var(--…)`. Числа в px и цвета `#RRGGBB` — только в `platform/src/styles/tokens.css`; произвольные значения (`p-[13px]`, `text-[#333]`) — ошибка, их ловит автотест. Стандартные шкалы Tailwind (`p-4`, `text-lg`) выключены.
-- **Прототип (`app/`)** заморожен; для него действовали те же переменные из `app/css/base.css`.
-- Нужен размер или цвет, которого нет в шкале, — не придумывай: спроси комментарием, Марина решит, и он добавится в токены.
-- Новый экран или элемент собирай из того, что уже есть (карточка, таблетка, круглая кнопка, шторка, всплывашка), а не рисуй заново. В новой версии они лежат в `platform/src/components/ui/` (список — в [design-system.md](docs/design-system.md), раздел «Компоненты»).
+- **Any contributor may review and merge a pull request.** There is no dedicated reviewer. Prefer that the reviewer is not the author; if no one else is available, the author reviews the diff against the checklist below and records that in a comment.
+- What to check:
+  - the task is done completely and nothing unrelated was changed;
+  - sizes come only from design-system tokens; raw `px` values are limited to the `0px`, `1px` and `2px` exceptions (borders and focus outlines);
+  - input fields are at least 16 px;
+  - names do not start with `ad…` and do not contain `banner`;
+  - there are no secrets and no real personal data of the owner;
+  - `bun run lint`, `bun run typecheck`, the unit tests and CI pass.
+- Put remarks in a single pull-request comment, as a list. The author fixes them in the same branch; the reviewer then looks again.
+- With no remarks and green CI, merge the pull request and set the issue's label accordingly (a merged pull request with `Closes #<number>` closes the issue by itself).
 
-## Что НЕЛЬЗЯ без «да» Марины
+## Human collaborators
 
-> ⛔ Если задача требует одного из этих действий — остановись, поставь метку `нужно «да» Марины` и опиши в комментарии, что именно хочешь сделать.
+Human collaborators with write access follow the same rules as agents: a branch `issue-<number>-short-name` from a fresh `main`, the label `status: in progress` and a comment when taking a task, a pull request with `Closes #<number>`, then `status: in review`.
 
-- Удаление файлов, баз данных, веток или серверов; `git push --force`.
-- Любые оплаты, подписки, покупка доменов и кредитов.
-- Публикация чего-либо наружу: сделать репозиторий публичным, сайты, сообщения людям.
-- Доступ к хранилищу Obsidian, почте, банкам и личным файлам Марины.
-- Изменение настроек безопасности сервера: SSH, файрвол, пользователи, открытие портов наружу.
-- Работа с секретами: ключи и токены нельзя писать в код, коммиты, задачи и PR. Только в `.env` (он в `.gitignore`) или в секретах Dokploy.
-- Данные Марины: настоящие дела не попадают в репозиторий, тесты — только на выдуманных.
+- The owner may assign complex tasks (large changes, migrations, animations, delicate concurrency) to a particular collaborator. An issue assigned to someone is not taken by others.
+- If a task requires one of the actions listed below, the collaborator also stops and asks the owner.
 
-## Порядок (зона садовника)
+## Delivering work
 
-- **Название задачи:** «номер · что сделать» — номер продолжает техплан (например, «9.3 Вехи»); для задач вне техплана номер не нужен.
-- У каждой задачи — метки статуса и приоритета. Задача без них — ошибка, садовник её чинит.
-- PR в статусе `на проверке` садовник смотрит при каждом заходе; Марине достаточно сказать «проверь PR».
-- Отзывы из кнопки «Идея или баг» прототипа по-прежнему приходят в Issues: садовник ставит им метки и веху «После переезда» (баг прототипа — переносит проверкой «не повторить» в задачу переезда и закрывает). Прототип сам ставит старые метки `садовник` и `bug`, и GitHub создаёт их заново: садовник меняет их на `Клод Халти` и удаляет пустые старые метки (решение Марины 08.12).
-- Перенос в хранилище — раз в месяц, на месячном ревью: закрытое за месяц → строки в лог проекта и галочки в техплане. Делает только садовник.
-- Решение Марины, которое меняет спек, сразу идёт в спек, иначе агенты будут работать по старому.
-- **README.md** держим в актуальном виде всегда: прогресс по техплану, бейджи, дружелюбный тон. Обновляет садовник при каждом заметном изменении (новая веха техплана, смена статуса ключевой задачи, деплой) — решение Марины, 06.12.
+- Work on a separate branch: `issue-<number>-short-name`. Never push or force-push to `main`. It is protected, it is deployed automatically, and it holds real data. Work only through pull requests.
+- Open a pull request with `Closes #<number>` in its description.
+- Put the same line, `Closes #<number>`, on its own line in the message of the commit that finishes the task. Then the issue closes after the merge into `main` even if someone else opened the pull request. If the task is not fully done, write `Refs #<number>` instead.
+- Write issues, comments, pull requests and commit messages in **English**, in a formal and concise style. In a pull request describe what was done, what was not done and why, and how to verify it. Include screenshots at 390 px width for visual changes.
+- Set the issue label to `status: in review`.
+- If you find a bug or have an idea along the way, create a new issue and do not fix what is outside your task. A bug in the current version goes to the **Migration to TanStack Start** milestone; a new feature goes to **After migration**.
 
-## Общее
+## Design system
 
-- Язык задач, комментариев и PR — русский, простыми словами.
-- Маленькие шаги и частые коммиты лучше одного большого.
-- Сомневаешься — спроси, а не угадывай.
+- Sizes of text, spacing, corner radii, buttons, shadows and colors come **only from tokens** in [docs/design-system.md](docs/design-system.md): Tailwind classes (`text-body`, `p-sp-7`, `rounded-card`, `bg-card`, …) or `var(--…)`. Pixel numbers and `#RRGGBB` colors are allowed only in `platform/src/styles/tokens.css`. Exceptions are `0px`, `1px` and `2px` widths (borders and focus outlines) and data that is not styling. Square brackets may compose a value from tokens (`w-[min(var(--app-width),100%)]`) or hold a unitless number (`leading-[1.4]`). Arbitrary values (`p-[13px]`, `text-[#333]`) are errors, and an automated test catches them. The default Tailwind scales (`p-4`, `text-lg`) are disabled.
+- If you need a size or color that is not in the scale, do not invent one: ask in a comment, the owner decides, and it is added to the tokens.
+- Build a new screen or element from what already exists (card, pill, round button, sheet, toast) instead of drawing it again. These live in `platform/src/components/ui/`; the list is in the "Components" section of the design-system document.
+- The legacy prototype in `app/` is frozen and does not follow these rules.
+
+## Actions that require the owner's approval
+
+> ⛔ If a task requires one of these actions, stop, label the issue `needs owner`, and describe in a comment exactly what you want to do.
+
+- Deleting files, databases, branches or servers; `git push --force`; rewriting history.
+- Any payments, subscriptions, purchases of domains or credits.
+- Changing repository visibility or settings, and publishing anything externally (websites, messages to people).
+- Access to the owner's personal accounts and personal files.
+- Changing server security settings: SSH, firewall, users, opening ports.
+- Secrets: keys and tokens must never be written to code, commits, issues or pull requests. They belong only in `.env` (listed in `.gitignore`) or in the deployment platform's secrets.
+- Personal data: real entries of the owner never enter the repository; tests use fictitious data only.
+
+## Maintenance
+
+- Every issue that is ready for work has a status label and a priority label.
+- Feedback sent from the in-app "Idea or bug" sheet arrives in Issues as backlog items; the owner or a delegated contributor triages them: sets priority, a milestone and, when ready, `status: ready`. The frozen prototype creates its own legacy labels when it sends feedback; remove them when they appear.
+- A decision of the owner that changes a specification goes into the specification immediately; otherwise contributors will keep working from the old one.
+- Keep **README.md** current: progress against the technical plan, badges, status. Update it with every notable change (a new plan milestone, a status change of a key issue, a deployment).
+
+## General
+
+- Language of issues, comments, pull requests, commit messages, documentation and code comments is English. The application's user interface is currently Russian; translating it is tracked separately (#435).
+- Small steps and frequent commits are better than one large change.
+- When in doubt, ask instead of guessing.

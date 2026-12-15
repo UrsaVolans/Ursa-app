@@ -1,8 +1,8 @@
-/* Шторка настроек (П5.13) — один в один с прототипом: .themes, .theme, .mini, .toggle, .datacard. */
+/* Settings sheet (P5.13) — 1:1 with prototype: .themes, .theme, .mini, .toggle, .datacard. */
 
 [data-slot="themes"] {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-5);
 }
 
@@ -108,7 +108,7 @@
   line-height: 1.5;
 }
 
-/* Раздел «Агенты» (#177): адрес для подключения и строка подключённого агента. */
+/* Agents section (#177): connection endpoint and connected agent row. */
 [data-slot="agent-row"] {
   display: flex;
   align-items: center;

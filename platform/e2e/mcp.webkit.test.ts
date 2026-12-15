@@ -1,6 +1,6 @@
-// #177: агент подключается к Урсе по OAuth. Проходим путь целиком, как это делает Claude:
-// находит вход, регистрируется, владелец в браузере (WebKit, 390) входит паролем и выбирает режим,
-// агент получает токен и ходит с ним настоящим клиентом из официальной библиотеки MCP.
+// #177: agent connects to Ursa via OAuth. Walks through the full flow just as an MCP client does:
+// discovers login, registers, owner signs in via browser (WebKit, 390) with password and picks mode,
+// agent receives a token and uses it with a real client from the official MCP SDK.
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
@@ -31,7 +31,7 @@ const WRITE_TOOLS = [
 
 let browser: Browser;
 let page: Page;
-// Сюда агент ждёт ответ после согласия.
+// Agent waits here for the response after consent.
 let callback: ReturnType<typeof Bun.serve>;
 const redirectUri = () => `http://127.0.0.1:${callback.port}/callback`;
 
@@ -112,7 +112,7 @@ const refresh = (clientId: string, tokens: Tokens) =>
     resource: RESOURCE,
   });
 
-/** Нажали кнопку на странице согласия — что получил агент. */
+/** Clicked a button on the consent page — what the agent received. */
 async function answerConsent(button: "Подключить" | "Отмена"): Promise<URL> {
   await page.getByRole("button", { name: button }).click();
   await page.waitForURL((url) => url.pathname === "/callback");
@@ -169,7 +169,7 @@ let reader: Tokens;
 let writerId = "";
 let writer: Tokens;
 
-test("без токена не пускает и подсказывает агенту, где вход", async () => {
+test("unauthenticated request is rejected and hints login endpoint to agent", async () => {
   const res = await mcpPost({});
   expect(res.status).toBe(401);
   expect(res.headers.get("www-authenticate")).toContain("resource_metadata=");
@@ -185,13 +185,13 @@ test("без токена не пускает и подсказывает аге
   });
 });
 
-test("из библиотеки наружу открыто только нужное для подключения", async () => {
+test("only connection endpoints from the library are exposed externally", async () => {
   for (const path of ["/auth/token", "/auth/get-session", "/auth/oauth2/consent"]) {
     expect((await fetch(BASE + path, { redirect: "manual" })).status).toBe(404);
   }
 });
 
-test("не вошедшему сначала пароль, потом выбор доступа; по умолчанию «только читать»", async () => {
+test("unauthenticated owner sees password first, then access choice; defaults to read-only", async () => {
   readerId = await register(READER);
   const { url, verifier } = authorizeRequest(readerId);
   await page.goto(url);
@@ -199,7 +199,7 @@ test("не вошедшему сначала пароль, потом выбор
   await page.getByRole("button", { name: "Войти" }).click();
 
   await page.getByRole("heading", { name: `${READER} хочет подключиться к Урсе` }).waitFor();
-  // Сервер разработки при первом открытии новой страницы может перезагрузить её сам.
+  // Dev server may reload a newly opened page on first visit.
   await page.waitForLoadState("networkidle");
   expect(await page.getByRole("radio", { name: /Только читать/ }).isChecked()).toBe(true);
   if (process.env.E2E_SHOTS) {
@@ -209,13 +209,13 @@ test("не вошедшему сначала пароль, потом выбор
   expect(reader.scope.split(" ")).not.toContain("ursa:write");
 }, 45_000);
 
-test("с одной только cookie приложения в /mcp не пускает", async () => {
+test("app cookie alone is rejected on /mcp", async () => {
   await signInIfAsked();
   const cookie = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
   expect((await mcpPost({ Cookie: cookie })).status).toBe(401);
 }, 45_000);
 
-test("«только читать»: инструментов записи нет вовсе", async () => {
+test("read-only mode exposes no write tools at all", async () => {
   const agent = await mcpClient(reader.access_token);
   expect(await agent.toolNames()).toEqual(READ_TOOLS);
   expect((await agent.read("search_tasks")).total).toBeGreaterThan(0);
@@ -227,7 +227,7 @@ test("«только читать»: инструментов записи не�
   await agent.client.close();
 }, 45_000);
 
-test("агент по старой версии протокола (2025) тоже подключается", async () => {
+test("agent using legacy protocol version (2025) also connects", async () => {
   const res = await mcpPost(bearer(reader.access_token), {
     jsonrpc: "2.0",
     id: 1,
@@ -242,7 +242,7 @@ test("агент по старой версии протокола (2025) тож
   expect(await res.text()).toContain('"name":"ursa"');
 });
 
-test("отказ: агент не получает ничего", async () => {
+test("denying consent gives agent nothing", async () => {
   await page.goto(authorizeRequest(await register(`Чужой ${STAMP}`)).url);
   await page.waitForLoadState("networkidle");
   const answer = await answerConsent("Отмена");
@@ -250,7 +250,7 @@ test("отказ: агент не получает ничего", async () => {
   expect(answer.searchParams.get("code")).toBeNull();
 }, 45_000);
 
-test("«читать и менять»: добавляет, отмечает, переносит, отмечает привычку", async () => {
+test("read and write mode: adds, completes, reschedules, and marks habit", async () => {
   writerId = await register(WRITER);
   const { url, verifier } = authorizeRequest(writerId);
   await page.goto(url);
@@ -270,7 +270,7 @@ test("«читать и менять»: добавляет, отмечает, п
   expect((await agent.read("set_task_done", { id: added.id, done: true })).status).toBe("done");
   expect((await agent.read("set_task_done", { id: added.id, done: false })).status).toBe("open");
 
-  // #272: в архив — пропадает и у агента, и на «Сегодня» в приложении; вернуть — снова на месте.
+  // #272: archive hides task for both agent and Today in app; restore brings it back.
   const dayIds = async () => (await agent.read("get_day")).tasks.map((t: { id: string }) => t.id);
   const onToday = async () => {
     await page.goto(BASE + "/");
@@ -308,7 +308,7 @@ test("«читать и менять»: добавляет, отмечает, п
 
   const habit = (await agent.read("get_day")).habits[0];
   expect(habit).toBeDefined();
-  // У «да/нет» передают done, у остальных — число: пробуем то, что подходит этой привычке.
+  // Yes/no takes done, others take a number: try what matches this habit.
   const asYesNo = await agent.call("mark_habit", { habit_id: habit.id, done: true });
   if (asYesNo.isError) await agent.read("mark_habit", { habit_id: habit.id, value: 1 });
   const future = await agent.call("mark_habit", {
@@ -320,7 +320,7 @@ test("«читать и менять»: добавляет, отмечает, п
   await agent.client.close();
 }, 90_000);
 
-test("токен обновляется и после выхода из приложения", async () => {
+test("token refreshes even after logging out of the app", async () => {
   await page.request.post(BASE + "/logout", { headers: { Origin: BASE } });
   const res = await refresh(readerId, reader);
   expect(res.status).toBe(200);
@@ -328,7 +328,7 @@ test("токен обновляется и после выхода из прил
   expect((await mcpPost(bearer(reader.access_token))).status).not.toBe(401);
 });
 
-test("в настройках видно, кто подключён; отключённый сразу теряет доступ", async () => {
+test("settings list connected agents; disconnected agent loses access immediately", async () => {
   await signInIfAsked();
   await page.getByRole("button", { name: "Настройки" }).click();
   expect(await page.getByTestId("agent-address").innerText()).toBe(RESOURCE);
@@ -345,7 +345,7 @@ test("в настройках видно, кто подключён; отклю�
 
   expect((await mcpPost(bearer(reader.access_token))).status).toBe(401);
   expect((await refresh(readerId, reader)).ok).toBe(false);
-  // Второго агента это не задело.
+  // Second agent was unaffected.
   expect((await mcpPost(bearer(writer.access_token))).status).not.toBe(401);
   expect((await refresh(writerId, writer)).ok).toBe(true);
 }, 60_000);

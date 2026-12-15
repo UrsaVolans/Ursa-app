@@ -1,9 +1,9 @@
-// Календарь месяца (#110): не шторка — основной экран уезжает вправо, слева выезжает календарь.
-// Тап по дню — этот день на «Сегодня»; значок календарика справа сверху — сегодня.
-// Месяцы — вертикальной лентой, как в календаре айфона, открывается на месяце выбранного дня.
-// Лента: от месяца самого раннего дела (потом и записи дневника, #158) до +12 месяцев.
-// Дни рисуются по мере прокрутки: месяц вдали — пустая заготовка ровно той же высоты,
-// поэтому лента не прыгает ни при открытии, ни при догрузке. Горизонтальных жестов нет.
+// Month calendar (#110): not a sheet — the main screen slides right while the calendar slides in from the left.
+// Tapping a day switches Today to that day; the calendar icon at top right jumps to today.
+// Months form a vertical scroll list like the iOS calendar, opening on the selected day's month.
+// Range runs from the earliest task month (later also diary entries, #158) through +12 months.
+// Days render lazily as you scroll: distant months use an empty placeholder of the exact same height,
+// so the list never jumps on open or load-more. No horizontal gestures.
 import { useQuery } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -16,16 +16,16 @@ import { type Day, monthOf } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
 import { DayCircle } from "./day-circle";
 
-/** closed → enter (календарь за левым краем) → open → leave (уезжает) → closed. */
+/** closed → enter (calendar off left edge) → open → leave (slides out) → closed. */
 export type CalendarPhase = "closed" | "enter" | "open" | "leave";
 
-/** Запас, если transitionend не придёт: переезд длится 0.32 s (calendar.css). */
+/** Fallback if transitionend never fires: the slide lasts 0.32 s (calendar.css). */
 const LEAVE_FALLBACK_MS = 500;
 
 const reducedMotion = () =>
   typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Переезд экранов: «Сегодня» вешает phase на себя, календарь — на свою панель. */
+/** Screen transition: Today attaches phase to itself, and the calendar attaches it to its panel. */
 export function useCalendarSlide() {
   const [phase, setPhase] = useState<CalendarPhase>("closed");
 
@@ -43,7 +43,7 @@ export function useCalendarSlide() {
     setPhase((p) => (p === "leave" ? "closed" : p));
   }, []);
 
-  // Календарь уже стоит за левым краем — со следующего кадра едут оба экрана.
+  // Calendar is already positioned off the left edge — both screens slide on the next frame.
   useEffect(() => {
     if (phase !== "enter") return;
     const id = requestAnimationFrame(() => setPhase((p) => (p === "enter" ? "open" : p)));
@@ -117,15 +117,15 @@ function CalendarPanel({
 
   const panelRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  // Месяц, на котором календарь открылся: выбранный день меняется только при закрытии.
+  // Month on which the calendar opened: the selected day updates only when closing.
   const [openMonth] = useState<Month>(() => monthOf(selected));
   const [shown, setShown] = useState<ReadonlySet<Month>>(() => new Set([openMonth]));
   const [topMonth, setTopMonth] = useState<Month>(openMonth);
-  // Месяц у верхнего края и его сдвиг — чтобы лента не прыгала, если месяцы добавятся сверху.
+  // Month near the top edge and its offset, so adding earlier months at the top does not jump scroll.
   const anchor = useRef<{ month: Month; offset: number } | null>(null);
   const frame = useRef(0);
 
-  /** Какие месяцы рядом с экраном (рисуем их дни) и какой у верхнего края (год в шапке). */
+  /** Months near the viewport (render their days) and top-edge month (header year). */
   const sync = useCallback(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -149,7 +149,7 @@ function CalendarPanel({
     setShown((prev) => (near.every((m) => prev.has(m)) ? prev : new Set([...prev, ...near])));
   }, []);
 
-  // До первой отрисовки: месяц выбранного дня — наверху, его дни уже нарисованы.
+  // Before first paint: put the selected day's month at the top with its days already rendered.
   useLayoutEffect(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -159,7 +159,7 @@ function CalendarPanel({
     panelRef.current?.focus({ preventScroll: true });
   }, [openMonth, sync]);
 
-  // Месяцы добавились сверху (пришло дело раньше) — держим тот же месяц на том же месте.
+  // Months were prepended (an earlier task arrived) — keep the same anchor month in place.
   const firstMonth = months[0];
   const prevFirst = useRef(firstMonth);
   useLayoutEffect(() => {
@@ -173,7 +173,7 @@ function CalendarPanel({
     sync();
   }, [firstMonth, sync]);
 
-  // Не чаще раза в кадр: при прокрутке и при повороте экрана.
+  // Throttle to at most once per animation frame during scroll and resize.
   const queueSync = useCallback(() => {
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
@@ -206,16 +206,19 @@ function CalendarPanel({
       }}
     >
       <div data-slot="cal-col">
-        <div data-slot="top">
-          <h1>{topMonth.slice(0, 4)}</h1>
-          <Round aria-label="Сегодня" onClick={onToday}>
-            <Icon name="navToday" size={22} />
-          </Round>
-        </div>
-        <div data-slot="cal-wd" aria-hidden="true">
-          {WEEKDAYS_SHORT.map((w) => (
-            <span key={w}>{w}</span>
-          ))}
+        {/* sky is a theme D hook (theme-d.css): header and weekday labels over the night sky */}
+        <div data-slot="sky">
+          <div data-slot="top">
+            <h1>{topMonth.slice(0, 4)}</h1>
+            <Round aria-label="Сегодня" onClick={onToday}>
+              <Icon name="navToday" size={22} />
+            </Round>
+          </div>
+          <div data-slot="cal-wd" aria-hidden="true">
+            {WEEKDAYS_SHORT.map((w) => (
+              <span key={w}>{w}</span>
+            ))}
+          </div>
         </div>
         <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
           {months.map((m) => (
@@ -244,10 +247,10 @@ const MonthBlock = memo(function MonthBlock({
   onPick,
 }: {
   month: Month;
-  /** false — заготовка: столько же пустых строк той же высоты, без кнопок */
+  /** false — placeholder with the same number of empty rows and identical height, no buttons */
   drawn: boolean;
   today: Day;
-  /** Выбранный день, если он в этом месяце: остальные месяцы не перерисовываются */
+  /** Selected day when inside this month, so untouched months skip re-rendering */
   selected: Day | null;
   planned: ReadonlySet<Day>;
   onPick: (day: Day) => void;

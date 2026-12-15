@@ -12,8 +12,8 @@ import {
   whenKeyOf,
 } from "./task-sheet";
 
-describe("когда", () => {
-  test("ключ и дата", () => {
+describe("when", () => {
+  test("key and date", () => {
     expect(whenKeyOf("2026-12-08", "2026-12-08")).toBe("today");
     expect(whenKeyOf("2026-12-09", "2026-12-08")).toBe("tomorrow");
     expect(whenKeyOf(null, "2026-12-08")).toBe("none");
@@ -24,8 +24,8 @@ describe("когда", () => {
   });
 });
 
-describe("сферы в шторке", () => {
-  test("показаны выбранные и до 3 недавних", () => {
+describe("spheres in sheet", () => {
+  test("shows selected spheres and up to 3 recent", () => {
     const live = ["a", "b", "c", "d", "e", "f"];
     const { shown, order } = orderSheetSpheres(live, new Set(["c"]), ["f", "e", "d", "a"]);
     expect([...shown]).toEqual(["c", "f", "e", "d"]);
@@ -40,8 +40,8 @@ describe("сферы в шторке", () => {
   });
 });
 
-describe("порядок в части дня", () => {
-  test("следующий order", () => {
+describe("order in day part", () => {
+  test("next order", () => {
     const tasks = [
       { id: "1", date: "2026-12-08", dayPart: "morning", order: 2, deletedAt: null },
       { id: "2", date: "2026-12-08", dayPart: "morning", order: 5, deletedAt: null },
@@ -52,29 +52,29 @@ describe("порядок в части дня", () => {
   });
 });
 
-describe("текст из другой шторки (#338)", () => {
-  test("короткий — в название", () => {
+describe("text from another sheet (#338)", () => {
+  test("short text goes into title", () => {
     expect(taskPresetFromText("  купить хлеб ")).toEqual({ title: "купить хлеб", note: "" });
   });
-  test("несколько строк — первая в название, остальное в описание", () => {
+  test("multi-line text puts first line in title and rest in note", () => {
     expect(taskPresetFromText("позвонить\nспросить про сроки\nи цену")).toEqual({
       title: "позвонить",
       note: "спросить про сроки\nи цену",
     });
   });
-  test("длинная строка — хвост не теряется", () => {
+  test("long line preserves tail in note", () => {
     const long = "а".repeat(250);
     const { title, note } = taskPresetFromText(long);
     expect(title).toHaveLength(200);
     expect(title + note).toBe(long);
   });
-  test("пусто", () => {
+  test("empty input", () => {
     expect(taskPresetFromText("   ")).toEqual({ title: "", note: "" });
   });
 });
 
-describe("время дела за день", () => {
-  test("минуты своего дела, удалённые не считаются", () => {
+describe("task minutes for a day", () => {
+  test("sums minutes for matching task, excluding deleted entries", () => {
     const rows = [
       { taskId: "t1", day: "2026-12-08", minutes: 30, deletedAt: new Date() },
       { taskId: "t2", day: "2026-12-08", minutes: 45 },
@@ -85,8 +85,8 @@ describe("время дела за день", () => {
   });
 });
 
-describe("недавние сферы", () => {
-  test("сначала из последних изменённых дел, без повторов и без удалённых", () => {
+describe("recent spheres", () => {
+  test("newest updated tasks first, deduplicated and excluding deleted", () => {
     const tasks = [
       { id: "old", updatedAt: new Date("2026-12-01T10:00:00Z"), deletedAt: null },
       { id: "new", updatedAt: new Date("2026-12-07T10:00:00Z"), deletedAt: null },
@@ -97,8 +97,8 @@ describe("недавние сферы", () => {
   });
 });
 
-describe("сферы не менялись", () => {
-  test("тот же набор в любом порядке", () => {
+describe("spheres unchanged check", () => {
+  test("same set in any order", () => {
     expect(sameSphereSet(["a", "b"], new Set(["b", "a"]))).toBe(true);
     expect(sameSphereSet(["a", "b"], new Set(["a"]))).toBe(false);
     expect(sameSphereSet(["a"], new Set(["a", "c"]))).toBe(false);
@@ -106,7 +106,7 @@ describe("сферы не менялись", () => {
   });
 });
 
-describe("проекты в меню дела", () => {
+describe("projects in task menu", () => {
   const p = (id: string, extra: Record<string, unknown> = {}) => ({
     id,
     status: "active",
@@ -116,7 +116,7 @@ describe("проекты в меню дела", () => {
     ...extra,
   });
 
-  test("активные этого года или без года, по порядку", () => {
+  test("active projects from this year or without year, in order", () => {
     const all = [
       p("b", { order: 2 }),
       p("a", { order: 1 }),
@@ -128,7 +128,7 @@ describe("проекты в меню дела", () => {
     expect(sheetProjects(all, null, "2026-12-08").map((x) => x.id)).toEqual(["a", "b", "noyear"]);
   });
 
-  test("выбранный проект остаётся в конце, даже если он не подходит", () => {
+  test("currently selected project stays at the end even if otherwise filtered out", () => {
     const all = [p("a"), p("other", { year: 2025 }), p("gone", { deletedAt: new Date() })];
     expect(sheetProjects(all, "other", "2026-12-08").map((x) => x.id)).toEqual(["a", "other"]);
     expect(sheetProjects(all, "gone", "2026-12-08").map((x) => x.id)).toEqual(["a"]);

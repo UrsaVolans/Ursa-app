@@ -1,104 +1,61 @@
-# «Сегодня»: шторка со сводкой, этап 2 — неподвижная шапка и список отдельным блоком
+# Today: Summary Sheet, Stage 2 — a Fixed Header and a Separately Scrolling List
 
-Задача для тяжёлой работы (Денис). **Сделано** — см. «Как сделано» в конце. Этап 1 — PR «Шторка со сводкой дня на «Сегодня» (этап 1)»:
-сводка на настоящих данных и шторка за **ручку** под полосой дней. Этот документ — план этапа 2.
-Образец поведения — прототип Variant 2 (артефакт «Урса: Variant 2, текст на стекле»), спека —
-проектные файлы `ursa-design/variant2-spec.md`, раздел 5.1.
+A task for heavy work. **Done**; see "How it was done" at the end. Stage 1 was the pull request "Day summary sheet on Today (stage 1)": the summary on real data and a sheet pulled by a **handle** under the day strip. This document is the plan for stage 2. The reference behavior is the "Variant 2" design prototype, specified in the project's design files (section 5.1 of the Variant 2 specification).
 
-## Что нужно получить
+## What the result must be
 
-1. Шапка «Сегодня» (месяц, кнопки, полоса дней) **не уезжает** при прокрутке списка.
-2. Под шапкой — стеклянная панель (в теме D — `[data-slot="panel"]`, PR темы D), в ней фильтр
-   и список дел. **Список прокручивается внутри панели**, а не вся страница.
-3. Шторку можно тянуть: за ручку (как сейчас), **за строку фильтра** и **за любое место списка,
-   когда список прокручен до самого верха** — тянешь вниз, панель едет вниз и открывает сводку.
-   Вверх при открытой сводке — закрывает. Инерция, пружина, резинка — уже есть в
-   `src/lib/day-summary.ts` (`rubber`, `settleTarget`, `springStep`).
-4. Панель двигается `transform: translate3d(0, y, 0)`, а не высотой (этап 1 меняет `height`
-   обёртки — на длинном списке это перерисовка всего списка каждый кадр).
+1. The Today header (month, buttons, day strip) **does not move away** when the list scrolls.
+2. Under the header is a glass panel (in theme D `[data-slot="panel"]`), holding the filter and the task list. **The list scrolls inside the panel**, not the whole page.
+3. The sheet can be pulled by the handle (as now), **by the filter row**, and **by any place of the list when the list is scrolled to the very top**: pull down and the panel moves down, revealing the summary. Pulling up with the summary open closes it. Inertia, spring and rubber band already exist in `src/lib/day-summary.ts` (`rubber`, `settleTarget`, `springStep`).
+4. The panel moves with `transform: translate3d(0, y, 0)`, not by height (stage 1 changes the wrapper's `height`, which repaints the entire list on every frame for a long list).
 
-## Почему это тяжело — что держится на прокрутке окна
+## Why it is hard — what depends on window scrolling
 
-Сейчас вся страница прокручивается окном (`window.scrollY`). Если список станет своим
-прокручиваемым блоком, это заденет:
+At present the whole page scrolls as the window (`window.scrollY`). If the list becomes its own scrollable block, the following are affected:
 
-| Место | Что сейчас | Что сделать |
+| Place | Current behavior | What to do |
 | --- | --- | --- |
-| `components/shell/pull-refresh.tsx` | срабатывает при `window.scrollY === 0` где угодно | на «Сегодня» смотреть `scrollTop` списка; **один жест на один палец**: вниз от верха списка — шторка, PTR — только над шапкой (или только когда сводка уже открыта и потянули ещё). Решение по жесту — у Марины, см. «Вопросы» |
-| `components/today/use-task-drag.ts` | долгое нажатие 420 мс, автопрокрутка у краёв — окном | автопрокрутка — `scrollTop` списка; координаты строк — относительно списка (как `lift()`/`autoScroll()` в прототипе) |
-| `components/shell/nav.tsx` `resetScroll` | переход по разделам — наверх окна | на «Сегодня» сбрасывать `scrollTop` списка |
-| `components/today/calendar.tsx` | календарь месяца выезжает слева поверх экрана, экран `inert` | проверить, что `inert` и анимация работают с новым блоком; календарь не трогать |
-| `components/ui/sheet.tsx` | шторки дела / привычки, блокировка прокрутки страницы | убедиться, что под шторкой не прокручивается список (iOS «просвечивает» жест) |
-| iOS Safari | «резинка» у края окна, адресная строка меняет высоту | список: `overscroll-behavior: contain`, высота от `100dvh`; проверить в PWA с экрана «Домой» и в Safari |
-| `day-strip.tsx`, `scroll-center.ts` | горизонтальная лента со scroll-snap | не трогать; горизонтальный свайп по ленте не должен двигать шторку (решать жест по первым 6 px: |dy| > |dx|) |
-| Тема D (PR 361) | обёртки `[data-slot="sky"]` и `[data-slot="panel"]` | шторка двигает именно `panel`; сохранить обёртки |
-| e2e | многие тесты скроллят окно (`scrollIntoViewIfNeeded`, `window.scrollTo`) | прогнать все `today-*`, `calendar`, `day-logs`, `inbox`, `repeat*`, `timer`, `day-summary`, `shell` |
+| `components/shell/pull-refresh.tsx` | fires at `window.scrollY === 0` anywhere | on Today, look at the list's `scrollTop`; **one gesture per finger**: downward from the top of the list is the sheet, pull-to-refresh only above the header (or only when the summary is already open and the pull continues). The gesture decision belongs to the owner; see "Questions" |
+| `components/today/use-task-drag.ts` | long press 420 ms, auto-scroll at the edges through the window | auto-scroll uses the list's `scrollTop`; row coordinates are relative to the list (as `lift()` / `autoScroll()` in the prototype) |
+| `components/shell/nav.tsx` `resetScroll` | navigating between sections scrolls the window to the top | on Today, reset the list's `scrollTop` |
+| `components/today/calendar.tsx` | the month calendar slides in from the left over the screen, and the screen is `inert` | check that `inert` and the animation work with the new block; do not change the calendar |
+| `components/ui/sheet.tsx` | task and habit sheets, page scroll lock | make sure the list does not scroll under a sheet (iOS lets the gesture "leak through") |
+| iOS Safari | rubber band at the window edge, the address bar changes height | list: `overscroll-behavior: contain`, height based on `100dvh`; check in the home-screen PWA and in Safari |
+| `day-strip.tsx`, `scroll-center.ts` | a horizontal strip with scroll-snap | do not touch; a horizontal swipe on the strip must not move the sheet (decide the gesture by the first 6 px: \|dy\| > \|dx\|) |
+| Theme D (PR 361) | wrappers `[data-slot="sky"]` and `[data-slot="panel"]` | the sheet moves `panel`; keep the wrappers |
+| e2e | many tests scroll the window (`scrollIntoViewIfNeeded`, `window.scrollTo`) | run all `today-*`, `calendar`, `day-logs`, `inbox`, `repeat*`, `timer`, `day-summary` and `shell` tests |
 
-## Шаги (каждый — свой коммит, проверки после каждого)
+## Steps (each is its own commit, with checks after each)
 
-1. **Каркас без жестов.** `index.tsx`: шапка + полоса дней — неподвижный верх; ниже панель
-   `flex: 1; overflow-y: auto; overscroll-behavior: contain`. Высота колонки — `100dvh` минус
-   нижние отступы (`--app-pad-bottom` уходит внутрь списка). Проверить, что всё прокручивается
-   и ничего не обрезано под нижней панелью и пилюлей таймера.
-2. **Прокрутка там, где была окном.** `use-task-drag` (автопрокрутка и координаты), `resetScroll`
-   на «Сегодня», `pull-refresh` (смотреть на список). Прогнать e2e.
-3. **Шторка двигает панель.** Сводка лежит под панелью (`position: absolute` под шапкой),
-   панель — `translate3d`. Ручка остаётся (этап 1), добавить фильтр как вторую зону.
-4. **Жест со списка.** Один обработчик `touchstart/move/end` на панели: решение по первым 6 px —
-   вертикально вниз и список у верха → шторка (`preventDefault`), иначе обычная прокрутка;
-   долгое нажатие (перетаскивание дела) отменяется, если палец сдвинулся > 8 px до 420 мс.
-   Образец — обработчик `o.panel.addEventListener('touchstart' …)` в прототипе.
-5. **PTR.** По решению Марины (см. ниже).
-6. **Доступность.** `prefers-reduced-motion` — без пружины; ручка — кнопка с `aria-expanded`;
-   при открытой сводке список не теряет фокус.
-7. **e2e.** Новые проверки: шапка на месте после прокрутки списка; тяга со списка у верха
-   открывает сводку, из середины списка — просто прокрутка; перетаскивание дела с автопрокруткой.
+1. **A shell without gestures.** In `index.tsx`: the header and the day strip form a fixed top; below is the panel `flex: 1; overflow-y: auto; overscroll-behavior: contain`. The column height is `100dvh` minus the bottom padding (`--app-pad-bottom` moves inside the list). Check that everything scrolls and nothing is clipped under the bottom bar and the timer pill.
+2. **Scrolling where the window used to scroll.** `use-task-drag` (auto-scroll and coordinates), `resetScroll` on Today, `pull-refresh` (look at the list). Run e2e.
+3. **The sheet moves the panel.** The summary lies under the panel (`position: absolute` under the header), and the panel uses `translate3d`. The handle stays (stage 1), and the filter is added as a second zone.
+4. **A gesture from the list.** One `touchstart/move/end` handler on the panel decides by the first 6 px: vertically down with the list at the top is the sheet (`preventDefault`), otherwise ordinary scrolling. A long press (dragging a task) is cancelled if the finger moves more than 8 px before 420 ms. The reference is the handler `o.panel.addEventListener('touchstart' …)` in the prototype.
+5. **Pull-to-refresh.** According to the owner's decision (below).
+6. **Accessibility.** `prefers-reduced-motion` means no spring. The handle is a button with `aria-expanded`. With the summary open, the list does not lose focus.
+7. **e2e.** New checks: the header stays after the list scrolls; pulling from the top of the list opens the summary and from the middle of the list simply scrolls; dragging a task with auto-scroll.
 
-## Вопросы к Марине — ответы 13.12
+## Questions to the owner — answers of 2026-12-13
 
-1. «Потянуть, чтобы обновить» на «Сегодня» — **убрать** (вариант «а»). Страница обновляется
-   только обычной полной перезагрузкой; данные сводки подтягиваются сами, жест открытия
-   сводки — не PTR.
-2. Открытую сводку **запоминать** между заходами. Если будет раздражать — вернёмся к «каждый
-   раз закрыта».
+1. "Pull to refresh" on Today: **remove** (option "a"). The page refreshes only through an ordinary full reload; the summary data refreshes itself, and the gesture that opens the summary is not pull-to-refresh.
+2. **Remember** an open summary between visits. If it becomes annoying, go back to "closed every time".
 
-## Как сделано (этап 2)
+## How it was done (stage 2)
 
-- **Каркас.** `summary-pulldown.tsx` рисует сводку под панелью и саму панель: ручка, фильтр,
-  список `[data-slot="today-scroll"]` (`overflow-y: auto`, `overscroll-behavior: contain`).
-  Экран «Сегодня» — `100dvh`, колонка не прокручивается (`overflow-y: clip`), у окна нет
-  резинки (`overscroll-behavior-y: none` на `html`, только пока открыт «Сегодня»). Место под
-  нижнюю панель и пилюлю таймера — внизу списка. Стили — `summary.css`, тема D — `theme-d.css`.
-- **Фильтр** стоит над списком и не уезжает при прокрутке: за него можно тянуть всегда.
-- **Шторка двигает панель** `translate3d`; сводка лежит под панелью и открывается высотой
-  своей обрезки (`summary-box`, `position: absolute`) — список не перерисовывается. В темах
-  A–C панель прозрачная, поэтому сводка видна только в щели над панелью, а не сквозь неё.
-  Сводка не выше места над нижней панелью: длиннее — прокручивается внутри (маленький экран).
-- **Жест пальцем** (`pullClaim` в `lib/day-summary.ts`): решение по первым 6 px. Вбок — не
-  наш. Закрытая сводка: вниз с фильтра или со списка у самого верха — шторка, иначе обычная
-  прокрутка. Открытая сводка: любой вертикальный жест по панели двигает шторку (вверх —
-  закрыть). `touchmove` с `preventDefault` вешается на документ только на время такого жеста.
-  Ручка — как в этапе 1 (pointer-события, палец и мышь, клавиши ↓ ↑ Escape).
-- **Перетаскивание дел** (`use-task-drag.ts`): у верхнего и нижнего края списка (низ — там,
-  где начинается нижняя панель) список докручивается, дело остаётся под пальцем (`edgeSpeed`).
-  Если жест уже забрала шторка, долгое нажатие не срабатывает.
-- **PTR:** «Сегодня» убран из `PULL_VIEWS` (`_app.tsx`); на других разделах — как было.
-  При открытии сводки устаревшие запросы перечитываются (`refetchQueries({ stale: true })`).
-- **Открытая сводка** — `lifeapp.summaryOpen` на устройстве; при заходе панель сразу сдвинута,
-  без анимации. Подсказка первого запуска не запоминается и не закрывает открытую сводку.
-- **`resetScroll`:** при переходе по разделам «Сегодня» монтируется заново — список и так
-  наверху (проверка в `shell.webkit.test.ts`).
-- **e2e:** `day-summary.webkit.test.ts` — шапка на месте, тяга со списка у верха и за фильтр,
-  из середины — прокрутка, жест вверх закрывает, нет PTR, сводка помнится после перезагрузки,
-  автопрокрутка при перетаскивании. Пальцем — синтетические touch-события (WebKit без iOS не
-  даёт `new Touch()`): они проверяют, чей жест; настоящую прокрутку пальцем — на телефоне.
+- **Shell.** `summary-pulldown.tsx` draws the summary under the panel and the panel itself: the handle, the filter, and the list `[data-slot="today-scroll"]` (`overflow-y: auto`, `overscroll-behavior: contain`). The Today screen is `100dvh`, the column does not scroll (`overflow-y: clip`), and the window has no rubber band (`overscroll-behavior-y: none` on `html`, only while Today is open). Room for the bottom bar and the timer pill is at the bottom of the list. Styles are in `summary.css`, theme D in `theme-d.css`.
+- **The filter** stands above the list and does not scroll away: it can always be used to pull.
+- **The sheet moves the panel** with `translate3d`. The summary lies under the panel and opens by the height of its clip (`summary-box`, `position: absolute`), so the list is not repainted. In themes A–C the panel is transparent, so the summary is visible only in the gap above the panel, not through it. The summary is no taller than the room above the bottom bar; if longer it scrolls inside (for a small screen).
+- **The finger gesture** (`pullClaim` in `lib/day-summary.ts`) decides by the first 6 px. A sideways move is not ours. With the summary closed: down from the filter or from the very top of the list is the sheet; otherwise ordinary scrolling. With the summary open: any vertical gesture on the panel moves the sheet (up closes it). A `touchmove` with `preventDefault` is attached to the document only for the duration of such a gesture. The handle works as in stage 1 (pointer events, finger and mouse, keys ↓ ↑ Escape).
+- **Dragging tasks** (`use-task-drag.ts`): at the top and bottom edges of the list (the bottom is where the bottom bar begins) the list keeps scrolling while the task stays under the finger (`edgeSpeed`). If the sheet already took the gesture, the long press does not fire.
+- **Pull-to-refresh:** Today was removed from `PULL_VIEWS` (`_app.tsx`); other sections behave as before. When the summary opens, stale queries are refetched (`refetchQueries({ stale: true })`).
+- **An open summary** is stored as `lifeapp.summaryOpen` on the device; on entering, the panel is already shifted, without animation. The first-run hint is not remembered and does not close an open summary.
+- **`resetScroll`:** when navigating between sections, Today is mounted anew, so the list is already at the top (checked in `shell.webkit.test.ts`).
+- **e2e:** `day-summary.webkit.test.ts` — the header stays; pulling from the top of the list and from the filter; scrolling from the middle; an upward gesture closes the summary; no pull-to-refresh; the summary is remembered after reload; auto-scroll while dragging. Synthetic touch events imitate the finger (WebKit without iOS does not offer `new Touch()`); they verify whose gesture it is, and real finger scrolling has to be checked on a phone.
 
-**Проверить на iPhone после слияния:** резинка списка у верха не спорит со шторкой; PWA
-с экрана «Домой» и Safari; клавиатура в шторках дела; тап по строке состояния больше не
-прокручивает «Сегодня» наверх (это делает только окно, а оно здесь не прокручивается).
+**To check on an iPhone after merging:** the list's rubber band at the top does not fight the sheet; the home-screen PWA and Safari; the keyboard in task and habit sheets; a tap on the status bar no longer scrolls Today to the top (only a window does that, and the window does not scroll here).
 
-## Чего не делать
+## What not to do
 
-- Не менять схему базы — этап 2 только про экран.
-- Не трогать дневник.
-- Не ломать этап 1: ручка остаётся рабочей на каждом шаге.
+- Do not change the database schema: stage 2 is only about the screen.
+- Do not touch the diary.
+- Do not break stage 1: the handle stays working at every step.

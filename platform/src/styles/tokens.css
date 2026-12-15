@@ -1,12 +1,12 @@
-/* Токены Урсы — значения один в один из прототипа (app/css/base.css: :root и темы A, B, C).
-   Единственное место, где живут числа и цвета. Всё остальное берёт их через утилиты
-   Tailwind (app.css) или var(--…). Описание и правила — docs/design-system.md.
-   Тема ставится атрибутом data-skin на <html> (или на любой блок — для образцов). */
+/* Ursa tokens — 1:1 values from the prototype (app/css/base.css: :root and themes A, B, C).
+   The only place where raw numbers and colors live. Everything else consumes them via Tailwind
+   utilities (app.css) or var(--…). Description and rules are in docs/design-system.md.
+   Theme is set via data-skin attribute on <html> (or on any block for swatches). */
 
 :root {
   color-scheme: light;
 
-  /* Текст */
+  /* Typography */
   --fs-display: 50px;
   --fs-title: 28px;
   --fs-h2: 20px;
@@ -18,7 +18,7 @@
   --fs-tiny: 11px;
   --font: "Manrope Variable", Manrope, system-ui, -apple-system, sans-serif;
 
-  /* Скругления */
+  /* Radii */
   --r-xs: 10px;
   --r-s: 14px;
   --r-m: 18px;
@@ -26,7 +26,7 @@
   --r-l: 28px;
   --r-pill: 999px;
 
-  /* Отступы */
+  /* Spacing */
   --sp-1: 2px;
   --sp-2: 4px;
   --sp-3: 6px;
@@ -38,19 +38,19 @@
   --sp-9: 24px;
   --sp-10: 32px;
 
-  /* Круглые кнопки и отдельные размеры */
+  /* Round buttons and standalone sizes */
   --btn-m: 40px;
   --btn-l: 48px;
   --btn-xl: 60px;
   --nav-btn: 56px;
   --app-width: 440px;
 
-  /* Цвета: текст, линии, подложки, выбор */
+  /* Colors: text, borders, surfaces, selection */
   --ink: #121416;
   --accent: #7b5cfa;
   --white: #ffffff;
 
-  /* Цвета: удалить, просрочка, статусы проекта */
+  /* Colors: delete, overdue, project statuses */
   --danger: #a12c2c;
   --danger-soft: #fbecec;
   --danger-fill: #b83232;
@@ -63,12 +63,12 @@
   --st-frozen-line: #a9c4f5;
   --st-cancelled-bg: #fcebea;
   --st-cancelled-line: #f2b3ae;
-  /* «Закрыт» (#76): серые темы, без новых цветов — работа была, но не до конца */
+  /* "Closed" (#76): theme greys, no new colors — work happened, but not to completion */
   --st-closed: var(--ink2);
   --st-closed-bg: var(--chip);
   --st-closed-line: var(--line);
 
-  /* Цвета сфер — палитра выбора цвета (app/js/spheres.js, COLORS) */
+  /* Sphere colors — color picker palette (app/js/spheres.js, COLORS) */
   --sphere-1: #f08a3c;
   --sphere-2: #4cc38a;
   --sphere-3: #3cc4e8;
@@ -80,11 +80,11 @@
   --sphere-9: #2fb8a6;
   --sphere-10: #9bcb3c;
 
-  /* Отдельные токены: значения прототипа вне общей шкалы (см. design-system.md) */
+  /* Standalone tokens: prototype values outside the shared scale (see design-system.md) */
   --notice-bg: #fff4e5;
   --notice-ink: #7a4a10;
   --toast-lift: 96px;
-  /* Страница входа прототипа не подгружает Manrope — на телефоне там системный шрифт */
+  /* Prototype login page does not load Manrope — uses system font on phones */
   --login-font: Manrope, system-ui, -apple-system, sans-serif;
   --login-width: 340px;
   --login-pad: 28px;
@@ -95,12 +95,14 @@
   --login-field: #fbfbfc;
   --login-error: #b3261e;
 
-  /* Компоненты (П3.1): значения прототипа вне общей шкалы */
+  /* Components (P3.1): prototype values outside the shared scale */
   --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
   --scrim: rgba(20, 20, 30, 0.28);
   --photo-scrim: rgba(18, 20, 22, 0.86);
   --sheet-max-h: 88vh;
-  /* Шторка «Входящие» — выше обычной (#inbox в прототипе). */
+  /* How much shorter the app window is than the viewport: usually 0, on iPhone home-screen — see end of file */
+  --screen-gap: 0px;
+  /* Inbox sheet — taller than standard (#inbox in prototype). */
   --sheet-inbox-max-h: 94vh;
   --sheet-inbox-min-h: min(92vh, 880px);
   --grab-w: 40px;
@@ -110,33 +112,33 @@
   --menu-w: 270px;
   --menu-w-s: 250px;
   --add-dot: 19px;
-  /* Вехи проекта (П5.10 / #198): служебная кнопка, меню и карточка */
+  /* Project milestones (P5.10 / #198): utility button, menu, and card */
   --ms-more: 30px;
   --mspop-w: 220px;
   --mscard-w: 240px;
-  /* Смещение меню у «…» на строке, чтобы совпало с прототипом */
+  /* Offset of the "…" menu on a row to match the prototype */
   --mspop-offset-x: 2px;
   --mspop-offset-y: 1px;
-  /* Чекбокс в первом запуске (.chk в прототипе) */
+  /* Checkbox in first-run onboarding (.chk in prototype) */
   --chk: 22px;
-  /* Добавка к тени у карточек дела, сферы и проекта (.card.task в прототипе) */
+  /* Extra shadow on task, sphere, and project cards (.card.task in prototype) */
   --sh-lift: 0 3px 7px -3px rgba(30, 40, 60, 0.1);
-  /* Карточка сферы при перетаскивании (.sph.drag) */
+  /* Sphere card while dragging (.sph.drag) */
   --drag-sh: 0 12px 30px rgba(20, 20, 40, 0.18);
-  /* Кольцо выбранного цвета сферы (.swatches button[aria-checked=true]) */
+  /* Ring around selected sphere color (.swatches button[aria-checked=true]) */
   --swatch-ring: 0 0 0 3px var(--white), 0 0 0 5px var(--sel-strong);
 
-  /* Значки (П3.2): «свечение» значка цветом сферы — glow() в app/js/spheres.js.
-     Размер ореола: у сферы в списке 22, в настройке набора 14, у группы на «Сегодня» 10. */
+  /* Icons (P3.2): icon glow in sphere color — glow() in app/js/spheres.js.
+     Halo size: 22 for sphere in list, 14 in picker setup, 10 for group on Today. */
   --glow-l: 22px;
   --glow-m: 14px;
   --glow-s: 10px;
   --glow-inset: 10px;
   --glow-inner: rgba(255, 220, 180, 0.45);
-  /* Белый блик на значке внутри свечения (.ic svg в прототипе) */
+  /* White highlight on icon inside glow (.ic svg in prototype) */
   --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 240, 225, 0.9));
 
-  /* Каркас (П5.1): нижняя панель, колонка приложения, появление раздела — app/css/base.css */
+  /* Shell (P5.1): bottom bar, app column, section enter transition — app/css/base.css */
   --app-pad-bottom: 120px;
   --dock-w: 400px;
   --nav-line: rgba(255, 255, 255, 0.6);
@@ -145,7 +147,7 @@
   --nav-label-w: 120px;
   --enter-shift: 4px;
 
-  /* Полоса дней (П5.3): штрих под выбранным и пульс — app/css/base.css .daybar / .dpulse */
+  /* Day strip (P5.3): selected underline and pulse — app/css/base.css .daybar / .dpulse */
   --daybar-w: 18px;
   --daybar-h: 4px;
   --daybar-r: 2px;
@@ -153,8 +155,8 @@
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
 
-  /* Тема D «Текст на стекле» (Variant 2, docs/design-system.md → «Тема D»). Значения общие,
-     работают только в D (стили — theme-d.css). Имена — как в макете Penpot (frost.*). */
+  /* Theme D "Text on glass" (Variant 2, docs/design-system.md → "Theme D"). Shared values,
+     active only in D (styles in theme-d.css). Names match the Penpot mockup (frost.*). */
   --frost-fill: rgba(255, 255, 255, 0.5);
   --frost-edge: rgba(255, 255, 255, 0.75);
   --frost-selected: rgba(255, 255, 255, 0.8);
@@ -162,25 +164,24 @@
   --frost-divider: rgba(89, 96, 105, 0.16);
   --frost-track: rgba(89, 96, 105, 0.14);
   --frost-card: 0 6px 20px 0 rgba(40, 50, 90, 0.08);
-  /* Без размытия (старый браузер или «Уменьшить прозрачность») — заливка плотнее */
+  /* Without blur (older browser or "Reduce transparency") — denser fill */
   --frost-fill-solid: rgba(255, 255, 255, 0.86);
-  /* На небе: белый текст, прозрачные кружки и кнопки */
+  /* On sky: white text, transparent circles and buttons */
   --frost-on-sky: rgba(255, 255, 255, 0.18);
   --frost-on-sky-edge: rgba(255, 255, 255, 0.35);
   --frost-on-sky-ink: #ffffff;
   --frost-on-sky-ink2: rgba(255, 255, 255, 0.7);
   --frost-on-sky-solid: rgba(40, 50, 110, 0.72);
-  /* Небо: картинка, цвет выше картинки, короткий переход у верхнего края фильтра */
+  /* Sky: image, color above image, short transition near the filter's top edge */
   --frost-sky-img: url("/frost-sky.webp");
   --frost-sky-tint: #1d2a6e;
-  --frost-sky-fade: 16px;
-  /* Вариант «картинка на весь фон»: стекло панели плотнее, размытие сильнее, тень снаружи и внутри */
-  --frost-full-fill: rgba(255, 255, 255, 0.62);
+  /* Full-background image variant: denser panel glass, stronger blur, outer and inner shadow */
+  --frost-full-fill: rgba(255, 255, 255, 0.52);
   --frost-full-edge: rgba(255, 255, 255, 0.85);
   --frost-full-glass: blur(30px) saturate(1.3);
   --frost-full-card:
     0 12px 24px 0 rgba(90, 80, 170, 0.2), inset 0 8px 16px 0 rgba(150, 140, 230, 0.15);
-  /* Пастельный фон под стеклом: голубой → мятный → персиковый */
+  /* Pastel background under glass: blue → mint → peach */
   --frost-bg:
     radial-gradient(ellipse 80% 40% at 95% 30%, rgba(214, 226, 250, 0.85), transparent 70%),
     radial-gradient(ellipse 75% 35% at 0% 25%, rgba(232, 224, 250, 0.8), transparent 70%),
@@ -189,7 +190,7 @@
     radial-gradient(ellipse 85% 40% at 20% 100%, rgba(252, 226, 212, 0.9), transparent 70%),
     linear-gradient(180deg, #f7f8fe, #f8fbfb 45%, #fdf9f7);
 
-  /* «Проекты» (П5.8): карточки, полоса годов, месяцы — app/css/base.css */
+  /* Projects (P5.8): cards, year strip, months — app/css/base.css */
   --yrbar-w: 34px;
   --yrbar-inset: 9px;
   --pcard-h: 152px;
@@ -224,17 +225,17 @@
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
-  /* Компактная карточка проекта: обложка справа, текст слева на --card */
+  /* Compact project card: cover on right, text on left on --card */
   --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
   --pcard-compact-cover-wash: color-mix(in srgb, var(--card) 66%, transparent);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
-  /* Обложка на экране проекта (П5.9): .pcard.pjcover height 180px */
+  /* Cover on project screen (P5.9): .pcard.pjcover height 180px */
   --pjcover-h: 180px;
   --pic-badge: 22px;
   --months-fill: rgba(120, 128, 140, 0.18);
-  /* Как у body (1.45): в прототипе у .months span нет своего line-height (#258). */
+  /* Match body (1.45): in prototype .months span has no line-height of its own (#258). */
   --months-line: 1.45;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
@@ -242,13 +243,13 @@
   --sw-sm-shift: 14px;
   --dl-divider: rgba(18, 20, 22, 0.15);
 
-  /* Карточка дела на «Сегодня» (П5.4): кольцо «сделано», точка сферы, тень заметки */
+  /* Task card on Today (P5.4): done ring, sphere dot, note shadow */
   --task-ring: var(--chk);
   --meta-dot: var(--sp-4);
   --tnote-sh: 0 4px 10px -3px rgba(30, 40, 60, 0.12);
   --task-note-sh: var(--sh), 0 4px 8px -3px rgba(30, 40, 60, 0.12);
 
-  /* Настройки (П5.13): переключатель и образец темы — .toggle / .sw / .mini в прототипе */
+  /* Settings (P5.13): toggle and theme swatch — .toggle / .sw / .mini in prototype */
   --sw-w: 46px;
   --sw-h: 28px;
   --sw-knob: 22px;
@@ -256,14 +257,14 @@
   --sw-shift: 18px;
   --sw-knob-sh: 0 1px 3px rgba(0, 0, 0, 0.2);
   --theme-mini-h: 110px;
-  /* Шторка дела (П5.5): поля часов/минут, точка сферы в чипе */
+  /* Task sheet (P5.5): hours/minutes inputs, sphere dot in chip */
   --hm-w: 52px;
   --sphere-chip-dot: 10px;
   /* Экран сферы (#5): зазор клеток тепловой карты за год */
   --act-gap: 1px;
 }
 
-/* Темы: фон, карточки, подложки. По умолчанию B. */
+/* Themes: background, cards, surfaces. Default is B. */
 :root,
 [data-skin="B"] {
   --note: #fbfbfc;
@@ -272,7 +273,7 @@
   --edge: transparent;
   --soft: #eceff2;
   --nav: rgba(255, 255, 255, 0.55);
-  /* Серые и тень — в каждой теме свои (в C окрашены в цвет фона, #113) */
+  /* Greys and shadow are per-theme (tinted by background color in C, #113) */
   --ink2: #596069;
   --ink3: #979ea7;
   --ink4: #a7adb5;
@@ -282,7 +283,7 @@
   --sel: #646b75;
   --sel-strong: #535961;
   --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
-  /* Правки «под тему» на уровне деталей (прототип: html[data-skin=B] .seg …, .sheet .task) */
+  /* Theme-specific detail tweaks (prototype: html[data-skin=B] .seg …, .sheet .task) */
   --seg-on: var(--chip);
   --sheet-task-bg: #fafafb;
   --sheet-task-edge: transparent;
@@ -311,7 +312,7 @@
   --sheet-task-sh: var(--sh), var(--sh-lift);
 }
 
-/* C: серые и подложки окрашены в сиренево-голубой цвет фона (#113), на 5% темнее */
+/* C: greys and surfaces tinted with lilac-blue background (#113), 5% darker */
 [data-skin="C"] {
   --note: #f2f3f9;
   --bg:
@@ -337,11 +338,19 @@
   --sheet-task-sh: 0 3px 14px rgba(20, 20, 40, 0.11);
 }
 
-/* D «Текст на стекле»: серые и акценты — как в B (они в :root), меняются фон и стекло.
-   Остальное — правилами в theme-d.css. */
+/* D "Text on glass": greys and accents match B (they live in :root); background and glass change.
+   Remaining rules live in theme-d.css. */
 [data-skin="D"] {
   --bg: var(--frost-bg);
   --nav: var(--frost-fill);
   --nav-line: var(--frost-edge);
   --seg-on: var(--frost-selected);
+}
+
+/* iPhone, home-screen web app, sky under status-bar clock (#387): dvh and app window are shorter
+   than screen by status-bar height (874 → 812), while vh covers the full screen. Elsewhere diff is 0. */
+@media (display-mode: standalone) {
+  :root {
+    --screen-gap: calc(100vh - 100dvh);
+  }
 }

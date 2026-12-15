@@ -1,7 +1,7 @@
-// «Повторять задачу» (#84) — внутри шторки дела, по пункту «Повторять» в меню «…».
-// Образец — скриншот Марины: таблетки во всю ширину с иконкой слева, галочка у выбранного,
-// «Готово». Под простыми повторами — «Настроить…»: каждые N, дни недели, число месяца, конец.
-// Выбор не сохраняется сразу: он уходит в шторку дела и пишется её «Готово».
+// "Повторять задачу" (Repeat task, #84) — inside task sheet via "Повторять" in the "…" menu.
+// Design: full-width pills with an icon on the left and a check mark on the selected one,
+// plus "Готово" (Done). Below simple presets is "Настроить…" (Custom…): every N, weekdays, month day, end.
+// Selection is not persisted immediately; it returns to the task sheet and saves with its "Готово" button.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
@@ -49,7 +49,7 @@ const PRESET_ICONS: Record<RepeatPreset, UiIconName> = {
 const row =
   "flex min-h-btn-l w-full items-center gap-sp-5 rounded-pill bg-gray-soft px-sp-7 text-left text-ui font-semibold";
 
-/** Число в поле: целое в пределах, пустое — null. */
+/** Parse numeric input: integer within bounds, or null when empty. */
 function intIn(value: string, min: number, max: number): number | null {
   const n = parseInt(value, 10);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : null;
@@ -60,16 +60,16 @@ export function RepeatPicker({
   day,
   onDone,
 }: {
-  /** Правило сейчас (null — без повтора). */
+  /** Current rule (null = no repeat). */
   value: RepeatRule | null;
-  /** День, от которого считать простой повтор: неделя — этот день недели, месяц — это число. */
+  /** Anchor day for simple presets: weekly uses its weekday, monthly uses its day of month. */
   day: Day;
   onDone: (rule: RepeatRule | null) => void;
 }) {
   const [rule, setRule] = useState<RepeatRule | null>(value);
   const [custom, setCustom] = useState(() => presetOf(value, day) === null);
   const preset = custom ? null : presetOf(rule, day);
-  // Поля «Настроить…»: строки, чтобы поле можно было стереть и набрать заново.
+  // Custom inputs stay strings so the user can clear and retype them freely.
   const [every, setEvery] = useState(String(value?.every ?? 1));
   const [monthDay, setMonthDay] = useState(String(value?.monthDay ?? +day.slice(8, 10)));
   const [count, setCount] = useState(String(value?.count ?? 10));
@@ -101,7 +101,7 @@ export function RepeatPicker({
     const set = new Set(weekdays);
     if (set.has(d)) set.delete(d);
     else set.add(d);
-    // Хотя бы один день недели остаётся.
+    // Always keep at least one weekday selected.
     if (set.size) patch({ weekdays: [...set].sort() });
   };
 

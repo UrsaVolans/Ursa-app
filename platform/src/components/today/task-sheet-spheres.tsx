@@ -1,5 +1,5 @@
-// «Сферы» и «Проект» в шторке дела (#330, из task-sheet.tsx): чипы сфер с «ещё… / свернуть»
-// и меню проекта. Состояние — в task-sheet.tsx.
+// "Сферы" (Spheres) and "Проект" (Project) section in task sheet (#330, from task-sheet.tsx): sphere chips with "ещё… / свернуть" (more… / collapse)
+// and project menu. State lives in task-sheet.tsx.
 import { Icon } from "~/components/icons/icon";
 import {
   Menu,
@@ -24,14 +24,14 @@ export function SpheresBlock({
   onShowAll,
   onCollapse,
 }: {
-  /** Сферы в ряду по порядку. */
+  /** Spheres displayed in order. */
   visible: readonly string[];
   sphereById: ReadonlyMap<string, Sphere>;
   selected: ReadonlySet<string>;
   liveIds: readonly string[];
-  /** Сферы компактного ряда. */
+  /** Compact sphere row. */
   shown: ReadonlySet<string>;
-  /** Открыты все сферы («ещё…»). */
+  /** Expanded to show all spheres ("ещё…"). */
   allOpen: boolean;
   onToggle: (id: string) => void;
   onShowAll: () => void;
@@ -97,14 +97,14 @@ export function ProjectBlock({
   projectSphereIds,
   onChange,
 }: {
-  /** Выбранный проект (если не удалён). */
+  /** Selected project (if not deleted). */
   project: Row<"projects"> | null | undefined;
   projectId: string | null;
-  /** Проекты в меню. */
+  /** Projects shown in menu. */
   projects: readonly Row<"projects">[];
   sphereById: ReadonlyMap<string, Sphere>;
   projectSphereIds: (projectId: string) => string[];
-  /** "" — «Без проекта». */
+  /** "" — "Без проекта" (No project). */
   onChange: (projectId: string) => void;
 }) {
   return (

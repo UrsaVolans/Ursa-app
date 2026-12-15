@@ -1,5 +1,5 @@
-// Создаёт пустую базу ursa_shots на локальном Postgres, если её ещё нет. Ничего не удаляет и рабочую базу не трогает.
-// Запуск из platform/: bun compare/create-db.mjs — адрес Postgres берётся из .env (DATABASE_URL).
+// Creates an empty ursa_shots database on local Postgres if it does not exist yet. Deletes nothing and leaves the working database untouched.
+// Run from platform/: bun compare/create-db.mjs — Postgres URL is read from .env (DATABASE_URL).
 import postgres from "postgres";
 
 const base = process.env.DATABASE_URL;

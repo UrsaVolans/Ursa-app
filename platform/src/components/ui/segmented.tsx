@@ -1,5 +1,5 @@
-// Переключатель-сегмент: «Все / Задачи / Привычки», «Идея / Баг» (.seg в прототипе).
-// Выбранный сегмент — светлая подложка (в теме B — серая, токен --seg-on).
+// Segmented control: "Все / Задачи / Привычки", "Идея / Баг" (.seg in prototype).
+// Selected segment uses a light surface (gray in theme B via token --seg-on).
 import type { ReactNode } from "react";
 import { cn } from "~/lib/utils";
 
@@ -12,7 +12,7 @@ export function Segmented<T extends string>({
   onChange,
   className,
 }: {
-  /** Что выбирают — для экранного диктора */
+  /** Accessible label for screen readers describing what is being selected */
   label: string;
   options: SegmentOption<T>[];
   value: T;

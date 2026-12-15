@@ -1,8 +1,8 @@
-// Шапка «Сегодня»: месяц (тап — календарь месяца, #110), «↶ Сегодня», группировка (П5.6),
-// настройки (П5.13).
+// Today header: calendar icon and month (tap opens month calendar, #110), "↶ Сегодня" (Today), groupings (P5.6),
+// settings (P5.13).
 import { useState } from "react";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
-import { Icon } from "~/components/icons/icon";
+import { Icon, PickIcon } from "~/components/icons/icon";
 import { Round } from "~/components/ui/button";
 import {
   Menu,
@@ -15,7 +15,7 @@ import { MONTHS } from "~/lib/format";
 import type { Day } from "~/lib/dates";
 import { GROUP_MODES, type GroupMode, modeOf } from "~/lib/group-mode";
 
-/** Сумма CSS-токенов в px (для Radix alignOffset) — без «голых» чисел в коде. */
+/** Sum of CSS tokens in px (for Radix alignOffset) — avoid bare numbers in code. */
 function tokenSumPx(a: string, b: string): number {
   if (typeof document === "undefined") return 0;
   const s = getComputedStyle(document.documentElement);
@@ -41,7 +41,7 @@ export function TodayHeader({
 }) {
   const month = MONTHS[Number(selected.slice(5, 7)) - 1];
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // Сдвиг к шестерёнке: btn-l + sp-5. Ставим при открытии меню (не в effect).
+  // Offset toward gear button: btn-l + sp-5. Updated when opening the menu (not in an effect).
   const [alignToGear, setAlignToGear] = useState(0);
   const current = modeOf(mode);
 
@@ -55,6 +55,7 @@ export function TodayHeader({
           aria-expanded={calendarOpen}
           onClick={onOpenCalendar}
         >
+          <PickIcon name="calendar" size={24} stroke={2} />
           {month}
         </button>
       </h1>
@@ -74,8 +75,8 @@ export function TodayHeader({
           </Round>
         </MenuTrigger>
         {/*
-          align=end → правый край по кнопке режима. Отрицательный offset двигает меню
-          вправо к шестерёнке (прототип .modepop right:0) → x 100–370 при ширине 390.
+          align=end aligns right edge to mode button. Negative offset shifts the menu
+          right toward the gear button (prototype .modepop right:0) → x 100–370 at 390 px width.
         */}
         <MenuContent label="Группировка дел" alignOffset={-alignToGear}>
           <MenuRadioGroup value={mode} onValueChange={(v) => onModeChange(v as GroupMode)}>

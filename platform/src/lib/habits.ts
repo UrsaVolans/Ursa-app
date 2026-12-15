@@ -1,5 +1,5 @@
-// Логика привычек (11.1–11.4): типы, срок, отметки, прогресс, подписи, архив,
-// страница привычки (клетки тепловой карты, серия, «N из M дней»). Образец — app/js/habits.js.
+// Habit logic (11.1–11.4): types, range, marks, progress, labels, archive, and
+// habit page (heat-map cells, streak, "N of M days"). Based on app/js/habits.js.
 import { addDays, type Day, dayOf, monthOf, timeOf, today, weekday, weekStart } from "./dates";
 import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format";
 import { SPHERE_COLORS } from "./spheres";
@@ -26,7 +26,7 @@ export const HABIT_GOALS: Record<HabitKind, number> = {
   amount: 10,
 };
 
-/** Шаг тапа по умолчанию; у «по количеству» без шага — ручной ввод. */
+/** Default tap step; count habits without a step prompt manual input. */
 export const HABIT_STEPS: Partial<Record<HabitKind, number>> = {
   time: 15,
   count: 1,
@@ -112,7 +112,7 @@ export const habitMarkOf = (
 
 export const habitWeekday = weekday;
 
-/** День Урсы из ISO-метки (как habitDayOf в прототипе). */
+/** Ursa day from ISO timestamp (matches habitDayOf in prototype). */
 export function habitDayOf(iso: string | Date | null | undefined): Day | "" {
   if (!iso) return "";
   try {
@@ -137,9 +137,9 @@ export function habitStart(
 }
 
 /**
- * День старта, который шторка пишет при сохранении (#305). У привычки без него (из прототипа,
- * из файла) — тот же старт, что видят экраны (habitStart), а не «сегодня»: иначе она пропадёт
- * из прошлых дней. Новая привычка — день, на который её создают.
+ * Start date written by the sheet on save (#305). Legacy habits without startDate (from prototype
+ * or snapshot import) keep the start visible on screen (habitStart) instead of "today", otherwise
+ * they vanish from past days. New habits take the day they are created on.
  */
 export function habitStartToSave(
   editing: Pick<HabitRecord, "startDate" | "createdAt" | "id"> | null | undefined,
@@ -153,9 +153,9 @@ export function habitStartToSave(
 export const habitEnd = (h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">): Day | "" =>
   h.archived ? h.endDate || habitDayOf(h.updatedAt) : "";
 
-/** Поля архива при сохранении — шторка («В архив») и «Вернуть» в «Все привычки» (11.3).
- * В архив — привычка видна по сегодня включительно, но не раньше дня старта;
- * уже архивная хранит свой последний день; из архива — конца нет. */
+/** Archive fields on save — sheet ("В архив") and "Вернуть" (Restore) in All habits (11.3).
+ * Archiving keeps the habit visible through today inclusive (not earlier than startDate);
+ * already archived habits keep their endDate; restoring clears endDate. */
 export function habitArchiveFields(
   h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt"> | null | undefined,
   archived: boolean,
@@ -234,7 +234,7 @@ export function habitWeek(day: Day): Day[] {
   return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
 }
 
-/** Прогресс дня для полоски недели: null — день не по расписанию. */
+/** Day progress for the week strip: null when day is unscheduled. */
 export function habitDayPercent(
   h: HabitRecord,
   d: Day,
@@ -258,7 +258,7 @@ export function nextHabitColor(habits: readonly HabitRecord[]): string {
   );
 }
 
-/** Привычки проекта (не удалённые; архивные — по желанию). */
+/** Habits belonging to a project (non-deleted; archived optional). */
 export function projectHabits(
   habits: readonly HabitRecord[],
   projectId: string,
@@ -269,7 +269,7 @@ export function projectHabits(
   );
 }
 
-/** «Все привычки» (11.3): активные — по порядку; архив — сначала недавно законченные. */
+/** "Все привычки" (All habits, 11.3): active in order; archived sorted most recently ended first. */
 export function habitListGroups(habits: readonly HabitRecord[]): {
   active: HabitRecord[];
   archived: HabitRecord[];
@@ -281,7 +281,7 @@ export function habitListGroups(habits: readonly HabitRecord[]): {
   };
 }
 
-/** Дни недели: «каждый день», «по будням», «по выходным», «пн, ср, пт». */
+/** Weekdays summary: "каждый день", "по будням", "по выходным", "пн, ср, пт". */
 export function habitDaysText(days: readonly number[] | null | undefined): string {
   const list = [...new Set(days ?? [])].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
   if (!list.length || list.length === 7) return "каждый день";
@@ -291,7 +291,7 @@ export function habitDaysText(days: readonly number[] | null | undefined): strin
   return list.map((d) => WEEKDAYS_SHORT[d]).join(", ");
 }
 
-/** Цель на день: «8 раз», «30м», «10 км»; у «бросить» — «не больше 3 раз»; у да/нет — пусто. */
+/** Daily goal summary: "8 раз", "30м", "10 км"; quit "не больше 3 раз"; empty for yes/no. */
 export function habitGoalText(h: Pick<HabitRecord, "kind" | "dir" | "goal" | "unit">): string {
   if (h.kind === "yesno") return "";
   const g = h.goal || 0;
@@ -306,7 +306,7 @@ export function habitGoalText(h: Pick<HabitRecord, "kind" | "dir" | "goal" | "un
   return quit ? `не больше ${v}` : v;
 }
 
-/** Подпись строки в «Все привычки»: «8 раз · по будням», «Бросить · каждый день». */
+/** Row subtitle in All habits: "8 раз · по будням", "Бросить · каждый день". */
 export function habitPlanText(
   h: Pick<HabitRecord, "kind" | "dir" | "goal" | "unit" | "weekdays">,
 ): string {
@@ -316,7 +316,7 @@ export function habitPlanText(
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Подпись архивной привычки: «Закончена 5 дек.». */
+/** Subtitle for an archived habit: "Закончена 5 дек.". */
 export function habitArchivedText(
   h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">,
 ): string {
@@ -324,19 +324,19 @@ export function habitArchivedText(
   return end ? `Закончена ${dayLabelShort(end)}` : "В архиве";
 }
 
-// ── Страница привычки (11.4): клетки тепловой карты, серия, «N из M дней» ──
+// ── Habit page (11.4): heat-map cells, streak, "N of M days" ──
 
 type Marks = ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
 
-/** Клетка тепловой карты.
- * off — день не по расписанию или вне срока привычки (нейтральная клетка);
- * future — по расписанию, но ещё не наступил;
- * slip — срыв у «бросить» (пустая клетка с отметкой);
- * fill — доля дневной цели 0…1. У «бросить» прошедший день без срыва — 1,
- * сегодня без срыва — 0: день ещё не прожит (как полоска недели на карточке). */
+/** Heat-map cell state:
+ * off — unscheduled or outside habit date range (neutral cell);
+ * future — scheduled day that has not arrived yet;
+ * slip — quit habit slip (hollow cell with mark);
+ * fill — daily goal fraction 0…1. For quit habits, past day without slip is 1,
+ * while today without slip is 0 because the day is still in progress (matches card week bar). */
 export type HabitCell = { state: "off" | "future" | "slip" | "fill"; share: number };
 
-/** Отметки один раз: список — для срока (habitOnDay), словарь — для поиска по дню. */
+/** Index marks once: array for range checks (habitOnDay) and map for per-day lookups. */
 function marksBoth(marks: Marks): { list: readonly HabitMarkRecord[]; map: Marks } {
   if (Array.isArray(marks)) {
     const list = marks as readonly HabitMarkRecord[];
@@ -372,7 +372,7 @@ export function habitCell(
   return cellOf(h, day, list, map, todayDay);
 }
 
-/** Клетки сразу для многих дней (год, месяцы): отметки разбираются один раз. */
+/** Build cells across many days at once (year, months): marks are indexed once. */
 export function habitCellMap(
   h: HabitRecord,
   days: readonly Day[],
@@ -383,18 +383,18 @@ export function habitCellMap(
   return new Map(days.map((d) => [d, cellOf(h, d, list, map, todayDay)]));
 }
 
-/** День засчитан: цель дня набрана (у «бросить» — прожит без срыва). */
+/** Whether a day counts as achieved: goal reached (or clean day for quit habits). */
 export const habitCellDone = (c: HabitCell): boolean => c.state === "fill" && c.share >= 1;
 
-/** Насколько залить клетку цветом привычки, %: пусто — 0, цель — 100,
- * часть цели — от 25 до 75, чтобы даже маленький шаг был виден. */
+/** Cell color fill percentage: empty = 0, goal reached = 100,
+ * partial progress scales between 25 and 75 so small progress remains visible. */
 export function heatPercent(c: HabitCell): number {
   if (c.state !== "fill" || c.share <= 0) return 0;
   if (c.share >= 1) return 100;
   return Math.round(25 + c.share * 50);
 }
 
-/** Первый день привычки для подсчётов: старт, иначе самая ранняя отметка, иначе сегодня. */
+/** First day of a habit for stats: startDate, else earliest mark, else today. */
 function firstDay(h: HabitRecord, list: readonly HabitMarkRecord[], todayDay: Day): Day {
   const start = habitStart(h, list);
   if (start) return start;
@@ -405,9 +405,9 @@ function firstDay(h: HabitRecord, list: readonly HabitMarkRecord[], todayDay: Da
 
 export type HabitStreak = { current: number; best: number };
 
-/** Серия: дни подряд, когда цель набрана (у «бросить» — без срыва).
- * Дни не по расписанию серию не рвут и не считаются. Сегодня, пока цель не набрана,
- * тоже не рвёт серию — рвёт только срыв. */
+/** Streak: consecutive achieved days (or clean days for quit habits).
+ * Unscheduled days neither count nor break streaks. Incomplete today leaves the streak intact —
+ * only a break or slip ends it. */
 export function habitStreak(h: HabitRecord, marks: Marks, todayDay: Day = today()): HabitStreak {
   const { list, map } = marksBoth(marks);
   const start = firstDay(h, list, todayDay);
@@ -428,8 +428,8 @@ export function habitStreak(h: HabitRecord, marks: Marks, todayDay: Day = today(
 
 export type HabitPeriod = { done: number; total: number };
 
-/** «N из M дней» за период: M — дни по расписанию в сроке привычки (и будущие тоже),
- * N — засчитанные из них. */
+/** "N of M days" for a range: M = scheduled days within habit bounds (including future days),
+ * N = achieved days among them. */
 export function habitPeriod(
   h: HabitRecord,
   from: Day,
@@ -449,27 +449,27 @@ export function habitPeriod(
   return { done, total };
 }
 
-/** Календарная неделя (с понедельника) дня. */
+/** Calendar week (Monday-start) containing the given day. */
 export const habitWeekPeriod = (h: HabitRecord, marks: Marks, todayDay: Day = today()) =>
   habitPeriod(h, weekStart(todayDay), addDays(weekStart(todayDay), 6), marks, todayDay);
 
-/** Календарный месяц дня. */
+/** Calendar month of the given day. */
 export function habitMonthPeriod(h: HabitRecord, marks: Marks, todayDay: Day = today()) {
   const days = monthDays(monthOf(todayDay));
   return habitPeriod(h, days[0]!, days.at(-1)!, marks, todayDay);
 }
 
-/** Следующий месяц: «2026-12» → «2027-01». */
+/** Next month: "2026-12" → "2027-01". */
 export const nextMonth = (month: string): string => addDays(`${month}-28`, 4).slice(0, 7);
 
-/** Все дни месяца «2026-12» по порядку. */
+/** All days in month "2026-12" in order. */
 export function monthDays(month: string): Day[] {
   const days: Day[] = [];
   for (let d = `${month}-01`; monthOf(d) === month; d = addDays(d, 1)) days.push(d);
   return days;
 }
 
-/** Месяцы для листания: от месяца старта привычки до текущего (если старт впереди — до него). */
+/** Months available for paging: from start month through current month (or start month if future). */
 export function habitMonths(h: HabitRecord, marks: Marks, todayDay: Day = today()): string[] {
   const { list } = marksBoth(marks);
   const start = monthOf(firstDay(h, list, todayDay));
@@ -480,7 +480,7 @@ export function habitMonths(h: HabitRecord, marks: Marks, todayDay: Day = today(
   return months;
 }
 
-/** Год как у GitHub: понедельники недель-столбцов, последняя — неделя сегодняшнего дня. */
+/** GitHub-style year grid: Monday dates of week columns ending on current week. */
 export function heatYearWeeks(todayDay: Day = today(), weeks = 53): Day[] {
   const last = weekStart(todayDay);
   return Array.from({ length: weeks }, (_, i) => addDays(last, (i - weeks + 1) * 7));
@@ -488,12 +488,12 @@ export function heatYearWeeks(todayDay: Day = today(), weeks = 53): Day[] {
 
 const DAYS_FORMS = ["день", "дня", "дней"] as const;
 
-/** «12 дней подряд · рекорд 31»; у «бросить» — «12 дней без срыва · рекорд 31». */
+/** "12 дней подряд · рекорд 31"; quit: "12 дней без срыва · рекорд 31". */
 export function streakText(s: HabitStreak, dir: HabitDir): string {
   const what = dir === "quit" ? "без срыва" : "подряд";
   return `${s.current} ${plural(s.current, DAYS_FORMS)} ${what} · рекорд ${s.best}`;
 }
 
-/** «5 из 7 дней», «20 из 31 дня». */
+/** "5 из 7 дней", "20 из 31 дня". */
 export const periodText = (p: HabitPeriod): string =>
   `${p.done} из ${p.total} ${plural(p.total, ["дня", "дней", "дней"])}`;

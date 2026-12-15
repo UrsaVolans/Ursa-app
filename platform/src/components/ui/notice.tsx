@@ -1,5 +1,5 @@
-// Плашка с предупреждением сверху экрана (.notice в прототипе): «Облако не ответило…».
-// Прилипает к верху при прокрутке.
+// Warning notice banner at the top of the screen (.notice in prototype), e.g. "Облако не ответило…".
+// Sticks to the top on scroll.
 import type { ComponentProps } from "react";
 import { cn } from "~/lib/utils";
 

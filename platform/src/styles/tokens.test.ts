@@ -1,5 +1,5 @@
-// Токены новой версии совпадают с прототипом один в один — в каждой из трёх тем.
-// Прототип (app/css/base.css) только читаем.
+// Tokens in the new version match the prototype 1:1 across all three themes.
+// The prototype (app/css/base.css) is read-only.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +10,7 @@ const ours = readFileSync(join(here, "tokens.css"), "utf8");
 
 type Vars = Record<string, string>;
 
-// Убираем комментарии, пробелы, регистр, «.30» → «0.3» — сравниваем смысл, а не запись.
+// Strip comments, whitespace, case, ".30" → "0.3" — compare meaning, not formatting.
 function norm(v: string): string {
   return v
     .replace(/\s+/g, "")
@@ -42,12 +42,12 @@ const oursSkin = (s: string) =>
     ? block(ours, /:root,\s*\[data-skin="B"\]/)
     : block(ours, new RegExp(`\\[data-skin="${s}"\\]`));
 
-// Шрифт тот же Manrope, но теперь он лежит в самом приложении («Manrope Variable»), а не у Google.
+// Same Manrope font, now bundled in the app ("Manrope Variable") rather than loaded from Google.
 const DIFFERENT_ON_PURPOSE = new Set(["--font"]);
 
-describe("токены = прототип", () => {
+describe("tokens = prototype", () => {
   for (const s of skins) {
-    test(`тема ${s}`, () => {
+    test(`theme ${s}`, () => {
       const want = { ...protoRoot, ...protoSkin(s) };
       const got = { ...oursRoot, ...oursSkin(s) };
       const diff: string[] = [];
@@ -59,15 +59,15 @@ describe("токены = прототип", () => {
     });
   }
 
-  test("цвета сфер = палитра прототипа", () => {
+  test("sphere colors = prototype palette", () => {
     const js = readFileSync(join(here, "../../../app/js/spheres.js"), "utf8");
     const palette = [...js.match(/const COLORS = \[([^\]]+)\]/)![1]!.matchAll(/#[0-9A-Fa-f]{6}/g)];
     palette.forEach((m, i) => expect(oursRoot[`--sphere-${i + 1}`]).toBe(m[0].toLowerCase()));
   });
 });
 
-// Имя цвета не должно совпадать с именем размера текста: иначе text-input станет цветом.
-test("имена цветов и размеров текста не пересекаются", () => {
+// A color name must not collide with a text size name: otherwise text-input becomes a color.
+test("color names and text size names do not overlap", () => {
   const app = readFileSync(join(here, "app.css"), "utf8");
   const names = (ns: string) =>
     new Set([...app.matchAll(new RegExp(`--${ns}-([\\w-]+):`, "g"))].map((m) => m[1]!));

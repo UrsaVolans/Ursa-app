@@ -7,26 +7,26 @@ import {
   unsignedAuthorizeQuery,
 } from "./agent-access";
 
-describe("режимы доступа агента", () => {
-  test("без права читать доступа нет", () => {
+describe("agent access modes", () => {
+  test("no access without read permission", () => {
     expect(modeOf([])).toBeUndefined();
     expect(modeOf(["ursa:write"])).toBeUndefined();
     expect(modeOf(["ursa:read", "offline_access"])).toBe("read");
     expect(modeOf(["ursa:read", "ursa:write"])).toBe("write");
   });
 
-  test("«только читать» не выдаёт права менять", () => {
+  test("read-only does not grant write permission", () => {
     expect(scopesFor("read", REQUESTED_SCOPES)).toEqual(["ursa:read", "offline_access"]);
     expect(scopesFor("write", REQUESTED_SCOPES)).toEqual([...REQUESTED_SCOPES]);
   });
 
-  test("предлагаем только то, что агент попросил", () => {
+  test("offers only what the agent requested", () => {
     expect(offeredModes(REQUESTED_SCOPES)).toEqual(["read", "write"]);
     expect(offeredModes(["ursa:read"])).toEqual(["read"]);
     expect(offeredModes(["openid"])).toEqual([]);
   });
 
-  test("запрос после входа — без подписи и без prompt=login", () => {
+  test("post-login query strips signature and prompt=login", () => {
     const query = unsignedAuthorizeQuery("?client_id=a&state=s&exp=1&sig=x&ba_iat=2&prompt=login");
     expect(query).toBe("client_id=a&state=s");
     expect(unsignedAuthorizeQuery("?client_id=a&prompt=login+consent")).toBe(

@@ -1,4 +1,4 @@
-// П5.5 / #193: шторка дела — создать, править, удалить; календарь «С датой» (#94).
+// P5.5 / #193: task sheet — create, edit, delete; date picker calendar (#94).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { fmtMin } from "../src/lib/format";
@@ -33,8 +33,8 @@ afterAll(async () => {
   await browser?.close();
 });
 
-// Ждём всю шторку, а не только форму: форма пропадает сразу, затемнение — через 0,25 с,
-// сама шторка — через 0,32 с. Тап в этот зазор проверяет отдельный тест (#277).
+// Wait for the entire sheet rather than only the form: form disappears immediately, backdrop after 0.25 s,
+// and sheet itself after 0.32 s. Tapping in that gap is covered by a dedicated test (#277).
 async function sheetClosed() {
   await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 }
@@ -47,7 +47,7 @@ async function openCard(title: string) {
   return wrap;
 }
 
-test("создать дело из «Добавить задачу»", async () => {
+test("create task from Add task", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
@@ -58,7 +58,7 @@ test("создать дело из «Добавить задачу»", async () 
   await page.getByText("Выдуманная прополка").first().waitFor();
 }, 45_000);
 
-test("«Когда»: у выбранного чипа отступ как у остальных, название не жирное (#294)", async () => {
+test("When: selected chip has same padding as others, title is not bold (#294)", async () => {
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
   const ed = page.locator('[data-slot="task-ed"]');
   await ed.waitFor();
@@ -77,20 +77,20 @@ test("«Когда»: у выбранного чипа отступ как у о
     };
   });
   expect(m.pressed).toBe("true");
-  // В прототипе .chips .chip.icchip (padding --sp-5) сильнее .icchip[aria-pressed] — «Сегодня» 106,9 px, не 118,9.
+  // In prototype .chips .chip.icchip (padding --sp-5) overrides .icchip[aria-pressed] — "Сегодня" is 106.9 px, not 118.9.
   expect(m.pad).toBe(m.sp5);
   expect(Math.abs(m.gap - m.sp4)).toBeLessThan(0.5);
-  // В прототипе .field { font: inherit } перебивает .tt-in { font-weight: 600 }.
+  // In prototype .field { font: inherit } overrides .tt-in { font-weight: 600 }.
   expect(m.title).toBe("400");
   await page.keyboard.press("Escape");
   await sheetClosed();
 }, 45_000);
 
-test("тап по «Добавить задачу», пока прошлая шторка уезжает: новая не закрывается (#277)", async () => {
+test("tap Add task while previous sheet is closing: new sheet stays open (#277)", async () => {
   await openCard("Полить рассаду");
-  // Зазор, когда затемнения уже нет, а шторка ещё уезжает, — 0,07 с, и тяжёлая отрисовка
-  // его то открывает, то склеивает. Поэтому останавливаем шторку в самом конце закрытия
-  // (0,3 с из 0,32): она уже внизу, но ещё на странице, и тап точно попадает в зазор.
+  // Gap when backdrop is gone while sheet is still sliding out is 0.07 s, and heavy rendering
+  // either opens or coalesces it. Freeze the sheet near the end of closing (0.3 s of 0.32):
+  // already at the bottom, still in DOM, so the tap reliably hits the gap.
   const freeze = await page.addStyleTag({
     content:
       '[data-slot="sheet"][data-state="closed"] { animation-delay: -0.3s; animation-play-state: paused; }',
@@ -99,7 +99,7 @@ test("тап по «Добавить задачу», пока прошлая ш�
   await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
-  await page.waitForTimeout(600); // дольше, чем уезжает шторка
+  await page.waitForTimeout(600); // longer than sheet close animation
   const opened = await page.locator('[data-slot="task-ed"]').count();
   await freeze.evaluate((el) => (el as HTMLStyleElement).remove());
   expect(opened).toBe(1);
@@ -107,22 +107,22 @@ test("тап по «Добавить задачу», пока прошлая ш�
   await sheetClosed();
 }, 45_000);
 
-test("заметка новой шторки: фокус не прыгает в название (#273)", async () => {
+test("new sheet note: focus does not jump to title (#273)", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
   const note = page.getByPlaceholder("Заметка — ссылка, подробности…");
-  await page.waitForTimeout(500); // первый фокус в название уже случился
+  await page.waitForTimeout(500); // initial focus in title already occurred
   await note.tap();
   await note.pressSequentially("выдуманная заметка", { delay: 40 });
-  await page.waitForTimeout(500); // дольше задержки первого фокуса
+  await page.waitForTimeout(500); // longer than initial focus delay
   expect(await note.evaluate((el) => el === document.activeElement)).toBe(true);
   expect(await note.inputValue()).toBe("выдуманная заметка");
   await page.keyboard.press("Escape");
   await sheetClosed();
 }, 45_000);
 
-test("править время −15м/+15м в шторке и сохранить", async () => {
+test("adjust time −15m/+15m in sheet and save", async () => {
   const wrap = await openCard("Полить рассаду");
   expect(await page.getByRole("button", { name: /Затрачено/ }).textContent()).toContain(fmtMin(30));
   await page.getByRole("button", { name: "+15м" }).tap();
@@ -139,7 +139,7 @@ test("править время −15м/+15м в шторке и сохрани�
   expect(await wrap.locator('[data-slot="tm"]').textContent()).toBe(fmtMin(45));
 }, 45_000);
 
-test("ручной ввод времени: под «ч / мин» отступ как в прототипе (#295)", async () => {
+test("manual time input: spacing under h / min matches prototype (#295)", async () => {
   await openCard("Полить рассаду");
   await page.getByRole("button", { name: /Затрачено/ }).tap();
   const row = page.locator('[data-slot="ttime"]');
@@ -155,7 +155,7 @@ test("ручной ввод времени: под «ч / мин» отступ 
       gap: el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
     };
   });
-  // .hm в прототипе: padding --sp-2 сверху, --sp-3 снизу, без внешнего отступа — иначе шторка выше на 4 px.
+  // .hm in prototype: padding --sp-2 top, --sp-3 bottom, no outer margin — otherwise sheet is 4 px taller.
   expect(m.padTop).toBe(m.sp2);
   expect(m.padBottom).toBe(m.sp3);
   expect(m.marginBottom).toBe("0px");
@@ -164,8 +164,8 @@ test("ручной ввод времени: под «ч / мин» отступ 
   await sheetClosed();
 }, 45_000);
 
-test("календарь «С датой»: поле есть и showPicker доступен (#94)", async () => {
-  // Карточка утром — не кнопка «добавить» вечером под нижней панелью (замечание Халти).
+test("With date picker: input exists and showPicker is available (#94)", async () => {
+  // Morning card — not an evening add button sitting under the bottom bar (review remark).
   await openCard("Полить рассаду");
   const input = page.locator('[data-slot="date-input"]');
   expect(await input.count()).toBe(1);
@@ -180,7 +180,7 @@ test("календарь «С датой»: поле есть и showPicker до
   await sheetClosed();
 }, 45_000);
 
-test("удалить дело из меню «…»", async () => {
+test("delete task from … menu", async () => {
   await openCard("Выдуманная прополка");
   await page
     .locator('[data-slot="task-ed"]')
@@ -191,6 +191,6 @@ test("удалить дело из меню «…»", async () => {
   await page.waitForFunction(() => !document.body.innerText.includes("Выдуманная прополка"));
 }, 45_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });

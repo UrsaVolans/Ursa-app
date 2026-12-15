@@ -1,62 +1,97 @@
-/* Тема D «Текст на стекле» (Variant 2). Макет: Penpot «Ursa - start screen», страница Today,
-   рамки Variant 2; спек — docs/design-system.md, раздел «Тема D». Включается темой D в настройках
-   (<html data-skin="D">). В темах A–C этот файл ничего не меняет.
-   Значения — только токены (--frost-*, tokens.css). Слой не задан нарочно: правила без слоя
-   сильнее утилит Tailwind (bg-card, shadow-lift).
+/* Theme D "Text on glass" (Variant 2). Mockup: Penpot "Ursa - start screen", Today page,
+   Variant 2 frames; spec: docs/design-system.md, "Theme D" section. Enabled by theme D in settings
+   (<html data-skin="D">). In themes A–C this file changes nothing.
+   Values use tokens only (--frost-*, tokens.css). No layer is declared intentionally: unlayered rules
+   take precedence over Tailwind utilities (bg-card, shadow-lift).
 
-   Опоры (их же берут функции Variant 2: сводка, таймер, карточки проектов):
-   - [data-slot="sky"]   — часть экрана на ночном небе (шапка, полоса дней). Небо — её ::before:
-                           от верха экрана до верхнего края панели, внизу короткий переход;
-   - [data-slot="panel"] — одно стекло во всю ширину экрана, скругление сверху; на нём строки
-                           дел и привычек без карточек, с тонкими разделителями;
-   - .glass              — лёгкое стекло (плитки сводки, кнопки на панели);
-   - .glass-pop          — плотное стекло поверх панели (меню, поповеры, пилюля таймера).
-   Стекло — настоящий backdrop-filter с -webkit- для iPhone. Размытие только у крупных частей
-   (панель, нижняя панель, кнопки на небе, плотное стекло), у строк его нет — длинный список
-   и перетаскивание не тормозят. Где backdrop-filter нет — заливка плотнее. */
+   Anchors (also used by Variant 2 features: summary, timer, project cards):
+   - [data-slot="sky"]   — part of the screen directly over the night sky (header, day strip): white text
+                           and transparent buttons. The sky itself is the whole-screen background, layered on data-slot="app";
+   - [data-slot="panel"] — a single glass surface (on the project screen: [data-panel] on pjbody) spanning full screen width, rounded top corners; holds
+                           task and habit rows without cards, with thin dividers;
+   - .glass              — light glass (summary tiles, buttons on the panel);
+   - .glass-pop          — dense glass above the panel (menus, popovers, timer pill).
+   Glass uses real backdrop-filter with -webkit- for iPhone. Blur is only on large areas
+   (panel, bottom bar, buttons on sky, dense glass); rows have none so long lists
+   and dragging stay smooth. Where backdrop-filter is unsupported, fill is denser. */
 
-/* ── Фон и каркас ─────────────────────────────────────────────────────── */
+/* ── Background and shell ──────────────────────────────────────────────── */
 [data-skin="D"] body {
   background: var(--frost-bg);
   background-attachment: fixed;
 }
-/* Панель тянется до низа экрана во всех темах: «Сегодня» на высоту окна (summary.css) */
+/* Below sky — the sky color itself. Hidden under gradient, yet iPhone uses page background
+   to tint the status bar: without it, a white haze and black clock appear over the sky (#387) */
+[data-skin="D"] body:has([data-slot="panel"], [data-panel]) {
+  background-color: var(--frost-sky-tint);
+}
+/* Screens with panel: panel stretches to the bottom of the screen even with few tasks */
+[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) > [data-slot="view"],
+[data-skin="D"] [data-slot="view"] > section:has(> :is([data-slot="panel"], [data-panel])) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
 
-/* ── Небо ─────────────────────────────────────────────────────────────── */
+/* Section enter transition with panel: opacity animates on header and panel separately rather than
+   the whole section (otherwise glass cannot see the sky and renders unblurred, #387).
+   Shift uses the translate property: panel transform is reserved for the summary pull-down */
+[data-skin="D"] [data-slot="view"][data-enter]:has([data-slot="panel"], [data-panel]) {
+  animation: none;
+}
+[data-skin="D"]
+  [data-slot="view"][data-enter]
+  :is([data-slot="sky"], [data-slot="panel"], [data-panel]) {
+  animation: glass-enter 0.25s ease;
+}
+@keyframes glass-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--enter-shift);
+  }
+}
+
+/* Sky — full-screen image behind all screens with a panel. Layered via position: fixed:
+   iPhone does not support background-attachment: fixed. */
+[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel]))::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Extra margin for status-bar height: image reaches the very bottom even if iPhone
+     underestimates screen height (#387) */
+  height: calc(100lvh + env(safe-area-inset-top));
+  /* Portrait 9:16 sky. `center` keeps the aurora in frame on a wide window; on a phone the
+     image already covers the full height, so the vertical anchor does not crop it. */
+  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
+  pointer-events: none;
+}
+
+/* ── Sky ──────────────────────────────────────────────────────────────── */
 [data-skin="D"] [data-slot="sky"] {
   position: relative;
   color: var(--frost-on-sky-ink);
 }
-[data-skin="D"] [data-slot="sky"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  width: 100vw;
-  margin-left: -50vw;
-  /* От верха экрана (над колонкой — её отступ и вырез) */
-  top: calc(-1 * (env(safe-area-inset-top) + var(--sp-8)));
-  /* До верхнего края фильтра на панели: ручка шторки сверху панели + половина перехода */
-  bottom: calc(-1 * (var(--sp-8) + var(--frost-sky-fade) / 2));
-  /* Картинка по ширине экрана, низом к фильтру; выше картинки — цвет неба */
-  background: var(--frost-sky-img) center bottom / 100% auto no-repeat var(--frost-sky-tint);
-  -webkit-mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
-  mask-image: linear-gradient(to top, transparent, black var(--frost-sky-fade));
-  pointer-events: none;
-}
 [data-skin="D"] [data-slot="sky"] h1 {
   color: var(--frost-on-sky-ink);
 }
-/* Круглые кнопки на небе — прозрачное стекло */
+/* Round buttons on sky — transparent glass */
 [data-skin="D"] [data-slot="sky"] [data-slot="round"] {
   background: var(--frost-on-sky);
   border: 1px solid var(--frost-on-sky-edge);
   color: var(--frost-on-sky-ink);
   box-shadow: none;
-  backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
 }
-/* Полоса дней на небе */
+/* Day strip on sky */
 [data-skin="D"] [data-slot="sky"] [data-slot="days"] .day {
   color: var(--frost-on-sky-ink2);
 }
@@ -79,102 +114,151 @@
   background: var(--frost-on-sky-ink);
 }
 
-/* ── Панель: одно стекло во всю ширину ────────────────────────────────── */
-[data-skin="D"] [data-slot="panel"] {
+/* Calendar slides over Today: same sky, months sit on glass like the panel */
+[data-skin="D"] [data-slot="cal"] {
+  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="cal-wd"] {
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="D"] [data-slot="cal"] [data-slot="cal-scroll"] {
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--frost-full-fill);
+  border: 1px solid var(--frost-full-edge);
+  border-bottom: 0;
+  box-shadow: var(--frost-full-card);
+  -webkit-backdrop-filter: var(--frost-full-glass);
+  backdrop-filter: var(--frost-full-glass);
+  --gray-soft: var(--frost-track);
+  /* Future day numbers on glass over image — darker so they stay legible */
+  --ink3: var(--ink2);
+}
+
+/* ── Panel: single full-width glass surface ────────────────────────────── */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) {
   position: relative;
   flex: 1;
-  /* Во всю ширину колонки: колонка на телефоне — весь экран. Сверху — ручка шторки,
-     место под нижнюю панель — внизу списка (today-scroll, summary.css) */
+  /* Full column width: on phones the column is the full screen. Top has the pull-down handle,
+     space for the bottom bar is at the bottom of the list (today-scroll, summary.css) */
   margin: 0 calc(-1 * var(--sp-8));
-  padding: 0 var(--sp-4);
+  padding: var(--sp-6) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
   border-radius: var(--r-l) var(--r-l) 0 0;
-  background: var(--frost-fill);
-  border: 1px solid var(--frost-edge);
+  background: var(--frost-full-fill);
+  border: 1px solid var(--frost-full-edge);
   border-bottom: 0;
-  box-shadow: var(--frost-card);
-  backdrop-filter: var(--nav-glass);
-  -webkit-backdrop-filter: var(--nav-glass);
+  box-shadow: var(--frost-full-card);
+  -webkit-backdrop-filter: var(--frost-full-glass);
+  backdrop-filter: var(--frost-full-glass);
+  /* White cards and tiles inside the panel become light glass; grey surfaces become tracks */
+  --card: var(--frost-fill);
+  --edge: var(--frost-edge);
+  --sh: var(--frost-card);
+  --sh-lift: 0 0 0 transparent;
+  --gray-soft: var(--frost-track);
+  --seg-on: var(--frost-selected);
+  --note: var(--frost-fill);
 }
-/* Вариант «картинка на весь фон» (Настройки → «Фон «Сегодня» в теме D», src/lib/variants.ts).
-   Картинка — отдельным слоем position: fixed: background-attachment: fixed iPhone не умеет.
-   :where() не поднимает вес правила, поэтому запасной вид внизу файла по-прежнему сильнее. */
-[data-skin="D"] body:has([data-slot="today-screen"][data-back="full"])::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100lvh;
-  background: var(--frost-sky-img) center top / cover no-repeat var(--frost-sky-tint);
-  pointer-events: none;
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) > :first-child {
+  margin-top: 0;
 }
-[data-skin="D"] [data-slot="today-screen"][data-back="full"] [data-slot="sky"]::before {
+/* While timer is running (timer.css), space for the pill is at the bottom of the panel */
+html[data-timing][data-skin="D"] :is([data-slot="panel"], [data-panel]) {
+  padding-bottom: calc(
+    env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
+  );
+}
+/* Project cover is 100% wide — combined with panel padding it overflowed the edge */
+[data-skin="D"] [data-panel] > [data-slot="pjcover"] {
+  width: auto;
+}
+/* Sphere color halo over the night sky looked like a rectangle — omitted in theme D */
+[data-skin="D"] [data-sphere-screen]::before {
   display: none;
 }
-[data-skin="D"] :where([data-slot="today-screen"][data-back="full"]) [data-slot="panel"] {
-  background: var(--frost-full-fill);
-  border-color: var(--frost-full-edge);
-  box-shadow: var(--frost-full-card);
-  backdrop-filter: var(--frost-full-glass);
-  -webkit-backdrop-filter: var(--frost-full-glass);
+/* Today: pull-down handle at the top, bottom spacing on the list (today-scroll, summary.css) */
+[data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"],
+html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"] {
+  padding-top: 0;
+  padding-bottom: 0;
 }
-/* «Картинка на фоне»: заголовок открытой сводки лежит прямо на тёмном небе */
-[data-skin="D"] [data-slot="today-screen"][data-back="full"] [data-slot="sum-head"] :is(h2, small) {
+/* "Add…" on glass over the image — darker */
+[data-skin="D"] [data-slot="app"] [data-slot="add"] {
+  color: var(--ink2);
+}
+/* Open summary heading and caption under the wheel sit directly on the dark sky */
+[data-skin="D"] [data-slot="app"] [data-slot="sum-head"] :is(h2, small),
+[data-skin="D"] [data-slot="app"] [data-slot="wheel-picked"] {
   color: var(--frost-on-sky-ink);
 }
-/* Ручка шторки — вместо отступа панели сверху; список — до краёв стекла (тени строк целы) */
+/* Pull-down handle replaces top panel padding; list spans to glass edges (row shadows stay intact) */
 [data-skin="D"] [data-slot="panel"] [data-slot="summary-grip"] {
   margin: 0;
+}
+/* Handle provides top spacing itself — same as on Today */
+[data-skin="D"] [data-slot="panel"]:has(> [data-slot="summary-grip"]) {
+  padding-top: 0;
 }
 [data-skin="D"] [data-slot="panel"] [data-slot="today-scroll"] {
   margin: 0 calc(-1 * var(--sp-4));
   padding-left: var(--sp-4);
   padding-right: var(--sp-4);
 }
-/* Внутри панели: фильтр, заголовки частей и прочее — с отступом 12 (край текста 20 от экрана) */
-[data-skin="D"] [data-slot="panel"] [data-slot="filters"],
-[data-skin="D"] [data-slot="panel"] [data-slot="parthead"],
-[data-skin="D"] [data-slot="panel"] [data-slot="nowhint"],
-[data-skin="D"] [data-slot="panel"] [data-slot="total"],
-[data-skin="D"] [data-slot="today-scroll"] > :not([data-slot="parts"]) {
+/* Inside panel: filter, part headings, etc. — 12px side inset (text edge 20px from screen) */
+[data-skin="D"] [data-slot="today-scroll"] > :not([data-slot="parts"]),
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="filters"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="total"],
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  > :not(
+    [data-slot="filters"],
+    [data-slot="parts"],
+    [data-slot="habit-list"],
+    [data-slot="summary-grip"],
+    [data-slot="today-scroll"],
+    :has([data-sphere-card])
+  ) {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
 
-/* Лёгкое стекло на панели: фильтр, «Входящие», «+» частей дня, «Все привычки».
-   Без своего размытия — под ним уже стекло панели. */
+/* Light glass on panel: filter, "Inbox", "+" on day parts, "All habits".
+   No blur of its own — the panel glass is already underneath. */
 [data-skin="D"] .glass,
-[data-skin="D"] [data-slot="panel"] [data-slot="segmented"],
-[data-skin="D"] [data-slot="panel"] [data-slot="inbox-btn"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="segmented"],
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="inbox-btn"],
 [data-skin="D"]
   [data-slot="panel"]
   [data-slot="parthead"]
   :is([data-slot="part-new"], [data-slot="part-ic"].bg-soft),
-[data-skin="D"] [data-slot="panel"] [data-slot="pill"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="pill"] {
   background: var(--frost-fill);
   border: 1px solid var(--frost-edge);
   box-shadow: var(--frost-card);
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="segmented"] [aria-pressed="true"] {
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  [data-slot="segmented"]
+  [aria-pressed="true"] {
   background: var(--frost-selected);
   box-shadow: var(--frost-card);
 }
 
-/* Плотное стекло поверх панели: меню, поповеры, пилюля таймера (функции Variant 2) */
+/* Dense glass above panel: menus, popovers, timer pill (Variant 2 features) */
 [data-skin="D"] .glass-pop {
   background: var(--frost-menu);
   border: 1px solid var(--frost-edge);
   box-shadow: var(--pop-sh);
-  backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
 }
 
-/* ── Строки вместо карточек: дела и привычки ──────────────────────────── */
-[data-skin="D"] [data-slot="panel"] [data-slot="tasks"] {
+/* ── Rows instead of cards: tasks and habits ───────────────────────────── */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tasks"] {
   gap: 0;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"] [data-slot="card"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"] [data-slot="card"] {
   padding: var(--sp-5) var(--sp-6);
   gap: var(--sp-6);
   border-radius: var(--r-m);
@@ -182,12 +266,18 @@
   background: transparent;
   box-shadow: none;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].hasnote [data-slot="card"],
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].is-drag [data-slot="card"] {
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  [data-slot="twrap"].hasnote
+  [data-slot="card"],
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  [data-slot="twrap"].is-drag
+  [data-slot="card"] {
   box-shadow: none;
 }
-/* Разделитель: от текста строки (кружок 22 + отступы), справа 12; у последней строки нет */
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"]::after {
+/* Divider: aligned from row text (22 circle + gaps), 12 on the right; omitted on last row */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]::after {
   content: "";
   position: absolute;
   left: calc(var(--sp-6) + var(--chk) + var(--sp-6));
@@ -197,22 +287,22 @@
   background: var(--frost-divider);
   pointer-events: none;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"]:last-child::after,
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].is-drag::after {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag::after {
   display: none;
 }
-/* Строку тащат — второе стекло, плотнее, вместе с заметкой; текст не сдвигается */
-[data-skin="D"] [data-slot="panel"] [data-slot="twrap"].is-drag {
+/* Dragged row — second, denser glass together with its note; text does not shift */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag {
   border-radius: var(--r-m);
   background: var(--frost-selected);
   box-shadow:
     var(--pop-sh),
     inset 0 0 0 1px var(--frost-edge);
-  backdrop-filter: var(--nav-glass);
   -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
 }
-/* Заметка дела — серым текстом под строкой, на уровне текста, без отдельной плашки */
-[data-skin="D"] [data-slot="panel"] [data-slot="tnote"] {
+/* Task note — muted grey text under the row, aligned with text, without a separate pill */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
   margin: calc(-1 * var(--sp-4)) var(--sp-6) 0 calc(var(--sp-6) + var(--chk) + var(--sp-6));
   padding: 0 0 var(--sp-5);
   border-radius: 0;
@@ -221,28 +311,28 @@
   color: var(--ink3);
 }
 
-/* Привычка: значок 22 — круг цвета привычки с белым ⟳; рамки цвета нет; неделя — тонкие полоски */
-[data-skin="D"] [data-slot="panel"] [data-slot="card"].habit-card {
-  border-color: transparent !important; /* рамка цветом привычки идёт из style={…} */
+/* Habit: 22 icon is a habit-colored circle with white ⟳; no colored border; week is thin bars */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="card"].habit-card {
+  border-color: transparent !important; /* habit-colored border comes from style={…} */
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="hic"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
   width: var(--chk);
   height: var(--chk);
   background: var(--hc);
   color: var(--white);
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="hweek"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hweek"] {
   margin-top: calc(-1 * var(--sp-4));
   flex-basis: calc(100% - var(--chk) - var(--sp-6));
   margin-left: calc(var(--chk) + var(--sp-6));
   gap: var(--sp-2);
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="hday"] {
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hday"] {
   height: var(--sp-2);
   background: var(--frost-track);
 }
 
-/* ── Образец темы D в настройках: небо сверху, стекло на пастели ───────── */
+/* ── Theme D swatch in settings: sky on top, glass on pastel ───────────── */
 [data-slot="theme-mini"][data-skin="D"] {
   background:
     linear-gradient(var(--frost-sky-tint), var(--frost-sky-tint)) top / 100% var(--sp-10) no-repeat,
@@ -254,15 +344,125 @@
   border: 1px solid var(--frost-edge);
 }
 
-/* ── Нижняя панель: пилюля из стекла, выбранный раздел — «капля» внутри ── */
+/* Sphere and habit rows in lists: same rows, divider aligned with text */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
+  position: relative;
+  padding: var(--sp-5) var(--sp-6);
+  border-radius: var(--r-m);
+  border: 1px solid transparent !important; /* habit border color comes from style={…} */
+  background: transparent;
+  box-shadow: none;
+  --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
+}
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-sphere-card] {
+  /* 48 sphere icon with 4 padding and 16 gap to text */
+  --row-text: calc(var(--sp-6) + var(--sp-2) + var(--btn-l) + var(--sp-2) + var(--sp-7));
+}
+[data-skin="D"]
+  :is([data-slot="panel"], [data-panel])
+  :is([data-sphere-card], [data-habit-row]):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: var(--row-text);
+  right: var(--sp-6);
+  bottom: 0;
+  height: 1px;
+  background: var(--frost-divider);
+  pointer-events: none;
+}
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
+  gap: 0;
+}
+/* Sphere reorder via long press: lifted row uses dense glass */
+[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
+  background: var(--frost-selected);
+  box-shadow: var(--pop-sh);
+}
+
+/* ── On sky: year and month strips (Projects), sphere and habit in header ── */
+[data-skin="D"] [data-slot="sky"] [data-slot="round"][aria-pressed="true"] {
+  background: var(--frost-on-sky-ink);
+  color: var(--ink);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] button {
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] button[aria-pressed="true"] {
+  color: var(--frost-on-sky-ink);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] .daybar {
+  background: var(--frost-on-sky-ink);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] {
+  background: var(--frost-on-sky);
+  border-color: var(--frost-on-sky-edge);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] .mfill {
+  background: var(--frost-on-sky);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] span {
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="D"] [data-slot="sky"] [data-slot="months"] span.cur {
+  color: var(--frost-on-sky-ink);
+}
+[data-skin="D"]
+  [data-slot="sky"]
+  :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
+  color: var(--frost-on-sky-ink2);
+}
+/* Bottom padding of sky: panel starts right below the header */
+[data-skin="D"] [data-slot="sky"] > :last-child {
+  margin-bottom: var(--sp-7);
+}
+
+/* ── Dense glass above: "…" menu, sheets, confirmation, toast ──────────── */
+/* Menu (MenuContent, including milestone and project note menus) */
+[data-skin="D"] [data-slot="menu"] {
+  background: var(--frost-menu);
+  border: 1px solid var(--frost-edge);
+  box-shadow: var(--pop-sh);
+  -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
+}
+[data-skin="D"] [data-slot="menu"] > * {
+  border-color: var(--frost-divider);
+}
+/* Sheet and confirmation: same dense glass, with light surfaces inside */
+[data-skin="D"] [data-slot="sheet"] {
+  background: var(--frost-menu);
+  border: 1px solid var(--frost-edge);
+  border-bottom: 0;
+  box-shadow: var(--pop-sh);
+  -webkit-backdrop-filter: var(--nav-glass);
+  backdrop-filter: var(--nav-glass);
+  /* Inputs and chips — lighter than surface: glass on glass */
+  --gray-soft: var(--frost-selected);
+  --sheet-task-bg: var(--frost-selected);
+  --sheet-task-edge: var(--frost-edge);
+  --sheet-task-sh: var(--frost-card);
+}
+[data-skin="D"] [data-slot="sheet"] > [data-grab][aria-hidden="true"] {
+  background: var(--frost-track);
+}
+/* Toast — dark pill, matching the mockup */
+[data-skin="D"] [data-slot="toast"] {
+  border-radius: var(--r-pill);
+  background: var(--sel-strong);
+}
+
+/* ── Bottom bar: glass pill, selected section is a "droplet" inside ─────── */
 [data-skin="D"] [data-slot="nav"] a[aria-current="page"] {
   background: var(--frost-selected);
   box-shadow: var(--frost-card);
 }
 
-/* ── Запасной вид: браузер без backdrop-filter — заливка плотнее, без размытия ── */
+/* ── Fallback appearance: browser without backdrop-filter — denser fill, no blur ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-skin="D"] [data-slot="panel"],
+  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
+    background: var(--frost-fill-solid);
+  }
+  [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
     background: var(--frost-fill-solid);
@@ -271,9 +471,12 @@
     background: var(--frost-on-sky-solid);
   }
 }
-/* Кто попросил систему убрать прозрачность — тоже плотная заливка */
+/* Users who enabled system Reduce Transparency also get denser fill */
 @media (prefers-reduced-transparency: reduce) {
-  [data-skin="D"] [data-slot="panel"],
+  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
+    background: var(--frost-fill-solid);
+  }
+  [data-skin="D"] :is([data-slot="panel"], [data-panel]),
   [data-skin="D"] [data-slot="nav"],
   [data-skin="D"] [data-slot="feedback-launch"] {
     background: var(--frost-fill-solid);

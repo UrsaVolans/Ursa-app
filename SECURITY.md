@@ -1,20 +1,17 @@
-# Безопасность
+# Security Policy
 
-Этот репозиторий приватный, личный проект Марины. Внешних сообщений об уязвимостях не ожидается, но на всякий случай:
+Ursa App is a personal project. The production site holds the author's real data and is protected by a password.
 
-## Как сообщить о проблеме
+## Reporting a vulnerability
 
-Если нашёл уязвимость — не открывай публичный Issue. Напиши Марине напрямую.
+If you find a vulnerability, do **not** open a public issue. Use **Report a vulnerability** on the [Security tab](https://github.com/UrsaVolans/Ursa-app/security/advisories/new) of this repository (private vulnerability reporting). The report is visible only to the project owner.
 
-## Что уже настроено
+## What is configured
 
-- **Dependabot alerts** и **автоматические security-обновления** включены для репозитория.
-- **Dependabot** раз в неделю проверяет зависимости `platform/` и открывает PR с обновлениями (метка `зависимости`).
-- `platform/`: `bun audit` — проверка известных уязвимостей в зависимостях, входит в CI ([.github/workflows/platform-ci.yml](.github/workflows/platform-ci.yml)).
-- Ветка `main` защищена политикой из [AGENTS.md](AGENTS.md): прямые пуши в `main` запрещены, работа — только через PR.
-- Секреты (ключи, токены, пароли) не хранятся в коде — только в `.env` (не в git) или в секретах Dokploy.
-
-## Чего нет и почему
-
-- **Branch protection / rulesets на `main`** — недоступны: GitHub требует платный план (Pro) для этой функции на приватных репозиториях. Можно включить, если Марина решит перейти на платный план.
-- **Secret scanning** для приватных репозиториев — тоже часть платного GitHub Advanced Security, не включено.
+- **Dependabot alerts** and **automatic security updates** are enabled for the repository.
+- **Dependabot** checks the dependencies of `platform/` weekly and opens update pull requests (label `dependencies`).
+- `platform/`: `bun audit` checks for known vulnerabilities in dependencies and runs in CI ([.github/workflows/platform-ci.yml](.github/workflows/platform-ci.yml)).
+- The `main` branch is protected: direct pushes, force-pushes and deletion are blocked for everyone, including the owner; all changes go through pull requests (no approvals are required, so any contributor may merge, see [AGENTS.md](AGENTS.md)). Required status checks are not set, because the CI workflow runs only for changes in `platform/`.
+- **Secret scanning** and **push protection** are enabled: a push that contains a recognised key or token is blocked.
+- **Private vulnerability reporting** is enabled (see above).
+- Secrets (keys, tokens, passwords) are never stored in code: only in `.env` (not in git) or in the deployment platform's secrets.

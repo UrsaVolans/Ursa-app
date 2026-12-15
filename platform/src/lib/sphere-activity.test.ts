@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { BalanceData, BalanceTask } from "./balance";
 import { activityLoadRange, activityRange, activityText, sphereActivity } from "./sphere-activity";
 
-// Всё выдуманное. 2026-12-10 — четверг; неделя 2026-12-07 (пн) … 2026-12-13 (вс).
+// Everything here is fictitious. 2026-12-10 is Thursday; week 2026-12-07 (Mon) … 2026-12-13 (Sun).
 const TODAY = "2026-12-10";
 
 const task = (id: string, extra: Partial<BalanceTask> = {}): BalanceTask => ({
@@ -25,23 +25,23 @@ const data = (extra: Partial<BalanceData> = {}): BalanceData => ({
   ...extra,
 });
 
-describe("периоды", () => {
-  test("неделя — с понедельника, месяц и год — календарные", () => {
+describe("periods", () => {
+  test("week starts on Monday; month and year are calendar periods", () => {
     expect(activityRange("week", TODAY)).toEqual({ from: "2026-12-07", to: "2026-12-13" });
     expect(activityRange("month", TODAY)).toEqual({ from: "2026-12-01", to: "2026-12-31" });
     expect(activityRange("month", "2026-02-15")).toEqual({ from: "2026-02-01", to: "2026-02-28" });
     expect(activityRange("year", TODAY)).toEqual({ from: "2026-01-01", to: "2026-12-31" });
   });
 
-  test("загрузка покрывает неделю на стыке лет", () => {
-    // 2027-01-01 — пятница: неделя начинается 2026-12-28
+  test("fetch range covers weeks spanning year boundaries", () => {
+    // 2027-01-01 is Friday: week starts 2026-12-28
     expect(activityLoadRange("2027-01-01")).toEqual({ from: "2026-12-28", to: "2027-12-31" });
     expect(activityLoadRange(TODAY)).toEqual({ from: "2026-01-01", to: "2026-12-31" });
   });
 });
 
-describe("активность сферы", () => {
-  test("день с делом и день с 15+ минутами активны, день с 10 минутами без дела — нет", () => {
+describe("sphere activity", () => {
+  test("day with completed task or 15+ minutes is active; 10 minutes without completion is not", () => {
     const d = data({
       tasks: [task("сделано", { status: "done", date: "2026-12-07" }), task("время"), task("мало")],
       timeEntries: [
@@ -58,7 +58,7 @@ describe("активность сферы", () => {
       active: false,
     });
     expect(a.maxMinutes).toBe(20);
-    // Пятница и дальше — впереди
+    // Friday onward is in the future
     expect(a.days.filter((x) => x.future).map((x) => x.day)).toEqual([
       "2026-12-11",
       "2026-12-12",
@@ -66,7 +66,7 @@ describe("активность сферы", () => {
     ]);
   });
 
-  test("месяц и год: дней столько, сколько в периоде", () => {
+  test("month and year return exact number of days in period", () => {
     expect(sphereActivity("сфера", "month", data()).days).toHaveLength(31);
     expect(sphereActivity("сфера", "year", data())).toMatchObject({
       total: 365,
@@ -76,7 +76,7 @@ describe("активность сферы", () => {
   });
 });
 
-test("«N из M дней» — в родительном падеже", () => {
+test('"N of M days" uses Russian genitive plural', () => {
   expect(activityText(3, 7)).toBe("3 из 7 дней");
   expect(activityText(12, 31)).toBe("12 из 31 дня");
   expect(activityText(0, 30)).toBe("0 из 30 дней");

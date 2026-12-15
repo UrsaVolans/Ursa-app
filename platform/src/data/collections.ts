@@ -1,6 +1,6 @@
-// Коллекции, которые экраны читают и пишут через слой данных.
-// Каждая — таблица из П2 и Zod-проверка записи, которая приходит с экрана.
-// Новый экран добавляет сюда свою коллекцию (одна строка + проверка полей).
+// Collections read and written by screens through the data layer.
+// Each pairs a P2 Drizzle table with a Zod schema for incoming client records.
+// New screens register their collection here (one table + field validation).
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import {
@@ -19,16 +19,16 @@ import {
 } from "~/db/schema";
 import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
 
-// Номер записи — как okId в прототипе (app/js/store.js).
+// Record ID format — matches okId in prototype (app/js/store.js).
 export const recordId = z
   .string()
   .regex(/^[A-Za-z0-9_.~:@+-]{1,120}$/)
   .refine((id) => id !== "." && id !== "..");
 
-// Эти поля ставит только сервер: «создано», «изменено», «удалено».
+// Managed exclusively by the server: createdAt, updatedAt, deletedAt.
 const SERVER_FIELDS = { createdAt: true, updatedAt: true, deletedAt: true } as const;
 
-// Защита от случайно огромного текста; настоящие пределы полей решат экраны.
+// Upper bound against accidentally huge payloads; actual field limits live in UI screens.
 const text = z.string().max(10_000);
 const dayStr = z
   .string()
@@ -40,7 +40,7 @@ const projectLink = z.object({ url: z.string().max(2048), title: z.string().max(
 const sphereRecord = createInsertSchema(spheres, {
   id: recordId,
   title: z.string().trim().min(1).max(200),
-  // Поле со значением по умолчанию в таблице можно не присылать.
+  // Fields with DB defaults may be omitted by clients.
   includes: text.optional(),
   vision: text.optional(),
   color: z.string().max(50),
@@ -53,6 +53,7 @@ const sphereRecord = createInsertSchema(spheres, {
 
 const settingsRecord = createInsertSchema(settings, {
   id: recordId,
+  // B and C are disabled (src/lib/skin.ts), but legacy records and snapshots using them stay accepted
   theme: z.enum(["A", "B", "C", "D"]).optional(),
   groupMode: z.object({ m: z.string(), day: z.string(), at: z.string() }).nullable().optional(),
   showRating: z.boolean().optional(),
@@ -68,7 +69,7 @@ const dayList = z
   .max(5000)
   .optional();
 
-// Правило повтора дела (#84): src/lib/repeat.ts. Его же проверяет «Загрузить» (snapshot.ts).
+// Task recurrence rule (#84): src/lib/repeat.ts; also validated on snapshot upload (snapshot.ts).
 export const repeatRule = z
   .object({
     unit: z.enum(["day", "week", "month", "year"]),
@@ -104,7 +105,7 @@ const taskRecord = createInsertSchema(tasks, {
   .omit(SERVER_FIELDS)
   .strict();
 
-// Обложка — сжатый data URL с телефона (до ~160 КБ в прототипе) или covers/….
+// Cover — compressed mobile data URL (up to ~160 KB in prototype) or covers/… path.
 const COVER_MAX = 200_000;
 
 const projectRecord = createInsertSchema(projects, {
@@ -123,7 +124,7 @@ const projectRecord = createInsertSchema(projects, {
   closedAt: z.coerce.date().nullable().optional(),
 })
   .omit(SERVER_FIELDS)
-  // Сферы в Postgres — таблица project_spheres; на экране — как sphereIds в прототипе.
+  // Spheres live in project_spheres in Postgres; clients use sphereIds matching prototype.
   .extend({ sphereIds: z.array(recordId).optional() })
   .strict();
 
@@ -147,7 +148,7 @@ const projectNoteRecord = createInsertSchema(projectNotes, {
   .omit(SERVER_FIELDS)
   .strict();
 
-// Заметка дня (#48): день и время записи («14:32») ставит экран, текст — короткий.
+// Day note (#48): day and wall-clock time ("14:32") come from client; text is brief.
 const dayLogRecord = createInsertSchema(dayLogs, {
   id: recordId,
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -193,7 +194,7 @@ const habitMarkRecord = createInsertSchema(habitMarks, {
   .omit(SERVER_FIELDS)
   .strict();
 
-// Дневник (#158): номер записи — сам день, поэтому вторая запись в тот же день правит первую.
+// Diary (#158): record ID is the day itself, so a second entry on the same day updates the first.
 const diaryDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const diaryRecord = createInsertSchema(diary, {
   id: diaryDay,
@@ -225,18 +226,18 @@ export const COLL_NAMES = Object.keys(collections) as [CollName, ...CollName[]];
 
 type TableRow<C extends CollName> = (typeof collections)[C]["table"]["$inferSelect"];
 
-/** Проект с сферами — как в прототипе (sphereIds), сферы пишутся в project_spheres. */
+/** Project with spheres (matching prototype sphereIds); spheres persist in project_spheres. */
 export type ProjectRow = TableRow<"projects"> & { sphereIds: string[] };
-/** Привычка с сферами — sphereIds пишутся в habit_spheres. */
+/** Habit with spheres; sphereIds persist in habit_spheres. */
 export type HabitRow = TableRow<"habits"> & { sphereIds: string[] };
 
-/** Запись, как её отдаёт сервер (с «создано / изменено / удалено»). */
+/** Record returned by the server (includes createdAt / updatedAt / deletedAt). */
 export type Row<C extends CollName> = C extends "projects"
   ? ProjectRow
   : C extends "habits"
     ? HabitRow
     : TableRow<C>;
-/** Запись, как её присылает экран: без серверных полей. */
+/** Record sent by the client: omits server-managed timestamps. */
 export type Draft<C extends CollName> = z.infer<(typeof collections)[C]["record"]>;
 
 export type { ProjectLink, ProjectStatus };

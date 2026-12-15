@@ -1,5 +1,5 @@
-// Экранная проверка каркаса (П5.1) в WebKit (Playwright) на ширине iPhone — 390 px.
-// Запуск — bun run test:e2e (e2e/run.ts поднимает приложение на тестовой базе).
+// End-to-end shell test (P5.1) in WebKit (Playwright) at iPhone 390 px width.
+// Run: bun run test:e2e (e2e/run.ts starts the app on the test database).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { MONTHS } from "../src/lib/format";
@@ -24,14 +24,14 @@ afterAll(async () => {
 
 const current = () => page.locator('[data-slot="nav"] a[aria-current="page"]').textContent();
 const h1 = () => page.getByRole("heading", { level: 1 }).textContent();
-/** Дождаться раздела: адрес меняется раньше, чем он дорисован */
+/** Wait for section: URL updates before it finishes rendering */
 const shown = (title: string) =>
   page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
 
-test("после входа открывается «Сегодня»", async () => {
+test("Today opens after login", async () => {
   await page.goto(BASE + "/");
   expect(page.url()).toEndWith("/login");
-  // Скрипты страницы входа должны догрузиться: уход со страницы посреди загрузки WebKit считает ошибкой
+  // Login page scripts must finish loading: navigating away mid-load is treated as an error by WebKit
   await page.waitForLoadState("networkidle");
 
   await page.getByPlaceholder("Пароль").fill(PASSWORD);
@@ -42,36 +42,36 @@ test("после входа открывается «Сегодня»", async ()
   expect(await h1()).toBe(MONTHS[Number(today().slice(5, 7)) - 1]);
   expect(await current()).toBe("Сегодня");
   expect(await page.getByRole("button", { name: "Идея или баг" }).count()).toBe(1);
-  // Первый показ — без анимации появления (#86)
+  // First render has no enter animation (#86)
   expect(await page.locator('[data-slot="view"][data-enter]').count()).toBe(0);
-  // Страница не шире экрана iPhone: нет прокрутки вбок
+  // Page does not overflow iPhone width: no horizontal scroll
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 }, 30_000);
 
-test("все разделы открываются из нижней панели", async () => {
+test("all sections open from bottom bar", async () => {
   const nav = page.getByRole("navigation", { name: "Разделы" });
   for (const [name, path, title] of [
     ["Проекты", "/projects", "Проекты"],
     ["Сферы", "/spheres", "Сферы"],
-    ["Дневник", "/diary", "Дневник"],
+    ["Меню", "/menu", "Меню"],
   ] as const) {
     await nav.getByRole("link", { name }).click();
     await page.waitForURL(BASE + path);
     await shown(title);
     expect(await current()).toBe(name);
-    // Переход — с анимацией появления
+    // Navigation uses enter animation
     expect(await page.locator('[data-slot="view"][data-enter]').count()).toBe(1);
   }
   expect(await page.getByRole("button", { name: "Добавить сферу" }).count()).toBe(0);
   await nav.getByRole("link", { name: "Сферы" }).click();
   await page.waitForURL(BASE + "/spheres");
   await shown("Сферы");
-  // После сида — классические сферы карточками и кнопка «Добавить сферу» (П5.2)
+  // After seed — classic sphere cards and "Добавить сферу" button (P5.2)
   expect(await page.getByRole("button", { name: "Добавить сферу" }).count()).toBe(1);
   expect(await page.getByText("Семья и друзья", { exact: true }).count()).toBeGreaterThan(0);
 }, 30_000);
 
-test("экран проекта: в панели подсвечены «Проекты», «Назад» — к списку", async () => {
+test("project screen: Projects highlighted in bar, Back returns to list", async () => {
   await page.waitForLoadState("networkidle");
   await page.goto(BASE + "/projects/demo");
   await page.waitForLoadState("networkidle");
@@ -81,17 +81,25 @@ test("экран проекта: в панели подсвечены «Прое
   await shown("Проекты");
 }, 30_000);
 
-test("открытый экран переживает перезагрузку (#55)", async () => {
-  await page.goto(BASE + "/diary");
+test("open screen survives reload (#55)", async () => {
+  await page.goto(BASE + "/menu");
   await page.waitForLoadState("networkidle");
   await page.reload();
   await page.waitForLoadState("networkidle");
-  expect(await h1()).toBe("Дневник");
-  expect(await current()).toBe("Дневник");
+  expect(await h1()).toBe("Меню");
+  expect(await current()).toBe("Меню");
   expect(errors).toEqual([]);
 }, 30_000);
 
-/** Прокрутить вниз: при коротком контенте временно удлиняем страницу, чтобы проверить сброс. */
+test("diary stays accessible by URL (#332)", async () => {
+  await page.goto(BASE + "/diary");
+  await page.waitForLoadState("networkidle");
+  expect(await h1()).toBe("Дневник");
+  // Diary tab was removed — no section is highlighted
+  expect(await page.locator('[data-slot="nav"] a[aria-current="page"]').count()).toBe(0);
+}, 30_000);
+
+/** Scroll down: when content is short, temporarily extend the page to verify scroll reset. */
 async function scrollPageDown() {
   await page.evaluate(() => {
     const pad = document.createElement("div");
@@ -103,12 +111,12 @@ async function scrollPageDown() {
   await page.waitForFunction(() => window.scrollY > 100);
 }
 
-test("нижняя панель открывает раздел сверху (#253)", async () => {
+test("bottom bar opens section at top (#253)", async () => {
   const nav = page.getByRole("navigation", { name: "Разделы" });
   const todayList = page.locator('[data-slot="today-scroll"]');
 
-  // «Сегодня»: страница не прокручивается, прокручивается список в панели (шторка сводки).
-  // Список вниз → другой раздел → снова «Сегодня» — список наверху
+  // Today: page does not scroll; list scrolls inside the panel (summary pull-down).
+  // Scroll list down → another section → Today again — list is at top
   await nav.getByRole("link", { name: "Сегодня" }).click();
   await page.waitForURL(BASE + "/");
   await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
@@ -128,7 +136,7 @@ test("нижняя панель открывает раздел сверху (#2
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await todayList.evaluate((el) => el.scrollTop)).toBe(0);
 
-  // «Проекты»: вниз → уйти → вернуться — наверху
+  // Projects: scroll down → leave → return — at top
   await nav.getByRole("link", { name: "Проекты" }).click();
   await page.waitForURL(BASE + "/projects");
   await shown("Проекты");
@@ -141,7 +149,7 @@ test("нижняя панель открывает раздел сверху (#2
   await shown("Проекты");
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-  // «Сферы»: вниз → уйти → вернуться — наверх
+  // Spheres: scroll down → leave → return — at top
   await nav.getByRole("link", { name: "Сферы" }).click();
   await page.waitForURL(BASE + "/spheres");
   await shown("Сферы");

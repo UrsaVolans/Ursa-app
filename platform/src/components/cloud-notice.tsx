@@ -1,4 +1,4 @@
-// Плашка «Облако не ответило…» — как banner() в прототипе (app/js/boot.js).
+// Notice strip ("Cloud did not respond…"), matching banner() in the prototype (app/js/boot.js).
 import { Notice } from "~/components/ui/notice";
 import type { CollName } from "~/data/collections";
 import { useCloud } from "~/data/use-data";

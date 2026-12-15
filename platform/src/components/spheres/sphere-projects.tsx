@@ -1,6 +1,6 @@
-// Проекты сферы (#5): по годам, как в «Проектах» — та же полоса годов (year-strip) и тот же список
-// карточек (project-list → project-card). Проект в нескольких сферах — в каждой. «Добавить проект» —
-// новый проект сразу с этой сферой. Порядок долгим тапом здесь выключен: он общий для всех проектов.
+// Sphere projects (#5): grouped by year, matching Projects — reuses the same year strip (year-strip)
+// and card list (project-list → project-card). Projects in multiple spheres appear in each. "Add project"
+// starts a new project pre-linked to this sphere. Long-press reordering is disabled here (global across projects).
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
@@ -26,7 +26,7 @@ export function SphereProjects({
 
   const [year, setYear] = useState(cy);
   const [motionNonce, setMotionNonce] = useState(0);
-  // Вид карточек — тот, что выбран в «Проектах»; свой переключатель здесь не нужен.
+  // Card view mode comes from Projects; no separate toggle needed here.
   const [view] = useState(() => readProjView());
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
 

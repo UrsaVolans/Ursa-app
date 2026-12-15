@@ -4,7 +4,7 @@ const liveMs = pid => [...data.milestones.values()].filter(m => !m.deletedAt && 
   .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
 let msFill = 'a'; // вариант показа полосы вех: а — по делениям, б — заливка слева направо
 const msFillMode = () => msFill;
-/* Полоса-прогресс из делений на экране проекта (решение Марины 30.11):
+/* Полоса-прогресс из делений на экране проекта (owner decision of 2026-11-30):
    вариант а — закрашены сами достигнутые деления, вариант б — заливка слева направо по количеству */
 function msBar(p){
   const list = liveMs(p.id), achieved = list.filter(m => m.achieved).length;

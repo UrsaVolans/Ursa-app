@@ -1,16 +1,16 @@
-// Файл «Скачать всё» — тот же формат, что в прототипе (app/js/store.js snapshot,
-// app/js/settings.js загрузка). Бэкапы в файл не входят. Слияние: свежая правка
-// побеждает, уже существующее не стирается.
-// Разбор, который должна была дать П4 (#174), снят вместе с переносом — он живёт здесь (#201).
+// "Скачать всё" (Download everything) snapshot file — matches prototype format (app/js/store.js snapshot,
+// app/js/settings.js upload). Backups are excluded. Merge rule: newer updatedAt wins,
+// existing records are not erased.
+// Snapshot parsing for P4 (#174) moved here (#201).
 
 import { isDay } from "./dates";
 
 export const SCHEMA = 1;
 
-/** Минуты в одной записи времени — в границах колонки integer. */
+/** Minutes in a single time entry — bounded by PostgreSQL integer range. */
 const MINUTES_MAX = 2147483647;
 
-/** Ящики прототипа, кроме бэкапов (порядок — как COLLS в app/js/store.js), и новые ящики платформы. */
+/** Prototype collections excluding backups (order matches COLLS in app/js/store.js), plus new platform collections. */
 export const COLLS = [
   "spheres",
   "projects",
@@ -24,22 +24,22 @@ export const COLLS = [
   "habitMarks",
   "timeLogs",
   "outbox",
-  // Заметки дня (#48) — своя таблица day_logs; в прототипе такого ящика не было.
+  // Day notes (#48) live in day_logs; prototype had no such store.
   "dayLogs",
-  // Новые ящики платформы — после ящиков прототипа.
+  // Platform-only collections follow prototype collections.
   "diary",
 ] as const;
 
 export type Coll = (typeof COLLS)[number];
 
-/** Номер записи — как okId в прототипе. */
+/** Record ID validation — matches okId in prototype. */
 export function okId(id: unknown): id is string {
   return (
     typeof id === "string" && /^[A-Za-z0-9_.~:@+-]{1,120}$/.test(id) && id !== "." && id !== ".."
   );
 }
 
-/** То, что спокойно уходит в файл и через серверную функцию. */
+/** Plain record shape suitable for JSON snapshot files and server functions. */
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 export type ProtoRec = {
@@ -50,7 +50,7 @@ export type ProtoRec = {
   [key: string]: Json | undefined;
 };
 
-/** Настройки в файле — те же поля, что в прототипе. «Загрузить» их не затирает. */
+/** Settings exported in snapshot files — same fields as prototype. Upload keeps existing settings intact. */
 export type SnapshotSettings = {
   id: string;
   createdAt: string | null;
@@ -87,7 +87,7 @@ export function readDump(
   return { ok: true, dump: obj as SnapshotFile };
 }
 
-/** id → «изменено» (строка, как сравнивает прототип). */
+/** Map of record id → updatedAt string (matches prototype comparison). */
 export type CurrentIndex = Partial<Record<Coll, Record<string, string>>>;
 
 export type PlanItem = { coll: Coll; record: ProtoRec };
@@ -104,7 +104,7 @@ export function planTotal(plan: Pick<ImportPlan, "add" | "upd" | "same" | "bad">
   return plan.add + plan.upd + plan.same + plan.bad;
 }
 
-/** Как в app/js/settings.js: новая запись — добавить, свежее «изменено» — обновить, иначе не трогать. */
+/** Matches app/js/settings.js: insert new records, overwrite older updatedAt, leave newer intact. */
 export function planImport(dump: SnapshotFile, current: CurrentIndex): ImportPlan {
   let add = 0;
   let upd = 0;
@@ -145,7 +145,7 @@ export function importConfirmText(plan: Pick<ImportPlan, "add" | "upd" | "same" 
   );
 }
 
-/** Имя файла, как в прототипе: ursa-app-ГГГГ-ММ-ДД.json по часам телефона. */
+/** Snapshot filename matching prototype: ursa-app-YYYY-MM-DD.json in device local time. */
 export function exportFileName(now = new Date()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -162,7 +162,7 @@ export type TimeEntryLike = {
   deletedAt: string | null;
 };
 
-/** Помесячная запись прототипа (timeLogs/2026-11) из строк time_entries. Удалённые минуты в дни не входят. */
+/** Build prototype monthly record (timeLogs/YYYY-MM) from time_entries rows, skipping deleted minutes. */
 export function timeLogsFromEntries(entries: TimeEntryLike[]): ProtoRec[] {
   const byMonth = new Map<string, TimeEntryLike[]>();
   for (const e of entries) {
@@ -200,7 +200,7 @@ export function timeLogsFromEntries(entries: TimeEntryLike[]): ProtoRec[] {
     });
 }
 
-/** Обратно: дни помесячной записи → строки времени. «Изменено» у всех — от записи месяца. */
+/** Inverse conversion: monthly timeLog days → time_entries rows; updatedAt inherited from monthly record. */
 export function entriesFromTimeLog(rec: ProtoRec): TimeEntryLike[] {
   const days = rec.days;
   if (!days || typeof days !== "object" || Array.isArray(days)) return [];
@@ -209,7 +209,7 @@ export function entriesFromTimeLog(rec: ProtoRec): TimeEntryLike[] {
   const deletedAt = typeof rec.deletedAt === "string" ? rec.deletedAt : null;
   const out: TimeEntryLike[] = [];
   for (const [day, tasks] of Object.entries(days)) {
-    // Только настоящие даты: «2026-02-31» колонка date не примет (#326).
+    // Only valid calendar dates: PostgreSQL date column rejects e.g. "2026-02-31" (#326).
     if (!isDay(day) || !tasks || typeof tasks !== "object") continue;
     for (const [taskId, minutes] of Object.entries(tasks)) {
       if (!okId(taskId) || typeof minutes !== "number" || !Number.isFinite(minutes)) continue;

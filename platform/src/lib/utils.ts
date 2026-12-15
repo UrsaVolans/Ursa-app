@@ -1,7 +1,7 @@
-// cn — склеить классы Tailwind; при споре двух классов одной группы побеждает последний.
-// tailwind-merge надо научить нашим названиям, иначе он примет text-body (размер)
-// и text-ink (цвет) за одно и то же и выбросит один из них.
-// Списки сверяет с app.css автотест (utils.test.ts): новый токен — дописать и сюда.
+// cn — merge Tailwind classes cleanly; when two classes conflict in the same group, the last wins.
+// tailwind-merge must know our custom theme scales, otherwise it treats text-body (size)
+// and text-ink (color) as conflicting and drops one of them.
+// utils.test.ts verifies these lists against app.css; add any new custom token here too.
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 

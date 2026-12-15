@@ -1,5 +1,5 @@
-// Серверная функция отзыва «Идея или баг» (П5.14, #202).
-// Вход проверяет сервер (Zod внутри sendFeedback), наружу — только короткий код.
+// Server function for the "Идея или баг" (Idea or bug) feedback sheet (P5.14, #202).
+// Input is validated on server (Zod inside sendFeedback); only short status codes cross the wire.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { sendFeedback } from "~/server/feedback";

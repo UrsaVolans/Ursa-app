@@ -1,4 +1,4 @@
-// Список проектов года: активные + секции заморожены/завершены/отменены — renderProjects.
+// Year project list: active + frozen/completed/cancelled sections (renderProjects in the prototype).
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { ProjectCard } from "~/components/projects/project-card";
@@ -29,9 +29,9 @@ export function ProjectList({
   spheres: Row<"spheres">[];
   year: number;
   view: ProjView;
-  /** Между активными и секциями «Заморожены…» — там в прототипе стоит «Добавить проект». */
+  /** Rendered between active projects and the "Заморожены…" (Frozen…) sections, where "Добавить проект" (Add project) sits in the prototype. */
   afterActive?: ReactNode;
-  /** Долгий тап меняет общий порядок проектов; на экране сферы (часть проектов, #5) — выключен. */
+  /** Long press reorders projects globally; disabled on the sphere screen (subset of projects, #5). */
   reorder?: boolean;
 }) {
   const { save } = useRecords("projects");

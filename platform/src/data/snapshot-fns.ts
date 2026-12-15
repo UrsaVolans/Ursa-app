@@ -1,4 +1,4 @@
-// Серверные функции настроек: сводка, файл «Скачать всё», загрузка, стирание.
+// Settings server functions: data summary, "Скачать всё" (Download everything) snapshot, upload, wipe.
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { appDb } from "~/db/client";

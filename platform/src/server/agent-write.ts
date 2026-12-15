@@ -1,7 +1,7 @@
-// Что агент может менять (#43, решение 02.12): добавить дело, отметить сделанным, перенести
-// на другой день, в другой проект или сферу, отметить привычку. С #272 (решение 10.12) — ещё
-// убрать дело в архив и вернуть оттуда. Стереть насовсем агент не может.
-// Пишем теми же функциями, что и экраны, чтобы дело от агента ничем не отличалось.
+// Mutations allowed for agents (#43): add task, mark done, reschedule to another day/part,
+// move to another project/sphere, mark habit. Since #272: archive and restore tasks.
+// Permanent deletion is forbidden for agents.
+// Uses the same persistence helpers as UI screens so agent edits match screen edits.
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { type CollName, collections, type Draft, type Row } from "~/data/collections";
 import { appDb } from "~/db/client";
@@ -15,7 +15,7 @@ import type { PartKey } from "~/lib/today-board";
 import { listRecords, removeRecord, saveRecord } from "~/server/records";
 import { replaceTaskSpheres } from "~/server/task-spheres";
 
-/** Отказ, который агенту можно показать словами. */
+/** Refusal error whose message can be surfaced directly to the agent. */
 export class Refusal extends Error {}
 
 async function save<C extends CollName>(coll: C, draft: Draft<C>, known: Date | null) {
@@ -53,7 +53,7 @@ async function checkSpheres(ids: readonly string[] | undefined) {
   }
 }
 
-/** Запись без полей, которые ставит сервер. */
+/** Record stripped of server-managed timestamps. */
 function draftOf(row: Row<"tasks">): Draft<"tasks"> {
   const { createdAt: _c, updatedAt: _u, deletedAt: _d, ...draft } = row;
   return draft;
@@ -105,7 +105,7 @@ export async function setTaskDone(id: string, done: boolean, now = new Date()) {
   );
 }
 
-/** Дело с повтором (#84): отмечается сегодняшний раз, как тап по кружку в приложении. */
+/** Repeating task (#84): toggles today's occurrence only, matching circle tap in app. */
 async function setRepeatDoneToday(row: Row<"tasks">, done: boolean, now: Date) {
   const day = today(now);
   if (!repeatShownOn(row, day)) throw new Refusal("У этого дела с повтором сегодня нет раза.");
@@ -126,7 +126,7 @@ export type TaskMove = {
   sphereIds?: string[];
 };
 
-/** Перенести: на другой день или часть дня, в другой проект, в другие сферы. */
+/** Reschedule or move: change date/dayPart, projectId, or sphereIds. */
 export async function moveTask(id: string, move: TaskMove) {
   const row = await liveTask(id);
   if (row.repeat) {
@@ -149,7 +149,7 @@ export async function moveTask(id: string, move: TaskMove) {
       dayPart,
       projectId: move.projectId === undefined ? row.projectId : move.projectId,
       order: newPlace ? nextOrderInPart(await listRecords("tasks"), date, dayPart, id) : row.order,
-      // Перенос руками начинает счёт автопереносов заново — как в шторке дела.
+      // Manual reschedule resets autoshift counter — matching task sheet behavior.
       firstPlannedDate: newDay ? date : row.firstPlannedDate,
       carriedCount: newDay ? 0 : row.carriedCount,
     },
@@ -158,7 +158,7 @@ export async function moveTask(id: string, move: TaskMove) {
   if (move.sphereIds) await replaceTaskSpheres(id, move.sphereIds);
 }
 
-/** В архив — та же пометка «удалено», что ставит «Удалить» в приложении. Запись остаётся. */
+/** Archive: sets deletedAt soft-delete marker (same as Delete in app); row stays in DB. */
 export async function archiveTask(id: string, now = new Date()) {
   const [row] = await appDb().select().from(tasks).where(eq(tasks.id, id));
   if (!row) throw new Refusal("Нет дела с таким id.");
@@ -167,7 +167,7 @@ export async function archiveTask(id: string, now = new Date()) {
   if (!result.ok) throw new Refusal("Это дело только что изменили. Прочитай заново и повтори.");
 }
 
-/** Вернуть из архива: снять пометку «удалено». Остальное в деле — как было до архива. */
+/** Restore from archive: clears deletedAt while preserving all other task fields. */
 export async function restoreTask(id: string, now = new Date()) {
   const db = appDb();
   const [restored] = await db
@@ -182,7 +182,7 @@ export async function restoreTask(id: string, now = new Date()) {
 
 export type HabitAnswer = { habitId: string; date?: Day; done?: boolean; value?: number };
 
-/** Отметить привычку за день — так же, как нажатие на неё в приложении. */
+/** Mark a habit for a day — matches tapping it in the app. */
 export async function markHabit({ habitId, date = today(), done, value }: HabitAnswer) {
   if (date > today()) throw new Refusal("Привычку нельзя отметить за будущий день.");
   const db = appDb();
@@ -195,7 +195,7 @@ export async function markHabit({ habitId, date = today(), done, value }: HabitA
   let patch: { value: number; slip: boolean };
   if (habit.kind === "yesno") {
     if (done === undefined) throw new Refusal("Это привычка «да/нет»: передай done.");
-    // У «бросить» отмечают срыв, у «завести» — что получилось.
+    // Quit habits track slips; build habits track completion.
     patch =
       habit.dir === "quit"
         ? { value: done ? 0 : 1, slip: !done }

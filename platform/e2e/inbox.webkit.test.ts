@@ -1,4 +1,4 @@
-// П5.7 / #195: коробочка и шторка «Входящие» на ширине iPhone 390.
+// P5.7 / #195: Inbox button and sheet at iPhone 390 width.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -32,7 +32,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("коробочка во фильтре открывает шторку «Входящие»", async () => {
+test("inbox button in filter opens Inbox sheet", async () => {
   const btn = page.locator('[data-slot="inbox-btn"]');
   await btn.waitFor();
   expect(await btn.getAttribute("aria-label")).toMatch(/Входящие/);
@@ -40,11 +40,11 @@ test("коробочка во фильтре открывает шторку «�
   await page.getByRole("heading", { name: "Входящие" }).waitFor({ timeout: 10_000 });
   expect(await page.getByRole("button", { name: "Добавить задачу" }).count()).toBe(1);
   expect(await page.getByRole("button", { name: "Сортировать" }).count()).toBe(1);
-  // Seed: дело без даты и сфер — «Идея: купить лампу…»
+  // Seed: task without date or spheres — "Идея: купить лампу…"
   await page.getByText("Идея: купить лампу для рассады").first().waitFor();
 }, 45_000);
 
-test("дата у дела во входящих — таблетка chip с точкой", async () => {
+test("inbox task date uses chip pill with dot", async () => {
   if ((await page.getByRole("heading", { name: "Входящие" }).count()) === 0) {
     await page.locator('[data-slot="inbox-btn"]').tap();
     await page.getByRole("heading", { name: "Входящие" }).waitFor();
@@ -52,7 +52,7 @@ test("дата у дела во входящих — таблетка chip с т
   await page.getByRole("button", { name: "Добавить задачу" }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByPlaceholder("Что сделать?").fill("Выдуманная с датой во входящих");
-  // Из входящих дата пустая («когда-нибудь») — ставим «Сегодня», сферы сбрасываем.
+  // From inbox, date is empty ("когда-нибудь") — set to "Сегодня", clear spheres.
   await page
     .locator('[data-slot="sheet"][data-state="open"]')
     .getByRole("button", { name: "Сегодня", exact: true })
@@ -70,7 +70,7 @@ test("дата у дела во входящих — таблетка chip с т
   expect(bg).toBe("rgb(226, 228, 230)");
 }, 45_000);
 
-test("добавить из входящих → шторка дела без «Дело / Привычка», возврат во входящие", async () => {
+test("add from inbox → task sheet without Task / Habit switch, returns to inbox", async () => {
   if ((await page.getByRole("heading", { name: "Входящие" }).count()) === 0) {
     await page.locator('[data-slot="inbox-btn"]').tap();
     await page.getByRole("heading", { name: "Входящие" }).waitFor();
@@ -85,6 +85,6 @@ test("добавить из входящих → шторка дела без «
   await page.getByText("Выдуманная из входящих").first().waitFor();
 }, 45_000);
 
-test("нет ошибок страницы", () => {
+test("no page errors", () => {
   expect(errors).toEqual([]);
 });

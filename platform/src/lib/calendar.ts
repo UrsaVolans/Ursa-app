@@ -1,11 +1,11 @@
-// Календарь месяца (#110) без экрана: месяцы ленты и сетка месяца с понедельника.
-// Дни — только через dates.ts (день с 4:00 по Финляндии), здесь лишь счёт месяцев.
+// Pure month calendar logic (#110): strip months and Monday-first month grid.
+// Days go through dates.ts (day rollover at 04:00 Finland time); only month arithmetic lives here.
 import { type Day, addDays, isDay, monthOf, weekday } from "./dates";
 
-/** Месяц — строка «2026-12», как monthOf. */
+/** Month string formatted as "2026-12", matching monthOf. */
 export type Month = string;
 
-/** Месяц через n месяцев: addMonths("2026-12", 1) → «2027-01». */
+/** Month offset by n months: addMonths("2026-12", 1) → "2027-01". */
 export function addMonths(month: Month, n: number): Month {
   const total = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + n;
   const year = Math.floor(total / 12);
@@ -13,7 +13,7 @@ export function addMonths(month: Month, n: number): Month {
   return `${String(year).padStart(4, "0")}-${String(m).padStart(2, "0")}`;
 }
 
-/** Все дни месяца по порядку. */
+/** All days of a month in order. */
 export function monthDays(month: Month): Day[] {
   const out: Day[] = [];
   for (let d = `${month}-01`; monthOf(d) === month; d = addDays(d, 1)) out.push(d);
@@ -21,21 +21,21 @@ export function monthDays(month: Month): Day[] {
 }
 
 export type MonthGrid = {
-  /** Пустые клетки перед 1-м числом: неделя начинается с понедельника */
+  /** Leading empty cells before the 1st: weeks start on Monday. */
   lead: number;
   days: Day[];
-  /** Сколько строк-недель в сетке */
+  /** Number of week rows in the grid. */
   rows: number;
 };
 
-/** Сетка месяца: 7 столбцов, понедельник первым. */
+/** Month grid: 7 columns, Monday first. */
 export function monthGrid(month: Month): MonthGrid {
   const days = monthDays(month);
   const lead = weekday(days[0]!);
   return { lead, days, rows: Math.ceil((lead + days.length) / 7) };
 }
 
-/** Самый ранний день из списка; пустые и кривые значения пропускаются. */
+/** Earliest valid day from a list; empty and invalid values are skipped. */
 export function earliestDay(days: Iterable<string | null | undefined>): Day | null {
   let first: Day | null = null;
   for (const d of days) {
@@ -45,8 +45,8 @@ export function earliestDay(days: Iterable<string | null | undefined>): Day | nu
 }
 
 /**
- * Месяцы ленты: от месяца самого раннего дела или записи дневника до +12 месяцев от сегодня.
- * Месяц сегодня и месяц выбранного дня — всегда в ленте.
+ * Strip months: from the earliest task or diary entry month through +12 months from today.
+ * Both today's month and the selected day's month are always included.
  */
 export function calendarMonths({
   earliest,

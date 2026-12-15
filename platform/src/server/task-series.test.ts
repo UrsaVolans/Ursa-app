@@ -1,5 +1,5 @@
-// Деление серии одной транзакцией (#336). Нужен Postgres и DATABASE_URL.
-// Записи только выдуманные, с номерами test-336-…; после теста стираются.
+// Splitting a series in a single transaction (#336). Requires Postgres and DATABASE_URL.
+// Fictitious records only, with test-336-… IDs; deleted after the test.
 import { afterAll, describe, expect, test } from "bun:test";
 import { like } from "drizzle-orm";
 import type { Draft } from "~/data/collections";
@@ -58,7 +58,7 @@ describe.skipIf(!hasDb)("деление серии (#336)", () => {
       .where(like(spheres.id, `${P}%`));
   });
 
-  test("старое закрывается, будущее создаётся со сферами", async () => {
+  test("old task is closed and future task is created with spheres", async () => {
     const sphere = await saveRecord(
       "spheres",
       {
@@ -80,9 +80,9 @@ describe.skipIf(!hasDb)("деление серии (#336)", () => {
     expect(links.map((l) => l.sphereId)).toEqual([`${P}-s`]);
   });
 
-  test("будущее не записалось — старое остаётся как было", async () => {
+  test("if future task fails to write, old task remains as before", async () => {
     const old = await makeSeries(`${P}-b`);
-    // Сферы нет — база отвергает связь, вся правка откатывается.
+    // Sphere does not exist — database rejects the link and the entire edit rolls back.
     await expect(
       splitTaskSeries(closed(old.id), old.updatedAt, future(`${P}-b2`), [`${P}-нет`]),
     ).rejects.toThrow();
@@ -91,7 +91,7 @@ describe.skipIf(!hasDb)("деление серии (#336)", () => {
     expect(all.find((t) => t.id === `${P}-b2`)).toBeUndefined();
   });
 
-  test("серию поменяли на другом устройстве — конфликт, ничего не пишем", async () => {
+  test("series modified on another device returns conflict without writing", async () => {
     const old = await makeSeries(`${P}-c`);
     const res = await splitTaskSeries(
       closed(old.id),

@@ -1,10 +1,10 @@
-// Метрики DOM для сверки: положение, размер, цвет, шрифт, скругление, тень у одинаковых элементов.
-// Снимаются в run.mjs в тот же момент, что и скриншот (по одному файлу на сценарий и тему),
-// сравниваются в diff.mjs для всех сценариев, а не только для тех, где пиксели разошлись.
-export const TOL = 1; // допуск, px
+// DOM metrics for comparison: position, size, color, font, border radius, and shadow on matching elements.
+// Captured in run.mjs at the same moment as the screenshot (one file per scenario and theme),
+// and compared in diff.mjs across all scenarios, not only where pixels diverged.
+export const TOL = 1; // tolerance, px
 
-// Элементы ищутся по роли и подписи (кнопки, ссылки, заголовки, поля) и по тексту (листья с текстом).
-// Видимая часть окна — как на скриншоте. Значки (svg) не берём: их видно на снимках.
+// Elements are located by role and accessible name (buttons, links, headings, inputs) and by text (text leaves).
+// Covers the visible viewport, matching the screenshot. Icons (svg) are skipped: they are covered by screenshots.
 export function collectMetrics(p) {
   return p.evaluate(() => {
     const out = [];
@@ -50,8 +50,8 @@ export function collectMetrics(p) {
 const GEOM = ["x", "y", "w", "h"];
 const STYLE = ["color", "bg", "radius", "shadow", "font", "opacity"];
 
-// Одно и то же глазами записывается по-разному — приводим к общему виду:
-// круг — `50%` в прототипе и `999px` в Tailwind; тень в Tailwind обёрнута в прозрачные слои кольца.
+// Visually identical values are formatted differently — normalize them:
+// circle is `50%` in prototype and `999px` in Tailwind; Tailwind shadows wrap transparent ring layers.
 const radiusOf = (m) =>
   m.radius === "50%" || parseFloat(m.radius) >= Math.min(m.w, m.h) / 2 ? "круг" : m.radius;
 const shadowOf = (m) =>
@@ -59,14 +59,14 @@ const shadowOf = (m) =>
     .split(/,\s(?=rgba?\()/)
     .filter((layer) => !layer.startsWith("rgba(0, 0, 0, 0)"))
     .join(", ");
-// Кнопка и ссылка — одно и то же для глаза (разделы в прототипе кнопки, в новой версии ссылки).
+// Button and link are visually equivalent (sections are buttons in prototype, links in the new version).
 const keyOf = (m) => m.key.replace(/^(a|button|link)\|/, "действие|");
 const VALUE = { radius: radiusOf, shadow: shadowOf };
 const valueOf = (m, f) => (VALUE[f] ? VALUE[f](m) : m[f]);
 
-// Список расхождений между метриками прототипа и новой версии. Про роли и названия групп, которых нет
-// с одной из сторон, не пишем: это устройство разметки, а не вид. Пропавший или лишний видимый текст —
-// расхождение.
+// List of differences between prototype and new-version metrics. Roles and group names missing
+// on one side are omitted: that is markup structure, not visual appearance. Missing or extra visible text is
+// a difference.
 export function compareMetrics(proto, next) {
   const diffs = [];
   const nextMap = new Map(next.map((m) => [keyOf(m), m]));

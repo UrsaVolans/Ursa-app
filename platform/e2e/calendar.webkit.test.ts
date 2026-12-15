@@ -1,7 +1,7 @@
-// #110: календарь месяца на «Сегодня». WebKit, iPhone 390×844. Данные — db:seed (выдуманные).
-// Тап по месяцу — экран уезжает вправо, календарь выезжает слева; тап по дню — этот день;
-// значок календарика — сегодня; точка над будущим днём с делом; неделя с понедельника;
-// месяцы лентой: открывается на месяце выбранного дня без скачка, дни рисуются по мере прокрутки.
+// #110: month calendar on Today. WebKit, iPhone 390×844. Data from db:seed (fictitious).
+// Tap month — screen slides right, calendar slides in from left; tap day — switches to that day;
+// calendar icon — switches to today; dot above future day with a task; Monday-first week;
+// month feed: opens on the selected day's month without a jump, days render while scrolling.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { addMonths, monthGrid } from "../src/lib/calendar";
@@ -44,7 +44,7 @@ const monthName = (day: string) => MONTHS[Number(day.slice(5, 7)) - 1]!;
 const calDay = (d: string) => page.locator(`[data-slot="cal"] [data-slot="day"][data-d="${d}"]`);
 const monthBlock = (m: string) => page.locator(`[data-slot="cal-month"][data-month="${m}"]`);
 
-/** Календарь выехал целиком: панель на месте, «Сегодня» — за правым краем. */
+/** Calendar has slid in completely: panel is in place, Today is past the right edge. */
 async function waitOpened() {
   await page.locator('[data-slot="cal"][data-state="open"]').waitFor();
   await page.waitForFunction(
@@ -62,7 +62,7 @@ async function waitOpened() {
   );
 }
 
-/** Календарь уехал и убран, «Сегодня» стоит на месте без transform. */
+/** Calendar has slid out and been removed, Today is in place without transform. */
 async function waitClosed() {
   await page.locator('[data-slot="cal"]').waitFor({ state: "detached", timeout: 3000 });
   await page.waitForFunction(() => {
@@ -76,7 +76,7 @@ async function waitClosed() {
   });
 }
 
-/** Прокрутить ленту так, чтобы месяц оказался наверху. */
+/** Scroll the feed so the month sits at the top. */
 const scrollToMonth = (m: string) =>
   monthBlock(m).evaluate((el: HTMLElement) => {
     el.parentElement!.scrollTop = el.offsetTop;
@@ -84,7 +84,7 @@ const scrollToMonth = (m: string) =>
 
 type FirstFrame = { scrollTop: number; left: number };
 
-/** Запомнить, где лента и панель в первом же кадре после появления календаря — до доводок. */
+/** Capture feed and panel positions on the very first frame after calendar appears — before adjustments. */
 const watchFirstFrame = () =>
   page.evaluate(() => {
     const w = window as unknown as { __calFirst?: unknown };
@@ -112,15 +112,16 @@ async function firstFrame(): Promise<FirstFrame> {
 
 const scrollTopNow = () => page.locator('[data-slot="cal-scroll"]').evaluate((el) => el.scrollTop);
 
-/** Сдвиг верха месяца от верха ленты (0 — месяц наверху). */
+/** Offset of month top relative to feed top (0 = month is at the top). */
 const monthOffset = (m: string) =>
   page.evaluate((month) => {
     const box = document.querySelector('[data-slot="cal-scroll"]')!;
     const el = box.querySelector(`[data-month="${month}"]`)!;
-    return el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    // clientTop is the thin glass border in theme D: measure feed inside it
+    return el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop;
   }, m);
 
-test("тап по месяцу: экран уезжает вправо, слева календарь на месяце сегодня, без скачка", async () => {
+test("tap month: screen slides right, calendar opens on today's month without a jump", async () => {
   const now = today();
   const thisMonth = monthOf(now);
   await watchFirstFrame();
@@ -129,7 +130,7 @@ test("тап по месяцу: экран уезжает вправо, слев
   await monthBtn.tap();
 
   const first = await firstFrame();
-  // Выезжает слева, а не снизу, как шторка
+  // Slides in from the left, not from the bottom like a sheet
   expect(first.left).toBeLessThan(0);
   if (SHOTS) {
     await page.waitForTimeout(120);
@@ -140,17 +141,17 @@ test("тап по месяцу: экран уезжает вправо, слев
   expect(await page.getByRole("dialog", { name: "Календарь" }).count()).toBe(1);
   expect(await monthBtn.getAttribute("aria-expanded")).toBe("true");
   expect(await page.locator('[data-slot="sheet"]').count()).toBe(0);
-  // Открылся на месяце выбранного дня (сегодня), месяц наверху, и лента не дёрнулась
+  // Opened on selected day's month (today), month at top, and feed did not jump
   expect(Math.abs(await monthOffset(thisMonth))).toBeLessThan(1);
   expect(await scrollTopNow()).toBe(first.scrollTop);
-  // Год — в шапке календаря
+  // Year is in the calendar header
   expect(await page.locator('[data-slot="cal"] h1').textContent()).toBe(now.slice(0, 4));
-  // Уехавший вправо экран не делает страницу шире экрана: вбок не сдвинуть (#339)
+  // Off-screen Today does not widen the page: cannot pan horizontally (#339)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
 
-  // Сегодня выделено, как в полосе: тёмный кружок и штрих выбранного
+  // Today is highlighted like in the day strip: dark circle and selected underline
   const todayCircle = calDay(now);
   expect(await todayCircle.evaluate((el) => el.classList.contains("today"))).toBe(true);
   expect(await todayCircle.getAttribute("aria-pressed")).toBe("true");
@@ -158,7 +159,7 @@ test("тап по месяцу: экран уезжает вправо, слев
   expect(bar).not.toBe("none");
 }, 30_000);
 
-test("неделя начинается с понедельника: подписи и столбцы дней", async () => {
+test("week starts on Monday: labels and day columns", async () => {
   const labels = await page.locator('[data-slot="cal-wd"] span').allTextContents();
   expect(labels).toEqual(["пн", "вт", "ср", "чт", "пт", "сб", "вс"]);
 
@@ -186,7 +187,7 @@ test("неделя начинается с понедельника: подпи�
   for (const d of days) expect(cols[d]).toBe(weekday(d));
 }, 30_000);
 
-test("точка над будущим днём с делом (сид: завтра); у сегодня и прошлых — нет", async () => {
+test("dot above future day with task (seed: tomorrow); none on today or past days", async () => {
   const now = today();
   const tomorrow = addDays(now, 1);
   await monthBlock(monthOf(tomorrow)).scrollIntoViewIfNeeded();
@@ -203,7 +204,7 @@ test("точка над будущим днём с делом (сид: завт�
   }
 }, 30_000);
 
-test("лента: от месяца раннего дела до +12, дальние месяцы рисуются при прокрутке без скачка", async () => {
+test("feed: from earliest task month to +12, distant months render on scroll without a jump", async () => {
   const now = today();
   const last = addMonths(monthOf(now), 12);
   const months = await page
@@ -212,29 +213,29 @@ test("лента: от месяца раннего дела до +12, дальн
   expect(months.at(-1)).toBe(last);
   expect(months[0]! <= monthOf(now)).toBe(true);
 
-  // Дальний месяц пока — заготовка без кнопок, но уже нужной высоты
+  // Distant month is still a placeholder without buttons, yet already has full height
   const far = monthBlock(last);
   expect(await far.getAttribute("data-drawn")).toBeNull();
   expect(await far.locator('[data-slot="day"]').count()).toBe(0);
   const heightBefore = await far.evaluate((el) => el.getBoundingClientRect().height);
 
-  // Прокручиваем к месяцу перед ним: дни дальнего месяца дорисовываются, ничего не прыгает
+  // Scroll to the month before it: distant month's days finish rendering, nothing jumps
   const before = addMonths(last, -1);
   await scrollToMonth(before);
   await page.locator(`[data-slot="cal-month"][data-month="${last}"][data-drawn]`).waitFor();
   expect(await far.locator('[data-slot="day"]').count()).toBe(monthGrid(last).days.length);
-  // Та же высота; столбцы сетки могут отличаться на доли пикселя (1/64 px в WebKit)
+  // Same height; grid columns can differ by subpixels (1/64 px in WebKit)
   const heightAfter = await far.evaluate((el) => el.getBoundingClientRect().height);
   expect(Math.abs(heightAfter - heightBefore)).toBeLessThan(0.5);
   expect(Math.abs(await monthOffset(before))).toBeLessThan(1);
-  // Год в шапке — по месяцу у верхнего края
+  // Header year follows the month near the top edge
   await page.waitForFunction(
     (y) => document.querySelector('[data-slot="cal"] h1')?.textContent === y,
     before.slice(0, 4),
   );
 }, 30_000);
 
-test("тап по дню возвращает на этот день", async () => {
+test("tap day returns to that day", async () => {
   const now = today();
   const pick = `${addMonths(monthOf(now), 1)}-15`;
   await monthBlock(monthOf(pick)).scrollIntoViewIfNeeded();
@@ -251,14 +252,14 @@ test("тап по дню возвращает на этот день", async () 
   }
 }, 30_000);
 
-test("календарь открывается на месяце выбранного дня; значок календарика — на сегодня", async () => {
+test("calendar opens on selected day's month; calendar icon switches to today", async () => {
   const now = today();
   const pick = `${addMonths(monthOf(now), 1)}-15`;
   await watchFirstFrame();
   await page.getByRole("button", { name: monthName(pick), exact: true }).tap();
   const first = await firstFrame();
   await waitOpened();
-  // Месяц в середине ленты: уже в первом кадре на месте, потом не сдвигается
+  // Month in the middle of the feed: already in place on the first frame, does not shift later
   expect(Math.abs(await monthOffset(monthOf(pick)))).toBeLessThan(1);
   expect(first.scrollTop).toBeGreaterThan(0);
   expect(await scrollTopNow()).toBe(first.scrollTop);
@@ -272,7 +273,7 @@ test("календарь открывается на месяце выбранн
   expect(await page.getByRole("button", { name: "Сегодня" }).count()).toBe(0);
 }, 30_000);
 
-test("при «уменьшить движение» календарь открывается и закрывается сразу", async () => {
+test("with reduced motion, calendar opens and closes immediately", async () => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   try {
     await page.getByRole("button", { name: monthName(today()), exact: true }).tap();
@@ -287,4 +288,22 @@ test("при «уменьшить движение» календарь откр
     await page.emulateMedia({ reducedMotion: "no-preference" });
   }
   expect(errors).toEqual([]);
+}, 30_000);
+
+test("calendar icon sits left of month and opens calendar", async () => {
+  await page.goto(BASE + "/");
+  await page.waitForLoadState("networkidle");
+  const button = page.locator('[data-slot="month-btn"]');
+  const icon = button.locator("svg");
+  const iconBox = (await icon.boundingBox())!;
+  const textLeft = await button.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.lastChild!);
+    return range.getBoundingClientRect().left;
+  });
+  expect(iconBox.x + iconBox.width).toBeLessThan(textLeft);
+  await icon.tap();
+  await waitOpened();
+  await page.locator('[data-slot="cal"]').getByRole("button", { name: "Сегодня" }).tap();
+  await waitClosed();
 }, 30_000);

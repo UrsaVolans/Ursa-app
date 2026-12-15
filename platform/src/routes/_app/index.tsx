@@ -1,7 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { useVariant } from "~/components/settings/use-variant";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/components/today/day-logs";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
@@ -24,10 +23,10 @@ import { type Day, today } from "~/lib/dates";
 import { taskPresetFromText } from "~/lib/task-sheet";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
-// «Сегодня»: шапка, полоса дней (П5.3), группировки и drag (П5.6), шторка дела (П5.5),
-// входящие и автоперенос (П5.7), привычки (П5.12), кнопка «Все привычки» (11.3),
-// календарь месяца (#110), шторка со сводкой дня (Variant 2): шапка на месте, список
-// прокручивается в панели (summary-pulldown.tsx).
+// Today: header, day strip (P5.3), groupings & drag (P5.6), task sheet (P5.5),
+// inbox & autoshift (P5.7), habits (P5.12), All habits link (11.3),
+// month calendar (#110), day-summary pull-down (Variant 2): fixed header, list
+// scrolls inside the panel (summary-pulldown.tsx).
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -42,7 +41,6 @@ function Today() {
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
-  const [frostBack] = useVariant("frostBack");
   const { mode, setMode } = useGroupMode();
   const calendar = useCalendarSlide();
   const now = today();
@@ -55,7 +53,7 @@ function Today() {
     if (opts?.pop) setMotionNonce((n) => n + 1);
   }, []);
 
-  // Календарь: тап по дню — этот день, значок календарика — сегодня; экран возвращается.
+  // Calendar: tapping a day jumps to that day, today icon jumps to today; sheet returns.
   const closeCalendar = calendar.close;
   const pickCalendarDay = useCallback(
     (day: Day) => {
@@ -84,7 +82,7 @@ function Today() {
       fromToday: true,
     });
   const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
-  // Тап по привычке — её страница (11.4); настройки там, в «…».
+  // Tapping a habit opens its detail page (11.4); settings are under "…".
   const navigate = useNavigate();
   const openHabit = (habit: BoardHabit) =>
     void navigate({ to: "/habits/$habitId", params: { habitId: habit.id } });
@@ -126,12 +124,11 @@ function Today() {
     <section
       aria-label="Сегодня"
       data-slot="today-screen"
-      data-back={frostBack}
       data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
       inert={calendar.phase !== "closed"}
     >
-      {/* sky и panel — опоры темы D (theme-d.css): шапка на небе, остальное на стекле.
-          В темах A–C это обычные блоки без своего вида. */}
+      {/* sky and panel anchor Theme D (theme-d.css): header on sky, content on glass.
+          In themes A–C these are plain unstyled containers. */}
       <div data-slot="sky">
         <TodayHeader
           selected={selected}
@@ -144,8 +141,8 @@ function Today() {
         />
         <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
       </div>
-      {/* Шторка (этап 2): сводка под панелью; в панели — ручка, фильтр и список,
-          который прокручивается сам — шапка и полоса дней стоят на месте */}
+      {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, filter, and
+          independently scrollable list so header and day strip stay pinned */}
       <SummaryPulldown
         summary={
           <DaySummary
@@ -303,7 +300,7 @@ function Today() {
         onOpenChange={(o) => !o && setHabitMark(null)}
         onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
       />
-      {/* Панель календаря — в document.body (портал): transform и inert экрана её не задевают */}
+      {/* Calendar panel renders in document.body (portal) so parent transform and inert do not affect it */}
       <Calendar
         slide={calendar}
         selected={selected}

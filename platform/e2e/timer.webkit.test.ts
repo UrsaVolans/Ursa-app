@@ -1,5 +1,5 @@
-// Variant 2: таймер у дел и привычек по времени, плавающая пилюля на любом экране.
-// WebKit, iPhone 390×844. Время «подкручиваем» через localStorage — ждать минуты в тесте незачем.
+// Variant 2: timer on tasks and time-based habits, floating pill on any screen.
+// WebKit, iPhone 390×844. Time is fast-forwarded via localStorage — no need to wait minutes in a test.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 
@@ -34,14 +34,14 @@ afterAll(async () => {
 const pill = () => page.locator('[data-slot="timer-pill"]');
 const callRow = () => page.locator('[data-slot="twrap"]').filter({ hasText: "Позвонить другу" });
 
-test("▶ у дела запускает таймер: пилюля на любом экране и после перезагрузки", async () => {
+test("▶ on task starts timer: pill visible on any screen and after reload", async () => {
   await callRow().getByRole("button", { name: "Таймер: Позвонить другу" }).click();
   await pill().waitFor();
   expect(await pill().textContent()).toContain("Позвонить другу");
   expect(await callRow().locator('[data-slot="row-timer"]').getAttribute("data-state")).toBe(
     "running",
   );
-  // Шторка дела не открылась
+  // Task sheet did not open
   expect(await page.locator('[data-slot="sheet"]').count()).toBe(0);
 
   await page.getByRole("link", { name: "Проекты" }).click();
@@ -53,7 +53,7 @@ test("▶ у дела запускает таймер: пилюля на люб�
   await page.locator('[data-slot="parts"]').waitFor();
 }, 40_000);
 
-test("пауза и стоп; меньше 5 секунд — не записано", async () => {
+test("pause and stop; under 5 seconds is not recorded", async () => {
   await pill().getByRole("button", { name: "Пауза" }).click();
   expect(await pill().getAttribute("data-state")).toBe("paused");
   await pill().getByRole("button", { name: "Продолжить" }).click();
@@ -63,12 +63,12 @@ test("пауза и стоп; меньше 5 секунд — не записа�
   await page.getByText("Меньше 5 секунд — не записано").waitFor();
 }, 30_000);
 
-test("стоп записывает минуты в дело (время за день)", async () => {
+test("stop records minutes to task (time for the day)", async () => {
   const tm = callRow().locator('[data-slot="tm"]');
   const before = (await tm.count()) ? await tm.textContent() : "";
   await callRow().getByRole("button", { name: "Таймер: Позвонить другу" }).click();
   await pill().waitFor();
-  // Будто таймер идёт уже 2 минуты
+  // As if the timer has been running for 2 minutes
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem(k)!);
     s.accMs = 120_000;
@@ -89,12 +89,12 @@ test("стоп записывает минуты в дело (время за д
   }, before ?? "");
 }, 40_000);
 
-test("привычка по времени: дошла до цели — запись в отметку и тост", async () => {
+test("time-based habit: reaching goal saves mark and shows toast", async () => {
   const walk = page.locator('[data-slot="twrap"]').filter({ hasText: "Прогулка" });
   await walk.getByRole("button", { name: "Таймер: Прогулка" }).click();
   await pill().waitFor();
   expect(await pill().textContent()).toContain("осталось до цели");
-  // Будто прошло всё время до цели
+  // As if the full time to goal has elapsed
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem(k)!);
     s.accMs = s.leftMin * 60_000;

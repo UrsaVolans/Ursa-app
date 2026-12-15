@@ -1,5 +1,12 @@
-// «Все привычки» и архив (11.3, #6): открываются кнопкой внизу фильтра «Привычки» на «Сегодня».
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+// All habits and archive (11.3, #6): opened from Menu (#332) or the link at the bottom of Today's Habits filter;
+// Back returns to whichever screen navigated here.
+import {
+  Link,
+  createFileRoute,
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { HabitList } from "~/components/habits/habit-list";
@@ -27,13 +34,15 @@ function Habits() {
   const { save, cloud } = useRecords("habits");
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
 
-  // Тап по привычке — её страница (11.4); настройки там, в «…».
+  // Tapping a habit opens its detail page (11.4); settings are under "…".
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const open = (h: HabitRecord) =>
     void navigate({ to: "/habits/$habitId", params: { habitId: h.id } });
   const create = () => setSheet({ mode: "new", day: today(), part: "any" });
 
-  // «Вернуть» — то же, что выключить «В архив» в шторке.
+  // Restore is equivalent to disabling "В архив" (Archive) in the sheet.
   const restore = (h: HabitRecord) => {
     if (!cloud.ok) {
       toast(`Облако не на связи (${cloud.reason}) — ничего не сохраняю`);
@@ -46,21 +55,34 @@ function Habits() {
   return (
     <section aria-label="Все привычки">
       <CloudNotice colls={["habits", "projects"]} />
-      <div data-slot="top">
-        <Round asChild aria-label="Назад">
-          <Link to="/">
-            <Icon name="back" stroke={2} />
-          </Link>
-        </Round>
-        <h1>Все привычки</h1>
+      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
+      <div data-slot="sky">
+        <div data-slot="top">
+          <Round asChild aria-label="Назад">
+            {/* Direct URL visit falls back to a plain link to Today */}
+            <Link
+              to="/"
+              onClick={(e) => {
+                if (!canGoBack) return;
+                e.preventDefault();
+                router.history.back();
+              }}
+            >
+              <Icon name="back" stroke={2} />
+            </Link>
+          </Round>
+          <h1>Все привычки</h1>
+        </div>
       </div>
-      <HabitList
-        habits={habitsData ?? []}
-        projects={projectsData ?? []}
-        onOpen={open}
-        onNew={create}
-        onRestore={restore}
-      />
+      <div data-slot="panel">
+        <HabitList
+          habits={habitsData ?? []}
+          projects={projectsData ?? []}
+          onOpen={open}
+          onNew={create}
+          onRestore={restore}
+        />
+      </div>
       <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>
   );

@@ -1,6 +1,6 @@
-// #84: повтор дела. «…» → «Повторять» → «Каждый день»; пропущенный раз гаснет и не переносится;
-// отметка задним числом; правка меняет только будущие разы; один раз можно перенести на завтра.
-// WebKit, 390 px, выдуманные данные. Дни — от настоящего «сегодня» (день с 4:00).
+// #84: task recurrence. "…" → "Повторять" → "Каждый день"; skipped occurrence dims without carrying over;
+// backdated mark; editing changes future occurrences only; a single occurrence can be moved to tomorrow.
+// WebKit, 390 px, fictitious data. Days are relative to actual today (day starts at 4:00).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
@@ -60,7 +60,7 @@ async function selectDay(day: string) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Карточки дела с этим названием на выбранном дне (точное совпадение названия). */
+/** Task cards with this exact title on the selected day. */
 function cards(title: string): Locator {
   return page
     .locator('[data-slot="twrap"]')
@@ -84,13 +84,13 @@ async function moreMenu(item: string) {
 
 const classes = (wrap: Locator) => wrap.evaluate((el) => [...el.classList]);
 
-/** Снимок для PR: только с E2E_SHOTS=<папка>. */
+/** Screenshot for PR: only when E2E_SHOTS=<folder> is set. */
 async function shot(name: string) {
   if (process.env.E2E_SHOTS)
     await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
 }
 
-test("дело становится повторяющимся: «…» → «Повторять» → «Каждый день»", async () => {
+test("task becomes recurring: … → Repeat → Every day", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().tap();
   await page.locator('[data-slot="task-ed"]').waitFor();
@@ -115,7 +115,7 @@ test("дело становится повторяющимся: «…» → «П
     await page.getByRole("radio", { name: "Каждый день" }).tap();
   }
   await page.getByRole("button", { name: "Готово" }).tap();
-  // Обратно в шторке дела: вместо дат — подпись повтора.
+  // Back in the task sheet: recurrence label replaces dates.
   await page.getByRole("button", { name: "Повтор: Каждый день" }).waitFor();
   await shot("task-sheet-repeat");
   await page.getByRole("button", { name: "Готово" }).tap();
@@ -124,8 +124,8 @@ test("дело становится повторяющимся: «…» → «П
   await cards(TITLE).first().locator('[data-slot="trep"]').waitFor();
 }, 60_000);
 
-test("пропущенный раз гаснет без зачёркивания и не переносится; разы и сегодня, и завтра", async () => {
-  // Новая вкладка — автоперенос прогоняется снова: дело с повтором он не трогает.
+test("skipped occurrence dims without strikethrough and does not carry over; both today and tomorrow exist", async () => {
+  // New tab — autoshift runs again: it leaves recurring tasks untouched.
   await signIn();
   for (const day of [D2, D1]) {
     await selectDay(day);
@@ -147,7 +147,7 @@ test("пропущенный раз гаснет без зачёркивания
   }
 }, 60_000);
 
-test("отметка задним числом: тап по кружку погасшего раза — он сделан, другие нет", async () => {
+test("backdated mark: tap dimmed occurrence circle marks it done while others stay open", async () => {
   await selectDay(D1);
   await cards(TITLE).locator('[data-slot="ring"]').tap();
   await page.waitForFunction(
@@ -169,10 +169,10 @@ test("отметка задним числом: тап по кружку пог�
   expect(await classes(cards(TITLE))).not.toContain("done");
 }, 60_000);
 
-test("правка меняет только будущие разы: прошлые и сделанные остаются как были", async () => {
+test("edit changes future occurrences only: past and done ones stay intact", async () => {
   await selectDay(T);
   await openCard(TITLE);
-  // Даты у серии не правятся — вместо них подпись повтора.
+  // Series dates are not edited — recurrence label appears instead.
   expect(await page.locator('[data-slot="date-input"]').isVisible()).toBe(false);
   await page.getByPlaceholder("Что сделать?").fill(RENAMED);
   await page.getByRole("button", { name: "Готово" }).tap();
@@ -192,7 +192,7 @@ test("правка меняет только будущие разы: прошл
   expect(await classes(cards(TITLE))).toContain("missed");
 }, 60_000);
 
-test("один раз можно перенести на завтра: он уходит из сегодня, завтра — разовое дело", async () => {
+test("single occurrence can move to tomorrow: leaves today, becomes one-off tomorrow", async () => {
   await selectDay(T);
   await openCard(RENAMED);
   await moreMenu("Перенести этот раз на завтра");
@@ -201,7 +201,7 @@ test("один раз можно перенести на завтра: он ух
   expect(await cards(RENAMED).count()).toBe(0);
 
   await selectDay(TOM);
-  // Раз серии и перенесённое разовое дело; значок повтора — только у серии.
+  // Series occurrence and moved one-off task; recurrence icon appears only on the series.
   expect(await cards(RENAMED).count()).toBe(2);
   expect(await cards(RENAMED).locator('[data-slot="trep"]').count()).toBe(1);
   expect(errors).toEqual([]);

@@ -1,6 +1,6 @@
-// Значения из файла «Скачать всё» (формат прототипа) → значения колонок базы (#330).
-// Каждая функция берёт что угодно из файла и отдаёт то, что примет база, или запасное.
-// Нужны «Загрузить из файла» (snapshot-apply.ts); базу сами не трогают.
+// Values from the "Download everything" file (prototype format) → database column values (#330).
+// Each function takes any input from the file and returns what the database accepts, or a fallback.
+// Used by "Upload from file" (snapshot-apply.ts); these functions do not touch the database themselves.
 import { repeatRule } from "~/data/collections";
 import { isDay } from "~/lib/dates";
 import { cleanRule, type RepeatRule } from "~/lib/repeat";
@@ -46,7 +46,7 @@ export const SMALLINT_MIN = -32768;
 export const SMALLINT_MAX = 32767;
 export const INT_MAX = 2147483647;
 
-/** Целое в границах колонки базы; вне границ — null (#326: такое значение база не примет). */
+/** Integer within database column bounds; out-of-bounds values become null (#326: the database rejects them). */
 export function intIn(v: unknown, min: number, max: number): number | null {
   const n = num(v);
   if (n == null) return null;
@@ -91,13 +91,13 @@ export function weekdaysOf(v: unknown): number[] {
   return out.length ? out : [0, 1, 2, 3, 4, 5, 6];
 }
 
-/** Правило повтора (#84); неверное — без повтора. */
+/** Recurrence rule (#84); invalid values mean no recurrence. */
 export function repeatOf(v: unknown): RepeatRule | null {
   const parsed = repeatRule.safeParse(v);
   return parsed.success ? cleanRule(parsed.data) : null;
 }
 
-/** Список дней (разы повтора): только настоящие даты, без повторов, по порядку. */
+/** List of days (recurrence occurrences): valid dates only, deduplicated, in order. */
 export function daysOf(v: unknown): string[] {
   if (!Array.isArray(v)) return [];
   return [...new Set(v.filter(isDay))].sort();

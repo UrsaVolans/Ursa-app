@@ -1,6 +1,6 @@
-// Автоперенос несделанного (#195). Образец: app/js/autoshift.js.
-// Считается при открытии приложения в новый день (клиент), не кроном на сервере —
-// как в прототипе и docs/data-schema.md: «при первом открытии в новый день».
+// Autoshift overdue tasks (#195). Based on app/js/autoshift.js.
+// Runs on the client when opening the app on a new day (not via server cron) —
+// matching the prototype and docs/data-schema.md ("on first open on a new day").
 import { type Day, diffDays } from "./dates";
 import { isInactiveTask, type BoardProject } from "./today-board";
 
@@ -22,7 +22,7 @@ export type AutoshiftTask = {
   nowDay: Day | null;
   doneAt: Date | string | null;
   rating: number | null;
-  /** Повтор (#84): такие дела автоперенос не трогает — пропущенный раз гаснет на своём дне. */
+  /** Repeat (#84): skipped by autoshift — missed occurrences dim on their own day. */
   repeat?: unknown;
 };
 
@@ -33,13 +33,13 @@ export type AutoshiftPatch = {
   carriedCount: number;
   nowDay: Day | null;
   dayPart: string;
-  /** Уехало в «когда-нибудь» (≥7 дней с первой плановой даты). */
+  /** Moved to someday (≥7 days since firstPlannedDate). */
   toSomeday: boolean;
 };
 
 /**
- * Открытые дела с прошедшей датой → на сегодня; неделя с первой плановой → без даты.
- * Дело из «Сейчас» сбрасывает nowDay и уходит в «Любое время».
+ * Open tasks with a past date shift to today; after a week from firstPlannedDate, date clears.
+ * Tasks in "Сейчас" (Now) clear nowDay and move to "Любое время" (Anytime).
  */
 export function planAutoshift(
   tasks: readonly AutoshiftTask[],
@@ -69,7 +69,7 @@ export function planAutoshift(
   return out;
 }
 
-/** Текст тоста после автопереноса — как в прототипе. */
+/** Toast text after autoshift — matches prototype. */
 export function autoshiftToast(patches: readonly AutoshiftPatch[]): string | null {
   const toToday = patches.filter((p) => !p.toSomeday).length;
   const toSome = patches.filter((p) => p.toSomeday).length;

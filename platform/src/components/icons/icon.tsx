@@ -1,6 +1,6 @@
-// Значки прототипа React-компонентами (П3.2, #188).
-// <Icon> — svgOf() из app/js/today.js; <PickIcon> — icSvg() из app/js/spheres.js;
-// <Glow> — светящийся кружок цветом сферы (glow() там же).
+// Prototype icons as React components (P3.2, #188).
+// <Icon> mirrors svgOf() from app/js/today.js; <PickIcon> mirrors icSvg() from app/js/spheres.js;
+// <Glow> renders the sphere-colored glowing circle (glow() in spheres.js).
 import type { ComponentProps, CSSProperties } from "react";
 import { cn } from "~/lib/utils";
 import {
@@ -14,13 +14,13 @@ import {
 } from "./paths";
 
 type SvgProps = Omit<ComponentProps<"svg">, "children" | "stroke" | "name"> & {
-  /** Ширина и высота в px, как у svgOf(inner, s) в прототипе */
+  /** Width and height in px, matching svgOf(inner, s) in prototype */
   size?: number;
-  /** Толщина линии, как у svgOf(inner, s, w) */
+  /** Stroke width matching svgOf(inner, s, w) */
   stroke?: number;
 };
 
-/** Голый svg 24×24 с обводкой currentColor. inner — строка из paths.ts (свои константы, не данные). */
+/** Bare 24×24 SVG with currentColor stroke. `inner` comes from paths.ts static constants only. */
 export function Svg({
   inner,
   size = 20,
@@ -45,19 +45,19 @@ export function Svg({
           })}
       aria-hidden="true"
       className={cn("flex-none", className)}
-      // oxlint-disable-next-line react/no-danger -- только константы из paths.ts
+      // oxlint-disable-next-line react/no-danger -- static constants from paths.ts only
       dangerouslySetInnerHTML={{ __html: inner }}
       {...props}
     />
   );
 }
 
-/** Значок интерфейса: <Icon name="plus" size={18} stroke={2} />. По умолчанию 20 px, линия 1.8. */
+/** UI icon: <Icon name="plus" size={18} stroke={2} />. Defaults to 20 px, stroke 1.8. */
 export function Icon({ name, ...props }: SvgProps & { name: UiIconName }) {
   return <Svg inner={UI_ICONS[name]} filled={FILLED.has(name)} {...props} />;
 }
 
-/** Внутренность значка сферы или проекта по ключу из данных; незнакомый ключ — звезда. */
+/** Inner SVG markup for a sphere or project icon key; falls back to star if unknown. */
 export function pickIconInner(name: string | null | undefined): string {
   if (name && Object.hasOwn(SPHERE_ICONS, name))
     return SPHERE_ICONS[name as keyof typeof SPHERE_ICONS];
@@ -68,7 +68,7 @@ export function pickIconInner(name: string | null | undefined): string {
   return SPHERE_ICONS.star;
 }
 
-/** Значок сферы или проекта (icSvg): по умолчанию 22 px, линия 1.8. */
+/** Sphere or project icon (icSvg): defaults to 22 px, stroke 1.8. */
 export function PickIcon({
   name,
   size = 22,
@@ -78,8 +78,8 @@ export function PickIcon({
 }
 
 /**
- * Светящийся кружок цветом сферы, внутри — белый значок.
- * size: l — 48 (список сфер), m — 40 (набор сфер), s — 40 с ореолом 10 (группа на «Сегодня»).
+ * Glowing sphere-colored circle containing a white icon.
+ * size: l — 48 (Spheres list), m — 40 (sphere selector), s — 40 with 10 px glow (Today grouping).
  */
 export function Glow({
   color,
@@ -87,10 +87,10 @@ export function Glow({
   size = "l",
   className,
 }: {
-  /** Цвет сферы из данных (#RRGGBB) */
+  /** Sphere color from record (#RRGGBB) */
   color: string;
   icon: string | null | undefined;
-  /** xl — крупный значок на экране сферы (#5) */
+  /** xl — large icon on sphere screen (#5) */
   size?: "xl" | "l" | "m" | "s";
   className?: string;
 }) {

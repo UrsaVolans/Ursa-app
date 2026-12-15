@@ -1,4 +1,4 @@
-// Variant 2: переключатели спорных вариантов в «Настройках» (на устройстве) и заметки в делах.
+// Variant 2: on-device toggles for disputed design variants in Settings and task notes.
 // WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
@@ -42,12 +42,12 @@ async function pickNotes(label: string) {
   await page.getByRole("button", { name: "Закрыть" }).click();
 }
 
-test("по умолчанию — как сейчас: язычок заметки под карточкой", async () => {
+test("default matches current: note tab under card", async () => {
   expect(await wrap().getAttribute("data-note-mode")).toBe("tab");
   expect(await wrap().locator('[data-slot="tnote"]').count()).toBe(1);
 }, 30_000);
 
-test("вариант А: заметка внутри дела, без язычка; выбор помнится после перезагрузки", async () => {
+test("variant A: note inside task without tab; choice persists after reload", async () => {
   await pickNotes("А · сразу");
   await page.waitForFunction(() =>
     document.querySelector('[data-slot="twrap"][data-note-mode="show"] [data-slot="tnote-in"]'),
@@ -60,7 +60,7 @@ test("вариант А: заметка внутри дела, без язычк
   await page.waitForFunction(() => document.querySelector('[data-note-mode="show"]'));
 }, 30_000);
 
-test("вариант Б: значок у дела, заметка во всплывашке, шторка дела не открывается", async () => {
+test("variant B: icon on task, note in popover, task sheet stays closed", async () => {
   await pickNotes("Б · значок");
   const btn = wrap().getByRole("button", { name: "Заметка" });
   await btn.waitFor();
@@ -69,7 +69,7 @@ test("вариант Б: значок у дела, заметка во вспл�
   const pop = page.locator('[data-slot="tnote-pop"]');
   await pop.waitFor();
   expect(await pop.textContent()).toContain("Сверить полив");
-  // Шторка дела не открылась
+  // Task sheet did not open
   expect(await page.locator('[role="dialog"]:not([data-slot="tnote-pop"])').count()).toBe(0);
   await page.keyboard.press("Escape");
   await pop.waitFor({ state: "detached" });

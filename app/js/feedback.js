@@ -49,7 +49,7 @@ $('#feedback').addEventListener('submit', async e => {
     paintFeedbackKind();
     toast('Отправлено в GitHub');
   } catch(err){
-    /* В тосте — код причины, чтобы было что сказать садовнику (01.12) */
+    /* В тосте — код причины, so there is something to report to the maintainer (01.12) */
     const why = err && err.code ? ' (' + err.code + (err.status ? ' ' + err.status : '') + ')' : '';
     toast(err && err.code === 'not_configured' ? 'Отправка ещё не настроена' : 'Не получилось, текст не потерян' + why);
     if(!err || err.code !== 'not_configured') console.error(err);

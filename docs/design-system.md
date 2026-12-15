@@ -1,230 +1,233 @@
-# Дизайн-система Ursa
+# Ursa Design System
 
-Утверждено Мариной 30.11.2026, перенесено на Tailwind в П3 (06.12.2026, #173). Зачем: чтобы от экрана к экрану ничего не «гуляло», а правка вида («заголовки меньше») делалась в одном месте и сразу везде.
+Approved by the owner on 2026-11-30 and moved to Tailwind in P3 (2026-12-06, #173). Purpose: nothing drifts from screen to screen, and a change of appearance ("make headings smaller") is made in one place and applies everywhere.
 
-Значения — **один в один из прототипа** (`app/css/base.css`); это проверяет автотест `platform/src/styles/tokens.test.ts`.
+The values are **identical to the prototype's** (`app/css/base.css`); the automated test `platform/src/styles/tokens.test.ts` verifies this.
 
-## Правило
+## Rule
 
-- Размеры текста, отступы, скругления, размеры кнопок, тени и цвета — **только токенами**: классами Tailwind из таблиц ниже (`text-body`, `p-sp-7`, `rounded-card`, `bg-card` …) или `var(--…)` в CSS.
-- Числа в px и цвета `#RRGGBB` живут **только** в `platform/src/styles/tokens.css`. Произвольные значения в классах (`p-[13px]`, `text-[#333]`) и в `style={…}` — ошибка. В квадратных скобках можно только собрать значение из токенов (`w-[min(var(--app-width),100%)]`) или написать число без единиц (`leading-[1.4]`). Исключение — толщины 1 px и 2 px (рамки, обводка фокуса) и данные, а не оформление (цвет сферы из базы).
-- Это проверяет автотест `platform/src/styles/no-raw-values.test.ts` — PR с «голыми» px или цветами не пройдёт проверки.
-- Стандартные шкалы Tailwind **выключены**: `p-4`, `text-lg`, `rounded-xl`, `bg-blue-500` просто не существуют.
-- Нужен размер или цвет, которого нет, — не придумывай: спроси Марину комментарием, потом заведи токен в `tokens.css`, утилиту в `app.css` и строку сюда.
+- Text sizes, spacing, corner radii, button sizes, shadows and colors come **only from tokens**: Tailwind classes from the tables below (`text-body`, `p-sp-7`, `rounded-card`, `bg-card`, …) or `var(--…)` in CSS.
+- Pixel numbers and `#RRGGBB` colors live **only** in `platform/src/styles/tokens.css`. Arbitrary values in classes (`p-[13px]`, `text-[#333]`) and in `style={…}` are errors. Square brackets may only compose a value from tokens (`w-[min(var(--app-width),100%)]`) or hold a unitless number (`leading-[1.4]`). Exceptions are 1 px and 2 px widths (borders, focus outline) and data that is not styling (a sphere color from the database).
+- The automated test `platform/src/styles/no-raw-values.test.ts` enforces this: a pull request with raw pixel values or colors fails the checks.
+- The default Tailwind scales are **disabled**: `p-4`, `text-lg`, `rounded-xl` and `bg-blue-500` simply do not exist.
+- If you need a size or color that does not exist, do not invent one: ask the owner in a comment, then add a token to `tokens.css`, a utility to `app.css` and a row to this document.
 
-## Где что лежит (`platform/`)
+## Where things live (`platform/`)
 
-| Файл | Что внутри |
-|---|---|
-| `src/styles/tokens.css` | Все значения: `:root` и темы `[data-skin=A/B/C/D]` |
-| `src/styles/app.css` | Tailwind: какие утилиты смотрят на какие токены; общие правила (`body`, поля, кнопки) |
-| `src/lib/utils.ts` | `cn(…)` — склеить классы; знает наши названия |
-| `src/lib/skin.ts` | Темы: список, тема по умолчанию, `applySkin` |
-| `components.json` | Настройки shadcn/ui |
-| `src/components/ui/` | Базовые компоненты (П3.1): карточка, кнопки, шторка, меню… — см. «Компоненты» ниже |
-| `src/components/shell/`, `src/styles/shell.css` | Каркас (П5.1): нижняя панель, «Идея или баг», «потянуть вниз»; колонка приложения и шапка раздела (`data-slot="app"`, `"top"`) |
-| `src/components/icons/` | Значки (П3.2): все значки прототипа, свечение цветом сферы, шторка «Выбор иконки» — см. «Значки» ниже |
-| `/design` | Страница-образец: все токены во всех трёх темах (после входа) |
+| File | Contents |
+| --- | --- |
+| `src/styles/tokens.css` | All values: `:root` and the themes `[data-skin=A/B/C/D]` |
+| `src/styles/app.css` | Tailwind: which utilities point to which tokens; shared rules (`body`, fields, buttons) |
+| `src/lib/utils.ts` | `cn(…)` joins classes and knows our names |
+| `src/lib/skin.ts` | Themes: the list, the default theme, `applySkin` |
+| `components.json` | shadcn/ui settings |
+| `src/components/ui/` | Base components (P3.1): card, buttons, sheet, menu… See "Components" below |
+| `src/components/shell/`, `src/styles/shell.css` | Shell (P5.1): bottom bar, "Idea or bug", pull-down; the application column and the section header (`data-slot="app"`, `"top"`) |
+| `src/components/icons/` | Icons (P3.2): all prototype icons, glow in the sphere's color, the "Pick an icon" sheet. See "Icons" below |
+| `/design` | A showcase page: all tokens in all three themes (after sign-in) |
 
-Сброс стилей Tailwind (preflight) **не подключён**: в прототипе его не было, браузерные отступы заголовков и абзацев остаются как там.
+Tailwind's style reset (preflight) is **not enabled**: the prototype had none, so browser margins of headings and paragraphs stay as they were there.
 
-## Текст
+## Text
 
-| Класс | Переменная | px | Где |
-|---|---|---|---|
-| `text-display` | `--fs-display` | 50 | крупная цифра итога дня |
-| `text-title` | `--fs-title` | 28 | заголовок экрана (месяц, «Проекты», «Сферы») |
-| `text-h2` | `--fs-h2` | 20 | заголовок шторки и окна, годы |
-| `text-h3` | `--fs-h3` | 18 | название проекта, заголовки карточек |
-| `text-input` | `--fs-input` | 16 | поля ввода — **меньше 16 нельзя**, иначе iPhone приближает экран |
-| `text-body` | `--fs-body` | 15 | дела, «Добавить…», основной текст |
-| `text-ui` | `--fs-ui` | 14 | кнопки, чипы, заголовки частей дня, переключатели; размер по умолчанию |
-| `text-small` | `--fs-small` | 13 | подписи, баннеры, вторичный текст |
-| `text-tiny` | `--fs-tiny` | 11 | дни недели, время, мелкие метки |
+| Class | Variable | px | Where |
+| --- | --- | --- | --- |
+| `text-display` | `--fs-display` | 50 | the large day-total number |
+| `text-title` | `--fs-title` | 28 | screen title (month, Projects, Spheres) |
+| `text-h2` | `--fs-h2` | 20 | sheet and dialog titles, years |
+| `text-h3` | `--fs-h3` | 18 | project name, card titles |
+| `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
+| `text-body` | `--fs-body` | 15 | tasks, "Add…", main text |
+| `text-ui` | `--fs-ui` | 14 | buttons, chips, part-of-day headings, switches; the default size |
+| `text-small` | `--fs-small` | 13 | captions, banners, secondary text |
+| `text-tiny` | `--fs-tiny` | 11 | weekdays, time, small labels |
 
-Исключение: цифра внутри кольца дедлайна — свой размер, иначе не влезает (заведёт экран проекта).
+Exception: the digit inside the deadline ring has its own size, otherwise it does not fit (added by the project screen).
 
-Жирность: `font-light` 300 (цифра итога) · `font-normal` 400 · `font-semibold` 600 · `font-bold` 700 · `font-extrabold` 800.
+Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-semibold` 600 · `font-bold` 700 · `font-extrabold` 800.
 
-Шрифт — Manrope (`font-sans`, по умолчанию везде). Он лежит в самом приложении (пакет `@fontsource-variable/manrope`), без запросов к Google.
+The font is Manrope (`font-sans`, the default everywhere). It ships inside the application (the package `@fontsource-variable/manrope`), with no requests to external font services.
 
-## Скругления
+## Corner radii
 
-| Класс | Переменная | px | Где |
-|---|---|---|---|
-| `rounded-xs` | `--r-xs` | 10 | мелкие поля, метки |
-| `rounded-sm` | `--r-s` | 14 | маленькие кнопки, сегменты |
-| `rounded-md` | `--r-m` | 18 | кнопки, всплывашки, баннеры, поля |
-| `rounded-card` | `--r` | 24 | карточки |
-| `rounded-sheet` | `--r-l` | 28 | шторки |
-| `rounded-pill` | `--r-pill` | 999 | всё полностью круглое: таблетки, чипы, нижняя панель, сегменты-переключатели |
+| Class | Variable | px | Where |
+| --- | --- | --- | --- |
+| `rounded-xs` | `--r-xs` | 10 | small fields, labels |
+| `rounded-sm` | `--r-s` | 14 | small buttons, segments |
+| `rounded-md` | `--r-m` | 18 | buttons, pop-overs, banners, fields |
+| `rounded-card` | `--r` | 24 | cards |
+| `rounded-sheet` | `--r-l` | 28 | sheets |
+| `rounded-pill` | `--r-pill` | 999 | everything fully round: pills, chips, the bottom bar, segmented switches |
 
-## Отступы
+## Spacing
 
-Классы `p-`, `m-`, `gap-`, `w-`, `h-`, `size-`, `inset-` … с именами шкалы: `p-sp-7`, `gap-sp-4`, `mt-sp-9`. Ноль — `m-0`, `mt-0`.
+The classes `p-`, `m-`, `gap-`, `w-`, `h-`, `size-`, `inset-` … take names from the scale: `p-sp-7`, `gap-sp-4`, `mt-sp-9`. Zero is `m-0`, `mt-0`.
 
 `sp-1` 2 · `sp-2` 4 · `sp-3` 6 · `sp-4` 8 · `sp-5` 10 · `sp-6` 12 · `sp-7` 16 · `sp-8` 20 · `sp-9` 24 · `sp-10` 32
 
-Чего нет в шкале — округляется к ближайшему: 3 → 4, 5 → 6, 7 → 8, 9 → 8, 13 → 12, 14/15/17/18 → 16, 23 → 24, 27 → 24, 34 → 32.
+A value that is not in the scale is rounded to the nearest: 3 → 4, 5 → 6, 7 → 8, 9 → 8, 13 → 12, 14/15/17/18 → 16, 23 → 24, 27 → 24, 34 → 32.
 
-## Круглые кнопки
+## Round buttons
 
-| Класс | Переменная | px | Где |
-|---|---|---|---|
-| `size-btn-l` | `--btn-l` | 48 | основные: шестерёнка, ↶, значки, иконка проекта |
-| `size-btn-m` | `--btn-m` | 40 | поменьше: в шторках, у частей дня, образцы цвета |
-| `size-btn-xl` | `--btn-xl` | 60 | выбор картинки |
+| Class | Variable | px | Where |
+| --- | --- | --- | --- |
+| `size-btn-l` | `--btn-l` | 48 | primary: gear, ↶, icons, the project icon |
+| `size-btn-m` | `--btn-m` | 40 | smaller: in sheets, on parts of the day, color swatches |
+| `size-btn-xl` | `--btn-xl` | 60 | picture picker |
 
-Свои размеры у кружков: пунктир «Добавить» — 19 (`size-add-dot`); кружок-чекбокс `.chk` — 22 (заведёт экран, где он появится).
+Some circles have their own sizes: the dashed "Add" circle is 19 (`size-add-dot`); the checkbox circle `.chk` is 22 (added by the screen where it appears).
 
-## Тень
+## Shadow
 
-- `shadow-card` (`--sh`) — у карточек, таблеток, круглых кнопок. В теме C своя, мягче и в цвет фона.
-- `shadow-lift` (`--sh` + `--sh-lift`) — карточка дела, сферы, проекта: чуть приподнята.
-- `shadow-pop` (`--pop-sh`) — всплывашки-меню.
+- `shadow-card` (`--sh`) on cards, pills and round buttons. Theme C has its own, softer, in the background's color.
+- `shadow-lift` (`--sh` + `--sh-lift`) on a task, sphere or project card: slightly raised.
+- `shadow-pop` (`--pop-sh`) on pop-over menus.
 
-## Отдельные токены
+## Individual tokens
 
-Значения прототипа, которые не входят в общую шкалу, но живут в `tokens.css`, чтобы не было «голых» px. Менять — только отдельной задачей.
+Prototype values that are outside the shared scale but live in `tokens.css` so that no raw pixels appear. Change them only in a separate task.
 
-| Класс | Переменная | Значение | Где |
-|---|---|---|---|
-| `h-nav-btn` | `--nav-btn` | 56 px | кнопка нижней панели; иначе панель поедет |
-| `max-w-app-width` | `--app-width` | 440 px | ширина колонки приложения (на большом экране — по центру) |
-| — | `--toast-lift` | 96 px | на сколько тост выше низа экрана (над нижней панелью) |
-| `bg-notice-bg`, `text-notice-ink` | `--notice-bg`, `--notice-ink` | `#FFF4E5`, `#7A4A10` | плашка предупреждения («Облако не ответило…») |
-| `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | страница входа — своя, как в прототипе (`server/login.html`) |
-| `border-login-line`, `bg-login-field`, `text-login-error` | `--login-*` | `#D9DDE2`, `#FBFBFC`, `#B3261E` | поле и ошибка на странице входа |
-| `font-login` | `--login-font` | Manrope без загрузки | страница входа прототипа шрифт не подгружает — на телефоне там системный |
-| `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | плавность прототипа: шторка, полосы дней |
-| `bg-scrim` | `--scrim` | чёрный 28 % | затемнение под шторкой |
-| `bg-photo-scrim` | `--photo-scrim` | чёрный 86 % | подложка при просмотре фото проекта крупно (П5.11) |
-| `max-h-sheet` | `--sheet-max-h` | 88 % высоты экрана | самая высокая шторка |
-| `w-grab-w`, `h-grab-h`, `rounded-grab` | `--grab-*` | 40 × 5, скругление 3 px | «ручка» шторки |
-| `w-menu-w`, `w-menu-w-s` | `--menu-w`, `--menu-w-s` | 270, 250 px | всплывашки: у шапки и внутри шторки |
-| `size-add-dot` | `--add-dot` | 19 px | пунктирный кружок «Добавить …» |
-| `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | ореол 22 / 14 / 10 px, внутренний свет 10 px тёплого белого 45 % | светящийся значок сферы (`glow()` в прототипе); цвет — из данных сферы, через `--glow-c` |
-| — | `--app-pad-bottom`, `--dock-w`, `--nav-line`, `--nav-sh`, `--nav-glass`, `--nav-label-w`, `--enter-shift` | 120, 400 px; белая линия 60 %; тень панели; размытие 24 px; подпись до 120 px; сдвиг 4 px | каркас (П5.1): отступ под панелью, ширина панели, матовое стекло, появление раздела |
-| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-inset`, `--daybar-ms`, `--daypop-ms` | 18×4, скругление 2, inset 2 px; 0.38 s / 0.42 s | полоса дней (П5.3): штрих под выбранным и пульс кружка |
-| — | `--task-ring`, `--meta-dot`, `--tnote-sh`, `--task-note-sh` | кольцо = `--chk` 22 px; точка сферы = `--sp-4` 8 px; тени заметки | карточка дела на «Сегодня» (П5.4) |
-| — | `--sw-w`, `--sw-h`, `--sw-knob`, `--sw-inset`, `--sw-shift`, `--sw-knob-sh`, `--theme-mini-h` | переключатель 46×28, кружок 22, сдвиг 18, отступ 3; образец темы 110 px | шторка настроек (П5.13): `.toggle` / `.sw` / `.mini` |
-| — | `--hm-w`, `--sphere-chip-dot` | 52 px; 10 px | шторка дела (П5.5): поля ч/мин, точка сферы в чипе |
-| `bg-seg-on` | `--seg-on` | `card`, в теме B — `chip` | выбранный сегмент переключателя |
-| — | `--sheet-task-*` | в B и C — `#FAFAFB` и тень посильнее | карточка дела внутри шторки (правило в `app.css`) |
-| — | `--pjcover-h` | 180 px | обложка на экране проекта (П5.9); в шторке настроек обложка — `--pcover-h` 120 px |
-| `size-ms-more`, `w-mspop-w`, `w-mscard-w` | `--ms-more`, `--mspop-w`, `--mscard-w` | 30, 220, 240 px | кнопка «…», меню и карточка этапов проекта (П5.10) |
-| `mt-mspop-offset-y`, `translate-x-mspop-offset-x` | `--mspop-offset-y`, `--mspop-offset-x` | 1, 2 px | выравнивание меню «…» относительно строки этапа, как в прототипе (П5.10) |
+| Class | Variable | Value | Where |
+| --- | --- | --- | --- |
+| `h-nav-btn` | `--nav-btn` | 56 px | bottom-bar button; otherwise the bar shifts |
+| `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on a large screen) |
+| — | `--toast-lift` | 96 px | how far a toast sits above the bottom of the screen (above the bottom bar) |
+| `bg-notice-bg`, `text-notice-ink` | `--notice-bg`, `--notice-ink` | `#FFF4E5`, `#7A4A10` | warning strip (for example "the cloud did not respond…") |
+| `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | the sign-in page has its own look, as in the prototype (`server/login.html`) |
+| `border-login-line`, `bg-login-field`, `text-login-error` | `--login-*` | `#D9DDE2`, `#FBFBFC`, `#B3261E` | field and error on the sign-in page |
+| `font-login` | `--login-font` | Manrope without loading | the prototype's sign-in page does not load the font, so a phone shows the system font there |
+| `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | the prototype's easing: sheet, day strips |
+| `bg-scrim` | `--scrim` | black 28% | dimming under a sheet |
+| `bg-photo-scrim` | `--photo-scrim` | black 86% | backdrop when viewing a project photo full size (P5.11) |
+| `max-h-sheet` | `--sheet-max-h` | 88% of screen height | the tallest sheet |
+| `w-grab-w`, `h-grab-h`, `rounded-grab` | `--grab-*` | 40 × 5, radius 3 px | the sheet's grab handle |
+| `w-menu-w`, `w-menu-w-s` | `--menu-w`, `--menu-w-s` | 270, 250 px | pop-overs: near the header and inside a sheet |
+| `size-add-dot` | `--add-dot` | 19 px | the dashed "Add …" circle |
+| `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | halo 22 / 14 / 10 px, inner light 10 px of warm white 45% | the glowing sphere icon (`glow()` in the prototype); the color comes from sphere data through `--glow-c` |
+| — | `--app-pad-bottom`, `--dock-w`, `--nav-line`, `--nav-sh`, `--nav-glass`, `--nav-label-w`, `--enter-shift` | 120, 400 px; white line 60%; bar shadow; blur 24 px; label up to 120 px; shift 4 px | shell (P5.1): padding under the bar, bar width, frosted glass, section entrance |
+| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-inset`, `--daybar-ms`, `--daypop-ms` | 18×4, radius 2, inset 2 px; 0.38 s / 0.42 s | day strip (P5.3): the underline beneath the selected day and the circle pulse |
+| — | `--task-ring`, `--meta-dot`, `--tnote-sh`, `--task-note-sh` | ring = `--chk` 22 px; sphere dot = `--sp-4` 8 px; note shadows | task card on Today (P5.4) |
+| — | `--sw-w`, `--sw-h`, `--sw-knob`, `--sw-inset`, `--sw-shift`, `--sw-knob-sh`, `--theme-mini-h` | switch 46×28, knob 22, shift 18, inset 3; theme sample 110 px | settings sheet (P5.13): `.toggle` / `.sw` / `.mini` |
+| — | `--hm-w`, `--sphere-chip-dot` | 52 px; 10 px | task sheet (P5.5): hour/minute fields, the sphere dot in a chip |
+| `bg-seg-on` | `--seg-on` | `card`, in theme B `chip` | the selected segment of a switch |
+| — | `--sheet-task-*` | in B and C `#FAFAFB` and a stronger shadow | the task card inside a sheet (a rule in `app.css`) |
+| — | `--pjcover-h` | 180 px | cover on the project screen (P5.9); in the settings sheet the cover is `--pcover-h` 120 px |
+| `size-ms-more`, `w-mspop-w`, `w-mscard-w` | `--ms-more`, `--mspop-w`, `--mscard-w` | 30, 220, 240 px | the "…" button, menu and card of project milestones (P5.10) |
+| `mt-mspop-offset-y`, `translate-x-mspop-offset-x` | `--mspop-offset-y`, `--mspop-offset-x` | 1, 2 px | alignment of the "…" menu relative to a milestone row, as in the prototype (P5.10) |
 
-## Цвета (#113, #166)
+## Colors (#113, #166)
 
-Серые и акценты считаются **по темам**: в теме C они окрашены в сиренево-голубой цвет фона (не прозрачностью, а самим цветом), в A и B — прежние. Класс — `bg-…`, `text-…`, `border-…` с именем цвета: `bg-card`, `text-ink2`, `border-line`.
+Grays and accents are computed **per theme**. In theme C they are tinted with the lilac-blue of the background (by color itself, not by transparency); in A and B they are as before. The class is `bg-…`, `text-…` or `border-…` plus the color name: `bg-card`, `text-ink2`, `border-line`.
 
-| Цвет | A и B | C | Где |
-|---|---|---|---|
-| `ink`, `ink2`, `ink3` | `#121416`, `#596069`, `#979EA7` | `ink2` `#5B6080`, `ink3` `#9A9FBE` | текст: основной, вторичный, приглушённый |
-| `ink4` | `#A7ADB5` | `#A9AEC6` | самый тихий текст: заметка у сделанного, неактивная кнопка |
-| `line` | `#B2B7BE` | `#B3B7CD` | тонкие линии, рамки пустых чекбоксов, тусклые значки |
-| `soft`, `chip` | серые плашки | серые плашки с оттенком | кружки, чипы, мягкие подложки |
-| `gray-soft` | `#F3F5F7` | `#E0E2ED` | поля ввода, «призрачные» кнопки, переключатели-сегменты |
-| `sel` | `#646B75` | `#666B84` | выбранные чипы и кнопки |
-| `sel-strong` | `#535961` | `#545A72` | «сегодня» в полосе дней, включённые переключатели, главная кнопка, галочки, кольцо выбора цвета |
-| `accent` | `#7B5CFA` | то же | обводка фокуса, выделенное поле |
-| `white` | `#FFFFFF` | то же | текст на тёмном (тост, главная кнопка) |
-| `danger`, `danger-soft`, `danger-fill` | `#A12C2C`, `#FBECEC`, `#B83232` | то же | «Удалить»: текст, фон, заливка |
-| `late` | `#C2453A` | то же | просрочка, срыв привычки, статус «Отменён» |
-| `st-done`, `-bg`, `-line` | `#2F9E5B`, `#E5F5EA`, `#9ED9B0` | то же | статус проекта «Завершён»: текст, фон, рамка |
-| `st-frozen`, `-bg`, `-line` | `#3E7BE0`, `#E8F0FD`, `#A9C4F5` | то же | статус проекта «Заморожен» |
-| `st-cancelled-bg`, `-line` | `#FCEBEA`, `#F2B3AE` | то же | статус проекта «Отменён» (цвет текста — `late`) |
-| `st-closed`, `-bg`, `-line` | как `ink2`, `chip`, `line` | как `ink2`, `chip`, `line` | статус проекта «Закрыт» (#76): серые темы, своих цветов нет |
-| `sphere-1` … `sphere-10` | `#F08A3C` … `#9BCB3C` | то же | палитра выбора цвета сферы |
+| Color | A and B | C | Where |
+| --- | --- | --- | --- |
+| `ink`, `ink2`, `ink3` | `#121416`, `#596069`, `#979EA7` | `ink2` `#5B6080`, `ink3` `#9A9FBE` | text: primary, secondary, muted |
+| `ink4` | `#A7ADB5` | `#A9AEC6` | quietest text: the note on a completed task, an inactive button |
+| `line` | `#B2B7BE` | `#B3B7CD` | thin lines, borders of empty checkboxes, dim icons |
+| `soft`, `chip` | gray plates | gray plates with a tint | circles, chips, soft backdrops |
+| `gray-soft` | `#F3F5F7` | `#E0E2ED` | input fields, "ghost" buttons, segmented switches |
+| `sel` | `#646B75` | `#666B84` | selected chips and buttons |
+| `sel-strong` | `#535961` | `#545A72` | "today" in the day strip, switched-on toggles, the primary button, check marks, the color-selection ring |
+| `accent` | `#7B5CFA` | same | focus outline, a highlighted field |
+| `white` | `#FFFFFF` | same | text on dark (toast, primary button) |
+| `danger`, `danger-soft`, `danger-fill` | `#A12C2C`, `#FBECEC`, `#B83232` | same | "Delete": text, background, fill |
+| `late` | `#C2453A` | same | overdue, habit slip, the status "Cancelled" |
+| `st-done`, `-bg`, `-line` | `#2F9E5B`, `#E5F5EA`, `#9ED9B0` | same | project status "Completed": text, background, border |
+| `st-frozen`, `-bg`, `-line` | `#3E7BE0`, `#E8F0FD`, `#A9C4F5` | same | project status "Frozen" |
+| `st-cancelled-bg`, `-line` | `#FCEBEA`, `#F2B3AE` | same | project status "Cancelled" (the text color is `late`) |
+| `st-closed`, `-bg`, `-line` | as `ink2`, `chip`, `line` | as `ink2`, `chip`, `line` | project status "Closed" (#76): gray themes, no colors of its own |
+| `sphere-1` … `sphere-10` | `#F08A3C` … `#9BCB3C` | same | palette for choosing a sphere color |
 
-Цвет самой сферы, проекта или привычки — **данные** (поле `color` в базе), а не оформление: его можно ставить через `style={{ color: sphere.color }}`.
+The color of a sphere, project or habit itself is **data** (the `color` field in the database), not styling, so it may be set with `style={{ color: sphere.color }}`.
 
-### Темы
+### Themes
 
-| | `note` | фон (`bg-app`) | `card` | `edge` | `soft` |
-|---|---|---|---|---|---|
-| A | `#F5F6F8` | `#FBFBFC` | `#EEF0F3` | нет | `#E2E4E6` |
-| B (по умолчанию) | `#FBFBFC` | `#F6F7F8` | `#FFFFFF` | нет | `#ECEFF2` |
-| C | `#F2F3F9` | сиренево-голубой градиент | `#FCFDFE` | `#FFFFFF` | `#DCDEEB` |
-| D «Текст на стекле» | как B | пастель `--frost-bg`, сверху ночное небо | как B | нет | как B |
+| | `note` | background (`bg-app`) | `card` | `edge` | `soft` |
+| --- | --- | --- | --- | --- | --- |
+| A | `#F5F6F8` | `#FBFBFC` | `#EEF0F3` | none | `#E2E4E6` |
+| B (disabled; D is built on it) | `#FBFBFC` | `#F6F7F8` | `#FFFFFF` | none | `#ECEFF2` |
+| C (disabled) | `#F2F3F9` | lilac-blue gradient | `#FCFDFE` | `#FFFFFF` | `#DCDEEB` |
+| D "Text on glass" (default) | as B | night sky under glass (without a panel: `--frost-bg`) | as B | none | as B |
 
-- Фон экрана — утилита `bg-app` (в теме C это градиент, а не цвет).
-- Тема — атрибут `data-skin` на `<html>`. Сервер берёт её из настроек (`settings.theme`) и сразу отдаёт страницу в нужной теме — при загрузке ничего не мигает. Сменить на лету — `applySkin("C")`; сохранить выбор — экран «Настройки» (П5.13).
-- `data-skin` можно поставить и на любой блок — внутри него будет та тема (так сделана страница `/design`).
-- Страница входа всегда в цветах темы B, как в прототипе.
-- Две правки «под тему» на уровне деталей (из прототипа) сделаны токенами: в теме B выбранный сегмент — `chip` (`--seg-on`); в темах B и C карточка дела внутри шторки — `#FAFAFB` с тенью посильнее (`--sheet-task-*`).
-- Серые и тень (`ink2`…`sel-strong`, `--sh`) записаны в каждой теме, поэтому блок с `data-skin` показывает свою тему, даже если у страницы другая.
+- The screen background is the utility `bg-app` (in theme C a gradient, not a color).
+- The theme is the `data-skin` attribute on `<html>`. The server reads it from settings (`settings.theme`) and serves the page already in the right theme, so nothing flickers on load. To switch on the fly use `applySkin("A")`; to persist the choice use the Settings screen (P5.13).
+- Settings offers only A and D (owner decision of 2026-12-13). A saved B or C is shown as D.
+- `data-skin` can be set on any block, and that theme applies inside it (this is how the `/design` page works).
+- The sign-in page is always in theme B colors, as in the prototype.
+- Two theme-specific detail adjustments from the prototype are tokens: in theme B the selected segment is `chip` (`--seg-on`); in themes B and C a task card inside a sheet is `#FAFAFB` with a stronger shadow (`--sheet-task-*`).
+- Grays and the shadow (`ink2`…`sel-strong`, `--sh`) are written in every theme, so a block with `data-skin` shows its own theme even if the page uses another.
 
-### Тема D «Текст на стекле» (Variant 2, 13.12)
+### Theme D "Text on glass" (Variant 2, 2026-12-13)
 
-Макет — Penpot «Ursa - start screen», страница Today, рамки Variant 2 (эталон сетки — «Variant 2 · drag + menu»). Серые, акценты и размеры — как в B; меняются фон и поверхности. Стили — `src/styles/theme-d.css`, без флагов: включается выбором «Тема D» в настройках.
+The mock-up is the Penpot file "Ursa - start screen", page Today, frames "Variant 2" (the grid reference is "Variant 2 · drag + menu"). Grays, accents and sizes are as in B; the background and surfaces change. Styles are in `src/styles/theme-d.css`, with no flags: this is the default theme.
 
-- **Небо** — `[data-slot="sky"]` (шапка и полоса дней): картинка `public/frost-sky.webp` от верха экрана до верхнего края фильтра, внизу короткий переход `--frost-sky-fade`. Текст и кружки на небе — белые и прозрачные.
-- **Панель** — `[data-slot="panel"]`: одно стекло во всю ширину экрана, скругление `--r-l` только сверху, до низа экрана. Отступ внутри 12 сверху и 8 по бокам; фильтр и заголовки частей — ещё на 12 внутрь (край текста 20 от экрана).
-- **Строки** — дела и привычки на панели без карточек: отступ 10 × 12, тонкий разделитель `--frost-divider` от текста строки. Строка, которую тащат, — плотное стекло `--frost-selected` с тенью `--pop-sh`.
-- **Классы для новых частей:** `.glass` — лёгкое стекло на панели (плитки сводки, кнопки); `.glass-pop` — плотное стекло поверх (меню, поповеры, пилюля таймера).
-- **Размытие** — только у крупных частей (панель, нижняя панель, кнопки на небе, плотное стекло), с `-webkit-backdrop-filter` для iPhone. У строк размытия нет, поэтому длинный список и перетаскивание не тормозят. Без `backdrop-filter` и при «Уменьшить прозрачность» — плотная заливка `--frost-fill-solid`.
-- **Вариант «картинка на весь фон»** (пока выбираем, переключатель в «Настройках»): на «Сегодня» та же картинка лежит за всем экраном, а стекло панели берёт `--frost-full-*` (белый 62 %, размытие 30 px, тень снаружи и внутри). Остальные экраны не меняются.
+- **Sky** is the picture `public/frost-sky.webp` behind the whole screen on every screen with a panel (the `::before` layer of `data-slot="app"`, `position: fixed`). `[data-slot="sky"]` (header and day strip) lies directly on it: text and circles are white and transparent.
+- **Where:** Today, Projects, Spheres, All habits, and the project, sphere and habit screens. On the project screen the panel is `pjbody` with the attribute `data-panel`. Diary is not touched.
+- **Panel** is `[data-slot="panel"]`: a single glass `--frost-full-*` (white 62%, blur 30 px, shadow outside and inside) across the full screen width, with the `--r-l` radius only at the top, down to the bottom of the screen. Inner padding is 12 at the top and 8 on the sides; the filter and part-of-day headings are inset another 12 (text edge 20 from the screen).
+- **Inside the panel** white cards and tiles turn into light glass themselves: the panel redefines `--card`, `--edge`, `--sh`, `--gray-soft`, `--seg-on` and `--note` to `--frost-*`.
+- **Rows:** tasks, habits and spheres on the panel have no cards: padding 10 × 12 and a thin divider `--frost-divider` starting at the row text. A row being dragged is dense glass `--frost-selected` with the shadow `--pop-sh`.
+- **Dense glass** `--frost-menu`, with blur, is used for the "…" menu (`data-slot="menu"`), sheets and confirmations (`data-slot="sheet"`). In a sheet, fields and chips are `--frost-selected` (lighter than the backdrop), and so is the task card inside a sheet. The toast is a dark pill `sel-strong`.
+- **Classes for new parts:** `.glass` is light glass on the panel (summary tiles, buttons); `.glass-pop` is dense glass on top (menus, pop-overs, the timer pill).
+- **Blur** is used only on large parts (the panel, the bottom bar, buttons on the sky, dense glass), with `-webkit-backdrop-filter` for iPhone (written **before** the standard `backdrop-filter`: otherwise the build drops the standard one and glass does not blur in Chrome). Rows have no blur, so a long list and dragging do not lag. Without `backdrop-filter`, and with "Reduce transparency", a dense fill `--frost-fill-solid` is used.
 
-| Переменная | Значение | Где |
-|---|---|---|
-| `--frost-fill` | белый 50 % | панель, лёгкое стекло, нижняя панель |
-| `--frost-edge` | белый 75 % | обводка 1 px у стекла |
-| `--frost-selected` | белый 80 % | выбранный сегмент, «капля» раздела в нижней панели, строка при перетаскивании |
-| `--frost-menu` | `#FAFAFC` 94 % | плотное стекло: меню, поповеры, пилюля таймера |
-| `--frost-divider` | `#596069` 16 % | разделители строк, линия в меню |
-| `--frost-track` | `#596069` 14 % | неделя привычки, трек кольца, пустые столбики |
-| `--frost-card` | 0 6 20 `#283C5A` 8 % | тень стекла |
-| `--frost-fill-solid` | белый 86 % | стекло без размытия |
-| `--frost-on-sky`, `--frost-on-sky-edge` | белый 18 %, 35 % | кружки и кнопки на небе |
-| `--frost-on-sky-ink`, `--frost-on-sky-ink2` | белый, белый 70 % | текст на небе |
-| `--frost-on-sky-solid` | тёмно-синий 72 % | кнопки на небе без размытия |
-| `--frost-sky-img`, `--frost-sky-tint`, `--frost-sky-fade` | картинка, `#1D2A6E`, 16 px | небо, цвет выше картинки, переход у фильтра |
-| `--frost-bg` | пастель голубой → мятный → персиковый | фон под стеклом |
+| Variable | Value | Where |
+| --- | --- | --- |
+| `--frost-fill` | white 50% | light glass on the panel, the bottom bar |
+| `--frost-edge` | white 75% | 1 px outline of glass |
+| `--frost-selected` | white 80% | selected segment, the section "drop" in the bottom bar, a row being dragged |
+| `--frost-menu` | `#FAFAFC` 94% | dense glass: menus, pop-overs, the timer pill |
+| `--frost-divider` | `#596069` 16% | row dividers, the line in a menu |
+| `--frost-track` | `#596069` 14% | the habit week, the ring track, empty bars |
+| `--frost-card` | 0 6 20 `#283C5A` 8% | glass shadow |
+| `--frost-fill-solid` | white 86% | glass without blur |
+| `--frost-on-sky`, `--frost-on-sky-edge` | white 18%, 35% | circles and buttons on the sky |
+| `--frost-on-sky-ink`, `--frost-on-sky-ink2` | white, white 70% | text on the sky |
+| `--frost-on-sky-solid` | dark blue 72% | buttons on the sky without blur |
+| `--frost-sky-img`, `--frost-sky-tint` | image, `#1D2A6E` | the sky, and its color while the image loads |
+| `--frost-bg` | pastel blue → mint → peach | background under glass |
 
-Размытие стекла — уже существующий `--nav-glass` (24 px). Тени меню — `--pop-sh`, нижней панели — `--nav-sh`.
+The glass blur is the existing `--nav-glass` (24 px). Menu shadows are `--pop-sh`, the bottom bar's `--nav-sh`.
 
-## Компоненты (П3.1)
+## Components (P3.1)
 
-Детали, из которых собираются все экраны. Лежат в `platform/src/components/ui/`, вид — один в один с прототипом (сверено по замерам во всех трёх темах). Образцы — на странице `/design`. Новый экран собираем из них, а не рисуем заново.
+The building blocks of all screens. They live in `platform/src/components/ui/` and look identical to the prototype (verified by measurement in all three themes). Samples are on the `/design` page. Build a new screen from them instead of drawing it again.
 
-| Компонент | Файл | В прототипе | Как звать |
-|---|---|---|---|
-| `Card` | `card.tsx` | `.card` | `<Card>`; карточка дела, сферы, проекта — `<Card kind="task">` |
-| `Button` | `button.tsx` | `.btn` | `variant`: `primary` (главная), `ghost`, `danger` («Удалить»), `destructive` (красная заливка) |
-| `Round` | `button.tsx` | `.round`, `.parthead .round`, `.round.sm` | круглая кнопка со значком; `size="m"` — у частей дня (`--soft`); `size="sm"` — в шторках (`--gray-soft`); нажатая — `aria-pressed` / `aria-expanded` |
-| `Pill` | `button.tsx` | `.pill` | таблетка — действие с текстом |
-| `Segmented` | `segmented.tsx` | `.seg` | «Все / Задачи / Привычки»: `options`, `value`, `onChange`, `label` |
-| `Input`, `Textarea` | `field.tsx` | `.field` | поле ввода и заметка; текст 16 px |
-| `AddButton` | `add-button.tsx` | `.add` | «Добавить …» с пунктирным кружком; `icon` — значок вместо кружка |
-| `Sheet` | `sheet.tsx` | `.sheet` | шторка снизу: `open`, `onOpenChange`, `title`, `actions` (кнопки в шапке). Закрыть — «Закрыть», тап мимо, Escape, потянуть вниз |
-| `Menu` … | `menu.tsx` | `.modepop`, `.pop` | всплывашка: `Menu` → `MenuTrigger` + `MenuContent` (`size="m"` 270 px, `"s"` 250 px) → `MenuItem` (`danger`) или `MenuRadioGroup` + `MenuRadioItem` (выбранная — жирная, с галочкой) |
-| `confirm()` | `confirm.tsx` | `askConfirm()` | `await confirm({ title, text, yes, danger })` → `true` / `false`. Свою шторку экран закрывает сам, до вопроса |
-| `toast()` | `toast.tsx` | `toast()` | короткая надпись внизу на 2,4 секунды |
-| `Notice` | `notice.tsx` | `.notice` | плашка-предупреждение сверху, прилипает при прокрутке |
+| Component | File | Prototype | Usage |
+| --- | --- | --- | --- |
+| `Card` | `card.tsx` | `.card` | `<Card>`; a task, sphere or project card is `<Card kind="task">` |
+| `Button` | `button.tsx` | `.btn` | `variant`: `primary`, `ghost`, `danger` ("Delete"), `destructive` (red fill) |
+| `Round` | `button.tsx` | `.round`, `.parthead .round`, `.round.sm` | a round icon button; `size="m"` on parts of the day (`--soft`); `size="sm"` in sheets (`--gray-soft`); pressed state via `aria-pressed` / `aria-expanded` |
+| `Pill` | `button.tsx` | `.pill` | a pill: an action with text |
+| `Segmented` | `segmented.tsx` | `.seg` | "All / Tasks / Habits": `options`, `value`, `onChange`, `label` |
+| `Input`, `Textarea` | `field.tsx` | `.field` | input field and note; text 16 px |
+| `AddButton` | `add-button.tsx` | `.add` | "Add …" with a dashed circle; `icon` replaces the circle with an icon |
+| `Sheet` | `sheet.tsx` | `.sheet` | a bottom sheet: `open`, `onOpenChange`, `title`, `actions` (header buttons). Closes by "Close", a tap outside, Escape, or pulling down |
+| `Menu` … | `menu.tsx` | `.modepop`, `.pop` | a pop-over: `Menu` → `MenuTrigger` + `MenuContent` (`size="m"` 270 px, `"s"` 250 px) → `MenuItem` (`danger`) or `MenuRadioGroup` + `MenuRadioItem` (the selected one is bold with a check mark) |
+| `confirm()` | `confirm.tsx` | `askConfirm()` | `await confirm({ title, text, yes, danger })` → `true` / `false`. The screen closes its own sheet before asking |
+| `toast()` | `toast.tsx` | `toast()` | a short message at the bottom for 2.4 seconds |
+| `Notice` | `notice.tsx` | `.notice` | a warning strip at the top, sticky on scroll |
 
-`<Toaster />` и `<ConfirmHost />` стоят один раз в корне (`routes/__root.tsx`).
+`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`).
 
-Шторка и меню — на Radix (как в shadcn/ui): с клавиатуры и экранным диктором работают сами. Фокус при открытии шторки не прыгает на поле — иначе на телефоне выскочит клавиатура.
+The sheet and the menu are built on Radix (as in shadcn/ui), so keyboard and screen-reader access works by itself. Focus does not jump to a field when a sheet opens, otherwise the keyboard would pop up on a phone.
 
-## Значки (П3.2)
+## Icons (P3.2)
 
-Все значки прототипа — один в один (svg 24×24, линии те же), в `platform/src/components/icons/`. Строки svg — в `paths.ts`; автотест сверяет их с `app/js`. Новые значки для сфер и проектов (#95) — из библиотеки Lucide, в `lucide.ts` (источник и лицензия — в начале файла): они встают в конец тех же групп шторки «Выбор иконки» (`ICON_GROUPS`; группы прототипа без изменений — `PROTO_ICON_GROUPS`). Сфера выбирает значок той же шторкой, что и проект. Новые цвета сфер — после выбора Марины (#95).
+All prototype icons are identical to it (SVG 24×24, the same strokes) and live in `platform/src/components/icons/`. The SVG strings are in `paths.ts`, and an automated test compares them with `app/js`. New icons for spheres and projects (#95) come from the Lucide library and are in `lucide.ts` (the source and the license are at the top of the file). They are appended to the end of the same groups of the "Pick an icon" sheet (`ICON_GROUPS`; the prototype's groups are unchanged in `PROTO_ICON_GROUPS`). A sphere picks an icon with the same sheet as a project. New sphere colors wait for the owner's selection (#95).
 
-| Компонент | В прототипе | Как звать |
-|---|---|---|
-| `Icon` | `svgOf()`, `GIC` и значки из разметки | `<Icon name="plus" size={18} stroke={2} />`; по умолчанию 20 px, линия 1.8. Имена — `UI_ICONS` в `paths.ts`, все видны на `/design` |
-| `PickIcon` | `icSvg()` | значок сферы или проекта по ключу из данных (`icon`), незнакомый — звезда; по умолчанию 22 px |
-| `Glow` | `glow()` | светящийся кружок цветом сферы с белым значком: `color` (из данных), `icon`, `size`: `l` — список сфер, `m` — набор сфер, `s` — группа на «Сегодня» |
-| `IconPick` | `#iconPick` | шторка «Выбор иконки»: `open`, `onOpenChange`, `value`, `onPick`; группы — `ICON_GROUPS` |
+| Component | Prototype | Usage |
+| --- | --- | --- |
+| `Icon` | `svgOf()`, `GIC` and icons from markup | `<Icon name="plus" size={18} stroke={2} />`; the default is 20 px with a 1.8 stroke. Names are `UI_ICONS` in `paths.ts`, all visible on `/design` |
+| `PickIcon` | `icSvg()` | the icon of a sphere or project by the key in data (`icon`); an unknown key shows a star; the default is 22 px |
+| `Glow` | `glow()` | a glowing circle in the sphere's color with a white icon: `color` (from data), `icon`, `size`: `l` in the sphere list, `m` in the sphere set, `s` a group on Today |
+| `IconPick` | `#iconPick` | the "Pick an icon" sheet: `open`, `onOpenChange`, `value`, `onPick`; groups are `ICON_GROUPS` |
 
 ### shadcn/ui
 
-Новые компоненты берём из shadcn/ui (`components.json`, папка `src/components/ui`) и переделываем под эти токены. Имена цветов, которые ждут компоненты shadcn (`primary`, `muted`, `popover`, `destructive`, `border`, `ring` …), уже указывают на наши цвета — см. конец `@theme` в `app.css`. Цвета `input` нет нарочно: `text-input` — это размер поля; в компонентах `border-input` / `bg-input` меняем на `border-line` / `bg-gray-soft`.
+New components come from shadcn/ui (`components.json`, folder `src/components/ui`) and are reworked to these tokens. The color names that shadcn components expect (`primary`, `muted`, `popover`, `destructive`, `border`, `ring` …) already point to our colors; see the end of `@theme` in `app.css`. There is deliberately no `input` color, because `text-input` is the field size. In components, change `border-input` / `bg-input` to `border-line` / `bg-gray-soft`.
 
-## Когда что (кратко)
+## When to use what (summary)
 
-- Карточка дела и привычки — одна и та же основа; привычку отличает **обводка цветом привычки** (решение 30.11).
-- Таблетка — действие с текстом; круглая кнопка — действие значком.
-- Шторка — настройки и редактирование; всплывашка — короткое действие на месте.
+- A task card and a habit card share one base; a habit is distinguished by an **outline in the habit's color** (decision of 2026-11-30).
+- A pill is an action with text; a round button is an action with an icon.
+- A sheet is for settings and editing; a pop-over is for a short action in place.

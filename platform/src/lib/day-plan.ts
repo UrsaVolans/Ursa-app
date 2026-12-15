@@ -1,7 +1,7 @@
-// Точка над будущим днём с открытыми делами (#67 / П5.3).
-// Как paintDayDots / dayHasPlan / inactiveTask в app/js/today.js: привычки не считаются;
-// сделанные, отменённые, удалённые и дела неактивного проекта — тоже.
-// Повторы дел (#84) точку не зажигают — решение Марины 02.12.
+// Dots above future days with open tasks (#67 / P5.3).
+// Matches paintDayDots / dayHasPlan / inactiveTask in app/js/today.js: habits are excluded,
+// as are done, cancelled, deleted tasks and tasks from inactive projects.
+// Repeating tasks (#84) do not light the dot (owner decision of 2026-12-02).
 import type { Day } from "./dates";
 
 export type PlanTask = {
@@ -9,7 +9,7 @@ export type PlanTask = {
   status: string;
   date: string | null | undefined;
   projectId?: string | null;
-  /** Правило повтора (#84): дело с повтором точку не зажигает. */
+  /** Repeat rule (#84): repeating tasks never trigger day dots. */
   repeat?: unknown;
 };
 
@@ -19,7 +19,7 @@ export type PlanProject = {
   status: string;
 };
 
-/** Дело из замороженного, завершённого или отменённого проекта не видно в «Сегодня». */
+/** Task in a frozen, done, or closed project is hidden from Today. */
 export function isInactiveTask(
   task: PlanTask,
   projects: ReadonlyMap<string, PlanProject>,
@@ -29,7 +29,7 @@ export function isInactiveTask(
   return !!p && !p.deletedAt && !!p.status && p.status !== "active";
 }
 
-/** Открытое дело с датой, которое зажигает точку. */
+/** Dated open task that qualifies for a future-day dot. */
 export function dayHasPlan(task: PlanTask, projects: ReadonlyMap<string, PlanProject>): boolean {
   return (
     !task.deletedAt &&
@@ -40,7 +40,7 @@ export function dayHasPlan(task: PlanTask, projects: ReadonlyMap<string, PlanPro
   );
 }
 
-/** Дни строго после «сегодня», на которых есть хотя бы одно такое дело. */
+/** Future days strictly after today that contain at least one qualifying task. */
 export function plannedDays(
   tasks: readonly PlanTask[],
   projects: readonly PlanProject[],
