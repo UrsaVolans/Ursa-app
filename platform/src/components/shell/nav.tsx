@@ -1,4 +1,4 @@
-// Bottom bar and adjacent "Идея или баг" (Idea or bug) round button (.navdock in prototype HTML).
+// Bottom bar and adjacent "Idea or bug" round button (.navdock in prototype HTML).
 // Tabs are links: active tab (aria-current="page") expands to show its label; others show icon only.
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
@@ -7,20 +7,20 @@ import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 
 const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon: UiIconName }[] = [
-  { to: "/", label: "Сегодня", icon: "navToday" },
-  { to: "/projects", label: "Проекты", icon: "navProjects" },
-  { to: "/spheres", label: "Сферы", icon: "navSpheres" },
-  { to: "/menu", label: "Меню", icon: "navMenu" },
+  { to: "/", label: "Today", icon: "navToday" },
+  { to: "/projects", label: "Projects", icon: "navProjects" },
+  { to: "/spheres", label: "Spheres", icon: "navSpheres" },
+  { to: "/menu", label: "Menu", icon: "navMenu" },
 ];
 
 export function NavDock() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  // "Все привычки" (/habits) is launched from Menu, so keep Menu highlighted (#332)
+  // "All habits" (/habits) is launched from Menu, so keep Menu highlighted (#332)
   const inHabits = useLocation({ select: (l) => l.pathname.startsWith("/habits") });
 
   return (
     <div data-slot="navdock">
-      <nav data-slot="nav" aria-label="Разделы">
+      <nav data-slot="nav" aria-label="Sections">
         {TABS.map((t) => (
           <Link
             key={t.to}
@@ -36,11 +36,11 @@ export function NavDock() {
           </Link>
         ))}
       </nav>
-      {/* "Идея или баг" (Idea or bug) sheet — P5.14 (#202) */}
+      {/* Idea or bug sheet — P5.14 (#202) */}
       <button
         type="button"
         data-slot="feedback-launch"
-        aria-label="Идея или баг"
+        aria-label="Idea or bug"
         aria-haspopup="dialog"
         onClick={() => setFeedbackOpen(true)}
       >

@@ -103,7 +103,7 @@ function useRecorder() {
   return async (s: TimerState, ms: number, quiet = false) => {
     const min = minutesToRecord(ms);
     if (!min) {
-      if (!quiet) toast("Меньше 5 секунд — не записано");
+      if (!quiet) toast("Under 5 seconds — not recorded");
       return;
     }
     try {
@@ -125,10 +125,10 @@ function useRecorder() {
         const cur = list.find((m) => m.id === id && !m.deletedAt)?.value ?? 0;
         marks.save({ id, habitId: s.id, day: s.day, ...markPatch(h, cur + min) });
       }
-      if (!quiet) toast(`${s.title || "Таймер"}: записано +${fmtMin(min)}`);
+      if (!quiet) toast(`${s.title || "Timer"}: logged +${fmtMin(min)}`);
     } catch (e) {
       console.error(e);
-      toast("Не получилось записать время таймера");
+      toast("Could not log timer time");
     }
   };
 }
@@ -154,7 +154,7 @@ export function useTimerControls() {
       if (state) await stop();
       if (item.kind === "habit") askNotify();
       setState(startTimer(item, now));
-      toast(`Таймер: ${item.title || "без названия"}`);
+      toast(`Timer: ${item.title || "Untitled"}`);
     },
     pauseResume: () => {
       if (!state) return;
@@ -184,7 +184,7 @@ function askNotify() {
 }
 
 function notifyGoal(s: TimerState) {
-  const text = `${s.title || "Привычка"}: цель на сегодня набрана ✓`;
+  const text = `${s.title || "Habit"}: today's goal reached ✓`;
   toast(text);
   try {
     navigator.vibrate?.([20, 60, 20]);
@@ -193,7 +193,7 @@ function notifyGoal(s: TimerState) {
   }
   try {
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      new Notification("Урса", { body: text, tag: "ursa-timer" });
+      new Notification("Ursa", { body: text, tag: "ursa-timer" });
     }
   } catch {
     // Outside Home Screen installation, iOS omits Notifications — toast suffices
@@ -210,10 +210,10 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
   const running = mine && s.runningSince !== null;
   const now = useNow(running);
   const label = !mine
-    ? `Таймер: ${item.title || "без названия"}`
+    ? `Timer: ${item.title || "Untitled"}`
     : running
-      ? "Пауза таймера"
-      : "Продолжить таймер";
+      ? "Pause timer"
+      : "Resume timer";
 
   return (
     <button
@@ -269,7 +269,7 @@ export function TimerPill() {
 
   if (!s) return null;
   const clock = clockText(left ?? elapsedMs(s, now));
-  const sub = s.kind === "habit" ? "осталось до цели" : running ? "идёт" : "на паузе";
+  const sub = s.kind === "habit" ? "left to goal" : running ? "running" : "paused";
   const p = timerProgress(s, now);
 
   return (
@@ -277,14 +277,14 @@ export function TimerPill() {
       data-slot="timer-pill"
       data-state={running ? "running" : "paused"}
       role="region"
-      aria-label="Таймер"
+      aria-label="Timer"
       className="glass-pop"
       style={{ ["--tc" as string]: s.color || "var(--accent)" }}
     >
       <button
         type="button"
         data-slot="timer-go"
-        aria-label={`Открыть «Сегодня»: ${s.title}`}
+        aria-label={`Open Today: ${s.title}`}
         onClick={() => void navigate({ to: "/" })}
       >
         <svg data-slot="timer-ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -292,7 +292,7 @@ export function TimerPill() {
           <circle cx="18" cy="18" r="15" strokeDasharray={`${(p * RING).toFixed(1)} ${RING}`} />
         </svg>
         <span data-slot="timer-text">
-          <b>{s.title || "Без названия"}</b>
+          <b>{s.title || "Untitled"}</b>
           <small>{sub}</small>
         </span>
       </button>
@@ -302,7 +302,7 @@ export function TimerPill() {
       <button
         type="button"
         data-slot="timer-btn"
-        aria-label={running ? "Пауза" : "Продолжить"}
+        aria-label={running ? "Pause" : "Resume"}
         onClick={pauseResume}
       >
         <Icon name={running ? "pause" : "play"} size={18} stroke={2.2} />
@@ -310,7 +310,7 @@ export function TimerPill() {
       <button
         type="button"
         data-slot="timer-btn"
-        aria-label="Стоп и записать"
+        aria-label="Stop and save"
         onClick={() => void stop()}
       >
         <Icon name="check" size={18} stroke={2.4} />

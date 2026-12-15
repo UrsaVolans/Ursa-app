@@ -138,10 +138,10 @@ export function planImport(dump: SnapshotFile, current: CurrentIndex): ImportPla
 
 export function importConfirmText(plan: Pick<ImportPlan, "add" | "upd" | "same" | "bad">): string {
   const total = planTotal(plan);
-  const unread = plan.bad ? `, не прочиталось: ${plan.bad}` : "";
+  const unread = plan.bad ? `, could not read: ${plan.bad}` : "";
   return (
-    `В файле записей: ${total}. Добавится: ${plan.add}, обновится: ${plan.upd}, ` +
-    `без изменений: ${plan.same}${unread}. Ничего из того, что уже есть, не сотрётся.`
+    `Records in file: ${total}. Will add: ${plan.add}, update: ${plan.upd}, ` +
+    `unchanged: ${plan.same}${unread}. Nothing already in the app will be erased.`
   );
 }
 

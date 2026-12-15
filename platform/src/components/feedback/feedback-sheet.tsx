@@ -1,4 +1,4 @@
-// "Идея или баг" (Idea or bug) sheet (P5.14, #202), matching #feedback in the prototype.
+// Idea or bug sheet (P5.14, #202), matching #feedback in the prototype.
 // Styling uses shared primitives; submission opens a GitHub Issue via a server function.
 import { useRouterState } from "@tanstack/react-router";
 import { type FormEvent, useId, useRef, useState } from "react";
@@ -51,11 +51,11 @@ export function FeedbackSheet({
       });
       if (!result.ok) {
         if (result.code === "not_configured") {
-          toast("Отправка ещё не настроена");
+          toast("Submission is not configured yet");
         } else {
           const why = ` (${result.code}${result.status ? ` ${result.status}` : ""})`;
-          toast(`Не получилось, текст не потерян${why}`);
-          console.error("Отзыв:", result);
+          toast(`Could not send; your text is still here${why}`);
+          console.error("Feedback:", result);
         }
         return;
       }
@@ -63,31 +63,31 @@ export function FeedbackSheet({
       setTitle("");
       setText("");
       setKind("bug");
-      toast("Отправлено в GitHub");
+      toast("Sent to GitHub");
     } catch (e) {
-      toast("Не получилось, текст не потерян (network)");
-      console.error("Отзыв:", e);
+      toast("Could not send; your text is still here (network)");
+      console.error("Feedback:", e);
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Идея или баг">
+    <Sheet open={open} onOpenChange={onOpenChange} title="Idea or bug">
       <form onSubmit={(e) => void submit(e)}>
         <Segmented
-          label="Тип сообщения"
+          label="Message type"
           value={kind}
           onChange={(next) => {
             if (!sending) setKind(next);
           }}
           options={[
-            { value: "bug", label: "Баг" },
-            { value: "idea", label: "Идея" },
+            { value: "bug", label: "Bug" },
+            { value: "idea", label: "Idea" },
           ]}
         />
         <label className="text-small text-ink2" htmlFor={titleId}>
-          Коротко
+          Briefly
         </label>
         <Input
           id={titleId}
@@ -99,7 +99,7 @@ export function FeedbackSheet({
           onChange={(e) => setTitle(e.target.value)}
         />
         <label className="text-small text-ink2" htmlFor={textId}>
-          Подробнее
+          Details
         </label>
         <Textarea
           id={textId}
@@ -110,7 +110,7 @@ export function FeedbackSheet({
         />
         <div className="mt-sp-8">
           <Button type="submit" disabled={sending} aria-busy={sending ? "true" : undefined}>
-            {sending ? "Отправляю…" : "Отправить"}
+            {sending ? "Sending…" : "Send"}
           </Button>
         </div>
       </form>

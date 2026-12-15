@@ -41,7 +41,7 @@ export const Route = createFileRoute("/oauth/consent")({
       modes: offeredModes((params.get("scope") ?? "").split(" ")),
     };
   },
-  head: () => ({ meta: [{ title: "Подключить агента · Ursa App" }] }),
+  head: () => ({ meta: [{ title: "Connect agent · Ursa App" }] }),
   server: {
     handlers: {
       POST: ({ request }) => answerConsent(request),
@@ -61,11 +61,11 @@ function ConsentPage() {
         {request ? (
           <form method="post" action="/oauth/consent">
             <h1 className="mt-0 mb-sp-6 text-login-title font-bold">
-              {request.client} хочет подключиться к Урсе
+              {request.client} wants to connect to Ursa
             </h1>
             {request.returnsTo ? (
               <p className="mt-0 mb-sp-8 text-small text-ink2">
-                После ответа вернёшься на {request.returnsTo}
+                After you respond, you will return to {request.returnsTo}
               </p>
             ) : null}
             <input type="hidden" name="oauth_query" value={request.query} />
@@ -89,10 +89,12 @@ function ConsentPage() {
             ))}
             {request.modes.length ? (
               <Button type="submit" name="decision" value="allow" className="w-full">
-                Подключить
+                Connect
               </Button>
             ) : (
-              <p className="text-body text-login-error">Агент не попросил доступа к данным.</p>
+              <p className="text-body text-login-error">
+                The agent did not request access to data.
+              </p>
             )}
             <Button
               type="submit"
@@ -101,16 +103,16 @@ function ConsentPage() {
               variant="ghost"
               className="mt-sp-6 w-full"
             >
-              Отмена
+              Cancel
             </Button>
           </form>
         ) : (
           <>
             <p className="mt-0 text-body">
-              Запрос устарел. Начни подключение заново в приложении агента.
+              Request expired. Start connecting again in the agent app.
             </p>
             <a href="/" className="text-body font-semibold text-accent">
-              Открыть Урсу
+              Open Ursa
             </a>
           </>
         )}
