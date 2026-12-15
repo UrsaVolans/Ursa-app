@@ -8,11 +8,11 @@ This file is read by every contributor, human or AI agent, before taking a task.
 
 ## Project status
 
-- Since 2026-12-10 the production site `ursa.sansart.me` runs the application from `platform/` (TanStack Start + React, Bun, PostgreSQL with Drizzle and Zod, Tailwind, shadcn/ui). It holds the owner's real data.
+- Since 2026-12-10 the production deployment runs the application from `platform/` (TanStack Start + React, Bun, PostgreSQL with Drizzle and Zod, Tailwind, shadcn/ui). It holds the owner's real data.
 - `app/`, `server/` and the root `tests/` folder contain the **legacy prototype**: a static front end and a small Node server. It is **frozen**: no features, no bug fixes. It is kept only as a historical reference. Its deployment is stopped; the deployment and its data volume must not be deleted without the owner's approval.
-- The migration is closed by one manual check on a phone (#203).
+- The migration is closed by one remaining manual check (#203).
 - Tasks belong to one of two milestones: **Migration to TanStack Start** (parity fixes and migration bugs) and **After migration** (new features and ideas). Tasks from both milestones may be taken when they carry the label `status: ready`. A new feature is built from the description in its issue, not from the prototype.
-- Locally the project runs **without Docker**: Bun, plus PostgreSQL started from a desktop manager (DBngin). Docker is used only for deployment. See [docs/local-setup.md](docs/local-setup.md).
+- Locally the project runs **without Docker**: Bun and a local PostgreSQL. Docker is used only for deployment. See [docs/local-setup.md](docs/local-setup.md).
 - Inside `platform/` use **Bun only**: no Node for running, scripts or tests. Linting and formatting use **oxlint** and **oxfmt** (`bun run lint`, `bun run format`). TypeScript stays on the latest version. Update dependencies regularly (`bun outdated`, `bun update`) instead of accumulating debt.
 
 ## Where things are
@@ -20,7 +20,7 @@ This file is read by every contributor, human or AI agent, before taking a task.
 - **Tasks** — Issues. Status, priority and owner involvement are expressed by labels.
 - **Plan** — [docs/tech-plan.md](docs/tech-plan.md); this repository holds the authoritative version.
 - **Specifications** — `docs/`: [product](docs/product-spec.md), [design](docs/design-spec.md), [design system](docs/design-system.md), [data schema](docs/data-schema.md), [vault bridge](docs/bridge-agreement.md), [agent access (MCP)](docs/mcp.md), and the reasons for the stack in [docs/stack-decisions.md](docs/stack-decisions.md). If a specification and an issue disagree, ask in the issue; do not choose on your own.
-- **Code** — `platform/`. Deployment: Dokploy builds `platform/` from `main` and publishes it at `ursa.sansart.me` ([docs/deploy.md](docs/deploy.md)).
+- **Code** — `platform/`. How it is deployed: [docs/deploy.md](docs/deploy.md).
 
 ## Code map — read only the file you need
 
@@ -65,7 +65,7 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 | `src/data/` | Data layer: `collections.ts`, `use-data.ts`, server functions `*-fns.ts`, assembly of Today (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Tables (`schema.ts`, `oauth-schema.ts`), connection, fictitious seed data `seed.ts` (`bun run db:seed`) |
 | `src/server/` | Server only: records (`records.ts`), sign-in (`auth.ts`, `login-guard.ts`), "Download everything" (`snapshot.ts`; loading into the database in `snapshot-apply.ts`, values from the file in `snapshot-values.ts`), security headers (`security-headers.ts`: HSTS behind HTTPS, CSP in report-only mode, #328), MCP (`mcp.ts`; `agent-data.ts` reads, `agent-write.ts` writes), OAuth, feedback to Issues, project notes |
-| `src/styles/` | `tokens.css` holds **all** numbers and colors of the design system (themes A, B, C, D); `app.css` connects Tailwind; the other files are per-section styles; `theme-d.css` is theme D, "Text on glass" (sky `data-slot="sky"`, glass `data-slot="panel"`) |
+| `src/styles/` | `tokens.css` holds **all** numbers and colors of the design system (themes A–D are in the file; Settings offers A and D, D is the default, and B and C are disabled); `app.css` connects Tailwind; the other files are per-section styles; `theme-d.css` is theme D, "Text on glass" (sky `data-slot="sky"`, glass `data-slot="panel"`) |
 | `e2e/` | Screen tests in WebKit at 390 px: `<section>.webkit.test.ts`, run with `bun run test:e2e` |
 | `compare/` | Screenshot comparison of the prototype and the new version (#246) |
 | `prod/` | Production server and migrations for Docker |
@@ -73,7 +73,7 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 
 ### Current UI terms
 
-The interface is still in Russian until it is translated (#333). The documentation uses English names:
+The interface is still in Russian until it is translated (#435). The documentation uses English names:
 
 | Russian label | Documentation term |
 | --- | --- |
@@ -96,11 +96,11 @@ The interface is still in Russian until it is translated (#333). The documentati
 
 ### Checks before a pull request
 
-`bun run lint` · `bun run typecheck` · `bun test src` (unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Running on a Mac: [docs/local-setup.md](docs/local-setup.md).
+`bun run lint` · `bun run typecheck` · `bun test src` (unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/local-setup.md](docs/local-setup.md).
 
 ### Naming
 
-- **`id`, class and `data-…` names must not be hidden by content blockers.** (Issue #35: a content blocker on the owner's phone hid the button `#addProj`.) Do not start a name with `ad` (`addX`, `ad-`, `ads`) and do not use `banner`, `sponsor`, `promo`, `popup-ad` or similar advertising words. Use `newX` or `createX` instead; a message strip is called `notice`.
+- **`id`, class and `data-…` names must not be hidden by content blockers.** Do not start a name with `ad` (`addX`, `ad-`, `ads`) and do not use `banner`, `sponsor`, `promo`, `popup-ad` or similar advertising words. Use `newX` or `createX` instead; a message strip is called `notice`.
 - A new screen or a major part gets a new file in the appropriate folder. A new folder or a notable file gets a row in the code map above.
 
 ## Labels
@@ -136,38 +136,36 @@ Several tasks may be in progress at the same time if they do not touch the same 
 
 ## Handing a task over
 
-The owner may switch between contributors at any moment, for example when a usage limit is reached. Leave every task in a state another contributor can continue:
+The owner may switch between contributors at any moment. Leave every task in a state another contributor can continue:
 
 - Commit and push the branch regularly, in small steps.
 - When you stop before the task is finished, leave a comment on the issue: what is done, what remains, which files and decisions matter, how to run the checks. Keep `status: in progress` and the branch name in the comment.
 - When you continue someone else's task, read that comment and the branch first, then add a comment "Continuing from <branch or pull request>".
-- Usage budgets are finite. Work in small steps, read only the files you need, and do not rerun the whole test suite repeatedly.
+- Work in small steps, read only the files you need, and do not rerun the whole test suite repeatedly.
 
 ## Review and merge
 
 - **Any contributor may review and merge a pull request.** There is no dedicated reviewer. Prefer that the reviewer is not the author; if no one else is available, the author reviews the diff against the checklist below and records that in a comment.
 - What to check:
   - the task is done completely and nothing unrelated was changed;
-  - sizes come only from design-system tokens, with no raw `px` values;
+  - sizes come only from design-system tokens; raw `px` values are limited to the `0px`, `1px` and `2px` exceptions (borders and focus outlines);
   - input fields are at least 16 px;
   - names do not start with `ad…` and do not contain `banner`;
   - there are no secrets and no real personal data of the owner;
   - `bun run lint`, `bun run typecheck`, the unit tests and CI pass.
 - Put remarks in a single pull-request comment, as a list. The author fixes them in the same branch; the reviewer then looks again.
 - With no remarks and green CI, merge the pull request and set the issue's label accordingly (a merged pull request with `Closes #<number>` closes the issue by itself).
-- Force-pushing and pushing directly to `main` are never allowed.
 
 ## Human collaborators
 
 Human collaborators with write access follow the same rules as agents: a branch `issue-<number>-short-name` from a fresh `main`, the label `status: in progress` and a comment when taking a task, a pull request with `Closes #<number>`, then `status: in review`.
 
-- **Never push to `main`.** `main` is protected on GitHub (direct pushes and force-pushes are blocked for everyone, including the owner), and it is deployed automatically to a site with real data. Work only through pull requests.
 - The owner may assign complex tasks (large changes, migrations, animations, delicate concurrency) to a particular collaborator. An issue assigned to someone is not taken by others.
 - If a task requires one of the actions listed below, the collaborator also stops and asks the owner.
 
 ## Delivering work
 
-- Work on a separate branch: `issue-<number>-short-name`. Do not push to `main`.
+- Work on a separate branch: `issue-<number>-short-name`. Never push or force-push to `main`. It is protected, it is deployed automatically, and it holds real data. Work only through pull requests.
 - Open a pull request with `Closes #<number>` in its description.
 - Put the same line, `Closes #<number>`, on its own line in the message of the commit that finishes the task. Then the issue closes after the merge into `main` even if someone else opened the pull request. If the task is not fully done, write `Refs #<number>` instead.
 - Write issues, comments, pull requests and commit messages in **English**, in a formal and concise style. In a pull request describe what was done, what was not done and why, and how to verify it. Include screenshots at 390 px width for visual changes.
@@ -176,7 +174,7 @@ Human collaborators with write access follow the same rules as agents: a branch 
 
 ## Design system
 
-- Sizes of text, spacing, corner radii, buttons, shadows and colors come **only from tokens** in [docs/design-system.md](docs/design-system.md): Tailwind classes (`text-body`, `p-sp-7`, `rounded-card`, `bg-card`, …) or `var(--…)`. Pixel numbers and `#RRGGBB` colors are allowed only in `platform/src/styles/tokens.css`. Arbitrary values (`p-[13px]`, `text-[#333]`) are errors, and an automated test catches them. The default Tailwind scales (`p-4`, `text-lg`) are disabled.
+- Sizes of text, spacing, corner radii, buttons, shadows and colors come **only from tokens** in [docs/design-system.md](docs/design-system.md): Tailwind classes (`text-body`, `p-sp-7`, `rounded-card`, `bg-card`, …) or `var(--…)`. Pixel numbers and `#RRGGBB` colors are allowed only in `platform/src/styles/tokens.css`. Exceptions are `0px`, `1px` and `2px` widths (borders and focus outlines) and data that is not styling. Square brackets may compose a value from tokens (`w-[min(var(--app-width),100%)]`) or hold a unitless number (`leading-[1.4]`). Arbitrary values (`p-[13px]`, `text-[#333]`) are errors, and an automated test catches them. The default Tailwind scales (`p-4`, `text-lg`) are disabled.
 - If you need a size or color that is not in the scale, do not invent one: ask in a comment, the owner decides, and it is added to the tokens.
 - Build a new screen or element from what already exists (card, pill, round button, sheet, toast) instead of drawing it again. These live in `platform/src/components/ui/`; the list is in the "Components" section of the design-system document.
 - The legacy prototype in `app/` is frozen and does not follow these rules.
@@ -187,15 +185,14 @@ Human collaborators with write access follow the same rules as agents: a branch 
 
 - Deleting files, databases, branches or servers; `git push --force`; rewriting history.
 - Any payments, subscriptions, purchases of domains or credits.
-- Publishing anything externally: making the repository public, websites, messages to people.
-- Access to the owner's notes vault, mail, banks and personal files.
+- Changing repository visibility or settings, and publishing anything externally (websites, messages to people).
+- Access to the owner's personal accounts and personal files.
 - Changing server security settings: SSH, firewall, users, opening ports.
 - Secrets: keys and tokens must never be written to code, commits, issues or pull requests. They belong only in `.env` (listed in `.gitignore`) or in the deployment platform's secrets.
 - Personal data: real entries of the owner never enter the repository; tests use fictitious data only.
 
 ## Maintenance
 
-- **Issue titles** read "number · what to do", where the number continues the technical plan (for example "9.3 Milestones"). Issues outside the plan need no number.
 - Every issue that is ready for work has a status label and a priority label.
 - Feedback sent from the in-app "Idea or bug" sheet arrives in Issues as backlog items; the owner or a delegated contributor triages them: sets priority, a milestone and, when ready, `status: ready`. The frozen prototype creates its own legacy labels when it sends feedback; remove them when they appear.
 - A decision of the owner that changes a specification goes into the specification immediately; otherwise contributors will keep working from the old one.
@@ -203,6 +200,6 @@ Human collaborators with write access follow the same rules as agents: a branch 
 
 ## General
 
-- Language of issues, comments, pull requests, commit messages, documentation and code comments is English. The application's user interface is currently Russian; translating it is tracked separately (#333).
+- Language of issues, comments, pull requests, commit messages, documentation and code comments is English. The application's user interface is currently Russian; translating it is tracked separately (#435).
 - Small steps and frequent commits are better than one large change.
 - When in doubt, ask instead of guessing.
