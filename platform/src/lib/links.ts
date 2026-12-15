@@ -1,5 +1,5 @@
 // Links in notes, tasks, and vision (#59, #82): web links show domain name; Obsidian links show note title.
-// No network calls. Ported from prototype (app/js/core.js): linkParse, linkAutoTitle, linkifyNote, linksInText.
+// No network calls. Ported from prototype: linkParse, linkAutoTitle, linkifyNote, linksInText.
 
 const SITE_NAMES: Record<string, string> = { "github.com": "GitHub", "gitlab.com": "GitLab" };
 const LINK_IN_TEXT = /https?:\/\/[^\s<>"']+|obsidian:\/\/[^\s<>"']+/gi;

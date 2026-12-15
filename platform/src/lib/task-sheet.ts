@@ -1,4 +1,4 @@
-// Task sheet pure logic (P5.5) — matches openTaskEd / paintEd / saveTask in app/js/task-card.js.
+// Task sheet pure logic (P5.5) — matches openTaskEd / paintEd / saveTask in prototype
 import { addDays, type Day, timeOf, today } from "./dates";
 import type { PartKey, TimeEntry } from "./today-board";
 import { PART_KEYS, PARTS } from "./today-board";

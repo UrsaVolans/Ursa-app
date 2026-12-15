@@ -1,4 +1,4 @@
-// Manual habit mark input sheet (#habitMark) — app/js/habits.js (11.2).
+// Manual habit mark input sheet (#habitMark) — prototype (11.2).
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Sheet } from "~/components/ui/sheet";

@@ -1,5 +1,5 @@
 // Settings sheet (P5.13): theme, data summary, download / upload / clear.
-// Reference: #settings in app/index.html and app/js/settings.js.
+// Reference: #settings in prototype HTML and prototype
 // Scheduled backups belong to P6; summary shows "ещё не было" (none yet).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";

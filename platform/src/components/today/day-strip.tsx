@@ -1,6 +1,6 @@
 // Today day strip (P5.3): weeks, sliding active bar, centering, edge load-more, dots (#67).
 // Day circle is shared with the month calendar (day-circle.tsx, #110); motion is shared with the year strip (use-strip-motion.ts, #330).
-// Based on app/js/today.js (renderDays, selectDay, scrollSelIntoCenter, extendDays).
+// Based on prototype (renderDays, selectDay, scrollSelIntoCenter, extendDays).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { plannedDaysQuery } from "~/data/planned-days";

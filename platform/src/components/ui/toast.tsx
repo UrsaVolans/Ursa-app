@@ -1,4 +1,4 @@
-// Toast — brief bottom-of-screen message shown for 2.4 s, matching toast() in app/js/today.js.
+// Toast — brief bottom-of-screen message shown for 2.4 s, matching toast() in prototype
 // Callable anywhere: toast("Текст").
 // With undo action: toast("Заметка удалена", { action: { label: "Вернуть", run } }) — stays longer.
 import { useSyncExternalStore } from "react";

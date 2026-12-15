@@ -1,4 +1,4 @@
-// Links inside project settings — app/js/project-links.js (#59, #82).
+// Links inside project settings — prototype (#59, #82).
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";

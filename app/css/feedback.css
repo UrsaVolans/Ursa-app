@@ -1,7 +1,0 @@
-/* Отдельная круглая кнопка «Идея или баг» рядом с нижней панелью (#11) */
-.feedback-launch{height:100%;aspect-ratio:1;flex:none;border-radius:var(--r-pill);display:grid;place-items:center;color:var(--ink2)}
-.feedback-launch svg{pointer-events:none}
-
-/* Заметка под делом: можно выделить и скопировать текст (#46).
-   У .twrap стоит user-select:none, чтобы карточку можно было перетаскивать. */
-.tnote{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

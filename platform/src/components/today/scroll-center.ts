@@ -1,4 +1,4 @@
-// Shared helper to scroll selected element to strip center — matches scrollSelIntoCenter in app/js/today.js (#51).
+// Shared helper to scroll selected element to strip center — matches scrollSelIntoCenter in prototype (#51).
 
 /** Smoothness: instant when prefers-reduced-motion is enabled. */
 export function calendarScrollBehavior(smooth: boolean): ScrollBehavior {

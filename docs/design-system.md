@@ -2,7 +2,7 @@
 
 Approved by the owner on 2026-11-30 and moved to Tailwind in P3 (2026-12-06, #173). Purpose: nothing drifts from screen to screen, and a change of appearance ("make headings smaller") is made in one place and applies everywhere.
 
-The values are **identical to the prototype's** (`app/css/base.css`); the automated test `platform/src/styles/tokens.test.ts` verifies this.
+The base token values originate from the prototype (verified against git history before its removal in #434); `platform/src/styles/tokens.test.ts` checks the sphere palette and token naming rules.
 
 ## Rule
 
@@ -93,7 +93,7 @@ Prototype values that are outside the shared scale but live in `tokens.css` so t
 | `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on a large screen) |
 | — | `--toast-lift` | 96 px | how far a toast sits above the bottom of the screen (above the bottom bar) |
 | `bg-notice-bg`, `text-notice-ink` | `--notice-bg`, `--notice-ink` | `#FFF4E5`, `#7A4A10` | warning strip (for example "the cloud did not respond…") |
-| `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | the sign-in page has its own look, as in the prototype (`server/login.html`) |
+| `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | the sign-in page has its own look, carried over from the prototype |
 | `border-login-line`, `bg-login-field`, `text-login-error` | `--login-*` | `#D9DDE2`, `#FBFBFC`, `#B3261E` | field and error on the sign-in page |
 | `font-login` | `--login-font` | Manrope without loading | the prototype's sign-in page does not load the font, so a phone shows the system font there |
 | `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | the prototype's easing: sheet, day strips |
@@ -213,7 +213,7 @@ The sheet and the menu are built on Radix (as in shadcn/ui), so keyboard and scr
 
 ## Icons (P3.2)
 
-All prototype icons are identical to it (SVG 24×24, the same strokes) and live in `platform/src/components/icons/`. The SVG strings are in `paths.ts`, and an automated test compares them with `app/js`. New icons for spheres and projects (#95) come from the Lucide library and are in `lucide.ts` (the source and the license are at the top of the file). They are appended to the end of the same groups of the "Pick an icon" sheet (`ICON_GROUPS`; the prototype's groups are unchanged in `PROTO_ICON_GROUPS`). A sphere picks an icon with the same sheet as a project. New sphere colors wait for the owner's selection (#95).
+The original icon set (SVG 24×24, matching strokes) lives in `platform/src/components/icons/paths.ts`. New icons for spheres and projects (#95) come from the Lucide library and are in `lucide.ts` (the source and the license are at the top of the file). They are appended to the end of the same groups of the "Pick an icon" sheet (`ICON_GROUPS`; the prototype's groups are unchanged in `PROTO_ICON_GROUPS`). A sphere picks an icon with the same sheet as a project. New sphere colors wait for the owner's selection (#95).
 
 | Component | Prototype | Usage |
 | --- | --- | --- |

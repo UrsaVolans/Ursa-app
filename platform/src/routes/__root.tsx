@@ -11,7 +11,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Read theme from settings before rendering so the page arrives in its skin immediately.
   beforeLoad: async () => ({ skin: await currentSkin() }),
   head: ({ match }) => ({
-    // Matches prototype <head> (app/index.html): icons, manifest, Home Screen appearance.
+    // Matches prototype <head>: icons, manifest, Home Screen appearance.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },

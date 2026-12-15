@@ -1,4 +1,4 @@
-// Long press (~0.4s) grabs a card for dragging — matches bindLongPress in app/js/spheres.js.
+// Long press (~0.4s) grabs a card for dragging — matches bindLongPress in prototype
 // Touch for fingers, pointer for mouse. Fast movement before hold triggers normal scrolling.
 import { type RefObject, useEffect, useRef } from "react";
 

@@ -1,4 +1,4 @@
-// "Входящие" (Inbox) sheet (#195). Based on #inbox in app/index.html + fillInbox in app/js/nav.js.
+// "Входящие" (Inbox) sheet (#195). Based on #inbox and fillInbox in the prototype.
 import { useMemo, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { TaskCard } from "~/components/today/task-card";

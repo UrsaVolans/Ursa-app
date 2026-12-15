@@ -1,4 +1,4 @@
-// Sphere cards list — matches renderSpheres() in app/js/spheres.js: glow, long-press reorder.
+// Sphere cards list — matches renderSpheres() in prototype: glow, long-press reorder.
 // Tapping a card opens the sphere screen (#5).
 import { useRef } from "react";
 import { Glow } from "~/components/icons/icon";

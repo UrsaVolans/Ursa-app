@@ -1,4 +1,4 @@
-// Confirmation bottom sheet replacing window.confirm, matching askConfirm() (app/js/settings.js):
+// Confirmation bottom sheet replacing window.confirm, matching askConfirm():
 //   if (await confirm({ title: "Удалить дело?", text: "…", yes: "Удалить", danger: true })) …
 // Cancel triggers on "Отмена", backdrop tap, Escape, or swipe down.
 // Callers close any underlying sheet before calling confirm(), matching prototype behavior.

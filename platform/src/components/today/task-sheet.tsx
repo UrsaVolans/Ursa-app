@@ -1,5 +1,5 @@
 // Task sheet (#taskEd) — create and edit tasks (P5.5 / #193).
-// Based on app/js/task-card.js. "С датой" (Pick date) calendar uses showPicker (#94).
+// Based on prototype "С датой" (Pick date) calendar uses showPicker (#94).
 // Repeat (#84): "Повторять" (Repeat) in "…"; editing a series affects future occurrences only (src/lib/repeat.ts).
 // Split modules (#330): actions in task-sheet-actions.ts, persistence in lib/task-save.ts,
 // form sections in task-sheet-time / task-sheet-when / task-sheet-spheres.

@@ -1,5 +1,5 @@
 // Habit logic (11.1–11.4): types, range, marks, progress, labels, archive, and
-// habit page (heat-map cells, streak, "N of M days"). Based on app/js/habits.js.
+// habit page (heat-map cells, streak, "N of M days"). Based on prototype
 import { addDays, type Day, dayOf, monthOf, timeOf, today, weekday, weekStart } from "./dates";
 import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format";
 import { SPHERE_COLORS } from "./spheres";

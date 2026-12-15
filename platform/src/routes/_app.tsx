@@ -1,5 +1,5 @@
 // App shell (P5.1, #189): phone-width column, sections, bottom bar, pull-to-refresh.
-// Reference: app/index.html, app/js/nav.js, app/css/base.css.
+// Reference: the prototype shell.
 // Active screen lives in the URL, so reloads stay on the same screen (#55),
 // while launching from Home Screen opens "Сегодня" (Today, start_url = "/").
 // First-run onboarding sheet (P5.2) runs here across any section, matching boot.js.

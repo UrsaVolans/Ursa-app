@@ -1,4 +1,4 @@
-// Long press / mouse drag: "Next step" slot on the project screen (startPjDrag in app/js/milestones.js).
+// Long press / mouse drag: "Next step" slot on the project screen (startPjDrag in prototype).
 // Pointer capture is taken only once dragging starts (#221).
 // Applies to task cards, not notes (#46) or the completion ring.
 import { type RefObject, useEffect, useRef } from "react";

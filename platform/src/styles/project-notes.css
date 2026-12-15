@@ -1,4 +1,4 @@
-/* Project notes (P5.11 / #199) — app/css/project-notes.css. */
+/* Project notes (P5.11 / #199) — prototype CSS */
 @layer components {
   .project-notes-tabs {
     margin: var(--sp-2) 0 var(--sp-6);

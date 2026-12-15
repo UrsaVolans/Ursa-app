@@ -1,4 +1,4 @@
-/* Habits (P5.12): sheet and card match app/css/habits.css 1:1.
+/* Habits (P5.12): sheet and card match the prototype 1:1.
    Sizes use design-system tokens only. */
 [data-slot="habit-ed"] [data-slot="kindsw"] {
   flex: none;

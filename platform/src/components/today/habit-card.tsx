@@ -1,4 +1,4 @@
-// Habit card on Today — matches habitCard() in app/js/habits.js (11.2).
+// Habit card on Today — matches habitCard() in prototype (11.2).
 import { useCallback, useRef } from "react";
 import { Icon } from "~/components/icons/icon";
 import { RowTimerButton } from "~/components/shell/timer";

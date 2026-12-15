@@ -1,5 +1,5 @@
 // Dots above future days with open tasks (#67 / P5.3).
-// Matches paintDayDots / dayHasPlan / inactiveTask in app/js/today.js: habits are excluded,
+// Matches paintDayDots / dayHasPlan / inactiveTask in prototype: habits are excluded,
 // as are done, cancelled, deleted tasks and tasks from inactive projects.
 // Repeating tasks (#84) do not light the dot (owner decision of 2026-12-02).
 import type { Day } from "./dates";

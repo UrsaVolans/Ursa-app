@@ -8,7 +8,7 @@ import { SphereList } from "~/components/spheres/sphere-list";
 import { SpherePulldown } from "~/components/spheres/sphere-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
 
-// Spheres and first-run onboarding (P5.2, #190). Reference: app/js/spheres.js, #onboard / #sphereEd.
+// Spheres and first-run onboarding (P5.2, #190). Reference: prototype, #onboard / #sphereEd.
 // Tapping a sphere opens its screen (#5) where editing lives under "…"; sheet here is only for adding a sphere.
 export const Route = createFileRoute("/_app/spheres/")({
   staticData: { view: "spheres" },

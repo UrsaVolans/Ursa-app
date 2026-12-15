@@ -1,4 +1,4 @@
-// Grouping mode: localStorage + settings.groupMode (curMode / setMode in app/js/today.js).
+// Grouping mode: localStorage + settings.groupMode (curMode / setMode in prototype).
 import { useCallback, useMemo, useState } from "react";
 import { useCloud, useCollection, useRecords } from "~/data/use-data";
 import { today } from "~/lib/dates";

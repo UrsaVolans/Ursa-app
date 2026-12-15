@@ -1,4 +1,4 @@
-// Project card — large and grid variants (app/js/projects.js, projCard).
+// Project card — large and grid variants.
 import { useNavigate } from "@tanstack/react-router";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";

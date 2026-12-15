@@ -1,4 +1,4 @@
-// Bottom bar and adjacent "Идея или баг" (Idea or bug) round button (.navdock in app/index.html).
+// Bottom bar and adjacent "Идея или баг" (Idea or bug) round button (.navdock in prototype HTML).
 // Tabs are links: active tab (aria-current="page") expands to show its label; others show icon only.
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";

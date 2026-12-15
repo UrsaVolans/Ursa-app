@@ -1,4 +1,4 @@
-/* App shell (P5.1) — 1:1 with app/css/base.css and app/css/feedback.css:
+/* App shell (P5.1) — 1:1 with the prototype:
    .app column, .navdock bottom bar, "Idea or bug", section enter transition, pull-down.
    Values use tokens only (tokens.css). */
 @layer components {
@@ -199,7 +199,7 @@
     gap: var(--sp-4);
   }
 
-  /* Sphere cards: long-press drag reordering (app/js/spheres.js, .sph.drag / .shifting) */
+  /* Sphere cards: long-press drag reordering */
   [data-sphere-card] {
     transition:
       transform 0.2s var(--ease),

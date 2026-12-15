@@ -229,7 +229,7 @@
   background-attachment: fixed;
 }
 
-/* Icon glow in sphere color (glow() in app/js/spheres.js, sample "A + C", design spec).
+/* Icon glow in sphere color (glow() in prototype, sample "A + C", design spec).
    Color is --glow-c, set by <Glow> from sphere data. 28% lighter mixed with white,
    halo is the same color at 60%. Halo: glow — 22 (sphere in list), glow-m — 14, glow-s — 10. */
 @utility glow {
@@ -252,7 +252,7 @@
   --glow-r: var(--glow-s);
 }
 
-/* Common rules from the prototype (app/css/base.css, start) */
+/* Common rules from the prototype */
 @layer base {
   * {
     box-sizing: border-box;

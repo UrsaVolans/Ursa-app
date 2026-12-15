@@ -1,4 +1,4 @@
-// Project settings sheet (#projEd) — app/js/projects.js openProjEd / paintPe.
+// Project settings sheet (#projEd) — prototype openProjEd / paintPe.
 // Milestones for an existing project are handled by MilestoneEditor (P5.10 / #198).
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";

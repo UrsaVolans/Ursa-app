@@ -1,4 +1,4 @@
-/* Projects (P5.8) — matches app/css/base.css (.yrs, .months, .pcard, sheet) and project-links.css.
+/* Projects (P5.8) — matches the prototype (.yrs, .months, .pcard, sheet) and project-links.css.
    Year strip: bordered with overflow, exactly 5 years inside (#89). Month row height is fixed (#77). */
 @layer components {
   /* Like .yrs in the prototype: full column width (−sp-8), clipped at padding edge (#89, #258). */
@@ -734,7 +734,7 @@
     font-size: var(--fs-ui);
   }
 
-  /* Project screen (P5.9) — .pjcover / .pjtitle / .pjstats / … from app/css/base.css */
+  /* Project screen (P5.9) — .pjcover / .pjtitle / .pjstats / … from the prototype */
   [data-slot="phead"] {
     display: flex;
     align-items: center;
@@ -1003,7 +1003,7 @@
     }
   }
 
-  /* Project milestones (P5.10 / #198) — app/css/milestones.css. */
+  /* Project milestones (P5.10 / #198) — prototype CSS */
   [data-slot="milestone-list"] {
     display: flex;
     flex-direction: column;
