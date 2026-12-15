@@ -28,10 +28,10 @@ function Diary() {
   };
 
   return (
-    <section aria-label="Дневник">
+    <section aria-label="Diary">
       <CloudNotice colls={["diary"]} />
       <div data-slot="top">
-        <h1>Дневник</h1>
+        <h1>Diary</h1>
         {year !== cy ? (
           <Round aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
             <Icon name="undo" size={22} stroke={2} />
