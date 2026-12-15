@@ -2,6 +2,8 @@
 // WebKit, iPhone 390×844. Time is fast-forwarded via localStorage — no need to wait minutes in a test.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { fmtMin } from "../src/lib/format";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const KEY = "lifeapp.timer";
@@ -24,41 +26,46 @@ afterAll(async () => {
 });
 
 const pill = () => page.locator('[data-slot="timer-pill"]');
-const callRow = () => page.locator('[data-slot="twrap"]').filter({ hasText: "Позвонить другу" });
+const callRow = () =>
+  page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.callFriend });
 
 test("▶ on task starts timer: pill visible on any screen and after reload", async () => {
-  await callRow().getByRole("button", { name: "Таймер: Позвонить другу" }).click();
+  await callRow()
+    .getByRole("button", { name: copy.timer.startButton(copy.seed.tasks.callFriend) })
+    .click();
   await pill().waitFor();
-  expect(await pill().textContent()).toContain("Позвонить другу");
+  expect(await pill().textContent()).toContain(copy.seed.tasks.callFriend);
   expect(await callRow().locator('[data-slot="row-timer"]').getAttribute("data-state")).toBe(
     "running",
   );
   // Task sheet did not open
   expect(await page.locator('[data-slot="sheet"]').count()).toBe(0);
 
-  await page.getByRole("link", { name: "Проекты" }).click();
+  await page.getByRole("link", { name: copy.nav.projects }).click();
   await page.waitForURL(/\/projects/);
   await pill().waitFor();
   await page.reload();
   await pill().waitFor();
-  await page.getByRole("link", { name: "Сегодня" }).click();
+  await page.getByRole("link", { name: copy.nav.today }).click();
   await page.locator('[data-slot="parts"]').waitFor();
 }, 40_000);
 
 test("pause and stop; under 5 seconds is not recorded", async () => {
-  await pill().getByRole("button", { name: "Пауза" }).click();
+  await pill().getByRole("button", { name: copy.timer.pause }).click();
   expect(await pill().getAttribute("data-state")).toBe("paused");
-  await pill().getByRole("button", { name: "Продолжить" }).click();
+  await pill().getByRole("button", { name: copy.timer.resume }).click();
   expect(await pill().getAttribute("data-state")).toBe("running");
-  await pill().getByRole("button", { name: "Стоп и записать" }).click();
+  await pill().getByRole("button", { name: copy.timer.stopAndSave }).click();
   await pill().waitFor({ state: "detached" });
-  await page.getByText("Меньше 5 секунд — не записано").waitFor();
+  await page.getByText(copy.timer.tooShortToast).waitFor();
 }, 30_000);
 
 test("stop records minutes to task (time for the day)", async () => {
   const tm = callRow().locator('[data-slot="tm"]');
   const before = (await tm.count()) ? await tm.textContent() : "";
-  await callRow().getByRole("button", { name: "Таймер: Позвонить другу" }).click();
+  await callRow()
+    .getByRole("button", { name: copy.timer.startButton(copy.seed.tasks.callFriend) })
+    .click();
   await pill().waitFor();
   // As if the timer has been running for 2 minutes
   await page.evaluate((k) => {
@@ -70,22 +77,25 @@ test("stop records minutes to task (time for the day)", async () => {
   await page.reload();
   await pill().waitFor();
   expect(await pill().locator('[data-slot="timer-clock"]').textContent()).toBe("2:00");
-  await pill().getByRole("button", { name: "Стоп и записать" }).click();
-  await page.getByText("Позвонить другу: записано +2м").waitFor();
-  await page.waitForFunction((b) => {
-    const el = [...document.querySelectorAll('[data-slot="twrap"]')].find((w) =>
-      w.textContent?.includes("Позвонить другу"),
-    );
-    const t = el?.querySelector('[data-slot="tm"]')?.textContent ?? "";
-    return t !== "" && t !== b;
-  }, before ?? "");
+  await pill().getByRole("button", { name: copy.timer.stopAndSave }).click();
+  await page.getByText(copy.timer.recordedToast(copy.seed.tasks.callFriend, fmtMin(2))).waitFor();
+  await page.waitForFunction(
+    ([b, title]) => {
+      const el = [...document.querySelectorAll('[data-slot="twrap"]')].find((w) =>
+        w.textContent?.includes(title),
+      );
+      const t = el?.querySelector('[data-slot="tm"]')?.textContent ?? "";
+      return t !== "" && t !== b;
+    },
+    [before ?? "", copy.seed.tasks.callFriend] as const,
+  );
 }, 40_000);
 
 test("time-based habit: reaching goal saves mark and shows toast", async () => {
-  const walk = page.locator('[data-slot="twrap"]').filter({ hasText: "Прогулка" });
-  await walk.getByRole("button", { name: "Таймер: Прогулка" }).click();
+  const walk = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.habits.walk });
+  await walk.getByRole("button", { name: copy.timer.startButton(copy.seed.habits.walk) }).click();
   await pill().waitFor();
-  expect(await pill().textContent()).toContain("осталось до цели");
+  expect(await pill().textContent()).toContain(copy.timer.leftToGoal);
   // As if the full time to goal has elapsed
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem(k)!);
@@ -93,12 +103,14 @@ test("time-based habit: reaching goal saves mark and shows toast", async () => {
     localStorage.setItem(k, JSON.stringify(s));
   }, KEY);
   await page.reload();
-  await page.getByText("Прогулка: цель на сегодня набрана ✓").waitFor();
+  await page.getByText(copy.timer.goalReachedToast(copy.seed.habits.walk)).waitFor();
   await pill().waitFor({ state: "detached" });
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('[data-slot="twrap"]')].some(
-      (w) => w.textContent?.includes("Прогулка") && w.classList.contains("done"),
-    ),
+  await page.waitForFunction(
+    (title) =>
+      [...document.querySelectorAll('[data-slot="twrap"]')].some(
+        (w) => w.textContent?.includes(title) && w.classList.contains("done"),
+      ),
+    copy.seed.habits.walk,
   );
   expect(errors).toEqual([]);
 }, 40_000);
