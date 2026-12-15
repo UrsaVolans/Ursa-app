@@ -2,6 +2,7 @@
 // WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -28,34 +29,38 @@ afterAll(async () => {
   await browser?.close();
 });
 
-const dash = () => page.getByRole("region", { name: "Баланс сфер за неделю" });
+const dash = () => page.getByRole("region", { name: copy.spheres.dash.regionLabel });
 
 test("handle opens wheel: one sector per sphere", async () => {
-  await page.getByRole("button", { name: "Показать колесо баланса" }).click();
+  await page.getByRole("button", { name: copy.spheres.dash.showWheel }).click();
   await dash().waitFor();
   expect(await dash().locator('[data-slot="wheel-hit"]').count()).toBeGreaterThan(0);
-  await dash().getByText("Сильнее всего").waitFor();
+  await dash().getByText(copy.spheres.dash.strongestHeading).waitFor();
   // Tap sector — selected sphere label
   await dash().locator('[data-slot="wheel-hit"]').first().click();
-  expect(await dash().locator('[data-slot="wheel-picked"]').textContent()).toMatch(/из 7 дней/);
+  expect(await dash().locator('[data-slot="wheel-picked"]').textContent()).toMatch(
+    copy.spheres.dash.ofSevenDaysPattern,
+  );
 }, 30_000);
 
 test("Stars is second view, choice persists on device", async () => {
-  const view = dash().getByRole("group", { name: "Вид баланса" });
-  await view.getByRole("button", { name: "Звёзды" }).click();
+  const view = dash().getByRole("group", { name: copy.spheres.dash.viewGroup });
+  await view.getByRole("button", { name: copy.spheres.dash.stars }).click();
   expect(await dash().locator('[data-slot="star"]').count()).toBeGreaterThan(0);
   expect(await dash().locator('[data-slot="wheel-hit"]').count()).toBe(0);
   expect(await page.evaluate(() => localStorage.getItem("lifeapp.v.spheresView"))).toBe("stars");
-  // Same toggle in Settings (on Today); "Колесо" is default, key is cleared
+  // Same toggle in Settings (on Today); wheel is default, key is cleared
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
-  await page.getByRole("button", { name: "Настройки" }).click();
-  const group = page.getByRole("group", { name: "Шторка «Сфер»" });
-  expect(await group.getByRole("button", { name: "Звёзды" }).getAttribute("aria-pressed")).toBe(
-    "true",
-  );
-  await group.getByRole("button", { name: "Колесо" }).click();
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  const group = page.getByRole("group", { name: copy.variants.spheresPulldown.group });
+  expect(
+    await group
+      .getByRole("button", { name: copy.variants.spheresPulldown.stars })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+  await group.getByRole("button", { name: copy.variants.spheresPulldown.wheel }).click();
   expect(await page.evaluate(() => localStorage.getItem("lifeapp.v.spheresView"))).toBeNull();
   expect(errors).toEqual([]);
 }, 30_000);

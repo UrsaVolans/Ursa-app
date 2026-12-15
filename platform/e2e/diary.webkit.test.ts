@@ -5,12 +5,13 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { today } from "../src/lib/dates";
 import { DIARY_HINTS } from "../src/lib/diary";
+import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const FIRST = "Выдуманная запись дневника e2e";
-const SECOND = "Выдуманная запись дневника e2e, правка";
-const AFTER_DELETE = "Выдуманная запись дневника после удаления e2e";
+const FIRST = "Fictitious diary entry e2e";
+const SECOND = "Fictitious diary entry e2e, edit";
+const AFTER_DELETE = "Fictitious diary entry after delete e2e";
 
 let browser: Browser;
 let page: Page;
@@ -19,7 +20,7 @@ const now = today();
 
 const todayCard = () => page.locator(`[data-slot="diary-card"][data-day="${now}"]`);
 const todayText = () => todayCard().locator('[data-slot="diary-text"]');
-const favBtn = () => todayCard().getByRole("button", { name: "Любимый день", exact: true });
+const favBtn = () => todayCard().getByRole("button", { name: copy.diary.favoriteDay, exact: true });
 
 /** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
 async function sheetSettled(el: Locator) {
@@ -54,9 +55,9 @@ async function writeToday(text: string) {
   const form = page.locator('[data-slot="diary-form"]');
   await form.waitFor();
   await sheetSettled(form);
-  await form.getByRole("textbox", { name: "Запись дня" }).fill(text);
+  await form.getByRole("textbox", { name: copy.diary.entryField }).fill(text);
   const saved = diarySaved();
-  await form.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await form.getByRole("button", { name: copy.common.save, exact: true }).click();
   await form.waitFor({ state: "detached", timeout: 15_000 });
   expect((await saved).ok()).toBe(true);
   await page.waitForFunction(
@@ -92,7 +93,9 @@ afterAll(async () => {
 test("today's empty card is at the top: Today, prompt from list, year strip", async () => {
   const first = page.locator('[data-slot="diary-card"]').first();
   expect(await first.getAttribute("data-day")).toBe(now);
-  expect(await first.locator('[data-slot="diary-date"]').textContent()).toBe("Сегодня");
+  expect(await first.locator('[data-slot="diary-date"]').textContent()).toBe(
+    copy.today.backToToday,
+  );
   await page.waitForFunction(
     (day) =>
       !!document.querySelector(
@@ -118,7 +121,9 @@ test("entry persists after reload", async () => {
 
 test("second entry on same day edits first instead of creating a new one", async () => {
   await todayText().click();
-  const box = page.locator('[data-slot="diary-form"]').getByRole("textbox", { name: "Запись дня" });
+  const box = page
+    .locator('[data-slot="diary-form"]')
+    .getByRole("textbox", { name: copy.diary.entryField });
   await box.waitFor();
   expect(await box.inputValue()).toBe(FIRST);
   // Input at least 16 px — otherwise iPhone zooms the screen.
@@ -167,10 +172,13 @@ test("heart toggles on and off, persists after reload", async () => {
 }, 45_000);
 
 test("delete from … restores empty card; new entry on same day saves", async () => {
-  await todayCard().getByRole("button", { name: "Действия с записью" }).click();
-  await page.getByRole("menuitem", { name: "Удалить" }).click();
+  await todayCard().getByRole("button", { name: copy.diary.entryActions }).click();
+  await page.getByRole("menuitem", { name: copy.common.delete }).click();
   const removed = diarySaved();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Удалить", exact: true }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: copy.common.delete, exact: true })
+    .click();
   expect((await removed).ok()).toBe(true);
   await page.waitForFunction(
     (day) =>
@@ -180,7 +188,7 @@ test("delete from … restores empty card; new entry on same day saves", async (
     now,
     { timeout: 5000 },
   );
-  expect(await todayCard().getByRole("button", { name: "Действия с записью" }).count()).toBe(0);
+  expect(await todayCard().getByRole("button", { name: copy.diary.entryActions }).count()).toBe(0);
 
   await writeToday(AFTER_DELETE);
   await openDiary();
@@ -190,9 +198,9 @@ test("delete from … restores empty card; new entry on same day saves", async (
 test("another year: no entries, Current year returns", async () => {
   const prev = String(Number(now.slice(0, 4)) - 1);
   await page.locator(`[data-slot="yrs"] button[data-y="${prev}"]`).click();
-  await page.getByText(`В ${prev} году записей нет`, { exact: true }).waitFor();
+  await page.getByText(copy.diary.emptyYear(prev), { exact: true }).waitFor();
   expect(await todayCard().count()).toBe(0);
-  await page.getByRole("button", { name: "Текущий год" }).click();
+  await page.getByRole("button", { name: copy.projects.currentYearButton }).click();
   await todayCard().waitFor();
 });
 
