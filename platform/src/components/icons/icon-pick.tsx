@@ -10,6 +10,7 @@ export function IconPick({
   value,
   onPick,
   onCloseAll,
+  title = "Выбор иконки",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -18,12 +19,13 @@ export function IconPick({
   onPick: (icon: PickIconName) => void;
   /** Tapping backdrop scrim also closes the parent sheet that opened the picker (closeSheets in prototype) */
   onCloseAll?: () => void;
+  title?: string;
 }) {
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Выбор иконки"
+      title={title}
       className="z-10"
       scrim={false}
       onPointerDownOutside={() => {

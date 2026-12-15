@@ -39,13 +39,13 @@ export function SphereList({
     return (
       <div className="mt-sp-8 flex flex-col gap-sp-5">
         <Card className="px-sp-9 py-sp-10 text-center text-ink2">
-          <strong className="text-body text-ink">Сфер пока нет</strong>
-          <p className="mt-sp-2 mb-0">Добавь свою или возьми классический набор.</p>
+          <strong className="text-body text-ink">No spheres yet</strong>
+          <p className="mt-sp-2 mb-0">Add your own or start from the classic set.</p>
           <Button variant="ghost" className="mt-sp-7" onClick={onOpenOnboard}>
-            Показать классический набор
+            Show classic set
           </Button>
         </Card>
-        <AddButton onClick={onNew}>Добавить сферу</AddButton>
+        <AddButton onClick={onNew}>Add sphere</AddButton>
       </div>
     );
   }
@@ -68,16 +68,16 @@ export function SphereList({
             >
               <Glow color={sp.color} icon={sp.icon} className="m-sp-2" />
               <span className="flex min-w-0 flex-1 flex-col gap-sp-1">
-                <b className="text-body font-bold">{sp.title || "Без названия"}</b>
+                <b className="text-body font-bold">{sp.title || "Untitled"}</b>
                 {/* Time and habits will populate once task/habit screens are connected; zeros match missing data */}
-                <small className="text-small text-ink2">0м · 0 дел · 0 привычек — за неделю</small>
+                <small className="text-small text-ink2">0m · 0 tasks · 0 habits — this week</small>
               </span>
             </button>
           </Card>
         ))}
       </div>
       <AddButton className="mt-sp-3" onClick={onNew}>
-        Добавить сферу
+        Add sphere
       </AddButton>
     </div>
   );

@@ -25,18 +25,26 @@ const R1 = 96;
 function weekTitle(from: Day, to: Day): string {
   const d = (x: Day) => Number(x.slice(8, 10));
   const month = (x: Day) =>
-    new Date(`${x}T12:00:00Z`).toLocaleDateString("ru-RU", { month: "long", timeZone: "UTC" });
+    new Date(`${x}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
   const m1 = month(from);
   const m2 = month(to);
-  // e.g. "7 – 13 декабря" / "29 ноября – 5 декабря"
+  // e.g. "7 – 13 December" / "November 29 – December 5"
   const g = (x: Day) =>
-    new Date(`${x}T12:00:00Z`).toLocaleDateString("ru-RU", {
+    new Date(`${x}T12:00:00Z`).toLocaleDateString("en-US", {
       day: "numeric",
       month: "long",
       timeZone: "UTC",
     });
   return m1 === m2 ? `${d(from)} – ${g(to)}` : `${g(from)} – ${g(to)}`;
 }
+
+const BALANCE_VIEW_LABELS: Record<
+  (typeof VARIANTS)["spheresView"]["options"][number]["value"],
+  string
+> = {
+  wheel: "Wheel",
+  stars: "Stars",
+};
 
 export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
   const nowDay = today();
@@ -51,7 +59,7 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
       wheelRows(
         liveSpheres(spheres).map((s) => ({
           id: s.id,
-          title: s.title || "Без названия",
+          title: s.title || "Untitled",
           color: s.color,
         })),
         from,
@@ -70,14 +78,17 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
   const lo = sorted[sorted.length - 1]!;
 
   return (
-    <section data-slot="sphere-dash" aria-label="Баланс сфер за неделю">
+    <section data-slot="sphere-dash" aria-label="Sphere balance for the week">
       <div data-slot="sum-head">
         <h2>{weekTitle(from, to).toUpperCase()}</h2>
-        <small>{fmtMin(minutes)} за неделю</small>
+        <small>{fmtMin(minutes)} this week</small>
       </div>
       <Segmented
-        label="Вид баланса"
-        options={VARIANTS.spheresView.options.map((o) => ({ value: o.value, label: o.label }))}
+        label="Balance view"
+        options={VARIANTS.spheresView.options.map((o) => ({
+          value: o.value,
+          label: BALANCE_VIEW_LABELS[o.value],
+        }))}
         value={view}
         onChange={setView}
       />
@@ -89,36 +100,36 @@ export function SphereDash({ spheres }: { spheres: Row<"spheres">[] }) {
         )}
         <p data-slot="wheel-note">
           {view === "wheel"
-            ? "Сектор — сколько дней за неделю ты касалась сферы: дело, привычка или 15 минут"
-            : "Чем дальше звезда от центра — тем больше доля недели; крупнее — больше сделано"}
+            ? "Each sector is how many days this week you touched the sphere: a task, a habit, or 15 minutes"
+            : "The farther a star is from the center, the larger its share of the week; bigger means more done"}
         </p>
       </div>
       <div data-slot="sum-grid">
         <div data-slot="sum-tile">
-          <h3>Сильнее всего</h3>
+          <h3>Strongest</h3>
           <b data-slot="wheel-name">
             <i style={{ background: hi.color }} />
             {hi.title}
           </b>
           <span>
-            {hi.days} из 7 {plural(7, ["дня", "дней", "дней"])} · {hi.share}%
+            {hi.days} of 7 {plural(7, ["day", "days", "days"])} · {hi.share}%
           </span>
         </div>
         <div data-slot="sum-tile">
-          <h3>Провисает</h3>
+          <h3>Lagging</h3>
           <b data-slot="wheel-name">
             <i style={{ background: lo.color }} />
             {lo.title}
           </b>
           <span>
-            {lo.days} из 7 {plural(7, ["дня", "дней", "дней"])} · {lo.share}%
+            {lo.days} of 7 {plural(7, ["day", "days", "days"])} · {lo.share}%
           </span>
         </div>
       </div>
       {picked ? (
         <p data-slot="wheel-picked" aria-live="polite">
-          {picked.title}: {picked.days} из 7 дней · {fmtMin(picked.minutes)} · {picked.share}%
-          недели
+          {picked.title}: {picked.days} of 7 days · {fmtMin(picked.minutes)} · {picked.share}% of
+          the week
         </p>
       ) : null}
     </section>
@@ -140,7 +151,7 @@ function Wheel({
   const picked = rows.find((r) => r.id === sel);
   return (
     <div data-slot="wheel" className={sel ? "has" : undefined}>
-      <svg viewBox="0 0 200 200" role="img" aria-label="Колесо баланса сфер">
+      <svg viewBox="0 0 200 200" role="img" aria-label="Sphere balance wheel">
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <circle key={f} data-slot="wheel-grid" cx="100" cy="100" r={R0 + (R1 - R0) * f} />
         ))}
@@ -165,7 +176,7 @@ function Wheel({
                 d={sectorPath(100, R0, R1, a0, a1)}
                 role="button"
                 tabIndex={0}
-                aria-label={`${r.title}: ${r.days} из 7 дней`}
+                aria-label={`${r.title}: ${r.days} of 7 days`}
                 aria-pressed={on}
                 onClick={() => onPick(r.id)}
                 onKeyDown={(e) => {
@@ -181,7 +192,7 @@ function Wheel({
       </svg>
       <div data-slot="wheel-core" aria-hidden="true">
         <b>{picked ? picked.days : wheelAverage(rows)}</b>
-        <span>{picked ? `${picked.title.split(/[ ,]/)[0]} · из 7` : "дней в среднем"}</span>
+        <span>{picked ? `${picked.title.split(/[ ,]/)[0]} · of 7` : "days on average"}</span>
       </div>
     </div>
   );
@@ -203,7 +214,7 @@ function Stars({
       <svg
         viewBox="-62 -14 324 228"
         role="img"
-        aria-label="Звёзды сфер: чем дальше от центра, тем больше доля недели"
+        aria-label="Sphere stars: the farther from the center, the larger the week's share"
       >
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <circle key={f} data-slot="wheel-grid" cx="100" cy="100" r={R * f} />
@@ -241,7 +252,7 @@ function Stars({
               style={{ ["--c" as string]: r.color }}
               role="button"
               tabIndex={0}
-              aria-label={`${r.title}: ${r.share}% недели`}
+              aria-label={`${r.title}: ${r.share}% of the week`}
               aria-pressed={on}
               onClick={() => onPick(r.id)}
               onKeyDown={(e) => {

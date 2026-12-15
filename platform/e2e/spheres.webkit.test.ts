@@ -40,7 +40,7 @@ async function loginAndOpenSpheres() {
   await signIn(page);
   await page.goto(BASE + "/spheres");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.nav.spheres, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.spheres.title, exact: true }).waitFor();
   await page.locator("[data-sphere-card]").first().waitFor();
 }
 
@@ -81,9 +81,9 @@ test("mouse click on sphere card opens its screen, edit in …", async () => {
     });
 
   // Back link — back to list
-  await screen.getByRole("link", { name: copy.common.back }).click();
+  await screen.getByRole("link", { name: copy.spheres.back }).click();
   await page.waitForURL(BASE + "/spheres");
-  await page.getByRole("heading", { level: 1, name: copy.nav.spheres, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.spheres.title, exact: true }).waitFor();
 }, 45_000);
 
 test("mouse long press and drag reorder spheres and persist", async () => {
@@ -178,7 +178,7 @@ test("‹ › on sphere screen step through spheres in order, Back returns strai
   ).toBe(0);
 
   // Stepping does not stack history: back returns straight to list
-  await screen.getByRole("link", { name: copy.common.back }).click();
+  await screen.getByRole("link", { name: copy.spheres.back }).click();
   await page.waitForURL(BASE + "/spheres");
   await page.locator("[data-sphere-card]").first().waitFor();
 }, 45_000);
@@ -208,7 +208,7 @@ test("sphere vision: Add vision → sheet → text on screen", async () => {
   const saveDone = page.waitForResponse(
     (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
   );
-  await page.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await page.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await page
     .getByRole("heading", { level: 3, name: copy.spheres.sheet.title, exact: true })
     .waitFor({
