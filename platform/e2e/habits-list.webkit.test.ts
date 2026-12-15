@@ -60,7 +60,7 @@ async function openList() {
 }
 
 async function backToToday() {
-  await page.getByRole("link", { name: copy.common.back }).click();
+  await page.getByRole("link", { name: copy.habits.back }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
 }
@@ -156,7 +156,7 @@ test("Archive in sheet moves habit to archive", async () => {
   expect(await sw.getAttribute("aria-checked")).toBe("true");
   await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
-  await page.getByRole("button", { name: copy.common.back }).click();
+  await page.getByRole("button", { name: copy.habits.back }).click();
   await page.waitForURL(BASE + "/habits");
 
   await row("active", NAME).waitFor({ state: "detached" });

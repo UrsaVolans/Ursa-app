@@ -154,7 +154,7 @@ test("… opens habit settings sheet", async () => {
 
 test("Back returns to Today", async () => {
   // Same history after reload: Today → habit page
-  await habitPage().getByRole("button", { name: copy.common.back }).click();
+  await habitPage().getByRole("button", { name: copy.habits.back }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
   expect(
@@ -202,7 +202,7 @@ test("tap past day in month: quit marks slip, count opens manual input", async (
     day,
   );
   // Without history, Back navigates to Today
-  await habitPage().getByRole("button", { name: copy.common.back }).click();
+  await habitPage().getByRole("button", { name: copy.habits.back }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
   await page.waitForLoadState("networkidle");
@@ -259,7 +259,7 @@ test("habit card on project screen opens habit page", async () => {
   await page.waitForURL(/\/habits\/[^/]+$/);
   await habitPage().waitFor();
   expect(await habitPage().locator('[data-slot="hpproj"]').textContent()).toBe(projectTitle);
-  await habitPage().getByRole("button", { name: copy.common.back }).click();
+  await habitPage().getByRole("button", { name: copy.habits.back }).click();
   await page.locator('[data-slot="pjsec"][data-sec="habits"]').waitFor();
   expect(page.url()).toMatch(/\/projects\/[^/]+$/);
 }, 60_000);

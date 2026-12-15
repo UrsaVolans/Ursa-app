@@ -36,7 +36,7 @@ test("Menu tab: tiles and navigation to habits", async () => {
   );
 
   // Back returns where we came from
-  await page.getByRole("link", { name: copy.common.back }).click();
+  await page.getByRole("link", { name: copy.habits.back }).click();
   await page.waitForURL(E2E_URL + "/menu");
 }, 45_000);
 

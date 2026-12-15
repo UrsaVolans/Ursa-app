@@ -148,9 +148,10 @@ export const copy = {
     inbox: "Входящие",
   },
   habits: {
-    allTitle: "Все привычки",
+    allTitle: "All habits",
     todayLink: "All habits",
-    addButton: "Добавить привычку",
+    back: "Back",
+    addButton: "Add habit",
     kinds: {
       yesno: "Да / нет",
       time: "По времени",
@@ -186,15 +187,15 @@ export const copy = {
     list: {
       timesGoal: (n: number) => `${n} раз`,
       archivedPrefixPattern: /^Закончена /,
-      restoreHabitButton: (title: string) => `Вернуть «${title}» из архива`,
+      restoreHabitButton: (title: string) => `Restore “${title}” from archive`,
     },
     page: {
-      settingsButton: "Настройки привычки",
-      heatmapViewGroup: "Вид тепловой карты",
+      settingsButton: "Habit settings",
+      heatmapViewGroup: "Heat map view",
       views: {
-        year: "Год",
-        month: "Месяц",
-        both: "Оба",
+        year: "Year",
+        month: "Month",
+        both: "Both",
       },
       oneDayStreak: "1 день подряд",
       bestRecord: (n: number) => `· рекорд ${n}`,

@@ -27,7 +27,7 @@ export function HabitList({
 
   const projectTitle = (id: string | null | undefined) => {
     const p = id ? projects.find((x) => x.id === id && !x.deletedAt) : undefined;
-    return p ? p.title.trim() || "Без названия" : "";
+    return p ? p.title.trim() || "Untitled" : "";
   };
 
   return (
@@ -39,14 +39,14 @@ export function HabitList({
             <Icon name="repeat" size={18} />
           </span>
           <h2>
-            АКТИВНЫЕ
+            ACTIVE
             <span data-slot="count">{active.length || ""}</span>
           </h2>
-          <Round size="m" aria-label="Новая привычка" onClick={onNew}>
+          <Round size="m" aria-label="New habit" onClick={onNew}>
             <Icon name="plus" size={18} stroke={2} />
           </Round>
         </div>
-        <AddButton onClick={onNew}>Добавить привычку</AddButton>
+        <AddButton onClick={onNew}>Add habit</AddButton>
         {active.length ? (
           <div data-slot="tasks" data-list="active">
             {active.map((h) => (
@@ -59,7 +59,7 @@ export function HabitList({
             ))}
           </div>
         ) : (
-          <p data-slot="nowhint">Активных привычек нет</p>
+          <p data-slot="nowhint">No active habits</p>
         )}
       </div>
 
@@ -77,7 +77,7 @@ export function HabitList({
                 <Icon name={archiveOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
               </span>
               <h2>
-                АРХИВ
+                ARCHIVE
                 <span data-slot="count">{archived.length}</span>
               </h2>
             </button>
@@ -113,7 +113,7 @@ function HabitRow({
   onOpen: () => void;
   onRestore?: () => void;
 }) {
-  const title = habit.title.trim() || "Без названия";
+  const title = habit.title.trim() || "Untitled";
   return (
     <Card
       kind="task"
@@ -142,7 +142,7 @@ function HabitRow({
         <button
           type="button"
           data-slot="chip"
-          aria-label={`Вернуть «${title}» из архива`}
+          aria-label={`Restore “${title}” from archive`}
           className="flex min-h-btn-m flex-none items-center gap-sp-3 rounded-pill bg-gray-soft px-sp-6 text-ui font-semibold"
           onClick={(e) => {
             e.stopPropagation();
@@ -150,7 +150,7 @@ function HabitRow({
           }}
         >
           <Icon name="undo" size={16} stroke={2} />
-          Вернуть
+          Restore
         </button>
       ) : null}
     </Card>

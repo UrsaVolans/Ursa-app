@@ -482,7 +482,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 </h2>
                 <Round
                   size="m"
-                  aria-label="Добавить привычку"
+                  aria-label="Add habit"
                   onClick={() =>
                     setHabitSheet({
                       mode: "new",
@@ -529,7 +529,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                     })
                   }
                 >
-                  Добавить привычку
+                  Add habit
                 </AddButton>
               )}
             </div>
