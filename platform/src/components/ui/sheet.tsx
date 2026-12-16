@@ -204,7 +204,15 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
       lastT = 0;
     };
 
-    const onTouchStart = (e: TouchEvent) => start(e.touches[0]!.clientY);
+    // Touches inside a text field place the caret, select or scroll the field: never drag the sheet
+    // from there, or the caret jumps while typing (#500).
+    const onTouchStart = (e: TouchEvent) => {
+      if ((e.target as Element | null)?.closest("textarea, input, [contenteditable]")) {
+        y0 = null;
+        return;
+      }
+      start(e.touches[0]!.clientY);
+    };
     const onTouchMove = (e: TouchEvent) => move(e.touches[0]!.clientY, e);
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
