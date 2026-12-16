@@ -197,6 +197,16 @@ input.hbunit {
 [data-slot="hday"].is-off {
   opacity: 0.45;
 }
+/* Selected day uses the habit color; today, when it is not the selected day, stays quieter. */
+[data-slot="hday"].is-today {
+  outline: 1px solid var(--ink2);
+  outline-offset: 1px;
+}
+[data-slot="hday"].is-sel {
+  outline: 2px solid var(--hc);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--hc) 32%, var(--soft));
+}
 [data-slot="hday"] i {
   display: block;
   height: 100%;
@@ -217,8 +227,83 @@ input.hbunit {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: var(--sp-2);
   flex: none;
   max-width: 55%;
+}
+[data-slot="hright"]:has([data-slot="hstep"]) {
+  max-width: none;
+}
+/* Count and quantity: paired − | + glass pill. Panel already blurs the sky. */
+[data-slot="hstep"] {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  height: var(--sp-10);
+  border-radius: var(--r-pill);
+  background: var(--frost-ctrl-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+  overflow: hidden;
+}
+[data-slot="hstep"] button {
+  width: var(--sp-10);
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  cursor: pointer;
+}
+[data-slot="hstep"] button:disabled {
+  color: var(--ink4);
+  cursor: default;
+}
+[data-slot="hstep"] button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+[data-slot="hstep-bar"] {
+  width: 1px;
+  align-self: stretch;
+  margin: var(--sp-2) 0;
+  background: var(--frost-ctrl-edge);
+}
+/* The old isolated minus sits outside the pill; inside the pill it is just a half. */
+[data-slot="hstep"] [data-slot="hminus"] {
+  width: var(--sp-10);
+  height: auto;
+  justify-content: center;
+  padding-right: 0;
+}
+/* Segmented daily progress for count and quantity. Inactive track is a habit tint. */
+[data-slot="hsegs"] {
+  flex: 0 0 calc(100% - var(--chk) - var(--sp-6));
+  margin-top: calc(-1 * var(--sp-2));
+  margin-left: calc(var(--chk) + var(--sp-6));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--sp-1);
+  height: var(--sp-3);
+}
+[data-slot="hsegs"] i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--hc) 22%, var(--frost-track));
+  overflow: hidden;
+}
+[data-slot="hsegs"] b {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+}
+/* The week strip's negative margin is for rows with no daily bar. Keep the two tracks apart. */
+:is([data-slot="panel"], [data-panel]) [data-slot="hsegs"] + [data-slot="hweek"] {
+  margin-top: 0px;
 }
 [data-slot="hminus"] {
   width: var(--btn-m);
@@ -261,14 +346,14 @@ input.hbunit {
 }
 [data-slot="hcount"] {
   font-size: var(--fs-body);
-  font-weight: 300;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--ink2);
   text-align: right;
   line-height: 1.2;
 }
 [data-slot="card"].habit-card.is-done [data-slot="hcount"] {
   color: var(--hc);
-  font-weight: 600;
 }
 [data-slot="card"].habit-card.is-slip [data-slot="hcount"] {
   color: var(--late);

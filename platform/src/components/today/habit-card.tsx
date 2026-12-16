@@ -15,6 +15,7 @@ import {
   habitStreak,
   habitDone,
   habitSlip,
+  habitSegmentFills,
   habitStep,
   habitValue,
   habitWeek,
@@ -47,7 +48,13 @@ export function HabitCard({
   const step = habitStep({ kind: habit.habitKind, step: habit.step });
   const value = habitValue(marks, habit.id, day);
   const counted = habitCounted({ kind: habit.habitKind });
-  const showMinus = counted && step > 0 && value > 0;
+  const showStepper = habit.habitKind === "count" || habit.habitKind === "amount";
+  const showMinus = !showStepper && counted && step > 0 && value > 0;
+  const canDecrement = step > 0 && value > 0;
+  const segments = habitSegmentFills(
+    { kind: habit.habitKind, goal: habit.goal, step: habit.step },
+    value,
+  );
   const countText = habitCount(
     {
       id: habit.id,
@@ -127,13 +134,7 @@ export function HabitCard({
             <button
               type="button"
               data-slot="hminus"
-              aria-label={
-                habit.habitKind === "count" && step === 1
-                  ? "Remove one time"
-                  : `Remove ${fmtNum(step)}${
-                      habit.habitKind === "time" ? " min" : habit.unit ? ` ${habit.unit}` : ""
-                    }`
-              }
+              aria-label={adjustLabel(habit, step, "Remove")}
               onClick={(e) => {
                 e.stopPropagation();
                 onMinus(step);
@@ -154,7 +155,52 @@ export function HabitCard({
           >
             <span data-slot="hcount">{countText}</span>
           </button>
+          {showStepper ? (
+            <span data-slot="hstep" role="group" aria-label="Adjust progress">
+              <button
+                type="button"
+                data-slot="hminus"
+                aria-label={adjustLabel(habit, step, "Remove")}
+                disabled={!canDecrement}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!canDecrement) return;
+                  onMinus(step);
+                }}
+              >
+                <Icon name="minus" size={16} stroke={2.2} />
+              </button>
+              <span data-slot="hstep-bar" aria-hidden="true" />
+              <button
+                type="button"
+                data-slot="hplus"
+                aria-label={adjustLabel(habit, step, "Add")}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onTap();
+                }}
+              >
+                <Icon name="plus" size={16} stroke={2.2} />
+              </button>
+            </span>
+          ) : null}
         </span>
+        {segments ? (
+          <span data-slot="hsegs" aria-hidden="true">
+            {segments.map((fill, i) => (
+              <i key={i}>
+                {fill > 0 ? (
+                  <b
+                    style={{
+                      width: `${Math.round(fill * 1000) / 10}%`,
+                      background: slip ? "var(--late)" : "var(--hc)",
+                    }}
+                  />
+                ) : null}
+              </i>
+            ))}
+          </span>
+        ) : null}
         <span
           data-slot="hweek"
           aria-label="Weekday progress"
@@ -192,6 +238,15 @@ export function HabitCard({
       </Card>
     </div>
   );
+}
+
+function adjustLabel(habit: BoardHabit, step: number, verb: "Add" | "Remove"): string {
+  if (step <= 0) return verb === "Add" ? "Enter a value" : "Lower the value";
+  if (habit.habitKind === "count" && step === 1) {
+    return verb === "Add" ? "Add one time" : "Remove one time";
+  }
+  const unit = habit.habitKind === "time" ? " min" : habit.unit ? ` ${habit.unit}` : "";
+  return `${verb} ${fmtNum(step)}${unit}`;
 }
 
 function habitAsDone(h: BoardHabit) {
