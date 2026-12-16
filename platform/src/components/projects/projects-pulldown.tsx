@@ -42,9 +42,7 @@ export function ProjectsPulldown({
     yRef.current = y;
     const box = boxRef.current;
     if (!box) return;
-    const m = innerRef.current?.offsetHeight ?? 0;
     box.style.height = `${Math.max(0, y)}px`;
-    box.style.setProperty("--p", String(m ? Math.min(1, Math.max(0, y / m)) : 0));
   }, []);
 
   const springTo = useCallback(

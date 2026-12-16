@@ -474,6 +474,17 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   height: var(--sp-2);
   background: var(--frost-track);
 }
+:is([data-slot="panel"], [data-panel]) [data-slot="hday"].is-today {
+  height: var(--sp-4);
+  outline: 1px solid var(--ink2);
+  outline-offset: 1px;
+}
+:is([data-slot="panel"], [data-panel]) [data-slot="hday"].is-sel {
+  height: var(--sp-4);
+  outline: 2px solid var(--hc);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--hc) 32%, var(--frost-track));
+}
 
 /* Sphere and habit list rows: borderless rows with hairline dividers aligned to text */
 :is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {

@@ -260,7 +260,8 @@ test("photo of the day: attach via + -> Note (photo-only & with text), circle in
     mimeType: "image/png",
     buffer: PHOTO_A,
   });
-  await ed.locator('[data-slot="daylog-photo-preview"] img').waitFor();
+  await ed.locator('[data-slot="daylog-photo-flag"]').waitFor();
+  expect(await ed.locator('[data-slot="daylog-photo-preview"] img').count()).toBe(0);
   if (SHOTS) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${SHOTS}/note-sheet-photo.png` });
