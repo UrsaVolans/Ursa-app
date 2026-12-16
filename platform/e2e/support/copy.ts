@@ -199,6 +199,7 @@ export const copy = {
       kindGroup: "Habit type",
       partGroup: "Part of day",
       weekdaysLabel: "Weekdays",
+      spheresMore: "more…",
       includeInBalancePattern: /^Count toward balance/,
       archiveItem: "Archive",
       restoreItem: "Restore from archive",

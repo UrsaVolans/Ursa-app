@@ -251,7 +251,9 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
   expect(await wdaysSum.textContent()).toBe("4 d/wk");
 
   // Collapsed spheres picker shows "more…" instead of dumping all 8 seeded spheres at once.
-  expect(await ed.getByRole("button", { name: "more…", exact: true }).isVisible()).toBe(true);
+  expect(
+    await ed.getByRole("button", { name: copy.habits.sheet.spheresMore, exact: true }).isVisible(),
+  ).toBe(true);
 
   // Clean 2-column Goal & Step grid; Quantity pairs Goal & Unit side-by-side and keeps inputs >= 16px.
   await kindBtn(ed, copy.habits.kinds.amount).click();
