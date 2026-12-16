@@ -94,7 +94,7 @@ In code (#4): `photos/<id>` with `data` (compressed JPEG/PNG/WebP) and the commo
 The "notes only" feed and the lines in the project's log grow from these.
 
 ### Diary
-One record per day (#158): day · text · mood (1–5 or empty — for the future, #159) · ♡ "favorite day" · photo (empty — for the future, #160, a reference to a record in "Photos", as with a project note).
+One record per day (#158): day · text · mood (1–5 or empty — for the future, #159) · ♡ "favorite day" · photo (#467: Photo of the day, a reference to a record in "Photos", attached via Day notes or the Today quick slot and rendered in day circles).
 
 The record's id is the day itself, so a second entry on the same day edits the first instead of creating a duplicate. The day counts from 04:00, as everywhere. Deletion is a `deletedAt` mark; a new entry on that day removes the mark and starts from a clean page.
 

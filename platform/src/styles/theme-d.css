@@ -122,6 +122,17 @@ body {
 [data-slot="sky"] [data-slot="days"] .day.today b {
   color: var(--sel-ink);
 }
+[data-slot="sky"] [data-slot="days"] .day.has-photo {
+  background: transparent;
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="sky"] [data-slot="days"] .day.has-photo b,
+[data-slot="sky"] [data-slot="days"] .day.has-photo small {
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="sky"] [data-slot="days"] .day.today.has-photo {
+  box-shadow: var(--day-photo-ring);
+}
 [data-slot="sky"] [data-slot="days"] .daybar,
 [data-slot="sky"] [data-slot="days"] .day.planned::before {
   background: var(--frost-on-sky-ink);
@@ -216,6 +227,16 @@ body {
 [data-slot="cal"] .day.past {
   background: var(--frost-ctrl-fill);
   color: var(--ink2);
+}
+[data-slot="cal"] .day.has-photo {
+  background: transparent;
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="cal"] .day.has-photo b {
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="cal"] .day.today.has-photo {
+  box-shadow: var(--day-photo-ring);
 }
 
 /* ── Tier 2: Menu tiles over the sky (no outer panel) ──────────────────── */

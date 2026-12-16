@@ -353,6 +353,11 @@ export const copy = {
     sectionTitle: "Day notes",
     newNoteButton: "New note",
     textInputLabel: "Note text",
+    uploadPhoto: "Upload photo of the day",
+    removePhoto: "Remove photo of the day",
+    photoSheetTitle: "Photo of the day",
+    openPhoto: "Open photo of the day",
+    removeButton: "Remove",
   },
   diary: {
     title: "Diary",

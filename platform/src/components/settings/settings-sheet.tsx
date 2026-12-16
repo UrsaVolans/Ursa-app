@@ -47,7 +47,6 @@ export function SettingsSheet({
     staleTime: 15_000,
   });
   const fileRef = useRef<HTMLInputElement>(null);
-  const [photoDemo, setPhotoDemo] = useState(() => readLocal("lifeapp.photoDemo") !== "off");
   const [msFill, setMsFill] = useState(() => readLocal("lifeapp.msFill") === "b");
   const [exportedAt, setExportedAt] = useState<string | null>(null);
 
@@ -62,16 +61,6 @@ export function SettingsSheet({
   const status = cloud.ok
     ? `Data is stored in the app cloud · schema version ${SCHEMA}`
     : `Cloud is unavailable (${cloud.reason}) — changes are not saved right now · schema version ${SCHEMA}`;
-
-  function togglePhoto() {
-    const next = !photoDemo;
-    setPhotoDemo(next);
-    try {
-      localStorage.setItem("lifeapp.photoDemo", next ? "on" : "off");
-    } catch {
-      /* Safe to ignore: demo preview only */
-    }
-  }
 
   function toggleMsFill() {
     const next = !msFill;
@@ -187,12 +176,6 @@ export function SettingsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Settings">
-      <Toggle
-        checked={photoDemo}
-        onClick={togglePhoto}
-        title="Preview: photos in day circles"
-        hint="Your diary photos — preview only, not saved"
-      />
       <Toggle
         checked={msFill}
         onClick={toggleMsFill}

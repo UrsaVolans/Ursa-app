@@ -177,6 +177,10 @@
   --daybar-inset: 2px;
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
+  /* Photo of the day (#467): circle veil, ring, sheet preview */
+  --day-photo-veil: rgba(8, 12, 24, 0.44);
+  --day-photo-ring: 0 0 0 2px var(--sel-strong);
+  --day-photo-sheet-h: 52vh;
 
   /* ── Night Glass: 5-tier pure frosted crystal optics (docs/design-system.md) ── */
   /* Sky layer: calmed cosmic charcoal-indigo aurora */

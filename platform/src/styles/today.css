@@ -60,6 +60,41 @@
     background: var(--sel-strong);
     color: var(--sel-ink);
   }
+  /* Photo of the day inside DayCircle (#467): subtle dark veil for white number contrast + outer badge */
+  :is([data-slot="days"], [data-slot="cal"]) .day.has-photo {
+    background: transparent;
+    color: var(--frost-on-sky-ink);
+    text-shadow: var(--pcard-title-sh);
+  }
+  :is([data-slot="days"], [data-slot="cal"]) .day.has-photo b,
+  :is([data-slot="days"], [data-slot="cal"]) .day.has-photo small {
+    position: relative;
+    z-index: 1;
+    color: var(--frost-on-sky-ink);
+  }
+  :is([data-slot="days"], [data-slot="cal"]) .day.today.has-photo {
+    box-shadow: var(--day-photo-ring);
+  }
+  [data-slot="day-photo"] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  [data-slot="day-photo"] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-slot="day-photo"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--day-photo-veil);
+  }
 
   /* Underline under selected day — inside padding so overflow does not clip it (#20) */
   [data-slot="days"] .daybar {
@@ -408,6 +443,176 @@
     min-width: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  /* #467: Photo of the day inside Day notes, Note sheet, and DayPhotoSheet */
+  [data-slot="daylog-photo"] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--pcover-h);
+    margin: var(--sp-2) 0 var(--sp-4);
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-s);
+    overflow: hidden;
+    background: var(--soft);
+    cursor: pointer;
+  }
+  [data-slot="daylog-photo"] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-slot="daylog-photo-loading"] {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: var(--ink3);
+  }
+  [data-slot="daynotes-photo"] {
+    margin: 0 var(--sp-4) var(--sp-5);
+  }
+  [data-slot="daylog-photo-box"] {
+    margin-top: var(--sp-4);
+  }
+  [data-slot="daylog-photo-pick"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    width: 100%;
+    min-height: var(--btn-m);
+    padding: var(--sp-3) var(--sp-6);
+    border-radius: var(--r-s);
+    border: 1px solid var(--field-edge);
+    background: var(--gray-soft);
+    color: var(--ink2);
+    font-size: var(--fs-ui);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  [data-slot="daylog-photo-pick"] input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  [data-slot="daylog-photo-preview"] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: var(--pcover-h);
+    border-radius: var(--r-m);
+    overflow: hidden;
+    background: var(--gray-soft);
+    color: var(--ink3);
+    font-size: var(--fs-small);
+  }
+  [data-slot="daylog-photo-preview"] img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-slot="daylog-photo-bar"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-2);
+  }
+  [data-slot="daylog-photo-bar"] > span {
+    flex: 1;
+    font-size: var(--fs-small);
+    color: var(--ink3);
+  }
+  [data-slot="dayphoto-sheet"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+  }
+  [data-slot="dayphoto-date"] {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--ink3);
+  }
+  [data-slot="dayphoto-frame"] {
+    display: block;
+    width: 100%;
+    max-height: var(--day-photo-sheet-h);
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-m);
+    overflow: hidden;
+    background: var(--gray-soft);
+    cursor: pointer;
+  }
+  [data-slot="dayphoto-frame"] img {
+    display: block;
+    width: 100%;
+    max-height: var(--day-photo-sheet-h);
+    object-fit: cover;
+  }
+  [data-slot="dayphoto-empty"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-4);
+    width: 100%;
+    height: var(--pjcover-h);
+    border-radius: var(--r-m);
+    border: 1px dashed var(--field-edge);
+    background: var(--gray-soft);
+    color: var(--ink3);
+    font-size: var(--fs-ui);
+  }
+  [data-slot="dayphoto-actions"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  [data-slot="dayphoto-upload"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-4);
+    width: 100%;
+    min-height: var(--btn-l);
+    padding: var(--sp-5) var(--sp-7);
+    border-radius: var(--r-s);
+    border: 1px solid var(--field-edge);
+    background: var(--gray-soft);
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  [data-slot="dayphoto-upload"][data-primary] {
+    border-color: transparent;
+    background: var(--sel-strong);
+    color: var(--sel-ink);
+  }
+  [data-slot="dayphoto-upload"] input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  [data-slot="dayphoto-viewer-close"] {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + var(--sp-7));
+    right: var(--sp-7);
+    z-index: 1;
   }
 
   /* Variant 2: "Notes" filter — "14:32 first line" rows on card */
