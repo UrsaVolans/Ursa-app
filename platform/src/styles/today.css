@@ -501,36 +501,30 @@
     height: 100%;
     cursor: pointer;
   }
-  [data-slot="daylog-photo-preview"] {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: var(--pcover-h);
-    border-radius: var(--r-m);
-    overflow: hidden;
-    background: var(--gray-soft);
-    color: var(--ink3);
-    font-size: var(--fs-small);
-  }
-  [data-slot="daylog-photo-preview"] img {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  /* Attached photo stays a compact row. The image itself lives on the day, not in this sheet (#489). */
   [data-slot="daylog-photo-bar"] {
     display: flex;
     align-items: center;
-    gap: var(--sp-2);
-    margin-top: var(--sp-2);
+    gap: var(--sp-4);
+    min-height: var(--btn-m);
+    padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-6);
+    border-radius: var(--r-s);
+    border: 1px solid var(--field-edge);
+    background: var(--gray-soft);
+  }
+  [data-slot="daylog-photo-flag"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    color: var(--ink);
+    font-style: normal;
   }
   [data-slot="daylog-photo-bar"] > span {
     flex: 1;
-    font-size: var(--fs-small);
-    color: var(--ink3);
+    min-width: 0;
+    font-size: var(--fs-ui);
+    font-weight: 500;
+    color: var(--ink2);
   }
   [data-slot="dayphoto-sheet"] {
     display: flex;
