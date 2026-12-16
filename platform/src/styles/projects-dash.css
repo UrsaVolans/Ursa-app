@@ -1,0 +1,167 @@
+/* Projects pull-down (#465) — components/projects/projects-dash.tsx.
+   Tiles reuse the day-summary frost (sum-tile). The sheet clip is dash-box in summary.css. */
+@layer components {
+  [data-slot="projects-dash"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding-top: var(--sp-4);
+  }
+  [data-slot="projects-dash"] [data-slot="sum-grid"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+  }
+  [data-slot="pd-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+  }
+  [data-slot="pd-head"] h3 {
+    margin: 0;
+  }
+  [data-slot="pd-head"] [data-slot="segmented"] {
+    flex: none;
+    width: calc(var(--btn-xl) + var(--btn-xl));
+  }
+  [data-slot="pd-head"] [data-slot="segmented"] button {
+    padding-inline: var(--sp-5);
+  }
+  [data-slot="pd-split"] {
+    display: flex;
+    gap: var(--sp-1);
+    height: var(--sp-4);
+  }
+  [data-slot="pd-split"] i {
+    min-width: var(--sp-1);
+    border-radius: var(--r-pill);
+  }
+  [data-slot="pd-split"] i[data-k="goals"] {
+    background: var(--sel-strong);
+  }
+  [data-slot="pd-split"] i[data-k="routine"] {
+    background: var(--frost-done-fill);
+  }
+  [data-slot="pd-where"] {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-5);
+  }
+  [data-slot="pd-where"] span,
+  [data-slot="sum-tile"][data-k="year"] > span {
+    display: block;
+    font-size: var(--fs-tiny);
+    color: var(--ink3);
+  }
+  [data-slot="sum-tile"] [data-slot="pd-calm-goals"] {
+    display: block;
+    font-size: var(--fs-display);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="sum-tile"] [data-slot="pd-calm-routine"] {
+    display: block;
+    font-size: var(--fs-h2);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink3);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="pd-where"] > div:last-child {
+    text-align: right;
+  }
+  [data-slot="sum-tile"][data-k="awaiting"] {
+    text-align: left;
+  }
+  [data-slot="pd-counts"] {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--ink2);
+  }
+  [data-slot="pd-motion"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  [data-slot="pd-line"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    color: inherit;
+    text-decoration: none;
+  }
+  [data-slot="pd-name"] {
+    font-size: var(--fs-ui);
+    color: var(--ink);
+  }
+  [data-slot="pd-track"] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: var(--sp-4);
+  }
+  [data-slot="pd-bead"] {
+    flex: none;
+    width: var(--sp-4);
+    height: var(--sp-4);
+    border-radius: var(--r-pill);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ink2);
+  }
+  [data-slot="pd-bead"][data-on] {
+    background: var(--ink2);
+    box-shadow: none;
+  }
+  [data-slot="pd-join"] {
+    flex: 1;
+    max-width: var(--sp-8);
+    height: 1px;
+    background: var(--line);
+  }
+  [data-slot="pd-join"][data-dash] {
+    height: 0;
+    background: none;
+    border-top: 1px dashed var(--line);
+  }
+  [data-slot="pd-await"] {
+    font-size: var(--fs-small);
+    color: var(--ink3);
+  }
+  [data-slot="pd-yearline"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-4);
+  }
+  [data-slot="pd-yearbeads"] {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  [data-slot="pd-yearbeads"] i {
+    width: var(--sp-3);
+    height: var(--sp-3);
+    border-radius: var(--r-pill);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ink3);
+  }
+  [data-slot="pd-yearbeads"] i[data-on] {
+    background: var(--ink2);
+    box-shadow: none;
+  }
+  [data-slot="pd-focus"] {
+    display: flex;
+    width: 100%;
+    margin-bottom: var(--sp-4);
+    padding: var(--sp-3) var(--sp-5);
+    border-radius: var(--r-pill);
+    background: var(--frost-ctrl-fill);
+    color: var(--ink2);
+    font-size: var(--fs-small);
+    text-align: left;
+  }
+}

@@ -5,6 +5,8 @@ import { Icon } from "~/components/icons/icon";
 import { MonthBar } from "~/components/projects/month-bar";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectList } from "~/components/projects/project-list";
+import { ProjectsDash } from "~/components/projects/projects-dash";
+import { ProjectsPulldown } from "~/components/projects/projects-pulldown";
 import { YearStrip } from "~/components/projects/year-strip";
 import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
@@ -26,6 +28,9 @@ export const Route = createFileRoute("/_app/projects/")({
     Promise.all([
       context.queryClient.prefetchQuery(collectionQuery("projects")),
       context.queryClient.prefetchQuery(collectionQuery("spheres")),
+      context.queryClient.prefetchQuery(collectionQuery("tasks")),
+      context.queryClient.prefetchQuery(collectionQuery("milestones")),
+      context.queryClient.prefetchQuery(collectionQuery("projectNotes")),
     ]),
   component: Projects,
 });
@@ -42,11 +47,13 @@ function Projects() {
   const [view, setView] = useState<ProjView>(() => readProjView());
   const [projectCardVariant] = useVariant("projectCards");
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
+  const [focusIds, setFocusIds] = useState<readonly string[] | null>(null);
 
   const yearsHint = liveProjects(projects).map((p) => projectYear(p, cy));
 
   const selectYear = (y: number, opts?: { pop?: boolean }) => {
     setYear(y);
+    setFocusIds(null);
     if (opts?.pop) setMotionNonce((n) => n + 1);
   };
 
@@ -57,7 +64,7 @@ function Projects() {
 
   return (
     <section aria-label="Projects">
-      <CloudNotice colls={["projects", "spheres"]} />
+      <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">
@@ -98,12 +105,27 @@ function Projects() {
         <MonthBar year={year} />
       </div>
 
-      <div data-slot="panel">
+      <ProjectsPulldown
+        dash={
+          <ProjectsDash
+            year={year}
+            projects={projects}
+            focusIds={focusIds}
+            onFocusAwaiting={(ids) => setFocusIds(ids.length ? ids : null)}
+          />
+        }
+      >
+        {focusIds ? (
+          <button type="button" data-slot="pd-focus" onClick={() => setFocusIds(null)}>
+            Awaiting attention · Show all
+          </button>
+        ) : null}
         <ProjectList
           projects={projects}
           spheres={spheres}
           year={year}
           view={view}
+          onlyIds={focusIds ? new Set(focusIds) : null}
           afterActive={
             <AddButton
               className="mt-sp-4"
@@ -114,7 +136,7 @@ function Projects() {
             </AddButton>
           }
         />
-      </div>
+      </ProjectsPulldown>
 
       <ProjectEdit
         target={edit}
