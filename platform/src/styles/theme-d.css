@@ -345,6 +345,10 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
+/* Full-width rows that get this inset must shrink by it, or the page scrolls sideways (#499) */
+:is([data-slot="panel"], [data-panel]) > [data-slot="add"] {
+  width: calc(100% - 2 * var(--sp-6));
+}
 
 /* Framed frosted container reserved for the "Now" focus group (no blur — panel is beneath) */
 [data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] {

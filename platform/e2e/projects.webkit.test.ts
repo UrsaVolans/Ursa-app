@@ -44,6 +44,12 @@ test("header, views, active project from seed", async () => {
     .locator("[data-project-card]")
     .filter({ hasText: copy.seed.projects.garden })
     .waitFor();
+  // Nothing wider than the screen: the page must not pan sideways (#499)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
 }, 30_000);
 
 test("card shows same time and task count as project screen (#256)", async () => {
