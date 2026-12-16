@@ -2,7 +2,7 @@
 // Today summary, but simpler: the whole page scrolls and only the handle can be dragged, so
 // pull-to-refresh keeps working. Handle has data-no-ptr. Spring and rubber physics live in
 // lib/day-summary.ts.
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "~/components/ui/toast";
 import { rubber, settleTarget, springStep } from "~/lib/day-summary";
 
@@ -35,6 +35,12 @@ export function SpherePulldown({
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
   const [open, setOpen] = useState(false);
+  // Bumped each time the sheet starts opening from closed: remounts the content so the
+  // Stars entrance plays again (#499). The Wheel / Stars choice is stored, so it survives.
+  const [round, setRound] = useState(0);
+  const replayIfClosed = () => {
+    if (yRef.current <= 0.5) setRound((r) => r + 1);
+  };
   const has = dash != null;
 
   const max = () => innerRef.current?.offsetHeight ?? 0;
@@ -132,7 +138,10 @@ export function SpherePulldown({
     const d = drag.current;
     if (!d) return;
     const dy = e.clientY - d.startY;
-    if (!d.moved && Math.abs(dy) > MOVE_PX) d.moved = true;
+    if (!d.moved && Math.abs(dy) > MOVE_PX) {
+      d.moved = true;
+      if (dy > 0) replayIfClosed();
+    }
     if (!d.moved) return;
     e.preventDefault();
     const raw = d.base + dy;
@@ -158,7 +167,12 @@ export function SpherePulldown({
       suppressClick.current = false;
       return;
     }
-    void springTo(yRef.current > max() / 2 ? 0 : max());
+    if (yRef.current > max() / 2) {
+      void springTo(0);
+      return;
+    }
+    replayIfClosed();
+    void springTo(max());
   };
 
   return (
@@ -173,7 +187,7 @@ export function SpherePulldown({
           inert={!open}
         >
           <div ref={innerRef} data-slot="dash-inner">
-            {dash}
+            <Fragment key={round}>{dash}</Fragment>
           </div>
         </div>
       ) : null}
@@ -195,6 +209,7 @@ export function SpherePulldown({
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
+                replayIfClosed();
                 void springTo(max());
               } else if (e.key === "ArrowUp" || e.key === "Escape") {
                 e.preventDefault();

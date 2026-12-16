@@ -72,6 +72,9 @@ export function useStripMotion<T extends string | number>({
     [moveBar],
   );
 
+  // Center the selected item only when the selection changes (or on tap / "↶"), never because
+  // more items loaded: otherwise browsing toward an edge jumps back to the selection (#500).
+  const centeredFor = useRef<string | null>(null);
   useLayoutEffect(() => {
     const animate = motionNonce > 0 && motionNonce !== paintedMotion.current;
     if (animate) {
@@ -79,9 +82,30 @@ export function useStripMotion<T extends string | number>({
       motionUntil.current = Date.now() + MOTION_MS;
       setPulse(selected);
     }
-    const id = requestAnimationFrame(() => paint(animate));
+    const key = `${selected}|${motionNonce}`;
+    const id = requestAnimationFrame(() => {
+      if (centeredFor.current === key) return moveBar(false);
+      paint(animate);
+      // Mark as centered only once it really happened (not laid out yet → retry next render)
+      if (selRef.current?.offsetWidth) centeredFor.current = key;
+    });
     return () => cancelAnimationFrame(id);
-  }, [selected, range.from, range.to, motionNonce, paint]);
+  }, [selected, range.from, range.to, motionNonce, paint, moveBar]);
+
+  // Layout changes (fonts, hydration, width) keep the selection centered, as long as the user
+  // has not scrolled the strip away from it.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    let last = box.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (box.clientWidth === last) return;
+      last = box.clientWidth;
+      paint(false);
+    });
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [paint]);
 
   useEffect(() => {
     const onResize = () => moveBar(false);
@@ -143,27 +167,8 @@ export function useStripMotion<T extends string | number>({
     });
   };
 
-  // After gesture or smooth scroll settles, snap selected item cleanly to center (#89).
-  // While deferred edge loading (extendDir) is pending, skip centering: our scroll would
-  // cancel it and edge items would fail to appear (#282). After extension, re-rendering on range
-  // change centers the strip cleanly anyway.
-  useEffect(() => {
-    const box = boxRef.current;
-    if (!box) return;
-    let settle = 0;
-    const onScrollEnd = () => {
-      window.clearTimeout(settle);
-      settle = window.setTimeout(() => {
-        if (Date.now() < motionUntil.current || extendDir.current) return;
-        paint(false);
-      }, 80);
-    };
-    box.addEventListener("scroll", onScrollEnd, { passive: true });
-    return () => {
-      box.removeEventListener("scroll", onScrollEnd);
-      window.clearTimeout(settle);
-    };
-  }, [paint]);
+  // After a gesture the strip rests where the user left it: CSS scroll snapping keeps whole
+  // items at the edges (#89). It no longer jumps back to the selected item (#500).
 
   /** Clear pulse once finished if still attached to the same element. */
   const endPulse = (key: T) => {

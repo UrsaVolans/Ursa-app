@@ -241,7 +241,45 @@ test("scrolling to edge right after tapping a day loads more days (#282)", async
     { timeout: 3000 },
   );
   await page.waitForSelector(`[data-slot="days"] [data-d="${target}"].sel`);
-  await checkCentered(target!);
+  // The strip stays where it was scrolled and does not jump back to the selection (#500)
+  await waitEdgesInside();
+  expect(errors).toEqual([]);
+}, 30_000);
+
+test("keeps scrolling into the future without jumping back to the selected day (#500)", async () => {
+  // The previous test leaves the strip where it was scrolled: wait only for motion to end
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-slot="days"]')!.getAnimations({ subtree: true }).length === 0,
+  );
+  const weeks = () =>
+    page.evaluate(() => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length);
+  const start = await weeks();
+  for (let i = 0; i < 4; i++) {
+    const before = await weeks();
+    await page.locator('[data-slot="days"]').evaluate((el) => {
+      el.scrollTo({ left: el.scrollWidth, behavior: "instant" });
+    });
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length > n,
+      before,
+      { timeout: 3000 },
+    );
+  }
+  expect(await weeks()).toBeGreaterThanOrEqual(start + 4);
+  await page.waitForTimeout(600);
+  // Still at the far (future) end: the selected day is out of view, nothing pulled the strip back
+  const state = await page.evaluate(() => {
+    const strip = document.querySelector('[data-slot="days"]')!;
+    const br = strip.getBoundingClientRect();
+    const sel = strip.querySelector('[data-slot="day"].sel')!.getBoundingClientRect();
+    return {
+      selVisible: sel.right > br.left && sel.left < br.right,
+      fromEnd: strip.scrollWidth - strip.clientWidth - strip.scrollLeft,
+    };
+  });
+  expect(state.selVisible).toBe(false);
+  expect(state.fromEnd).toBeLessThan(await page.evaluate(() => innerWidth));
   await waitEdgesInside();
   expect(errors).toEqual([]);
 }, 30_000);
