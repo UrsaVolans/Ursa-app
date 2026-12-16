@@ -213,7 +213,7 @@ test("task from + still creates normally", async () => {
   expect(await block().count()).toBe(0);
 }, 60_000);
 
-test("Notes filter: day notes only, +, first line, tap opens sheet", async () => {
+test("Notes filter: day notes only, +, full-text cards, tap opens sheet", async () => {
   const filters = page.getByRole("group", { name: copy.today.filter.groupLabel });
   await filters.getByRole("button", { name: copy.today.filter.notes, exact: true }).tap();
   const list = page.locator('[data-slot="parts"][data-mode="notes"]');
@@ -231,9 +231,8 @@ test("Notes filter: day notes only, +, first line, tap opens sheet", async () =>
   await sheetClosed();
   const note = list.locator('[data-slot="daynote"]').filter({ hasText: MULTILINE_FIRST });
   await note.waitFor();
-  expect(await note.locator('[data-slot="daynote-text"]').textContent()).toBe(
-    `${MULTILINE_FIRST}…`,
-  );
+  // Full text on its own card, line breaks kept (#495)
+  expect(await note.locator('[data-slot="daynote-text"]').textContent()).toBe(MULTILINE_NOTE);
   expect(await list.locator('[data-slot="count"]').textContent()).toBe("1");
 
   await note.tap();
