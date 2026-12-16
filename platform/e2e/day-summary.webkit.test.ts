@@ -56,7 +56,7 @@ const box = () => page.locator('[data-slot="summary-box"]');
 const scroller = () => page.locator('[data-slot="today-scroll"]');
 const height = async () => (await box().boundingBox())?.height ?? 0;
 
-/** Summary is fully open: panel is shifted by the summary height and spring settled (will-change cleared). */
+/** Summary is fully open: panel is shifted by the summary height and spring settled. */
 const waitOpen = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
@@ -66,16 +66,18 @@ const waitOpen = () =>
       b.offsetHeight > 0 &&
       Math.abs(b.offsetHeight - inner.offsetHeight) < 1 &&
       Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1 &&
-      panel.style.willChange === ""
+      !panel.hasAttribute("data-pulling")
     );
   });
-/** Summary is closed: no gap, panel in place, spring settled (will-change cleared). */
+/** Summary is closed: no gap, panel in place, spring settled. */
 const waitClosed = () =>
   page.waitForFunction(() => {
     const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
     const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
-    // Without waiting for will-change clear, the spring still oscillates near zero and briefly returns subpixels
-    return b.offsetHeight === 0 && panel.style.transform === "" && panel.style.willChange === "";
+    // Without waiting for the spring to finish, it still oscillates near zero and briefly returns subpixels
+    return (
+      b.offsetHeight === 0 && panel.style.transform === "" && !panel.hasAttribute("data-pulling")
+    );
   });
 
 /** Touch drag from (x, y) by dy downward (negative = upward) in steps, like on a phone. */
@@ -134,6 +136,24 @@ test("drag handle down opens, up closes", async () => {
     await page.waitForTimeout(16);
   }
   expect(await height()).toBeGreaterThan(100);
+  // Tile blur must stay put while the sheet is moving: no fractional opacity, no will-change on the panel.
+  const moving = await page.evaluate(() => {
+    const inner = document.querySelector('[data-slot="summary-inner"]') as HTMLElement;
+    const tile = document.querySelector('[data-slot="sum-tile"]') as HTMLElement;
+    const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
+    const blur =
+      getComputedStyle(tile).backdropFilter ||
+      (getComputedStyle(tile) as CSSStyleDeclaration & { webkitBackdropFilter: string })
+        .webkitBackdropFilter;
+    return {
+      opacity: getComputedStyle(inner).opacity,
+      blur,
+      willChange: panel.style.willChange,
+    };
+  });
+  expect(moving.opacity).toBe("1");
+  expect(moving.blur).not.toBe("none");
+  expect(moving.willChange).toBe("");
   await page.mouse.up();
   await waitOpen();
   expect(await grip().getAttribute("aria-expanded")).toBe("true");
