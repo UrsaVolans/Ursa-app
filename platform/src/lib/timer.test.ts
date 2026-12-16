@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   clockText,
+  completeTimedTaskPatch,
   elapsedMs,
   leftMs,
   minutesToRecord,
@@ -11,7 +12,7 @@ import {
   timerProgress,
 } from "./timer";
 
-const task = { kind: "task" as const, id: "t1", title: "Дело", color: "#000", day: "2026-12-13" };
+const task = { kind: "task" as const, id: "t1", title: "Task", color: "#000", day: "2026-12-13" };
 
 describe("timer", () => {
   test("advances by wall clock; pause stops; resume continues accumulating", () => {
@@ -53,5 +54,65 @@ describe("timer", () => {
     expect(parseTimer("{")).toBeNull();
     expect(parseTimer(JSON.stringify({ kind: "x" }))).toBeNull();
     expect(parseTimer(null)).toBeNull();
+  });
+
+  test("completeTimedTaskPatch: marks open regular task done and is idempotent", () => {
+    const at = new Date("2026-12-13T12:00:00Z");
+    expect(
+      completeTimedTaskPatch(
+        { date: "2026-12-13", status: "open", doneAt: null },
+        "2026-12-13",
+        "2026-12-13",
+        at,
+      ),
+    ).toEqual({ status: "done", doneAt: at });
+
+    expect(
+      completeTimedTaskPatch(
+        { date: "2026-12-13", status: "done", doneAt: at },
+        "2026-12-13",
+        "2026-12-13",
+        at,
+      ),
+    ).toBeNull();
+  });
+
+  test("completeTimedTaskPatch: marks repeating occurrence done without toggling off", () => {
+    const at = new Date("2026-12-13T12:00:00Z");
+    const endless = {
+      date: "2026-12-10",
+      status: "open",
+      doneAt: null,
+      repeat: { unit: "day" as const, every: 1 },
+      repeatDone: ["2026-12-10"],
+    };
+    expect(completeTimedTaskPatch(endless, "2026-12-13", "2026-12-13", at)).toEqual({
+      repeatDone: ["2026-12-10", "2026-12-13"],
+      status: "open",
+      doneAt: null,
+    });
+    // Already completed occurrence is a no-op
+    expect(
+      completeTimedTaskPatch(
+        { ...endless, repeatDone: ["2026-12-10", "2026-12-13"] },
+        "2026-12-13",
+        "2026-12-13",
+        at,
+      ),
+    ).toBeNull();
+
+    // Final occurrence closes the series
+    const final = {
+      date: "2026-12-13",
+      status: "open",
+      doneAt: null,
+      repeat: { unit: "day" as const, every: 1, count: 1 },
+      repeatDone: [],
+    };
+    expect(completeTimedTaskPatch(final, "2026-12-13", "2026-12-13", at)).toEqual({
+      repeatDone: ["2026-12-13"],
+      status: "done",
+      doneAt: at,
+    });
   });
 });

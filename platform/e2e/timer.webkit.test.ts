@@ -29,15 +29,22 @@ const pill = () => page.locator('[data-slot="timer-pill"]');
 const callRow = () =>
   page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.callFriend });
 
-test("▶ on task starts timer: pill visible on any screen and after reload", async () => {
+test("▶ on task starts timer: compact row badge + floating pill across screens and reload", async () => {
   await callRow()
     .getByRole("button", { name: copy.timer.startButton(copy.seed.tasks.callFriend) })
     .click();
   await pill().waitFor();
   expect(await pill().textContent()).toContain(copy.seed.tasks.callFriend);
-  expect(await callRow().locator('[data-slot="row-timer"]').getAttribute("data-state")).toBe(
-    "running",
-  );
+  expect(await pill().locator('[data-slot="timer-ring"]').count()).toBe(1);
+  expect(await pill().getByRole("button", { name: copy.timer.completeTask }).count()).toBe(1);
+
+  // Active row renders a quiet compact badge (glowing dot + clock), not playback buttons
+  const badge = callRow().locator('[data-slot="row-timer"]');
+  expect(await badge.getAttribute("data-state")).toBe("running");
+  expect(await badge.evaluate((el) => el.tagName)).toBe("SPAN");
+  expect(await badge.locator('[data-slot="row-timer-dot"]').count()).toBe(1);
+  expect(await badge.locator('[data-slot="row-timer-clock"]').count()).toBe(1);
+  expect(await badge.locator("svg").count()).toBe(0);
   // Task sheet did not open
   expect(await page.locator('[data-slot="sheet"]').count()).toBe(0);
 
@@ -91,11 +98,57 @@ test("stop records minutes to task (time for the day)", async () => {
   );
 }, 40_000);
 
+test("quick-complete (✓) on timer pill stops timer, marks task done, and updates Today total", async () => {
+  const totalBefore = await page.locator('[data-slot="total-big"]').textContent();
+  await callRow()
+    .getByRole("button", { name: copy.timer.startButton(copy.seed.tasks.callFriend) })
+    .click();
+  await pill().waitFor();
+  // Fast-forward 3 minutes on the running timer
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem(k)!);
+    s.accMs = 180_000;
+    s.runningSince = null;
+    localStorage.setItem(k, JSON.stringify(s));
+  }, KEY);
+  await page.reload();
+  await pill().waitFor();
+  expect(await pill().locator('[data-slot="timer-clock"]').textContent()).toBe("3:00");
+
+  await pill().getByRole("button", { name: copy.timer.completeTask }).click();
+  await pill().waitFor({ state: "detached" });
+  await page.getByText(copy.timer.completedToast(copy.seed.tasks.callFriend, fmtMin(3))).waitFor();
+
+  // Task is marked done and Today total increased by 3 minutes
+  await page.waitForFunction(
+    (title) =>
+      [...document.querySelectorAll('[data-slot="twrap"]')].some(
+        (w) => w.textContent?.includes(title) && w.classList.contains("done"),
+      ),
+    copy.seed.tasks.callFriend,
+  );
+  await page.waitForFunction((before) => {
+    const cur = document.querySelector('[data-slot="total-big"]')?.textContent ?? "";
+    return cur !== "" && cur !== before;
+  }, totalBefore ?? "");
+  // Restore task to open so seeded state stays clean
+  await callRow().locator('[data-slot="ring"]').click();
+  await page.waitForFunction(
+    (title) =>
+      [...document.querySelectorAll('[data-slot="twrap"]')].some(
+        (w) => w.textContent?.includes(title) && !w.classList.contains("done"),
+      ),
+    copy.seed.tasks.callFriend,
+  );
+}, 40_000);
+
 test("time-based habit: reaching goal saves mark and shows toast", async () => {
   const walk = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.habits.walk });
   await walk.getByRole("button", { name: copy.timer.startButton(copy.seed.habits.walk) }).click();
   await pill().waitFor();
   expect(await pill().textContent()).toContain(copy.timer.leftToGoal);
+  // Habits do not show task quick-complete button
+  expect(await pill().getByRole("button", { name: copy.timer.completeTask }).count()).toBe(0);
   // As if the full time to goal has elapsed
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem(k)!);

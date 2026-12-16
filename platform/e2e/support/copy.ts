@@ -97,8 +97,11 @@ export const copy = {
     pause: "Pause",
     resume: "Resume",
     stopAndSave: "Stop and save",
+    completeTask: "Complete task",
     tooShortToast: "Under 5 seconds — not recorded",
     recordedToast: (title: string, duration: string) => `${title}: logged +${duration}`,
+    completedToast: (title: string, duration?: string) =>
+      duration ? `${title}: done · +${duration}` : `${title}: done`,
     leftToGoal: "left to goal",
     goalReachedToast: (title: string) => `${title}: today's goal reached ✓`,
   },
