@@ -13,7 +13,7 @@ export const copy = {
     projects: "Projects",
     spheres: "Spheres",
     menu: "Menu",
-    feedbackButton: "Idea or bug",
+    quickAddButton: "Quick add",
   },
   common: {
     back: "Back",
@@ -232,6 +232,17 @@ export const copy = {
       monthPeriodOneOfPattern: /^1 of \d+ days$/,
       noSlipSuffixPattern: /without a slip$/,
     },
+  },
+  quickAdd: {
+    title: "Quick add",
+    kindGroup: "What to add",
+    task: "Task",
+    note: "Note",
+    taskText: "Task text",
+    noteText: "Note text",
+    add: "Add",
+    addedTask: "Added to Inbox",
+    addedNote: "Note added",
   },
   inbox: {
     title: "Inbox",

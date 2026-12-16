@@ -1,10 +1,10 @@
-// Bottom bar and adjacent "Idea or bug" round button (.navdock in prototype HTML).
+// Bottom bar and adjacent quick-add round button (#494; was "Idea or bug", now a Menu tile).
 // Tabs are links: active tab (aria-current="page") expands to show its label; others show icon only.
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
-import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
+import { QuickAddSheet } from "~/components/shell/quick-add-sheet";
 
 const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon: UiIconName }[] = [
   { to: "/", label: "Today", icon: "navToday" },
@@ -14,7 +14,7 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon:
 ];
 
 export function NavDock() {
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   // "All habits" (/habits) is launched from Menu, so keep Menu highlighted (#332)
   const inHabits = useLocation({ select: (l) => l.pathname.startsWith("/habits") });
 
@@ -36,17 +36,17 @@ export function NavDock() {
           </Link>
         ))}
       </nav>
-      {/* Idea or bug sheet — P5.14 (#202) */}
+      {/* Quick add: task to Inbox or note for today (#494) */}
       <button
         type="button"
-        data-slot="feedback-launch"
-        aria-label="Idea or bug"
+        data-slot="quick-launch"
+        aria-label="Quick add"
         aria-haspopup="dialog"
-        onClick={() => setFeedbackOpen(true)}
+        onClick={() => setQuickOpen(true)}
       >
-        <Icon name="feedback" size={24} />
+        <Icon name="plus" size={24} />
       </button>
-      <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+      <QuickAddSheet open={quickOpen} onOpenChange={setQuickOpen} />
     </div>
   );
 }

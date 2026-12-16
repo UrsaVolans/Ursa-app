@@ -12,7 +12,7 @@ import { useCollection, useRecords } from "~/data/use-data";
 import { useDayPhotoId, useDayPhotoSrc, useSaveDayPhoto } from "~/data/use-day-photos";
 import { shrinkCover } from "~/lib/cover";
 import { clockTime, type Day } from "~/lib/dates";
-import { dayLogsOf, firstLine, hasMore } from "~/lib/day-logs";
+import { dayLogsOf } from "~/lib/day-logs";
 import { MAX_DAY_PHOTO_DATA } from "~/lib/day-photos";
 import { newId } from "~/lib/id";
 
@@ -93,7 +93,8 @@ export function DayLogs({
 
 /**
  * "Notes" filter on Today (Variant 2): shows day notes and photo of the day instead of tasks and habits.
- * Section header matches day parts with "+"; rows show time and first line; tap opens note sheet.
+ * Section header matches day parts with "+"; each note is a card with its time and full text (#495);
+ * tap opens note sheet.
  */
 export function DayNotesList({
   day,
@@ -136,11 +137,7 @@ export function DayNotesList({
                 onClick={() => onOpen(l.id)}
               >
                 <span data-slot="daylog-time">{l.time}</span>
-                <span data-slot="daynote-text">
-                  {firstLine(l.text)}
-                  {hasMore(l.text) ? "…" : ""}
-                </span>
-                <Icon name="chevronDown" size={16} className="-rotate-90 text-ink3" />
+                <span data-slot="daynote-text">{l.text}</span>
               </button>
             ))}
           </div>

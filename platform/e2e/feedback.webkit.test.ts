@@ -1,4 +1,4 @@
-// P5.14 / #202: Feedback ("Idea or bug") sheet. WebKit, iPhone 390 width.
+// P5.14 / #202: Feedback ("Idea or bug") sheet, opened from its Menu tile (#494). WebKit, iPhone 390 width.
 // GitHub submission is not exercised here: test DB has no token and external requests are disallowed.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
@@ -22,25 +22,14 @@ afterAll(async () => {
   await session?.close();
 });
 
-test("feedback round button opens sheet; inputs and toggle match prototype", async () => {
-  const launch = page.getByRole("button", { name: copy.nav.feedbackButton });
-  expect(await launch.isVisible()).toBe(true);
-
-  const sizes = await page.evaluate(() => {
-    const rect = (selector: string) => {
-      const r = document.querySelector(selector)!.getBoundingClientRect();
-      return { left: r.left, right: r.right, width: r.width, height: r.height };
-    };
-    return {
-      dock: rect('[data-slot="navdock"]'),
-      launch: rect('[data-slot="feedback-launch"]'),
-    };
-  });
-  expect(Math.abs(sizes.launch.width - sizes.launch.height)).toBeLessThan(1);
-  expect(sizes.launch.left).toBeGreaterThanOrEqual(0);
-  expect(sizes.launch.right).toBeLessThanOrEqual(390);
-  expect(sizes.dock.left).toBeGreaterThanOrEqual(0);
-  expect(sizes.dock.right).toBeLessThanOrEqual(390);
+test("Idea or bug tile in Menu opens sheet; inputs and toggle match prototype", async () => {
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.menu })
+    .click();
+  await page.waitForURL(/\/menu$/);
+  const launch = page.locator('[data-menu-tile="feedback"]');
+  await launch.waitFor();
 
   await launch.click();
   await page.getByRole("heading", { level: 3, name: copy.feedback.title }).waitFor();

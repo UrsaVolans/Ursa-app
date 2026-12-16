@@ -1,6 +1,8 @@
 // Menu screen (#332, #445): grouped module tiles floating directly over the Night Glass sky.
+// "Idea or bug" moved here from the bottom bar (#494).
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName, UiIconName } from "~/components/icons/paths";
 import { InboxSheet } from "~/components/today/inbox-sheet";
@@ -17,7 +19,7 @@ type MenuTile =
       id: string;
       label: string;
       icon: MenuIcon;
-      action: "habits" | "inbox";
+      action: "habits" | "inbox" | "feedback";
     }
   | {
       id: string;
@@ -38,6 +40,12 @@ const GROUPS: readonly MenuGroup[] = [
     tiles: [
       { id: "habits", label: "Habits", icon: { kind: "ui", name: "repeat" }, action: "habits" },
       { id: "inbox", label: "Inbox", icon: { kind: "ui", name: "inbox" }, action: "inbox" },
+      {
+        id: "feedback",
+        label: "Idea or bug",
+        icon: { kind: "ui", name: "feedback" },
+        action: "feedback",
+      },
     ],
   },
   {
@@ -87,6 +95,7 @@ function TileIcon({ icon }: { icon: MenuIcon }) {
 
 export function MenuScreen() {
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const now = today();
 
@@ -178,7 +187,9 @@ export function MenuScreen() {
                     type="button"
                     data-menu-tile={tile.id}
                     className={cn(TILE_LOOK, "text-ink")}
-                    onClick={() => setInboxOpen(true)}
+                    onClick={() =>
+                      tile.action === "feedback" ? setFeedbackOpen(true) : setInboxOpen(true)
+                    }
                   >
                     {body}
                   </button>
@@ -189,6 +200,7 @@ export function MenuScreen() {
         ))}
       </div>
 
+      <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <InboxSheet
         open={inboxOpen}
         onOpenChange={setInboxOpen}
