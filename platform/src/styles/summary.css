@@ -624,10 +624,8 @@
   [data-slot="star-anchor"] {
     fill: var(--c);
   }
+  /* Feathered disc: the gradient fades to nothing at the rim, so the edge stays soft. */
   [data-slot="star-halo"] {
-    fill: var(--c);
-    opacity: 0.28;
-    filter: blur(var(--sp-1));
     animation: star-breathe 9s ease-in-out infinite;
   }
   [data-slot="star-spike"] {
@@ -726,10 +724,10 @@
 @keyframes star-breathe {
   0%,
   100% {
-    opacity: 0.2;
+    opacity: 0.78;
   }
   50% {
-    opacity: 0.48;
+    opacity: 1;
   }
 }
 @keyframes star-spike-breathe {

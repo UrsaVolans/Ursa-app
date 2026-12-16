@@ -362,11 +362,17 @@ export function Constellation({
               }}
             >
               <circle data-slot="star-anchor" cx={ax} cy={ay} r={2.15} />
+              <radialGradient id={`${rawId}-halo-${star.id}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor={color} stopOpacity="0.7" />
+                <stop offset="46%" stopColor={color} stopOpacity="0.34" />
+                <stop offset="100%" stopColor={color} stopOpacity="0" />
+              </radialGradient>
               <circle
                 data-slot="star-halo"
                 cx={star.x}
                 cy={star.y}
-                r={4 + star.size * 0.85}
+                r={(4 + star.size * 0.85) * 1.8}
+                fill={`url(#${rawId}-halo-${star.id})`}
                 style={{
                   animationDuration: `${7 + (index % 5)}s`,
                   animationDelay: `${(index % 4) * 0.4}s`,
