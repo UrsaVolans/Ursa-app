@@ -21,6 +21,7 @@
 @import "./settings.css";
 @import "./timer.css";
 @import "./summary.css";
+@import "./projects-dash.css";
 @import "./theme-d.css";
 
 @theme {

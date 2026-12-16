@@ -117,8 +117,8 @@ test("tap handle opens summary with real data; Escape closes", async () => {
   const total = await page.locator('[data-slot="twrap"]:not(:has([data-habit]))').count();
   const tiles = sum.locator('[data-slot="sum-tile"][data-k="tasks"] b');
   expect(await tiles.textContent()).toMatch(copy.summary.ofTotalPattern(total));
-  expect(await sum.locator('[data-k="week"] [data-slot="sum-bars"] i').count()).toBe(7);
-  expect(await sum.locator('[data-k="balance"]').count()).toBe(1);
+  expect(await sum.locator('[data-k="week"] [data-slot="sum-orbs"] span').count()).toBe(7);
+  expect(await sum.locator('[data-k="time"]').count()).toBe(1);
 
   await grip().focus();
   await page.keyboard.press("Escape");

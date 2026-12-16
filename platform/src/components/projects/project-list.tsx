@@ -23,6 +23,7 @@ export function ProjectList({
   year,
   view,
   afterActive,
+  onlyIds = null,
   reorder = true,
 }: {
   projects: ProjectRow[];
@@ -31,6 +32,8 @@ export function ProjectList({
   view: ProjView;
   /** Rendered between active projects and the "Заморожены…" (Frozen…) sections, where "Добавить проект" (Add project) sits in the prototype. */
   afterActive?: ReactNode;
+  /** When set, the list shows these projects and ignores the year strip. */
+  onlyIds?: ReadonlySet<string> | null;
   /** Long press reorders projects globally; disabled on the sphere screen (subset of projects, #5). */
   reorder?: boolean;
 }) {
@@ -40,7 +43,8 @@ export function ProjectList({
   const [cardVariant] = useVariant("projectCards");
   const compact = cardVariant === "compact";
   const cy = currentYear();
-  const inYear = liveProjects(projects).filter((p) => projectYear(p, cy) === year);
+  const pool = liveProjects(projects).filter((p) => !onlyIds || onlyIds.has(p.id));
+  const inYear = onlyIds ? pool : pool.filter((p) => projectYear(p, cy) === year);
   const active = inYear.filter((p) => statusOf(p) === "active");
   const listRef = useRef<HTMLDivElement>(null);
   const [openSecs, setOpenSecs] = useState<Set<ProjectStatus>>(() => new Set());
@@ -81,7 +85,11 @@ export function ProjectList({
     <>
       <div ref={listRef} data-slot={listSlot}>
         {active.map(card)}
-        {!active.length ? <p data-slot="nowhint">No active projects in {year}</p> : null}
+        {!active.length ? (
+          <p data-slot="nowhint">
+            {onlyIds ? "No projects in this view" : `No active projects in ${year}`}
+          </p>
+        ) : null}
       </div>
       {afterActive}
 
