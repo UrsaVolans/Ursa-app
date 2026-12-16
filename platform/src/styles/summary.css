@@ -73,7 +73,7 @@
     /* height is driven by the spring */
   }
   [data-slot="summary-inner"] {
-    padding-bottom: var(--sp-6);
+    padding-bottom: var(--sp-4);
     opacity: var(--p, 0);
     /* Summary never exceeds space above the bottom bar (max-height set by the pull-down) — scrolls */
     overflow-y: auto;
@@ -103,7 +103,7 @@
   [data-slot="day-summary"] {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-5);
+    gap: var(--sp-4);
   }
   [data-slot="sum-head"] {
     display: flex;
@@ -134,7 +134,7 @@
     min-width: 0;
     flex-direction: column;
     gap: var(--sp-3);
-    padding: var(--sp-6) var(--sp-7);
+    padding: var(--sp-5) var(--sp-7);
     border-radius: var(--r);
     background: var(--frost-tile-fill);
     box-shadow: var(--frost-tile-sh);
@@ -280,8 +280,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: var(--btn-m);
-    height: var(--btn-m);
+    width: var(--sp-10);
+    height: var(--sp-10);
     border-radius: var(--r-xs);
     overflow: hidden;
     background: var(--frost-ctrl-fill);

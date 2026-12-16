@@ -1,9 +1,8 @@
 // Day circle — shared by the day strip (P5.3) and month calendar (#110):
 // date number and weekday, today highlight, past day, dot over future planned days (#67),
-// and photo of the day under a subtle dark veil with outer bottom-right badge (#467).
+// and photo of the day under a subtle dark veil (#467).
 // Styled in today.css (.day) and theme-d.css.
 import type { Ref } from "react";
-import { Icon } from "~/components/icons/icon";
 import { useDayPhotoSrc } from "~/data/use-day-photos";
 import { type Day, weekday } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
@@ -75,11 +74,6 @@ export function DayCircle({
       ) : null}
       <b>{dayNum(day)}</b>
       {showWeekday ? <small>{WEEKDAYS_SHORT[weekday(day)]}</small> : null}
-      {hasPhoto ? (
-        <span data-slot="day-photo-badge" aria-hidden="true">
-          <Icon name="camera" size={9} stroke={2.2} />
-        </span>
-      ) : null}
     </button>
   );
 }

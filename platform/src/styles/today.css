@@ -95,21 +95,6 @@
     inset: 0;
     background: var(--day-photo-veil);
   }
-  [data-slot="day-photo-badge"] {
-    position: absolute;
-    right: calc(-1 * var(--sp-1));
-    bottom: calc(-1 * var(--sp-1));
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: var(--day-photo-badge);
-    height: var(--day-photo-badge);
-    border-radius: 50%;
-    background: var(--day-photo-badge-bg);
-    border: 1px solid var(--frost-on-sky-edge);
-    color: var(--frost-on-sky-ink);
-    pointer-events: none;
-  }
 
   /* Underline under selected day — inside padding so overflow does not clip it (#20) */
   [data-slot="days"] .daybar {

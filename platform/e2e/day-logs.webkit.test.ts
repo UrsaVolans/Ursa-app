@@ -268,25 +268,16 @@ test("photo of the day: attach via + -> Note (photo-only & with text), circle in
   await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
   await sheetClosed();
 
-  // DayCircle in Today strip displays the photo + outer bottom-right badge without overlapping day number.
+  // DayCircle in Today strip displays the clean photo under dark veil with crisp white day number (no corner badge).
   await stripCircle.locator('[data-slot="day-photo"] img').waitFor();
-  const circleGeometry = await stripCircle.evaluate((el) => {
-    const num = el.querySelector("b")!.getBoundingClientRect();
-    const badge = el.querySelector('[data-slot="day-photo-badge"]')!.getBoundingClientRect();
-    const overlap =
-      num.left < badge.right &&
-      num.right > badge.left &&
-      num.top < badge.bottom &&
-      num.bottom > badge.top;
-    return {
-      hasPhoto: el.classList.contains("has-photo"),
-      numColor: getComputedStyle(el.querySelector("b")!).color,
-      overlap,
-    };
-  });
+  const circleGeometry = await stripCircle.evaluate((el) => ({
+    hasPhoto: el.classList.contains("has-photo"),
+    numColor: getComputedStyle(el.querySelector("b")!).color,
+    hasBadge: Boolean(el.querySelector('[data-slot="day-photo-badge"]')),
+  }));
   expect(circleGeometry.hasPhoto).toBe(true);
   expect(circleGeometry.numColor).toBe("rgb(255, 255, 255)");
-  expect(circleGeometry.overlap).toBe(false);
+  expect(circleGeometry.hasBadge).toBe(false);
 
   // Day notes block shows the quiet photo thumbnail even with zero text notes.
   await block().locator('[data-slot="daylog-photo"] img').waitFor();
