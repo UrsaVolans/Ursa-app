@@ -25,6 +25,8 @@ async function shot(name: string) {
 }
 
 const habitPage = () => page.locator("[data-habit-page]");
+const habitSheet = () =>
+  page.locator('[data-slot="sheet"]', { has: page.locator('[data-slot="habit-ed"]') });
 const viewBtn = (name: string) =>
   page
     .getByRole("group", { name: copy.habits.page.heatmapViewGroup })
@@ -63,7 +65,7 @@ test("tap habit title on Today opens its page", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(TITLE);
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: TITLE });
@@ -147,7 +149,17 @@ test("… opens habit settings sheet", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   expect(await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).inputValue()).toBe(TITLE);
-  expect(await ed.getByRole("switch", { name: copy.habits.sheet.archivePattern }).count()).toBe(1); // only in edit mode
+  // Header "…" menu holds Archive and Delete only in edit mode.
+  await habitSheet().getByRole("button", { name: copy.common.more, exact: true }).click();
+  expect(
+    await page
+      .getByRole("menuitem", { name: copy.habits.sheet.archiveItem, exact: true })
+      .isVisible(),
+  ).toBe(true);
+  expect(
+    await page.getByRole("menuitem", { name: copy.forms.delete, exact: true }).isVisible(),
+  ).toBe(true);
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await ed.waitFor({ state: "detached" });
 }, 30_000);
@@ -250,7 +262,7 @@ test("habit card on project screen opens habit page", async () => {
   await ed.waitFor();
   await sheetSettled(ed);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(PROJECT_HABIT);
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = sec.locator('[data-slot="card"].habit-card').filter({ hasText: PROJECT_HABIT });
@@ -273,7 +285,8 @@ test("delete from … on habit page returns back and removes card", async () => 
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  await ed.getByRole("button", { name: copy.forms.delete, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.more, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.forms.delete, exact: true }).click();
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: copy.forms.delete, exact: true })
