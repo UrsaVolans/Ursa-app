@@ -1,143 +1,120 @@
 # Product Specification — Ursa App
 
 > **About this document**
-> A living document, updated as the product evolves. Decisions are stated as decisions; open items are listed in section 10.
+> A living document describing the current product and planned roadmap. Decisions are stated as decisions; open items are listed in section 9. Retired concepts and early prototype history live in [archive/retired-specs.md](archive/retired-specs.md).
 
 ## 1. Purpose and audience
 
-**What should become easier.** Tracking tasks, projects and personal state, in a way that suits the author's way of working and connects to the extended notes kept in Obsidian:
+**What should become easier.** Tracking tasks, projects, personal state, and everyday life logistics in one calm, unified system suited to the author's way of working and connected to extended notes in Obsidian and AI agents via MCP:
 
-- **Tasks.**
-- **Projects:** progress across projects and the ability to switch between them without losing context or next steps.
-- **State:** energy level and emotional state affect productivity, and notes make it possible to follow dynamics, triggers and blockers.
+- **Tasks & Habits:** calm daily execution without clutter or guilt.
+- **Projects:** clear progress across goals and effortless switching without losing context or next steps.
+- **State:** energy level, mood, and daily moments alongside work so patterns, triggers, and blockers become visible.
+- **Life modules:** focused, lightweight helpers (ideas, events & trips, shopping, subscriptions, health, pets, breathing) that stay quiet in Menu and surface on Today only when relevant.
 
 **Background.**
 
-- A personal application in which everything is connected into one system: spheres of life → goals → tasks and habits → balance, and a diary with photos and mood.
-- Existing commercial apps of this kind were rejected: they are paid, depend on a single vendor, and offer no agent access (MCP) or integrations.
-- Lessons from an earlier tool: connecting was slow and unreliable, an extra skill had to be launched every time, and the diary did not synchronize with the notes vault.
+- A personal application connecting everything into one system: spheres of life → projects → tasks and habits → balance, daily state, and life modules.
+- Commercial apps were rejected because of subscriptions, vendor lock-in, and lack of direct AI agent access (MCP) and Obsidian vault sync.
 
 ## 2. Principles
 
 **The application must not:**
 
 - Have sub-tasks: they complicate the structure and hide part of the work.
-- Create visual noise.
+- Create visual noise or nested card-in-card clutter.
 - Impose a complex priority system.
+- Use stressful gamification, harsh percentages, or red guilt indicators for missed habits or quiet spheres.
 
-**What works well in comparable applications:**
+**What defines Ursa:**
 
-- A light design and the ability to visualize projects with pictures.
-- A division into spheres of life and projects.
-- Easy task management: rescheduling, cancelling, assigning a sphere.
-- Tasks and habits in one place, with separate views for each.
-- Project notes.
-- A timer on tasks and habits.
-- Visualization of completed work: where time goes, which part of the day it is, what gets more or less attention, and whether the user moves toward goals or acts for the sake of acting. (The last point is rarely offered by existing apps and is worth exploring.)
+- Calm, airy starry-glass visual atmosphere ("Night Glass").
+- Clear three-horizon core (**Today → Projects → Spheres**) plus a modular **Menu**.
+- **Core + Light Modules architecture:** specialized life modules store their own structured data in Menu without duplicating the task/habit engine; when something is due (a trip prep task, a subscription renewal, a pet treatment, a medication), it surfaces gently on Today.
+- ADHD-friendly daily execution: "Now and Later" focus mode, single "Next step" per project, automatic carry-over to tomorrow and to "Someday" after 7 days, and a 04:00 day boundary.
+- AI-assisted data entry via MCP (agents can populate trips from emails, update subscriptions, paste shopping lists, or review tasks).
+- Honest visualization of completed work: where time goes, when work happened, sphere rhythm, and whether effort moves toward goals or stays in routine.
 
-## 3. Scenarios
+## 3. Core Architecture & Scenarios
 
-**A typical day.**
+### 3.1 The 3 Horizons + Menu
 
-1. In the morning the user opens the application and sees what must not be skipped today. Sometimes this happens later, after the first coffee.
-2. The user estimates available energy and adjusts the plan for the flexible tasks.
-3. While working, the user runs a timer to learn how long tasks really take and whether the estimate was right.
-4. Habits are visible along the way; the aim is not to skip them, or at least to do a little. A habit that stays undone for a long time is removed as no longer relevant.
-5. The user looks into projects to see progress, records thoughts and tasks that come up.
-6. The balance wheel shows whether life is harmonious and, if not, which sphere lags and how much the user is willing to invest in it. In addition to ordinary statistics, each sector should have a baseline satisfaction or deficit value that can be revisited, so that the dynamics become visible.
-7. In the evening unfinished tasks move to the next day automatically; after repeated postponement they move to "Someday".
-8. Sometimes the user writes a few words about how the day went and what was memorable.
+1. **Today** — daily execution and daily pulse:
+   - Tasks, habits, and day notes in one calm list with filters (`All / Tasks / Habits / Notes`).
+   - Five view/grouping modes: **Parts of day**, **Spheres**, **Projects**, **Now and Later**, and **Timeline** (chronological constellation thread placing completed tasks, day notes, and habits in real time order around a glowing "Now" marker).
+   - **Day state:** lightweight daily mood/energy check-in and **Photo of the day** directly inside Today (replacing the retired standalone Diary).
+   - **Calendar (`Week | Month`):** month grid plus a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load.
+   - **Inbox & Someday:** quick triage sheet for unsorted tasks (no sphere/project) and undated tasks (Someday).
+   - **Timer** on tasks with a floating pill (progress ring, elapsed time, pause/resume, quick-complete).
+2. **Projects** — goal execution across years:
+   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** ("Stages", independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
+   - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
+3. **Spheres** — life balance and long-term perspective:
+   - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
+   - Pull-down balance view with three separate, non-judgmental layers: time/activity shares, weekly rhythm, and 0–10 personal feeling — visualized via the Ursa constellation and balance wheel.
+4. **Menu** — life modules & cross-cutting utilities:
+   - **Active now:** **Habits** (full habit manager & archive), **Inbox** (quick access), plus a planned **Global Search** across tasks, projects, notes, and modules.
+   - **Mind & Time:**
+     - **Idea catcher** — non-actionable sparks (project ideas, gifts, creative ideas, places to try) kept cleanly separate from task Inbox, with a one-tap **"Promote to Task / Project"** action when an idea matures.
+     - **Events & Trips** — one unified chronological feed of upcoming events and trips that moves automatically to a **Past / Archive** memory folder once completed:
+       - Supports **one-off** events/trips and **yearly recurring** events (birthdays, anniversaries). A recurring event is one persistent card containing yearly editions so past gifts, venues, and notes stay together across years.
+       - Events stay lightweight (date, place, prep tasks that stop auto-carrying on the event day, notes).
+       - Trips support optional modular blocks without forcing empty forms: **Logistics** (flights, trains, hotels, tickets — ideal for AI/MCP import from email), **Packing & Prep checklists** (with reusable templates), **Places & Tips** (with external map links rather than a heavy built-in map engine), **Notes & Photos**, upcoming weather preview shortly before departure, and a quiet **one-line weather memory** once the trip has passed.
+   - **Money & Stuff:**
+     - **Shopping** — one module with two lightweight tabs: **`Buy now`** (fast store-grouped shopping checklist with Markdown paste from AI chats) and **`Wishlist`** (slow-burning wants by category — home, stationery, clothes, craft, books, courses, joy — with optional link/price/note and a one-tap **"→ Buy now"** action).
+     - **Subscriptions** — compact monitor for recurring digital services and trials: monthly average total, list sorted by next renewal date, `Trial` badge, and a gentle reminder surfacing on Today a few days before renewal so unwanted charges never slip through.
+   - **Care & Calm:**
+     - **Medicine** — personal health log alongside tasks and habits (medications, doctor visits, symptoms, measurements).
+     - **Pets** — pet profiles, vet visits, vaccinations, recurring treatments (surfacing on Today when due), and care notes.
+     - **Breathing** — instant 1-tap interactive calm breathing utility (e.g. box breathing / 4-7-8) set over the night sky, optionally logging a linked mindfulness habit.
 
-**Known requirement.** A task timer must not be forgotten while the user is in another application or in the physical world. Idea: a floating window, like a picture-in-picture video.
+### 3.2 Cross-cutting workflows
 
-## 4. First version (MVP)
+- **A typical day:** open Today → gauge energy and adjust flexible tasks → use "Now and Later" or Parts of day and run the timer → mark habits along the way → jot day notes or attach a photo of the day → switch to Timeline in the evening to see the flow of the day → unfinished tasks auto-carry to tomorrow at 04:00 (and move to "Someday" after 7 carry-overs).
+- **Weekly Review (planned):** a calm 3-step guided flow connecting all three horizons — triage Inbox/carried-over tasks → check active projects missing a Next step → glance at the week load and sphere balance/feelings.
+- **Global Search (planned):** fast search across tasks, projects, project notes, day notes, habits, and Menu modules.
 
-**Order of delivery.** Tasks first, because it is a to-do application, but they are closely tied to projects. State tracking comes after these two. Habits are wanted immediately; the timer can come later. Spheres come immediately; the balance wheel comes later, when enough data has accumulated.
+## 4. Roadmap ("Later" & In Progress)
 
-**Ideas included in the first version.**
+Core screens (Today, Projects, Spheres, Habits, Menu shell, Settings, MCP, PostgreSQL storage) are live in production. Planned additions and refinements live in GitHub Issues under the **After migration** milestone:
 
-- **Task satisfaction scale.** A subjective rating of how performing a task felt, from "bad" (hard, with resistance) to "good" (easy and positive). It is a color or numeric scale with icons, with no text labels. Its purpose is to reveal patterns: tasks that regularly go badly point to a problem in the workflow. Analysis of problematic tasks comes later.
-- **Project lifetime mode** — a view in which the time progress of a project is visible. Deferred to "Later".
-- **Next step.** Tasks are shown in a project, and the user designates the next step, which immediately becomes first in the project's list. With a date assigned, it also appears in the list for that day.
-- **Automatic carry-over** of unfinished tasks, without sub-lists.
+- **Visual refresh (Night Glass):** sole Night Glass theme (#441), refined Today/Habits/Spheres/Menu screens (#442–#445, #461, #463), pull-down dashboards (#465), Photo of the day on Today (#467), expanded sphere/habit color palette (#95).
+- **Today & Planning enhancements:** Timeline mode, Day mood/energy check-in, Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, Task satisfaction rating (#7), Project lifetime mode & optional retrospective (#127).
+- **Menu modules:** Shopping (`Buy now` + `Wishlist`, #72), Events & Trips (unified upcoming feed + archive + yearly recurrence, #83), Subscriptions, Idea catcher, Medicine (#107), Pets, Breathing.
+- **Integrations & analytics:** Vault bridge local sync (#8), cross-links between items (#108), "Toward goals vs busywork" analysis, Harada goal-setting method, health-habit correlations, off-server encrypted backups (#266), limited family access (#109), paired daytime Light Glass theme, desktop multi-column layout.
 
-**Scope of the first version.**
+## 5. Data and how the parts connect
 
-- Tasks: rescheduling, cancelling, sphere assignment; automatic carry-over to tomorrow; after a week of carry-overs the task moves to "Someday".
-- Projects: several spheres, a picture, notes, the "next step" first in the list.
-- Habits: a separate view and a combined list with tasks.
-- Spheres: a flexible number.
-- Export to the notes vault: project steps and notes go to the project note; one-off tasks and the day plan go to the daily note.
-- Task satisfaction scale, from the first version.
-- "Notes only" mode for a project: looks like a diary, a scrollable feed of cards with a date and text.
-- Moving existing tasks from the previous tool is done manually at first, so that the mechanics can be tested.
+- One PostgreSQL database (`ursa` schema) where modular tables connect cleanly to the core records (tasks, habits, projects, spheres, calendar dates).
+- The number of spheres is flexible; starting set is the classic 8 spheres of the wheel of life, freely editable.
+- A project or task may belong to multiple spheres.
+- Data safety: personal entries and state records stay private; JSON **"Download everything"** and **"Upload from file"** merge safely without overwriting existing data; automatic off-server encrypted backups are planned (#266).
 
-## 5. Not in the first version → "Later"
+## 6. Connections with the outside world
 
-The goal is to grow step by step toward a much richer application.
+- **AI agents (MCP):** OAuth sign-in with "read only" and "read and write" modes (no deletion); see [mcp.md](mcp.md).
+- **Obsidian notes vault:**
+  - `obsidian://` links on tasks, projects, notes, and visions render as the note's title.
+  - Project notes and completed project steps/milestones sync to the project note's log; open project tasks appear in a small mirror section.
+  - One-off tasks, day notes, and the daily plan sync to the daily note without duplicating entries.
+  - Bridge contract is defined in [bridge-agreement.md](bridge-agreement.md) and runs as a small local script against the server database.
 
-- Project lifetime mode.
-- Progress ring: shows completion percentage, where 100% means the goal is closed. Deferred until it is decided how to count and recount when tasks are added.
-- Weekly review. Deferred until a convenient design exists.
-- Timer on tasks and habits (floating window).
-- State tracking: energy and emotions, dynamics, triggers and blockers.
-- Balance wheel with satisfaction and deficit per sector.
-- "Toward goals or just busy" indicator.
-- A goal-setting method (Harada) tied to goals, habits and tasks, based on projects rather than spheres.
-- Habits in the notes vault and correlation with health data.
-- Statistics of time and parts of the day.
-
-## 6. Data and how the parts connect
-
-- Several small modules connected dynamically: for example task data together with health data (taking a pill, a pet's medical record). Possibly one shared database, and eventually everything is unified.
-- The number of spheres can change; the starting set is the eight spheres of the classic wheel of life, which can be renamed, and custom spheres can be added.
-- A project may belong to several spheres; a task may belong to several spheres.
-- Data safety: the diary must not leak.
-- What to do when a sphere is removed or archived — what happens to its tasks, projects, habits and history — is an open question (section 10).
-
-**Keeping data safe during migration.**
-
-- The data model is, from the first day, the same as the one used by the server database.
-- "Download everything" (JSON) and "Upload from file" buttons.
-- Copies in the notes vault: project steps, notes, daily notes.
-- Protection against writing an empty state over existing data on upload, plus automatic backups.
-
-## 7. Connections with the outside world
-
-- Tasks: when the application is ready, the previous task tool is dropped.
-- Connection with the notes vault and with AI agents.
-- **Links to Obsidian notes**, on both tasks and projects. The user pastes a ready-made `obsidian://` link, and the application displays it with the note's name, because note names are hard to remember.
-- **Project notes** are written in the application and sent to the vault. They are appended to the project's log in the vault, with a date.
-- **Daily note.** One section lists the day plan from Ursa App. The bridge marks completed tasks ✅ and leaves unfinished ones ▫️, without duplicating entries in the task log. All tasks of the day, including project tasks, go to the daily note's notes section; project tasks are also recorded in the project log. Other logs, links and non-task material stay in the vault.
-- **Project mirror and log.** A small mirror lists only open tasks ("what is ahead"); completed work goes to the project's log, without duplicates.
-- **Corrections after export.** If a line already written to the log needs a correction, the bridge edits its own line (rewrites a note, removes a mistakenly completed task) unless the line was changed by hand in the vault; in that case it leaves it and reports it.
-- **Milestones** (formerly "stages", #96) are also recorded in the project log.
-- **Missing daily note.** The bridge creates it from a template, only for today and past days, never for future days.
-
-**Bridge: two transports, one agreement.**
-
-- The agreement — what goes to the vault and in which form — is described once and does not change when the application moves.
-- At the prototype stage the data lives in a cloud sandbox and an AI agent acts as the bridge: it reads the data and places it in the vault. On a server with its own database the bridge becomes a small script on the author's computer that fetches records and writes to the vault, without an agent and without tokens.
-
-**What goes to the vault.** Completed project steps and project notes. Habits are decided later: the vault has no mechanics for them yet, but they may become part of health tracking, to show correlations with other health parameters. One-off tasks without a project and the day plan go to the daily note, so that events can be reconstructed when needed.
-
-## 8. Success criterion
+## 7. Success criterion
 
 Two weeks of living without the previous task tool, with no desire to go back.
 
-## 9. Decisions
+## 8. Decisions
 
 - No paid-tier limitations.
-- Icons are ready-made or generated; none are drawn by hand.
-- Theme D ("Night Glass", smoked-crystal frosted glass over the night sky) is the sole active visual design; legacy opaque Themes A–C are retired, with a paired daytime light-glass theme planned later on the same semantic token layer (2026-12-15).
-- Start with a basic version while leaving room to grow.
-- Unfinished tasks move to tomorrow automatically in the evening; after a week of postponements they move to "Someday" on their own, because a weekly review and planning happens anyway.
+- Icons are ready-made or generated (Lucide / matched SVG paths); none are drawn by hand.
+- **Theme D ("Night Glass")** is the sole active visual design (2026-12-15); legacy Themes A–C are retired, with a paired daytime Light Glass theme planned later on the same semantic token layer.
+- Standalone Diary is retired (2026-12-15); Photo of the day and Day mood/energy live in Today, while event/trip memories live in Events & Trips.
+- Unfinished tasks move to tomorrow automatically after 04:00; after 7 carry-overs they move to "Someday" automatically.
+- Penpot is discontinued (2026-12-16); specifications in `docs/`, `/design`, and 390 px screenshots are the authoritative design reference.
 
-## 10. Open questions
+## 9. Open questions
 
-- Balance wheel: baseline satisfaction and deficit of sectors next to ordinary statistics.
-- How to show whether the user moves toward goals or acts for the sake of acting.
-- What the application counts as a "good day": the amount done, or evenness across spheres.
-- Complete move away from the previous task tool: after testing.
-- Where the application will finally live after testing (own domain, hosting). Resolved later by the server migration (see [tech-plan.md](tech-plan.md), section 6).
-- What happens when a sphere is removed or archived: its tasks, projects, habits and history.
+- Balance wheel: baseline satisfaction and deficit per sector alongside activity statistics.
+- What counts as a "good day": volume completed vs evenness across spheres.
+- What happens when a sphere is removed or archived: its tasks, projects, habits, and history.
+- Progress ring on projects: how to compute completion percentage cleanly when tasks are added mid-project.
