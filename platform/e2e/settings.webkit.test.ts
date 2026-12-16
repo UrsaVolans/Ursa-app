@@ -17,20 +17,16 @@ afterAll(async () => {
   await session?.close();
 });
 
-test("gear opens settings: themes, summary, download", async () => {
+test("gear opens settings: no theme picker, data summary, download", async () => {
   await page.getByRole("button", { name: copy.settings.openButton }).click();
   await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
-  const themeD = page.getByRole("button", { name: copy.settings.themeD });
-  expect(await themeD.getAttribute("aria-pressed")).toBe("true");
-  expect(await page.getByRole("button", { name: copy.settings.disabledThemePattern }).count()).toBe(
+  // Theme A–D picker was retired in #441 (Night Glass is the sole active theme)
+  expect(await page.getByRole("button", { name: copy.settings.retiredThemePattern }).count()).toBe(
     0,
   );
   await page.getByText(copy.settings.recordsPattern).waitFor();
   expect(await page.getByText(copy.settings.noBackupYet).isVisible()).toBe(true);
-
-  await page.getByRole("button", { name: copy.settings.themeA }).click();
-  await page.locator("html[data-skin=A]").waitFor();
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -43,8 +39,5 @@ test("gear opens settings: themes, summary, download", async () => {
   expect(dump.app).toBe("Ursa App");
   expect(dump.data.spheres.length).toBeGreaterThan(0);
 
-  // Restore default theme for remaining checks
-  await page.getByRole("button", { name: copy.settings.themeD }).click();
-  await page.locator('html[data-skin="D"]').waitFor();
   await page.getByRole("button", { name: copy.common.close }).click();
 }, 45_000);

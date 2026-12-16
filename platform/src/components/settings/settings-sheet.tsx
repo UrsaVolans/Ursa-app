@@ -1,5 +1,4 @@
-// Settings sheet (P5.13): theme, data summary, download / upload / clear.
-// Reference: #settings in prototype HTML and prototype
+// Settings sheet (P5.13): toggles, experimental variants, data summary, download / upload / clear.
 // Scheduled backups belong to P6; summary shows "none yet" when there has been no backup.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -10,10 +9,9 @@ import {
   previewImportFn,
   wipeDataFn,
 } from "~/data/snapshot-fns";
-import { refreshAll, useCloud, useCollection, useRecords } from "~/data/use-data";
+import { refreshAll, useCloud, useRecords } from "~/data/use-data";
 import { fmtTime } from "~/lib/format";
 import { SCHEMA, exportFileName, importConfirmText, planTotal } from "~/lib/snapshot";
-import { type Skin, applySkin, DEFAULT_SKIN, isSkin, SKINS } from "~/lib/skin";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Sheet } from "~/components/ui/sheet";
@@ -22,13 +20,6 @@ import { Segmented } from "~/components/ui/segmented";
 import { VARIANTS, type VariantName } from "~/lib/variants";
 import { AgentsSection } from "./agents-section";
 import { useVariant } from "./use-variant";
-
-/** SSR sets the initial skin on <html>, so read it directly to avoid flashing theme B. */
-function initialSkin(): Skin {
-  if (typeof document === "undefined") return DEFAULT_SKIN;
-  const current = document.documentElement.dataset.skin;
-  return isSkin(current) ? current : DEFAULT_SKIN;
-}
 
 /** localStorage may throw in private browsing — fall back to defaults. */
 function readLocal(key: string): string | null {
@@ -48,7 +39,6 @@ export function SettingsSheet({
 }) {
   const qc = useQueryClient();
   const cloud = useCloud(["settings"]);
-  const settingsQ = useCollection("settings");
   const { save } = useRecords("settings");
   const summary = useQuery({
     queryKey: ["data-summary"],
@@ -57,12 +47,10 @@ export function SettingsSheet({
     staleTime: 15_000,
   });
   const fileRef = useRef<HTMLInputElement>(null);
-  const [skin, setSkin] = useState<Skin>(initialSkin);
   const [photoDemo, setPhotoDemo] = useState(() => readLocal("lifeapp.photoDemo") !== "off");
   const [msFill, setMsFill] = useState(() => readLocal("lifeapp.msFill") === "b");
   const [exportedAt, setExportedAt] = useState<string | null>(null);
 
-  const settingsRow = (settingsQ.data ?? []).find((s) => s.id === "main" && !s.deletedAt);
   const lastExport = exportedAt ?? summary.data?.lastExportAt ?? null;
   const info = !summary.data
     ? "Opening…"
@@ -74,17 +62,6 @@ export function SettingsSheet({
   const status = cloud.ok
     ? `Data is stored in the app cloud · schema version ${SCHEMA}`
     : `Cloud is unavailable (${cloud.reason}) — changes are not saved right now · schema version ${SCHEMA}`;
-
-  function chooseTheme(id: Skin) {
-    applySkin(id);
-    setSkin(id);
-    if (!cloud.ok) {
-      toast("Theme applied, but it will not save: cloud is offline");
-      return;
-    }
-    if (settingsRow?.theme === id) return;
-    save({ id: "main", theme: id });
-  }
 
   function togglePhoto() {
     const next = !photoDemo;
@@ -210,25 +187,6 @@ export function SettingsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Settings">
-      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Theme</p>
-      <div data-slot="themes">
-        {SKINS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            data-slot="theme"
-            aria-pressed={skin === id}
-            onClick={() => chooseTheme(id)}
-          >
-            <div data-slot="theme-mini" data-skin={id}>
-              <i style={{ width: "70%" }} />
-              <i />
-              <i />
-            </div>
-            Theme {id}
-          </button>
-        ))}
-      </div>
       <Toggle
         checked={photoDemo}
         onClick={togglePhoto}

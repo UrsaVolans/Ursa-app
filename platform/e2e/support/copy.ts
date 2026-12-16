@@ -351,9 +351,7 @@ export const copy = {
   settings: {
     openButton: "Settings",
     title: "Settings",
-    themeA: "Theme A",
-    themeD: "Theme D",
-    disabledThemePattern: /^Theme [BC]$/,
+    retiredThemePattern: /^Theme [ABCD]$/,
     recordsPattern: /Records: \d+/,
     noBackupYet: "Last backup: none yet",
     downloadAll: "Download everything",

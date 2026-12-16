@@ -13,7 +13,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-sel-strong text-white",
+        primary: "bg-sel-strong text-sel-ink",
         ghost: "bg-gray-soft text-ink",
         danger: "bg-danger-soft text-danger",
         // Red fill for destructive confirmation button (.btn.redfill)
@@ -48,9 +48,9 @@ export function Button({
 export const roundVariants = cva("grid flex-none place-items-center rounded-pill", {
   variants: {
     size: {
-      l: "size-btn-l bg-soft shadow-card aria-pressed:bg-sel aria-pressed:text-white",
+      l: "size-btn-l bg-soft shadow-card aria-pressed:bg-sel aria-pressed:text-sel-ink",
       m: "size-btn-m bg-soft",
-      sm: "size-btn-m bg-gray-soft aria-expanded:bg-sel aria-expanded:text-white aria-pressed:bg-sel aria-pressed:text-white",
+      sm: "size-btn-m bg-gray-soft aria-expanded:bg-sel aria-expanded:text-sel-ink aria-pressed:bg-sel aria-pressed:text-sel-ink",
     },
   },
   defaultVariants: { size: "l" },

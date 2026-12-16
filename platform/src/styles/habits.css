@@ -23,12 +23,13 @@
 [data-slot="hm-row"] .hbnum,
 input.hbnum {
   width: calc(var(--btn-l) * 2);
-  border: 0;
+  border: 1px solid var(--field-edge);
   border-radius: var(--r-xs);
   background: var(--gray-soft);
   padding: var(--sp-4);
   font: inherit;
   font-size: var(--fs-input);
+  color: var(--ink);
   text-align: center;
 }
 [data-slot="hm-row"] .hbunit,
@@ -36,12 +37,13 @@ input.hbunit {
   flex: 1;
   min-width: 0;
   width: auto;
-  border: 0;
+  border: 1px solid var(--field-edge);
   border-radius: var(--r-xs);
   background: var(--gray-soft);
   padding: var(--sp-4);
   font: inherit;
   font-size: var(--fs-input);
+  color: var(--ink);
   text-align: left;
 }
 [data-slot="hm-row"] small {

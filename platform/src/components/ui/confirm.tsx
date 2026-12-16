@@ -66,7 +66,7 @@ export function ConfirmHost() {
       describedBy={textId}
     >
       <Dialog.Title asChild>
-        <h3 data-grab className="mt-0 mb-sp-5 text-h2 font-extrabold">
+        <h3 data-grab className="mt-0 mb-sp-5 text-h2 font-bold tracking-[-0.015em]">
           {ask?.title}
         </h3>
       </Dialog.Title>

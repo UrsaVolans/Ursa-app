@@ -52,7 +52,7 @@ export function SpheresBlock({
               aria-pressed={on}
               className={cn(
                 "flex min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                on && "bg-sel text-white",
+                on && "bg-sel text-sel-ink",
               )}
               onClick={() => onToggle(id)}
             >
@@ -119,7 +119,7 @@ export function ProjectBlock({
               aria-pressed={!!project}
               className={cn(
                 "flex max-w-full min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                project && "bg-sel text-white",
+                project && "bg-sel text-sel-ink",
               )}
             >
               <Icon name="navProjects" size={20} />

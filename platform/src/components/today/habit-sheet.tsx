@@ -380,7 +380,7 @@ function HabitSheetBody({
               aria-pressed={kind === k}
               className={cn(
                 "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                kind === k && "bg-sel text-white",
+                kind === k && "bg-sel text-sel-ink",
               )}
               onClick={() => changeKind(k)}
             >
@@ -466,7 +466,7 @@ function HabitSheetBody({
               aria-pressed={weekdays.has(i)}
               className={cn(
                 "h-btn-m rounded-pill bg-gray-soft text-small font-semibold text-ink2",
-                weekdays.has(i) && "bg-sel text-white",
+                weekdays.has(i) && "bg-sel text-sel-ink",
               )}
               onClick={() => {
                 setWeekdays((prev) => {
@@ -492,7 +492,7 @@ function HabitSheetBody({
               aria-pressed={part === k}
               className={cn(
                 "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-6 text-ui font-semibold",
-                part === k && "bg-sel text-white",
+                part === k && "bg-sel text-sel-ink",
               )}
               onClick={() => setPart(k)}
             >
@@ -528,7 +528,7 @@ function HabitSheetBody({
               aria-pressed={spheres.has(sp.id)}
               className={cn(
                 "flex min-h-btn-m flex-none items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                spheres.has(sp.id) && "bg-sel text-white",
+                spheres.has(sp.id) && "bg-sel text-sel-ink",
               )}
               onClick={() => {
                 setSpheres((prev) => {

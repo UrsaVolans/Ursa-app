@@ -4,7 +4,7 @@ import { type ComponentProps, forwardRef } from "react";
 import { cn } from "~/lib/utils";
 
 const field =
-  "mb-sp-3 w-full rounded-md border-0 bg-gray-soft p-sp-7 text-input focus:bg-white focus:outline-2 focus:outline-accent";
+  "mb-sp-3 w-full rounded-md border border-field-edge bg-gray-soft p-sp-7 text-input text-ink placeholder:text-ink3 focus:bg-field-focus focus:outline-2 focus:outline-accent";
 
 export const Input = forwardRef<HTMLInputElement, ComponentProps<"input">>(function Input(
   { className, ...props },

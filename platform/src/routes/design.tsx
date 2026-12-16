@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SKINS, type Skin } from "~/lib/skin";
 import { cn } from "~/lib/utils";
 import { ComponentsDemo } from "./-design-components";
 import { IconsDemo } from "./-design-icons";
 
-// Design-system showcase page (P3, P3.1, P3.2): components, icons, and tokens across themes A and D.
+// Design-system showcase page (P3, P3.1, P3.2): Night Glass components, icons, and tokens.
 // Accessible at /design only after signing in.
 export const Route = createFileRoute("/design")({
   head: () => ({ meta: [{ title: "Samples · Ursa App" }] }),
@@ -59,23 +58,23 @@ const SPHERES = [
 ];
 
 const TEXT: [string, string, string][] = [
-  ["display", "50", "text-display font-light"],
-  ["title", "28", "text-title font-extrabold"],
-  ["h2", "20", "text-h2 font-bold"],
-  ["h3", "18", "text-h3 font-bold"],
+  ["display", "44", "text-display font-light"],
+  ["title", "24", "text-title font-bold tracking-[-0.015em]"],
+  ["h2", "18", "text-h2 font-bold tracking-[-0.015em]"],
+  ["h3", "16", "text-h3 font-bold tracking-[-0.015em]"],
   ["input", "16", "text-input"],
-  ["body", "15", "text-body"],
-  ["ui", "14", "text-ui"],
-  ["small", "13", "text-small"],
+  ["body", "14", "text-body font-medium"],
+  ["ui", "13", "text-ui"],
+  ["small", "12", "text-small"],
   ["tiny", "11", "text-tiny"],
 ];
 
 const WEIGHTS: [string, string][] = [
   ["300", "font-light"],
   ["400", "font-normal"],
+  ["500", "font-medium"],
   ["600", "font-semibold"],
   ["700", "font-bold"],
-  ["800", "font-extrabold"],
 ];
 
 const RADII: [string, string, string][] = [
@@ -109,124 +108,117 @@ const BUTTONS: [string, string, string][] = [
 
 function DesignPage() {
   return (
-    <main className="mx-auto max-w-app-width px-sp-8 py-sp-9">
-      <h1 className="m-0 text-title font-extrabold">Samples</h1>
-      <p className="text-body text-ink2">
-        Design-system components and tokens in themes A and D. Sheet, menu, and confirm temporarily
-        apply the theme of their block.
-      </p>
-      {SKINS.map((s) => (
-        <SkinPanel key={s} skin={s} />
-      ))}
+    <main data-slot="app" className="text-ink">
+      <div data-slot="sky">
+        <div data-slot="top">
+          <h1>Samples</h1>
+        </div>
+        <p className="mt-sp-4 mb-0 text-body text-ink2">
+          Design-system components, icons, and tokens in Theme D “Night Glass”.
+        </p>
+      </div>
+
+      <section data-slot="panel">
+        <h2 className="m-0 text-h2 font-bold tracking-[-0.015em]">Theme D · Night Glass</h2>
+
+        <Block title="Components">
+          <ComponentsDemo />
+        </Block>
+
+        <Block title="Icons">
+          <IconsDemo />
+        </Block>
+
+        <Block title="Colors">
+          <div className="grid grid-cols-3 gap-sp-4">
+            {COLORS.map(([name, cls]) => (
+              <div key={name} className="flex items-center gap-sp-3">
+                <span className={cn("size-btn-m flex-none rounded-pill border border-chip", cls)} />
+                <span className="text-tiny text-ink2">{name}</span>
+              </div>
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Sphere colors">
+          <div className="flex flex-wrap gap-sp-4">
+            {SPHERES.map((cls) => (
+              <span key={cls} className={cn("size-btn-m rounded-pill", cls)} />
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Text">
+          {TEXT.map(([name, px, cls]) => (
+            <div key={name} className="flex items-baseline gap-sp-5">
+              <span className="w-btn-xl flex-none text-tiny text-ink3">
+                {name} {px}
+              </span>
+              <span className={cls}>Morning 4h 52m</span>
+            </div>
+          ))}
+          <div className="mt-sp-4 flex flex-wrap gap-sp-6 text-body">
+            {WEIGHTS.map(([w, cls]) => (
+              <span key={w} className={cls}>
+                Ursa {w}
+              </span>
+            ))}
+          </div>
+          <div className="mt-sp-4 flex gap-sp-6 text-body">
+            <span className="text-ink">ink</span>
+            <span className="text-ink2">ink2</span>
+            <span className="text-ink3">ink3</span>
+            <span className="text-ink4">ink4</span>
+            <span className="text-late">late</span>
+            <span className="text-danger">danger</span>
+          </div>
+        </Block>
+
+        <Block title="Corner radii">
+          <div className="flex flex-wrap gap-sp-5">
+            {RADII.map(([name, px, cls]) => (
+              <div key={name} className="text-center">
+                <div className={cn("size-btn-xl border border-line bg-card", cls)} />
+                <div className="text-tiny text-ink3">
+                  {name} {px}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Spacing">
+          {SPACES.map(([name, px, cls]) => (
+            <div key={name} className="flex items-center gap-sp-5">
+              <span className="w-btn-xl flex-none text-tiny text-ink3">
+                {name} {px}
+              </span>
+              <span className={cn("h-sp-4 bg-sel", cls)} />
+            </div>
+          ))}
+        </Block>
+
+        <Block title="Round buttons">
+          <div className="flex items-end gap-sp-6">
+            {BUTTONS.map(([name, px, cls]) => (
+              <div key={name} className="text-center">
+                <div className={cn("rounded-pill bg-soft shadow-card", cls)} />
+                <div className="text-tiny text-ink3">
+                  {name} {px}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Block>
+      </section>
     </main>
-  );
-}
-
-function SkinPanel({ skin }: { skin: Skin }) {
-  return (
-    <section
-      data-skin={skin}
-      className="mt-sp-9 rounded-sheet border border-edge bg-app p-sp-8 text-ink"
-    >
-      <h2 className="m-0 text-h2 font-extrabold">Theme {skin}</h2>
-
-      <Block title="Components">
-        <ComponentsDemo skin={skin} />
-      </Block>
-
-      <Block title="Icons">
-        <IconsDemo skin={skin} />
-      </Block>
-
-      <Block title="Colors">
-        <div className="grid grid-cols-3 gap-sp-4">
-          {COLORS.map(([name, cls]) => (
-            <div key={name} className="flex items-center gap-sp-3">
-              <span className={cn("size-btn-m flex-none rounded-pill border border-chip", cls)} />
-              <span className="text-tiny text-ink2">{name}</span>
-            </div>
-          ))}
-        </div>
-      </Block>
-
-      <Block title="Sphere colors">
-        <div className="flex flex-wrap gap-sp-4">
-          {SPHERES.map((cls) => (
-            <span key={cls} className={cn("size-btn-m rounded-pill", cls)} />
-          ))}
-        </div>
-      </Block>
-
-      <Block title="Text">
-        {TEXT.map(([name, px, cls]) => (
-          <div key={name} className="flex items-baseline gap-sp-5">
-            <span className="w-btn-xl flex-none text-tiny text-ink3">
-              {name} {px}
-            </span>
-            <span className={cls}>Morning 4h 52m</span>
-          </div>
-        ))}
-        <div className="mt-sp-4 flex flex-wrap gap-sp-6 text-body">
-          {WEIGHTS.map(([w, cls]) => (
-            <span key={w} className={cls}>
-              Ursa {w}
-            </span>
-          ))}
-        </div>
-        <div className="mt-sp-4 flex gap-sp-6 text-body">
-          <span className="text-ink">ink</span>
-          <span className="text-ink2">ink2</span>
-          <span className="text-ink3">ink3</span>
-          <span className="text-ink4">ink4</span>
-          <span className="text-late">late</span>
-          <span className="text-danger">danger</span>
-        </div>
-      </Block>
-
-      <Block title="Corner radii">
-        <div className="flex flex-wrap gap-sp-5">
-          {RADII.map(([name, px, cls]) => (
-            <div key={name} className="text-center">
-              <div className={cn("size-btn-xl border border-line bg-card", cls)} />
-              <div className="text-tiny text-ink3">
-                {name} {px}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Block>
-
-      <Block title="Spacing">
-        {SPACES.map(([name, px, cls]) => (
-          <div key={name} className="flex items-center gap-sp-5">
-            <span className="w-btn-xl flex-none text-tiny text-ink3">
-              {name} {px}
-            </span>
-            <span className={cn("h-sp-4 bg-sel", cls)} />
-          </div>
-        ))}
-      </Block>
-
-      <Block title="Round buttons">
-        <div className="flex items-end gap-sp-6">
-          {BUTTONS.map(([name, px, cls]) => (
-            <div key={name} className="text-center">
-              <div className={cn("rounded-pill bg-soft shadow-card", cls)} />
-              <div className="text-tiny text-ink3">
-                {name} {px}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Block>
-    </section>
   );
 }
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-sp-8">
-      <h3 className="mt-0 mb-sp-4 text-ui font-extrabold text-ink2">{title}</h3>
+      <h3 className="mt-0 mb-sp-4 text-ui font-bold text-ink2">{title}</h3>
       {children}
     </div>
   );

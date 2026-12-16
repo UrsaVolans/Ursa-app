@@ -39,7 +39,7 @@ export function MenuContent({
         data-slot="menu"
         className={cn(
           // Renders above the entire page: higher z-index than sheets (9), lower than toasts (11)
-          "z-10 mt-sp-5 overflow-hidden rounded-md bg-white shadow-pop outline-none",
+          "z-10 mt-sp-5 overflow-hidden rounded-md bg-card shadow-pop outline-none",
           size === "m"
             ? "w-[min(var(--menu-w),calc(100vw-var(--sp-8)*2))] animate-pop-in"
             : "w-menu-w-s",

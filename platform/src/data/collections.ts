@@ -53,7 +53,7 @@ const sphereRecord = createInsertSchema(spheres, {
 
 const settingsRecord = createInsertSchema(settings, {
   id: recordId,
-  // B and C are disabled (src/lib/skin.ts), but legacy records and snapshots using them stay accepted
+  // Themes A–C are retired (src/lib/skin.ts), but legacy records and snapshots using them stay accepted
   theme: z.enum(["A", "B", "C", "D"]).optional(),
   groupMode: z.object({ m: z.string(), day: z.string(), at: z.string() }).nullable().optional(),
   showRating: z.boolean().optional(),

@@ -64,10 +64,10 @@ export function WhenBlock({
             type="button"
             data-slot="repeat-chip"
             aria-label={`Repeat: ${repeatLabel(repeat, repeatStart)}`}
-            className="flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-sel px-sp-7 text-ui font-semibold text-white"
+            className="flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-sel px-sp-7 text-ui font-semibold text-sel-ink"
             onClick={onRepeat}
           >
-            <Icon name="repeat" size={20} className="text-white" />
+            <Icon name="repeat" size={20} className="text-sel-ink" />
             <span className="truncate">{repeatLabel(repeat, repeatStart)}</span>
           </button>
         </div>
@@ -96,10 +96,10 @@ export function WhenBlock({
           data-slot="datechip"
           className={cn(
             "relative inline-flex min-h-btn-m flex-none items-center justify-center overflow-hidden rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
-            custom && "bg-sel text-white",
+            custom && "bg-sel text-sel-ink",
           )}
         >
-          <Icon name="whenCustom" size={20} className={custom ? "text-white" : undefined} />
+          <Icon name="whenCustom" size={20} className={custom ? "text-sel-ink" : undefined} />
           <span
             className={cn(
               "max-w-0 overflow-hidden whitespace-nowrap",
@@ -171,13 +171,13 @@ function IconChip({
       className={cn(
         "flex min-h-btn-m flex-none items-center justify-center gap-0 rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold",
         // Keep selected padding at px-sp-5: in prototype, .chips .chip.icchip overrides .icchip[aria-pressed] (#294).
-        pressed && "bg-sel text-white",
+        pressed && "bg-sel text-sel-ink",
         grow && pressed && "data-grow",
         className,
       )}
       onClick={onClick}
     >
-      <Icon name={icon} size={20} className={pressed ? "text-white" : undefined} />
+      <Icon name={icon} size={20} className={pressed ? "text-sel-ink" : undefined} />
       <span data-slot="icchip-label" className={cn(pressed && "on")}>
         {label}
       </span>

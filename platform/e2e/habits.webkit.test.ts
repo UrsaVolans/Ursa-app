@@ -229,7 +229,7 @@ test("inputs >= 16px and no page errors", async () => {
   await ed.getByRole("radio", { name: copy.habits.kinds.count, exact: true }).click();
   const hml = ed.locator('[data-slot="hml"]').first();
   await hml.waitFor();
-  expect(await hml.evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  expect(await hml.evaluate((el) => getComputedStyle(el).fontSize)).toBe("13px");
   expect(
     await ed
       .locator('[data-slot="hm-row"] small')
@@ -240,7 +240,7 @@ test("inputs >= 16px and no page errors", async () => {
     .locator('[data-slot="hbnum"]')
     .first()
     .evaluate((el) => el.getBoundingClientRect().height);
-  expect(hbnumH).toBeLessThan(40); // no min-height: --btn-m (prototype ~39.2)
+  expect(hbnumH).toBeLessThan(44); // no min-height: --btn-l (39.2 + 2 px crisp field border)
 
   // Count habit: ~16px between number and unit (gap + empty small.margin-right).
   await ed.getByRole("radio", { name: copy.habits.kinds.amount, exact: true }).click();

@@ -64,7 +64,7 @@ test("inbox task date uses chip pill with dot", async () => {
   await chip.waitFor();
   expect(await chip.textContent()).toMatch(/^[A-Z][a-z]{2} \d+$/);
   const bg = await chip.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe("rgb(226, 228, 230)");
+  expect(bg).toBe("rgba(255, 255, 255, 0.14)");
 }, 45_000);
 
 test("add from inbox → task sheet without Task / Habit switch, returns to inbox", async () => {

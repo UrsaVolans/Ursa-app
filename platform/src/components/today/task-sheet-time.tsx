@@ -52,7 +52,7 @@ export function TimeChips({
         disabled={!ready}
         className={cn(
           "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3",
-          open && "bg-sel text-white",
+          open && "bg-sel text-sel-ink",
         )}
         onClick={onToggle}
       >

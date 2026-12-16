@@ -395,7 +395,7 @@ function TaskSheetForm({
         ) : null}
         <Button
           type="button"
-          className="min-h-btn-m w-auto bg-sel px-sp-7"
+          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
           disabled={busy}
           onClick={() => void onSave()}
         >

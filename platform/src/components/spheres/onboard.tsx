@@ -88,7 +88,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
   return (
     <>
       <Dialog.Title asChild>
-        <h3 data-grab className="m-0 mb-sp-7 flex-1 text-h2 font-extrabold">
+        <h3 data-grab className="m-0 mb-sp-7 flex-1 text-h2 font-bold tracking-[-0.015em]">
           Where to start
         </h3>
       </Dialog.Title>
@@ -116,7 +116,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
               }
               className={cn(
                 "grid size-chk flex-none place-items-center rounded-pill border-2 border-line",
-                r.on && "border-sel-strong bg-sel-strong text-white",
+                r.on && "border-sel-strong bg-sel-strong text-sel-ink",
               )}
             >
               {r.on ? <Icon name="check" size={13} stroke={3} /> : null}
@@ -131,7 +131,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
                 const v = e.target.value;
                 setRows((list) => list.map((row, j) => (j === i ? { ...row, title: v } : row)));
               }}
-              className="min-w-0 flex-1 rounded-xs border-0 bg-transparent px-sp-2 py-sp-4 text-input focus:bg-white focus:outline-2 focus:outline-accent"
+              className="min-w-0 flex-1 rounded-xs border-0 bg-transparent px-sp-2 py-sp-4 text-input text-ink focus:bg-field-focus focus:outline-2 focus:outline-accent"
             />
           </div>
         ))}

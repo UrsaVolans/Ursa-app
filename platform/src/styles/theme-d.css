@@ -1,52 +1,50 @@
-/* Theme D "Text on glass" (Variant 2). Mockup: Penpot "Ursa - start screen", Today page,
-   Variant 2 frames; spec: docs/design-system.md, "Theme D" section. Enabled by theme D in settings
-   (<html data-skin="D">). In themes A–C this file changes nothing.
-   Values use tokens only (--frost-*, tokens.css). No layer is declared intentionally: unlayered rules
-   take precedence over Tailwind utilities (bg-card, shadow-lift).
+/* Theme D "Night Glass" — sole active visual design of Ursa App.
+   Specification: docs/design-system.md & docs/design-spec.md.
+   Values use semantic tokens only (tokens.css) so a paired daytime Light Glass theme can be
+   added later by swapping only tokens and the sky image. No @layer is declared intentionally:
+   unlayered rules take precedence over Tailwind utilities (bg-card, shadow-lift).
 
-   Anchors (also used by Variant 2 features: summary, timer, project cards):
-   - [data-slot="sky"]   — part of the screen directly over the night sky (header, day strip): white text
-                           and transparent buttons. The sky itself is the whole-screen background, layered on data-slot="app";
-   - [data-slot="panel"] — a single glass surface (on the project screen: [data-panel] on pjbody) spanning full screen width, rounded top corners; holds
-                           task and habit rows without cards, with thin dividers;
-   - .glass              — light glass (summary tiles, buttons on the panel);
-   - .glass-pop          — dense glass above the panel (menus, popovers, timer pill).
-   Glass uses real backdrop-filter with -webkit- for iPhone. Blur is only on large areas
-   (panel, bottom bar, buttons on sky, dense glass); rows have none so long lists
-   and dragging stay smooth. Where backdrop-filter is unsupported, fill is denser. */
+   5-tier elevation ladder:
+   1. Sky & sky controls ([data-slot="sky"]) — directly over the calmed night aurora sky;
+   2. Sky tiles ([data-slot="sum-tile"], active [data-menu-tile]) — pure white-frost crystal tiles;
+   3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
+      frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
+   4. Floating dock ([data-slot="nav"], [data-slot="feedback-launch"]) & timer pill — bright
+      crystal frost above scrolling rows; crisp white active tab & filter pill with dark ink;
+   5. Frosted sheets & menus ([data-slot="sheet"], [data-slot="menu"], .glass-pop) — smoked
+      glass with lifted crisp form fields.
 
-/* ── Background and shell ──────────────────────────────────────────────── */
-[data-skin="D"] body {
-  background: var(--frost-bg);
-  background-attachment: fixed;
-}
-/* Below sky — the sky color itself. Hidden under gradient, yet iPhone uses page background
-   to tint the status bar: without it, a white haze and black clock appear over the sky (#387) */
-[data-skin="D"] body:has([data-slot="panel"], [data-panel]) {
+   Blur budget: backdrop-filter is applied only on large chrome surfaces, always writing
+   -webkit-backdrop-filter before backdrop-filter for iOS Safari. Never on scrolling list rows. */
+
+/* ── Background, sky, and shell ────────────────────────────────────────── */
+body {
   background-color: var(--frost-sky-tint);
 }
-/* Screens with panel: panel stretches to the bottom of the screen even with few tasks */
-[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) {
+
+/* Screens with a main panel: panel stretches to the bottom of the viewport even when short */
+[data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) {
   display: flex;
   flex-direction: column;
-  padding-bottom: 0;
+  padding-bottom: var(--panel-margin-bottom);
 }
-[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) > [data-slot="view"],
-[data-skin="D"] [data-slot="view"] > section:has(> :is([data-slot="panel"], [data-panel])) {
+[data-slot="app"]:has(> [data-slot="view"] > [data-slot="today-screen"]) {
+  padding-bottom: var(--panel-margin-bottom);
+}
+[data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) > [data-slot="view"],
+[data-slot="view"] > section:has(> :is([data-slot="panel"], [data-panel])) {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-/* Section enter transition with panel: opacity animates on header and panel separately rather than
-   the whole section (otherwise glass cannot see the sky and renders unblurred, #387).
-   Shift uses the translate property: panel transform is reserved for the summary pull-down */
-[data-skin="D"] [data-slot="view"][data-enter]:has([data-slot="panel"], [data-panel]) {
+/* Section enter transition: animate opacity on sky and panel separately rather than the
+   whole section (otherwise glass cannot see the sky and renders unblurred, #387).
+   Shift uses the translate property: panel transform is reserved for the pull-down spring. */
+[data-slot="view"][data-enter]:has(:is([data-slot="panel"], [data-panel])) {
   animation: none;
 }
-[data-skin="D"]
-  [data-slot="view"][data-enter]
-  :is([data-slot="sky"], [data-slot="panel"], [data-panel]) {
+[data-slot="view"][data-enter] :is([data-slot="sky"], [data-slot="panel"], [data-panel]) {
   animation: glass-enter 0.25s ease;
 }
 @keyframes glass-enter {
@@ -56,161 +54,254 @@
   }
 }
 
-/* Sky — full-screen image behind all screens with a panel. Layered via position: fixed:
-   iPhone does not support background-attachment: fixed. */
-[data-skin="D"] [data-slot="app"]:has(:is([data-slot="panel"], [data-panel]))::before {
+/* Calmed full-viewport night sky behind all app screens and auth screens.
+   Layered via position: fixed because iOS Safari does not support background-attachment: fixed. */
+[data-slot="app"]::before,
+[data-slot="auth-screen"]::before {
   content: "";
   position: fixed;
   z-index: -1;
   top: 0;
   left: 0;
   width: 100%;
-  /* Extra margin for status-bar height: image reaches the very bottom even if iPhone
-     underestimates screen height (#387) */
+  /* Extra margin for status-bar height on iPhone standalone web apps (#387) */
   height: calc(100lvh + env(safe-area-inset-top));
-  /* Portrait 9:16 sky. `center` keeps the aurora in frame on a wide window; on a phone the
-     image already covers the full height, so the vertical anchor does not crop it. */
   background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
+  filter: var(--frost-sky-filter);
   pointer-events: none;
 }
 
-/* ── Sky ──────────────────────────────────────────────────────────────── */
-[data-skin="D"] [data-slot="sky"] {
+/* ── Tier 1: Sky & sky controls ────────────────────────────────────────── */
+[data-slot="sky"] {
   position: relative;
   color: var(--frost-on-sky-ink);
 }
-[data-skin="D"] [data-slot="sky"] h1 {
+[data-slot="sky"] h1 {
   color: var(--frost-on-sky-ink);
 }
-/* Round buttons on sky — transparent glass */
-[data-skin="D"] [data-slot="sky"] [data-slot="round"] {
+/* Round buttons over the sky — translucent white frost */
+[data-slot="sky"] [data-slot="round"] {
   background: var(--frost-on-sky);
   border: 1px solid var(--frost-on-sky-edge);
   color: var(--frost-on-sky-ink);
-  box-shadow: none;
-  -webkit-backdrop-filter: var(--nav-glass);
-  backdrop-filter: var(--nav-glass);
+  box-shadow: var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
+  backdrop-filter: var(--frost-sky-ctrl-blur);
 }
-/* Day strip on sky */
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .day {
+[data-slot="sky"] [data-slot="round"][aria-pressed="true"] {
+  background: var(--sel-strong);
+  border-color: var(--sel-strong);
+  color: var(--sel-ink);
+  box-shadow: var(--sh);
+}
+
+/* Day strip over the sky */
+[data-slot="sky"] [data-slot="days"] .day {
   color: var(--frost-on-sky-ink2);
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .day b {
+[data-slot="sky"] [data-slot="days"] .day b {
   color: var(--frost-on-sky-ink);
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .day.past {
+[data-slot="sky"] [data-slot="days"] .day.past {
   background: var(--frost-on-sky);
   box-shadow: inset 0 0 0 1px var(--frost-on-sky-edge);
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .day.today {
-  background: var(--frost-on-sky-ink);
-  color: var(--ink2);
+[data-slot="sky"] [data-slot="days"] .day.today {
+  background: var(--sel-strong);
+  color: var(--sel-ink-muted);
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .day.today b {
-  color: var(--ink);
+[data-slot="sky"] [data-slot="days"] .day.today b {
+  color: var(--sel-ink);
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .daybar,
-[data-skin="D"] [data-slot="sky"] [data-slot="days"] .day.planned::before {
+[data-slot="sky"] [data-slot="days"] .daybar,
+[data-slot="sky"] [data-slot="days"] .day.planned::before {
   background: var(--frost-on-sky-ink);
 }
 
-/* Calendar slides over Today: same sky, months sit on glass like the panel */
-[data-skin="D"] [data-slot="cal"] {
-  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
-}
-[data-skin="D"] [data-slot="sky"] [data-slot="cal-wd"] {
+/* Year and month strips (Projects), sphere and habit subtitles over the sky */
+[data-slot="sky"] [data-slot="yrs"] button {
   color: var(--frost-on-sky-ink2);
 }
-[data-skin="D"] [data-slot="cal"] [data-slot="cal-scroll"] {
-  border-radius: var(--r-l) var(--r-l) 0 0;
-  background: var(--frost-full-fill);
-  border: 1px solid var(--frost-full-edge);
-  border-bottom: 0;
-  box-shadow: var(--frost-full-card);
-  -webkit-backdrop-filter: var(--frost-full-glass);
-  backdrop-filter: var(--frost-full-glass);
-  --gray-soft: var(--frost-track);
-  /* Future day numbers on glass over image — darker so they stay legible */
-  --ink3: var(--ink2);
+[data-slot="sky"] [data-slot="yrs"] button[aria-pressed="true"] {
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="sky"] [data-slot="yrs"] .daybar {
+  background: var(--frost-on-sky-ink);
+}
+[data-slot="sky"] [data-slot="months"] {
+  background: var(--frost-on-sky);
+  border-color: var(--frost-on-sky-edge);
+  box-shadow: var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
+  backdrop-filter: var(--frost-sky-ctrl-blur);
+}
+[data-slot="sky"] [data-slot="months"] .mfill {
+  background: var(--months-fill);
+}
+[data-slot="sky"] [data-slot="months"] span {
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="sky"] [data-slot="months"] span.cur {
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="sky"] :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
+  color: var(--frost-on-sky-ink2);
+}
+/* Bottom spacing of sky header so panel starts cleanly below it */
+[data-slot="sky"] > :last-child {
+  margin-bottom: var(--sp-7);
 }
 
-/* ── Panel: single full-width glass surface ────────────────────────────── */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) {
+/* Segmented control sitting directly over the sky (Spheres Wheel / Stars pull-down) */
+[data-slot="sphere-dash"] [data-slot="segmented"] {
+  background: var(--frost-on-sky);
+  border: 1px solid var(--frost-on-sky-edge);
+  box-shadow: var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
+  backdrop-filter: var(--frost-sky-ctrl-blur);
+}
+[data-slot="sphere-dash"] [data-slot="segmented"] [aria-pressed="true"] {
+  background: var(--seg-on);
+  color: var(--sel-ink);
+  box-shadow: var(--sh);
+}
+
+/* Open pull-down headings and captions directly over the night sky */
+[data-slot="app"] [data-slot="sum-head"] h2,
+[data-slot="app"] [data-slot="wheel-picked"] {
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="app"] [data-slot="sum-head"] small {
+  color: var(--frost-on-sky-ink2);
+}
+
+/* Calendar slides over Today: calmed sky layer + glass month scroll */
+[data-slot="cal"] {
+  background: var(--frost-sky-tint);
+  isolation: isolate;
+}
+[data-slot="cal"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
+  filter: var(--frost-sky-filter);
+  pointer-events: none;
+}
+[data-slot="sky"] [data-slot="cal-wd"] {
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="cal"] [data-slot="cal-scroll"] {
+  border-radius: var(--panel-radius);
+  margin-bottom: var(--panel-margin-bottom);
+  background: var(--frost-panel-fill);
+  border-style: solid;
+  border-color: var(--frost-panel-edge);
+  border-top-color: var(--frost-panel-top-edge);
+  border-width: 1px var(--panel-side-border) var(--panel-bottom-border);
+  box-shadow: var(--frost-panel-sh);
+  -webkit-backdrop-filter: var(--frost-panel-blur);
+  backdrop-filter: var(--frost-panel-blur);
+}
+[data-slot="cal"] .day.past {
+  background: var(--frost-ctrl-fill);
+  color: var(--ink2);
+}
+
+/* ── Tier 2: Menu tiles over the sky (no outer panel) ──────────────────── */
+[data-menu-tile] {
+  position: relative;
+}
+[data-menu-tile]:not([data-soon]) {
+  background: var(--frost-tile-fill);
+  border: 0;
+  box-shadow: var(--frost-tile-sh);
+  -webkit-backdrop-filter: var(--frost-tile-blur);
+  backdrop-filter: var(--frost-tile-blur);
+}
+[data-menu-tile]:not([data-soon])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--frost-rim);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+[data-menu-tile][data-soon] {
+  background: var(--frost-tile-soon);
+  border: 1px dashed var(--frost-tile-soon-edge);
+  box-shadow: none;
+}
+
+/* ── Tier 3: Main glass panel ──────────────────────────────────────────── */
+:is([data-slot="panel"], [data-panel]) {
   position: relative;
   flex: 1;
-  /* Full column width: on phones the column is the full screen. Top has the pull-down handle,
-     space for the bottom bar is at the bottom of the list (today-scroll, summary.css) */
-  margin: 0 calc(-1 * var(--sp-8));
+  margin: 0 var(--panel-margin-x) var(--panel-margin-bottom);
   padding: var(--sp-6) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
-  border-radius: var(--r-l) var(--r-l) 0 0;
-  background: var(--frost-full-fill);
-  border: 1px solid var(--frost-full-edge);
-  border-bottom: 0;
-  box-shadow: var(--frost-full-card);
-  -webkit-backdrop-filter: var(--frost-full-glass);
-  backdrop-filter: var(--frost-full-glass);
-  /* White cards and tiles inside the panel become light glass; grey surfaces become tracks */
-  --card: var(--frost-fill);
-  --edge: var(--frost-edge);
-  --sh: var(--frost-card);
+  border-radius: var(--panel-radius);
+  background: var(--frost-panel-fill);
+  border-style: solid;
+  border-color: var(--frost-panel-edge);
+  border-top-color: var(--frost-panel-top-edge);
+  border-width: 1px var(--panel-side-border) var(--panel-bottom-border);
+  box-shadow: var(--frost-panel-sh);
+  -webkit-backdrop-filter: var(--frost-panel-blur);
+  backdrop-filter: var(--frost-panel-blur);
+  --card: var(--frost-ctrl-fill);
+  --edge: var(--frost-ctrl-edge);
+  --sh: none;
   --sh-lift: 0 0 0 transparent;
   --gray-soft: var(--frost-track);
-  --seg-on: var(--frost-selected);
-  --note: var(--frost-fill);
+  --note: var(--frost-ctrl-fill);
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) > :first-child {
+:is([data-slot="panel"], [data-panel]) > :first-child {
   margin-top: 0;
 }
-/* While timer is running (timer.css), space for the pill is at the bottom of the panel */
-html[data-timing][data-skin="D"] :is([data-slot="panel"], [data-panel]) {
+/* While timer is running (timer.css), reserve space for the floating pill */
+html[data-timing] :is([data-slot="panel"], [data-panel]) {
   padding-bottom: calc(
     env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
   );
 }
-/* Project cover is 100% wide — combined with panel padding it overflowed the edge */
-[data-skin="D"] [data-panel] > [data-slot="pjcover"] {
+/* Project cover is 100% wide — prevent overflowing panel horizontal padding */
+[data-panel] > [data-slot="pjcover"] {
   width: auto;
 }
-/* Sphere color halo over the night sky looked like a rectangle — omitted in theme D */
-[data-skin="D"] [data-sphere-screen]::before {
+/* Sphere color halo is replaced by the night aurora sky */
+[data-sphere-screen]::before {
   display: none;
 }
-/* Today: pull-down handle at the top, bottom spacing on the list (today-scroll, summary.css) */
-[data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"],
-html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"] {
+/* Today: pull-down handle provides top padding, list provides bottom padding */
+[data-slot="today-screen"] > [data-slot="panel"],
+html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   padding-top: 0;
   padding-bottom: 0;
 }
-/* "Add…" on glass over the image — darker */
-[data-skin="D"] [data-slot="app"] [data-slot="add"] {
-  color: var(--ink2);
-}
-/* Open summary heading and caption under the wheel sit directly on the dark sky */
-[data-skin="D"] [data-slot="app"] [data-slot="sum-head"] :is(h2, small),
-[data-skin="D"] [data-slot="app"] [data-slot="wheel-picked"] {
-  color: var(--frost-on-sky-ink);
-}
-/* Pull-down handle replaces top panel padding; list spans to glass edges (row shadows stay intact) */
-[data-skin="D"] [data-slot="panel"] [data-slot="summary-grip"] {
+[data-slot="panel"] [data-slot="summary-grip"] {
   margin: 0;
 }
-/* Handle provides top spacing itself — same as on Today */
-[data-skin="D"] [data-slot="panel"]:has(> [data-slot="summary-grip"]) {
+[data-slot="panel"]:has(> [data-slot="summary-grip"]) {
   padding-top: 0;
 }
-[data-skin="D"] [data-slot="panel"] [data-slot="today-scroll"] {
+[data-slot="panel"] [data-slot="today-scroll"] {
   margin: 0 calc(-1 * var(--sp-4));
   padding-left: var(--sp-4);
   padding-right: var(--sp-4);
 }
-/* Inside panel: filter, part headings, etc. — 12px side inset (text edge 20px from screen) */
-[data-skin="D"] [data-slot="today-scroll"] > :not([data-slot="parts"]),
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="filters"],
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="total"],
-[data-skin="D"]
-  :is([data-slot="panel"], [data-panel])
+/* Inside panel: filter, part headings, etc. — 12 px side inset (text edge 20 px from screen) */
+[data-slot="today-scroll"] > :not([data-slot="parts"]),
+:is([data-slot="panel"], [data-panel]) [data-slot="filters"],
+:is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
+:is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
+:is([data-slot="panel"], [data-panel]) [data-slot="total"],
+:is([data-slot="panel"], [data-panel])
   > :not(
     [data-slot="filters"],
     [data-slot="parts"],
@@ -223,42 +314,44 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   margin-right: var(--sp-6);
 }
 
-/* Light glass on panel: filter, "Inbox", "+" on day parts, "All habits".
-   No blur of its own — the panel glass is already underneath. */
-[data-skin="D"] .glass,
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="segmented"],
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="inbox-btn"],
-[data-skin="D"]
-  [data-slot="panel"]
+/* Framed frosted container reserved for the "Now" focus group (no blur — panel is beneath) */
+[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] {
+  margin-left: var(--sp-4);
+  margin-right: var(--sp-4);
+  padding: var(--sp-5) var(--sp-2) var(--sp-4);
+  border-radius: var(--r);
+  background: var(--frost-ctrl-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+}
+
+/* Controls on panel: filter pill, Inbox, "+", pills, habit stepper.
+   No blur of their own — the main panel already blurs the sky underneath. */
+.glass,
+:is([data-slot="panel"], [data-panel]) [data-slot="segmented"],
+:is([data-slot="panel"], [data-panel]) [data-slot="inbox-btn"],
+[data-slot="panel"]
   [data-slot="parthead"]
   :is([data-slot="part-new"], [data-slot="part-ic"].bg-soft),
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="pill"] {
-  background: var(--frost-fill);
-  border: 1px solid var(--frost-edge);
-  box-shadow: var(--frost-card);
+:is([data-slot="panel"], [data-panel]) [data-slot="pill"] {
+  background: var(--frost-ctrl-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+  box-shadow: none;
 }
-[data-skin="D"]
-  :is([data-slot="panel"], [data-panel])
-  [data-slot="segmented"]
-  [aria-pressed="true"] {
-  background: var(--frost-selected);
-  box-shadow: var(--frost-card);
+:is([data-slot="panel"], [data-panel]) [data-slot="segmented"] [aria-pressed="true"] {
+  background: var(--seg-on);
+  color: var(--sel-ink);
+  box-shadow: var(--sh);
 }
-
-/* Dense glass above panel: menus, popovers, timer pill (Variant 2 features) */
-[data-skin="D"] .glass-pop {
-  background: var(--frost-menu);
-  border: 1px solid var(--frost-edge);
-  box-shadow: var(--pop-sh);
-  -webkit-backdrop-filter: var(--nav-glass);
-  backdrop-filter: var(--nav-glass);
+:is([data-slot="panel"], [data-panel]) [data-slot="hminus"] i {
+  background: var(--frost-ctrl-fill);
+  border: 1px solid var(--frost-ctrl-edge);
 }
 
-/* ── Rows instead of cards: tasks and habits ───────────────────────────── */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tasks"] {
+/* ── Borderless rows inside panel: tasks, habits, spheres ──────────────── */
+:is([data-slot="panel"], [data-panel]) [data-slot="tasks"] {
   gap: 0;
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"] [data-slot="card"] {
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"] [data-slot="card"] {
   padding: var(--sp-5) var(--sp-6);
   gap: var(--sp-6);
   border-radius: var(--r-m);
@@ -266,18 +359,12 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   background: transparent;
   box-shadow: none;
 }
-[data-skin="D"]
-  :is([data-slot="panel"], [data-panel])
-  [data-slot="twrap"].hasnote
-  [data-slot="card"],
-[data-skin="D"]
-  :is([data-slot="panel"], [data-panel])
-  [data-slot="twrap"].is-drag
-  [data-slot="card"] {
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].hasnote [data-slot="card"],
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag [data-slot="card"] {
   box-shadow: none;
 }
-/* Divider: aligned from row text (22 circle + gaps), 12 on the right; omitted on last row */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]::after {
+/* Hairline divider aligned with row text (22 px circle + gaps); omitted on last row */
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"]::after {
   content: "";
   position: absolute;
   left: calc(var(--sp-6) + var(--chk) + var(--sp-6));
@@ -287,22 +374,20 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   background: var(--frost-divider);
   pointer-events: none;
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag::after {
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag::after {
   display: none;
 }
-/* Dragged row — second, denser glass together with its note; text does not shift */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag {
+/* Dragged row lifts into denser frosted glass without per-row backdrop-filter */
+:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag {
   border-radius: var(--r-m);
-  background: var(--frost-selected);
+  background: var(--frost-drag-fill);
   box-shadow:
     var(--pop-sh),
-    inset 0 0 0 1px var(--frost-edge);
-  -webkit-backdrop-filter: var(--nav-glass);
-  backdrop-filter: var(--nav-glass);
+    inset 0 0 0 1px var(--frost-on-sky-edge);
 }
-/* Task note — muted grey text under the row, aligned with text, without a separate pill */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
+/* Inline task note directly beneath the row title */
+:is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
   margin: calc(-1 * var(--sp-4)) var(--sp-6) 0 calc(var(--sp-6) + var(--chk) + var(--sp-6));
   padding: 0 0 var(--sp-5);
   border-radius: 0;
@@ -311,41 +396,30 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   color: var(--ink3);
 }
 
-/* Habit: 22 icon is a habit-colored circle with white ⟳; no colored border; week is thin bars */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="card"].habit-card {
+/* Habits on Today: colored circular icon with glow, no card border, hairline progress track */
+:is([data-slot="panel"], [data-panel]) [data-slot="card"].habit-card {
   border-color: transparent !important; /* habit-colored border comes from style={…} */
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
+:is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
   width: var(--chk);
   height: var(--chk);
   background: var(--hc);
   color: var(--white);
+  box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--hc) 55%, transparent);
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hweek"] {
+:is([data-slot="panel"], [data-panel]) [data-slot="hweek"] {
   margin-top: calc(-1 * var(--sp-4));
   flex-basis: calc(100% - var(--chk) - var(--sp-6));
   margin-left: calc(var(--chk) + var(--sp-6));
   gap: var(--sp-2);
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-slot="hday"] {
+:is([data-slot="panel"], [data-panel]) [data-slot="hday"] {
   height: var(--sp-2);
   background: var(--frost-track);
 }
 
-/* ── Theme D swatch in settings: sky on top, glass on pastel ───────────── */
-[data-slot="theme-mini"][data-skin="D"] {
-  background:
-    linear-gradient(var(--frost-sky-tint), var(--frost-sky-tint)) top / 100% var(--sp-10) no-repeat,
-    var(--frost-bg);
-  padding-top: calc(var(--sp-10) + var(--sp-4));
-}
-[data-slot="theme-mini"][data-skin="D"] i {
-  background: var(--frost-fill);
-  border: 1px solid var(--frost-edge);
-}
-
-/* Sphere and habit rows in lists: same rows, divider aligned with text */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
+/* Sphere and habit list rows: borderless rows with hairline dividers aligned to text */
+:is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
   position: relative;
   padding: var(--sp-5) var(--sp-6);
   border-radius: var(--r-m);
@@ -354,12 +428,11 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   box-shadow: none;
   --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-sphere-card] {
-  /* 48 sphere icon with 4 padding and 16 gap to text */
+:is([data-slot="panel"], [data-panel]) [data-sphere-card] {
+  /* 48 px sphere orb with 4 px padding and 16 px gap to text */
   --row-text: calc(var(--sp-6) + var(--sp-2) + var(--btn-l) + var(--sp-2) + var(--sp-7));
 }
-[data-skin="D"]
-  :is([data-slot="panel"], [data-panel])
+:is([data-slot="panel"], [data-panel])
   :is([data-sphere-card], [data-habit-row]):not(:last-child)::after {
   content: "";
   position: absolute;
@@ -370,118 +443,180 @@ html[data-timing][data-skin="D"] [data-slot="today-screen"] > [data-slot="panel"
   background: var(--frost-divider);
   pointer-events: none;
 }
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
+:is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
   gap: 0;
 }
-/* Sphere reorder via long press: lifted row uses dense glass */
-[data-skin="D"] :is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
-  background: var(--frost-selected);
-  box-shadow: var(--pop-sh);
+:is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
+  background: var(--frost-drag-fill);
+  box-shadow:
+    var(--pop-sh),
+    inset 0 0 0 1px var(--frost-on-sky-edge);
 }
 
-/* ── On sky: year and month strips (Projects), sphere and habit in header ── */
-[data-skin="D"] [data-slot="sky"] [data-slot="round"][aria-pressed="true"] {
-  background: var(--frost-on-sky-ink);
-  color: var(--ink);
+/* ── Tier 4: Floating bottom dock & timer pill ─────────────────────────── */
+[data-slot="nav"],
+[data-slot="feedback-launch"] {
+  position: relative;
+  background: var(--frost-dock-fill);
+  border: 0;
+  box-shadow: var(--frost-dock-sh);
+  -webkit-backdrop-filter: var(--frost-dock-blur);
+  backdrop-filter: var(--frost-dock-blur);
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] button {
-  color: var(--frost-on-sky-ink2);
+[data-slot="nav"]::before,
+[data-slot="feedback-launch"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--frost-rim);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
 }
-[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] button[aria-pressed="true"] {
-  color: var(--frost-on-sky-ink);
-}
-[data-skin="D"] [data-slot="sky"] [data-slot="yrs"] .daybar {
-  background: var(--frost-on-sky-ink);
-}
-[data-skin="D"] [data-slot="sky"] [data-slot="months"] {
-  background: var(--frost-on-sky);
-  border-color: var(--frost-on-sky-edge);
-}
-[data-skin="D"] [data-slot="sky"] [data-slot="months"] .mfill {
-  background: var(--frost-on-sky);
-}
-[data-skin="D"] [data-slot="sky"] [data-slot="months"] span {
-  color: var(--frost-on-sky-ink2);
-}
-[data-skin="D"] [data-slot="sky"] [data-slot="months"] span.cur {
-  color: var(--frost-on-sky-ink);
-}
-[data-skin="D"]
-  [data-slot="sky"]
-  :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
-  color: var(--frost-on-sky-ink2);
-}
-/* Bottom padding of sky: panel starts right below the header */
-[data-skin="D"] [data-slot="sky"] > :last-child {
-  margin-bottom: var(--sp-7);
+[data-slot="nav"] a[aria-current="page"] {
+  background: var(--seg-on);
+  color: var(--sel-ink);
+  box-shadow: var(--sh);
 }
 
-/* ── Dense glass above: "…" menu, sheets, confirmation, toast ──────────── */
-/* Menu (MenuContent, including milestone and project note menus) */
-[data-skin="D"] [data-slot="menu"] {
-  background: var(--frost-menu);
-  border: 1px solid var(--frost-edge);
-  box-shadow: var(--pop-sh);
-  -webkit-backdrop-filter: var(--nav-glass);
-  backdrop-filter: var(--nav-glass);
+/* Floating timer pill — smoked crystal above the bottom dock */
+[data-slot="timer-pill"] {
+  background: var(--frost-timer-fill);
+  border: 0;
+  box-shadow: var(--pop-sh), var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-dock-blur);
+  backdrop-filter: var(--frost-dock-blur);
 }
-[data-skin="D"] [data-slot="menu"] > * {
+[data-slot="timer-pill"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--frost-rim);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+[data-slot="timer-btn"] {
+  background: var(--frost-ctrl-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+}
+
+/* ── Tier 5: Frosted sheets, pop-over menus, auth card, toast ──────────── */
+[data-slot="menu"],
+.glass-pop {
+  background: var(--frost-sheet-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+  border-top-color: var(--frost-panel-top-edge);
+  box-shadow: var(--pop-sh), var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-sheet-blur);
+  backdrop-filter: var(--frost-sheet-blur);
+}
+[data-slot="menu"] > * {
   border-color: var(--frost-divider);
 }
-/* Sheet and confirmation: same dense glass, with light surfaces inside */
-[data-skin="D"] [data-slot="sheet"] {
-  background: var(--frost-menu);
-  border: 1px solid var(--frost-edge);
+
+[data-slot="sheet"] {
+  background: var(--frost-sheet-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+  border-top-color: var(--frost-panel-top-edge);
   border-bottom: 0;
+  box-shadow: var(--pop-sh), var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-sheet-blur);
+  backdrop-filter: var(--frost-sheet-blur);
+}
+[data-slot="sheet"] > [data-grab][aria-hidden="true"] {
+  background: var(--frost-grab);
+}
+[data-slot="sheet"] [data-slot="segmented"] {
+  background: var(--gray-soft);
+  border: 1px solid var(--field-edge);
+  box-shadow: none;
+}
+[data-slot="sheet"] [data-slot="segmented"] [aria-pressed="true"] {
+  background: var(--seg-on);
+  color: var(--sel-ink);
+  box-shadow: var(--sh);
+}
+
+/* Sign-in and OAuth consent card over the calmed night sky */
+[data-slot="auth-card"] {
+  position: relative;
+  background: var(--frost-sheet-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+  border-top-color: var(--frost-panel-top-edge);
+  box-shadow: var(--pop-sh), var(--frost-specular-inset);
+  -webkit-backdrop-filter: var(--frost-sheet-blur);
+  backdrop-filter: var(--frost-sheet-blur);
+}
+
+/* Toast pill */
+[data-slot="toast"] {
+  background: var(--frost-toast-fill);
+  border: 1px solid var(--frost-ctrl-edge);
   box-shadow: var(--pop-sh);
-  -webkit-backdrop-filter: var(--nav-glass);
-  backdrop-filter: var(--nav-glass);
-  /* Inputs and chips — lighter than surface: glass on glass */
-  --gray-soft: var(--frost-selected);
-  --sheet-task-bg: var(--frost-selected);
-  --sheet-task-edge: var(--frost-edge);
-  --sheet-task-sh: var(--frost-card);
-}
-[data-skin="D"] [data-slot="sheet"] > [data-grab][aria-hidden="true"] {
-  background: var(--frost-track);
-}
-/* Toast — dark pill, matching the mockup */
-[data-skin="D"] [data-slot="toast"] {
-  border-radius: var(--r-pill);
-  background: var(--sel-strong);
+  -webkit-backdrop-filter: var(--frost-tile-blur);
+  backdrop-filter: var(--frost-tile-blur);
 }
 
-/* ── Bottom bar: glass pill, selected section is a "droplet" inside ─────── */
-[data-skin="D"] [data-slot="nav"] a[aria-current="page"] {
-  background: var(--frost-selected);
-  box-shadow: var(--frost-card);
-}
-
-/* ── Fallback appearance: browser without backdrop-filter — denser fill, no blur ── */
+/* ── Fallbacks: solid dark-slate when blur or transparency is unavailable ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
-    background: var(--frost-fill-solid);
+  :is([data-slot="panel"], [data-panel]),
+  [data-slot="cal"] [data-slot="cal-scroll"],
+  [data-slot="sum-tile"],
+  [data-menu-tile]:not([data-soon]) {
+    background: var(--frost-fallback-panel);
   }
-  [data-skin="D"] :is([data-slot="panel"], [data-panel]),
-  [data-skin="D"] [data-slot="nav"],
-  [data-skin="D"] [data-slot="feedback-launch"] {
-    background: var(--frost-fill-solid);
-  }
-  [data-skin="D"] [data-slot="sky"] [data-slot="round"] {
-    background: var(--frost-on-sky-solid);
+  :is(
+    [data-slot="nav"],
+    [data-slot="feedback-launch"],
+    [data-slot="timer-pill"],
+    [data-slot="sheet"],
+    [data-slot="menu"],
+    [data-slot="auth-card"],
+    [data-slot="milestone-card"],
+    [data-slot="toast"],
+    .glass-pop
+  ),
+  [data-slot="sky"] [data-slot="round"],
+  [data-slot="sky"] [data-slot="months"],
+  [data-slot="sphere-dash"] [data-slot="segmented"] {
+    background: var(--frost-fallback-chrome);
   }
 }
-/* Users who enabled system Reduce Transparency also get denser fill */
+
 @media (prefers-reduced-transparency: reduce) {
-  [data-skin="D"] :is([data-slot="menu"], [data-slot="sheet"], .glass-pop) {
-    background: var(--frost-fill-solid);
+  :is([data-slot="panel"], [data-panel]),
+  [data-slot="cal"] [data-slot="cal-scroll"],
+  [data-slot="sum-tile"],
+  [data-menu-tile]:not([data-soon]) {
+    background: var(--frost-fallback-panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
-  [data-skin="D"] :is([data-slot="panel"], [data-panel]),
-  [data-skin="D"] [data-slot="nav"],
-  [data-skin="D"] [data-slot="feedback-launch"] {
-    background: var(--frost-fill-solid);
-  }
-  [data-skin="D"] [data-slot="sky"] [data-slot="round"] {
-    background: var(--frost-on-sky-solid);
+  :is(
+    [data-slot="nav"],
+    [data-slot="feedback-launch"],
+    [data-slot="timer-pill"],
+    [data-slot="sheet"],
+    [data-slot="menu"],
+    [data-slot="auth-card"],
+    [data-slot="milestone-card"],
+    [data-slot="toast"],
+    .glass-pop
+  ),
+  [data-slot="sky"] [data-slot="round"],
+  [data-slot="sky"] [data-slot="months"],
+  [data-slot="sphere-dash"] [data-slot="segmented"] {
+    background: var(--frost-fallback-chrome);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -19,11 +19,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Ursa" },
-      // Theme D: the sky extends under the status bar, as the owner wants (2026-12-14); do not change to default.
+      // Night Glass: the sky extends under the status bar (owner decision, 2026-12-14).
       // Note: alone this neither fixes nor explains the white bottom bar — see #387.
       {
         name: "apple-mobile-web-app-status-bar-style",
-        content: match.context.skin === "D" ? "black-translucent" : "default",
+        content: "black-translucent",
       },
       { name: "theme-color", content: themeColorOf(match.context.skin) },
     ],

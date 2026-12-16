@@ -1,21 +1,23 @@
-/* Ursa tokens — 1:1 values from the prototype.
+/* Ursa design-system tokens — Theme D "Night Glass" (sole active design).
    The only place where raw numbers and colors live. Everything else consumes them via Tailwind
-   utilities (app.css) or var(--…). Description and rules are in docs/design-system.md.
-   Theme is set via data-skin attribute on <html> (or on any block for swatches). */
+   utilities (app.css) or var(--…). Specification: docs/design-system.md.
+   All surfaces and inks are parameterized semantically so a paired daytime Light Glass theme
+   can be added later by swapping only tokens and the sky image. */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Typography */
-  --fs-display: 50px;
-  --fs-title: 28px;
-  --fs-h2: 20px;
-  --fs-h3: 18px;
+  /* Typography — optical scale calibrated for Manrope on 390 px screens and dark glass */
+  --fs-display: 44px;
+  --fs-title: 24px;
+  --fs-h2: 18px;
+  --fs-h3: 16px;
   --fs-input: 16px;
-  --fs-body: 15px;
-  --fs-ui: 14px;
-  --fs-small: 13px;
+  --fs-body: 14px;
+  --fs-ui: 13px;
+  --fs-small: 12px;
   --fs-tiny: 11px;
+  --tracking-title: -0.015em;
   --font: "Manrope Variable", Manrope, system-ui, -apple-system, sans-serif;
 
   /* Radii */
@@ -45,30 +47,60 @@
   --nav-btn: 56px;
   --app-width: 440px;
 
-  /* Colors: text, borders, surfaces, selection */
-  --ink: #121416;
+  /* Night Glass ink scale (light on dark glass) */
+  --ink: #f4f7ff;
+  --ink2: rgba(232, 239, 255, 0.74);
+  --ink3: rgba(214, 224, 255, 0.5);
+  --ink4: rgba(205, 218, 255, 0.34);
+  --line: rgba(220, 232, 255, 0.3);
   --accent: #7b5cfa;
   --white: #ffffff;
 
-  /* Colors: delete, overdue, project statuses */
-  --danger: #a12c2c;
-  --danger-soft: #fbecec;
-  --danger-fill: #b83232;
-  --late: #c2453a;
-  --st-done: #2f9e5b;
-  --st-done-bg: #e5f5ea;
-  --st-done-line: #9ed9b0;
-  --st-frozen: #3e7be0;
-  --st-frozen-bg: #e8f0fd;
-  --st-frozen-line: #a9c4f5;
-  --st-cancelled-bg: #fcebea;
-  --st-cancelled-line: #f2b3ae;
-  /* "Closed" (#76): theme greys, no new colors — work happened, but not to completion */
+  /* Surfaces, controls, fields, selection */
+  --bg: var(--frost-sky-tint);
+  --card: rgba(255, 255, 255, 0.09);
+  --edge: rgba(255, 255, 255, 0.16);
+  --note: rgba(255, 255, 255, 0.09);
+  --soft: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.14);
+  --gray-soft: rgba(255, 255, 255, 0.08);
+  --field-edge: rgba(255, 255, 255, 0.14);
+  --field-focus: rgba(255, 255, 255, 0.13);
+  --sel: rgba(255, 255, 255, 0.94);
+  --sel-strong: rgba(255, 255, 255, 0.94);
+  --sel-ink: #111827;
+  --sel-ink-muted: rgba(17, 24, 39, 0.64);
+  --seg-on: rgba(255, 255, 255, 0.94);
+  --sw-on: var(--accent);
+  --sh: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --sh-lift: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --pop-sh: 0 16px 40px rgba(0, 0, 0, 0.42);
+  --drag-sh: 0 18px 42px rgba(0, 0, 0, 0.48);
+
+  /* Task rows inside smoked sheets (e.g. Inbox) */
+  --sheet-task-bg: rgba(255, 255, 255, 0.08);
+  --sheet-task-edge: rgba(255, 255, 255, 0.14);
+  --sheet-task-sh: none;
+
+  /* Semantic accents: delete, overdue, project statuses (legible on dark glass) */
+  --danger: #ff8080;
+  --danger-soft: rgba(255, 128, 128, 0.16);
+  --danger-fill: #d93b3b;
+  --late: #ff857a;
+  --st-done: #5de096;
+  --st-done-bg: rgba(93, 224, 150, 0.15);
+  --st-done-line: rgba(93, 224, 150, 0.38);
+  --st-frozen: #7bb2fa;
+  --st-frozen-bg: rgba(123, 178, 250, 0.15);
+  --st-frozen-line: rgba(123, 178, 250, 0.38);
+  --st-cancelled-bg: rgba(255, 133, 122, 0.15);
+  --st-cancelled-line: rgba(255, 133, 122, 0.38);
+  /* "Closed" (#76): neutral greys, no extra hue — work happened, not completed */
   --st-closed: var(--ink2);
   --st-closed-bg: var(--chip);
   --st-closed-line: var(--line);
 
-  /* Sphere colors — color picker palette */
+  /* Sphere colors — color picker palette (re-tuning for dark glass tracked in #95) */
   --sphere-1: #f08a3c;
   --sphere-2: #4cc38a;
   --sphere-3: #3cc4e8;
@@ -80,35 +112,33 @@
   --sphere-9: #2fb8a6;
   --sphere-10: #9bcb3c;
 
-  /* Standalone tokens: prototype values outside the shared scale (see design-system.md) */
-  --notice-bg: #fff4e5;
-  --notice-ink: #7a4a10;
+  /* Standalone tokens */
+  --notice-bg: rgba(255, 196, 107, 0.18);
+  --notice-ink: #ffe0a6;
   --toast-lift: 96px;
-  /* Prototype login page does not load Manrope — uses system font on phones */
   --login-font: Manrope, system-ui, -apple-system, sans-serif;
   --login-width: 340px;
   --login-pad: 28px;
   --login-icon: 72px;
   --login-title: 22px;
   --login-field-pad: 14px;
-  --login-line: #d9dde2;
-  --login-field: #fbfbfc;
-  --login-error: #b3261e;
+  --login-line: var(--field-edge);
+  --login-field: var(--gray-soft);
+  --login-error: var(--late);
 
-  /* Components (P3.1): prototype values outside the shared scale */
+  /* Components */
   --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
-  --scrim: rgba(20, 20, 30, 0.28);
-  --photo-scrim: rgba(18, 20, 22, 0.86);
+  --scrim: rgba(4, 6, 14, 0.56);
+  --photo-scrim: rgba(6, 8, 16, 0.9);
   --sheet-max-h: 88vh;
   /* How much shorter the app window is than the viewport: usually 0, on iPhone home-screen — see end of file */
   --screen-gap: 0px;
-  /* Inbox sheet — taller than standard (#inbox in prototype). */
+  /* Inbox sheet — taller than standard */
   --sheet-inbox-max-h: 94vh;
   --sheet-inbox-min-h: min(92vh, 880px);
   --grab-w: 40px;
   --grab-h: 5px;
   --grab-r: 3px;
-  --pop-sh: 0 10px 34px rgba(20, 20, 40, 0.18);
   --menu-w: 270px;
   --menu-w-s: 250px;
   --add-dot: 19px;
@@ -116,38 +146,31 @@
   --ms-more: 30px;
   --mspop-w: 220px;
   --mscard-w: 240px;
-  /* Offset of the "…" menu on a row to match the prototype */
   --mspop-offset-x: 2px;
   --mspop-offset-y: 1px;
-  /* Checkbox in first-run onboarding (.chk in prototype) */
   --chk: 22px;
-  /* Extra shadow on task, sphere, and project cards (.card.task in prototype) */
-  --sh-lift: 0 3px 7px -3px rgba(30, 40, 60, 0.1);
-  /* Sphere card while dragging (.sph.drag) */
-  --drag-sh: 0 12px 30px rgba(20, 20, 40, 0.18);
-  /* Ring around selected sphere color (.swatches button[aria-checked=true]) */
-  --swatch-ring: 0 0 0 3px var(--white), 0 0 0 5px var(--sel-strong);
+  /* Ring around selected sphere color */
+  --swatch-ring: 0 0 0 2px rgba(18, 22, 36, 0.92), 0 0 0 4px var(--white);
 
-  /* Icons (P3.2): icon glow in sphere color — glow() in prototype
-     Halo size: 22 for sphere in list, 14 in picker setup, 10 for group on Today. */
+  /* Icons (P3.2): glowing sphere/habit orb */
   --glow-l: 22px;
   --glow-m: 14px;
   --glow-s: 10px;
   --glow-inset: 10px;
   --glow-inner: rgba(255, 220, 180, 0.45);
-  /* White highlight on icon inside glow (.ic svg in prototype) */
   --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 240, 225, 0.9));
 
-  /* Shell (P5.1): bottom bar, app column, section enter transition — prototype CSS */
+  /* Shell & floating bottom dock */
   --app-pad-bottom: 120px;
   --dock-w: 400px;
-  --nav-line: rgba(255, 255, 255, 0.6);
-  --nav-sh: 0 8px 28px rgba(20, 20, 40, 0.1);
-  --nav-glass: blur(24px) saturate(1.6);
+  --nav: var(--frost-dock-fill);
+  --nav-line: transparent;
+  --nav-sh: var(--frost-dock-sh);
+  --nav-glass: var(--frost-dock-blur);
   --nav-label-w: 120px;
   --enter-shift: 4px;
 
-  /* Day strip (P5.3): selected underline and pulse — prototype CSS .daybar / .dpulse */
+  /* Day strip */
   --daybar-w: 18px;
   --daybar-h: 4px;
   --daybar-r: 2px;
@@ -155,51 +178,100 @@
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
 
-  /* Theme D "Text on glass" (Variant 2, docs/design-system.md → "Theme D"). Shared values,
-     active only in D (styles in theme-d.css). Names match the Penpot mockup (frost.*). */
-  --frost-fill: rgba(255, 255, 255, 0.5);
-  --frost-edge: rgba(255, 255, 255, 0.75);
-  --frost-selected: rgba(255, 255, 255, 0.8);
-  --frost-menu: rgba(250, 250, 252, 0.94);
-  --frost-divider: rgba(89, 96, 105, 0.16);
-  --frost-track: rgba(89, 96, 105, 0.14);
-  --frost-card: 0 6px 20px 0 rgba(40, 50, 90, 0.08);
-  /* Without blur (older browser or "Reduce transparency") — denser fill */
-  --frost-fill-solid: rgba(255, 255, 255, 0.86);
-  /* On sky: white text, transparent circles and buttons */
-  --frost-on-sky: rgba(255, 255, 255, 0.18);
-  --frost-on-sky-edge: rgba(255, 255, 255, 0.35);
-  --frost-on-sky-ink: #ffffff;
-  --frost-on-sky-ink2: rgba(255, 255, 255, 0.7);
-  --frost-on-sky-solid: rgba(40, 50, 110, 0.72);
-  /* Sky: image, color above image, short transition near the filter's top edge */
+  /* ── Night Glass: 5-tier pure frosted crystal optics (docs/design-system.md) ── */
+  /* Sky layer: calmed cosmic charcoal-indigo aurora */
   --frost-sky-img: url("/frost-sky.webp");
-  --frost-sky-tint: #1d2a6e;
-  /* Full-background image variant: denser panel glass, stronger blur, outer and inner shadow */
-  --frost-full-fill: rgba(255, 255, 255, 0.52);
-  --frost-full-edge: rgba(255, 255, 255, 0.85);
-  --frost-full-glass: blur(30px) saturate(1.3);
-  --frost-full-card:
-    0 12px 24px 0 rgba(90, 80, 170, 0.2), inset 0 8px 16px 0 rgba(150, 140, 230, 0.15);
-  /* Pastel background under glass: blue → mint → peach */
-  --frost-bg:
-    radial-gradient(ellipse 80% 40% at 95% 30%, rgba(214, 226, 250, 0.85), transparent 70%),
-    radial-gradient(ellipse 75% 35% at 0% 25%, rgba(232, 224, 250, 0.8), transparent 70%),
-    radial-gradient(ellipse 80% 40% at 5% 60%, rgba(214, 242, 228, 0.85), transparent 70%),
-    radial-gradient(ellipse 80% 40% at 100% 78%, rgba(236, 244, 222, 0.8), transparent 70%),
-    radial-gradient(ellipse 85% 40% at 20% 100%, rgba(252, 226, 212, 0.9), transparent 70%),
-    linear-gradient(180deg, #f7f8fe, #f8fbfb 45%, #fdf9f7);
+  --frost-sky-tint: #0a0d1a;
+  --frost-sky-filter: brightness(0.62) saturate(0.72) contrast(1.12);
 
-  /* Projects (P5.8): cards, year strip, months — prototype CSS */
+  /* Hairlines, tracks, handles, specular crystal rim */
+  --frost-divider: rgba(255, 255, 255, 0.12);
+  --frost-track: rgba(255, 255, 255, 0.14);
+  --frost-grab: rgba(255, 255, 255, 0.24);
+  --frost-grab-on: rgba(255, 255, 255, 0.44);
+  --frost-done-fill: rgba(255, 255, 255, 0.22);
+  --frost-done-edge: rgba(255, 255, 255, 0.36);
+  --frost-rim: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.62),
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.56)
+  );
+  --frost-rim-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  --frost-specular-inset: inset 0 1px 0.5px rgba(255, 255, 255, 0.34);
+
+  /* Tier 1 — Sky & sky controls */
+  --frost-on-sky: rgba(255, 255, 255, 0.14);
+  --frost-on-sky-edge: rgba(255, 255, 255, 0.28);
+  --frost-on-sky-ink: #ffffff;
+  --frost-on-sky-ink2: rgba(232, 239, 255, 0.74);
+  --frost-sky-ctrl-blur: blur(16px) saturate(1.1);
+
+  /* Tier 2 — Sky tiles (Day summary & Balance pull-down, active Menu tiles) */
+  --frost-tile-fill: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.19),
+    rgba(255, 255, 255, 0.13) 52%,
+    rgba(255, 255, 255, 0.16)
+  );
+  --frost-tile-blur: blur(16px) saturate(1.15);
+  --frost-tile-sh: 0 8px 24px rgba(0, 0, 0, 0.22), var(--frost-specular-inset);
+  --frost-tile-soon: rgba(255, 255, 255, 0.05);
+  --frost-tile-soon-edge: rgba(255, 255, 255, 0.16);
+
+  /* Tier 3 — Main glass panel & in-panel controls */
+  --frost-panel-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.12));
+  --frost-panel-blur: blur(20px) saturate(1.12);
+  --frost-panel-top-edge: rgba(255, 255, 255, 0.34);
+  --frost-panel-edge: rgba(255, 255, 255, 0.18);
+  --frost-panel-sh: 0 -4px 28px rgba(0, 0, 0, 0.26), var(--frost-specular-inset);
+  --frost-ctrl-fill: rgba(255, 255, 255, 0.09);
+  --frost-ctrl-edge: rgba(255, 255, 255, 0.16);
+  --frost-drag-fill: rgba(26, 32, 52, 0.84);
+  --frost-bar-muted: rgba(255, 255, 255, 0.26);
+
+  /* Responsive panel geometry: edge-to-edge on phone viewports (<= 440 px) */
+  --panel-radius: var(--r-l) var(--r-l) 0 0;
+  --panel-side-border: 0px;
+  --panel-bottom-border: 0px;
+  --panel-margin-x: calc(-1 * var(--sp-8));
+  --panel-margin-bottom: 0px;
+
+  /* Tier 4 — Floating bottom dock & timer pill */
+  --frost-dock-fill: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.2)
+  );
+  --frost-dock-blur: blur(16px) saturate(1.25);
+  --frost-dock-sh: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0.5px rgba(255, 255, 255, 0.42);
+  --frost-timer-fill:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 65%), rgba(16, 20, 34, 0.52);
+
+  /* Tier 5 — Frosted sheets, pop-over menus, toast */
+  --frost-sheet-fill:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 36%), rgba(18, 22, 36, 0.72);
+  --frost-sheet-blur: blur(28px) saturate(1.15);
+  --frost-toast-fill: rgba(18, 22, 36, 0.88);
+
+  /* Opaque dark-slate fallbacks (@supports not backdrop-filter & prefers-reduced-transparency) */
+  --frost-fallback-panel: #1a2033;
+  --frost-fallback-chrome: #222940;
+
+  /* Projects (P5.8): cards, year strip, months */
   --yrbar-w: 34px;
   --yrbar-inset: 9px;
   --pcard-h: 152px;
   --pcard-h-sm: 150px;
   --pcard-side-top: 12px;
   --pcard-side-end: 14px;
-  --pcard-sh: var(--sh), 0 6px 14px -6px rgba(30, 40, 60, 0.25);
-  --pcard-drag-sh: 0 14px 34px rgba(20, 20, 40, 0.28);
-  --pcard-ink: #3e444d;
+  --pcard-sh: var(--sh), 0 6px 14px -6px rgba(0, 0, 0, 0.32);
+  --pcard-drag-sh: 0 16px 36px rgba(0, 0, 0, 0.45);
+  /* Pastel project cards without a cover photo keep dark ink for contrast on pastel gradients */
+  --pcard-ink: #2c323b;
+  --pcard-ink2: rgba(44, 50, 59, 0.72);
+  --pcard-ink3: rgba(44, 50, 59, 0.56);
   --pcard-shade: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.28),
@@ -225,126 +297,52 @@
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
-  /* Compact project card: cover on right, text on left on --card */
+  /* Compact project card: cover on right, text on left */
   --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
-  --pcard-compact-cover-wash: color-mix(in srgb, var(--card) 66%, transparent);
+  --pcard-compact-cover-wash: color-mix(in srgb, #1a2033 64%, transparent);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
-  /* Cover on project screen (P5.9): .pcard.pjcover height 180px */
   --pjcover-h: 180px;
   --pic-badge: 22px;
-  --months-fill: rgba(120, 128, 140, 0.18);
-  /* Match body (1.45): in prototype .months span has no line-height of its own (#258). */
+  --months-fill: rgba(255, 255, 255, 0.2);
   --months-line: 1.45;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
   --sw-sm-knob: 16px;
   --sw-sm-shift: 14px;
-  --dl-divider: rgba(18, 20, 22, 0.15);
+  --dl-divider: var(--frost-divider);
 
-  /* Task card on Today (P5.4): done ring, sphere dot, note shadow */
+  /* Task card on Today */
   --task-ring: var(--chk);
   --meta-dot: var(--sp-4);
-  --tnote-sh: 0 4px 10px -3px rgba(30, 40, 60, 0.12);
-  --task-note-sh: var(--sh), 0 4px 8px -3px rgba(30, 40, 60, 0.12);
+  --tnote-sh: none;
+  --task-note-sh: none;
 
-  /* Settings (P5.13): toggle and theme swatch — .toggle / .sw / .mini in prototype */
+  /* Settings toggle geometry */
   --sw-w: 46px;
   --sw-h: 28px;
   --sw-knob: 22px;
   --sw-inset: 3px;
   --sw-shift: 18px;
-  --sw-knob-sh: 0 1px 3px rgba(0, 0, 0, 0.2);
-  --theme-mini-h: 110px;
-  /* Task sheet (P5.5): hours/minutes inputs, sphere dot in chip */
+  --sw-knob-sh: 0 1px 3px rgba(0, 0, 0, 0.32);
+
+  /* Task sheet & sphere screen */
   --hm-w: 52px;
   --sphere-chip-dot: 10px;
-  /* Sphere screen (#5): gap between cells in the year heat map */
   --act-gap: 1px;
 }
 
-/* Themes: background, cards, surfaces. Default is B. */
-:root,
-[data-skin="B"] {
-  --note: #fbfbfc;
-  --bg: #f6f7f8;
-  --card: #ffffff;
-  --edge: transparent;
-  --soft: #eceff2;
-  --nav: rgba(255, 255, 255, 0.55);
-  /* Greys and shadow are per-theme (tinted by background color in C, #113) */
-  --ink2: #596069;
-  --ink3: #979ea7;
-  --ink4: #a7adb5;
-  --line: #b2b7be;
-  --chip: #e2e4e6;
-  --gray-soft: #f3f5f7;
-  --sel: #646b75;
-  --sel-strong: #535961;
-  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
-  /* Theme-specific detail tweaks (prototype: html[data-skin=B] .seg …, .sheet .task) */
-  --seg-on: var(--chip);
-  --sheet-task-bg: #fafafb;
-  --sheet-task-edge: transparent;
-  --sheet-task-sh: 0 3px 14px rgba(20, 20, 40, 0.11);
-}
-
-[data-skin="A"] {
-  --note: #f5f6f8;
-  --bg: #fbfbfc;
-  --card: #eef0f3;
-  --edge: transparent;
-  --soft: #e2e4e6;
-  --nav: rgba(255, 255, 255, 0.55);
-  --ink2: #596069;
-  --ink3: #979ea7;
-  --ink4: #a7adb5;
-  --line: #b2b7be;
-  --chip: #e2e4e6;
-  --gray-soft: #f3f5f7;
-  --sel: #646b75;
-  --sel-strong: #535961;
-  --sh: 0 4px 16px rgba(20, 20, 40, 0.05);
-  --seg-on: var(--card);
-  --sheet-task-bg: var(--card);
-  --sheet-task-edge: var(--edge);
-  --sheet-task-sh: var(--sh), var(--sh-lift);
-}
-
-/* C: greys and surfaces tinted with lilac-blue background (#113), 5% darker */
-[data-skin="C"] {
-  --note: #f2f3f9;
-  --bg:
-    radial-gradient(circle at 0% 0%, rgba(196, 170, 255, 0.3), transparent 80%),
-    radial-gradient(circle at 100% 100%, rgba(150, 220, 255, 0.3), transparent 80%),
-    linear-gradient(135deg, rgba(196, 170, 255, 0.12), rgba(150, 220, 255, 0.12)), #fafbfd;
-  --card: #fcfdfe;
-  --edge: #ffffff;
-  --soft: #dcdeeb;
-  --nav: rgba(255, 255, 255, 0.55);
-  --gray-soft: #e0e2ed;
-  --chip: #d2d5e6;
-  --ink2: #5b6080;
-  --ink3: #9a9fbe;
-  --ink4: #a9aec6;
-  --line: #b3b7cd;
-  --sel: #666b84;
-  --sel-strong: #545a72;
-  --sh: 0 1px 1px rgba(40, 60, 95, 0.08), 0 2px 8px rgba(40, 60, 95, 0.06);
-  --seg-on: var(--card);
-  --sheet-task-bg: #fafafb;
-  --sheet-task-edge: transparent;
-  --sheet-task-sh: 0 3px 14px rgba(20, 20, 40, 0.11);
-}
-
-/* D "Text on glass": greys and accents match B (they live in :root); background and glass change.
-   Remaining rules live in theme-d.css. */
-[data-skin="D"] {
-  --bg: var(--frost-bg);
-  --nav: var(--frost-fill);
-  --nav-line: var(--frost-edge);
-  --seg-on: var(--frost-selected);
+/* Desktop (> 440 px): float the glass panel cleanly over the full-viewport sky with rounded
+   corners on all sides and subtle breathing room. */
+@media (min-width: 441px) {
+  :root {
+    --panel-radius: var(--r-l);
+    --panel-side-border: 1px;
+    --panel-bottom-border: 1px;
+    --panel-margin-x: 0px;
+    --panel-margin-bottom: var(--sp-7);
+  }
 }
 
 /* iPhone, home-screen web app, sky under status-bar clock (#387): dvh and app window are shorter

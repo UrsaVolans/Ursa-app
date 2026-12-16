@@ -54,13 +54,16 @@ function ConsentPage() {
   const request = Route.useLoaderData();
   return (
     <main
-      data-skin="B"
-      className="grid min-h-screen place-items-center bg-app p-sp-9 font-login text-input text-ink"
+      data-slot="auth-screen"
+      className="grid min-h-screen place-items-center p-sp-9 font-login text-input text-ink"
     >
-      <div className="w-full max-w-login-width rounded-card bg-card px-sp-9 py-login-pad shadow-card">
+      <div
+        data-slot="auth-card"
+        className="w-full max-w-login-width rounded-card px-sp-9 py-login-pad"
+      >
         {request ? (
           <form method="post" action="/oauth/consent">
-            <h1 className="mt-0 mb-sp-6 text-login-title font-bold">
+            <h1 className="mt-0 mb-sp-6 text-login-title font-bold tracking-[-0.015em]">
               {request.client} wants to connect to Ursa
             </h1>
             {request.returnsTo ? (

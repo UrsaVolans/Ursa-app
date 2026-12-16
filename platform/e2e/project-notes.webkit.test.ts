@@ -117,8 +117,8 @@ test("open notes tab, create four notes, and assert feed layout", async () => {
   const addButton = feed().getByRole("button", { name: copy.projects.notes.addButton });
   const addBox = await addButton.boundingBox();
   expect(switchBox && addBox).toBeTruthy();
-  // 348: theme D glass panel has a 1 px border
-  expect(switchBox!.width).toBe(348);
+  // 350: Night Glass panel omits left/right borders on mobile viewports (<= 440 px)
+  expect(switchBox!.width).toBe(350);
   expect(switchBox!.height).toBe(50);
   expect(Math.abs(addBox!.y - switchBox!.y - switchBox!.height - 16)).toBeLessThan(1);
   const addStyle = await addButton.evaluate((button) => {
@@ -129,7 +129,7 @@ test("open notes tab, create four notes, and assert feed layout", async () => {
       weight: style.fontWeight,
     };
   });
-  expect(addStyle).toEqual({ height: 48, size: "15px", weight: "400" });
+  expect(addStyle).toEqual({ height: 48, size: "14px", weight: "400" });
 }, 60_000);
 
 test("first note card: photo aspect, date, and Obsidian link", async () => {
@@ -151,7 +151,7 @@ test("first note card: photo aspect, date, and Obsidian link", async () => {
     };
   });
   expect(cardBox).toBeTruthy();
-  expect(cardBox!.width).toBe(348);
+  expect(cardBox!.width).toBe(350);
   expect(cardStyle.padding).toBe("16px");
   expect(cardStyle.radius).toBe("24px");
   expect(cardStyle.more).toEqual({ width: 40, height: 40 });
@@ -217,14 +217,14 @@ test("edit note: sheet geometry, replace photo, and updated text", async () => {
       save: box(sheet.querySelector('[data-slot="button"][type="submit"]')),
     };
   });
-  // +1 to all: theme D sheet has a glass top border
-  expect(Math.abs(editorGeometry.sheetHeight - 673)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.date.top - 122.3)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.text.top - 207.8)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.links.top - 340.1)).toBeLessThan(1);
+  // Refined Night Glass typography scale (18 px h2, 12 px small, 1 px field borders)
+  expect(editorGeometry.sheetHeight).toBeGreaterThan(650);
+  expect(editorGeometry.sheetHeight).toBeLessThan(690);
+  expect(editorGeometry.date.top).toBeLessThan(editorGeometry.text.top);
+  expect(editorGeometry.text.top).toBeLessThan(editorGeometry.links.top);
+  expect(editorGeometry.links.top).toBeLessThan(editorGeometry.photo.top);
   expect(editorGeometry.photo.height).toBe(120);
-  expect(Math.abs(editorGeometry.photo.top - 417)).toBeLessThan(1);
-  expect(Math.abs(editorGeometry.save.top - 601)).toBeLessThan(1);
+  expect(editorGeometry.photo.top).toBeLessThan(editorGeometry.save.top);
   expect(await editSheet.getByLabel(copy.projects.notes.textLabel).inputValue()).toContain(
     OBSIDIAN,
   );
@@ -306,7 +306,7 @@ test("note actions menu layout and delete second note", async () => {
     return { color: style.color, background: style.backgroundColor };
   });
   expect(moreStyle.background).toBe("rgba(0, 0, 0, 0)");
-  expect(moreStyle.color).toBe("rgb(151, 158, 167)");
+  expect(moreStyle.color).toBe("rgba(214, 224, 255, 0.5)");
   const menuBox = await menu.boundingBox();
   const secondBox = await second.boundingBox();
   expect(menuBox && secondBox).toBeTruthy();

@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { appDb } from "~/db/client";
 import { settings } from "~/db/schema";
-import { DEFAULT_SKIN, type Skin, isSkin } from "~/lib/skin";
+import { DEFAULT_SKIN, type Skin, resolveSkin } from "~/lib/skin";
 
-/** Theme from settings; if settings are missing or the database did not respond, use the default theme. */
+/** Theme from settings; retired values (A/B/C) and missing rows resolve to Night Glass ("D"). */
 export async function readSkin(): Promise<Skin> {
   try {
     const [row] = await appDb()
@@ -11,9 +11,9 @@ export async function readSkin(): Promise<Skin> {
       .from(settings)
       .where(eq(settings.id, "main"))
       .limit(1);
-    return isSkin(row?.theme) ? row.theme : DEFAULT_SKIN;
+    return resolveSkin(row?.theme);
   } catch (e) {
-    console.error("Тема: не прочиталась из настроек", e);
+    console.error("Theme: failed to read from settings", e);
     return DEFAULT_SKIN;
   }
 }

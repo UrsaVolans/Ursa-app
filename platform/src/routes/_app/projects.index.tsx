@@ -71,7 +71,7 @@ function Projects() {
             <div data-slot="viewsw" role="group" aria-label="List view">
               <Round
                 aria-label="Large cards"
-                className="shadow-none aria-pressed:bg-ink"
+                className="shadow-none aria-pressed:bg-sel-strong aria-pressed:text-sel-ink"
                 aria-pressed={view === "big"}
                 onClick={() => setViewMode("big")}
               >
@@ -79,7 +79,7 @@ function Projects() {
               </Round>
               <Round
                 aria-label="Two-column grid"
-                className="shadow-none aria-pressed:bg-ink"
+                className="shadow-none aria-pressed:bg-sel-strong aria-pressed:text-sel-ink"
                 aria-pressed={view === "grid"}
                 onClick={() => setViewMode("grid")}
               >
