@@ -20,6 +20,7 @@ import {
   habitOnDay,
   habitPeriod,
   habitSlip,
+  habitSegmentFills,
   habitStep,
   habitStreak,
   habitValue,
@@ -80,6 +81,26 @@ describe("habits: step and mark", () => {
     expect(markPatch({ dir: "build", goal: 3 }, 5)).toEqual({ value: 5, slip: false });
     expect(markPatch({ dir: "quit", goal: 3 }, 3)).toEqual({ value: 3, slip: false });
     expect(markPatch({ dir: "quit", goal: 3 }, 4)).toEqual({ value: 4, slip: true });
+  });
+
+  test("segment fills follow step and daily goal", () => {
+    expect(habitSegmentFills({ kind: "yesno", goal: 1, step: null }, 1)).toBeNull();
+    expect(habitSegmentFills({ kind: "time", goal: 30, step: 15 }, 15)).toBeNull();
+    expect(habitSegmentFills({ kind: "count", goal: 3, step: 1 }, 0)).toEqual([0, 0, 0]);
+    expect(habitSegmentFills({ kind: "count", goal: 3, step: 1 }, 1)).toEqual([1, 0, 0]);
+    expect(habitSegmentFills({ kind: "count", goal: 3, step: 1 }, 2)).toEqual([1, 1, 0]);
+    expect(habitSegmentFills({ kind: "count", goal: 3, step: null }, 3)).toEqual([1, 1, 1]);
+    expect(habitSegmentFills({ kind: "count", goal: 3, step: 1 }, 4)).toEqual([1, 1, 1]);
+    expect(habitSegmentFills({ kind: "amount", goal: 2, step: 0.5 }, 0.5)).toEqual([1, 0, 0, 0]);
+    const tenths = habitSegmentFills({ kind: "amount", goal: 10, step: null }, 5);
+    expect(tenths).toHaveLength(12);
+    expect(tenths?.slice(0, 6)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(tenths?.slice(6).every((n) => n === 0)).toBe(true);
+    const capped = habitSegmentFills({ kind: "count", goal: 100, step: 1 }, 10);
+    expect(capped).toHaveLength(12);
+    expect(capped?.[0]).toBe(1);
+    expect(capped?.[1]).toBeGreaterThan(0);
+    expect(capped?.[1]).toBeLessThan(1);
   });
 });
 

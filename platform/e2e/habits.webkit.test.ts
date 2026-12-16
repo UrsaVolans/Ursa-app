@@ -9,6 +9,7 @@ const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const WATER_HABIT = "Dummy water e2e";
 const ZEN_HABIT = "Dummy zen e2e";
 const BALANCE_NAME = "Dummy pills e2e";
+const STEPS_HABIT = "Dummy steps e2e";
 
 let browser: Browser;
 let page: Page;
@@ -274,3 +275,78 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
   const real = errors.filter((e) => !e.includes("Hydration failed"));
   expect(real).toEqual([]);
 }, 45_000);
+
+test("count habit stepper, segments, and week mark (#443)", async () => {
+  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
+  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
+  const ed = page.locator('[data-slot="habit-ed"]');
+  await ed.waitFor();
+  await sheetSettled(ed);
+  await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(STEPS_HABIT);
+  await kindBtn(ed, copy.habits.kinds.count).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
+  await ed.waitFor({ state: "detached", timeout: 15_000 });
+
+  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: STEPS_HABIT });
+  await card.waitFor();
+  const count = card.locator('[data-slot="hcount"]');
+  expect(await count.textContent()).toMatch(copy.habits.card.progress("0", "3"));
+  const type = await count.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { weight: style.fontWeight, nums: style.fontVariantNumeric };
+  });
+  expect(type.weight).toBe("600");
+  expect(type.nums).toContain("tabular-nums");
+  expect(await card.locator('[data-slot="hsegs"] i').count()).toBe(3);
+  expect(await card.locator('[data-slot="hsegs"] b').count()).toBe(0);
+  expect(await card.locator('[data-slot="hday"].is-sel').count()).toBe(1);
+  expect(await card.locator('[data-slot="hday"].is-today').count()).toBe(1);
+  const minus = card.locator('[data-slot="hstep"] [data-slot="hminus"]');
+  const plus = card.locator('[data-slot="hplus"]');
+  expect(await minus.isDisabled()).toBe(true);
+
+  await plus.click();
+  await page.waitForFunction(
+    ({ name, expected }) =>
+      [...document.querySelectorAll('[data-slot="card"].habit-card')]
+        .find((el) => el.textContent?.includes(name))
+        ?.querySelector('[data-slot="hcount"]')
+        ?.textContent?.replace(/\s+/g, " ")
+        .includes(expected) === true,
+    { name: STEPS_HABIT, expected: copy.habits.card.progress("1", "3") },
+  );
+  expect(await card.locator('[data-slot="hsegs"] b').count()).toBe(1);
+  expect(await minus.isDisabled()).toBe(false);
+  const progressColor = await count.evaluate((el) => getComputedStyle(el).color);
+
+  await plus.click();
+  await plus.click();
+  await page.waitForFunction(
+    (name) =>
+      [...document.querySelectorAll('[data-slot="card"].habit-card')]
+        .find((el) => el.textContent?.includes(name))
+        ?.classList.contains("is-done") === true,
+    STEPS_HABIT,
+  );
+  expect(await count.textContent()).toMatch(copy.habits.card.progress("3", "3"));
+  const doneColor = await count.evaluate((el) => getComputedStyle(el).color);
+  expect(doneColor).not.toBe(progressColor);
+
+  await minus.click();
+  await page.waitForFunction(
+    ({ name, expected }) => {
+      const row = [...document.querySelectorAll('[data-slot="card"].habit-card')].find((el) =>
+        el.textContent?.includes(name),
+      );
+      return (
+        row?.classList.contains("is-done") === false &&
+        row
+          ?.querySelector('[data-slot="hcount"]')
+          ?.textContent?.replace(/\s+/g, " ")
+          .includes(expected) === true
+      );
+    },
+    { name: STEPS_HABIT, expected: copy.habits.card.progress("2", "3") },
+  );
+  expect(await card.locator('[data-slot="hsegs"] b').count()).toBe(2);
+}, 60_000);
