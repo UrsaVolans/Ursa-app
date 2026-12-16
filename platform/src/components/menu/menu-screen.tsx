@@ -1,4 +1,4 @@
-// "Меню" (Menu) screen (#332): 2×3 tile grid with header matching Projects / Spheres.
+// Menu screen (#332, #445): grouped module tiles floating directly over the Night Glass sky.
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
@@ -26,17 +26,59 @@ type MenuTile =
       soon: true;
     };
 
-const TILES: MenuTile[] = [
-  { id: "habits", label: "Habits", icon: { kind: "ui", name: "repeat" }, action: "habits" },
-  { id: "inbox", label: "Inbox", icon: { kind: "ui", name: "inbox" }, action: "inbox" },
-  { id: "purchases", label: "Purchases", icon: { kind: "pick", name: "cart" }, soon: true },
-  { id: "events", label: "Events", icon: { kind: "pick", name: "calendar" }, soon: true },
-  { id: "medicine", label: "Medicine", icon: { kind: "pick", name: "pill" }, soon: true },
-  { id: "diary", label: "Diary", icon: { kind: "ui", name: "diary" }, soon: true },
+type MenuGroup = {
+  id: string;
+  label?: string;
+  tiles: readonly MenuTile[];
+};
+
+const GROUPS: readonly MenuGroup[] = [
+  {
+    id: "active",
+    tiles: [
+      { id: "habits", label: "Habits", icon: { kind: "ui", name: "repeat" }, action: "habits" },
+      { id: "inbox", label: "Inbox", icon: { kind: "ui", name: "inbox" }, action: "inbox" },
+    ],
+  },
+  {
+    id: "mind-time",
+    label: "Mind & Time",
+    tiles: [
+      { id: "ideas", label: "Idea catcher", icon: { kind: "pick", name: "bulb" }, soon: true },
+      {
+        id: "events",
+        label: "Events & Trips",
+        icon: { kind: "pick", name: "calendar" },
+        soon: true,
+      },
+    ],
+  },
+  {
+    id: "money-stuff",
+    label: "Money & Stuff",
+    tiles: [
+      { id: "shopping", label: "Shopping", icon: { kind: "pick", name: "cart" }, soon: true },
+      {
+        id: "subscriptions",
+        label: "Subscriptions",
+        icon: { kind: "pick", name: "receipt" },
+        soon: true,
+      },
+    ],
+  },
+  {
+    id: "care-calm",
+    label: "Care & Calm",
+    tiles: [
+      { id: "medicine", label: "Medicine", icon: { kind: "pick", name: "pill" }, soon: true },
+      { id: "pets", label: "Pets", icon: { kind: "pick", name: "paw" }, soon: true },
+      { id: "breathing", label: "Breathing", icon: { kind: "pick", name: "waves" }, soon: true },
+    ],
+  },
 ];
 
 const TILE_LOOK =
-  "flex min-h-btn-xl flex-col items-center justify-center gap-sp-3 rounded-card border border-edge bg-card px-sp-8 py-sp-7 text-center shadow-lift";
+  "flex min-h-btn-xl flex-col items-center justify-center gap-sp-3 rounded-card border border-edge bg-card px-sp-6 py-sp-7 text-center shadow-lift";
 
 function TileIcon({ icon }: { icon: MenuIcon }) {
   if (icon.kind === "ui") return <Icon name={icon.name} size={28} stroke={1.8} />;
@@ -70,58 +112,81 @@ export function MenuScreen() {
         </div>
       </div>
 
-      <div data-slot="menu-grid" className="mt-sp-8 grid grid-cols-2 gap-sp-5">
-        {TILES.map((tile) => {
-          const body = (
-            <>
-              <TileIcon icon={tile.icon} />
-              <span className={"soon" in tile ? "text-ui font-bold" : "text-ui font-bold text-ink"}>
-                {tile.label}
-              </span>
-              {"soon" in tile ? <span className="text-small font-semibold">Soon</span> : null}
-            </>
-          );
-
-          if ("soon" in tile) {
-            return (
-              <Card
-                key={tile.id}
-                kind="task"
-                aria-disabled="true"
-                data-menu-tile={tile.id}
-                data-soon=""
-                className={cn(TILE_LOOK, "text-ink3")}
+      <div data-slot="menu-sections" className="mt-sp-4 flex flex-col gap-sp-8">
+        {GROUPS.map((group) => (
+          <div key={group.id} data-menu-group={group.id}>
+            {group.label ? (
+              <h2
+                data-slot="menu-group-label"
+                className="m-0 mb-sp-4 px-sp-2 text-tiny font-bold tracking-[0.08em] text-ink3 uppercase"
               >
-                {body}
-              </Card>
-            );
-          }
+                {group.label}
+              </h2>
+            ) : null}
 
-          if (tile.action === "habits") {
-            return (
-              <Link
-                key={tile.id}
-                to="/habits"
-                data-menu-tile={tile.id}
-                className={cn(TILE_LOOK, "text-ink no-underline")}
-              >
-                {body}
-              </Link>
-            );
-          }
+            <div data-slot="menu-grid" className="grid grid-cols-2 gap-sp-5">
+              {group.tiles.map((tile) => {
+                const body = (
+                  <>
+                    <TileIcon icon={tile.icon} />
+                    <span
+                      className={
+                        "soon" in tile
+                          ? "text-ui font-semibold text-ink3"
+                          : "text-ui font-bold text-ink"
+                      }
+                    >
+                      {tile.label}
+                    </span>
+                    {"soon" in tile ? (
+                      <span className="text-tiny font-semibold text-ink4">Soon</span>
+                    ) : null}
+                  </>
+                );
 
-          return (
-            <button
-              key={tile.id}
-              type="button"
-              data-menu-tile={tile.id}
-              className={cn(TILE_LOOK, "text-ink")}
-              onClick={() => setInboxOpen(true)}
-            >
-              {body}
-            </button>
-          );
-        })}
+                if ("soon" in tile) {
+                  return (
+                    <Card
+                      key={tile.id}
+                      kind="task"
+                      aria-disabled="true"
+                      data-menu-tile={tile.id}
+                      data-soon=""
+                      className={cn(TILE_LOOK, "cursor-default text-ink3")}
+                    >
+                      {body}
+                    </Card>
+                  );
+                }
+
+                if (tile.action === "habits") {
+                  return (
+                    <Link
+                      key={tile.id}
+                      to="/habits"
+                      data-menu-tile={tile.id}
+                      className={cn(TILE_LOOK, "text-ink no-underline")}
+                    >
+                      {body}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <button
+                    key={tile.id}
+                    type="button"
+                    data-menu-tile={tile.id}
+                    className={cn(TILE_LOOK, "text-ink")}
+                    onClick={() => setInboxOpen(true)}
+                  >
+                    {body}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       <InboxSheet

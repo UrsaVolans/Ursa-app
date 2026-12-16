@@ -63,7 +63,9 @@ export const Route = createFileRoute("/login")({
 
         const expected = configuredPassword();
         if (!expected) {
-          console.error("URSA_PASSWORD не задан или короче 10 символов — вход закрыт.");
+          console.error(
+            "URSA_PASSWORD is not set or shorter than 10 characters — sign-in is disabled.",
+          );
           return back("off", next);
         }
 
@@ -115,7 +117,7 @@ function LoginPage() {
           autoComplete="current-password"
           autoFocus
           required
-          className="w-full rounded-sm border border-login-line bg-login-field px-sp-7 py-login-field-pad text-ink outline-none [font:inherit] placeholder:text-ink3 focus:border-accent"
+          className="w-full rounded-sm border border-login-line bg-login-field px-sp-7 py-login-field-pad text-ink outline-none [font:inherit] placeholder:text-ink3 focus:border-accent focus:bg-field-focus"
         />
         <button
           type="submit"
