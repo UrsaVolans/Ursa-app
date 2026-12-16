@@ -86,8 +86,8 @@
   }
   [data-slot="nav"] a[aria-current="page"] {
     flex-grow: 1;
-    background: var(--chip);
-    color: var(--ink);
+    background: var(--seg-on);
+    color: var(--sel-ink);
   }
   [data-slot="nav"] a[aria-current="page"] span {
     max-width: var(--nav-label-w);
@@ -191,7 +191,8 @@
   [data-slot="top"] h1 {
     margin: 0;
     font-size: var(--fs-title);
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: var(--tracking-title);
     line-height: 1.1;
     flex: 1;
     display: flex;

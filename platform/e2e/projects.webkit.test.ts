@@ -204,8 +204,8 @@ test("compact project card view toggles via variant without breaking rows", asyn
       cardRight: el.getBoundingClientRect().right,
     };
   });
-  // 348: theme D glass panel has a 1 px border
-  expect(geometry.width).toBe(348);
+  // 350: Night Glass panel omits left/right borders on mobile viewports (<= 440 px)
+  expect(geometry.width).toBe(350);
   expect(geometry.titleRight).toBeLessThan(geometry.ringLeft);
   expect(geometry.countRight).toBeLessThanOrEqual(geometry.cardRight);
   const longGeometry = await card.evaluate((el, longTitle) => {

@@ -12,7 +12,6 @@ import {
   type UiIconName,
 } from "~/components/icons/paths";
 import { Pill } from "~/components/ui/button";
-import { type Skin, applySkin } from "~/lib/skin";
 
 const UI = Object.keys(UI_ICONS) as UiIconName[];
 const SPHERE = Object.keys(SPHERE_ICONS) as PickIconName[];
@@ -34,7 +33,7 @@ function Cell({ name, children }: { name: string; children: React.ReactNode }) {
   );
 }
 
-export function IconsDemo({ skin }: { skin: Skin }) {
+export function IconsDemo() {
   const [open, setOpen] = useState(false);
   const [icon, setIcon] = useState<PickIconName>("book");
 
@@ -97,14 +96,7 @@ export function IconsDemo({ skin }: { skin: Skin }) {
         <span className="grid size-btn-l place-items-center rounded-pill bg-soft">
           <PickIcon name={icon} size={26} />
         </span>
-        <Pill
-          onClick={() => {
-            applySkin(skin);
-            setOpen(true);
-          }}
-        >
-          Choose icon
-        </Pill>
+        <Pill onClick={() => setOpen(true)}>Choose icon</Pill>
       </div>
       <IconPick open={open} onOpenChange={setOpen} value={icon} onPick={setIcon} />
     </div>

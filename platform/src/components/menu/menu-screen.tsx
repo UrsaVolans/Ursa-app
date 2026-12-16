@@ -64,69 +64,64 @@ export function MenuScreen() {
 
   return (
     <section aria-label="Menu">
-      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in theme A */}
       <div data-slot="sky">
         <div data-slot="top">
           <h1>Menu</h1>
         </div>
       </div>
 
-      <div data-slot="panel">
-        <div data-slot="menu-grid" className="mt-sp-8 grid grid-cols-2 gap-sp-5">
-          {TILES.map((tile) => {
-            const body = (
-              <>
-                <TileIcon icon={tile.icon} />
-                <span
-                  className={"soon" in tile ? "text-ui font-bold" : "text-ui font-bold text-ink"}
-                >
-                  {tile.label}
-                </span>
-                {"soon" in tile ? <span className="text-small font-semibold">Soon</span> : null}
-              </>
-            );
+      <div data-slot="menu-grid" className="mt-sp-8 grid grid-cols-2 gap-sp-5">
+        {TILES.map((tile) => {
+          const body = (
+            <>
+              <TileIcon icon={tile.icon} />
+              <span className={"soon" in tile ? "text-ui font-bold" : "text-ui font-bold text-ink"}>
+                {tile.label}
+              </span>
+              {"soon" in tile ? <span className="text-small font-semibold">Soon</span> : null}
+            </>
+          );
 
-            if ("soon" in tile) {
-              return (
-                <Card
-                  key={tile.id}
-                  kind="task"
-                  aria-disabled="true"
-                  data-menu-tile={tile.id}
-                  data-soon=""
-                  className={cn(TILE_LOOK, "text-ink2")}
-                >
-                  {body}
-                </Card>
-              );
-            }
-
-            if (tile.action === "habits") {
-              return (
-                <Link
-                  key={tile.id}
-                  to="/habits"
-                  data-menu-tile={tile.id}
-                  className={cn(TILE_LOOK, "text-ink no-underline")}
-                >
-                  {body}
-                </Link>
-              );
-            }
-
+          if ("soon" in tile) {
             return (
-              <button
+              <Card
                 key={tile.id}
-                type="button"
+                kind="task"
+                aria-disabled="true"
                 data-menu-tile={tile.id}
-                className={TILE_LOOK}
-                onClick={() => setInboxOpen(true)}
+                data-soon=""
+                className={cn(TILE_LOOK, "text-ink3")}
               >
                 {body}
-              </button>
+              </Card>
             );
-          })}
-        </div>
+          }
+
+          if (tile.action === "habits") {
+            return (
+              <Link
+                key={tile.id}
+                to="/habits"
+                data-menu-tile={tile.id}
+                className={cn(TILE_LOOK, "text-ink no-underline")}
+              >
+                {body}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              data-menu-tile={tile.id}
+              className={cn(TILE_LOOK, "text-ink")}
+              onClick={() => setInboxOpen(true)}
+            >
+              {body}
+            </button>
+          );
+        })}
       </div>
 
       <InboxSheet

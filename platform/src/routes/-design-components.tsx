@@ -1,6 +1,4 @@
-// Component samples (P3.1) for the /design page across every theme.
-// Sheet, menu, and confirm open over the full page, so before opening,
-// the entire page switches temporarily to the theme of that block (without saving to settings).
+// Component samples (P3.1) for the /design page in Night Glass.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -20,7 +18,6 @@ import { Notice } from "~/components/ui/notice";
 import { Segmented } from "~/components/ui/segmented";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
-import { type Skin, applySkin } from "~/lib/skin";
 
 type Show = "all" | "tasks" | "habits";
 const SHOW: { value: Show; label: string }[] = [
@@ -37,12 +34,11 @@ const GROUPS = [
   { name: "Now and Later", icon: "modeNow" },
 ] as const;
 
-export function ComponentsDemo({ skin }: { skin: Skin }) {
+export function ComponentsDemo() {
   const [show, setShow] = useState<Show>("all");
   const [sheet, setSheet] = useState(false);
   const [group, setGroup] = useState<string>(GROUPS[0].name);
   const [pressed, setPressed] = useState(true);
-  const theme = () => applySkin(skin);
 
   return (
     <div className="flex flex-col gap-sp-6">
@@ -95,15 +91,8 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-sp-4">
-        <Pill
-          onClick={() => {
-            theme();
-            setSheet(true);
-          }}
-        >
-          Sheet
-        </Pill>
-        <Menu onOpenChange={(o) => o && theme()}>
+        <Pill onClick={() => setSheet(true)}>Sheet</Pill>
+        <Menu>
           <MenuTrigger asChild>
             <Pill>Menu</Pill>
           </MenuTrigger>
@@ -120,7 +109,6 @@ export function ComponentsDemo({ skin }: { skin: Skin }) {
         </Menu>
         <Pill
           onClick={async () => {
-            theme();
             const yes = await confirm({
               title: "Delete task?",
               text: "“Buy bread” will disappear from the list.",

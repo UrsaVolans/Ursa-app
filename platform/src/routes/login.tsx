@@ -94,19 +94,19 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { e, next } = Route.useSearch();
-  // Prototype login page has its own standalone look — always uses theme B colors regardless of active theme.
   return (
     <main
-      data-skin="B"
-      className="grid min-h-screen place-items-center bg-app p-sp-9 font-login text-input text-ink"
+      data-slot="auth-screen"
+      className="grid min-h-screen place-items-center p-sp-9 font-login text-input text-ink"
     >
       <form
         method="post"
         action={next ? `/login?${nextParam(next)}` : "/login"}
-        className="w-full max-w-login-width rounded-card bg-card px-sp-9 py-login-pad text-center shadow-card"
+        data-slot="auth-card"
+        className="w-full max-w-login-width rounded-card px-sp-9 py-login-pad text-center"
       >
         <img src="/icon-192.png?v=5" alt="" className="size-login-icon rounded-md" />
-        <h1 className="mt-sp-6 mb-sp-8 text-login-title font-bold">Ursa App</h1>
+        <h1 className="mt-sp-6 mb-sp-8 text-login-title font-bold tracking-[-0.015em]">Ursa App</h1>
         {e ? <p className="mt-0 mb-sp-6 text-body text-login-error">{MESSAGES[e]}</p> : null}
         <input
           type="password"
@@ -115,11 +115,11 @@ function LoginPage() {
           autoComplete="current-password"
           autoFocus
           required
-          className="w-full rounded-sm border border-login-line bg-login-field px-sp-7 py-login-field-pad outline-none [font:inherit] focus:border-accent"
+          className="w-full rounded-sm border border-login-line bg-login-field px-sp-7 py-login-field-pad text-ink outline-none [font:inherit] placeholder:text-ink3 focus:border-accent"
         />
         <button
           type="submit"
-          className="mt-sp-6 w-full rounded-sm bg-ink p-login-field-pad font-semibold text-white"
+          className="mt-sp-6 w-full rounded-sm bg-sel-strong p-login-field-pad font-semibold text-sel-ink"
         >
           Sign in
         </button>

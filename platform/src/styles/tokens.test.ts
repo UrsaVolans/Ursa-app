@@ -17,6 +17,28 @@ test("sphere colors in tokens.css match SPHERE_COLORS", () => {
   }
 });
 
+test("refined Night Glass typography scale and input >= 16px floor", () => {
+  const expected: Record<string, string> = {
+    display: "44px",
+    title: "24px",
+    h2: "18px",
+    h3: "16px",
+    input: "16px",
+    body: "14px",
+    ui: "13px",
+    small: "12px",
+    tiny: "11px",
+  };
+  for (const [name, size] of Object.entries(expected)) {
+    const match = tokens.match(new RegExp(`--fs-${name}\\s*:\\s*([^;]+);`));
+    expect(match?.[1]?.trim()).toBe(size);
+  }
+});
+
+test("legacy Theme A, B, and C skin blocks are retired from tokens.css", () => {
+  expect(tokens).not.toMatch(/\[data-skin="[ABC]"\]/);
+});
+
 // A color name must not collide with a text size name: otherwise text-input becomes a color.
 test("color names and text size names do not overlap", () => {
   const app = readFileSync(join(here, "app.css"), "utf8");

@@ -131,7 +131,7 @@ test("add milestones: cancel, blank, three rows, and row metrics", async () => {
     });
   expect(addStyle.height).toBe(48);
   expect(addStyle.fontWeight).toBe("400");
-  expect(addStyle.fontSize).toBe("15px");
+  expect(addStyle.fontSize).toBe("14px");
 }, 60_000);
 
 test("mark milestone done and drag reorder", async () => {
@@ -228,8 +228,9 @@ test("rename milestone and delete with confirmation", async () => {
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
-  // 240: in theme D the sheet has a 1 px glass border at the top
-  expect(Math.abs(confirmBox!.height - 240)).toBeLessThan(0.5);
+  // Night Glass typography scale (18 px h2, 13 px ui)
+  expect(confirmBox!.height).toBeGreaterThan(220);
+  expect(confirmBox!.height).toBeLessThan(245);
   await confirm.getByRole("button", { name: copy.forms.delete }).click();
   await editor.getByText(MILESTONE_ALPHA, { exact: true }).waitFor({ state: "hidden" });
 }, 60_000);

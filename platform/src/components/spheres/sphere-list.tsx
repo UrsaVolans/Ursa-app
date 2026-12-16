@@ -68,7 +68,7 @@ export function SphereList({
             >
               <Glow color={sp.color} icon={sp.icon} className="m-sp-2" />
               <span className="flex min-w-0 flex-1 flex-col gap-sp-1">
-                <b className="text-body font-bold">{sp.title || "Untitled"}</b>
+                <b className="text-body font-medium">{sp.title || "Untitled"}</b>
                 {/* Time and habits will populate once task/habit screens are connected; zeros match missing data */}
                 <small className="text-small text-ink2">0m · 0 tasks · 0 habits — this week</small>
               </span>

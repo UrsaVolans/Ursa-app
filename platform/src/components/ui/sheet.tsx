@@ -44,7 +44,7 @@ export function Sheet({
     >
       <div className="mb-sp-7 flex items-center gap-sp-5">
         <Dialog.Title asChild>
-          <h3 data-grab className="m-0 flex-1 text-h2 font-extrabold">
+          <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
             {title}
           </h3>
         </Dialog.Title>
@@ -111,7 +111,7 @@ export function SheetFrame({
             el?.focus();
           }}
           className={cn(
-            "fixed inset-x-0 bottom-[calc(-1*var(--screen-gap))] z-9 mx-auto max-h-sheet w-[min(var(--app-width),100%)] touch-pan-y overflow-auto overscroll-contain rounded-t-sheet bg-white px-sp-8 pt-sp-7 pb-[calc(env(safe-area-inset-bottom)+var(--sp-9)+var(--screen-gap))] outline-none transition-transform duration-320 ease-soft data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
+            "fixed inset-x-0 bottom-[calc(-1*var(--screen-gap))] z-9 mx-auto max-h-sheet w-[min(var(--app-width),100%)] touch-pan-y overflow-auto overscroll-contain rounded-t-sheet bg-card px-sp-8 pt-sp-7 pb-[calc(env(safe-area-inset-bottom)+var(--sp-9)+var(--screen-gap))] outline-none transition-transform duration-320 ease-soft data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
             className,
           )}
         >

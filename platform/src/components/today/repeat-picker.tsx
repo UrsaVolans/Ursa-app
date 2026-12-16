@@ -114,12 +114,12 @@ export function RepeatPicker({
   return (
     <div data-slot="repeat-ed">
       <div className="mb-sp-7 flex items-center gap-sp-5">
-        <h3 data-grab className="m-0 flex-1 text-h2 font-extrabold">
+        <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
           Repeat task
         </h3>
         <Button
           type="button"
-          className="min-h-btn-m w-auto bg-sel px-sp-7"
+          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
           onClick={() => onDone(rule ? cleanRule(rule) : null)}
         >
           Done
@@ -133,7 +133,7 @@ export function RepeatPicker({
             type="button"
             role="radio"
             aria-checked={preset === key}
-            className={cn(row, preset === key && "bg-sel text-white")}
+            className={cn(row, preset === key && "bg-sel text-sel-ink")}
             onClick={() => pick(key)}
           >
             <Icon name={PRESET_ICONS[key]} size={20} />
@@ -145,7 +145,7 @@ export function RepeatPicker({
           type="button"
           role="radio"
           aria-checked={custom}
-          className={cn(row, custom && "bg-sel text-white")}
+          className={cn(row, custom && "bg-sel text-sel-ink")}
           onClick={openCustom}
         >
           <Icon name="settings" size={20} />
@@ -187,7 +187,7 @@ export function RepeatPicker({
                     aria-pressed={weekdays.includes(i)}
                     className={cn(
                       "h-btn-m rounded-pill bg-gray-soft text-small font-semibold text-ink2",
-                      weekdays.includes(i) && "bg-sel text-white",
+                      weekdays.includes(i) && "bg-sel text-sel-ink",
                     )}
                     onClick={() => toggleWeekday(i)}
                   >

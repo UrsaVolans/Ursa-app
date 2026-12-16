@@ -117,8 +117,11 @@
   --color-line: var(--line);
   --color-chip: var(--chip);
   --color-gray-soft: var(--gray-soft);
+  --color-field-edge: var(--field-edge);
+  --color-field-focus: var(--field-focus);
   --color-sel: var(--sel);
   --color-sel-strong: var(--sel-strong);
+  --color-sel-ink: var(--sel-ink);
   --color-accent: var(--accent);
   --color-white: var(--white);
   --color-note: var(--note);
@@ -165,7 +168,7 @@
      in shadcn components we replace border-input / bg-input with border-line / bg-gray-soft. */
   --color-foreground: var(--ink);
   --color-primary: var(--sel-strong);
-  --color-primary-foreground: var(--white);
+  --color-primary-foreground: var(--sel-ink);
   --color-muted: var(--gray-soft);
   --color-muted-foreground: var(--ink3);
   --color-popover: var(--card);

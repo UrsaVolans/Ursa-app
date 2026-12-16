@@ -49,7 +49,7 @@ export function Toaster() {
       aria-live="polite"
       data-slot="toast"
       className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+var(--toast-lift))] z-11 mx-auto w-fit max-w-[calc(100%-var(--sp-8)*2)] rounded-md bg-ink px-sp-7 py-sp-6 text-center text-ui text-white transition-all duration-250",
+        "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+var(--toast-lift))] z-11 mx-auto w-fit max-w-[calc(100%-var(--sp-8)*2)] rounded-pill px-sp-7 py-sp-6 text-center text-ui text-ink transition-all duration-250",
         s.on ? "opacity-100" : "translate-y-sp-8 opacity-0",
       )}
     >
@@ -59,7 +59,7 @@ export function Toaster() {
           type="button"
           data-slot="toast-action"
           tabIndex={s.on ? 0 : -1}
-          className={cn("ml-sp-6 font-bold text-white underline", s.on && "pointer-events-auto")}
+          className={cn("ml-sp-6 font-bold text-ink underline", s.on && "pointer-events-auto")}
           onClick={runAction}
         >
           {s.action.label}

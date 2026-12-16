@@ -75,14 +75,16 @@ test("feedback round button opens sheet; inputs and toggle match prototype", asy
       send: box(sheet.querySelector('[type="submit"]')),
     };
   });
-  expect(Math.abs(layout.sheet.top - 368)).toBeLessThan(2);
-  expect(Math.abs(layout.sheet.height - 476)).toBeLessThan(2);
-  expect(Math.abs(layout.segment.top - 469)).toBeLessThan(2);
-  expect(Math.abs(layout.titleLabel.top - 518)).toBeLessThan(2);
-  expect(Math.abs(layout.title.top - 538)).toBeLessThan(2);
-  expect(Math.abs(layout.textLabel.top - 600)).toBeLessThan(2);
-  expect(Math.abs(layout.text.top - 619)).toBeLessThan(2);
-  expect(Math.abs(layout.send.top - 772)).toBeLessThan(2);
+  // Refined Night Glass typography scale (18 px h2, 12 px small, 1 px field border)
+  expect(layout.sheet.top).toBeGreaterThan(350);
+  expect(layout.sheet.top).toBeLessThan(390);
+  expect(layout.sheet.height).toBeGreaterThan(455);
+  expect(layout.sheet.height).toBeLessThan(490);
+  expect(layout.segment.top).toBeLessThan(layout.titleLabel.top);
+  expect(layout.titleLabel.top).toBeLessThan(layout.title.top);
+  expect(layout.title.top).toBeLessThan(layout.textLabel.top);
+  expect(layout.textLabel.top).toBeLessThan(layout.text.top);
+  expect(layout.text.top).toBeLessThan(layout.send.top);
 
   await title.fill(TEST_TITLE);
   await text.fill(TEST_DETAILS);

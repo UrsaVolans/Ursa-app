@@ -78,8 +78,8 @@ test("open project from list: 180px cover, vision, next step", async () => {
     const s = getComputedStyle(el);
     return { bg: s.backgroundColor, fs: s.fontSize, radius: s.borderRadius };
   });
-  // --chip in theme B: #e2e4e6; --fs-tiny: 11px; --r-xs: 10px
-  expect(chipStyle.bg).toBe("rgb(226, 228, 230)");
+  // --chip in Night Glass: rgba(255, 255, 255, 0.14); --fs-tiny: 11px; --r-xs: 10px
+  expect(chipStyle.bg).toBe("rgba(255, 255, 255, 0.14)");
   expect(chipStyle.fs).toBe("11px");
   expect(chipStyle.radius).toBe("10px");
 
@@ -97,14 +97,14 @@ test("open project from list: 180px cover, vision, next step", async () => {
 type StatusKey = "done" | "frozen" | "closed" | "cancelled";
 
 const PRESSED: Record<StatusKey, { bg: string; color: string }> = {
-  // #e5f5ea / #2f9e5b
-  done: { bg: "rgb(229, 245, 234)", color: "rgb(47, 158, 91)" },
-  // #e8f0fd / #3e7be0
-  frozen: { bg: "rgb(232, 240, 253)", color: "rgb(62, 123, 224)" },
-  // theme B: chip #e2e4e6 / ink2 #596069 (#76)
-  closed: { bg: "rgb(226, 228, 230)", color: "rgb(89, 96, 105)" },
-  // #fcebea / #c2453a
-  cancelled: { bg: "rgb(252, 235, 234)", color: "rgb(194, 69, 58)" },
+  // Night Glass --st-done-bg / --st-done
+  done: { bg: "rgba(93, 224, 150, 0.15)", color: "rgb(93, 224, 150)" },
+  // Night Glass --st-frozen-bg / --st-frozen
+  frozen: { bg: "rgba(123, 178, 250, 0.15)", color: "rgb(123, 178, 250)" },
+  // Night Glass --chip / --ink2 (#76)
+  closed: { bg: "rgba(255, 255, 255, 0.14)", color: "rgba(232, 239, 255, 0.74)" },
+  // Night Glass --st-cancelled-bg / --late
+  cancelled: { bg: "rgba(255, 133, 122, 0.15)", color: "rgb(255, 133, 122)" },
 };
 
 async function pressedColors(key: StatusKey) {

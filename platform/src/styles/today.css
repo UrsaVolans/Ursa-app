@@ -47,7 +47,7 @@
   }
   :is([data-slot="days"], [data-slot="cal"]) .day b {
     font-size: var(--fs-body);
-    font-weight: 800;
+    font-weight: 700;
   }
   :is([data-slot="days"], [data-slot="cal"]) .day small {
     font-size: var(--fs-tiny);
@@ -58,7 +58,7 @@
   }
   :is([data-slot="days"], [data-slot="cal"]) .day.today {
     background: var(--sel-strong);
-    color: var(--white);
+    color: var(--sel-ink);
   }
 
   /* Underline under selected day — inside padding so overflow does not clip it (#20) */
@@ -107,7 +107,7 @@
     margin: 0;
     font-size: var(--fs-ui);
     letter-spacing: 0.04em;
-    font-weight: 800;
+    font-weight: 700;
     flex: 1;
     min-width: 0;
   }
@@ -174,15 +174,16 @@
     flex: none;
     display: grid;
     place-items: center;
-    color: var(--white);
+    color: var(--ink);
   }
   [data-slot="twrap"].done [data-slot="ring"] {
-    background: var(--ink3);
-    border-color: var(--ink3);
+    background: var(--frost-done-fill);
+    border-color: var(--frost-done-edge);
   }
   [data-slot="tt"] {
     display: block;
     font-size: var(--fs-body);
+    font-weight: 500;
   }
   [data-slot="twrap"].done [data-slot="tt"] {
     text-decoration: line-through;
@@ -427,6 +428,7 @@
     padding: var(--sp-4) var(--sp-7);
     text-align: left;
     font-size: var(--fs-body);
+    font-weight: 500;
     color: var(--ink);
     cursor: pointer;
   }
@@ -474,12 +476,13 @@
   }
   [data-slot="hm"] {
     width: var(--hm-w);
-    border: 0;
+    border: 1px solid var(--field-edge);
     background: var(--gray-soft);
     border-radius: var(--r-xs);
     padding: var(--sp-4);
     font: inherit;
     font-size: var(--fs-input);
+    color: var(--ink);
     text-align: center;
   }
   [data-slot="sphere-dot"] {

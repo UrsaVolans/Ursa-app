@@ -85,7 +85,8 @@
   [data-slot="cal-month"] h2 {
     margin: 0 0 var(--sp-5);
     font-size: var(--fs-h2);
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: var(--tracking-title);
     line-height: 1.1;
   }
 

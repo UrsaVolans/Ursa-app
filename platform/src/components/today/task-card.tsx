@@ -154,7 +154,7 @@ function NoteButton({ text }: { text: string }) {
           sideOffset={0}
           data-slot="tnote-pop"
           aria-label="Note"
-          className="z-10 mt-sp-3 w-menu-w-s rounded-md bg-white p-sp-6 shadow-pop outline-none"
+          className="glass-pop z-10 mt-sp-3 w-menu-w-s rounded-md p-sp-6 outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           <NoteText text={text} inline />
