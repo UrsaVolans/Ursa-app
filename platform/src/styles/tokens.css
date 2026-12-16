@@ -266,6 +266,9 @@
   /* Projects (P5.8): cards, year strip, months */
   --yrbar-w: 34px;
   --yrbar-inset: 9px;
+  /* Sky height on the Today, Projects and Spheres tabs: the glass panel starts at the same line on
+     all three (title row + Projects year and month strips, the tallest of the three). */
+  --sky-tab-h: 154px;
   --pcard-h: 152px;
   --pcard-h-sm: 150px;
   --pcard-side-top: 12px;
@@ -303,7 +306,7 @@
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
   /* Compact project card: cover on right, text on left */
   --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
-  --pcard-compact-cover-wash: color-mix(in srgb, #1a2033 64%, transparent);
+  --pcard-compact-cover-wash: color-mix(in srgb, #1a2033 52%, transparent);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
