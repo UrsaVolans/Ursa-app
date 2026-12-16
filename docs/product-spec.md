@@ -129,7 +129,7 @@ Two weeks of living without the previous task tool, with no desire to go back.
 
 - No paid-tier limitations.
 - Icons are ready-made or generated; none are drawn by hand.
-- Themes are switchable in settings; all three "Today" themes are kept.
+- Theme D ("Night Glass", smoked-crystal frosted glass over the night sky) is the sole active visual design; legacy opaque Themes A–C are retired, with a paired daytime light-glass theme planned later on the same semantic token layer (2026-12-15).
 - Start with a basic version while leaving room to grow.
 - Unfinished tasks move to tomorrow automatically in the evening; after a week of postponements they move to "Someday" on their own, because a weekly review and planning happens anyway.
 

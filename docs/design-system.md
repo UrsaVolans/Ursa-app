@@ -28,23 +28,25 @@ The base token values originate from the prototype (verified against git history
 
 Tailwind's style reset (preflight) is **not enabled**: the prototype had none, so browser margins of headings and paragraphs stay as they were there.
 
-## Text
+## Text (refined 2026-12-15, migrated in #441)
+
+Optical scale calibrated for Manrope on 390 px screens and dark glass (keeping `input` at `16 px` to prevent iOS Safari zoom and `tiny` at `11 px` for legibility):
 
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
-| `text-display` | `--fs-display` | 50 | the large day-total number |
-| `text-title` | `--fs-title` | 28 | screen title (month, Projects, Spheres) |
-| `text-h2` | `--fs-h2` | 20 | sheet and dialog titles, years |
-| `text-h3` | `--fs-h3` | 18 | project name, card titles |
+| `text-display` | `--fs-display` | 44 | the large day-total number |
+| `text-title` | `--fs-title` | 24 | screen title (month, Projects, Spheres, Menu) |
+| `text-h2` | `--fs-h2` | 18 | sheet and dialog titles, years, project screen title |
+| `text-h3` | `--fs-h3` | 16 | project card titles, section card titles |
 | `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
-| `text-body` | `--fs-body` | 15 | tasks, "Add…", main text |
-| `text-ui` | `--fs-ui` | 14 | buttons, chips, part-of-day headings, switches; the default size |
-| `text-small` | `--fs-small` | 13 | captions, banners, secondary text |
+| `text-body` | `--fs-body` | 14 | tasks, habits, spheres, "Add…", main text |
+| `text-ui` | `--fs-ui` | 13 | buttons, chips, part-of-day headings, switches, bottom bar; the default size |
+| `text-small` | `--fs-small` | 12 | captions, notices, secondary text |
 | `text-tiny` | `--fs-tiny` | 11 | weekdays, time, small labels |
 
 Exception: the digit inside the deadline ring has its own size, otherwise it does not fit (added by the project screen).
 
-Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-semibold` 600 · `font-bold` 700 · `font-extrabold` 800.
+Weights: `font-light` 300 (the day-total number) · `font-normal` 400 · `font-medium` 500 (row titles) · `font-semibold` 600 · `font-bold` 700 (screen & part-of-day titles, with `-0.015em` tracking on screen/card titles to counter light-on-dark halation).
 
 The font is Manrope (`font-sans`, the default everywhere). It ships inside the application (the package `@fontsource-variable/manrope`), with no requests to external font services.
 
@@ -140,53 +142,54 @@ Grays and accents are computed **per theme**. In theme C they are tinted with th
 
 The color of a sphere, project or habit itself is **data** (the `color` field in the database), not styling, so it may be set with `style={{ color: sphere.color }}`.
 
-### Themes
+### Theme (single active design: Night Glass, 2026-12-15)
 
-| | `note` | background (`bg-app`) | `card` | `edge` | `soft` |
-| --- | --- | --- | --- | --- | --- |
-| A | `#F5F6F8` | `#FBFBFC` | `#EEF0F3` | none | `#E2E4E6` |
-| B (disabled; D is built on it) | `#FBFBFC` | `#F6F7F8` | `#FFFFFF` | none | `#ECEFF2` |
-| C (disabled) | `#F2F3F9` | lilac-blue gradient | `#FCFDFE` | `#FFFFFF` | `#DCDEEB` |
-| D "Text on glass" (default) | as B | night sky under glass (without a panel: `--frost-bg`) | as B | none | as B |
+**Theme D ("Night Glass")** is the **sole active design** of the application. Legacy opaque Themes A, B, and C are retired (owner decision of 2026-12-15) and are removed from Settings and stylesheets during the `#441` migration. All surfaces and inks remain defined through semantic glass tokens (`data-skin="D"` / `:root`) so a paired daytime **Light Glass** theme can be added later by swapping only the token palette and sky image — without carrying legacy card-mode overrides.
 
-- The screen background is the utility `bg-app` (in theme C a gradient, not a color).
-- The theme is the `data-skin` attribute on `<html>`. The server reads it from settings (`settings.theme`) and serves the page already in the right theme, so nothing flickers on load. To switch on the fly use `applySkin("A")`; to persist the choice use the Settings screen (P5.13).
-- Settings offers only A and D (owner decision of 2026-12-13). A saved B or C is shown as D.
-- `data-skin` can be set on any block, and that theme applies inside it (this is how the `/design` page works).
-- The sign-in page is always in theme B colors, as in the prototype.
-- Two theme-specific detail adjustments from the prototype are tokens: in theme B the selected segment is `chip` (`--seg-on`); in themes B and C a task card inside a sheet is `#FAFAFB` with a stronger shadow (`--sheet-task-*`).
-- Grays and the shadow (`ink2`…`sel-strong`, `--sh`) are written in every theme, so a block with `data-skin` shows its own theme even if the page uses another.
+### Theme D "Night Glass" (updated 2026-12-15)
 
-### Theme D "Text on glass" (Variant 2, 2026-12-13)
+Theme D pairs the calmed night aurora sky (`public/frost-sky.webp`, fallback `#0A0D1A`) with **clean smoked-crystal frosted glass** surfaces and a dedicated light-on-dark glass ink scale. This replaces the earlier light-frost Variant 2 (2026-12-13) and retires legacy Themes A–C.
 
-The mock-up is the Penpot file "Ursa - start screen", page Today, frames "Variant 2" (the grid reference is "Variant 2 · drag + menu"). Grays, accents and sizes are as in B; the background and surfaces change. Styles are in `src/styles/theme-d.css`, with no flags: this is the default theme.
+> **Migration note:** `src/styles/tokens.css`, `src/styles/theme-d.css`, and Settings currently still retain legacy Theme A/B/C tokens and the earlier Variant 2 light-frost values until `#441` completes the migration to Night Glass as the sole theme.
 
-- **Sky** is the picture `public/frost-sky.webp` behind the whole screen on every screen with a panel (the `::before` layer of `data-slot="app"`, `position: fixed`). `[data-slot="sky"]` (header and day strip) lies directly on it: text and circles are white and transparent.
-- **Where:** Today, Projects, Spheres, All habits, and the project, sphere and habit screens. On the project screen the panel is `pjbody` with the attribute `data-panel`. Diary is not touched.
-- **Panel** is `[data-slot="panel"]`: a single glass `--frost-full-*` (white 62%, blur 30 px, shadow outside and inside) across the full screen width, with the `--r-l` radius only at the top, down to the bottom of the screen. Inner padding is 12 at the top and 8 on the sides; the filter and part-of-day headings are inset another 12 (text edge 20 from the screen).
-- **Inside the panel** white cards and tiles turn into light glass themselves: the panel redefines `--card`, `--edge`, `--sh`, `--gray-soft`, `--seg-on` and `--note` to `--frost-*`.
-- **Rows:** tasks, habits and spheres on the panel have no cards: padding 10 × 12 and a thin divider `--frost-divider` starting at the row text. A row being dragged is dense glass `--frost-selected` with the shadow `--pop-sh`.
-- **Dense glass** `--frost-menu`, with blur, is used for the "…" menu (`data-slot="menu"`), sheets and confirmations (`data-slot="sheet"`). In a sheet, fields and chips are `--frost-selected` (lighter than the backdrop), and so is the task card inside a sheet. The toast is a dark pill `sel-strong`.
-- **Classes for new parts:** `.glass` is light glass on the panel (summary tiles, buttons); `.glass-pop` is dense glass on top (menus, pop-overs, the timer pill).
-- **Blur** is used only on large parts (the panel, the bottom bar, buttons on the sky, dense glass), with `-webkit-backdrop-filter` for iPhone (written **before** the standard `backdrop-filter`: otherwise the build drops the standard one and glass does not blur in Chrome). Rows have no blur, so a long list and dragging do not lag. Without `backdrop-filter`, and with "Reduce transparency", a dense fill `--frost-fill-solid` is used.
+#### 5-tier frosted glass elevation ladder
 
-| Variable | Value | Where |
+Avoid nested card-in-card borders ("Russian-doll" framing). Theme D uses **clean smoked-crystal frosted glass** — translucent **white frost (`white 12–24%`) without dark navy pigment**, so glass surfaces gently *lighten* the dark sky into luminous silver-slate rather than sinking into it. Pair crisp optical blur (`blur(16–20 px) saturate(1.12–1.25)`) with a **razor-thin `1 px` directional beveled white specular rim** (`mask-composite` gradient border + crisp `inset 0 1px 0.5px`). Avoid heavy dark-blue tints and avoid large blurry white top inner-shadow bands ("cloudy pillows"). Calm `frost-sky.webp` slightly (`brightness(0.62) saturate(0.72) contrast(1.12)`) so bright cobalt deepens into cosmic charcoal-indigo while emerald and violet aurora still glow softly through the glass.
+
+1. **Sky & sky controls (`[data-slot="sky"]`):** sits directly over the full-screen fixed aurora image (`::before` on `data-slot="app"`). White text (`#FFFFFF`), translucent white-frost round buttons (`white 14%`, `blur(16 px) saturate(1.1)`, `1 px` specular rim). An ambient, non-interactive **shooting star layer** (`pointer-events: none`, clipped strictly to the upper dark sky band behind UI chrome) occasionally glides a single faint pearl-white streak across the top sky at randomized intervals (`~18–45 s`), positions, and shallow angles — matching the quiet shooting star from Spheres Stars and completely disabled under `prefers-reduced-motion: reduce`.
+2. **Sky tiles (Day summary pull-down, Balance wheel & Stars pull-down):** pure translucent white frost (`linear-gradient(160deg, white 19%, white 13%, white 16%)`, `blur(16 px) saturate(1.15)`, `1 px` directional crystal rim, crisp `inset 0 1px 0.5px`) directly over the sky — never opaque Theme-B white cards.
+3. **Main panel (`[data-slot="panel"]`, `[data-panel]`):** a single full-width white-frost sheet (`linear-gradient(180deg, white 17%, white 12%)`, `blur(20 px) saturate(1.12)`, `1 px` top specular rim `inset 0 1px 0.5px`). On phone widths, omit left and right borders to avoid bright vertical edge seams; on wide desktop viewports (`> 440 px`), float the panel cleanly with rounded corners on all sides.
+   - **Inside the panel:** tasks, habits and spheres are borderless rows separated by hairline dividers (`white 12–13%`) aligned with the row text. A subtle translucent container (`white 9%`) is reserved for the "Now" focus group and standalone card grids (Projects, Menu). Dragged rows lift into denser frosted glass with `--pop-sh`.
+4. **Floating dock & timer pill (`[data-slot="nav"]`, timer pill):** bright crystal frost (`linear-gradient(160deg, white 24%, white 15%, white 20%)`, `blur(16 px) saturate(1.25)`, `1 px` directional crystal rim, elevated shadow) for the bottom bar; slightly denser smoked crystal (`rgba(16, 20, 34, 0.52)` with `white 16%` sheen) for the active timer pill so running controls read instantly over scrolling rows. Selected dock tab and active segmented pill use crisp luminous white (`rgba(255, 255, 255, 0.94)`) with dark ink (`#111827`).
+5. **Sheets & pop-overs (`[data-slot="sheet"]`, `[data-slot="menu"]`):** smoked frosted glass (`rgba(18, 22, 36, 0.72)` with `white 10%` top sheen, `blur(28 px) saturate(1.15)`, `1 px` top specular rim) — translucent enough that the aurora glows subtly through open sheets while keeping form text razor-sharp. Input fields and unselected chips use subtly lifted surfaces (`white 8%` with `1 px` border `white 14%`).
+
+#### Calibrated glass tokens (Night Glass)
+
+| Semantic role | Target value (Night Glass) | Where |
 | --- | --- | --- |
-| `--frost-fill` | white 50% | light glass on the panel, the bottom bar |
-| `--frost-edge` | white 75% | 1 px outline of glass |
-| `--frost-selected` | white 80% | selected segment, the section "drop" in the bottom bar, a row being dragged |
-| `--frost-menu` | `#FAFAFC` 94% | dense glass: menus, pop-overs, the timer pill |
-| `--frost-divider` | `#596069` 16% | row dividers, the line in a menu |
-| `--frost-track` | `#596069` 14% | the habit week, the ring track, empty bars |
-| `--frost-card` | 0 6 20 `#283C5A` 8% | glass shadow |
-| `--frost-fill-solid` | white 86% | glass without blur |
-| `--frost-on-sky`, `--frost-on-sky-edge` | white 18%, 35% | circles and buttons on the sky |
-| `--frost-on-sky-ink`, `--frost-on-sky-ink2` | white, white 70% | text on the sky |
-| `--frost-on-sky-solid` | dark blue 72% | buttons on the sky without blur |
-| `--frost-sky-img`, `--frost-sky-tint` | image, `#1D2A6E` | the sky, and its color while the image loads |
-| `--frost-bg` | pastel blue → mint → peach | background under glass |
+| Primary / secondary ink | `#F4F7FF` · `rgba(232, 239, 255, 0.74)` | titles, main text, active controls |
+| Muted / quietest ink | `rgba(214, 224, 255, 0.50)` · `rgba(205, 218, 255, 0.34)` | captions, counts, completed times, chevrons |
+| Line / checkbox stroke | `rgba(220, 232, 255, 0.30)` | empty checkboxes, dashed "Add…" circle |
+| Hairline divider / track | `rgba(255, 255, 255, 0.12)` · `rgba(255, 255, 255, 0.14)` | row dividers, inactive progress tracks |
+| Sky background / fallback | `url("/frost-sky.webp")` (`brightness(0.62) saturate(0.72) contrast(1.12)`) · `#0A0D1A` | full-screen sky layer and iOS status-bar tint |
+| Sky controls | `rgba(255, 255, 255, 0.14)` · `blur(16 px) saturate(1.1)` | header round buttons, past day circles, sky pills |
+| Sky tiles (pull-down) | `linear-gradient(160deg, white 19%, white 13%, white 16%)` · `blur(16 px) saturate(1.15)` | day summary tiles, Stars constellation & wheel |
+| Main panel | `linear-gradient(180deg, white 17%, white 12%)` · `blur(20 px) saturate(1.12)` | `[data-slot="panel"]`, `[data-panel]`, calendar scroll |
+| Controls on panel | `rgba(255, 255, 255, 0.09)` · border `rgba(255, 255, 255, 0.16)` | filter pill, inbox, `+`, habit `− \| +` stepper |
+| Selected pill / tab | `rgba(255, 255, 255, 0.94)` with `#111827` ink | active filter, active bottom-bar tab, primary sheet button |
+| Bottom bar / timer pill | `white 24%→15%→20%` (`blur 16 px`) · `rgba(16, 20, 34, 0.52)` + `white 16%` | floating dock and active timer pill |
+| Sheet / menu | `rgba(18, 22, 36, 0.72)` + `white 10%` (`blur 28 px`) · fields `white 8%` | bottom sheets, confirmations, pop-over menus |
+| Specular crystal rim | `1 px` `mask-composite` gradient (`white 62% → 14% → 56%`) + `inset 0 1px 0.5px` | sky tiles, bottom dock, sheets, panel top edge |
+| Fallback (no blur / reduce transparency) | `#1A2033` (panel/tiles) · `#222940` (dock/sheets/sky buttons) | `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce` |
 
-The glass blur is the existing `--nav-glass` (24 px). Menu shadows are `--pop-sh`, the bottom bar's `--nav-sh`.
+#### Component rules & performance in Theme D
+
+- **Where:** Today, Projects, Spheres, All habits, Menu, and detail screens (project, sphere, habit); Diary and Sign-in follow the same sky-and-glass framing when updated.
+- **Blur budget:** apply `backdrop-filter` only on large chrome surfaces (main panel, sky tiles, sky buttons, bottom bar, timer pill, sheets/menus), always writing `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari. Individual rows have no blur so long lists and dragging stay smooth.
+- **Tasks & notes:** borderless rows with hairline dividers; task note sits inline beneath the title; running timer shows a compact pulsing dot + elapsed time badge on the row, while Pause and quick-complete (`✓`) live in the floating timer pill.
+- **Habits:** colored 22 px circular icon with a subtle matching glow (no card outline); segmented progress bar and compact paired `− | +` glass stepper pill for count/quantity habits.
+- **Spheres:** glowing icon (`--glow-*`), hairline row dividers, and a quiet right chevron (`›`).
+- **Menu "soon" tiles:** recessed low-contrast glass (`white 5%`, thin dashed border `white 16%`, no shadow).
 
 ## Components (P3.1)
 
@@ -228,6 +231,7 @@ New components come from shadcn/ui (`components.json`, folder `src/components/ui
 
 ## When to use what (summary)
 
-- A task card and a habit card share one base; a habit is distinguished by an **outline in the habit's color** (decision of 2026-11-30).
+- A task and a habit share one borderless row base; a habit is distinguished by a **colored circular icon with a subtle glow plus a progress track/segments** (without a card border, 2026-12-15).
+- List items stay flat with hairline dividers; framed frosted containers are reserved for sky tiles, project cards, menu tiles, and the "Now" focus group.
 - A pill is an action with text; a round button is an action with an icon.
 - A sheet is for settings and editing; a pop-over is for a short action in place.
