@@ -45,7 +45,7 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 | `src/routes/_app/habits.$habitId.tsx` | Habit page (11.4): streak, "N of M days", heat map, settings under "…" |
 | `src/routes/_app/spheres.index.tsx` | Spheres and first run |
 | `src/routes/_app/spheres.$sphereId.tsx` | Sphere screen (#5): header, vision, activity, projects by year; editing under "…" |
-| `src/routes/_app/menu.tsx` | Menu (#332): title and a 2×3 grid of tiles (habits, inbox, "soon") |
+| `src/routes/_app/menu.tsx` | Menu (#332): title and grouped tiles (habits, inbox, "Idea or bug", "soon") |
 | `src/routes/_app/diary.tsx` | Diary: year strip, feed of entries (#158); there is no bottom-bar tab, it opens by address |
 | `src/routes/login.tsx`, `logout.tsx` | Sign in and sign out |
 | `src/routes/mcp.ts`, `oauth.consent.tsx` | Agent access (MCP, OAuth) and the consent page |
@@ -59,8 +59,8 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 | `src/components/menu/` | Menu (#332): section tiles (`menu-screen`) |
 | `src/components/diary/` | Diary: feed of days, day card with a heart, entry sheet |
 | `src/components/settings/` | Settings sheet, "Agents" section |
-| `src/components/feedback/` | "Idea or bug" sheet |
-| `src/components/shell/` | Bottom bar (the Menu tab replaced Diary, #332), pull-down (everywhere except Today and Diary), timer with a floating pill (`timer`, logic in `lib/timer.ts`) |
+| `src/components/feedback/` | "Idea or bug" sheet (opened from its Menu tile, #494) |
+| `src/components/shell/` | Bottom bar (the Menu tab replaced Diary, #332), quick-add round button and sheet (`quick-add-sheet`: task to Inbox or note for today, #494; logic in `lib/quick-add`), pull-down (everywhere except Today and Diary), timer with a floating pill (`timer`, logic in `lib/timer.ts`) |
 | `src/components/icons/` | Icons (`paths.ts`; new ones from Lucide in `lucide.ts`, #95), the `Icon` component, the icon picker |
 | `src/lib/` | Logic without UI; every file has a test next to it (`*.test.ts`): `dates`; `today-board` (parts of the day, groupings, total); `task-sheet`; `task-save` (task-sheet writes: "Done", editing a series, rescheduling); `habits` (plus streak and heat-map cells); `heat-view`; `projects` (statuses, deadline); `milestones`; `spheres`; `autoshift`; `inbox`; `day-plan` (dots above days); `day-logs` (day notes); `calendar` (months, Monday-first grid); `links`; `format`; `snapshot`; `agent-view` / `agent-access`; `balance` (sphere balance: active day, shares, rhythm); `sphere-activity` (periods and "N of M days" on the sphere screen); `diary` (feed and prompts); `row-info` (Today row captions: "carried over N×", streak); `variants` (disputed design variants, "Variant 2", switchable on a device from Settings); `day-summary` (day summary: streak, week, sheet spring, deciding whether a gesture belongs to the sheet or to scrolling, edge auto-scroll); `sphere-wheel` (balance wheel and weekly stars) |
 | `src/data/` | Data layer: `collections.ts`, `use-data.ts`, server functions `*-fns.ts`, assembly of Today (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |

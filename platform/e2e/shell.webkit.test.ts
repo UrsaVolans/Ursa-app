@@ -39,7 +39,7 @@ test("Today opens after login", async () => {
 
   expect(await h1()).toBe(MONTHS[Number(today().slice(5, 7)) - 1]);
   expect(await current()).toBe(copy.nav.today);
-  expect(await page.getByRole("button", { name: copy.nav.feedbackButton }).count()).toBe(1);
+  expect(await page.getByRole("button", { name: copy.nav.quickAddButton }).count()).toBe(1);
   // First render has no enter animation (#86)
   expect(await page.locator('[data-slot="view"][data-enter]').count()).toBe(0);
   // Page does not overflow iPhone width: no horizontal scroll

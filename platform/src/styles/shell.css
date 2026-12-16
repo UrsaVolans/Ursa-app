@@ -1,5 +1,5 @@
 /* App shell (P5.1) — 1:1 with the prototype:
-   .app column, .navdock bottom bar, "Idea or bug", section enter transition, pull-down.
+   .app column, .navdock bottom bar, quick-add button, section enter transition, pull-down.
    Values use tokens only (tokens.css). */
 @layer components {
   /* Centered phone-width column; theme background lives on body, covering the whole viewport */
@@ -31,7 +31,7 @@
 
   /* Frosted glass: bottom bar and round button beside it */
   [data-slot="nav"],
-  [data-slot="feedback-launch"] {
+  [data-slot="quick-launch"] {
     display: flex;
     gap: var(--sp-3);
     padding: var(--sp-3);
@@ -97,8 +97,8 @@
     transition-delay: 0s, 0.12s, 0s, 0s;
   }
 
-  /* Separate round "Idea or bug" button beside the bar (#11) */
-  [data-slot="feedback-launch"] {
+  /* Separate round quick-add button beside the bar (#11, #494) */
+  [data-slot="quick-launch"] {
     height: 100%;
     aspect-ratio: 1;
     flex: none;
@@ -106,7 +106,7 @@
     place-items: center;
     color: var(--ink2);
   }
-  [data-slot="feedback-launch"] svg {
+  [data-slot="quick-launch"] svg {
     pointer-events: none;
   }
 

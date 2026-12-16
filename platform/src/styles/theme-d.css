@@ -9,7 +9,7 @@
    2. Sky tiles ([data-slot="sum-tile"], active [data-menu-tile]) — pure white-frost crystal tiles;
    3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
-   4. Floating dock ([data-slot="nav"], [data-slot="feedback-launch"]) & timer pill — bright
+   4. Floating dock ([data-slot="nav"], [data-slot="quick-launch"]) & timer pill — bright
       crystal frost above scrolling rows; crisp white active tab & filter pill with dark ink;
    5. Frosted sheets & menus ([data-slot="sheet"], [data-slot="menu"], .glass-pop) — smoked
       glass with lifted crisp form fields.
@@ -525,7 +525,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 
 /* ── Tier 4: Floating bottom dock & timer pill ─────────────────────────── */
 [data-slot="nav"],
-[data-slot="feedback-launch"] {
+[data-slot="quick-launch"] {
   position: relative;
   background: var(--frost-dock-fill);
   border: 0;
@@ -534,7 +534,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   backdrop-filter: var(--frost-dock-blur);
 }
 [data-slot="nav"]::before,
-[data-slot="feedback-launch"]::before {
+[data-slot="quick-launch"]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -652,7 +652,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   }
   :is(
     [data-slot="nav"],
-    [data-slot="feedback-launch"],
+    [data-slot="quick-launch"],
     [data-slot="timer-pill"],
     [data-slot="sheet"],
     [data-slot="menu"],
@@ -680,7 +680,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   }
   :is(
     [data-slot="nav"],
-    [data-slot="feedback-launch"],
+    [data-slot="quick-launch"],
     [data-slot="timer-pill"],
     [data-slot="sheet"],
     [data-slot="menu"],

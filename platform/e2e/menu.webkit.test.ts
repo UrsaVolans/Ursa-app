@@ -28,7 +28,7 @@ test("Menu tab: grouped tiles over sky, recessed soon tiles, and navigation to h
   expect(await page.locator('[data-slot="panel"]').count()).toBe(0);
 
   // 2 active + 7 upcoming modules across grouped sections; retired Diary tile is absent
-  expect(await page.locator("[data-menu-tile]").count()).toBe(9);
+  expect(await page.locator("[data-menu-tile]").count()).toBe(10);
   expect(await page.locator("[data-menu-tile][data-soon]").count()).toBe(7);
   expect(await page.locator('[data-menu-tile="diary"]').count()).toBe(0);
 
