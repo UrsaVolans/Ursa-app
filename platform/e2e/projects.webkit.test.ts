@@ -24,6 +24,7 @@ beforeAll(async () => {
   });
 
   await signIn(page);
+  await page.evaluate(() => localStorage.setItem("lifeapp.projectsHint", "1"));
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();

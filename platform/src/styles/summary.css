@@ -201,41 +201,39 @@
     stroke: var(--sel-strong);
     stroke-linecap: round;
   }
-  [data-slot="sum-dots"] {
+  /* Seven circular day orbs (Mon…Sun). Calm uses the quiet fill. */
+  [data-slot="sum-orbs"] {
     display: flex;
     gap: var(--sp-2);
   }
-  [data-slot="sum-dots"] i {
+  [data-slot="sum-orbs"] span {
+    display: flex;
     flex: 1;
-    height: var(--sp-2);
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  [data-slot="sum-orbs"] i {
+    width: var(--sp-8);
+    height: var(--sp-8);
     border-radius: var(--r-pill);
     background: var(--frost-track);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
-  [data-slot="sum-dots"] i.on {
+  [data-slot="sum-orbs"] [data-on] i {
     background: var(--sel-strong);
   }
-  [data-slot="sum-bars"] {
-    display: flex;
-    height: var(--btn-m);
-    align-items: flex-end;
-    gap: var(--sp-2);
+  [data-slot="sum-orbs"] [data-sel] i {
+    box-shadow: inset 0 0 0 2px var(--ink);
   }
-  [data-slot="sum-bars"] i {
-    flex: 1;
-    min-height: var(--sp-1);
-    border-radius: var(--sp-1);
-    background: var(--frost-bar-muted);
+  [data-slot="sum-orbs"][data-quiet] [data-on] i {
+    background: var(--frost-done-edge);
   }
-  [data-slot="sum-bars"] i.on {
-    background: var(--sel-strong);
+  [data-slot="sum-orbs"][data-quiet] [data-sel] i {
+    box-shadow: inset 0 0 0 1px var(--ink2);
   }
-  [data-slot="sum-wd"] {
-    display: flex;
-    gap: var(--sp-2);
-  }
-  [data-slot="sum-wd"] span {
-    flex: 1;
-    text-align: center;
+  [data-slot="sum-orbs"] small {
     font-size: var(--fs-tiny);
     color: var(--ink3);
   }
@@ -310,6 +308,52 @@
   [data-slot="sum-photo-copy"] small {
     font-size: var(--fs-tiny);
     color: var(--ink3);
+  }
+
+  /* Calm editorial: large time (nearest type token to 36px is --fs-display) and a thin dual ring. */
+  [data-slot="sum-calm"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-5);
+  }
+  [data-slot="sum-calm-copy"] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  [data-slot="sum-tile"] [data-slot="sum-calm-time"] {
+    font-size: var(--fs-display);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="sum-dual"] {
+    flex: none;
+    width: var(--btn-l);
+    height: var(--btn-l);
+    transform: rotate(-90deg);
+  }
+  [data-slot="sum-dual"] circle {
+    fill: none;
+    stroke-width: var(--sp-1);
+    stroke: var(--frost-track);
+  }
+  [data-slot="sum-dual"] circle[data-on] {
+    stroke: var(--ink2);
+    stroke-linecap: round;
+  }
+  /* Hairline sphere-time ribbon. 3.5px maps to --sp-2 (4px), the nearest token. */
+  [data-slot="sum-ribbon"] {
+    display: flex;
+    gap: 1px;
+    height: var(--sp-2);
+  }
+  [data-slot="sum-ribbon"] i {
+    min-width: var(--sp-1);
+    border-radius: var(--r-pill);
   }
 }
 

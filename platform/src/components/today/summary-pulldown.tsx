@@ -154,7 +154,7 @@ export function SummaryPulldown({
     [apply],
   );
 
-  // Cap summary height to available space above the bottom bar so filter stays visible; taller content scrolls
+  // Cap summary height to the space above the bottom bar so the filter stays visible. Content is clipped, not scrolled.
   useEffect(() => {
     const scroll = scrollRef.current;
     const inner = innerRef.current;
