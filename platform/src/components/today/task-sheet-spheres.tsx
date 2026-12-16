@@ -23,6 +23,8 @@ export function SpheresBlock({
   onToggle,
   onShowAll,
   onCollapse,
+  labelClassName = "mb-sp-5 mt-sp-3 text-small text-ink2",
+  emptyText = "No spheres yet — task goes to Inbox",
 }: {
   /** Spheres displayed in order. */
   visible: readonly string[];
@@ -31,15 +33,19 @@ export function SpheresBlock({
   liveIds: readonly string[];
   /** Compact sphere row. */
   shown: ReadonlySet<string>;
-  /** Expanded to show all spheres ("ещё…"). */
+  /** Expanded to show all spheres ("more…"). */
   allOpen: boolean;
   onToggle: (id: string) => void;
   onShowAll: () => void;
   onCollapse: () => void;
+  /** Optional class override for the section heading (e.g. Habit sheet proximity spacing). */
+  labelClassName?: string;
+  /** Empty-state message when no spheres exist. */
+  emptyText?: string;
 }) {
   return (
     <>
-      <p className="mb-sp-5 mt-sp-3 text-small text-ink2">Spheres</p>
+      <p className={labelClassName}>Spheres</p>
       <div data-slot="chips" className="flex flex-wrap gap-sp-4">
         {visible.map((id) => {
           const sp = sphereById.get(id)!;
@@ -81,9 +87,7 @@ export function SpheresBlock({
             collapse
           </button>
         ) : null}
-        {!liveIds.length ? (
-          <p className="m-0 text-small text-ink2">No spheres yet — task goes to Inbox</p>
-        ) : null}
+        {!liveIds.length ? <p className="m-0 text-small text-ink2">{emptyText}</p> : null}
       </div>
     </>
   );

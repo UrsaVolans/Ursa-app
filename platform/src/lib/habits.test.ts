@@ -24,6 +24,7 @@ import {
   habitStreak,
   habitValue,
   habitWeek,
+  habitWeekdaysSummary,
   habitWeekPeriod,
   heatPercent,
   heatYearWeeks,
@@ -229,6 +230,15 @@ describe("habits: archive and All habits (11.3)", () => {
     expect(habitDaysText([4, 3, 2, 1, 0])).toBe("weekdays");
     expect(habitDaysText([6, 5])).toBe("weekends");
     expect(habitDaysText([0, 2, 4])).toBe("Mon, Wed, Fri");
+  });
+
+  test("habitWeekdaysSummary", () => {
+    expect(habitWeekdaysSummary([0, 1, 2, 3, 4, 5, 6])).toBe("Every day");
+    expect(habitWeekdaysSummary(new Set([0, 1, 2, 3, 4]))).toBe("Weekdays");
+    expect(habitWeekdaysSummary([5, 6])).toBe("Weekends");
+    expect(habitWeekdaysSummary([0, 2, 4])).toBe("3 d/wk");
+    expect(habitWeekdaysSummary([1])).toBe("1 d/wk");
+    expect(habitWeekdaysSummary([])).toBe("None");
   });
 
   test("habitGoalText and habitPlanText", () => {
