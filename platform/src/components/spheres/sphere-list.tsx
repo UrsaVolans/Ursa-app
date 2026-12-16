@@ -1,7 +1,7 @@
 // Sphere cards list — matches renderSpheres() in prototype: glow, long-press reorder.
 // Tapping a card opens the sphere screen (#5).
 import { useRef } from "react";
-import { Glow } from "~/components/icons/icon";
+import { Glow, Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -12,11 +12,14 @@ import { useLongPressReorder } from "./use-long-press-reorder";
 
 export function SphereList({
   spheres,
+  lines,
   onOpen,
   onNew,
   onOpenOnboard,
 }: {
   spheres: Row<"spheres">[];
+  /** Period caption per sphere: time · done tasks · habits. */
+  lines: ReadonlyMap<string, string>;
   onOpen: (id: string) => void;
   onNew: () => void;
   onOpenOnboard: () => void;
@@ -69,9 +72,17 @@ export function SphereList({
               <Glow color={sp.color} icon={sp.icon} className="m-sp-2" />
               <span className="flex min-w-0 flex-1 flex-col gap-sp-1">
                 <b className="text-body font-medium">{sp.title || "Untitled"}</b>
-                {/* Time and habits will populate once task/habit screens are connected; zeros match missing data */}
-                <small className="text-small text-ink2">0m · 0 tasks · 0 habits — this week</small>
+                <small className="text-small text-ink2">
+                  {lines.get(sp.id) ?? "0m · 0 tasks · 0 habits"}
+                </small>
               </span>
+              <Icon
+                name="chevronDown"
+                size={16}
+                stroke={2}
+                data-slot="sphere-chevron"
+                className="-rotate-90 text-ink3"
+              />
             </button>
           </Card>
         ))}

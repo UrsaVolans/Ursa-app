@@ -31,11 +31,30 @@ afterAll(async () => {
 
 const dash = () => page.getByRole("region", { name: copy.spheres.dash.regionLabel });
 
+test("closed horizon keeps week and month, and each sphere row has a chevron", async () => {
+  await page.getByRole("button", { name: copy.spheres.dash.previousPeriod }).waitFor();
+  const period = page.getByRole("group", { name: copy.spheres.dash.periodGroup });
+  expect(
+    await period.getByRole("button", { name: copy.spheres.dash.week }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  await page.locator('[data-slot="sphere-hairline"]').waitFor();
+  await page.locator('[data-slot="sphere-total"]').waitFor();
+  expect(await page.locator('[data-slot="sphere-chevron"]').count()).toBeGreaterThan(0);
+  await period.getByRole("button", { name: copy.spheres.dash.month }).click();
+  expect(
+    await period
+      .getByRole("button", { name: copy.spheres.dash.month })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+  await period.getByRole("button", { name: copy.spheres.dash.week }).click();
+}, 30_000);
+
 test("handle opens wheel: one sector per sphere", async () => {
   await page.getByRole("button", { name: copy.spheres.dash.showWheel }).click();
   await dash().waitFor();
   expect(await dash().locator('[data-slot="wheel-hit"]').count()).toBeGreaterThan(0);
-  await dash().getByText(copy.spheres.dash.strongestHeading).waitFor();
+  await dash().getByText(copy.spheres.dash.brightestHeading).waitFor();
+  await dash().getByText(copy.spheres.dash.quietestHeading).waitFor();
   // Tap sector — selected sphere label
   await dash().locator('[data-slot="wheel-hit"]').first().click();
   expect(await dash().locator('[data-slot="wheel-picked"]').textContent()).toMatch(

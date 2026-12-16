@@ -4,6 +4,7 @@ import { CloudNotice } from "~/components/cloud-notice";
 import { OnboardSheet } from "~/components/spheres/onboard";
 import { SphereDash } from "~/components/spheres/sphere-dash";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
+import { SphereHorizon, useSphereSky } from "~/components/spheres/sphere-horizon";
 import { SphereList } from "~/components/spheres/sphere-list";
 import { SpherePulldown } from "~/components/spheres/sphere-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_app/spheres/")({
 function Spheres() {
   const { data } = useCollection("spheres");
   const spheres = data ?? [];
+  const sky = useSphereSky(spheres);
   const [edit, setEdit] = useState<SphereEditTarget>(null);
   const [onboard, setOnboard] = useState(false);
   const navigate = useNavigate();
@@ -35,14 +37,34 @@ function Spheres() {
         <div data-slot="top">
           <h1>Spheres</h1>
         </div>
+        <SphereHorizon
+          kind={sky.kind}
+          label={sky.label}
+          canNext={sky.canNext}
+          minutes={sky.minutes}
+          bands={sky.bands}
+          onKind={sky.setKind}
+          onShift={sky.shift}
+        />
       </div>
       <SpherePulldown
         dash={
-          spheres.some((s) => !s.deletedAt && !s.archived) ? <SphereDash spheres={spheres} /> : null
+          spheres.some((s) => !s.deletedAt && !s.archived) ? (
+            <SphereDash
+              rows={sky.rows}
+              previous={sky.previous}
+              totalDays={sky.totalDays}
+              periodFrom={sky.range.from}
+              today={sky.today}
+              data={sky.data}
+              kind={sky.kind}
+            />
+          ) : null
         }
       >
         <SphereList
           spheres={spheres}
+          lines={sky.lines}
           onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
           onNew={() => setEdit("new")}
           onOpenOnboard={() => setOnboard(true)}

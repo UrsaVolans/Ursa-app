@@ -172,15 +172,17 @@ body {
   margin-bottom: var(--sp-7);
 }
 
-/* Segmented control sitting directly over the sky (Spheres Wheel / Stars pull-down) */
-[data-slot="sphere-dash"] [data-slot="segmented"] {
+/* Segmented control sitting directly over the sky (Spheres horizon and Wheel / Stars) */
+:is([data-slot="sphere-dash"], [data-slot="sphere-horizon"]) [data-slot="segmented"] {
   background: var(--frost-on-sky);
   border: 1px solid var(--frost-on-sky-edge);
   box-shadow: var(--frost-specular-inset);
   -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
   backdrop-filter: var(--frost-sky-ctrl-blur);
 }
-[data-slot="sphere-dash"] [data-slot="segmented"] [aria-pressed="true"] {
+:is([data-slot="sphere-dash"], [data-slot="sphere-horizon"])
+  [data-slot="segmented"]
+  [aria-pressed="true"] {
   background: var(--seg-on);
   color: var(--sel-ink);
   box-shadow: var(--sh);
@@ -661,7 +663,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   ),
   [data-slot="sky"] [data-slot="round"],
   [data-slot="sky"] [data-slot="months"],
-  [data-slot="sphere-dash"] [data-slot="segmented"] {
+  :is([data-slot="sphere-dash"], [data-slot="sphere-horizon"]) [data-slot="segmented"],
+  [data-slot="sphere-total"] {
     background: var(--frost-fallback-chrome);
   }
 }
@@ -688,7 +691,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   ),
   [data-slot="sky"] [data-slot="round"],
   [data-slot="sky"] [data-slot="months"],
-  [data-slot="sphere-dash"] [data-slot="segmented"] {
+  :is([data-slot="sphere-dash"], [data-slot="sphere-horizon"]) [data-slot="segmented"],
+  [data-slot="sphere-total"] {
     background: var(--frost-fallback-chrome);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
