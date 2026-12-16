@@ -1,6 +1,6 @@
-// Task and timed-habit timer (Variant 2): ▶ in row, floating pill above bottom bar on all screens,
-// pause / stop controls. Stopping logs minutes to time_entries for tasks or day check-ins for habits;
-// reaching a habit's daily goal records minutes and notifies automatically.
+// Task and timed-habit timer: ▶ in idle row collapses to a compact pulsing dot + elapsed time
+// badge while active; Pause/Resume, Stop & save, and quick-complete (✓) live in the floating
+// pill above the bottom bar across all screens.
 // State persists in localStorage (lib/timer.ts) across navigation and reloads.
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -10,10 +10,13 @@ import { toast } from "~/components/ui/toast";
 import { setTaskSpent } from "~/data/today-data";
 import { dayTimeQuery } from "~/data/use-today-board";
 import { collectionQuery, useRecords } from "~/data/use-data";
+import { today } from "~/lib/dates";
 import { fmtMin } from "~/lib/format";
 import { habitMarkId, markPatch } from "~/lib/habits";
+import { spentAfter } from "~/lib/task-save";
 import {
   clockText,
+  completeTimedTaskPatch,
   elapsedMs,
   leftMs,
   minutesToRecord,
@@ -100,41 +103,53 @@ function useRecorder() {
   const qc = useQueryClient();
   const marks = useRecords("habitMarks");
 
-  return async (s: TimerState, ms: number, quiet = false) => {
+  return async (
+    s: TimerState,
+    ms: number,
+    quiet = false,
+  ): Promise<{ ok: boolean; min: number }> => {
     const min = minutesToRecord(ms);
     if (!min) {
       if (!quiet) toast("Under 5 seconds — not recorded");
-      return;
+      return { ok: true, min: 0 };
     }
     try {
       if (s.kind === "task") {
-        const entries = await qc.fetchQuery(dayTimeQuery(s.day));
+        const entries = await qc.fetchQuery({ ...dayTimeQuery(s.day), staleTime: 0 });
         const cur = entries.find((e) => e.taskId === s.id && !e.deletedAt)?.minutes ?? 0;
         await setTaskSpent({
-          data: { taskId: s.id, day: s.day, minutes: Math.min(24 * 60, cur + min) },
+          data: { taskId: s.id, day: s.day, minutes: spentAfter(cur, min) },
         });
-        await qc.invalidateQueries({ queryKey: dayTimeQuery(s.day).queryKey });
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: dayTimeQuery(s.day).queryKey }),
+          qc.invalidateQueries({ queryKey: ["time-range"] }),
+          qc.invalidateQueries({ queryKey: ["project-time"] }),
+        ]);
       } else {
         const [habits, list] = await Promise.all([
           qc.fetchQuery(collectionQuery("habits")),
           qc.fetchQuery(collectionQuery("habitMarks")),
         ]);
         const h = habits.find((x) => x.id === s.id);
-        if (!h) return;
+        if (!h) return { ok: false, min: 0 };
         const id = habitMarkId(s.id, s.day);
         const cur = list.find((m) => m.id === id && !m.deletedAt)?.value ?? 0;
         marks.save({ id, habitId: s.id, day: s.day, ...markPatch(h, cur + min) });
       }
       if (!quiet) toast(`${s.title || "Timer"}: logged +${fmtMin(min)}`);
+      return { ok: true, min };
     } catch (e) {
       console.error(e);
       toast("Could not log timer time");
+      return { ok: false, min: 0 };
     }
   };
 }
 
 /** Timer actions shared between row buttons and floating pill. */
 export function useTimerControls() {
+  const qc = useQueryClient();
+  const tasks = useRecords("tasks");
   const record = useRecorder();
   const stop = async () => {
     const s = state;
@@ -162,6 +177,35 @@ export function useTimerControls() {
       setState(state.runningSince === null ? resumeTimer(state, now) : pauseTimer(state, now));
     },
     stop,
+    /** Quick-complete from floating pill: stop timer, log elapsed minutes, and mark task done. */
+    complete: async () => {
+      const s = state;
+      if (!s || s.kind !== "task") return;
+      const ms = elapsedMs(s, Date.now());
+      setState(null);
+      const recorded = await record(s, ms, true);
+      try {
+        const list = await qc.fetchQuery(collectionQuery("tasks"));
+        const task = list.find((t) => t.id === s.id && !t.deletedAt);
+        if (task) {
+          const patch = completeTimedTaskPatch(task, s.day, today(), new Date());
+          if (patch) {
+            if (!tasks.cloud.ok) {
+              tasks.save({ id: task.id, ...patch });
+              return;
+            }
+            tasks.save({ id: task.id, ...patch });
+          }
+        }
+        const name = s.title || "Task";
+        if (recorded.ok) {
+          toast(recorded.min > 0 ? `${name}: done · +${fmtMin(recorded.min)}` : `${name}: done`);
+        }
+      } catch (e) {
+        console.error(e);
+        toast("Could not complete task");
+      }
+    },
     /** Habit goal reached: record exact remaining minutes to target and notify. */
     finish: async (s: TimerState) => {
       setState(null);
@@ -202,25 +246,37 @@ function notifyGoal(s: TimerState) {
 
 // ── Row button ──
 
-/** ▶ trigger on open tasks and timed habits; shows elapsed clock and pause when active. */
+/** ▶ trigger on open tasks and timed habits; renders a quiet compact glowing badge when active. */
 export function RowTimerButton({ item, className }: { item: TimerItem; className?: string }) {
   const s = useTimer();
   const { toggle } = useTimerControls();
   const mine = !!s && s.kind === item.kind && s.id === item.id;
   const running = mine && s.runningSince !== null;
   const now = useNow(running);
-  const label = !mine
-    ? `Timer: ${item.title || "Untitled"}`
-    : running
-      ? "Pause timer"
-      : "Resume timer";
+
+  if (mine) {
+    const clock = clockText(s.kind === "habit" ? (leftMs(s, now) ?? 0) : elapsedMs(s, now));
+    return (
+      <span
+        data-slot="row-timer"
+        data-state={running ? "running" : "paused"}
+        role="status"
+        aria-label={running ? `Timer running: ${clock}` : `Timer paused: ${clock}`}
+        className={className}
+        style={{ ["--tc" as string]: s.color || "var(--accent)" }}
+      >
+        <span data-slot="row-timer-dot" aria-hidden="true" />
+        <span data-slot="row-timer-clock">{clock}</span>
+      </span>
+    );
+  }
 
   return (
     <button
       type="button"
       data-slot="row-timer"
-      data-state={!mine ? "idle" : running ? "running" : "paused"}
-      aria-label={label}
+      data-state="idle"
+      aria-label={`Timer: ${item.title || "Untitled"}`}
       className={cn("glass", className)}
       onClick={(e) => {
         e.stopPropagation();
@@ -229,16 +285,7 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      {mine ? (
-        <>
-          <Icon name={running ? "pause" : "play"} size={14} stroke={2.2} />
-          <span data-slot="row-timer-clock">
-            {clockText(s.kind === "habit" ? (leftMs(s, now) ?? 0) : elapsedMs(s, now))}
-          </span>
-        </>
-      ) : (
-        <Icon name="play" size={16} stroke={2.2} />
-      )}
+      <Icon name="play" size={16} stroke={2.2} />
     </button>
   );
 }
@@ -249,7 +296,7 @@ const RING = 2 * Math.PI * 15;
 
 export function TimerPill() {
   const s = useTimer();
-  const { pauseResume, stop, finish } = useTimerControls();
+  const { pauseResume, stop, complete, finish } = useTimerControls();
   const navigate = useNavigate();
   const running = !!s && s.runningSince !== null;
   const now = useNow(running);
@@ -293,28 +340,44 @@ export function TimerPill() {
         </svg>
         <span data-slot="timer-text">
           <b>{s.title || "Untitled"}</b>
-          <small>{sub}</small>
+          <small data-slot="timer-sub">
+            <span data-slot="timer-clock" aria-live="off">
+              {clock}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{sub}</span>
+          </small>
         </span>
       </button>
-      <span data-slot="timer-clock" aria-live="off">
-        {clock}
-      </span>
-      <button
-        type="button"
-        data-slot="timer-btn"
-        aria-label={running ? "Pause" : "Resume"}
-        onClick={pauseResume}
-      >
-        <Icon name={running ? "pause" : "play"} size={18} stroke={2.2} />
-      </button>
-      <button
-        type="button"
-        data-slot="timer-btn"
-        aria-label="Stop and save"
-        onClick={() => void stop()}
-      >
-        <Icon name="check" size={18} stroke={2.4} />
-      </button>
+      <div data-slot="timer-acts">
+        <button
+          type="button"
+          data-slot="timer-btn"
+          aria-label={running ? "Pause" : "Resume"}
+          onClick={pauseResume}
+        >
+          <Icon name={running ? "pause" : "play"} size={18} stroke={2.2} />
+        </button>
+        <button
+          type="button"
+          data-slot="timer-btn"
+          aria-label="Stop and save"
+          onClick={() => void stop()}
+        >
+          <Icon name="stop" size={16} stroke={2.2} />
+        </button>
+        {s.kind === "task" ? (
+          <button
+            type="button"
+            data-slot="timer-btn"
+            data-kind="complete"
+            aria-label="Complete task"
+            onClick={() => void complete()}
+          >
+            <Icon name="check" size={18} stroke={2.4} />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

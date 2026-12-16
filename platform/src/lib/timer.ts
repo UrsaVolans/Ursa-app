@@ -2,6 +2,7 @@
 // Single global timer. Uses wall clock (Date.now) so it survives route changes, reloads,
 // and closed tabs via device localStorage. Pure logic only; UI pill lives in components/shell/timer.
 import type { Day } from "./dates";
+import { type RepeatRule, seriesOver, toggleDay } from "./repeat";
 
 export const TIMER_KEY = "lifeapp.timer";
 
@@ -101,4 +102,43 @@ export function parseTimer(raw: string | null | undefined): TimerState | null {
   } catch {
     return null;
   }
+}
+
+/** Minimal task fields needed to build a completion patch from the floating timer pill. */
+export type CompletableTask = {
+  date: Day | null;
+  status: string;
+  doneAt: Date | null;
+  repeat?: RepeatRule | null;
+  repeatDone?: readonly Day[] | null;
+};
+
+export type CompleteTaskPatch = {
+  status: "open" | "done";
+  doneAt: Date | null;
+  repeatDone?: Day[];
+};
+
+/**
+ * Build an idempotent patch marking a task (or its repeating occurrence on `day`) done
+ * when completing directly from the floating timer pill. Returns null if already done.
+ */
+export function completeTimedTaskPatch(
+  task: CompletableTask,
+  day: Day,
+  nowDay: Day,
+  at: Date,
+): CompleteTaskPatch | null {
+  if (task.repeat) {
+    if (task.repeatDone?.includes(day)) return null;
+    const repeatDone = toggleDay(task.repeatDone, day);
+    const over = seriesOver({ date: task.date, repeat: task.repeat, repeatDone }, nowDay);
+    return {
+      repeatDone,
+      status: over ? "done" : "open",
+      doneAt: over ? (task.doneAt ?? at) : null,
+    };
+  }
+  if (task.status === "done") return null;
+  return { status: "done", doneAt: at };
 }

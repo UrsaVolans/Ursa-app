@@ -67,6 +67,36 @@ test("mode menu: spheres, projects, Now and Later", async () => {
   ).toBe(1);
   expect(await page.getByText(copy.today.nowEmptyTasksHint).count()).toBe(1);
 
+  // Night Glass: "Now" sits in a single subtle glass container while "Later" stays flat
+  const nowLook = await page.locator('[data-slot="part"][data-g="now"]').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      bg: s.backgroundColor,
+      border: s.borderTopWidth,
+      radius: s.borderTopLeftRadius,
+      blur:
+        s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
+    };
+  });
+  const laterLook = await page.locator('[data-slot="part"][data-g="later"]').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, border: s.borderTopWidth };
+  });
+  expect(nowLook.bg).toBe("rgba(255, 255, 255, 0.09)");
+  expect(nowLook.border).toBe("1px");
+  expect(nowLook.radius).toBe("24px");
+  expect(nowLook.blur).toBe("none");
+  expect(laterLook.bg).toBe("rgba(0, 0, 0, 0)");
+  expect(laterLook.border).toBe("0px");
+
+  // Large thin display day total remains intact at bottom of Today
+  const totalLook = await page.locator('[data-slot="total-big"]').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { size: s.fontSize, weight: s.fontWeight };
+  });
+  expect(totalLook.size).toBe("44px");
+  expect(totalLook.weight).toBe("300");
+
   await setMode(copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 45_000);

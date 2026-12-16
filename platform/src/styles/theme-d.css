@@ -325,12 +325,39 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 
 /* Framed frosted container reserved for the "Now" focus group (no blur — panel is beneath) */
 [data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] {
-  margin-left: var(--sp-4);
-  margin-right: var(--sp-4);
-  padding: var(--sp-5) var(--sp-2) var(--sp-4);
+  margin-left: var(--sp-3);
+  margin-right: var(--sp-3);
+  padding: var(--sp-5) var(--sp-2) var(--sp-3);
   border-radius: var(--r);
   background: var(--frost-ctrl-fill);
   border: 1px solid var(--frost-ctrl-edge);
+  box-shadow: var(--frost-specular-inset);
+}
+[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="parthead"] {
+  margin-left: var(--sp-4);
+  margin-right: var(--sp-4);
+}
+[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="tasks"]:empty {
+  margin-bottom: 0;
+}
+[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="nowhint"] {
+  margin: 0 var(--sp-4) var(--sp-2);
+  padding: var(--sp-2) 0;
+}
+[data-slot="parts"][data-mode="now"]
+  [data-slot="part"][data-g="now"]
+  [data-slot="twrap"]
+  [data-slot="card"] {
+  padding-left: var(--sp-4);
+  padding-right: var(--sp-4);
+}
+[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="twrap"]::after {
+  left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
+  right: var(--sp-4);
+}
+[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="tnote"] {
+  margin-left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
+  margin-right: var(--sp-4);
 }
 
 /* Controls on panel: filter pill, Inbox, "+", pills, habit stepper.
@@ -516,6 +543,12 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 [data-slot="timer-btn"] {
   background: var(--frost-ctrl-fill);
   border: 1px solid var(--frost-ctrl-edge);
+}
+[data-slot="timer-btn"][data-kind="complete"] {
+  background: var(--seg-on);
+  border-color: var(--seg-on);
+  color: var(--sel-ink);
+  box-shadow: var(--sh);
 }
 
 /* ── Tier 5: Frosted sheets, pop-over menus, auth card, toast ──────────── */

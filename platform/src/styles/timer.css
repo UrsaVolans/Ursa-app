@@ -1,5 +1,5 @@
-/* Timer (Variant 2): row button and floating pill above the bottom bar.
-   .glass / .glass-pop classes come from theme D (PR 361); base appearance in A/B/C lives here. */
+/* Timer: idle row trigger, compact active row badge (glowing dot + elapsed time),
+   and floating pill above the bottom bar (Pause/Resume, Stop & save, Quick-complete). */
 @layer components {
   [data-slot="row-timer"] {
     display: inline-flex;
@@ -15,11 +15,35 @@
     font-size: var(--fs-small);
     font-variant-numeric: tabular-nums;
   }
-  [data-slot="row-timer"][data-state="running"],
-  [data-slot="row-timer"][data-state="paused"] {
-    background: var(--soft);
+  /* Compact active indicator on the task/habit row — no full playback controls */
+  [data-slot="row-timer"]:is([data-state="running"], [data-state="paused"]) {
+    min-width: 0;
+    height: auto;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-4);
+    background: var(--frost-ctrl-fill);
+    border: 1px solid var(--frost-divider);
     color: var(--ink);
     font-weight: 600;
+    line-height: 1.2;
+  }
+  [data-slot="row-timer"][data-state="paused"] {
+    color: var(--ink3);
+  }
+  [data-slot="row-timer-dot"] {
+    width: var(--meta-dot);
+    height: var(--meta-dot);
+    border-radius: var(--r-pill);
+    flex: none;
+    background: var(--tc, var(--accent));
+    box-shadow: 0 0 var(--glow-s) var(--tc, var(--accent));
+  }
+  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-dot"] {
+    animation: timer-dot-pulse 2.2s ease-in-out infinite;
+  }
+  [data-slot="row-timer"][data-state="paused"] [data-slot="row-timer-dot"] {
+    opacity: 0.45;
+    box-shadow: none;
   }
 
   [data-slot="timer-pill"] {
@@ -65,24 +89,37 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
+    gap: var(--sp-1);
   }
   [data-slot="timer-text"] b {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--fs-ui);
+    line-height: 1.2;
     color: var(--ink);
   }
-  [data-slot="timer-text"] small {
+  [data-slot="timer-sub"] {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
     font-size: var(--fs-tiny);
+    line-height: 1.2;
     color: var(--ink3);
+    white-space: nowrap;
   }
   [data-slot="timer-clock"] {
     flex: none;
-    font-size: var(--fs-body);
+    font-size: var(--fs-small);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
+  }
+  [data-slot="timer-acts"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--sp-2);
   }
   [data-slot="timer-btn"] {
     display: grid;
@@ -109,4 +146,22 @@
 /* Toast above the pill. Outside layer: overrides toast Tailwind utility. */
 html[data-timing] [data-slot="toast"] {
   bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift) + var(--btn-l) + var(--sp-4));
+}
+
+@keyframes timer-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-dot"] {
+    animation: none;
+  }
 }
