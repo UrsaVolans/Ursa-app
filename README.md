@@ -6,7 +6,7 @@
 ![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154?logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/DB-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
 
-A personal life-management application: tasks, projects, spheres of life, habits and a diary, connected into one system and optionally synced to a markdown notes vault (such as Obsidian). The project is developed with the help of AI coding agents and reviewed by its author.
+A personal life-management application: tasks, projects, spheres of life, habits, personal state, and modular everyday helpers connected into one system and optionally synced to a markdown notes vault (such as Obsidian). The project is developed with the help of AI coding agents and reviewed by its author.
 
 - **Stack:** TanStack Start, Bun, Drizzle, and PostgreSQL ([stack decisions](docs/stack-decisions.md)).
 
@@ -32,9 +32,11 @@ A personal life-management application: tasks, projects, spheres of life, habits
 | [docs/mcp.md](docs/mcp.md) | Connecting an AI agent to the application |
 | [docs/tech-plan.md](docs/tech-plan.md) | Technical plan; this repository holds the authoritative version |
 | [docs/stack-decisions.md](docs/stack-decisions.md) | Why this stack was chosen |
-| [docs/product-spec.md](docs/product-spec.md) | Product specification: the first version and the backlog |
-| [docs/design-spec.md](docs/design-spec.md) | Design specification: screens, themes, details |
-| [docs/design-system.md](docs/design-system.md) | Design tokens and components |
+| [docs/product-spec.md](docs/product-spec.md) | Product specification: core horizons, life modules, and roadmap |
+| [docs/design-spec.md](docs/design-spec.md) | Design specification: screens, states, and visual language |
+| [docs/design-system.md](docs/design-system.md) | Design tokens, Night Glass surfaces, and shared components |
+| [docs/design-brief.md](docs/design-brief.md) | Visual design collaboration brief: guardrails and open creative exploration |
+| [docs/archive/retired-specs.md](docs/archive/retired-specs.md) | Archived historical notes (retired Themes A–C, standalone Diary, prototype history) |
 | [docs/data-schema.md](docs/data-schema.md) | Data schema |
 | [docs/bridge-agreement.md](docs/bridge-agreement.md) | Vault-agnostic contract for syncing tasks, project logs, and daily plans |
 | [AGENTS.md](AGENTS.md) | Guide for contributors and agents: picking up tasks, delivering work, review and merge |
