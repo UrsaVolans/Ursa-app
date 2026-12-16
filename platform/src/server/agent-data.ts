@@ -6,7 +6,7 @@ import { listRecords } from "~/server/records";
 
 export async function loadAgentData(): Promise<AgentData> {
   const db = appDb();
-  const [tasks, habits, habitMarks, projects, spheres, milestones, notes, links, times] =
+  const [tasks, habits, habitMarks, projects, spheres, milestones, notes, diary, links, times] =
     await Promise.all([
       listRecords("tasks"),
       listRecords("habits"),
@@ -15,6 +15,7 @@ export async function loadAgentData(): Promise<AgentData> {
       listRecords("spheres"),
       listRecords("milestones"),
       listRecords("projectNotes"),
+      listRecords("diary"),
       db.select().from(taskSpheres),
       db.select().from(timeEntries),
     ]);
@@ -26,6 +27,7 @@ export async function loadAgentData(): Promise<AgentData> {
     spheres,
     milestones,
     notes,
+    diary,
     taskSpheres: links,
     timeEntries: times,
   };

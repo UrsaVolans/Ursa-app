@@ -2,7 +2,9 @@
 // and daily sphere balance. Computed from live records: counts match day parts, streak and week
 // come from lib/day-summary.ts, sphere shares come from balanceShares (lib/balance.ts).
 import { useMemo } from "react";
+import { Icon } from "~/components/icons/icon";
 import { useBalanceData } from "~/data/sphere-activity";
+import { useDayPhotoId, useDayPhotoSrc } from "~/data/use-day-photos";
 import { balanceShares, NO_SPHERE } from "~/lib/balance";
 import { addDays, type Day, today, weekStart } from "~/lib/dates";
 import { activeDays, summaryStreak, weekDone } from "~/lib/day-summary";
@@ -40,6 +42,7 @@ export function DaySummary({
   marks,
   projects,
   spheres,
+  onOpenPhoto,
 }: {
   day: Day;
   tasks: BoardTask[];
@@ -47,9 +50,12 @@ export function DaySummary({
   marks: ReadonlyMap<string, HabitMarkRecord>;
   projects: Map<string, BoardProject>;
   spheres: BoardSphere[];
+  onOpenPhoto?: () => void;
 }) {
   const nowDay = today();
   const data = useBalanceData(weekStart(day), addDays(weekStart(day), 6));
+  const photoId = useDayPhotoId(day);
+  const photoSrc = useDayPhotoSrc(photoId);
 
   const dayTasks = tasksForDay(tasks, projects, day);
   const tDone = dayTasks.filter((t) => cardDone(t)).length;
@@ -164,6 +170,30 @@ export function DaySummary({
             <span>Nothing done yet — shares appear with the first task</span>
           )}
         </div>
+        <button
+          type="button"
+          data-slot="sum-tile"
+          data-k="photo"
+          className="wide"
+          onClick={onOpenPhoto}
+        >
+          <span data-slot="sum-photo-thumb" aria-hidden="true">
+            {photoSrc ? (
+              <img src={photoSrc} alt="" />
+            ) : (
+              <Icon name="camera" size={20} stroke={1.8} />
+            )}
+          </span>
+          <div data-slot="sum-photo-copy">
+            <strong>Photo of the day</strong>
+            <small>{photoId ? "Tap to view or replace" : "Tap to attach a photo"}</small>
+          </div>
+          <Icon
+            name={photoId ? "chevronDown" : "plus"}
+            size={18}
+            className={photoId ? "-rotate-90 text-ink3" : "text-ink2"}
+          />
+        </button>
       </div>
     </section>
   );

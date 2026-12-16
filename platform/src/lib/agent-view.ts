@@ -23,6 +23,7 @@ export type AgentData = {
   spheres: Row<"spheres">[];
   milestones: Row<"milestones">[];
   notes: Row<"projectNotes">[];
+  diary?: Row<"diary">[];
   taskSpheres: { taskId: string; sphereId: string; position: number }[];
   timeEntries: { taskId: string; day: string; minutes: number; deletedAt: Date | null }[];
 };
@@ -125,7 +126,14 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
       project: ix.projectTitle(h.projectId),
       spheres: ix.sphereTitles(h.sphereIds),
     }));
-  return { day, isToday: day === nowDay, tasks: tasks.map(ix.task), habits };
+  const dayEntry = (data.diary ?? []).find((d) => !d.deletedAt && d.day === day);
+  return {
+    day,
+    isToday: day === nowDay,
+    hasPhoto: dayEntry?.photoId ? true : undefined,
+    tasks: tasks.map(ix.task),
+    habits,
+  };
 }
 
 /** "Входящие" (Inbox) and "Когда-нибудь" (Someday) — matches the app sheet. */

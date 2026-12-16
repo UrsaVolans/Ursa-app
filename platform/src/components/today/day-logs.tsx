@@ -1,6 +1,5 @@
-// Day notes (#48): subtle "Заметки дня" (Day notes) section below the day total and the note sheet.
-// Text-only entry: uses the day selected on Today and the current time in Finland.
-// Entry point: third "Заметка" (Note) option in the Task / Habit segmented switch on Today's "+".
+// Day notes (#48) and Photo of the day (#467): subtle "Day notes" section below the day total,
+// "Notes" filter view, and the Note sheet (+ -> Note) supporting text, photo of the day, or both.
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Button, Round } from "~/components/ui/button";
@@ -10,8 +9,11 @@ import { Segmented } from "~/components/ui/segmented";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
+import { useDayPhotoId, useDayPhotoSrc, useSaveDayPhoto } from "~/data/use-day-photos";
+import { shrinkCover } from "~/lib/cover";
 import { clockTime, type Day } from "~/lib/dates";
 import { dayLogsOf, firstLine, hasMore } from "~/lib/day-logs";
+import { MAX_DAY_PHOTO_DATA } from "~/lib/day-photos";
 import { newId } from "~/lib/id";
 
 /** What to create from "+" on Today — shared switcher across the three sheets. */
@@ -36,21 +38,49 @@ export type DayLogTarget =
   | ({ mode: "new"; day: Day } & Partial<CreatePreset>)
   | { mode: "edit"; id: string };
 
-/** Section below the day total: "HH:MM text" rows, newest at the bottom; hidden when empty. */
+/** Quiet thumbnail card for the day's photo inside Day notes blocks. */
+function DayPhotoThumb({ day, onOpenPhoto }: { day: Day; onOpenPhoto?: () => void }) {
+  const photoId = useDayPhotoId(day);
+  const photoSrc = useDayPhotoSrc(photoId);
+  if (!photoId) return null;
+  return (
+    <button
+      type="button"
+      data-slot="daylog-photo"
+      data-photo-id={photoId}
+      aria-label="Open photo of the day"
+      onClick={onOpenPhoto}
+    >
+      {photoSrc ? (
+        <img src={photoSrc} alt="Photo of the day" />
+      ) : (
+        <span data-slot="daylog-photo-loading">
+          <Icon name="camera" size={20} />
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** Section below the day total: quiet photo of the day (if any) and "HH:MM text" rows; hidden when empty. */
 export function DayLogs({
   day,
   hidden,
   onOpen,
+  onOpenPhoto,
 }: {
   day: Day;
   hidden?: boolean;
   onOpen: (id: string) => void;
+  onOpenPhoto?: () => void;
 }) {
   const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
-  if (hidden || !logs.length) return null;
+  const photoId = useDayPhotoId(day);
+  if (hidden || (!logs.length && !photoId)) return null;
   return (
     <section data-slot="daylogs" aria-label="Day notes">
       <p data-slot="daylogs-title">Day notes</p>
+      {photoId ? <DayPhotoThumb day={day} onOpenPhoto={onOpenPhoto} /> : null}
       {logs.map((l) => (
         <button key={l.id} type="button" data-slot="daylog" onClick={() => onOpen(l.id)}>
           <span data-slot="daylog-time">{l.time}</span>
@@ -62,19 +92,22 @@ export function DayLogs({
 }
 
 /**
- * "Заметки" (Notes) filter on Today (Variant 2): shows day notes instead of tasks and habits.
+ * "Notes" filter on Today (Variant 2): shows day notes and photo of the day instead of tasks and habits.
  * Section header matches day parts with "+"; rows show time and first line; tap opens note sheet.
  */
 export function DayNotesList({
   day,
   onOpen,
   onNew,
+  onOpenPhoto,
 }: {
   day: Day;
   onOpen: (id: string) => void;
   onNew: () => void;
+  onOpenPhoto?: () => void;
 }) {
   const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
+  const photoId = useDayPhotoId(day);
   return (
     <div data-slot="parts" data-mode="notes">
       <div data-slot="part" data-g="notes">
@@ -87,6 +120,11 @@ export function DayNotesList({
             <Icon name="plus" size={18} stroke={2} />
           </Round>
         </div>
+        {photoId ? (
+          <div data-slot="daynotes-photo">
+            <DayPhotoThumb day={day} onOpenPhoto={onOpenPhoto} />
+          </div>
+        ) : null}
         {logs.length ? (
           <div data-slot="daynotes" role="list">
             {logs.map((l) => (
@@ -106,9 +144,9 @@ export function DayNotesList({
               </button>
             ))}
           </div>
-        ) : (
+        ) : !photoId ? (
           <p data-slot="nowhint">No notes for this day — add with “+”</p>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -121,7 +159,7 @@ export function DayLogSheet({
 }: {
   target: DayLogTarget;
   onOpenChange: (open: boolean) => void;
-  /** Switch from "Заметка" (Note) to "Дело" (Task) or "Привычка" (Habit) when creating. */
+  /** Switch from "Note" to "Task" or "Habit" when creating. */
   onSwitchKind?: (kind: Exclude<CreateKind, "note">, preset: CreatePreset) => void;
 }) {
   const open = target !== null;
@@ -140,6 +178,8 @@ export function DayLogSheet({
   );
 }
 
+type PhotoDraft = { kind: "keep" } | { kind: "set"; data: string } | { kind: "remove" };
+
 function DayLogForm({
   target,
   onClose,
@@ -151,36 +191,79 @@ function DayLogForm({
 }) {
   const rows = useCollection("dayLogs").data ?? [];
   const logs = useRecords("dayLogs");
+  const { savePhoto } = useSaveDayPhoto();
   const editing = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
+  const targetDay = target.mode === "new" ? target.day : (editing?.day ?? null);
+  const existingPhotoId = useDayPhotoId(targetDay ?? "2000-01-01");
+  const existingPhotoSrc = useDayPhotoSrc(targetDay ? existingPhotoId : null);
+
   const [text, setText] = useState(
     target.mode === "new" ? (target.title ?? "") : (editing?.text ?? ""),
   );
-  const empty = !text.trim();
+  const [photoDraft, setPhotoDraft] = useState<PhotoDraft>({ kind: "keep" });
+  const [saving, setSaving] = useState(false);
+
+  const isNew = target.mode === "new";
+  const hasPhoto =
+    isNew &&
+    (photoDraft.kind === "set" || (photoDraft.kind === "keep" && Boolean(existingPhotoId)));
+  const previewSrc =
+    photoDraft.kind === "set"
+      ? photoDraft.data
+      : photoDraft.kind === "remove"
+        ? null
+        : existingPhotoSrc;
+  const photoChanged =
+    isNew &&
+    (photoDraft.kind === "set" || (photoDraft.kind === "remove" && Boolean(existingPhotoId)));
+  const trimmed = text.trim();
+  const canSave = !saving && (isNew ? Boolean(trimmed) || photoChanged : Boolean(trimmed));
 
   // Focus input once on opening a new note after the sheet slide-in finishes (matches task sheet).
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const isNew = target.mode === "new";
   useEffect(() => {
     if (!isNew) return;
     const t = window.setTimeout(() => textRef.current?.focus(), 320);
     return () => window.clearTimeout(t);
   }, [isNew]);
 
-  const onSave = () => {
-    if (empty) return;
+  const onPickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const data = await shrinkCover(file);
+      if (data.length > MAX_DAY_PHOTO_DATA) throw new Error("large-photo");
+      setPhotoDraft({ kind: "set", data });
+    } catch (error) {
+      console.error("day-note-photo:", error instanceof Error ? error.message : "read");
+      toast("Could not compress photo");
+    }
+  };
+
+  const onSave = async () => {
+    if (!canSave) return;
     if (target.mode === "new") {
-      logs.save({ id: newId(), day: target.day, time: clockTime(), text: text.trim() });
-      toast("Note added");
+      if (photoChanged) {
+        setSaving(true);
+        const ok = await savePhoto(target.day, photoDraft.kind === "set" ? photoDraft.data : null);
+        setSaving(false);
+        if (!ok) return;
+      }
+      if (trimmed) {
+        logs.save({ id: newId(), day: target.day, time: clockTime(), text: trimmed });
+        toast("Note added");
+      } else if (photoChanged) {
+        toast(photoDraft.kind === "set" ? "Photo saved" : "Photo removed");
+      }
     } else if (editing) {
-      if (text.trim() !== editing.text) {
-        logs.save({ id: editing.id, text: text.trim() });
+      if (trimmed !== editing.text) {
+        logs.save({ id: editing.id, text: trimmed });
         toast("Saved");
       }
     }
     onClose();
   };
 
-  // Delete immediately with "Вернуть" (Undo) in the toast (Variant 2): restores as a copy with the
+  // Delete immediately with "Restore" in the toast (Variant 2): restores as a copy with the
   // same day, time, and text — the server does not un-delete day log records.
   const onDelete = () => {
     if (!editing) return;
@@ -197,7 +280,7 @@ function DayLogForm({
 
   return (
     <div data-slot="daylog-ed">
-      {target.mode === "new" && onSwitchKind ? (
+      {isNew && onSwitchKind ? (
         <div className="mb-sp-7" data-slot="kindsw">
           <Segmented
             label="What to create"
@@ -205,7 +288,7 @@ function DayLogForm({
             onChange={(v) => {
               if (v === "note") return;
               onSwitchKind(v, {
-                title: text.trim(),
+                title: trimmed,
                 part: target.part,
                 sphereIds: target.sphereIds,
                 projectId: target.projectId,
@@ -247,8 +330,64 @@ function DayLogForm({
         onChange={(e) => setText(e.target.value)}
       />
 
-      <Button className="mt-sp-5 w-full" disabled={empty} onClick={onSave}>
-        Done
+      {isNew ? (
+        <div data-slot="daylog-photo-box">
+          {hasPhoto ? (
+            <>
+              <div data-slot="daylog-photo-preview">
+                {previewSrc ? (
+                  <img src={previewSrc} alt="Photo of the day" />
+                ) : (
+                  <span>Loading photo…</span>
+                )}
+              </div>
+              <div data-slot="daylog-photo-bar">
+                <span>Photo of the day</span>
+                <label data-slot="icbtn" title="Replace photo">
+                  <Icon name="camera" size={20} stroke={1.8} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label="Upload photo of the day"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void onPickPhoto(file);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  data-slot="icbtn"
+                  aria-label="Remove photo of the day"
+                  title="Remove photo"
+                  onClick={() => setPhotoDraft({ kind: "remove" })}
+                >
+                  <Icon name="trash" size={20} stroke={1.8} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <label data-slot="daylog-photo-pick">
+              <Icon name="camera" size={18} />
+              <span>Photo of the day</span>
+              <input
+                type="file"
+                accept="image/*"
+                aria-label="Upload photo of the day"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void onPickPhoto(file);
+                }}
+              />
+            </label>
+          )}
+        </div>
+      ) : null}
+
+      <Button className="mt-sp-5 w-full" disabled={!canSave} onClick={() => void onSave()}>
+        {saving ? "Saving…" : "Done"}
       </Button>
     </div>
   );

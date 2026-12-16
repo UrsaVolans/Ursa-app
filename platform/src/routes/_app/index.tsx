@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/components/today/day-logs";
+import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DayTotal } from "~/components/today/day-total";
@@ -39,6 +40,7 @@ function Today() {
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
+  const [photoSheetDay, setPhotoSheetDay] = useState<Day | null>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
@@ -139,7 +141,12 @@ function Today() {
           calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
           onOpenCalendar={calendar.open}
         />
-        <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
+        <DayStrip
+          selected={selected}
+          motionNonce={motionNonce}
+          onSelect={selectDay}
+          onOpenPhoto={setPhotoSheetDay}
+        />
       </div>
       {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, filter, and
           independently scrollable list so header and day strip stay pinned */}
@@ -152,6 +159,7 @@ function Today() {
             marks={board.habitMarksById}
             projects={board.projects}
             spheres={board.spheres}
+            onOpenPhoto={() => setPhotoSheetDay(selected)}
           />
         }
         filters={
@@ -167,6 +175,7 @@ function Today() {
             day={selected}
             onOpen={(id) => setNoteSheet({ mode: "edit", id })}
             onNew={() => setNoteSheet({ mode: "new", day: selected })}
+            onOpenPhoto={() => setPhotoSheetDay(selected)}
           />
         ) : (
           <>
@@ -213,6 +222,7 @@ function Today() {
               day={selected}
               hidden={filter === "habits"}
               onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+              onOpenPhoto={() => setPhotoSheetDay(selected)}
             />
           </>
         )}
@@ -293,6 +303,7 @@ function Today() {
           }
         }}
       />
+      <DayPhotoSheet day={photoSheetDay} onOpenChange={(o) => !o && setPhotoSheetDay(null)} />
       <HabitMarkSheet
         target={habitMark}
         marks={board.habitMarksById}

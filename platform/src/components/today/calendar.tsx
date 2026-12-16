@@ -11,6 +11,7 @@ import { Icon } from "~/components/icons/icon";
 import { Round } from "~/components/ui/button";
 import { plannedDaysQuery } from "~/data/planned-days";
 import { useCollection } from "~/data/use-data";
+import { useDayPhotoMap } from "~/data/use-day-photos";
 import { type Month, calendarMonths, earliestDay, monthGrid } from "~/lib/calendar";
 import { type Day, monthOf } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
@@ -105,9 +106,14 @@ function CalendarPanel({
 }) {
   const tasksQ = useCollection("tasks");
   const plannedQ = useQuery(plannedDaysQuery);
+  const photoMap = useDayPhotoMap();
   const earliest = useMemo(
-    () => earliestDay((tasksQ.data ?? []).filter((t) => !t.deletedAt).map((t) => t.date)),
-    [tasksQ.data],
+    () =>
+      earliestDay([
+        ...(tasksQ.data ?? []).filter((t) => !t.deletedAt).map((t) => t.date),
+        ...photoMap.keys(),
+      ]),
+    [tasksQ.data, photoMap],
   );
   const months = useMemo(
     () => calendarMonths({ earliest, today, selected }),
@@ -229,6 +235,7 @@ function CalendarPanel({
               today={today}
               selected={monthOf(selected) === m ? selected : null}
               planned={planned}
+              photoMap={photoMap}
               onPick={onPick}
             />
           ))}
@@ -244,6 +251,7 @@ const MonthBlock = memo(function MonthBlock({
   today,
   selected,
   planned,
+  photoMap,
   onPick,
 }: {
   month: Month;
@@ -253,6 +261,7 @@ const MonthBlock = memo(function MonthBlock({
   /** Selected day when inside this month, so untouched months skip re-rendering */
   selected: Day | null;
   planned: ReadonlySet<Day>;
+  photoMap: ReadonlyMap<Day, string>;
   onPick: (day: Day) => void;
 }) {
   const { lead, days, rows } = monthGrid(month);
@@ -279,6 +288,7 @@ const MonthBlock = memo(function MonthBlock({
                 today={today}
                 selected={d === selected}
                 planned={planned.has(d)}
+                photoId={photoMap.get(d) ?? null}
                 showWeekday={false}
                 onSelect={() => onPick(d)}
               />

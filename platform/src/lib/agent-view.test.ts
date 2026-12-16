@@ -95,6 +95,27 @@ const data = {
   notes: [
     { ...base, id: "з1", projectId: "сад", date: "2026-12-09", text: "взошло", photoId: "ф1" },
   ],
+  diary: [
+    {
+      ...base,
+      id: "2026-12-10",
+      day: "2026-12-10",
+      text: "",
+      mood: null,
+      fav: false,
+      photoId: "dp1",
+    },
+    {
+      ...base,
+      id: "2026-12-11",
+      day: "2026-12-11",
+      text: "",
+      mood: null,
+      fav: false,
+      photoId: "dp2",
+      deletedAt: at,
+    },
+  ],
   taskSpheres: [{ taskId: "утром", sphereId: "здоровье", position: 0 }],
   timeEntries: [{ taskId: "в проекте", day: "2026-12-09", minutes: 45, deletedAt: null }],
 } as unknown as AgentData;
@@ -103,6 +124,8 @@ describe("what the agent sees", () => {
   test("day: same tasks as on Today by day part, plus habits with marks", () => {
     const view = dayView(data, "2026-12-10", "2026-12-10");
     expect(view.isToday).toBe(true);
+    expect(view.hasPhoto).toBe(true);
+    expect(dayView(data, "2026-12-11", "2026-12-10").hasPhoto).toBeUndefined();
     expect(view.tasks.map((t) => t.title)).toEqual(["утром", "вечером", "зарядка"]);
     expect(view.tasks[0]).toMatchObject({ part: "Morning", spheres: ["Здоровье"] });
     expect(view.habits).toEqual([
