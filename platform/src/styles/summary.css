@@ -69,15 +69,15 @@
     left: 0;
     right: 0;
     height: 0;
-    overflow: hidden;
+    /* clip, not hidden: a scrollport ancestor makes WebKit resample the tile blur while the height changes */
+    overflow: clip;
     /* height is driven by the spring */
   }
   [data-slot="summary-inner"] {
     padding-bottom: var(--sp-4);
-    opacity: var(--p, 0);
-    /* Summary never exceeds space above the bottom bar (max-height set by the pull-down) — scrolls */
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
+    /* Opacity stays 1: a value below 1 is a backdrop root and the tile blur flashes while the sheet moves (#387, #486).
+       Fits over the sky: clipped to the space above the bottom bar, no inner scroll */
+    overflow: hidden;
   }
   [data-slot="summary-grip"] {
     display: flex;
@@ -319,12 +319,14 @@
      Side padding prevents clipping tile shadows */
   [data-slot="dash-box"] {
     height: 0;
+    /* clip, not hidden: a scrollport ancestor resamples the tile blur on every height change */
     overflow: clip;
     margin: 0 calc(-1 * var(--sp-8));
   }
   /* Opacity stays off this layer so tile backdrop-filter keeps working while the sheet moves. */
   [data-slot="dash-inner"] {
     padding: 0 var(--sp-8) var(--sp-6);
+    /* Opacity stays 1 so the tile blur keeps sampling the sky while the sheet moves (#387, #486). */
   }
   [data-slot="sphere-dash"] {
     display: flex;

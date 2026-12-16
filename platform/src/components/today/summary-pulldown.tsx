@@ -77,15 +77,11 @@ export function SummaryPulldown({
 
   const apply = useCallback((y: number) => {
     yRef.current = y;
-    const m = innerRef.current?.offsetHeight ?? 0;
     const shown = Math.max(0, y);
     const panel = panelRef.current;
     if (panel) panel.style.transform = shown ? `translate3d(0,${shown}px,0)` : "";
     const box = boxRef.current;
-    if (box) {
-      box.style.height = `${shown}px`;
-      box.style.setProperty("--p", String(m ? Math.min(1, shown / m) : 0));
-    }
+    if (box) box.style.height = `${shown}px`;
   }, []);
 
   /** Animate with spring to target; remember persists open state (false for peek hint). */
@@ -102,12 +98,18 @@ export function SummaryPulldown({
         if (goingOpen) void qc.refetchQueries({ type: "active", stale: true });
       }
       const panel = panelRef.current;
+      // will-change: transform on this panel drops its backdrop-filter for the whole gesture (#486).
+      const markPulling = (on: boolean) => {
+        if (!panel) return;
+        if (on) panel.dataset.pulling = "";
+        else delete panel.dataset.pulling;
+      };
       if (reduced()) {
-        if (panel) panel.style.willChange = "";
+        markPulling(false);
         apply(target);
         return Promise.resolve();
       }
-      if (panel) panel.style.willChange = "transform";
+      markPulling(true);
       let v = Math.max(-4500, Math.min(4500, velocity));
       let last = performance.now();
       return new Promise<void>((res) => {
@@ -118,7 +120,7 @@ export function SummaryPulldown({
           v = s.v;
           apply(s.y);
           if (s.done) {
-            if (panel) panel.style.willChange = "";
+            markPulling(false);
             res();
           } else anim.current = requestAnimationFrame(step);
         };
@@ -265,7 +267,6 @@ export function SummaryPulldown({
           samples: [[performance.now(), yRef.current]],
         };
         drag.current = g.d;
-        panel!.style.willChange = "transform";
       }
       // Sheet is dragging: prevent list scroll and cancel any pending task long-press
       if (e.cancelable) e.preventDefault();

@@ -195,7 +195,6 @@ function DayLogForm({
   const editing = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
   const targetDay = target.mode === "new" ? target.day : (editing?.day ?? null);
   const existingPhotoId = useDayPhotoId(targetDay ?? "2000-01-01");
-  const existingPhotoSrc = useDayPhotoSrc(targetDay ? existingPhotoId : null);
 
   const [text, setText] = useState(
     target.mode === "new" ? (target.title ?? "") : (editing?.text ?? ""),
@@ -207,12 +206,6 @@ function DayLogForm({
   const hasPhoto =
     isNew &&
     (photoDraft.kind === "set" || (photoDraft.kind === "keep" && Boolean(existingPhotoId)));
-  const previewSrc =
-    photoDraft.kind === "set"
-      ? photoDraft.data
-      : photoDraft.kind === "remove"
-        ? null
-        : existingPhotoSrc;
   const photoChanged =
     isNew &&
     (photoDraft.kind === "set" || (photoDraft.kind === "remove" && Boolean(existingPhotoId)));
@@ -333,40 +326,34 @@ function DayLogForm({
       {isNew ? (
         <div data-slot="daylog-photo-box">
           {hasPhoto ? (
-            <>
-              <div data-slot="daylog-photo-preview">
-                {previewSrc ? (
-                  <img src={previewSrc} alt="Photo of the day" />
-                ) : (
-                  <span>Loading photo…</span>
-                )}
-              </div>
-              <div data-slot="daylog-photo-bar">
-                <span>Photo of the day</span>
-                <label data-slot="icbtn" title="Replace photo">
-                  <Icon name="camera" size={20} stroke={1.8} />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    aria-label="Upload photo of the day"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      void onPickPhoto(file);
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  data-slot="icbtn"
-                  aria-label="Remove photo of the day"
-                  title="Remove photo"
-                  onClick={() => setPhotoDraft({ kind: "remove" })}
-                >
-                  <Icon name="trash" size={20} stroke={1.8} />
-                </button>
-              </div>
-            </>
+            <div data-slot="daylog-photo-bar">
+              <i data-slot="daylog-photo-flag" aria-hidden="true">
+                <Icon name="check" size={18} />
+              </i>
+              <span>Photo of the day</span>
+              <label data-slot="icbtn" title="Replace photo">
+                <Icon name="camera" size={20} stroke={1.8} />
+                <input
+                  type="file"
+                  accept="image/*"
+                  aria-label="Upload photo of the day"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    void onPickPhoto(file);
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                data-slot="icbtn"
+                aria-label="Remove photo of the day"
+                title="Remove photo"
+                onClick={() => setPhotoDraft({ kind: "remove" })}
+              >
+                <Icon name="trash" size={20} stroke={1.8} />
+              </button>
+            </div>
           ) : (
             <label data-slot="daylog-photo-pick">
               <Icon name="camera" size={18} />
