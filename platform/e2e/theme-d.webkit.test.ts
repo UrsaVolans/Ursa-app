@@ -86,8 +86,8 @@ test("Night Glass: Day summary pull-down tiles render as frosted sky tiles", asy
   await page.locator('[data-slot="summary-grip"]').click();
 });
 
-test("Night Glass: Projects, Spheres, and All habits have sky and full-width glass panel", async () => {
-  for (const path of ["/projects", "/spheres", "/habits"]) {
+test("Night Glass: Projects, Spheres, All habits, and Diary have sky and full-width glass panel", async () => {
+  for (const path of ["/projects", "/spheres", "/habits", "/diary"]) {
     await page.goto(E2E_URL + path);
     const panel = page.locator('[data-slot="panel"]');
     await panel.waitFor();
@@ -97,6 +97,36 @@ test("Night Glass: Projects, Spheres, and All habits have sky and full-width gla
   }
   await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
+});
+
+test("Night Glass: Sign-in uses calmed sky and frosted glass card", async () => {
+  const anon = await session.browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const loginPage = await anon.newPage();
+    await loginPage.goto(E2E_URL + "/login");
+    await loginPage.waitForLoadState("networkidle");
+    const card = loginPage.locator('[data-slot="auth-card"]');
+    await card.waitFor();
+    const look = await card.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const sky = getComputedStyle(
+        document.querySelector('[data-slot="auth-screen"]')!,
+        "::before",
+      );
+      return {
+        blur:
+          s.backdropFilter ||
+          (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
+        sky: sky.backgroundImage,
+        skyFilter: sky.filter,
+      };
+    });
+    expect(look.blur).toContain("blur");
+    expect(look.sky).toContain("frost-sky");
+    expect(look.skyFilter).toContain("brightness");
+  } finally {
+    await anon.close();
+  }
 });
 
 test("Night Glass: section enters smoothly without opacity cutting off sky from glass", async () => {

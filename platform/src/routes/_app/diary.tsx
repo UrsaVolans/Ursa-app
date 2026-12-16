@@ -30,21 +30,25 @@ function Diary() {
   return (
     <section aria-label="Diary">
       <CloudNotice colls={["diary"]} />
-      <div data-slot="top">
-        <h1>Diary</h1>
-        {year !== cy ? (
-          <Round aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
-            <Icon name="undo" size={22} stroke={2} />
-          </Round>
-        ) : null}
+      <div data-slot="sky">
+        <div data-slot="top">
+          <h1>Diary</h1>
+          {year !== cy ? (
+            <Round aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
+              <Icon name="undo" size={22} stroke={2} />
+            </Round>
+          ) : null}
+        </div>
+        <YearStrip
+          selected={year}
+          motionNonce={motionNonce}
+          yearsHint={diaryYears(data ?? [])}
+          onSelect={selectYear}
+        />
       </div>
-      <YearStrip
-        selected={year}
-        motionNonce={motionNonce}
-        yearsHint={diaryYears(data ?? [])}
-        onSelect={selectYear}
-      />
-      <DiaryFeed year={year} />
+      <div data-slot="panel">
+        <DiaryFeed year={year} />
+      </div>
     </section>
   );
 }
