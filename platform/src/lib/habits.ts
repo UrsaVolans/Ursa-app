@@ -5,10 +5,10 @@ import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format"
 import { SPHERE_COLORS } from "./spheres";
 
 export const HABIT_KINDS = {
-  yesno: "Yes / No",
-  time: "By time",
-  count: "By count",
-  amount: "By amount",
+  yesno: "Yes / no",
+  time: "Time",
+  count: "Count",
+  amount: "Quantity",
 } as const;
 
 export const HABIT_DIRS = {
@@ -281,7 +281,18 @@ export function habitListGroups(habits: readonly HabitRecord[]): {
   };
 }
 
-/** Weekdays summary: "каждый день", "по будням", "по выходным", "пн, ср, пт". */
+/** Quiet live rhythm summary for the Habit sheet weekdays header ("Every day", "Weekdays", "Weekends", "3 d/wk"). */
+export function habitWeekdaysSummary(days: readonly number[] | ReadonlySet<number>): string {
+  const list = [...new Set(days)].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
+  if (!list.length) return "None";
+  if (list.length === 7) return "Every day";
+  const key = list.join("");
+  if (key === "01234") return "Weekdays";
+  if (key === "56") return "Weekends";
+  return `${list.length} d/wk`;
+}
+
+/** Weekdays summary: "every day", "weekdays", "weekends", "Mon, Wed, Fri". */
 export function habitDaysText(days: readonly number[] | null | undefined): string {
   const list = [...new Set(days ?? [])].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
   if (!list.length || list.length === 7) return "every day";

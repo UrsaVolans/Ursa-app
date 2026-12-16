@@ -1,29 +1,57 @@
-// "Все привычки" (All habits, 11.3): active habits and collapsible archive with Restore.
-// Built from Today habit card styling (habit-card.tsx), AddButton, and section headers.
-import { useState } from "react";
+// All habits list (#461): clean active habits with streak pills and chevrons,
+// followed by a compact collapsible Archive (N) section with Restore.
+import { useMemo, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { AddButton } from "~/components/ui/add-button";
-import { Round, roundVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
-import { habitArchivedText, habitListGroups, habitPlanText, type HabitRecord } from "~/lib/habits";
+import { today } from "~/lib/dates";
+import { plural } from "~/lib/format";
+import {
+  habitArchivedText,
+  habitListGroups,
+  habitPlanText,
+  habitStreak,
+  type HabitMarkRecord,
+  type HabitRecord,
+} from "~/lib/habits";
 
 type ProjectLite = { id: string; title: string; deletedAt?: Date | string | null };
 
+const DAY_FORMS = ["day", "days", "days"] as const;
+
 export function HabitList({
   habits,
+  marks,
   projects,
   onOpen,
-  onNew,
   onRestore,
 }: {
   habits: readonly HabitRecord[];
+  marks: readonly HabitMarkRecord[];
   projects: readonly ProjectLite[];
   onOpen: (habit: HabitRecord) => void;
-  onNew: () => void;
   onRestore: (habit: HabitRecord) => void;
 }) {
-  const { active, archived } = habitListGroups(habits);
+  const { active, archived } = useMemo(() => habitListGroups(habits), [habits]);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const todayDay = today();
+
+  const streaks = useMemo(() => {
+    const marksByHabit = new Map<string, HabitMarkRecord[]>();
+    for (const m of marks) {
+      if (m.deletedAt) continue;
+      let list = marksByHabit.get(m.habitId);
+      if (!list) {
+        list = [];
+        marksByHabit.set(m.habitId, list);
+      }
+      list.push(m);
+    }
+    const map = new Map<string, number>();
+    for (const h of active) {
+      map.set(h.id, habitStreak(h, marksByHabit.get(h.id) ?? [], todayDay).current);
+    }
+    return map;
+  }, [active, marks, todayDay]);
 
   const projectTitle = (id: string | null | undefined) => {
     const p = id ? projects.find((x) => x.id === id && !x.deletedAt) : undefined;
@@ -31,57 +59,41 @@ export function HabitList({
   };
 
   return (
-    <div data-slot="habit-list" className="mt-sp-8">
-      <div data-slot="part" data-g="active">
-        <div data-slot="parthead">
-          {/* Circular icon matching Now/Later headers so both section headers share the same baseline */}
-          <span data-slot="part-ic" className={roundVariants({ size: "m" })} aria-hidden="true">
-            <Icon name="repeat" size={18} />
-          </span>
-          <h2>
-            ACTIVE
-            <span data-slot="count">{active.length || ""}</span>
-          </h2>
-          <Round size="m" aria-label="New habit" onClick={onNew}>
-            <Icon name="plus" size={18} stroke={2} />
-          </Round>
+    <div data-slot="habit-list">
+      {active.length ? (
+        <div data-slot="tasks" data-list="active">
+          {active.map((h) => (
+            <HabitRow
+              key={h.id}
+              habit={h}
+              meta={[habitPlanText(h), projectTitle(h.projectId)]}
+              streak={streaks.get(h.id) ?? 0}
+              onOpen={() => onOpen(h)}
+            />
+          ))}
         </div>
-        <AddButton onClick={onNew}>Add habit</AddButton>
-        {active.length ? (
-          <div data-slot="tasks" data-list="active">
-            {active.map((h) => (
-              <HabitRow
-                key={h.id}
-                habit={h}
-                meta={[habitPlanText(h), projectTitle(h.projectId)]}
-                onOpen={() => onOpen(h)}
-              />
-            ))}
-          </div>
-        ) : (
-          <p data-slot="nowhint">No active habits</p>
-        )}
-      </div>
+      ) : (
+        <p data-slot="nowhint">No active habits</p>
+      )}
 
       {archived.length ? (
-        <div data-slot="part" data-g="archive">
-          <div data-slot="parthead">
-            <button
-              type="button"
-              data-slot="part-toggle"
-              className="flex min-w-0 flex-1 items-center gap-sp-5 text-left"
-              aria-expanded={archiveOpen}
-              onClick={() => setArchiveOpen((o) => !o)}
-            >
-              <span data-slot="part-ic" className={roundVariants({ size: "m" })} aria-hidden="true">
-                <Icon name={archiveOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
-              </span>
-              <h2>
-                ARCHIVE
-                <span data-slot="count">{archived.length}</span>
-              </h2>
-            </button>
-          </div>
+        <div data-slot="habit-archive" data-g="archive">
+          <button
+            type="button"
+            data-slot="part-toggle"
+            aria-expanded={archiveOpen}
+            onClick={() => setArchiveOpen((o) => !o)}
+          >
+            <span>
+              Archive (<span data-slot="count">{archived.length}</span>)
+            </span>
+            <Icon
+              name={archiveOpen ? "chevronUp" : "chevronDown"}
+              size={16}
+              stroke={2}
+              className="text-ink3"
+            />
+          </button>
           {archiveOpen ? (
             <div data-slot="tasks" data-list="archive">
               {archived.map((h) => (
@@ -101,15 +113,17 @@ export function HabitList({
   );
 }
 
-/** List row styled like a Today habit card (habit-colored outline) without check-in buttons. */
+/** Borderless list row in All habits: colored orb, title & plan, optional streak pill + chevron, or Restore. */
 function HabitRow({
   habit,
   meta,
+  streak = 0,
   onOpen,
   onRestore,
 }: {
   habit: HabitRecord;
   meta: string[];
+  streak?: number;
   onOpen: () => void;
   onRestore?: () => void;
 }) {
@@ -152,7 +166,23 @@ function HabitRow({
           <Icon name="undo" size={16} stroke={2} />
           Restore
         </button>
-      ) : null}
+      ) : (
+        <span data-slot="habit-trail">
+          {streak > 0 ? (
+            <span
+              data-slot="habit-streak"
+              aria-label={
+                habit.dir === "quit"
+                  ? `${streak} ${plural(streak, DAY_FORMS)} without a slip`
+                  : `${streak}-day streak`
+              }
+            >
+              {streak} {plural(streak, DAY_FORMS)}
+            </span>
+          ) : null}
+          <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90 text-ink3" />
+        </span>
+      )}
     </Card>
   );
 }

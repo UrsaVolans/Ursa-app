@@ -1,4 +1,4 @@
-// P5.12 / #200: habits — sheet, cards on Today, marks, block on project screen.
+// P5.12 / #200 / #461: habits — rebalanced sheet, cards on Today, marks, block on project screen.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { fmtMin } from "../src/lib/format";
@@ -41,6 +41,13 @@ async function sheetSettled(ed: Locator) {
   );
 }
 
+const habitSheet = () =>
+  page.locator('[data-slot="sheet"]', { has: page.locator('[data-slot="habit-ed"]') });
+const kindBtn = (ed: Locator, name: string) =>
+  ed
+    .getByRole("group", { name: copy.habits.sheet.kindGroup })
+    .getByRole("button", { name, exact: true });
+
 test("create habit from + and see card", async () => {
   const morning = page.locator('[data-slot="part"][data-g="morning"]');
   await morning.locator('[data-slot="part-new"]').first().click();
@@ -48,8 +55,9 @@ test("create habit from + and see card", async () => {
   await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(WATER_HABIT);
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
   await card.waitFor();
@@ -84,10 +92,11 @@ test("time-based habit: tap +15 and manual input", async () => {
   await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
+  await sheetSettled(ed);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(ZEN_HABIT);
-  await ed.getByRole("radio", { name: copy.habits.kinds.time, exact: true }).click();
+  await kindBtn(ed, copy.habits.kinds.time).click();
   await ed.locator('[data-slot="hbnum"]').first().fill("30");
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: ZEN_HABIT });
@@ -122,7 +131,7 @@ test("time-based habit: tap +15 and manual input", async () => {
   await mark.waitFor({ state: "detached" });
 }, 60_000);
 
-test("Include in balance (#151): defaults by type, disabled stays disabled after reload", async () => {
+test("Count toward balance (#151): defaults by type, disabled stays disabled after reload", async () => {
   // Habits filter remained active from the previous test: "+" opens the habit sheet directly.
   await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
   const ed = page.locator('[data-slot="habit-ed"]');
@@ -133,7 +142,7 @@ test("Include in balance (#151): defaults by type, disabled stays disabled after
     ed
       .getByRole("group", { name: copy.habits.sheet.directionGroup })
       .getByRole("button", { name, exact: true });
-  expect(await sw.getAttribute("aria-checked")).toBe("true"); // "create" — enabled
+  expect(await sw.getAttribute("aria-checked")).toBe("true"); // "build" — enabled
   await dirBtn(copy.habits.dirs.quit).click();
   expect(await sw.getAttribute("aria-checked")).toBe("false"); // "quit" — disabled
   await dirBtn(copy.habits.dirs.build).click();
@@ -141,7 +150,7 @@ test("Include in balance (#151): defaults by type, disabled stays disabled after
   await sw.click();
   expect(await sw.getAttribute("aria-checked")).toBe("false");
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(BALANCE_NAME);
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
   // Reload in the All filter (the Habits filter from sessionStorage diverges between SSR and client).
@@ -178,8 +187,7 @@ test("habits block on project screen", async () => {
   ).toBeGreaterThan(0);
 }, 45_000);
 
-test("inputs >= 16px and no page errors", async () => {
-  // Without full reload — the Habits filter in sessionStorage causes hydration mismatch with SSR.
+test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors", async () => {
   const nav = page.getByRole("navigation", { name: copy.nav.label });
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(BASE + "/");
@@ -191,68 +199,73 @@ test("inputs >= 16px and no page errors", async () => {
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
+
+  // Header Done action is present at the top; no bottom Save/Delete button bar.
+  expect(
+    await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).isVisible(),
+  ).toBe(true);
+  expect(await ed.getByRole("button", { name: copy.forms.save, exact: true }).count()).toBe(0);
+
+  // Title + color orb sit on one row; color tray opens 10 swatches on tap and closes on pick.
+  const orb = ed.getByRole("button", { name: copy.habits.sheet.colorButton });
+  const titleInput = ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder);
+  const [orbBox, titleBox] = await Promise.all([orb.boundingBox(), titleInput.boundingBox()]);
+  expect(
+    Math.abs(
+      (orbBox?.y ?? 0) +
+        (orbBox?.height ?? 0) / 2 -
+        ((titleBox?.y ?? 0) + (titleBox?.height ?? 0) / 2),
+    ),
+  ).toBeLessThan(6);
+  expect(await ed.locator('[data-slot="hb-color-tray"]').count()).toBe(0);
+  await orb.click();
+  const tray = ed.locator('[data-slot="hb-color-tray"]');
+  await tray.waitFor();
+  expect(await tray.getByRole("radio").count()).toBe(10);
+  await tray.getByRole("radio").nth(3).click();
+  await tray.waitFor({ state: "detached" });
+
+  // Proximity spacing: generous top margin (16px) and tight bottom margin (6px) on section labels.
+  const how = ed.getByText(copy.habits.sheet.howToTrack, { exact: true });
+  expect(await how.evaluate((el) => getComputedStyle(el).marginTop)).toBe("16px");
+  expect(await how.evaluate((el) => getComputedStyle(el).marginBottom)).toBe("6px");
+
+  // Single-row 4-option segmented controls for How to track and Part of day (no wrapped orphan chips).
+  for (const groupName of [copy.habits.sheet.kindGroup, copy.habits.sheet.partGroup]) {
+    const tops = await ed
+      .getByRole("group", { name: groupName })
+      .getByRole("button")
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops).toHaveLength(4);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+  }
+
+  // Live weekdays summary updates as days are toggled.
+  const wdaysSum = ed.locator('[data-slot="hb-wdays-sum"]');
+  expect(await wdaysSum.textContent()).toBe("Every day");
+  const wdaysGroup = ed.getByRole("group", { name: copy.habits.sheet.weekdaysLabel });
+  await wdaysGroup.getByRole("button", { name: copy.dates.weekdaysShort[5], exact: true }).click();
+  await wdaysGroup.getByRole("button", { name: copy.dates.weekdaysShort[6], exact: true }).click();
+  expect(await wdaysSum.textContent()).toBe("Weekdays");
+  await wdaysGroup.getByRole("button", { name: copy.dates.weekdaysShort[4], exact: true }).click();
+  expect(await wdaysSum.textContent()).toBe("4 d/wk");
+
+  // Collapsed spheres picker shows "more…" instead of dumping all 8 seeded spheres at once.
+  expect(await ed.getByRole("button", { name: "more…", exact: true }).isVisible()).toBe(true);
+
+  // Clean 2-column Goal & Step grid; Quantity pairs Goal & Unit side-by-side and keeps inputs >= 16px.
+  await kindBtn(ed, copy.habits.kinds.amount).click();
+  const goalBox = await ed.locator('[data-slot="hbnum"]').first().boundingBox();
+  const unitBox = await ed.locator('[data-slot="hbunit"]').boundingBox();
+  expect(Math.abs((goalBox?.y ?? 0) - (unitBox?.y ?? 0))).toBeLessThan(4);
+  expect(unitBox?.x ?? 0).toBeGreaterThan((goalBox?.x ?? 0) + (goalBox?.width ?? 0));
+
   const sizes = await page.evaluate(() => {
     const inputs = [...document.querySelectorAll('[data-slot="habit-ed"] input')];
     return inputs.map((el) => parseFloat(getComputedStyle(el).fontSize));
   });
-  expect(sizes.length).toBeGreaterThan(0);
+  expect(sizes.length).toBe(4); // title, goal, unit, tap step
   expect(sizes.every((s) => s >= 16)).toBe(true);
-
-  // Prototype parity at 390px: Yes/No chip ~85.9, "How to track" label with mt --sp-3.
-  const yesnoChip = ed.getByRole("radio", { name: copy.habits.kinds.yesno, exact: true });
-  const chipBox = await yesnoChip.boundingBox();
-  expect(chipBox?.width ?? 0).toBeGreaterThan(80);
-  expect(chipBox?.width ?? 0).toBeLessThan(92);
-  expect(await yesnoChip.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("16px");
-  const how = ed.getByText(copy.habits.sheet.howToCount, { exact: true });
-  expect(await how.evaluate((el) => getComputedStyle(el).marginTop)).toBe("6px");
-
-  // Between type chips and weekdays label, only the label's mt (--sp-3 = 6), no mb on the chip block.
-  const gapKindsToDays = await page.evaluate(
-    ({ kindGroup, weekdaysLabel }) => {
-      const sheet = document.querySelector('[data-slot="habit-ed"]');
-      const kinds = sheet?.querySelector(`[aria-label="${kindGroup}"]`);
-      const days = [...(sheet?.querySelectorAll("p") ?? [])].find((el) =>
-        el.textContent?.includes(weekdaysLabel),
-      );
-      if (!kinds || !days) return -1;
-      return days.getBoundingClientRect().top - kinds.getBoundingClientRect().bottom;
-    },
-    {
-      kindGroup: copy.habits.sheet.kindGroup,
-      weekdaysLabel: copy.habits.sheet.weekdaysLabel,
-    },
-  );
-  expect(gapKindsToDays).toBeGreaterThanOrEqual(5);
-  expect(gapKindsToDays).toBeLessThanOrEqual(7);
-
-  await ed.getByRole("radio", { name: copy.habits.kinds.count, exact: true }).click();
-  const hml = ed.locator('[data-slot="hml"]').first();
-  await hml.waitFor();
-  expect(await hml.evaluate((el) => getComputedStyle(el).fontSize)).toBe("13px");
-  expect(
-    await ed
-      .locator('[data-slot="hm-row"] small')
-      .first()
-      .evaluate((el) => getComputedStyle(el).fontSize),
-  ).toBe("11px"); // --fs-tiny, owner decision
-  const hbnumH = await ed
-    .locator('[data-slot="hbnum"]')
-    .first()
-    .evaluate((el) => el.getBoundingClientRect().height);
-  expect(hbnumH).toBeLessThan(44); // no min-height: --btn-l (39.2 + 2 px crisp field border)
-
-  // Count habit: ~16px between number and unit (gap + empty small.margin-right).
-  await ed.getByRole("radio", { name: copy.habits.kinds.amount, exact: true }).click();
-  const unitGap = await page.evaluate(() => {
-    const row = document.querySelector('[data-slot="habit-ed"] [data-slot="hm-row"]');
-    const num = row?.querySelector('[data-slot="hbnum"]');
-    const unit = row?.querySelector('[data-slot="hbunit"]');
-    if (!num || !unit) return -1;
-    return unit.getBoundingClientRect().left - num.getBoundingClientRect().right;
-  });
-  expect(unitGap).toBeGreaterThanOrEqual(14);
-  expect(unitGap).toBeLessThanOrEqual(18);
 
   await page.keyboard.press("Escape");
   // Hydration from filter sessionStorage is not treated as a habit behavior error.

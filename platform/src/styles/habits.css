@@ -1,11 +1,120 @@
-/* Habits (P5.12): sheet and card match the prototype 1:1.
-   Sizes use design-system tokens only. */
+/* Habits: sheet (#461), All Habits list (#461), and Today habit card.
+   Sizes and colors use design-system tokens only. */
 [data-slot="habit-ed"] [data-slot="kindsw"] {
   flex: none;
   margin-bottom: var(--sp-7);
 }
+[data-slot="hb-color-btn"] {
+  width: var(--btn-m);
+  height: var(--btn-m);
+  flex: none;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--edge);
+  box-shadow: 0 0 var(--glow-m) color-mix(in srgb, var(--hc) 45%, transparent);
+}
+[data-slot="hb-field"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+[data-slot="hb-field"] [data-slot="hml"] {
+  font-size: var(--fs-small);
+  color: var(--ink2);
+}
+[data-slot="hb-input-wrap"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--btn-l);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--r-s);
+  background: var(--gray-soft);
+  padding: 0 var(--sp-6);
+}
+[data-slot="hb-input-wrap"]:focus-within {
+  background: var(--field-focus);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+[data-slot="hb-input-wrap"] input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: var(--sp-4) 0;
+  font: inherit;
+  font-size: var(--fs-input);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+[data-slot="hb-input-wrap"] input::-webkit-inner-spin-button,
+[data-slot="hb-input-wrap"] input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+[data-slot="hb-input-wrap"] input::placeholder {
+  color: var(--ink3);
+}
+[data-slot="hb-input-wrap"] small {
+  flex: none;
+  font-size: var(--fs-small);
+  color: var(--ink3);
+  white-space: nowrap;
+}
 [data-slot="habit-ed"] [data-slot="toggle"] {
-  margin-top: var(--sp-7);
+  margin-top: var(--sp-5);
+  padding: var(--sp-6) var(--sp-7);
+}
+
+/* All Habits list rows and compact archive toggle (#461) */
+[data-slot="habit-trail"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex: none;
+}
+[data-slot="habit-streak"] {
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: var(--r-pill);
+  background: var(--frost-ctrl-fill);
+  border: 1px solid var(--frost-ctrl-edge);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-slot="habit-archive"] {
+  position: relative;
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-3);
+}
+[data-slot="habit-archive"]::before {
+  content: "";
+  position: absolute;
+  left: var(--sp-6);
+  right: var(--sp-6);
+  top: 0;
+  height: 1px;
+  background: var(--frost-divider);
+  pointer-events: none;
+}
+[data-slot="habit-archive"] > [data-slot="part-toggle"] {
+  display: flex;
+  width: 100%;
+  min-height: var(--btn-m);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-6);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink2);
 }
 
 /* .hm in the prototype: gap --sp-3, padding --sp-2 --sp-1 --sp-3; no min-height on inputs */

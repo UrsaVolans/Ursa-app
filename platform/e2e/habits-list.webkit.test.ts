@@ -1,4 +1,5 @@
-// 11.3 / #6: "All habits" and archive — button in Habits filter, list, archive, and Restore.
+// 11.3 / #6 / #461: "All habits" and archive — single sky "+" button, streak pill & chevron,
+// compact collapsible Archive (N), archive via sheet "…" menu, and Restore.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious). E2E_SHOTS=<folder> — screenshots.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
@@ -46,6 +47,8 @@ async function shot(name: string) {
 }
 
 const allHabits = () => page.getByRole("link", { name: copy.habits.todayLink });
+const habitSheet = () =>
+  page.locator('[data-slot="sheet"]', { has: page.locator('[data-slot="habit-ed"]') });
 // Exact name: seeded water habit without exact could also match another test's habit.
 const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name, { exact: true });
 const row = (list: "active" | "archive", name: string) =>
@@ -97,7 +100,7 @@ test("All habits button appears only in Habits filter", async () => {
   await shot("1-today-all-habits");
 }, 45_000);
 
-test("opens list: active habits, Menu highlighted in bottom bar", async () => {
+test("opens list: decluttered active habits, single sky +, Menu highlighted in bottom bar", async () => {
   await openList();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(await page.getByRole("heading", { name: copy.habits.allTitle }).count()).toBe(1);
@@ -110,15 +113,20 @@ test("opens list: active habits, Menu highlighted in bottom bar", async () => {
   expect(
     await row("active", copy.seed.habits.noSugar).locator('[data-slot="meta"]').textContent(),
   ).toBe(`${copy.habits.dirs.quit} · ${copy.habits.days.weekdays}`);
-  // Add habit button is first in the block; no archive yet
-  const first = await page.evaluate(
-    () =>
-      document
-        .querySelector('[data-g="active"] [data-slot="add"]')
-        ?.compareDocumentPosition(document.querySelector('[data-list="active"]')!) ===
-      Node.DOCUMENT_POSITION_FOLLOWING,
-  );
-  expect(first).toBe(true);
+
+  // Single "+" round button lives in the sky header; no duplicate AddButton or heavy ACTIVE sub-header.
+  expect(
+    await page
+      .locator('[data-slot="sky"]')
+      .getByRole("button", { name: copy.habits.addButton })
+      .count(),
+  ).toBe(1);
+  expect(await page.locator('[data-slot="habit-list"] [data-slot="add"]').count()).toBe(0);
+  expect(await page.locator('[data-slot="habit-list"] [data-slot="parthead"]').count()).toBe(0);
+  // Seeded quit habit has clean past days → shows a quiet streak pill + chevron in trailing slot.
+  expect(
+    await row("active", copy.seed.habits.noSugar).locator('[data-slot="habit-streak"]').isVisible(),
+  ).toBe(true);
   expect(await page.locator('[data-g="archive"]').count()).toBe(0);
 
   const nav = page.getByRole("navigation", { name: copy.nav.label });
@@ -128,21 +136,24 @@ test("opens list: active habits, Menu highlighted in bottom bar", async () => {
   );
 }, 45_000);
 
-test("add habit from list", async () => {
-  await page.locator('[data-g="active"] [data-slot="add"]').click();
+test("add habit from sky header +", async () => {
+  await page
+    .locator('[data-slot="sky"]')
+    .getByRole("button", { name: copy.habits.addButton })
+    .click();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
   expect(await ed.locator('[data-slot="kindsw"]').count()).toBe(0);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(NAME);
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   await row("active", NAME).waitFor();
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot("2-list-active");
 }, 45_000);
 
-test("Archive in sheet moves habit to archive", async () => {
+test("Archive via sheet … menu moves habit to collapsible Archive (N)", async () => {
   // Tap row — habit page (11.4); settings — via "…"
   await row("active", NAME).locator('[data-slot="tbody"]').click();
   await page.waitForURL(/\/habits\/[^/]+$/);
@@ -151,10 +162,8 @@ test("Archive in sheet moves habit to archive", async () => {
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  const sw = ed.getByRole("switch", { name: copy.habits.sheet.archivePattern });
-  await sw.click();
-  expect(await sw.getAttribute("aria-checked")).toBe("true");
-  await ed.getByRole("button", { name: copy.forms.save, exact: true }).click();
+  await habitSheet().getByRole("button", { name: copy.common.more, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.habits.sheet.archiveItem, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
   await page.getByRole("button", { name: copy.habits.back }).click();
   await page.waitForURL(BASE + "/habits");
@@ -203,7 +212,7 @@ test("Restore returns habit to list and Today", async () => {
   await todayCard(NAME).waitFor();
 }, 60_000);
 
-test("no page errors", async () => {
+test("no page errors", () => {
   // Hydration mismatch from filter sessionStorage is not treated as an error (matching habits.webkit.test.ts).
   const real = errors.filter((e) => !e.includes("Hydration failed"));
   expect(real).toEqual([]);

@@ -1,4 +1,4 @@
-// All habits and archive (11.3, #6): opened from Menu (#332) or the link at the bottom of Today's Habits filter;
+// All habits and archive (#6, #461): opened from Menu (#332) or the link at the bottom of Today's Habits filter;
 // Back returns to whichever screen navigated here.
 import {
   Link,
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_app/habits/")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.prefetchQuery(collectionQuery("habits")),
+      context.queryClient.prefetchQuery(collectionQuery("habitMarks")),
       context.queryClient.prefetchQuery(collectionQuery("projects")),
     ]),
   component: Habits,
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_app/habits/")({
 
 function Habits() {
   const { data: habitsData } = useCollection("habits");
+  const { data: marksData } = useCollection("habitMarks");
   const { data: projectsData } = useCollection("projects");
   const { save, cloud } = useRecords("habits");
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
@@ -42,7 +44,7 @@ function Habits() {
     void navigate({ to: "/habits/$habitId", params: { habitId: h.id } });
   const create = () => setSheet({ mode: "new", day: today(), part: "any" });
 
-  // Restore is equivalent to disabling "В архив" (Archive) in the sheet.
+  // Restore clears the archived flag and endDate, matching Restore from archive in the sheet menu.
   const restore = (h: HabitRecord) => {
     if (!cloud.ok) {
       toast(`Cloud offline (${cloud.reason}) — not saving`);
@@ -54,8 +56,8 @@ function Habits() {
 
   return (
     <section aria-label="All habits">
-      <CloudNotice colls={["habits", "projects"]} />
-      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
+      <CloudNotice colls={["habits", "habitMarks", "projects"]} />
+      {/* sky and panel anchor Theme D (theme-d.css) */}
       <div data-slot="sky">
         <div data-slot="top">
           <Round asChild aria-label="Back">
@@ -72,14 +74,17 @@ function Habits() {
             </Link>
           </Round>
           <h1>All habits</h1>
+          <Round aria-label="Add habit" onClick={create}>
+            <Icon name="plus" size={20} stroke={2} />
+          </Round>
         </div>
       </div>
       <div data-slot="panel">
         <HabitList
           habits={habitsData ?? []}
+          marks={marksData ?? []}
           projects={projectsData ?? []}
           onOpen={open}
-          onNew={create}
           onRestore={restore}
         />
       </div>
