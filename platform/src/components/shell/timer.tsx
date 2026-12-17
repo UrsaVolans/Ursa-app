@@ -246,28 +246,37 @@ function notifyGoal(s: TimerState) {
 
 // ── Row button ──
 
-/** ▶ trigger on open tasks and timed habits; renders a quiet compact glowing badge when active. */
+/** ▶ trigger on open tasks and timed habits; when active, a compact glowing badge whose tap pauses or resumes (#521). */
 export function RowTimerButton({ item, className }: { item: TimerItem; className?: string }) {
   const s = useTimer();
   const { toggle } = useTimerControls();
   const mine = !!s && s.kind === item.kind && s.id === item.id;
   const running = mine && s.runningSince !== null;
   const now = useNow(running);
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
   if (mine) {
     const clock = clockText(s.kind === "habit" ? (leftMs(s, now) ?? 0) : elapsedMs(s, now));
     return (
-      <span
+      <button
+        type="button"
         data-slot="row-timer"
         data-state={running ? "running" : "paused"}
-        role="status"
-        aria-label={running ? `Timer running: ${clock}` : `Timer paused: ${clock}`}
+        aria-label={running ? `Pause timer: ${clock}` : `Resume timer: ${clock}`}
         className={className}
         style={{ ["--tc" as string]: s.color || "var(--accent)" }}
+        onClick={(e) => {
+          e.stopPropagation();
+          void toggle(item);
+        }}
+        onPointerDown={stop}
+        onKeyDown={stop}
       >
-        <span data-slot="row-timer-dot" aria-hidden="true" />
+        <span data-slot="row-timer-icon" aria-hidden="true">
+          <Icon name={running ? "pause" : "play"} size={14} stroke={2.4} />
+        </span>
         <span data-slot="row-timer-clock">{clock}</span>
-      </span>
+      </button>
     );
   }
 
@@ -282,8 +291,8 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
         e.stopPropagation();
         void toggle(item);
       }}
-      onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => e.stopPropagation()}
+      onPointerDown={stop}
+      onKeyDown={stop}
     >
       <Icon name="play" size={16} stroke={2.2} />
     </button>

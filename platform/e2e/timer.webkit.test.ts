@@ -38,13 +38,25 @@ test("▶ on task starts timer: compact row badge + floating pill across screens
   expect(await pill().locator('[data-slot="timer-ring"]').count()).toBe(1);
   expect(await pill().getByRole("button", { name: copy.timer.completeTask }).count()).toBe(1);
 
-  // Active row renders a quiet compact badge (glowing dot + clock), not playback buttons
+  // Active row renders a compact badge (pause icon + clock); tapping it pauses and resumes (#521)
   const badge = callRow().locator('[data-slot="row-timer"]');
   expect(await badge.getAttribute("data-state")).toBe("running");
-  expect(await badge.evaluate((el) => el.tagName)).toBe("SPAN");
-  expect(await badge.locator('[data-slot="row-timer-dot"]').count()).toBe(1);
+  expect(await badge.evaluate((el) => el.tagName)).toBe("BUTTON");
+  expect(await badge.getAttribute("aria-label")).toStartWith("Pause timer");
+  expect(await badge.locator('[data-slot="row-timer-icon"] svg').count()).toBe(1);
   expect(await badge.locator('[data-slot="row-timer-clock"]').count()).toBe(1);
-  expect(await badge.locator("svg").count()).toBe(0);
+  await badge.click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-slot="timer-pill"]')?.getAttribute("data-state") === "paused",
+  );
+  expect(await badge.getAttribute("data-state")).toBe("paused");
+  expect(await badge.getAttribute("aria-label")).toStartWith("Resume timer");
+  await badge.click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-slot="timer-pill"]')?.getAttribute("data-state") === "running",
+  );
   // Task sheet did not open
   expect(await page.locator('[data-slot="sheet"]').count()).toBe(0);
 

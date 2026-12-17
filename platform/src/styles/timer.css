@@ -1,5 +1,5 @@
-/* Timer: idle row trigger, compact active row badge (glowing dot + elapsed time),
-   and floating pill above the bottom bar (Pause/Resume, Stop & save, Quick-complete). */
+/* Timer: idle row trigger, compact active row badge (pause/play icon + elapsed time,
+   tap to pause or resume), and floating pill above the bottom bar (Pause/Resume, Stop & save, Quick-complete). */
 @layer components {
   [data-slot="row-timer"] {
     display: inline-flex;
@@ -30,20 +30,19 @@
   [data-slot="row-timer"][data-state="paused"] {
     color: var(--ink3);
   }
-  [data-slot="row-timer-dot"] {
-    width: var(--meta-dot);
-    height: var(--meta-dot);
-    border-radius: var(--r-pill);
+  /* Pause / play icon in the timer color: tapping the badge pauses or resumes (#521) */
+  [data-slot="row-timer-icon"] {
+    display: grid;
     flex: none;
-    background: var(--tc, var(--accent));
-    box-shadow: 0 0 var(--glow-s) var(--tc, var(--accent));
+    place-items: center;
+    color: var(--tc, var(--accent));
+    filter: drop-shadow(0 0 var(--glow-s) var(--tc, var(--accent)));
   }
-  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-dot"] {
+  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
     animation: timer-dot-pulse 2.2s ease-in-out infinite;
   }
-  [data-slot="row-timer"][data-state="paused"] [data-slot="row-timer-dot"] {
-    opacity: 0.45;
-    box-shadow: none;
+  [data-slot="row-timer"][data-state="paused"] [data-slot="row-timer-icon"] {
+    filter: none;
   }
 
   [data-slot="timer-pill"] {
@@ -161,7 +160,7 @@ html[data-timing] [data-slot="toast"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-dot"] {
+  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
     animation: none;
   }
 }
