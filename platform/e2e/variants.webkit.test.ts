@@ -57,16 +57,24 @@ test("variant B: note marker in the caption unfolds the note in the card (#510)"
   await btn.waitFor();
   // Marker sits in the caption line, not in the right-hand column
   expect(await wrap().locator('[data-slot="meta"] [data-slot="tnote-btn"]').count()).toBe(1);
-  expect(await wrap().locator('[data-slot="tnote-in"], [data-slot="tnote"]').count()).toBe(0);
+  expect(
+    await wrap().locator('[data-slot="tnote-fold"][data-open], [data-slot="tnote"]').count(),
+  ).toBe(0);
+  const ring = wrap().locator('[data-slot="ring"]');
+  const ringTop = (await ring.boundingBox())!.y;
   await btn.click();
-  const body = wrap().locator('[data-slot="tbody"] [data-slot="tnote-in"][data-full]');
-  await body.waitFor();
+  const fold = wrap().locator('[data-slot="tnote-fold"][data-open]');
+  await fold.waitFor();
+  await page.waitForTimeout(500);
+  const body = fold.locator('[data-slot="tnote-in"]');
   expect(await body.textContent()).toContain(copy.seed.tasks.waterSeedlingsNoteSnippet);
-  // No side line, and the task sheet did not open
+  expect((await body.boundingBox())!.height).toBeGreaterThan(0);
+  // The ring keeps its place (#513); no side line; the task sheet did not open
+  expect(Math.abs((await ring.boundingBox())!.y - ringTop)).toBeLessThan(1);
   expect(await body.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("0px");
   expect(await page.locator('[role="dialog"]').count()).toBe(0);
   await wrap().getByRole("button", { name: copy.variants.taskNotes.hideNote }).click();
-  await body.waitFor({ state: "detached" });
+  await fold.waitFor({ state: "detached" });
   await pickNotes(copy.variants.taskNotes.tab);
   expect(errors).toEqual([]);
 }, 40_000);

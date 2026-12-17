@@ -342,8 +342,33 @@
     overflow: hidden;
   }
   /* Variant B (#510): unfolded note under the caption, no side line */
-  [data-slot="tnote-in"][data-full] {
-    margin-top: var(--sp-3);
+  /* Variant B (#510, #513): the note unfolds on its own line under the task row, aligned with the
+     title, so the ring and ▷ keep their place; height animates from 0fr to 1fr. */
+  [data-slot="twrap"][data-note-mode="icon"] [data-slot="card"] {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  [data-slot="tnote-fold"] {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-left: calc(var(--chk) + var(--sp-6));
+    opacity: 0;
+    transition:
+      grid-template-rows 0.32s var(--ease),
+      opacity 0.24s var(--ease);
+  }
+  [data-slot="tnote-fold"][data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  [data-slot="tnote-fold"] > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  [data-slot="tnote-fold"] [data-slot="tnote-in"] {
+    margin: 0;
+    padding: 0 0 var(--sp-2);
   }
   /* Variant B (#510): "note" marker inside the caption line */
   [data-slot="tnote-btn"] {

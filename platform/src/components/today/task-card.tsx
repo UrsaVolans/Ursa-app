@@ -116,7 +116,6 @@ export function TaskCard({
             </span>
           ) : null}
           {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
-          {noteToggle && noteOpen ? <NoteText text={note} inline full /> : null}
         </div>
         {!done && !dateLabel ? (
           <RowTimerButton
@@ -137,6 +136,19 @@ export function TaskCard({
           >
             {dateLabel}
           </small>
+        ) : null}
+        {noteToggle ? (
+          // Full-width line under the task row: ring and ▷ stay put, the note slides open (#513)
+          <div
+            data-slot="tnote-fold"
+            data-open={noteOpen ? "" : undefined}
+            inert={!noteOpen}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <NoteText text={note} inline full />
+            </div>
+          </div>
         ) : null}
       </Card>
       {note && noteMode === "tab" ? <NoteText text={note} /> : null}
