@@ -128,7 +128,7 @@
     animation: daypop var(--daypop-ms) var(--ease);
   }
 
-  /* Parts of day, cards, day total (P5.4) — prototype CSS .part / .task / .total */
+  /* Parts of day and cards (P5.4) — prototype CSS .part / .task / .total */
   [data-slot="part"] {
     margin-bottom: var(--sp-7);
   }
@@ -350,70 +350,7 @@
     text-decoration: underline;
   }
 
-  [data-slot="total"] {
-    margin: var(--sp-9) var(--sp-2) 0;
-    font-size: var(--fs-ui);
-    line-height: 1.4;
-  }
-  [data-slot="total-big"] {
-    margin: 0;
-    font-size: var(--fs-display);
-    font-weight: 300;
-    color: var(--ink3);
-    line-height: 1;
-  }
-  [data-slot="total"] small {
-    display: block;
-    font-size: var(--fs-small);
-    color: var(--ink3);
-    margin: var(--sp-4) 0 var(--sp-5);
-  }
-  [data-slot="bysp"] {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    font-size: var(--fs-ui);
-    color: var(--ink2);
-    padding: var(--sp-2) 0;
-  }
-  [data-slot="bysp"] i {
-    width: var(--meta-dot);
-    height: var(--meta-dot);
-    border-radius: 50%;
-  }
-  [data-slot="bysp"] span {
-    flex: 1;
-  }
-  [data-slot="bysp"] b {
-    font-weight: 600;
-  }
-
-  /* #118: time outside day list — faded rows below day total */
-  [data-slot="orphans"] {
-    margin-top: var(--sp-5);
-    opacity: 1;
-  }
-  [data-slot="orphan"] {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    font-size: var(--fs-small);
-    color: var(--ink4);
-    padding: var(--sp-2) 0;
-  }
-  [data-slot="orphan-title"] {
-    flex: 1;
-    min-width: 0;
-  }
-  [data-slot="orphan-reason"] {
-    flex: none;
-  }
-  [data-slot="orphan"] b {
-    font-weight: 600;
-    flex: none;
-  }
-
-  /* #48: day notes — quiet block below day total, "14:32 text" rows in grey */
+  /* #48: day notes — quiet block below the list, "14:32 text" rows in grey */
   [data-slot="daylogs"] {
     margin: var(--sp-8) var(--sp-2) 0;
   }
