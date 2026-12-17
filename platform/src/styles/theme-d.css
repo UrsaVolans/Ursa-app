@@ -350,8 +350,9 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   width: calc(100% - 2 * var(--sp-6));
 }
 
-/* Framed frosted container reserved for the "Now" focus group (no blur — panel is beneath) */
-[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] {
+/* Framed frosted container (no blur — panel is beneath): the "Now" group in Now / Later mode
+   and every group in the other modes, so neighbouring groups stay apart (#501) */
+[data-slot="part"][data-boxed] {
   margin-left: var(--sp-3);
   margin-right: var(--sp-3);
   padding: var(--sp-5) var(--sp-2) var(--sp-3);
@@ -360,29 +361,26 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   border: 1px solid var(--frost-ctrl-edge);
   box-shadow: var(--frost-specular-inset);
 }
-[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="parthead"] {
+[data-slot="part"][data-boxed] [data-slot="parthead"] {
   margin-left: var(--sp-4);
   margin-right: var(--sp-4);
 }
-[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="tasks"]:empty {
+[data-slot="part"][data-boxed] [data-slot="tasks"]:empty {
   margin-bottom: 0;
 }
-[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="nowhint"] {
+[data-slot="part"][data-boxed] [data-slot="nowhint"] {
   margin: 0 var(--sp-4) var(--sp-2);
   padding: var(--sp-2) 0;
 }
-[data-slot="parts"][data-mode="now"]
-  [data-slot="part"][data-g="now"]
-  [data-slot="twrap"]
-  [data-slot="card"] {
+[data-slot="part"][data-boxed] [data-slot="twrap"] [data-slot="card"] {
   padding-left: var(--sp-4);
   padding-right: var(--sp-4);
 }
-[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="twrap"]::after {
+[data-slot="part"][data-boxed] [data-slot="twrap"]::after {
   left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
   right: var(--sp-4);
 }
-[data-slot="parts"][data-mode="now"] [data-slot="part"][data-g="now"] [data-slot="tnote"] {
+[data-slot="part"][data-boxed] [data-slot="tnote"] {
   margin-left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
   margin-right: var(--sp-4);
 }

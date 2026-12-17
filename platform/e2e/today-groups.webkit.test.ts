@@ -99,6 +99,13 @@ test("mode menu: spheres, projects, Now and Later", async () => {
 
   await setMode(copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
+
+  // Outside Now / Later every group gets the same glass box, so neighbours stay apart (#501)
+  const partLooks = await page
+    .locator('[data-slot="part"][data-g]')
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  expect(partLooks.length).toBeGreaterThan(1);
+  expect(partLooks.every((bg) => bg === "rgba(255, 255, 255, 0.09)")).toBe(true);
 }, 45_000);
 
 test("mouse drag from Later to Now persists", async () => {
