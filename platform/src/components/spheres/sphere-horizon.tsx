@@ -1,21 +1,20 @@
-// Closed-panel horizon for Spheres (#444): period navigator and multi-color time hairline,
+// Closed-panel horizon for Spheres (#444): period navigator and multi-color activity hairline,
 // visible while the pull-down is shut so the sky matches the Projects resting height.
 import { useMemo, useState } from "react";
 import { Segmented } from "~/components/ui/segmented";
 import type { Row } from "~/data/collections";
 import { useBalanceData } from "~/data/sphere-activity";
 import { addDays, diffDays, today, type Day } from "~/lib/dates";
-import { fmtMin } from "~/lib/format";
 import { liveSpheres } from "~/lib/spheres";
 import {
   periodContaining,
   periodLabel,
   shiftPeriod,
   sphereListLines,
-  timeBands,
+  activityBands,
   wheelRows,
   type PeriodKind,
-  type TimeBand,
+  type ActivityBand,
 } from "~/lib/sphere-wheel";
 
 const KINDS: { value: PeriodKind; label: string }[] = [
@@ -48,8 +47,7 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
     () => wheelRows(live, previousRange.from, previousRange.to, data),
     [live, previousRange.from, previousRange.to, data],
   );
-  const minutes = rows.reduce((sum, row) => sum + row.minutes, 0);
-  const bands = useMemo(() => timeBands(rows), [rows]);
+  const bands = useMemo(() => activityBands(rows), [rows]);
   const lines = useMemo(
     () =>
       sphereListLines(
@@ -85,7 +83,6 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
     rows,
     previous,
     lines,
-    minutes,
     totalDays: diffDays(range.from, range.to) + 1,
     bands,
     data,
@@ -97,7 +94,6 @@ export function SphereHorizon({
   kind,
   label,
   canNext,
-  minutes,
   bands,
   onKind,
   onShift,
@@ -105,15 +101,14 @@ export function SphereHorizon({
   kind: PeriodKind;
   label: string;
   canNext: boolean;
-  minutes: number;
-  bands: TimeBand[];
+  bands: ActivityBand[];
   onKind: (kind: PeriodKind) => void;
   onShift: (dir: -1 | 1) => void;
 }) {
   const hairline =
     bands.length > 0
-      ? `Time in this period: ${bands.map((band) => band.title).join(", ")}`
-      : "No sphere time in this period";
+      ? `Activity in this period: ${bands.map((band) => band.title).join(", ")}`
+      : "No sphere activity in this period";
   return (
     <div data-slot="sphere-horizon">
       <div data-slot="sphere-period">
@@ -134,7 +129,6 @@ export function SphereHorizon({
           </button>
         </div>
         <Segmented label="Period" options={KINDS} value={kind} onChange={onKind} />
-        <span data-slot="sphere-total">{fmtMin(minutes)}</span>
       </div>
       <div data-slot="sphere-hairline" role="img" aria-label={hairline}>
         {bands.map((band) => (

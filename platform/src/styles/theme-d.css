@@ -662,8 +662,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   ),
   [data-slot="sky"] [data-slot="round"],
   [data-slot="sky"] [data-slot="months"],
-  [data-slot="sphere-horizon"] [data-slot="segmented"],
-  [data-slot="sphere-total"] {
+  [data-slot="sphere-horizon"] [data-slot="segmented"] {
     background: var(--frost-fallback-chrome);
   }
 }
@@ -690,8 +689,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   ),
   [data-slot="sky"] [data-slot="round"],
   [data-slot="sky"] [data-slot="months"],
-  [data-slot="sphere-horizon"] [data-slot="segmented"],
-  [data-slot="sphere-total"] {
+  [data-slot="sphere-horizon"] [data-slot="segmented"] {
     background: var(--frost-fallback-chrome);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

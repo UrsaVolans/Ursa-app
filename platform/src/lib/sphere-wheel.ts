@@ -1,5 +1,5 @@
-// Balance wheel and Stars constellation in the Spheres sheet — computed from a week or a month.
-// Wheel sectors show active days in the period (done task, marked habit, or ≥ 15 minutes).
+// Spheres balance for a week or a month: rows, Stars constellation, period bar and captions.
+// Active days: done task, marked habit, or ≥ 15 minutes. The period bar uses the balance share (#507).
 // Stars: untouched spheres sit in a small central cluster; active ones extend outward by share.
 import {
   balanceActiveDays,
@@ -104,18 +104,21 @@ export function periodLabel(from: Day, to: Day): string {
   return `${dom(from)} ${mon(from)} ${from.slice(0, 4)} – ${dom(to)} ${mon(to)} ${to.slice(0, 4)}`;
 }
 
-export type TimeBand = { id: string; title: string; color: string; weight: number };
+export type ActivityBand = { id: string; title: string; color: string; weight: number };
 
-/** Hairline weights from invested minutes, in sphere order. Empty when the period has no time. */
-export function timeBands(rows: readonly WheelRow[]): TimeBand[] {
-  const used = rows.filter((r) => r.minutes > 0);
-  const total = used.reduce((sum, r) => sum + r.minutes, 0);
+/**
+ * Hairline weights from the balance share (time and completed items, like Stars, #507),
+ * in sphere order. Empty when the period has no activity.
+ */
+export function activityBands(rows: readonly WheelRow[]): ActivityBand[] {
+  const used = rows.filter((r) => r.share > 0);
+  const total = used.reduce((sum, r) => sum + r.share, 0);
   if (total <= 0) return [];
   return used.map((r) => ({
     id: r.id,
     title: r.title,
     color: r.color,
-    weight: r.minutes / total,
+    weight: r.share / total,
   }));
 }
 

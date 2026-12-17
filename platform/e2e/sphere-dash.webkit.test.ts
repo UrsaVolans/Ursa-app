@@ -34,7 +34,8 @@ test("closed horizon keeps week and month, and each sphere row has a chevron", a
     await period.getByRole("button", { name: copy.spheres.dash.week }).getAttribute("aria-pressed"),
   ).toBe("true");
   await page.locator('[data-slot="sphere-hairline"]').waitFor();
-  await page.locator('[data-slot="sphere-total"]').waitFor();
+  // No time pill next to the period switch (#507)
+  expect(await page.locator('[data-slot="sphere-total"]').count()).toBe(0);
   expect(await page.locator('[data-slot="sphere-chevron"]').count()).toBeGreaterThan(0);
   await period.getByRole("button", { name: copy.spheres.dash.month }).click();
   expect(

@@ -41,7 +41,6 @@ function Spheres() {
           kind={sky.kind}
           label={sky.label}
           canNext={sky.canNext}
-          minutes={sky.minutes}
           bands={sky.bands}
           onKind={sky.setKind}
           onShift={sky.shift}
