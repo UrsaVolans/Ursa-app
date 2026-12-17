@@ -23,7 +23,7 @@ The structure below is already decided — design work builds on top of it:
      - 5 view modes: `Parts of day`, `Spheres`, `Projects`, `Now & Later` (ADHD focus), and **`Timeline`** (new chronological constellation view).
      - **Day strip** opening a **`Week | Month` Calendar** (Month grid + new 7-day Week load cards).
      - **Day notes + Photo of the day + lightweight Mood/Energy check-in** (standalone Diary is retired).
-     - Pull-down **Day summary** + floating **Timer pill** + large light-weight **Day total** at the bottom.
+     - Pull-down **Day summary** + floating **Timer pill**. Time spent for the day lives in the Day summary only (#505).
   2. **Projects** — goal execution across years:
      - Year strip + year progress bar, large cards or 2-column grid, collapsed inactive statuses (`Frozen`, `Completed`, `Closed`, `Cancelled`).
      - Project detail (`Data / Notes` switch): cover, vision, single **Next step** slot, tasks, project habits, independent **Milestones**, links, chronological photo notes.

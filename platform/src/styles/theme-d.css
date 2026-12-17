@@ -332,7 +332,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 :is([data-slot="panel"], [data-panel]) [data-slot="filters"],
 :is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
 :is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
-:is([data-slot="panel"], [data-panel]) [data-slot="total"],
 :is([data-slot="panel"], [data-panel])
   > :not(
     [data-slot="filters"],

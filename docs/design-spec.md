@@ -73,7 +73,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Spent time:** adjusted via `−15m / +15m` or manual tap in the task sheet.
 - **Task sheet (#90):** spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project (#56).
 - **Repeats (#84):** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator, edits apply to future occurrences only. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
-- **Day total under the list:** a large, thin display figure (`text-display`, e.g. `4h 52m`) with per-sphere breakdown below — kept as a calm visual anchor, never compressed into a small pill. Out-of-list time (rescheduled, undated, deleted, cancelled, inactive project) stays excluded from the main total and appears as a pale footnote row (#118, #192).
+- **No day total under the list (#505):** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
 - When viewing a day other than today, a `↶ Today` button appears at the top.
 
 ### 3.3 Day strip and Calendar (`Week | Month`)

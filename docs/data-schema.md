@@ -82,7 +82,7 @@ The text may contain `obsidian://…` links, shown by note name and opened by ta
 In code (#4): `projectNotes/<id>` with `projectId`, `date`, `text`, `photoId` (or `null`).
 
 ### Day notes
-Short entries during the day (#48, owner decisions of 2026-12-06): text only, with no spheres, project or date in the sheet. The day is the one selected on Today, and the time is the moment of writing by the Finland clock. They are separate from the diary (#158) and never enter it. They are written from the "+" on Today (the third button, "Note", in the "Task / Habit / Note" switch) and shown in a quiet "Day notes" block under the day total, newest at the bottom. Edit by tapping a row; delete through "…" in the note sheet (a `deletedAt` mark, like all records). In the vault they become timed lines in the `## Ursa App` section of the daily note, which is the bridge's job (#8).
+Short entries during the day (#48, owner decisions of 2026-12-06): text only, with no spheres, project or date in the sheet. The day is the one selected on Today, and the time is the moment of writing by the Finland clock. They are separate from the diary (#158) and never enter it. They are written from the "+" on Today (the third button, "Note", in the "Task / Habit / Note" switch) and shown in a quiet "Day notes" block under the list, newest at the bottom. Edit by tapping a row; delete through "…" in the note sheet (a `deletedAt` mark, like all records). In the vault they become timed lines in the `## Ursa App` section of the daily note, which is the bridge's job (#8).
 
 In code (#48): `dayLogs/<id>` with `day`, `time` ("14:32"), `text`.
 
