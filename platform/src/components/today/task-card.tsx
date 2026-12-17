@@ -117,6 +117,8 @@ export function TaskCard({
           ) : null}
           {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
         </div>
+        {/* Minutes before ▶, so the button keeps its place at the right edge (#519) */}
+        {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {!done && !dateLabel ? (
           <RowTimerButton
             item={{
@@ -128,7 +130,6 @@ export function TaskCard({
             }}
           />
         ) : null}
-        {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {dateLabel ? (
           <small
             data-slot="ib-date"
