@@ -2,11 +2,20 @@
 import { linkSegments } from "~/lib/links";
 
 /** inline renders text inside a task or popover (Variant 2) without the note tongue below the card. */
-export function NoteText({ text, inline }: { text: string; inline?: boolean }) {
+/** full: the whole note, unclamped (variant B unfolded in the card, #510). */
+export function NoteText({
+  text,
+  inline,
+  full,
+}: {
+  text: string;
+  inline?: boolean;
+  full?: boolean;
+}) {
   const parts = linkSegments(text);
   if (!parts.length) return null;
   return (
-    <div data-slot={inline ? "tnote-in" : "tnote"}>
+    <div data-slot={inline ? "tnote-in" : "tnote"} data-full={full ? "" : undefined}>
       {parts.map((p, i) =>
         p.type === "text" ? (
           <span key={i}>{p.text}</span>

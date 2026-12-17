@@ -51,19 +51,22 @@ test("variant A: note inside task without tab; choice persists after reload", as
   await page.waitForFunction(() => document.querySelector('[data-note-mode="show"]'));
 }, 30_000);
 
-test("variant B: icon on task, note in popover, task sheet stays closed", async () => {
+test("variant B: note marker in the caption unfolds the note in the card (#510)", async () => {
   await pickNotes(copy.variants.taskNotes.icon);
-  const btn = wrap().getByRole("button", { name: copy.variants.taskNotes.noteButton });
+  const btn = wrap().getByRole("button", { name: copy.variants.taskNotes.showNote });
   await btn.waitFor();
+  // Marker sits in the caption line, not in the right-hand column
+  expect(await wrap().locator('[data-slot="meta"] [data-slot="tnote-btn"]').count()).toBe(1);
   expect(await wrap().locator('[data-slot="tnote-in"], [data-slot="tnote"]').count()).toBe(0);
   await btn.click();
-  const pop = page.locator('[data-slot="tnote-pop"]');
-  await pop.waitFor();
-  expect(await pop.textContent()).toContain(copy.seed.tasks.waterSeedlingsNoteSnippet);
-  // Task sheet did not open
-  expect(await page.locator('[role="dialog"]:not([data-slot="tnote-pop"])').count()).toBe(0);
-  await page.keyboard.press("Escape");
-  await pop.waitFor({ state: "detached" });
+  const body = wrap().locator('[data-slot="tbody"] [data-slot="tnote-in"][data-full]');
+  await body.waitFor();
+  expect(await body.textContent()).toContain(copy.seed.tasks.waterSeedlingsNoteSnippet);
+  // No side line, and the task sheet did not open
+  expect(await body.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("0px");
+  expect(await page.locator('[role="dialog"]').count()).toBe(0);
+  await wrap().getByRole("button", { name: copy.variants.taskNotes.hideNote }).click();
+  await body.waitFor({ state: "detached" });
   await pickNotes(copy.variants.taskNotes.tab);
   expect(errors).toEqual([]);
 }, 40_000);

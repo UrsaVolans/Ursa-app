@@ -69,5 +69,17 @@ test("note goes to today's day notes", async () => {
   await page.getByText(copy.quickAdd.addedNote).waitFor();
   await page.getByText(copy.dayLogs.sectionTitle).first().waitFor();
   await page.getByText(QUICK_NOTE).first().waitFor();
+
+  // Clean up: day-logs tests expect today without notes, and test files run in random order.
+  const noteRow = page.locator('[data-slot="daylog"]').filter({ hasText: QUICK_NOTE });
+  await noteRow.first().click();
+  const ed = page.locator('[data-slot="daylog-ed"]');
+  await ed.waitFor();
+  await ed.evaluate((el) =>
+    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
+  );
+  await ed.getByRole("button", { name: copy.common.more, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
+  await noteRow.first().waitFor({ state: "detached" });
   expect(errors).toEqual([]);
 }, 30_000);

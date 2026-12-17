@@ -2,8 +2,9 @@
 // "−15м" / "+15м" / "…" controls live in the sheet (P5.5); tapping the card opens the sheet.
 // Repeat (#84): ⟳ beside the title; skipped occurrence is dimmed without strikethrough.
 // Notes have three variants in Settings (Variant 2, lib/variants.ts → taskNotes):
-// current — tongue below card; A — two lines inside task; B — icon with tap popover.
-import { Popover } from "radix-ui";
+// current — tongue below card; A — two lines inside task; B — "note" in the caption line that
+// unfolds the note inside the card (#510).
+import { type ReactNode, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { RowTimerButton } from "~/components/shell/timer";
 import { useVariant } from "~/components/settings/use-variant";
@@ -49,6 +50,11 @@ export function TaskCard({
   const live = spheres.filter((s) => !s.deletedAt && !s.archived);
   const [noteMode] = useVariant("taskNotes");
   const note = task.note.trim() ? task.note : "";
+  const [noteOpen, setNoteOpen] = useState(false);
+  const noteToggle =
+    note && noteMode === "icon" ? (
+      <NoteToggle open={noteOpen} onToggle={() => setNoteOpen((v) => !v)} />
+    ) : null;
 
   return (
     <div
@@ -97,13 +103,20 @@ export function TaskCard({
               </span>
             ) : null}
           </span>
-          <TaskMeta live={live} project={project} groupMode={groupMode} groupKey={groupKey} />
+          <TaskMeta
+            live={live}
+            project={project}
+            groupMode={groupMode}
+            groupKey={groupKey}
+            after={noteToggle}
+          />
           {!done && carriedText(task.carriedCount) ? (
             <span data-slot="tinfo" title="How many times the task auto-moved to the next day">
               {carriedText(task.carriedCount)}
             </span>
           ) : null}
           {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
+          {noteToggle && noteOpen ? <NoteText text={note} inline full /> : null}
         </div>
         {!done && !dateLabel ? (
           <RowTimerButton
@@ -116,7 +129,6 @@ export function TaskCard({
             }}
           />
         ) : null}
-        {note && noteMode === "icon" ? <NoteButton text={note} /> : null}
         {minutes > 0 ? <span data-slot="tm">{fmtMin(minutes)}</span> : null}
         {dateLabel ? (
           <small
@@ -132,35 +144,23 @@ export function TaskCard({
   );
 }
 
-/** Variant B: note icon on a task that toggles a text popover on tap (outside tap closes). */
-function NoteButton({ text }: { text: string }) {
+/** Variant B (#510): quiet "note" marker in the caption line; tap unfolds the note in the card. */
+function NoteToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
-    <Popover.Root>
-      <Popover.Trigger asChild>
-        <button
-          type="button"
-          data-slot="tnote-btn"
-          aria-label="Note"
-          className="grid size-btn-m flex-none place-items-center rounded-pill text-ink3"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
-          <Icon name="note" size={18} />
-        </button>
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align="end"
-          sideOffset={0}
-          data-slot="tnote-pop"
-          aria-label="Note"
-          className="glass-pop z-10 mt-sp-3 w-menu-w-s rounded-md p-sp-6 outline-none"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <NoteText text={text} inline />
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+    <button
+      type="button"
+      data-slot="tnote-btn"
+      aria-expanded={open}
+      aria-label={open ? "Hide note" : "Show note"}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <Icon name="note" size={14} stroke={2} />
+      note
+    </button>
   );
 }
 
@@ -169,12 +169,21 @@ function TaskMeta({
   project,
   groupMode,
   groupKey,
+  after,
 }: {
   live: BoardSphere[];
   project: BoardProject | undefined;
   groupMode: GroupMode;
   groupKey?: string;
+  /** Appended after the caption, e.g. the note marker (#510). */
+  after?: ReactNode;
 }) {
+  const tail = after ? (
+    <>
+      {live.length || project ? <span aria-hidden="true">·</span> : null}
+      {after}
+    </>
+  ) : null;
   if (live.length && groupMode === "spheres") {
     const own = live.find((sp) => sp.id === groupKey) || live[0]!;
     const rest = live.filter((sp) => sp !== own);
@@ -192,13 +201,14 @@ function TaskMeta({
           <i key={sp.id} style={{ background: sp.color }} title={sp.title} aria-hidden="true" />
         ))}
         {project ? ` · ${project.title.trim() || "Untitled"}` : null}
+        {tail}
       </span>
     );
   }
 
   const first = live[0];
   const extra = live.length > 1 ? ` +${live.length - 1}` : "";
-  if (!first && !project) return null;
+  if (!first && !project) return after ? <span data-slot="meta">{after}</span> : null;
   return (
     <span data-slot="meta">
       {first ? (
@@ -209,6 +219,7 @@ function TaskMeta({
         </>
       ) : null}
       {project ? `${first ? " · " : ""}${project.title.trim() || "Untitled"}` : null}
+      {tail}
     </span>
   );
 }

@@ -399,8 +399,9 @@ export const copy = {
       group: "Notes on tasks",
       tab: "As now",
       show: "A · inline",
-      icon: "B · icon",
-      noteButton: "Note",
+      icon: "B · caption",
+      showNote: "Show note",
+      hideNote: "Hide note",
     },
     projectCards: {
       tab: "As now",

@@ -335,11 +335,26 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  [data-slot="tbody"] > [data-slot="tnote-in"] {
+  [data-slot="tbody"] > [data-slot="tnote-in"]:not([data-full]) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+  }
+  /* Variant B (#510): unfolded note under the caption, no side line */
+  [data-slot="tnote-in"][data-full] {
+    margin-top: var(--sp-3);
+  }
+  /* Variant B (#510): "note" marker inside the caption line */
+  [data-slot="tnote-btn"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    color: inherit;
+    font: inherit;
+  }
+  [data-slot="tnote-btn"][aria-expanded="true"] {
+    color: var(--ink);
   }
   [data-slot="twrap"].done [data-slot="tnote-in"] {
     color: var(--ink4);
