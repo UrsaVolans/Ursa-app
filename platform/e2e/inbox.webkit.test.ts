@@ -84,6 +84,34 @@ test("add from inbox → task sheet without Task / Habit switch, returns to inbo
   await page.getByText(INBOX_TASK).first().waitFor();
 }, 45_000);
 
+test("deleting a task opened from inbox returns to inbox (#517)", async () => {
+  const heading = page.getByRole("heading", { name: copy.inbox.title });
+  if ((await heading.count()) === 0) {
+    await page.locator('[data-slot="inbox-btn"]').tap();
+    await heading.waitFor();
+  }
+  const ed = page.locator('[data-slot="task-ed"]');
+  const openTask = async () => {
+    await page.getByText(INBOX_TASK).first().tap();
+    await ed.waitFor({ timeout: 10_000 });
+    await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
+    await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
+  };
+  // Cancel: back to inbox, task still there.
+  await openTask();
+  await page.getByRole("alertdialog").getByRole("button", { name: copy.common.cancel }).tap();
+  await heading.waitFor({ timeout: 10_000 });
+  await page.getByText(INBOX_TASK).first().waitFor();
+  // Confirm: back to inbox, task gone.
+  await openTask();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: copy.forms.delete, exact: true })
+    .tap();
+  await heading.waitFor({ timeout: 10_000 });
+  await page.getByText(INBOX_TASK).first().waitFor({ state: "detached" });
+}, 45_000);
+
 test("no page errors", () => {
   expect(errors).toEqual([]);
 });

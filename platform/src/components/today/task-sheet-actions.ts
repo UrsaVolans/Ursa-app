@@ -322,6 +322,10 @@ export function useTaskSheetActions({
     if (!editing) return;
     const snapshot = editing;
     onClose();
+    // Opened from Inbox: return there whether the deletion is confirmed or cancelled (#517).
+    const backToInbox = () => {
+      if (fromInbox) onSaved?.({ from: "inbox", editing: true, stillInInbox: false });
+    };
     const ok = await confirm({
       title: `Delete “${snapshot.title || ""}”?`,
       text: snapshot.repeat
@@ -330,9 +334,13 @@ export function useTaskSheetActions({
       yes: "Delete",
       danger: true,
     });
-    if (!ok) return;
+    if (!ok) {
+      backToInbox();
+      return;
+    }
     remove(snapshot.id);
     toast("Deleted");
+    backToInbox();
   };
 
   const onTomorrow = async () => {
