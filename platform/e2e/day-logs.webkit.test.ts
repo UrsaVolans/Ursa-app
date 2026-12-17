@@ -392,7 +392,7 @@ test("Menu Notes lists saved day notes and opens their editor", async () => {
     name: copy.nav.menu,
   });
   await menu.click();
-  await page.getByRole("link", { name: "Notes", exact: true }).click();
+  await page.getByRole("link", { name: copy.menu.notes, exact: true }).click();
   await page.waitForURL(E2E_URL + "/notes");
   expect(await menu.getAttribute("aria-current")).toBe("page");
   await page.getByRole("button", { name: new RegExp(text) }).click();
