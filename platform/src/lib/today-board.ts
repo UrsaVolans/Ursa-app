@@ -31,6 +31,8 @@ export type BoardTask = {
   projectId: string | null;
   deletedAt: Date | string | null;
   createdAt: Date | string;
+  /** Completion time (timeline mode, #473). */
+  doneAt?: Date | string | null;
   sphereIds: string[];
   /** Repeat (#84): rule, completed days, and skipped days. */
   repeat?: RepeatRule | null;
@@ -419,6 +421,8 @@ export function dropPatch(
   day: Day,
 ): Partial<Pick<BoardTask, "dayPart" | "nowDay" | "projectId" | "sphereIds">> {
   if (mode === "parts") return { dayPart: key };
+  // Timeline (#473) is ordered by time, not by a group: dropping does not change the item.
+  if (mode === "timeline") return {};
   if (mode === "now") {
     return { nowDay: key === "now" ? (isBoardHabit(t) ? day : t.date) : null };
   }

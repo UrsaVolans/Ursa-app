@@ -65,6 +65,7 @@ export const copy = {
       spheres: "By spheres",
       projects: "By projects",
       now: "Now and Later",
+      timeline: "Timeline",
     },
     filter: {
       groupLabel: "Tasks and habits filter",
