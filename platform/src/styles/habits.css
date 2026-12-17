@@ -278,33 +278,6 @@ input.hbunit {
   justify-content: center;
   padding-right: 0;
 }
-/* Segmented daily progress for count and quantity. Inactive track is a habit tint. */
-[data-slot="hsegs"] {
-  flex: 0 0 calc(100% - var(--chk) - var(--sp-6));
-  margin-top: calc(-1 * var(--sp-2));
-  margin-left: calc(var(--chk) + var(--sp-6));
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--sp-1);
-  height: var(--sp-3);
-}
-[data-slot="hsegs"] i {
-  display: block;
-  height: 100%;
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--hc) 22%, var(--frost-track));
-  overflow: hidden;
-}
-[data-slot="hsegs"] b {
-  display: block;
-  height: 100%;
-  border-radius: var(--r-pill);
-}
-/* The week strip's negative margin is for rows with no daily bar. Keep the two tracks apart. */
-:is([data-slot="panel"], [data-panel]) [data-slot="hsegs"] + [data-slot="hweek"] {
-  margin-top: 0px;
-}
 [data-slot="hminus"] {
   width: var(--btn-m);
   height: var(--btn-m);

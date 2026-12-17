@@ -15,7 +15,6 @@ import {
   habitStreak,
   habitDone,
   habitSlip,
-  habitSegmentFills,
   habitStep,
   habitValue,
   habitWeek,
@@ -51,10 +50,6 @@ export function HabitCard({
   const showStepper = habit.habitKind === "count" || habit.habitKind === "amount";
   const showMinus = !showStepper && counted && step > 0 && value > 0;
   const canDecrement = step > 0 && value > 0;
-  const segments = habitSegmentFills(
-    { kind: habit.habitKind, goal: habit.goal, step: habit.step },
-    value,
-  );
   const countText = habitCount(
     {
       id: habit.id,
@@ -185,22 +180,6 @@ export function HabitCard({
             </span>
           ) : null}
         </span>
-        {segments ? (
-          <span data-slot="hsegs" aria-hidden="true">
-            {segments.map((fill, i) => (
-              <i key={i}>
-                {fill > 0 ? (
-                  <b
-                    style={{
-                      width: `${Math.round(fill * 1000) / 10}%`,
-                      background: slip ? "var(--late)" : "var(--hc)",
-                    }}
-                  />
-                ) : null}
-              </i>
-            ))}
-          </span>
-        ) : null}
         <span
           data-slot="hweek"
           aria-label="Weekday progress"

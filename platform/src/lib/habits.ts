@@ -70,36 +70,6 @@ export type HabitMarkRecord = {
 export const habitStep = (h: Pick<HabitRecord, "kind" | "step">): number =>
   +h.step! > 0 ? +h.step! : HABIT_STEPS[h.kind] || 0;
 
-/** Slots on the Today count/quantity bar. One slot per step until this cap. */
-export const HABIT_BAR_CAP = 12;
-
-/**
- * Fill of each segment (0…1) for a count or quantity habit on Today.
- * Yes/no and time return null. Larger goals share the capped slots in
- * proportion to the daily goal; values above the goal fill every slot.
- */
-export function habitSegmentFills(
-  h: Pick<HabitRecord, "kind" | "goal" | "step">,
-  value: number,
-): number[] | null {
-  if (h.kind !== "count" && h.kind !== "amount") return null;
-  const goal = Number(h.goal);
-  if (!(goal > 0)) return null;
-  const step = habitStep(h);
-  const pieces = step > 0 ? Math.max(1, Math.round(goal / step)) : HABIT_BAR_CAP;
-  const total = Math.min(HABIT_BAR_CAP, pieces);
-  const v = Math.max(0, Number(value) || 0);
-  const fills: number[] = [];
-  for (let i = 0; i < total; i++) {
-    const start = (goal * i) / total;
-    const end = (goal * (i + 1)) / total;
-    const span = end - start;
-    const raw = span > 0 ? (v - start) / span : 0;
-    fills.push(Math.min(1, Math.max(0, Math.round(raw * 1000) / 1000)));
-  }
-  return fills;
-}
-
 export const addStep = (v: number, d: number): number =>
   Math.max(0, Math.round((v + d) * 1000) / 1000);
 
