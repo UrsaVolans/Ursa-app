@@ -465,21 +465,6 @@
     text-overflow: ellipsis;
     color: var(--frost-on-sky-ink);
   }
-  [data-slot="sphere-total"] {
-    flex: none;
-    padding: var(--sp-2) var(--sp-4);
-    border-radius: var(--r-pill);
-    border: 1px solid var(--frost-on-sky-edge);
-    background: var(--frost-on-sky);
-    box-shadow: var(--frost-specular-inset);
-    -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
-    backdrop-filter: var(--frost-sky-ctrl-blur);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--frost-on-sky-ink);
-  }
   [data-slot="sphere-hairline"] {
     display: flex;
     width: 100%;
