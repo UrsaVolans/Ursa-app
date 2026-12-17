@@ -19,7 +19,7 @@ type MenuTile =
       id: string;
       label: string;
       icon: MenuIcon;
-      action: "habits" | "inbox" | "feedback";
+      action: "habits" | "inbox" | "feedback" | "notes";
     }
   | {
       id: string;
@@ -46,6 +46,7 @@ const GROUPS: readonly MenuGroup[] = [
         icon: { kind: "ui", name: "feedback" },
         action: "feedback",
       },
+      { id: "notes", label: "Notes", icon: { kind: "ui", name: "note" }, action: "notes" },
     ],
   },
   {
@@ -168,11 +169,11 @@ export function MenuScreen() {
                   );
                 }
 
-                if (tile.action === "habits") {
+                if (tile.action === "habits" || tile.action === "notes") {
                   return (
                     <Link
                       key={tile.id}
-                      to="/habits"
+                      to={tile.action === "habits" ? "/habits" : "/notes"}
                       data-menu-tile={tile.id}
                       className={cn(TILE_LOOK, "text-ink no-underline")}
                     >

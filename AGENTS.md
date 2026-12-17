@@ -45,6 +45,7 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 | `src/routes/_app/habits.$habitId.tsx` | Habit page (11.4): streak, "N of M days", heat map, settings under "…" |
 | `src/routes/_app/spheres.index.tsx` | Spheres and first run |
 | `src/routes/_app/spheres.$sphereId.tsx` | Sphere screen (#5): header, vision, activity, projects by year; editing under "…" |
+| `src/routes/_app/notes.tsx` | Notes: all day notes, newest day first, opened from Menu |
 | `src/routes/_app/menu.tsx` | Menu (#332): title and grouped tiles (habits, inbox, "Idea or bug", "soon") |
 | `src/routes/_app/diary.tsx` | Diary: year strip, feed of entries (#158); there is no bottom-bar tab, it opens by address |
 | `src/routes/login.tsx`, `logout.tsx` | Sign in and sign out |

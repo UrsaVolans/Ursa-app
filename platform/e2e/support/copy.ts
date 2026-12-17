@@ -154,6 +154,7 @@ export const copy = {
     title: "Menu",
     habits: "Habits",
     inbox: "Inbox",
+    notes: "Notes",
     soon: "Soon",
     groups: {
       mindTime: "Mind & Time",
