@@ -371,7 +371,7 @@ export function Constellation({
                 data-slot="star-halo"
                 cx={star.x}
                 cy={star.y}
-                r={(4 + star.size * 0.85) * 1.8}
+                r={(4 + star.size * 0.85) * 1.4}
                 fill={`url(#${rawId}-halo-${star.id})`}
                 style={{
                   animationDuration: `${7 + (index % 5)}s`,

@@ -1,4 +1,4 @@
-// Spheres sheet (Variant 2): balance wheel slides out between header and list panel — like the
+// Spheres sheet (Variant 2): the Stars balance view slides out between header and list panel — like the
 // Today summary, but simpler: the whole page scrolls and only the handle can be dragged, so
 // pull-to-refresh keeps working. Handle has data-no-ptr. Spring and rubber physics live in
 // lib/day-summary.ts.
@@ -36,7 +36,7 @@ export function SpherePulldown({
   const suppressClick = useRef(false);
   const [open, setOpen] = useState(false);
   // Bumped each time the sheet starts opening from closed: remounts the content so the
-  // Stars entrance plays again (#499). The Wheel / Stars choice is stored, so it survives.
+  // Stars entrance plays again (#499).
   const [round, setRound] = useState(0);
   const replayIfClosed = () => {
     if (yRef.current <= 0.5) setRound((r) => r + 1);
@@ -109,7 +109,7 @@ export function SpherePulldown({
       } catch {
         // will retry on next load if storage is unavailable
       }
-      toast("Pull the bar down — the balance wheel is there");
+      toast("Pull the bar down — your sphere stars are there");
       if (reduced() || drag.current || yRef.current > 0) return;
       const peek =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--btn-xl")) || 0;
@@ -200,7 +200,7 @@ export function SpherePulldown({
             data-no-ptr=""
             aria-expanded={open}
             aria-controls={boxId}
-            aria-label={open ? "Hide balance wheel" : "Show balance wheel"}
+            aria-label={open ? "Hide sphere stars" : "Show sphere stars"}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

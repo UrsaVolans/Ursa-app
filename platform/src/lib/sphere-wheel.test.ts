@@ -1,13 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { BalanceData } from "./balance";
 import {
-  arcPath,
   lastActiveDay,
   periodContaining,
   periodLabel,
   QUIET_RADIUS_RATIO,
   rhythmPhrase,
-  sectorPath,
   shiftPeriod,
   sphereListLine,
   sphereListLines,
@@ -15,7 +13,6 @@ import {
   starPoints,
   starThreads,
   timeBands,
-  wheelAverage,
   wheelRows,
 } from "./sphere-wheel";
 
@@ -44,13 +41,9 @@ describe("sphere wheel", () => {
     expect(rows[0]!.minutes).toBe(30);
     expect(rows[0]!.share + rows[1]!.share).toBe(100);
     expect(rows[0]!.share).toBeGreaterThan(rows[1]!.share);
-    expect(wheelAverage(rows)).toBe("1,5");
-    expect(wheelAverage([])).toBe("0");
   });
 
-  test("geometry: sector and arc are valid SVG paths; stars with larger share sit farther out", () => {
-    expect(sectorPath(100, 34, 96, 0, Math.PI / 2)).toMatch(/^M.+Z$/);
-    expect(arcPath(100, 96, 0, 1)).toMatch(/^M.+A96 96/);
+  test("stars with larger share sit farther out", () => {
     const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
     const [a, b] = starPoints(rows);
     expect(a!.r).toBeGreaterThan(b!.r);
