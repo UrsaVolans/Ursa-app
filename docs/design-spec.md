@@ -150,7 +150,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 - **Types:** `yes/no` · `time` · `count` · `quantity`. **Direction:** `build` / `quit`.
 - **Editor sheet (#461):** aligns with the decluttered task sheet — `Done` and `…` (Archive/Delete) in header, circular color orb beside title opening a 10-color tray, single-row 4-option segmented controls for tracking type and part of day, 2-column Goal & Step grid, live weekdays rhythm summary, collapsed sphere picker, and Project / `"Count toward balance"` beneath a hairline divider.
 - **All Habits screen (#461):** single `+` button in the sky header; active habits list with colored orb, plan text, quiet streak pill, and right chevron `›`, followed by a collapsible `Archive (N)` section.
-- **On Today (#443):** borderless row with colored glowing 22 px circular icon (no card border), tinted progress track/segments, compact paired `− | +` stepper pill for count/quantity habits, `tabular-nums` counter, and long-tap manual input.
+- **On Today (#443):** borderless row with colored glowing 22 px circular icon (no card border), a single weekly progress bar under the row (today highlighted; the separate segmented daily bar was removed in #515), compact paired `− | +` stepper pill for count/quantity habits, `tabular-nums` counter, and long-tap manual input.
 - **Habit page & unified circular heat maps (#463):** glowing orb header over the sky, compact 3-column frosted metrics strip (Streak + best · Week · Month), and **Week / Month / Year** heat maps sharing one circular orb language (7 day orbs with SVG progress rings, circular calendar grid, and `~9 px` starry micro-orb year matrix).
 
 ### 6.2 Menu & Life Modules (#332, #445, updated 2026-12-16)

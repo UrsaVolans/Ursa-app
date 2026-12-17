@@ -297,8 +297,11 @@ test("count habit stepper, segments, and week mark (#443)", async () => {
   });
   expect(type.weight).toBe("600");
   expect(type.nums).toContain("tabular-nums");
-  expect(await card.locator('[data-slot="hsegs"] i').count()).toBe(3);
-  expect(await card.locator('[data-slot="hsegs"] b').count()).toBe(0);
+  // One bar only: the weekly bar; today's day shows the daily progress (#515)
+  expect(await card.locator('[data-slot="hsegs"]').count()).toBe(0);
+  const todayFill = () =>
+    card.locator('[data-slot="hday"].is-today i').evaluate((el) => (el as HTMLElement).style.width);
+  expect(await todayFill()).toBe("0%");
   expect(await card.locator('[data-slot="hday"].is-sel').count()).toBe(1);
   expect(await card.locator('[data-slot="hday"].is-today').count()).toBe(1);
   const minus = card.locator('[data-slot="hstep"] [data-slot="hminus"]');
@@ -315,7 +318,7 @@ test("count habit stepper, segments, and week mark (#443)", async () => {
         .includes(expected) === true,
     { name: STEPS_HABIT, expected: copy.habits.card.progress("1", "3") },
   );
-  expect(await card.locator('[data-slot="hsegs"] b').count()).toBe(1);
+  expect(parseFloat(await todayFill())).toBeCloseTo(33.3, 0);
   expect(await minus.isDisabled()).toBe(false);
   const progressColor = await count.evaluate((el) => getComputedStyle(el).color);
 
@@ -348,5 +351,5 @@ test("count habit stepper, segments, and week mark (#443)", async () => {
     },
     { name: STEPS_HABIT, expected: copy.habits.card.progress("2", "3") },
   );
-  expect(await card.locator('[data-slot="hsegs"] b').count()).toBe(2);
+  expect(parseFloat(await todayFill())).toBeCloseTo(66.7, 0);
 }, 60_000);
