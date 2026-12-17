@@ -6,7 +6,6 @@ import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/compone
 import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
 import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
-import { DayTotal } from "~/components/today/day-total";
 import { DaySummary } from "~/components/today/day-summary";
 import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
@@ -210,14 +209,6 @@ function Today() {
                 </Pill>
               </div>
             ) : null}
-            <DayTotal
-              day={selected}
-              tasks={board.tasks}
-              projects={board.projects}
-              spheres={board.spheres}
-              timeEntries={board.timeEntries}
-              hidden={filter === "habits"}
-            />
             <DayLogs
               day={selected}
               hidden={filter === "habits"}

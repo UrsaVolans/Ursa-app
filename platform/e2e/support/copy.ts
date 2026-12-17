@@ -74,7 +74,6 @@ export const copy = {
       notes: "Notes",
     },
     addToGroup: (group: string) => `Add to “${group}”`,
-    dayTotalLabel: "for the day",
     carriedCount: (n: number) => `carried over ${n}×`,
     noSphere: "No sphere",
     noProject: "No project",

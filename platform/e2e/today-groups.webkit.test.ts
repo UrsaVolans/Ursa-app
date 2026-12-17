@@ -89,13 +89,8 @@ test("mode menu: spheres, projects, Now and Later", async () => {
   expect(laterLook.bg).toBe("rgba(0, 0, 0, 0)");
   expect(laterLook.border).toBe("0px");
 
-  // Large thin display day total remains intact at bottom of Today
-  const totalLook = await page.locator('[data-slot="total-big"]').evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { size: s.fontSize, weight: s.fontWeight };
-  });
-  expect(totalLook.size).toBe("44px");
-  expect(totalLook.weight).toBe("300");
+  // No day total under the list: time spent lives in the day-summary pull-down (#505)
+  expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
   await setMode(copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");

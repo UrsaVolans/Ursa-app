@@ -1,7 +1,6 @@
 // P5.4 / #192: day parts, cards, filter, day total. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
-import { fmtMin } from "../src/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
@@ -61,26 +60,21 @@ test("day parts with seeded tasks; add only via header plus (#145)", async () =>
   expect(await plus.evaluate((el) => getComputedStyle(el).borderStyle)).not.toBe("dashed");
 }, 30_000);
 
-test("done task is struck through; note with link; day total", async () => {
+test("done task is struck through; note with link; no day total under the list", async () => {
   const done = page
     .locator('[data-slot="twrap"].done')
     .filter({ hasText: copy.seed.tasks.payBill });
   expect(await done.count()).toBe(1);
   expect(await page.getByRole("link", { name: copy.seed.links.example }).count()).toBe(1);
 
-  const total = page.locator('[data-slot="total"]');
-  // Total >= seeded 45m; other e2e tests in the same run may add minutes
-  const big = (await total.locator('[data-slot="total-big"]').textContent()) || "";
-  expect(big.length).toBeGreaterThan(0);
-  expect(big).not.toBe(fmtMin(0));
-  expect(await total.getByText(copy.today.dayTotalLabel).count()).toBe(1);
+  // Time spent lives in the day-summary pull-down only (#505)
+  expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 }, 30_000);
 
 test("Tasks / Habits filter and completion toggle", async () => {
   await page.getByRole("button", { name: copy.today.filter.habits }).click();
-  // Seed already includes habits — in the Habits filter cards are visible and day total is hidden.
+  // Seed already includes habits — in the Habits filter cards are visible.
   expect(await page.locator('[data-slot="card"].habit-card').count()).toBeGreaterThan(0);
-  expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
   await page.getByRole("button", { name: copy.today.filter.tasks }).click();
   expect(await page.getByText(copy.seed.tasks.waterSeedlings).count()).toBeGreaterThan(0);

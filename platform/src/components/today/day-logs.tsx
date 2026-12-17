@@ -1,4 +1,4 @@
-// Day notes (#48) and Photo of the day (#467): subtle "Day notes" section below the day total,
+// Day notes (#48) and Photo of the day (#467): subtle "Day notes" section below the list,
 // "Notes" filter view, and the Note sheet (+ -> Note) supporting text, photo of the day, or both.
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
@@ -62,7 +62,7 @@ function DayPhotoThumb({ day, onOpenPhoto }: { day: Day; onOpenPhoto?: () => voi
   );
 }
 
-/** Section below the day total: quiet photo of the day (if any) and "HH:MM text" rows; hidden when empty. */
+/** Section below the list: quiet photo of the day (if any) and "HH:MM text" rows; hidden when empty. */
 export function DayLogs({
   day,
   hidden,

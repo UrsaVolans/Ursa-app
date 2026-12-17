@@ -98,8 +98,9 @@ test("stop records minutes to task (time for the day)", async () => {
   );
 }, 40_000);
 
-test("quick-complete (✓) on timer pill stops timer, marks task done, and updates Today total", async () => {
-  const totalBefore = await page.locator('[data-slot="total-big"]').textContent();
+test("quick-complete (✓) on timer pill stops timer, marks task done, and updates the time spent in the day summary", async () => {
+  const spentTile = '[data-slot="sum-tile"][data-k="time"]';
+  const totalBefore = await page.locator(spentTile).textContent();
   await callRow()
     .getByRole("button", { name: copy.timer.startButton(copy.seed.tasks.callFriend) })
     .click();
@@ -119,7 +120,7 @@ test("quick-complete (✓) on timer pill stops timer, marks task done, and updat
   await pill().waitFor({ state: "detached" });
   await page.getByText(copy.timer.completedToast(copy.seed.tasks.callFriend, fmtMin(3))).waitFor();
 
-  // Task is marked done and Today total increased by 3 minutes
+  // Task is marked done and the time spent in the day summary grew by 3 minutes
   await page.waitForFunction(
     (title) =>
       [...document.querySelectorAll('[data-slot="twrap"]')].some(
@@ -127,10 +128,13 @@ test("quick-complete (✓) on timer pill stops timer, marks task done, and updat
       ),
     copy.seed.tasks.callFriend,
   );
-  await page.waitForFunction((before) => {
-    const cur = document.querySelector('[data-slot="total-big"]')?.textContent ?? "";
-    return cur !== "" && cur !== before;
-  }, totalBefore ?? "");
+  await page.waitForFunction(
+    ([sel, before]) => {
+      const cur = document.querySelector(sel)?.textContent ?? "";
+      return cur !== "" && cur !== before;
+    },
+    [spentTile, totalBefore ?? ""] as const,
+  );
   // Restore task to open so seeded state stays clean
   await callRow().locator('[data-slot="ring"]').click();
   await page.waitForFunction(
