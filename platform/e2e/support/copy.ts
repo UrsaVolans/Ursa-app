@@ -140,13 +140,10 @@ export const copy = {
     },
     dash: {
       regionLabel: "Sphere balance",
-      showWheel: "Show balance wheel",
+      showStars: "Show sphere stars",
       brightestHeading: "Brightest",
       quietestHeading: "Quietest",
       ofSevenDaysPattern: /of 7 days/,
-      viewGroup: "Balance view",
-      stars: "Stars",
-      wheel: "Wheel",
       periodGroup: "Period",
       week: "Week",
       month: "Month",
@@ -409,11 +406,6 @@ export const copy = {
     projectCards: {
       tab: "As now",
       compact: "Compact",
-    },
-    spheresPulldown: {
-      group: "Spheres sheet",
-      stars: "Stars",
-      wheel: "Wheel",
     },
   },
   feedback: {

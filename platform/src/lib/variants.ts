@@ -40,16 +40,6 @@ export const VARIANTS = {
     ],
     fallback: "default",
   },
-  spheresView: {
-    key: "lifeapp.v.spheresView",
-    title: "Spheres sheet",
-    hint: "Which view opens first: balance wheel or stars; you can switch in the sheet too",
-    options: [
-      { value: "wheel", label: "Wheel" },
-      { value: "stars", label: "Stars" },
-    ],
-    fallback: "wheel",
-  },
   dashboard: {
     key: "lifeapp.v.dashboard",
     title: "Dashboard layout",

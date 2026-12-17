@@ -46,27 +46,6 @@ export function wheelRows(
   });
 }
 
-/** Mean active days across spheres formatted to 1 decimal place: "4,3". */
-export function wheelAverage(rows: readonly WheelRow[]): string {
-  if (!rows.length) return "0";
-  const avg = rows.reduce((a, r) => a + r.days, 0) / rows.length;
-  return (Math.round(avg * 10) / 10).toString().replace(".", ",");
-}
-
-const pt = (cx: number, r: number, a: number) =>
-  `${(cx + r * Math.sin(a)).toFixed(2)} ${(cx - r * Math.cos(a)).toFixed(2)}`;
-
-/** Annular sector path from r0 to r1 between angles a0…a1 (radians, 0 = up, clockwise). */
-export function sectorPath(cx: number, r0: number, r1: number, a0: number, a1: number): string {
-  const lg = a1 - a0 > Math.PI ? 1 : 0;
-  return `M${pt(cx, r0, a0)}L${pt(cx, r1, a0)}A${r1} ${r1} 0 ${lg} 1 ${pt(cx, r1, a1)}L${pt(cx, r0, a1)}A${r0} ${r0} 0 ${lg} 0 ${pt(cx, r0, a0)}Z`;
-}
-
-/** Arc along the outer edge of a sector. */
-export function arcPath(cx: number, r: number, a0: number, a1: number): string {
-  return `M${pt(cx, r, a0)}A${r} ${r} 0 0 1 ${pt(cx, r, a1)}`;
-}
-
 export type PeriodKind = "week" | "month";
 
 const SHORT_MONTHS = [

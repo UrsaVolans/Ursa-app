@@ -30,7 +30,7 @@ The structure below is already decided — design work builds on top of it:
      - Pull-down **Goals & Trajectory** dashboard (time toward goals vs routine, upcoming deadlines, projects awaiting a Next step, selected-year summary).
   3. **Spheres** — life balance & big picture:
      - Sky period navigator (`‹ week/month ›` + thin multi-color distribution bar) matching Today and Projects closed-panel height.
-     - Pull-down **Balance** view (`Wheel / Stars` — three separate layers: time shares, weekly rhythm, 0–10 feeling).
+     - Pull-down **Balance** view (`Stars` — three separate layers: time shares, weekly rhythm, 0–10 feeling).
      - Sphere detail: halo orb, vision, activity (`Week / Month / Year`), projects by year.
   4. **Menu** — modular life catalog floating over the starry sky (no outer glass panel) + reserved header slot for **Global Search**:
      - **Active:** `Habits` (All Habits + Habit detail page with Week/Month/Year circular heat maps), `Inbox` (unsorted + Someday tasks).

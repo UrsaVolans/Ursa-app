@@ -357,7 +357,7 @@
   }
 }
 
-/* Spheres pull-down (Variant 2): balance wheel and Stars — components/spheres/sphere-dash.tsx */
+/* Spheres pull-down (Variant 2): Stars — components/spheres/sphere-dash.tsx */
 @layer components {
   /* Slides out between header and panel: height driven by the spring (spheres/sphere-pulldown.tsx).
      Side padding prevents clipping tile shadows */
@@ -378,82 +378,17 @@
     gap: var(--sp-5);
     padding-top: var(--sp-6);
   }
-  [data-slot="sphere-dash"] [data-slot="segmented"] {
-    flex: none;
-  }
-  [data-slot="wheel"],
+  /* Stars have labels around the circle — they need the full tile width, otherwise text shrinks */
   [data-slot="stars"] {
     position: relative;
     width: 100%;
-    max-width: var(--menu-w-s);
     margin: 0 auto;
   }
-  /* Stars have labels around the circle — they need the full tile width, otherwise text shrinks */
-  [data-slot="stars"] {
-    max-width: none;
-  }
-  [data-slot="wheel"] svg,
   [data-slot="stars"] svg {
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
-  }
-  [data-slot="wheel-grid"] {
-    fill: none;
-    stroke: var(--soft);
-    stroke-width: var(--sp-1);
-  }
-  [data-slot="wheel-bg"] {
-    fill: var(--soft);
-    opacity: 0.5;
-  }
-  [data-slot="wheel-sec"] {
-    fill: var(--c);
-    opacity: 0.55;
-    transition: opacity 0.2s var(--ease);
-  }
-  [data-slot="wheel-arc"] {
-    fill: none;
-    stroke: var(--c);
-    stroke-width: var(--sp-2);
-    stroke-linecap: round;
-  }
-  [data-slot="wheel"].has [data-slot="wheel-sec"] {
-    opacity: 0.25;
-  }
-  [data-slot="wheel"].has [data-slot="wheel-sec"][data-on] {
-    opacity: 0.9;
-  }
-  [data-slot="wheel-hit"] {
-    fill: transparent;
-    cursor: pointer;
-    outline: none;
-  }
-  [data-slot="wheel-hit"]:focus-visible {
-    stroke: var(--accent);
-    stroke-width: var(--sp-1);
-  }
-  [data-slot="wheel-core"] {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    text-align: center;
-  }
-  [data-slot="wheel-core"] b {
-    font-size: var(--fs-h2);
-    font-weight: 700;
-    color: var(--ink);
-  }
-  [data-slot="wheel-core"] span {
-    max-width: calc(var(--btn-xl) + var(--sp-8));
-    font-size: var(--fs-tiny);
-    line-height: 1.2;
-    color: var(--ink3);
   }
   [data-slot="wheel-note"],
   [data-slot="wheel-picked"] {
@@ -582,6 +517,8 @@
     opacity: 0.45;
   }
   [data-slot="star-guide"] {
+    /* Decorative: taps go through to the stars near the center (#503) */
+    pointer-events: none;
     stroke: var(--ink4);
     stroke-width: 1px;
     opacity: 0.35;
