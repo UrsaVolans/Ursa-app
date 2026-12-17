@@ -109,7 +109,13 @@ export function TodayGroups({
         const onAdd = () => (habitOnly ? onNewHabit(g.add) : onNewTask(g.add));
 
         return (
-          <div key={g.key} data-slot="part" data-g={g.key} className={cn(g.dim && "is-later")}>
+          <div
+            key={g.key}
+            data-slot="part"
+            data-g={g.key}
+            data-boxed={mode !== "now" || g.key === "now" ? "" : undefined}
+            className={cn(g.dim && "is-later")}
+          >
             <div data-slot="parthead">
               {canCollapse ? (
                 <button
