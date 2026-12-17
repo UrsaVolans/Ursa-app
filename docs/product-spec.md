@@ -41,6 +41,7 @@
 
 1. **Today** — daily execution and daily pulse:
    - Tasks, habits, and day notes in one calm list with filters (`All / Tasks / Habits / Notes`).
+   - The Notes tile in Menu opens all day notes grouped by date, newest first. Tap a note to open its editor.
    - Five view/grouping modes: **Parts of day**, **Spheres**, **Projects**, **Now and Later**, and **Timeline** (chronological constellation thread placing completed tasks, day notes, and habits in real time order around a glowing "Now" marker).
    - **Day state:** lightweight daily mood/energy check-in and **Photo of the day** directly inside Today (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid plus a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load.

@@ -15,8 +15,10 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon:
 
 export function NavDock() {
   const [quickOpen, setQuickOpen] = useState(false);
-  // "All habits" (/habits) is launched from Menu, so keep Menu highlighted (#332)
-  const inHabits = useLocation({ select: (l) => l.pathname.startsWith("/habits") });
+  // Keep Menu highlighted on its linked list and detail screens.
+  const inMenuSection = useLocation({
+    select: (l) => l.pathname.startsWith("/habits") || l.pathname === "/notes",
+  });
 
   return (
     <div data-slot="navdock">
@@ -27,7 +29,9 @@ export function NavDock() {
             to={t.to}
             // Today matches index route only; Projects stays highlighted on project detail pages
             activeOptions={{ exact: t.to === "/" }}
-            inactiveProps={t.to === "/menu" && inHabits ? { "aria-current": "page" } : undefined}
+            inactiveProps={
+              t.to === "/menu" && inMenuSection ? { "aria-current": "page" } : undefined
+            }
             // Matching prototype: switching tabs always resets scroll to top
             resetScroll
           >

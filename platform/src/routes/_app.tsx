@@ -28,7 +28,16 @@ function useView(): string {
 
 // Pull-to-refresh applies everywhere except Diary (matching PTR_VIEWS in prototype) and Today:
 // on Today, pulling down opens the day summary while data refreshes automatically.
-const PULL_VIEWS = new Set(["menu", "habits", "habit", "projects", "project", "spheres", "sphere"]);
+const PULL_VIEWS = new Set([
+  "menu",
+  "notes",
+  "habits",
+  "habit",
+  "projects",
+  "project",
+  "spheres",
+  "sphere",
+]);
 
 function Shell() {
   const view = useView();
@@ -62,6 +71,7 @@ declare module "@tanstack/react-router" {
     view?:
       | "today"
       | "menu"
+      | "notes"
       | "habits"
       | "habit"
       | "projects"

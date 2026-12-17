@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, clockTime, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { E2E_URL, signIn } from "./support/session";
 
 // Distinct wording so it does not collide with other test files (which use "note" for task notes).
 const TEXT = "Dummy day log e2e";
@@ -380,3 +380,22 @@ test("note input is at least 16 px; no page errors", async () => {
   await sheetClosed();
   expect(errors).toEqual([]);
 }, 60_000);
+
+test("Menu Notes lists saved day notes and opens their editor", async () => {
+  await page.goto(E2E_URL + "/");
+  await page.locator('[data-slot="parts"]').waitFor();
+  const text = "A day note from the Notes menu test";
+  await addNote(text);
+
+  const menu = page.getByRole("navigation", { name: copy.nav.label }).getByRole("link", {
+    name: copy.nav.menu,
+  });
+  await menu.click();
+  await page.getByRole("link", { name: "Notes", exact: true }).click();
+  await page.waitForURL(E2E_URL + "/notes");
+  expect(await menu.getAttribute("aria-current")).toBe("page");
+  await page.getByRole("button", { name: new RegExp(text) }).click();
+  const editor = page.getByRole("textbox", { name: copy.dayLogs.textInputLabel });
+  await editor.waitFor();
+  expect(await editor.inputValue()).toBe(text);
+});
