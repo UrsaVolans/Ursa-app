@@ -22,11 +22,11 @@ export const VARIANTS = {
   taskNotes: {
     key: "lifeapp.v.taskNotes",
     title: "Notes on tasks",
-    hint: "As now — tab under the card; A — two lines inside the task; B — icon, note on tap",
+    hint: 'As now — tab under the card; A — two lines inside the task; B — "note" in the caption, opens in the card',
     options: [
       { value: "tab", label: "As now" },
       { value: "show", label: "A · inline" },
-      { value: "icon", label: "B · icon" },
+      { value: "icon", label: "B · caption" },
     ],
     fallback: "tab",
   },
