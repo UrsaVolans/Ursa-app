@@ -383,6 +383,7 @@ test("note input is at least 16 px; no page errors", async () => {
 
 test("Menu Notes lists saved day notes and opens their editor", async () => {
   await page.goto(E2E_URL + "/");
+  await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
   const text = "A day note from the Notes menu test";
   await addNote(text);
