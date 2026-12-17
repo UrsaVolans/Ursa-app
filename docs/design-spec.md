@@ -140,7 +140,7 @@ Three separate layers never collapsed into a single score:
 
 Rules: computed from task/habit `sphereIds`; habits include a `"Count toward balance"` toggle (default yes for build, no for quit); multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).
 
-- **Spheres sky navigator & unified resting horizon:** compact period row (`‹ 14–20 Dec ›`, `Week / Month` switch, total pill) and `4 px` multi-color hairline bar sit directly in the sky header so Today, Projects, and Spheres share the exact same closed-panel height.
+- **Spheres sky navigator & unified resting horizon:** compact period row (`‹ 14–20 Dec ›`, `Week / Month` switch, total pill in minutes) and `4 px` multi-color hairline bar weighted by the balance share — time plus completed tasks and marked habits, the same as Stars (#507) — sit directly in the sky header so Today, Projects, and Spheres share the exact same closed-panel height.
 - **Stars pull-down (#444, #503):** frosted-glass pull-down over the sky showing only **Stars** (the balance wheel and its switch were removed in #503). It renders an open Ursa-inspired celestial constellation (pearl-white cores, feathered pastel halos, delicate filaments, quiet center cluster for untouched spheres, weightless `ease-out-quint` motion disabled under `prefers-reduced-motion: reduce`), paired with two gentle insight tiles (brightest and quietest sphere, non-judgmental copy).
 
 ## 6. Other screens and modules

@@ -12,7 +12,7 @@ import {
   STAR_RADIUS,
   starPoints,
   starThreads,
-  timeBands,
+  activityBands,
   wheelRows,
 } from "./sphere-wheel";
 
@@ -122,15 +122,17 @@ describe("sphere wheel", () => {
     expect(lines.get("s2")).toBe("0m · 1 task · 0 habits");
   });
 
-  test("insight phrasing stays gentle and the hairline uses minutes", () => {
+  test("insight phrasing stays gentle and the hairline uses time and done items", () => {
     expect(rhythmPhrase(5, 5, null, "2026-12-16")).toBe("5 of 5 days");
     expect(rhythmPhrase(0, 7, "2026-12-12", "2026-12-16")).toBe("last time 4 days ago");
     expect(rhythmPhrase(0, 7, null, "2026-12-16")).toBe("quiet lately");
     expect(rhythmPhrase(0, 7, "2026-12-16", "2026-12-16")).not.toContain("%");
     const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
-    const bands = timeBands(rows);
-    expect(bands.map((b) => b.id)).toEqual(["s1"]);
-    expect(bands[0]!.weight).toBe(1);
+    const bands = activityBands(rows);
+    // s2 has a done task but no minutes: it still gets a band (#507)
+    expect(bands.map((b) => b.id)).toEqual(["s1", "s2"]);
+    expect(bands[0]!.weight).toBeGreaterThan(bands[1]!.weight);
+    expect(bands.reduce((sum, b) => sum + b.weight, 0)).toBeCloseTo(1);
     expect(lastActiveDay("s1", "2026-12-14", data)).toBe("2026-12-09");
     expect(lastActiveDay("s2", "2026-12-07", data)).toBeNull();
   });

@@ -12,10 +12,10 @@ import {
   periodLabel,
   shiftPeriod,
   sphereListLines,
-  timeBands,
+  activityBands,
   wheelRows,
   type PeriodKind,
-  type TimeBand,
+  type ActivityBand,
 } from "~/lib/sphere-wheel";
 
 const KINDS: { value: PeriodKind; label: string }[] = [
@@ -49,7 +49,7 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
     [live, previousRange.from, previousRange.to, data],
   );
   const minutes = rows.reduce((sum, row) => sum + row.minutes, 0);
-  const bands = useMemo(() => timeBands(rows), [rows]);
+  const bands = useMemo(() => activityBands(rows), [rows]);
   const lines = useMemo(
     () =>
       sphereListLines(
@@ -106,14 +106,14 @@ export function SphereHorizon({
   label: string;
   canNext: boolean;
   minutes: number;
-  bands: TimeBand[];
+  bands: ActivityBand[];
   onKind: (kind: PeriodKind) => void;
   onShift: (dir: -1 | 1) => void;
 }) {
   const hairline =
     bands.length > 0
-      ? `Time in this period: ${bands.map((band) => band.title).join(", ")}`
-      : "No sphere time in this period";
+      ? `Activity in this period: ${bands.map((band) => band.title).join(", ")}`
+      : "No sphere activity in this period";
   return (
     <div data-slot="sphere-horizon">
       <div data-slot="sphere-period">
