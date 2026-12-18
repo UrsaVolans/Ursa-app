@@ -13,6 +13,7 @@ import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-shee
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { TodayGroups } from "~/components/today/today-groups";
+import { TodayTimeline } from "~/components/today/today-timeline";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
 import type { TaskDropResult } from "~/components/today/use-task-drag";
@@ -178,27 +179,50 @@ function Today() {
           />
         ) : (
           <>
-            <TodayGroups
-              day={selected}
-              mode={mode}
-              filter={filter}
-              tasks={board.tasks}
-              habits={board.habits}
-              habitMarks={board.habitMarksById}
-              projects={board.projects}
-              spheres={board.spheres}
-              minutesByTask={board.minutesByTask}
-              dragEnabled={actions.cloud.ok}
-              onToggleDone={actions.toggleDone}
-              onOpenTask={openEdit}
-              onOpenHabit={openHabit}
-              onHabitTap={onHabitTap}
-              onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-              onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-              onNewTask={openNew}
-              onNewHabit={openNewHabit}
-              onDrop={onDrop}
-            />
+            {mode === "timeline" ? (
+              <TodayTimeline
+                day={selected}
+                filter={filter}
+                tasks={board.tasks}
+                habits={board.habits}
+                habitMarks={board.habitMarksById}
+                projects={board.projects}
+                spheres={board.spheres}
+                minutesByTask={board.minutesByTask}
+                onToggleDone={actions.toggleDone}
+                onOpenTask={openEdit}
+                onOpenHabit={openHabit}
+                onHabitTap={onHabitTap}
+                onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+                onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+                onNewTask={openNew}
+                onNewHabit={openNewHabit}
+                onOpenNote={(id) => setNoteSheet({ mode: "edit", id })}
+                onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
+              />
+            ) : (
+              <TodayGroups
+                day={selected}
+                mode={mode}
+                filter={filter}
+                tasks={board.tasks}
+                habits={board.habits}
+                habitMarks={board.habitMarksById}
+                projects={board.projects}
+                spheres={board.spheres}
+                minutesByTask={board.minutesByTask}
+                dragEnabled={actions.cloud.ok}
+                onToggleDone={actions.toggleDone}
+                onOpenTask={openEdit}
+                onOpenHabit={openHabit}
+                onHabitTap={onHabitTap}
+                onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+                onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+                onNewTask={openNew}
+                onNewHabit={openNewHabit}
+                onDrop={onDrop}
+              />
+            )}
             {filter === "habits" ? (
               <div className="mt-sp-3 flex justify-center">
                 <Pill asChild className="text-ink no-underline">
@@ -211,7 +235,7 @@ function Today() {
             ) : null}
             <DayLogs
               day={selected}
-              hidden={filter === "habits"}
+              hidden={filter === "habits" || mode === "timeline"}
               onOpen={(id) => setNoteSheet({ mode: "edit", id })}
               onOpenPhoto={() => setPhotoSheetDay(selected)}
             />

@@ -9,6 +9,7 @@ export const GROUP_MODES = [
   { k: "spheres", name: "By spheres", icon: "modeSpheres" as UiIconName },
   { k: "projects", name: "By projects", icon: "modeProjects" as UiIconName },
   { k: "now", name: "Now and Later", icon: "modeNow" as UiIconName },
+  { k: "timeline", name: "Timeline", icon: "modeTimeline" as UiIconName },
 ] as const;
 
 export type GroupMode = (typeof GROUP_MODES)[number]["k"];
@@ -20,6 +21,7 @@ export const ORDER_KEY = {
   spheres: "orderS",
   projects: "orderP",
   now: "orderN",
+  timeline: "order",
 } as const satisfies Record<GroupMode, "order" | "orderS" | "orderP" | "orderN">;
 
 export type OrderField = (typeof ORDER_KEY)[GroupMode];

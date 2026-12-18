@@ -65,6 +65,8 @@ export type HabitMarkRecord = {
   value: number;
   slip?: boolean | null;
   deletedAt?: Date | string | null;
+  createdAt?: Date | string | null;
+  updatedAt?: Date | string | null;
 };
 
 export const habitStep = (h: Pick<HabitRecord, "kind" | "step">): number =>

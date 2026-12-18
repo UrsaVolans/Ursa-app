@@ -105,6 +105,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
       projectId: t.projectId,
       deletedAt: t.deletedAt,
       createdAt: t.createdAt,
+      doneAt: t.doneAt,
       sphereIds: spheresByTask.get(t.id) ?? [],
       repeat: t.repeat,
       repeatDone: t.repeatDone,
@@ -119,6 +120,8 @@ export function useTodayBoard(day: Day): TodayBoardView {
       value: m.value,
       slip: m.slip,
       deletedAt: m.deletedAt,
+      createdAt: m.createdAt,
+      updatedAt: m.updatedAt,
     }));
     const habitMarksById = new Map(markRows.map((m) => [m.id, m]));
 

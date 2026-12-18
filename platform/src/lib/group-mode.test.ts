@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
   curMode,
+  isGroupMode,
   makeGroupMode,
+  modeOf,
   parseGroupMode,
   readLocalGroupMode,
   writeLocalGroupMode,
@@ -30,6 +32,21 @@ describe("grouping mode", () => {
     expect(curMode(newer, older, "2026-12-08")).toBe("projects");
     expect(curMode(newer, null, "2026-12-09")).toBe("parts");
     expect(curMode(null, null, "2026-12-08")).toBe("parts");
+  });
+
+  test("timeline is a known mode and round-trips through storage", () => {
+    expect(isGroupMode("timeline")).toBe(true);
+    expect(modeOf("timeline").k).toBe("timeline");
+    expect(modeOf("timeline").icon).toBe("modeTimeline");
+    expect(parseGroupMode({ m: "timeline", day: "2026-12-08", at: "x" })).toEqual({
+      m: "timeline",
+      day: "2026-12-08",
+      at: "x",
+    });
+    const v = makeGroupMode("timeline", "2026-12-08");
+    expect(v.m).toBe("timeline");
+    expect(curMode(v, null, "2026-12-08")).toBe("timeline");
+    expect(curMode(v, null, "2026-12-09")).toBe("parts");
   });
 
   test("localStorage read/write", () => {

@@ -1,0 +1,312 @@
+/* Today — Timeline mode (#473): chronological constellation flow along a thin luminous rail. */
+@layer components {
+  [data-slot="timeline"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    padding-bottom: var(--sp-6);
+  }
+
+  /* Vertical luminous rail + chronological nodes */
+  [data-slot="tl-thread"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  [data-slot="tl-thread"]::before {
+    content: "";
+    position: absolute;
+    top: var(--sp-4);
+    bottom: var(--sp-4);
+    left: calc(var(--sp-8) / 2);
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--ink3) 34%, transparent) var(--sp-7),
+      color-mix(in srgb, var(--ink3) 34%, transparent) calc(100% - var(--sp-7)),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* Row with fixed-width left rail column and flexible content */
+  [data-slot="tl-row"] {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-4);
+    min-width: 0;
+  }
+  [data-slot="tl-rail"] {
+    position: relative;
+    z-index: 1;
+    width: var(--sp-8);
+    min-height: var(--sp-8);
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  [data-slot="tl-body"] {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  [data-slot="tl-dot"] {
+    width: var(--sp-3);
+    height: var(--sp-3);
+    border-radius: 50%;
+    background: var(--ink3);
+    box-shadow: 0 0 0 var(--sp-1) color-mix(in srgb, var(--frost-sky-tint) 65%, transparent);
+  }
+
+  /* Morning / Day / Evening transition anchor */
+  [data-slot="tl-anchor"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-3) 0 var(--sp-1);
+    min-width: 0;
+  }
+  [data-slot="tl-star"] {
+    position: relative;
+    z-index: 1;
+    width: var(--sp-8);
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: var(--ink3);
+    font-size: var(--fs-tiny);
+    line-height: 1;
+  }
+  [data-slot="tl-star"] svg {
+    width: var(--sp-5);
+    height: var(--sp-5);
+  }
+  [data-slot="tl-anchor-label"] {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-tiny);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+  [data-slot="tl-anchor-new"] {
+    width: var(--sp-9);
+    height: var(--sp-9);
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--ink3);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition:
+      color 0.15s var(--ease),
+      background 0.15s var(--ease);
+  }
+  [data-slot="tl-anchor-new"]:hover,
+  [data-slot="tl-anchor-new"]:focus-visible {
+    color: var(--ink);
+    background: var(--frost-ctrl-fill);
+  }
+
+  /* Present moment ("Now") row */
+  [data-slot="tl-now"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-3) 0;
+    min-width: 0;
+  }
+  [data-slot="tl-now-star"] {
+    position: relative;
+    z-index: 1;
+    width: var(--sp-8);
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    filter: drop-shadow(0 0 var(--sp-4) color-mix(in srgb, var(--accent) 72%, var(--ink)));
+  }
+  [data-slot="tl-now-star"] svg {
+    width: var(--sp-6);
+    height: var(--sp-6);
+  }
+  [data-slot="tl-now-label"] {
+    flex: none;
+    font-size: var(--fs-tiny);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  [data-slot="tl-now-line"] {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 38%, transparent),
+      transparent
+    );
+  }
+
+  /* Quiet tabular-nums timestamp */
+  [data-slot="tl-time"] {
+    flex: none;
+    font-size: var(--fs-tiny);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink4);
+    white-space: nowrap;
+  }
+
+  /* Quiet inline day-note button/row */
+  [data-slot="tl-note"] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    width: 100%;
+    padding: var(--sp-2) 0;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--frost-divider);
+    color: var(--ink2);
+    font: inherit;
+    font-size: var(--fs-ui);
+    line-height: 1.45;
+    cursor: pointer;
+    transition: color 0.15s var(--ease);
+  }
+  [data-slot="tl-note"]:hover,
+  [data-slot="tl-note"]:focus-visible {
+    color: var(--ink);
+  }
+  [data-slot="tl-note-text"] {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Completed / marked habit marker row */
+  [data-slot="tl-habit-done"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    width: 100%;
+    padding: var(--sp-2) 0;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: var(--ink2);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.15s var(--ease);
+  }
+  [data-slot="tl-habit-done"]:hover,
+  [data-slot="tl-habit-done"]:focus-visible {
+    color: var(--ink);
+  }
+  [data-slot="tl-habit-orb"] {
+    width: var(--sp-3);
+    height: var(--sp-3);
+    border-radius: 50%;
+    flex: none;
+    box-shadow: inset 0 0 var(--sp-2) var(--glow-inner);
+  }
+  [data-slot="tl-habit-title"] {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-ui);
+    font-weight: 500;
+    color: var(--ink2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="tl-habit-meta"] {
+    flex: none;
+    font-size: var(--fs-tiny);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink3);
+  }
+
+  /* Wrapper around existing TaskCard / HabitCard inside the timeline */
+  [data-slot="tl-card"] {
+    flex: 1;
+    min-width: 0;
+  }
+  [data-slot="tl-card"] [data-slot="card"] {
+    padding: var(--sp-2) 0;
+    min-height: 0;
+  }
+  [data-slot="tl-card"] [data-slot="tbody"] {
+    min-height: 0;
+    padding: var(--sp-1) 0;
+  }
+  [data-slot="tl-card"] [data-slot="twrap"]::after {
+    left: calc(var(--chk) + var(--sp-6));
+    right: 0;
+  }
+
+  /* Soft block beneath the timeline for "Any time" open tasks & habits */
+  [data-slot="tl-any"] {
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--frost-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  [data-slot="tl-any-head"] {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+  }
+  [data-slot="tl-any-title"] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--fs-ui);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink2);
+  }
+  [data-slot="tl-any-count"] {
+    margin-left: var(--sp-2);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--ink3);
+  }
+  [data-slot="tl-any-list"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  /* Calm centered empty state */
+  [data-slot="tl-empty"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--sp-5);
+    padding: var(--sp-10) var(--sp-6);
+    color: var(--ink3);
+    font-size: var(--fs-ui);
+    line-height: 1.5;
+  }
+}

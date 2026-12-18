@@ -139,6 +139,9 @@ export const UI_ICONS = {
     '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/>',
   modeNow:
     '<rect x="4" y="4" width="16" height="7" rx="2.5"/><path d="M6.5 16h11" opacity=".5"/><path d="M8 19.5h8" opacity=".3"/>',
+  // Timeline (#473): a vertical thread with three nodes and their ticks
+  modeTimeline:
+    '<path d="M8 3v18" opacity=".5"/><circle cx="8" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="8" cy="18" r="2"/><path d="M13 6h7M13 12h7M13 18h4" opacity=".5"/>',
   statusActive:
     '<circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>',
   statusFrozen:
