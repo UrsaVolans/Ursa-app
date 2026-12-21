@@ -97,3 +97,25 @@ export async function openApp(options: OpenAppOptions = {}): Promise<AppSession>
     close: () => browser.close(),
   };
 }
+
+/**
+ * Computed color of a design token in the active theme (#532), so screen tests follow
+ * tokens.css instead of hard-coding one theme's numbers. `prop` picks how the token is applied.
+ */
+export async function tokenColor(
+  page: Page,
+  token: string,
+  prop: "backgroundColor" | "color" = "backgroundColor",
+): Promise<string> {
+  return page.evaluate(
+    ({ token, prop }) => {
+      const probe = document.createElement("div");
+      probe.style[prop] = `var(${token})`;
+      (document.querySelector('[data-slot="app"]') ?? document.body).append(probe);
+      const value = getComputedStyle(probe)[prop];
+      probe.remove();
+      return value;
+    },
+    { token, prop },
+  );
+}

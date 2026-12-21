@@ -1,24 +1,31 @@
-// Ursa theme: Theme D ("Night Glass") is the sole active design (owner decision of 2026-12-15).
-// Legacy Themes A, B, and C are retired; any stored settings.theme value resolves to "D".
-// All surfaces and inks are parameterized through semantic glass tokens in tokens.css so a
-// paired daytime Light Glass theme can be added later by swapping only tokens and the sky image.
+// Ursa Wave 1 themes (#532): Frosted Light ("frosted", default) and Celestial Atlas ("atlas").
+// Legacy stored theme values (A–D) resolve to "frosted" so existing accounts upgrade seamlessly.
+// All surfaces, typography, lighting, and inks are parameterized through tokens in tokens.css.
 import { createIsomorphicFn } from "@tanstack/react-start";
 
-export const SKINS = ["D"] as const;
+export const SKINS = ["frosted", "atlas"] as const;
 export type Skin = (typeof SKINS)[number];
-export const DEFAULT_SKIN: Skin = "D";
+export const DEFAULT_SKIN: Skin = "frosted";
+
+export const SKIN_LABELS: Record<Skin, string> = {
+  frosted: "Frosted Light",
+  atlas: "Celestial Atlas",
+};
 
 export const isSkin = (v: unknown): v is Skin => SKINS.includes(v as Skin);
 
-/** Resolve any stored or unknown theme value (including retired A/B/C) to an active skin. */
+/** Resolve any stored or unknown theme value (including legacy A–D) to an active Wave 1 skin. */
 export const resolveSkin = (v: unknown): Skin => (isSkin(v) ? v : DEFAULT_SKIN);
 
-// Browser chrome and splash screen color (meta theme-color, manifest) — matches --frost-sky-tint.
-// <meta> cannot evaluate CSS custom properties, so the hex value lives here rather than tokens.css.
-export const THEME_COLOR = "#0A0D1A";
-export const THEME_COLOR_D = THEME_COLOR;
+// Browser chrome and splash screen colors (meta theme-color, manifest) — match --frost-sky-tint.
+// <meta> cannot evaluate CSS custom properties, so the hex values live here rather than tokens.css.
+export const THEME_COLORS: Record<Skin, string> = {
+  frosted: "#324B6D",
+  atlas: "#101B2B",
+};
+export const THEME_COLOR = THEME_COLORS[DEFAULT_SKIN];
 
-export const themeColorOf = (_skin: Skin = DEFAULT_SKIN) => THEME_COLOR;
+export const themeColorOf = (skin: Skin = DEFAULT_SKIN) => THEME_COLORS[resolveSkin(skin)];
 
 /** Theme for this page: server reads settings; browser reads the attribute already set on <html>. */
 export const currentSkin = createIsomorphicFn()
@@ -28,7 +35,36 @@ export const currentSkin = createIsomorphicFn()
   })
   .client(async (): Promise<Skin> => resolveSkin(document.documentElement.dataset.skin));
 
-/** Apply theme immediately without reload. */
+/** Apply theme immediately without reload, keeping browser status-bar chrome in sync. */
 export function applySkin(skin: Skin) {
-  document.documentElement.dataset.skin = resolveSkin(skin);
+  const resolved = resolveSkin(skin);
+  document.documentElement.dataset.skin = resolved;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", themeColorOf(resolved));
+}
+
+export const CLOUD_SHADOW_KEY = "ursa.cloudShadow";
+
+/** Device preference for the slow Frosted Light cloud shadow drift (defaults to enabled). */
+export function readCloudShadow(): boolean {
+  try {
+    if (typeof localStorage === "undefined") return true;
+    return localStorage.getItem(CLOUD_SHADOW_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+/** Apply and persist the Frosted Light cloud shadow preference on this device. */
+export function applyCloudShadow(enabled: boolean) {
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.cloud = enabled ? "on" : "off";
+  }
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(CLOUD_SHADOW_KEY, enabled ? "on" : "off");
+    }
+  } catch {
+    /* Private browsing may block localStorage */
+  }
 }

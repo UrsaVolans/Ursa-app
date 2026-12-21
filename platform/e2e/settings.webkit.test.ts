@@ -17,14 +17,20 @@ afterAll(async () => {
   await session?.close();
 });
 
-test("gear opens settings: no theme picker, data summary, download", async () => {
+test("gear opens settings: Wave 1 theme switcher, data summary, download", async () => {
   await page.getByRole("button", { name: copy.settings.openButton }).click();
   await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
-  // Theme A–D picker was retired in #441 (Night Glass is the sole active theme)
+  // Legacy Theme A–D buttons remain retired; Wave 1 offers Frosted Light & Celestial Atlas (#532)
   expect(await page.getByRole("button", { name: copy.settings.retiredThemePattern }).count()).toBe(
     0,
   );
+  expect(
+    await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).isVisible(),
+  ).toBe(true);
+  expect(
+    await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).isVisible(),
+  ).toBe(true);
   await page.getByText(copy.settings.recordsPattern).waitFor();
   expect(await page.getByText(copy.settings.noBackupYet).isVisible()).toBe(true);
 

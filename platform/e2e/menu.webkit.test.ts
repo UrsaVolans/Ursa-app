@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp } from "./support/session";
+import { type AppSession, E2E_URL, openApp, tokenColor } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -61,7 +61,7 @@ test("Menu tab: grouped tiles over sky, recessed soon tiles, and navigation to h
   expect(look.activeBlur).toContain("blur");
   expect(look.soonBorderStyle).toBe("dashed");
   expect(look.soonShadow).toBe("none");
-  expect(look.soonBg).toContain("rgba(255, 255, 255");
+  expect(look.soonBg).toBe(await tokenColor(page, "--frost-tile-soon"));
 
   await page.getByRole("link", { name: copy.menu.habits }).click();
   await page.waitForURL(E2E_URL + "/habits");

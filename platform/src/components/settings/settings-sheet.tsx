@@ -9,8 +9,17 @@ import {
   previewImportFn,
   wipeDataFn,
 } from "~/data/snapshot-fns";
-import { refreshAll, useCloud, useRecords } from "~/data/use-data";
+import { refreshAll, useCloud, useCollection, useRecords } from "~/data/use-data";
 import { fmtTime } from "~/lib/format";
+import {
+  SKINS,
+  SKIN_LABELS,
+  type Skin,
+  applyCloudShadow,
+  applySkin,
+  readCloudShadow,
+  resolveSkin,
+} from "~/lib/skin";
 import { SCHEMA, exportFileName, importConfirmText, planTotal } from "~/lib/snapshot";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
@@ -39,6 +48,7 @@ export function SettingsSheet({
 }) {
   const qc = useQueryClient();
   const cloud = useCloud(["settings"]);
+  const settingsRows = useCollection("settings").data;
   const { save } = useRecords("settings");
   const summary = useQuery({
     queryKey: ["data-summary"],
@@ -47,8 +57,30 @@ export function SettingsSheet({
     staleTime: 15_000,
   });
   const fileRef = useRef<HTMLInputElement>(null);
+  const [pickedSkin, setPickedSkin] = useState<Skin | null>(null);
+  const [cloudShadow, setCloudShadow] = useState(() => readCloudShadow());
   const [msFill, setMsFill] = useState(() => readLocal("lifeapp.msFill") === "b");
   const [exportedAt, setExportedAt] = useState<string | null>(null);
+
+  const storedSkin = settingsRows?.find((r) => r.id === "main")?.theme;
+  const skin: Skin =
+    pickedSkin ??
+    resolveSkin(
+      storedSkin ??
+        (typeof document !== "undefined" ? document.documentElement.dataset.skin : undefined),
+    );
+
+  function chooseSkin(next: Skin) {
+    setPickedSkin(next);
+    applySkin(next);
+    if (cloud.ok) save({ id: "main", theme: next });
+  }
+
+  function toggleCloudShadow() {
+    const next = !cloudShadow;
+    setCloudShadow(next);
+    applyCloudShadow(next);
+  }
 
   const lastExport = exportedAt ?? summary.data?.lastExportAt ?? null;
   const info = !summary.data
@@ -176,6 +208,21 @@ export function SettingsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Settings">
+      <div data-slot="theme-picker" className="mb-sp-4">
+        <p className="mb-sp-3 text-small text-ink2">Appearance</p>
+        <Segmented
+          label="Appearance"
+          options={SKINS.map((value) => ({ value, label: SKIN_LABELS[value] }))}
+          value={skin}
+          onChange={chooseSkin}
+        />
+      </div>
+      <Toggle
+        checked={cloudShadow}
+        onClick={toggleCloudShadow}
+        title="Cloud shadow"
+        hint="Slow sky shadow drift in Frosted Light"
+      />
       <Toggle
         checked={msFill}
         onClick={toggleMsFill}

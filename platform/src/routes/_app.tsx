@@ -4,12 +4,13 @@
 // while launching from Home Screen opens "Сегодня" (Today, start_url = "/").
 // First-run onboarding sheet (P5.2) runs here across any section, matching boot.js.
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OnboardGate } from "~/components/spheres/onboard";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
 import { TimerPill } from "~/components/shell/timer";
 import { collectionQuery } from "~/data/use-data";
+import { applyCloudShadow, readCloudShadow } from "~/lib/skin";
 
 export const Route = createFileRoute("/_app")({
   loader: ({ context }) =>
@@ -50,10 +51,22 @@ function Shell() {
     setMoved(true);
   }
 
+  useEffect(() => {
+    applyCloudShadow(readCloudShadow());
+  }, []);
+
   return (
     <>
       <PullRefresh enabled={PULL_VIEWS.has(view)} />
       <main data-slot="app">
+        <div data-slot="window-light" aria-hidden="true">
+          <i data-slot="wl-pool" />
+          <i data-slot="wl-beam" />
+          <i data-slot="wl-shade" />
+        </div>
+        <div data-slot="cloud-shadow" aria-hidden="true">
+          <i data-slot="cloud-lobe" />
+        </div>
         <div key={view} data-slot="view" {...(moved ? { "data-enter": "" } : {})}>
           <Outlet />
         </div>

@@ -1,7 +1,9 @@
-// Theme D "Night Glass" (#441): sole active theme, calmed sky, 5-tier frosted glass,
-// sky tiles, refined typography scale, and desktop floating panel. WebKit, iPhone 390 width.
+// Wave 1 themes (#532): Frosted Light (default, lighter mist glass, Window Light, Pearl Edge,
+// Cloud Shadow) and Celestial Atlas (opaque ink-navy chart paper, brass gold, Georgia serif titles).
+// WebKit, iPhone 390 width.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
+import { copy } from "./support/copy";
 import { type AppSession, E2E_URL, openApp } from "./support/session";
 
 let session: AppSession;
@@ -16,15 +18,15 @@ afterAll(async () => {
   await session?.close();
 });
 
-test("Night Glass is the sole active theme with dark sky status-bar chrome", async () => {
-  expect(await page.locator("html").getAttribute("data-skin")).toBe("D");
+test("Frosted Light is the default theme with blue-hour status-bar chrome", async () => {
+  expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");
   const bar = page.locator('meta[name="apple-mobile-web-app-status-bar-style"]');
   expect(await bar.getAttribute("content")).toBe("black-translucent");
   const color = page.locator('meta[name="theme-color"]');
-  expect(await color.getAttribute("content")).toBe("#0A0D1A");
+  expect(await color.getAttribute("content")).toBe("#324B6D");
 });
 
-test("Night Glass: calmed sky, full-width glass panel without side seams, borderless rows", async () => {
+test("Frosted Light: lighter mist sky, full-width glass panel without side seams, borderless rows", async () => {
   const panel = page.locator('[data-slot="today-screen"] [data-slot="panel"]');
   await panel.locator('[data-slot="twrap"]').first().waitFor();
   const box = await panel.boundingBox();
@@ -37,6 +39,8 @@ test("Night Glass: calmed sky, full-width glass panel without side seams, border
     const title = el.querySelector('[data-slot="twrap"] [data-slot="tt"]');
     const sky = getComputedStyle(document.querySelector('[data-slot="app"]')!, "::before");
     const h1 = document.querySelector('[data-slot="sky"] h1');
+    const scroll = document.querySelector('[data-slot="today-scroll"]');
+    const wl = document.querySelector('[data-slot="window-light"]');
     return {
       blur:
         s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
@@ -51,6 +55,11 @@ test("Night Glass: calmed sky, full-width glass panel without side seams, border
       sky: sky.backgroundImage,
       skyFilter: sky.filter,
       page: getComputedStyle(document.body).backgroundColor,
+      scrollMask: scroll
+        ? getComputedStyle(scroll).maskImage ||
+          (getComputedStyle(scroll) as unknown as { webkitMaskImage: string }).webkitMaskImage
+        : null,
+      windowLightDisplay: wl ? getComputedStyle(wl).display : null,
     };
   });
   expect(look.blur).toContain("blur");
@@ -64,8 +73,59 @@ test("Night Glass: calmed sky, full-width glass panel without side seams, border
   expect(look.h1Weight).toBe("700");
   expect(look.sky).toContain("frost-sky");
   expect(look.skyFilter).toContain("brightness");
-  // Used by iPhone to tint the status bar (#0A0D1A)
-  expect(look.page).toBe("rgb(10, 13, 26)");
+  expect(look.scrollMask).toContain("linear-gradient");
+  expect(look.windowLightDisplay).toBe("block");
+  // Used by iPhone to tint the status bar (#324B6D)
+  expect(look.page).toBe("rgb(50, 75, 109)");
+});
+
+test("Settings switches live between Frosted Light and Celestial Atlas", async () => {
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
+
+  await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
+  expect(await page.locator("html").getAttribute("data-skin")).toBe("atlas");
+  expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#101B2B");
+
+  // Cloud shadow toggle updates data-cloud attribute immediately
+  const cloudSwitch = page.getByRole("switch", { name: /Cloud shadow/ });
+  expect(await cloudSwitch.getAttribute("aria-checked")).toBe("true");
+  await cloudSwitch.click();
+  expect(await page.locator("html").getAttribute("data-cloud")).toBe("off");
+  await cloudSwitch.click();
+  expect(await page.locator("html").getAttribute("data-cloud")).toBe("on");
+
+  await page.getByRole("button", { name: copy.common.close }).click();
+
+  const atlasLook = await page
+    .locator('[data-slot="today-screen"] [data-slot="panel"]')
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      const h1 = document.querySelector('[data-slot="sky"] h1')!;
+      const wl = document.querySelector('[data-slot="window-light"]')!;
+      return {
+        blur:
+          s.backdropFilter ||
+          (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
+        radius: s.borderTopLeftRadius,
+        h1Font: getComputedStyle(h1).fontFamily,
+        h1Weight: getComputedStyle(h1).fontWeight,
+        page: getComputedStyle(document.body).backgroundColor,
+        windowLightDisplay: getComputedStyle(wl).display,
+      };
+    });
+  expect(atlasLook.blur).toBe("none");
+  expect(atlasLook.radius).toBe("16px");
+  expect(atlasLook.h1Font.toLowerCase()).toContain("georgia");
+  expect(atlasLook.h1Weight).toBe("400");
+  expect(atlasLook.page).toBe("rgb(16, 27, 43)");
+  expect(atlasLook.windowLightDisplay).toBe("none");
+
+  // Restore Frosted Light so subsequent tests see the default skin
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
+  await page.getByRole("button", { name: copy.common.close }).click();
+  expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");
 });
 
 test("Night Glass: Day summary pull-down tiles render as frosted sky tiles", async () => {

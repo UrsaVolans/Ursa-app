@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { signIn, tokenColor } from "./support/session";
 
 const HOLD_MS = 500;
 
@@ -82,7 +82,8 @@ test("mode menu: spheres, projects, Now and Later", async () => {
     const s = getComputedStyle(el);
     return { bg: s.backgroundColor, border: s.borderTopWidth };
   });
-  expect(nowLook.bg).toBe("rgba(255, 255, 255, 0.09)");
+  const cardBg = await tokenColor(page, "--card");
+  expect(nowLook.bg).toBe(cardBg);
   expect(nowLook.border).toBe("1px");
   expect(nowLook.radius).toBe("24px");
   expect(nowLook.blur).toBe("none");
@@ -100,7 +101,8 @@ test("mode menu: spheres, projects, Now and Later", async () => {
     .locator('[data-slot="part"][data-g]')
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
   expect(partLooks.length).toBeGreaterThan(1);
-  expect(partLooks.every((bg) => bg === "rgba(255, 255, 255, 0.09)")).toBe(true);
+  const partBg = await tokenColor(page, "--card");
+  expect(partLooks.every((bg) => bg === partBg)).toBe(true);
 }, 45_000);
 
 test("mouse drag from Later to Now persists", async () => {

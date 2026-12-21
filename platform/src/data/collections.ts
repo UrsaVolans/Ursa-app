@@ -53,8 +53,8 @@ const sphereRecord = createInsertSchema(spheres, {
 
 const settingsRecord = createInsertSchema(settings, {
   id: recordId,
-  // Themes A–C are retired (src/lib/skin.ts), but legacy records and snapshots using them stay accepted
-  theme: z.enum(["A", "B", "C", "D"]).optional(),
+  // Wave 1 themes are "frosted" and "atlas" (src/lib/skin.ts); legacy A–D rows and snapshots stay accepted
+  theme: z.enum(["A", "B", "C", "D", "frosted", "atlas"]).optional(),
   groupMode: z.object({ m: z.string(), day: z.string(), at: z.string() }).nullable().optional(),
   showRating: z.boolean().optional(),
   spheresSetup: z.boolean().optional(),

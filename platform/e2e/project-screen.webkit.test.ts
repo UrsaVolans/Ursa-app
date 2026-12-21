@@ -5,7 +5,7 @@ import { type Browser, type Page, webkit } from "playwright";
 import { today } from "../src/lib/dates";
 import { dayLabelShort } from "../src/lib/format";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { signIn, tokenColor } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const HOLD_MS = 500;
@@ -78,8 +78,8 @@ test("open project from list: 180px cover, vision, next step", async () => {
     const s = getComputedStyle(el);
     return { bg: s.backgroundColor, fs: s.fontSize, radius: s.borderRadius };
   });
-  // --chip in Night Glass: rgba(255, 255, 255, 0.14); --fs-tiny: 11px; --r-xs: 10px
-  expect(chipStyle.bg).toBe("rgba(255, 255, 255, 0.14)");
+  // --chip of the active theme; --fs-tiny: 11px; --r-xs: 10px
+  expect(chipStyle.bg).toBe(await tokenColor(page, "--chip"));
   expect(chipStyle.fs).toBe("11px");
   expect(chipStyle.radius).toBe("10px");
 
@@ -96,19 +96,19 @@ test("open project from list: 180px cover, vision, next step", async () => {
 
 type StatusKey = "done" | "frozen" | "closed" | "cancelled";
 
+// Pressed status colors come from the active theme's tokens (#76, #532)
 const PRESSED: Record<StatusKey, { bg: string; color: string }> = {
-  // Night Glass --st-done-bg / --st-done
-  done: { bg: "rgba(93, 224, 150, 0.15)", color: "rgb(93, 224, 150)" },
-  // Night Glass --st-frozen-bg / --st-frozen
-  frozen: { bg: "rgba(123, 178, 250, 0.15)", color: "rgb(123, 178, 250)" },
-  // Night Glass --chip / --ink2 (#76)
-  closed: { bg: "rgba(255, 255, 255, 0.14)", color: "rgba(232, 239, 255, 0.74)" },
-  // Night Glass --st-cancelled-bg / --late
-  cancelled: { bg: "rgba(255, 133, 122, 0.15)", color: "rgb(255, 133, 122)" },
+  done: { bg: "--st-done-bg", color: "--st-done" },
+  frozen: { bg: "--st-frozen-bg", color: "--st-frozen" },
+  closed: { bg: "--chip", color: "--ink2" },
+  cancelled: { bg: "--st-cancelled-bg", color: "--late" },
 };
 
 async function pressedColors(key: StatusKey) {
-  const want = PRESSED[key];
+  const want = {
+    bg: await tokenColor(page, PRESSED[key].bg),
+    color: await tokenColor(page, PRESSED[key].color, "color"),
+  };
   await page.waitForFunction(
     ({ k, bg, color }) => {
       const node = document.querySelector(`[data-pjbtn="${k}"]`);
@@ -164,7 +164,7 @@ test("status change without confirmation and back", async () => {
     copy.projects.statuses.frozen,
   );
   expect(await page.locator('[data-pjbtn="frozen"]').getAttribute("aria-pressed")).toBe("true");
-  expect(await pressedColors("frozen")).toEqual(PRESSED.frozen);
+  await pressedColors("frozen");
 
   await page.getByRole("button", { name: copy.projects.screen.actions.freeze }).click();
   await page.waitForFunction(
@@ -180,14 +180,14 @@ test("status change without confirmation and back", async () => {
   expect(
     await page.getByRole("button", { name: copy.projects.screen.actions.complete }).textContent(),
   ).toContain(copy.projects.statuses.done);
-  expect(await pressedColors("done")).toEqual(PRESSED.done);
+  await pressedColors("done");
   await page.getByRole("button", { name: copy.projects.screen.actions.complete }).click();
   expect(
     await page.getByRole("button", { name: copy.projects.screen.actions.complete }).textContent(),
   ).toContain(copy.projects.screen.actions.completeLabel);
 
   await page.getByRole("button", { name: copy.projects.screen.actions.cancel }).click();
-  expect(await pressedColors("cancelled")).toEqual(PRESSED.cancelled);
+  await pressedColors("cancelled");
   await page.getByRole("button", { name: copy.projects.screen.actions.cancel }).click();
   expect(await page.locator('[data-slot="pjst"]').textContent()).toContain(
     copy.projects.statuses.active,
@@ -210,7 +210,7 @@ test("Closed (#76): icon, no deadline, Closed section in list, back to active", 
     { timeout: 5000 },
   );
   expect(await pjst.textContent()).toContain(copy.projects.statuses.closed);
-  expect(await pressedColors("closed")).toEqual(PRESSED.closed);
+  await pressedColors("closed");
   expect(await page.locator('[data-slot="pjdl"]').count()).toBe(0);
   // Icon is a half-filled circle: circle outline and filled half.
   expect(await closeBtn.locator('svg path[fill="currentColor"]').count()).toBe(1);
