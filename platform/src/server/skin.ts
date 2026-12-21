@@ -3,7 +3,7 @@ import { appDb } from "~/db/client";
 import { settings } from "~/db/schema";
 import { DEFAULT_SKIN, type Skin, resolveSkin } from "~/lib/skin";
 
-/** Theme from settings; retired values (A/B/C) and missing rows resolve to Night Glass ("D"). */
+/** Theme from settings; legacy values (A–D) and missing rows resolve to Frosted Light ("frosted"). */
 export async function readSkin(): Promise<Skin> {
   try {
     const [row] = await appDb()

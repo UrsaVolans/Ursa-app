@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type BrowserContext, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { signIn, tokenColor } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PROJECT = "Fictitious notes project";
@@ -306,7 +306,7 @@ test("note actions menu layout and delete second note", async () => {
     return { color: style.color, background: style.backgroundColor };
   });
   expect(moreStyle.background).toBe("rgba(0, 0, 0, 0)");
-  expect(moreStyle.color).toBe("rgba(214, 224, 255, 0.5)");
+  expect(moreStyle.color).toBe(await tokenColor(page, "--ink3", "color"));
   const menuBox = await menu.boundingBox();
   const secondBox = await second.boundingBox();
   expect(menuBox && secondBox).toBeTruthy();

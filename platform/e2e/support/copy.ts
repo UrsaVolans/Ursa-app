@@ -387,6 +387,8 @@ export const copy = {
     openButton: "Settings",
     title: "Settings",
     retiredThemePattern: /^Theme [ABCD]$/,
+    themeFrosted: "Frosted Light",
+    themeAtlas: "Celestial Atlas",
     recordsPattern: /Records: \d+/,
     noBackupYet: "Last backup: none yet",
     downloadAll: "Download everything",

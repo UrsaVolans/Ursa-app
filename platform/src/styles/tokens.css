@@ -1,13 +1,15 @@
-/* Ursa design-system tokens — Theme D "Night Glass" (sole active design).
+/* Ursa design-system tokens — Wave 1 themes (#532):
+   Default (:root / [data-skin="frosted"]) = Frosted Light · Quiet Air (lighter northern mist glass,
+   Window Light, Fresnel Pearl Edge, Cloud Shadow).
+   Alternate ([data-skin="atlas"]) = Celestial Atlas (ink-navy chart paper, brass gold rules,
+   Georgia serif titles, Baskerville lining numerals, zero backdrop-blur).
    The only place where raw numbers and colors live. Everything else consumes them via Tailwind
-   utilities (app.css) or var(--…). Specification: docs/design-system.md.
-   All surfaces and inks are parameterized semantically so a paired daytime Light Glass theme
-   can be added later by swapping only tokens and the sky image. */
+   utilities (app.css) or var(--…). Specification: docs/design-system.md. */
 
 :root {
   color-scheme: dark;
 
-  /* Typography — optical scale calibrated for Manrope on 390 px screens and dark glass */
+  /* Typography — optical scale calibrated for Manrope on 390 px screens */
   --fs-display: 44px;
   --fs-title: 24px;
   --fs-h2: 18px;
@@ -19,6 +21,9 @@
   --fs-tiny: 11px;
   --tracking-title: -0.015em;
   --font: "Manrope Variable", Manrope, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font);
+  --font-num: var(--font);
+  --title-weight: 700;
 
   /* Radii */
   --r-xs: 10px;
@@ -26,6 +31,7 @@
   --r-m: 18px;
   --r: 24px;
   --r-l: 28px;
+  --r-atlas-panel: 16px;
   --r-pill: 999px;
 
   /* Spacing */
@@ -47,60 +53,61 @@
   --nav-btn: 56px;
   --app-width: 440px;
 
-  /* Night Glass ink scale (light on dark glass) */
-  --ink: #f4f7ff;
-  --ink2: rgba(232, 239, 255, 0.74);
-  --ink3: rgba(214, 224, 255, 0.5);
-  --ink4: rgba(205, 218, 255, 0.34);
-  --line: rgba(220, 232, 255, 0.3);
-  --accent: #7b5cfa;
+  /* Frosted Light · Quiet Air ink scale (high-legibility white on northern blue-hour mist) */
+  --ink: #f7fbff;
+  --ink2: rgba(220, 234, 247, 0.86);
+  --ink3: rgba(188, 208, 228, 0.72);
+  --ink4: rgba(188, 208, 228, 0.48);
+  --line: rgba(232, 246, 255, 0.24);
+  --accent: #9ceee2;
+  --warn: #ffd0ab;
   --white: #ffffff;
 
   /* Surfaces, controls, fields, selection */
   --bg: var(--frost-sky-tint);
-  --card: rgba(255, 255, 255, 0.09);
-  --edge: rgba(255, 255, 255, 0.16);
-  --note: rgba(255, 255, 255, 0.09);
-  --soft: rgba(255, 255, 255, 0.12);
-  --chip: rgba(255, 255, 255, 0.14);
-  --gray-soft: rgba(255, 255, 255, 0.08);
-  --field-edge: rgba(255, 255, 255, 0.14);
-  --field-focus: rgba(255, 255, 255, 0.13);
-  --sel: rgba(255, 255, 255, 0.94);
-  --sel-strong: rgba(255, 255, 255, 0.94);
-  --sel-ink: #111827;
-  --sel-ink-muted: rgba(17, 24, 39, 0.64);
-  --seg-on: rgba(255, 255, 255, 0.94);
+  --card: rgba(238, 248, 255, 0.11);
+  --edge: rgba(246, 252, 255, 0.18);
+  --note: rgba(238, 248, 255, 0.11);
+  --soft: rgba(238, 248, 255, 0.14);
+  --chip: rgba(238, 248, 255, 0.16);
+  --gray-soft: rgba(28, 44, 68, 0.42);
+  --field-edge: rgba(240, 249, 255, 0.18);
+  --field-focus: rgba(238, 248, 255, 0.16);
+  --sel: rgba(246, 251, 255, 0.94);
+  --sel-strong: rgba(246, 251, 255, 0.94);
+  --sel-ink: #223854;
+  --sel-ink-muted: rgba(34, 56, 84, 0.68);
+  --seg-on: rgba(246, 251, 255, 0.94);
   --sw-on: var(--accent);
-  --sh: 0 8px 24px rgba(0, 0, 0, 0.24);
-  --sh-lift: 0 4px 12px rgba(0, 0, 0, 0.2);
-  --pop-sh: 0 16px 40px rgba(0, 0, 0, 0.42);
-  --drag-sh: 0 18px 42px rgba(0, 0, 0, 0.48);
+  --sh: 0 8px 24px rgba(10, 22, 42, 0.24);
+  --sh-lift: 0 4px 12px rgba(10, 22, 42, 0.2);
+  --pop-sh: 0 16px 40px rgba(8, 18, 36, 0.42);
+  --drag-sh: 0 18px 42px rgba(8, 18, 36, 0.48);
 
   /* Task rows inside smoked sheets (e.g. Inbox) */
-  --sheet-task-bg: rgba(255, 255, 255, 0.08);
-  --sheet-task-edge: rgba(255, 255, 255, 0.14);
+  --sheet-task-bg: rgba(238, 248, 255, 0.1);
+  --sheet-task-edge: rgba(246, 252, 255, 0.16);
   --sheet-task-sh: none;
 
-  /* Semantic accents: delete, overdue, project statuses (legible on dark glass) */
-  --danger: #ff8080;
-  --danger-soft: rgba(255, 128, 128, 0.16);
-  --danger-fill: #d93b3b;
-  --late: #ff857a;
-  --st-done: #5de096;
-  --st-done-bg: rgba(93, 224, 150, 0.15);
-  --st-done-line: rgba(93, 224, 150, 0.38);
-  --st-frozen: #7bb2fa;
-  --st-frozen-bg: rgba(123, 178, 250, 0.15);
-  --st-frozen-line: rgba(123, 178, 250, 0.38);
-  --st-cancelled-bg: rgba(255, 133, 122, 0.15);
-  --st-cancelled-line: rgba(255, 133, 122, 0.38);
+  /* Semantic accents: delete, overdue, project statuses */
+  --danger: #ff9494;
+  --danger-soft: rgba(255, 148, 148, 0.16);
+  --danger-fill: #d94646;
+  --late: #ffd0ab;
+  --st-done: #9ceee2;
+  --st-done-bg: rgba(156, 238, 226, 0.16);
+  --st-done-line: rgba(156, 238, 226, 0.38);
+  --st-frozen: #9ecbff;
+  --st-frozen-bg: rgba(158, 203, 255, 0.16);
+  --st-frozen-line: rgba(158, 203, 255, 0.38);
+  --st-cancelled-bg: rgba(255, 166, 152, 0.16);
+  --st-cancelled-line: rgba(255, 166, 152, 0.38);
   /* "Closed" (#76): neutral greys, no extra hue — work happened, not completed */
   --st-closed: var(--ink2);
   --st-closed-bg: var(--chip);
   --st-closed-line: var(--line);
 
-  /* Sphere colors — color picker palette (re-tuning for dark glass tracked in #95) */
+  /* Sphere colors — color picker palette (kept in sync with src/lib/spheres.ts) */
   --sphere-1: #f08a3c;
   --sphere-2: #4cc38a;
   --sphere-3: #3cc4e8;
@@ -113,8 +120,8 @@
   --sphere-10: #9bcb3c;
 
   /* Standalone tokens */
-  --notice-bg: rgba(255, 196, 107, 0.18);
-  --notice-ink: #ffe0a6;
+  --notice-bg: rgba(255, 208, 171, 0.18);
+  --notice-ink: #ffebd2;
   --toast-lift: 96px;
   --login-font: Manrope, system-ui, -apple-system, sans-serif;
   --login-width: 340px;
@@ -128,8 +135,8 @@
 
   /* Components */
   --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
-  --scrim: rgba(4, 6, 14, 0.56);
-  --photo-scrim: rgba(6, 8, 16, 0.9);
+  --scrim: rgba(8, 18, 34, 0.56);
+  --photo-scrim: rgba(8, 16, 30, 0.9);
   --sheet-max-h: 88vh;
   /* How much shorter the app window is than the viewport: usually 0, on iPhone home-screen — see end of file */
   --screen-gap: 0px;
@@ -150,15 +157,15 @@
   --mspop-offset-y: 1px;
   --chk: 22px;
   /* Ring around selected sphere color */
-  --swatch-ring: 0 0 0 2px rgba(18, 22, 36, 0.92), 0 0 0 4px var(--white);
+  --swatch-ring: 0 0 0 2px rgba(34, 52, 78, 0.92), 0 0 0 4px var(--white);
 
   /* Icons (P3.2): glowing sphere/habit orb */
   --glow-l: 22px;
   --glow-m: 14px;
   --glow-s: 10px;
   --glow-inset: 10px;
-  --glow-inner: rgba(255, 220, 180, 0.45);
-  --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 240, 225, 0.9));
+  --glow-inner: rgba(255, 232, 202, 0.45);
+  --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 244, 230, 0.9));
 
   /* Shell & floating bottom dock */
   --app-pad-bottom: 120px;
@@ -178,61 +185,156 @@
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
   /* Photo of the day (#467): circle veil, ring, sheet preview */
-  --day-photo-veil: rgba(8, 12, 24, 0.44);
+  --day-photo-veil: rgba(12, 24, 44, 0.42);
   --day-photo-ring: 0 0 0 2px var(--sel-strong);
   --day-photo-sheet-h: 52vh;
 
-  /* ── Night Glass: 5-tier pure frosted crystal optics (docs/design-system.md) ── */
-  /* Sky layer: calmed cosmic charcoal-indigo aurora */
-  --frost-sky-img: url("/frost-sky.webp");
-  --frost-sky-tint: #0a0d1a;
-  --frost-sky-filter: brightness(0.62) saturate(0.72) contrast(1.12);
+  /* ── Window Light, Fresnel Pearl Edge & Cloud Shadow (Frosted Light) ── */
+  --az: 0.68;
+  --wl-source: calc(50% + 45% * var(--az));
+  --wl-shade-x: calc(50% - 46% * var(--az));
+  --wl-beam-angle: calc(-33deg * var(--az));
+  --wl-cast: calc(-14px * var(--az));
+  --wl-edge-light: calc(66deg * var(--az));
+  --wl-penumbra: clamp(12px, 3.55vw, 26px);
+  --wl-drift: 34s;
+  --wl-beam-blur: blur(16px);
+  --wl-pool-bg:
+    radial-gradient(
+      ellipse 72% 44% at var(--wl-source) 14%,
+      rgba(255, 232, 202, 0.3),
+      rgba(212, 238, 255, 0.12) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 52% 38% at var(--wl-source) 46%,
+      rgba(255, 222, 184, 0.2),
+      transparent 70%
+    );
+  --wl-beam-bg: linear-gradient(
+    180deg,
+    rgba(255, 240, 218, 0.18),
+    rgba(214, 238, 255, 0.07) 44%,
+    transparent 78%
+  );
+  --wl-shade-bg: radial-gradient(
+    ellipse 68% 72% at var(--wl-shade-x) 54%,
+    rgba(16, 30, 54, 0.24),
+    transparent 72%
+  );
+  --wl-cloud-bg:
+    radial-gradient(ellipse 42% 36% at 34% 38%, rgba(14, 28, 50, 0.34), transparent 72%),
+    radial-gradient(ellipse 36% 32% at 62% 52%, rgba(18, 34, 58, 0.26), transparent 70%);
+  --wl-cloud-mask: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.82) 46%,
+    rgba(0, 0, 0, 0.16) 66%,
+    transparent 86%
+  );
+  --wl-surface-sheen: radial-gradient(
+    ellipse 68% 24% at var(--wl-source) 0%,
+    rgba(255, 244, 228, 0.15),
+    rgba(212, 238, 255, 0.05) 55%,
+    transparent 78%
+  );
 
-  /* Hairlines, tracks, handles, specular crystal rim */
-  --frost-divider: rgba(255, 255, 255, 0.12);
-  --frost-track: rgba(255, 255, 255, 0.14);
-  --frost-grab: rgba(255, 255, 255, 0.24);
-  --frost-grab-on: rgba(255, 255, 255, 0.44);
-  --frost-done-fill: rgba(255, 255, 255, 0.22);
-  --frost-done-edge: rgba(255, 255, 255, 0.36);
-  --frost-rim: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.62),
-    rgba(255, 255, 255, 0.14) 48%,
-    rgba(255, 255, 255, 0.56)
+  /* ── Frosted Light · Quiet Air: 5-tier lighter northern mist glass ── */
+  /* Sky layer: lighter northern blue-hour mist over subtle aurora grain */
+  --frost-sky-tint: #324b6d;
+  --frost-sky-img:
+    linear-gradient(
+      180deg,
+      rgba(41, 65, 100, 0.78) 0%,
+      rgba(104, 140, 174, 0.62) 28%,
+      rgba(226, 202, 182, 0.36) 46%,
+      rgba(46, 72, 106, 0.86) 66%,
+      rgba(38, 60, 92, 0.94) 100%
+    ),
+    url("/frost-sky.webp");
+  --frost-sky-filter: brightness(1.04) saturate(0.92) contrast(0.98);
+
+  /* Hairlines, tracks, handles, directional Fresnel Pearl Edge */
+  --frost-divider: rgba(232, 246, 255, 0.18);
+  --frost-divider-grad: linear-gradient(
+    90deg,
+    transparent,
+    rgba(232, 246, 255, 0.18) 12%,
+    rgba(232, 246, 255, 0.18) 88%,
+    transparent
+  );
+  --frost-track: rgba(232, 246, 255, 0.16);
+  --frost-grab: linear-gradient(
+    90deg,
+    rgba(205, 228, 248, 0.42),
+    rgba(248, 253, 255, 0.92),
+    rgba(205, 228, 248, 0.42)
+  );
+  --frost-grab-on: rgba(248, 253, 255, 0.92);
+  --frost-done-fill: rgba(238, 248, 255, 0.24);
+  --frost-done-edge: rgba(246, 252, 255, 0.42);
+  --frost-rim: conic-gradient(
+    from var(--wl-edge-light) at 50% 18%,
+    rgba(255, 250, 240, 0.92) 0deg,
+    rgba(244, 250, 255, 0.52) 36deg,
+    rgba(220, 240, 255, 0.08) 84deg,
+    rgba(182, 222, 252, 0.24) 178deg,
+    rgba(182, 222, 252, 0.06) 232deg,
+    rgba(244, 250, 255, 0.46) 322deg,
+    rgba(255, 250, 240, 0.92) 360deg
   );
   --frost-rim-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  --frost-specular-inset: inset 0 1px 0.5px rgba(255, 255, 255, 0.34);
+  --frost-specular-inset: inset 0 1px 0.5px rgba(246, 252, 255, 0.34);
+  --scroll-mask: linear-gradient(
+    transparent 0px,
+    transparent 4px,
+    #000 18px,
+    #000 calc(100% - 22px),
+    transparent
+  );
 
   /* Tier 1 — Sky & sky controls */
-  --frost-on-sky: rgba(255, 255, 255, 0.14);
-  --frost-on-sky-edge: rgba(255, 255, 255, 0.28);
+  --frost-on-sky: rgba(238, 248, 255, 0.14);
+  --frost-on-sky-edge: rgba(246, 252, 255, 0.28);
   --frost-on-sky-ink: #ffffff;
-  --frost-on-sky-ink2: rgba(232, 239, 255, 0.74);
+  --frost-on-sky-ink2: rgba(228, 240, 251, 0.86);
   --frost-sky-ctrl-blur: blur(16px) saturate(1.1);
 
   /* Tier 2 — Sky tiles (Day summary & Balance pull-down, active Menu tiles) */
   --frost-tile-fill: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.19),
-    rgba(255, 255, 255, 0.13) 52%,
-    rgba(255, 255, 255, 0.16)
+    rgba(238, 248, 255, 0.18),
+    rgba(232, 246, 255, 0.11) 52%,
+    rgba(238, 248, 255, 0.15)
   );
-  --frost-tile-blur: blur(16px) saturate(1.15);
-  --frost-tile-sh: 0 8px 24px rgba(0, 0, 0, 0.22), var(--frost-specular-inset);
-  --frost-tile-soon: rgba(255, 255, 255, 0.05);
-  --frost-tile-soon-edge: rgba(255, 255, 255, 0.16);
+  --frost-tile-blur: blur(16px) saturate(1.14);
+  --frost-tile-sh:
+    calc(var(--wl-cast) * 0.25) 4px 16px rgba(10, 22, 42, 0.22),
+    calc(var(--wl-cast) * 0.55) 10px var(--wl-penumbra) rgba(10, 22, 42, 0.18),
+    var(--frost-specular-inset);
+  --frost-tile-soon: rgba(238, 248, 255, 0.06);
+  --frost-tile-soon-edge: rgba(238, 248, 255, 0.2);
 
   /* Tier 3 — Main glass panel & in-panel controls */
-  --frost-panel-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.12));
+  --frost-panel-fill:
+    linear-gradient(135deg, rgba(244, 251, 255, 0.14), rgba(232, 246, 255, 0.03) 40%, transparent),
+    linear-gradient(
+      180deg,
+      rgba(48, 70, 100, 0.46) 0%,
+      rgba(44, 66, 96, 0.62) 38%,
+      rgba(40, 58, 86, 0.78) 100%
+    );
   --frost-panel-blur: blur(20px) saturate(1.12);
-  --frost-panel-top-edge: rgba(255, 255, 255, 0.34);
-  --frost-panel-edge: rgba(255, 255, 255, 0.18);
-  --frost-panel-sh: 0 -4px 28px rgba(0, 0, 0, 0.26), var(--frost-specular-inset);
-  --frost-ctrl-fill: rgba(255, 255, 255, 0.09);
-  --frost-ctrl-edge: rgba(255, 255, 255, 0.16);
-  --frost-drag-fill: rgba(26, 32, 52, 0.84);
-  --frost-bar-muted: rgba(255, 255, 255, 0.26);
+  --frost-panel-top-edge: rgba(246, 252, 255, 0.24);
+  --frost-panel-edge: rgba(246, 252, 255, 0.16);
+  --frost-panel-sh:
+    inset 0 1px 0 rgba(246, 252, 255, 0.2),
+    calc(var(--wl-cast) * 0.35) -3px 16px rgba(12, 26, 48, 0.22),
+    calc(var(--wl-cast) * 0.75) -8px var(--wl-penumbra) rgba(10, 22, 42, 0.18);
+  --frost-ctrl-fill: rgba(238, 248, 255, 0.11);
+  --frost-ctrl-edge: rgba(246, 252, 255, 0.16);
+  --frost-drag-fill: rgba(44, 66, 96, 0.88);
+  --frost-bar-muted: rgba(238, 248, 255, 0.26);
 
   /* Responsive panel geometry: edge-to-edge on phone viewports (<= 440 px) */
   --panel-radius: var(--r-l) var(--r-l) 0 0;
@@ -241,27 +343,57 @@
   --panel-margin-x: calc(-1 * var(--sp-8));
   --panel-margin-bottom: 0px;
 
-  /* Tier 4 — Floating bottom dock & timer pill */
+  /* Tier 4 — Floating bottom dock, moonlit-ice + FAB & timer pill */
   --frost-dock-fill: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.24),
-    rgba(255, 255, 255, 0.15) 50%,
-    rgba(255, 255, 255, 0.2)
+    rgba(50, 76, 110, 0.9),
+    rgba(45, 69, 103, 0.94) 55%,
+    rgba(42, 65, 98, 0.95)
   );
-  --frost-dock-blur: blur(16px) saturate(1.25);
-  --frost-dock-sh: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0.5px rgba(255, 255, 255, 0.42);
+  --frost-dock-blur: blur(16px) saturate(1.18);
+  --frost-dock-sh:
+    calc(var(--wl-cast) * 0.2) 4px 12px rgba(10, 22, 42, 0.3),
+    calc(var(--wl-cast) * 0.65) 10px var(--wl-penumbra) rgba(8, 18, 36, 0.36),
+    inset 0 1px 0.5px rgba(246, 252, 255, 0.38);
+  --fab-bg: radial-gradient(
+    circle at calc(50% + 28% * var(--az)) 24%,
+    rgba(255, 252, 246, 0.98),
+    rgba(226, 240, 252, 0.9) 62%,
+    rgba(196, 220, 242, 0.86) 100%
+  );
+  --fab-ink: #223854;
+  --fab-sh:
+    calc(var(--wl-cast) * 0.2) 2px 4px rgba(12, 24, 46, 0.34),
+    calc(var(--wl-cast) * 0.85) 8px var(--wl-penumbra) rgba(8, 18, 36, 0.48),
+    inset calc(var(--wl-cast) * -0.12) 1px 2px rgba(255, 255, 255, 0.85);
+  --fab-rim: conic-gradient(
+    from calc(var(--wl-edge-light) - 24deg),
+    rgba(255, 252, 244, 1) 0deg,
+    rgba(255, 246, 232, 0.72) 44deg,
+    transparent 96deg,
+    rgba(176, 222, 255, 0.42) 182deg,
+    transparent 236deg,
+    rgba(255, 250, 240, 0.64) 326deg,
+    rgba(255, 252, 244, 1) 360deg
+  );
+  --fab-glint-bg: conic-gradient(
+    from calc(var(--wl-edge-light) - 42deg),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.98) 26deg,
+    rgba(255, 238, 210, 0.78) 52deg,
+    transparent 88deg
+  );
   --frost-timer-fill:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 65%), rgba(16, 20, 34, 0.52);
+    linear-gradient(180deg, rgba(244, 251, 255, 0.16), transparent 65%), rgba(42, 62, 92, 0.88);
 
   /* Tier 5 — Frosted sheets, pop-over menus, toast */
-  --frost-sheet-fill:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 36%), rgba(18, 22, 36, 0.72);
+  --frost-sheet-fill: linear-gradient(155deg, rgba(56, 80, 114, 0.92), rgba(40, 58, 86, 0.96));
   --frost-sheet-blur: blur(28px) saturate(1.15);
-  --frost-toast-fill: rgba(18, 22, 36, 0.88);
+  --frost-toast-fill: rgba(46, 68, 98, 0.94);
 
-  /* Opaque dark-slate fallbacks (@supports not backdrop-filter & prefers-reduced-transparency) */
-  --frost-fallback-panel: #1a2033;
-  --frost-fallback-chrome: #222940;
+  /* Opaque fallbacks (@supports not backdrop-filter & prefers-reduced-transparency) */
+  --frost-fallback-panel: #385174;
+  --frost-fallback-chrome: #2d4567;
 
   /* Projects (P5.8): cards, year strip, months */
   --yrbar-w: 34px;
@@ -273,8 +405,8 @@
   --pcard-h-sm: 150px;
   --pcard-side-top: 12px;
   --pcard-side-end: 14px;
-  --pcard-sh: var(--sh), 0 6px 14px -6px rgba(0, 0, 0, 0.32);
-  --pcard-drag-sh: 0 16px 36px rgba(0, 0, 0, 0.45);
+  --pcard-sh: var(--sh), 0 6px 14px -6px rgba(10, 22, 42, 0.32);
+  --pcard-drag-sh: 0 16px 36px rgba(8, 18, 36, 0.45);
   /* Pastel project cards without a cover photo keep dark ink for contrast on pastel gradients */
   --pcard-ink: #2c323b;
   --pcard-ink2: rgba(44, 50, 59, 0.72);
@@ -306,13 +438,13 @@
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
   /* Compact project card: cover on right, text on left */
   --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
-  --pcard-compact-cover-wash: color-mix(in srgb, #1a2033 52%, transparent);
+  --pcard-compact-cover-wash: color-mix(in srgb, #2d4567 52%, transparent);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
   --pjcover-h: 180px;
   --pic-badge: 22px;
-  --months-fill: rgba(255, 255, 255, 0.2);
+  --months-fill: rgba(238, 248, 255, 0.22);
   --months-line: 1.45;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
@@ -332,7 +464,7 @@
   --sw-knob: 22px;
   --sw-inset: 3px;
   --sw-shift: 18px;
-  --sw-knob-sh: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --sw-knob-sh: 0 1px 3px rgba(8, 18, 36, 0.34);
 
   /* Task sheet & sphere screen */
   --hm-w: 52px;
@@ -340,7 +472,139 @@
   --act-gap: 1px;
 }
 
-/* Desktop (> 440 px): float the glass panel cleanly over the full-viewport sky with rounded
+/* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
+[data-skin="atlas"] {
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-num: Baskerville, "Times New Roman", Georgia, serif;
+  --title-weight: 400;
+
+  /* Warm ivory & parchment slate inks */
+  --ink: #faf0e0;
+  --ink2: #b0becb;
+  --ink3: #8b9cae;
+  --ink4: rgba(139, 156, 174, 0.62);
+  --line: rgba(236, 215, 180, 0.24);
+  --accent: #f2cd8c;
+  --warn: #f0a984;
+
+  /* Opaque chart surfaces, engraved gold hairlines, warm gold selection */
+  --card: rgba(26, 44, 61, 0.92);
+  --edge: rgba(230, 203, 153, 0.24);
+  --note: rgba(26, 44, 61, 0.9);
+  --soft: rgba(236, 215, 180, 0.14);
+  --chip: rgba(20, 34, 50, 0.9);
+  --gray-soft: #122030;
+  --field-edge: rgba(230, 203, 153, 0.28);
+  --field-focus: #1a2d40;
+  --sel: #f2cd8c;
+  --sel-strong: #f2cd8c;
+  --sel-ink: #162235;
+  --sel-ink-muted: rgba(22, 34, 53, 0.72);
+  --seg-on: #f2cd8c;
+  --sw-on: #f2cd8c;
+  --sh: 0 4px 14px rgba(2, 10, 20, 0.42);
+  --sh-lift: 0 3px 10px rgba(2, 10, 20, 0.36);
+  --pop-sh: 0 14px 36px rgba(1, 8, 16, 0.62);
+  --drag-sh: 0 16px 40px rgba(1, 8, 16, 0.68);
+  --sheet-task-bg: rgba(26, 44, 61, 0.92);
+  --sheet-task-edge: rgba(230, 203, 153, 0.24);
+  --sheet-task-sh: inset 0 2px 5px rgba(5, 12, 22, 0.42);
+
+  /* Semantic accents calibrated for dark navy chart paper */
+  --late: #f0a984;
+  --st-done: #f2cd8c;
+  --st-done-bg: rgba(242, 205, 140, 0.16);
+  --st-done-line: rgba(242, 205, 140, 0.42);
+  --notice-bg: rgba(242, 205, 140, 0.16);
+  --notice-ink: #faf0e0;
+  --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
+  --pcard-compact-cover-wash: color-mix(in srgb, #142231 64%, transparent);
+
+  /* Deep ink-navy sky (no photo sky, zero backdrop-blur cost) */
+  --frost-sky-tint: #101b2b;
+  --frost-sky-img:
+    radial-gradient(ellipse 90% 42% at 50% 8%, rgba(44, 72, 102, 0.42), transparent 72%),
+    linear-gradient(180deg, #101b2b 0%, #142234 45%, #0e1826 100%);
+  --frost-sky-filter: none;
+
+  /* Calibrated brass hairlines & engraved handles */
+  --frost-divider: rgba(236, 215, 180, 0.2);
+  --frost-divider-grad: rgba(236, 215, 180, 0.2);
+  --frost-track: rgba(236, 215, 180, 0.18);
+  --frost-grab: linear-gradient(
+    90deg,
+    rgba(242, 205, 140, 0.35),
+    rgba(242, 205, 140, 0.92),
+    rgba(242, 205, 140, 0.35)
+  );
+  --frost-grab-on: #f2cd8c;
+  --frost-done-fill: rgba(242, 205, 140, 0.24);
+  --frost-done-edge: rgba(242, 205, 140, 0.5);
+  --frost-rim: linear-gradient(
+    180deg,
+    rgba(240, 214, 162, 0.58),
+    rgba(230, 203, 153, 0.18) 42%,
+    rgba(230, 203, 153, 0.26)
+  );
+  --frost-specular-inset: inset 0 1px 0 rgba(240, 214, 162, 0.38);
+  --scroll-mask: linear-gradient(transparent 0px, #000 16px, #000 calc(100% - 22px), transparent);
+
+  /* Tier 1 — Sky controls */
+  --frost-on-sky: rgba(20, 34, 50, 0.84);
+  --frost-on-sky-edge: rgba(230, 204, 157, 0.3);
+  --frost-on-sky-ink: #faf0e0;
+  --frost-on-sky-ink2: #b0becb;
+  --frost-sky-ctrl-blur: none;
+
+  /* Tier 2 — Engraved folio tiles */
+  --frost-tile-fill: linear-gradient(160deg, rgba(26, 44, 61, 0.94), rgba(18, 33, 48, 0.96));
+  --frost-tile-blur: none;
+  --frost-tile-sh: 0 4px 14px rgba(2, 10, 20, 0.42), inset 0 2px 5px rgba(5, 12, 22, 0.42);
+  --frost-tile-soon: rgba(18, 33, 48, 0.65);
+  --frost-tile-soon-edge: rgba(230, 203, 153, 0.24);
+
+  /* Tier 3 — Opaque navy chart paper panel */
+  --frost-panel-fill: linear-gradient(118deg, #213344, #142231 78%);
+  --frost-panel-blur: none;
+  --frost-panel-top-edge: rgba(240, 214, 162, 0.58);
+  --frost-panel-edge: rgba(230, 203, 153, 0.24);
+  --frost-panel-sh: 0 -2px 4px rgba(1, 14, 28, 0.6), 0 -8px 18px rgba(2, 12, 24, 0.25);
+  --frost-ctrl-fill: rgba(20, 34, 50, 0.84);
+  --frost-ctrl-edge: rgba(230, 203, 153, 0.26);
+  --frost-drag-fill: #1c2e40;
+  --frost-bar-muted: rgba(236, 215, 180, 0.24);
+  --panel-radius: var(--r-atlas-panel) var(--r-atlas-panel) 0 0;
+
+  /* Tier 4 — Opaque dock & pressed gold + FAB */
+  --frost-dock-fill: #101d2d;
+  --frost-dock-blur: none;
+  --frost-dock-sh: 0 8px 24px rgba(2, 10, 20, 0.52);
+  --fab-bg: #f2cd8c;
+  --fab-ink: #162235;
+  --fab-sh: 0 3px 12px rgba(5, 12, 22, 0.45);
+  --fab-rim: linear-gradient(
+    155deg,
+    rgba(255, 246, 222, 0.72),
+    rgba(242, 205, 140, 0.16) 56%,
+    rgba(255, 246, 222, 0.42)
+  );
+  --fab-glint-bg: conic-gradient(
+    from 18deg,
+    transparent 0deg,
+    rgba(255, 250, 232, 0.9) 28deg,
+    transparent 78deg
+  );
+  --frost-timer-fill: #142231;
+
+  /* Tier 5 — Engraved bottom sheets, menus, toast */
+  --frost-sheet-fill: linear-gradient(155deg, #1e3042, #132130 82%);
+  --frost-sheet-blur: none;
+  --frost-toast-fill: #22364a;
+  --frost-fallback-panel: #18293b;
+  --frost-fallback-chrome: #101d2d;
+}
+
+/* Desktop (> 440 px): float the main panel cleanly over the full-viewport sky with rounded
    corners on all sides and subtle breathing room. */
 @media (min-width: 441px) {
   :root {
@@ -349,6 +613,9 @@
     --panel-bottom-border: 1px;
     --panel-margin-x: 0px;
     --panel-margin-bottom: var(--sp-7);
+  }
+  [data-skin="atlas"] {
+    --panel-radius: var(--r-atlas-panel);
   }
 }
 

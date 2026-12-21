@@ -63,7 +63,7 @@ body {
   }
 }
 
-/* Calmed full-viewport night sky behind all app screens and auth screens.
+/* Calmed full-viewport sky behind all app screens and auth screens.
    Layered via position: fixed because iOS Safari does not support background-attachment: fixed. */
 [data-slot="app"]::before,
 [data-slot="auth-screen"]::before {
@@ -80,13 +80,94 @@ body {
   pointer-events: none;
 }
 
+/* ── Window Light & Cloud Shadow (Frosted Light ambient backdrop layers, #532) ── */
+[data-slot="window-light"],
+[data-slot="cloud-shadow"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-slot="wl-pool"],
+[data-slot="wl-shade"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+[data-slot="wl-pool"] {
+  background: var(--wl-pool-bg);
+}
+[data-slot="wl-beam"] {
+  position: absolute;
+  top: -16%;
+  left: calc(var(--wl-source) - 34%);
+  width: 68%;
+  height: 96%;
+  display: block;
+  transform: rotate(var(--wl-beam-angle));
+  transform-origin: 50% 0%;
+  background: var(--wl-beam-bg);
+  filter: var(--wl-beam-blur);
+  opacity: 0.85;
+}
+[data-slot="wl-shade"] {
+  background: var(--wl-shade-bg);
+}
+[data-slot="cloud-shadow"] {
+  -webkit-mask-image: var(--wl-cloud-mask);
+  mask-image: var(--wl-cloud-mask);
+}
+[data-slot="cloud-lobe"] {
+  position: absolute;
+  top: -12%;
+  left: -70%;
+  width: 150%;
+  height: 78%;
+  display: block;
+  background: var(--wl-cloud-bg);
+  will-change: transform, opacity;
+  animation: cloud-drift var(--wl-drift) linear infinite;
+}
+@keyframes cloud-drift {
+  0% {
+    transform: translate3d(-18%, -1%, 0);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(40%, 2%, 0);
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(98%, -1%, 0);
+    opacity: 0;
+  }
+}
+[data-skin="atlas"] [data-slot="window-light"],
+[data-skin="atlas"] [data-slot="cloud-shadow"],
+html[data-cloud="off"] [data-slot="cloud-shadow"] {
+  display: none;
+}
+
 /* ── Tier 1: Sky & sky controls ────────────────────────────────────────── */
 [data-slot="sky"] {
   position: relative;
   color: var(--frost-on-sky-ink);
 }
 [data-slot="sky"] h1 {
+  font-family: var(--font-display);
+  font-weight: var(--title-weight);
   color: var(--frost-on-sky-ink);
+}
+[data-skin="atlas"] :is([data-slot="sum-calm-time"], [data-slot="sum-tile"] b) {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 /* Round buttons over the sky — translucent white frost */
 [data-slot="sky"] [data-slot="round"] {
@@ -269,7 +350,7 @@ body {
   box-shadow: none;
 }
 
-/* ── Tier 3: Main glass panel ──────────────────────────────────────────── */
+/* ── Tier 3: Main glass panel (Frosted Light) / opaque engraved sheet (Atlas) ── */
 :is([data-slot="panel"], [data-panel]) {
   position: relative;
   flex: 1;
@@ -290,6 +371,34 @@ body {
   --sh-lift: 0 0 0 transparent;
   --gray-soft: var(--frost-track);
   --note: var(--frost-ctrl-fill);
+}
+/* Directional Fresnel Pearl Edge along the glass arch (calibrated gold rim in Atlas) */
+:is([data-slot="panel"], [data-panel])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px var(--panel-side-border) var(--panel-bottom-border);
+  background: var(--frost-rim);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+/* Subtle directional top surface sheen facing the Window Light (Frosted Light only) */
+:is([data-slot="panel"], [data-panel])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--wl-surface-sheen);
+  pointer-events: none;
+  z-index: 0;
+}
+[data-skin="atlas"] :is([data-slot="panel"], [data-panel])::after {
+  display: none;
 }
 :is([data-slot="panel"], [data-panel]) > :first-child {
   margin-top: 0;
@@ -322,8 +431,11 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 }
 [data-slot="panel"] [data-slot="today-scroll"] {
   margin: 0 calc(-1 * var(--sp-4));
+  padding-top: var(--sp-4);
   padding-left: var(--sp-4);
   padding-right: var(--sp-4);
+  -webkit-mask-image: var(--scroll-mask);
+  mask-image: var(--scroll-mask);
 }
 /* Inside panel: filter, part headings, etc. — 12 px side inset (text edge 20 px from screen) */
 [data-slot="today-scroll"] > :not([data-slot="parts"]),
@@ -429,7 +541,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   right: var(--sp-6);
   bottom: 0;
   height: 1px;
-  background: var(--frost-divider);
+  background: var(--frost-divider-grad);
   pointer-events: none;
 }
 :is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
@@ -509,7 +621,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   right: var(--sp-6);
   bottom: 0;
   height: 1px;
-  background: var(--frost-divider);
+  background: var(--frost-divider-grad);
   pointer-events: none;
 }
 :is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
@@ -522,9 +634,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     inset 0 0 0 1px var(--frost-on-sky-edge);
 }
 
-/* ── Tier 4: Floating bottom dock & timer pill ─────────────────────────── */
-[data-slot="nav"],
-[data-slot="quick-launch"] {
+/* ── Tier 4: Floating bottom dock, moonlit-ice/gold + FAB & timer pill ─── */
+[data-slot="nav"] {
   position: relative;
   background: var(--frost-dock-fill);
   border: 0;
@@ -532,8 +643,22 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   -webkit-backdrop-filter: var(--frost-dock-blur);
   backdrop-filter: var(--frost-dock-blur);
 }
-[data-slot="nav"]::before,
-[data-slot="quick-launch"]::before {
+[data-slot="quick-launch"] {
+  position: relative;
+  background: var(--fab-bg);
+  color: var(--fab-ink);
+  border: 0;
+  box-shadow: var(--fab-sh);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    transform 0.14s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+[data-slot="quick-launch"]:active {
+  transform: scale(0.94);
+}
+[data-slot="nav"]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -545,6 +670,49 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   mask: var(--frost-rim-mask);
   mask-composite: exclude;
   pointer-events: none;
+}
+[data-slot="quick-launch"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--fab-rim);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Living Glass one-shot rim glint on tap (leaves center + icon untouched) */
+[data-slot="quick-glint"] {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--fab-glint-bg);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+}
+[data-slot="quick-launch"][data-glint="on"] [data-slot="quick-glint"] {
+  animation: quick-glint 0.44s var(--ease) forwards;
+}
+@keyframes quick-glint {
+  0% {
+    opacity: 0;
+    transform: rotate(-28deg);
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(54deg);
+  }
 }
 [data-slot="nav"] a[aria-current="page"] {
   background: var(--seg-on);
@@ -668,6 +836,11 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  [data-slot="window-light"],
+  [data-slot="cloud-shadow"],
+  :is([data-slot="panel"], [data-panel])::after {
+    display: none;
+  }
   :is([data-slot="panel"], [data-panel]),
   [data-slot="cal"] [data-slot="cal-scroll"],
   [data-slot="sum-tile"],
@@ -678,7 +851,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   }
   :is(
     [data-slot="nav"],
-    [data-slot="quick-launch"],
     [data-slot="timer-pill"],
     [data-slot="sheet"],
     [data-slot="menu"],
@@ -693,5 +865,15 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     background: var(--frost-fallback-chrome);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="cloud-lobe"] {
+    animation: none;
+    opacity: 0;
+  }
+  [data-slot="quick-glint"] {
+    display: none;
   }
 }

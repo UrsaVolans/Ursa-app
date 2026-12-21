@@ -52,7 +52,9 @@ describe("settings record validation", () => {
     });
   });
 
-  test("theme D allowed; invalid theme rejected", () => {
+  test("Wave 1 themes and legacy A–D allowed; invalid theme rejected", () => {
+    expect(settings.safeParse({ id: "main", theme: "frosted" }).success).toBe(true);
+    expect(settings.safeParse({ id: "main", theme: "atlas" }).success).toBe(true);
     expect(settings.safeParse({ id: "main", theme: "D" }).success).toBe(true);
     expect(settings.safeParse({ id: "main", theme: "E" }).success).toBe(false);
   });
