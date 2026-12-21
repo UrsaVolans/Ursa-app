@@ -237,6 +237,22 @@
     font-size: var(--fs-tiny);
     color: var(--ink3);
   }
+  /* Inline legend (Projects pull-down, #465); restored after #538 removed it with the Today time bar */
+  [data-slot="sum-legend"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-6);
+    font-size: var(--fs-small);
+    color: var(--ink2);
+  }
+  [data-slot="sum-legend"] span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  [data-slot="sum-legend"] b {
+    font-size: var(--fs-small);
+  }
   /* Compact Photo of the day quick slot (#467) */
   [data-slot="sum-tile"][data-k="photo"] {
     flex-direction: row;
