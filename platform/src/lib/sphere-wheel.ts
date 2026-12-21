@@ -267,3 +267,42 @@ export function starThreads(points: readonly StarPoint[]): StarThread[] {
     return { id: `${p.id}-${q.id}`, from: p.id, to: q.id, x1: p.x, y1: p.y, x2: q.x, y2: q.y };
   });
 }
+
+const HANDLE_LIMIT = 0.4; // A curve handle never exceeds this share of the shorter adjacent segment
+
+/**
+ * Smooth closed curve through the stars (Frosted Light veil, #543): one cubic segment per
+ * thread, Catmull-Rom tangents clamped so close stars near the quiet centre never loop.
+ * Two stars give one straight segment. Each `d` starts at the thread's `from` star.
+ */
+export function starCurves(points: readonly StarPoint[]): (StarThread & { d: string })[] {
+  const threads = starThreads(points);
+  const n = points.length;
+  const f = (v: number) => v.toFixed(2);
+  if (n < 3) {
+    return threads.map((t) => ({ ...t, d: `M${f(t.x1)} ${f(t.y1)}L${f(t.x2)} ${f(t.y2)}` }));
+  }
+  const at = (i: number) => points[(i + n) % n]!;
+  const dist = (p: StarPoint, q: StarPoint) => Math.hypot(q.x - p.x, q.y - p.y);
+  // Tangent handle at point i, scaled to fit both neighbouring segments
+  const handle = (i: number) => {
+    const prev = at(i - 1);
+    const next = at(i + 1);
+    const hx = (next.x - prev.x) / 6;
+    const hy = (next.y - prev.y) / 6;
+    const len = Math.hypot(hx, hy);
+    const limit = HANDLE_LIMIT * Math.min(dist(prev, at(i)), dist(at(i), next));
+    const k = len > limit && len > 0 ? limit / len : 1;
+    return { x: hx * k, y: hy * k };
+  };
+  return threads.map((t, i) => {
+    const p = at(i);
+    const q = at(i + 1);
+    const hp = handle(i);
+    const hq = handle(i + 1);
+    return {
+      ...t,
+      d: `M${f(p.x)} ${f(p.y)}C${f(p.x + hp.x)} ${f(p.y + hp.y)} ${f(q.x - hq.x)} ${f(q.y - hq.y)} ${f(q.x)} ${f(q.y)}`,
+    };
+  });
+}

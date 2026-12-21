@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
+import { SkyArt } from "~/components/shell/sky-art";
 import { OnboardSheet } from "~/components/spheres/onboard";
 import { SphereDash } from "~/components/spheres/sphere-dash";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
@@ -32,6 +33,7 @@ function Spheres() {
   return (
     <section aria-label="Spheres">
       <CloudNotice colls={["spheres", "settings"]} />
+      <SkyArt screen="spheres" />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">

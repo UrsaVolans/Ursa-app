@@ -1,11 +1,14 @@
 // Stars constellation (#444): open silhouette, pearl cores, and one animation frame for morphs.
+// Wave 1 (#543): both themes get every layer; CSS (styles/spheres-skin.css) shows the engraved
+// chart (rings, ticks, straight threads) in Celestial Atlas and the light veil (smooth curves)
+// in Frosted Light.
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   QUIET_RADIUS_RATIO,
   STAR_CENTER,
   STAR_RADIUS,
+  starCurves,
   starPoints,
-  starThreads,
   type StarPoint,
   type WheelRow,
 } from "~/lib/sphere-wheel";
@@ -25,6 +28,15 @@ const DUST: ReadonlyArray<readonly [number, number]> = [
 ];
 
 type DrawnStar = StarPoint & { reveal: number };
+
+/** 36 ornamental ticks on the outer ring of the Atlas chart: every third one is longer. */
+const TICKS = Array.from({ length: 36 }, (_, i) => {
+  const a = (i * Math.PI) / 18;
+  const inner = STAR_RADIUS - (i % 3 === 0 ? 5 : 2.5);
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return `M${(STAR_CENTER + inner * c).toFixed(2)} ${(STAR_CENTER + inner * s).toFixed(2)}L${(STAR_CENTER + STAR_RADIUS * c).toFixed(2)} ${(STAR_CENTER + STAR_RADIUS * s).toFixed(2)}`;
+}).join("");
 
 function easeOutQuint(t: number): number {
   return 1 - (1 - t) ** 5;
@@ -194,7 +206,10 @@ export function Constellation({
   const targets = starPoints(rows);
   const ghostTargets = starPoints(previous);
   const { stars, ghosts, settled } = useConstellationMotion(targets, ghostTargets, reduced);
-  const threads = starThreads(stars);
+  const threads = starCurves(stars);
+  const ghostCurve = starCurves(ghosts)
+    .map((curve, index) => (index === 0 ? curve.d : curve.d.replace(/^M[^A-Z]*/, "")))
+    .join("");
   const revealOf = new Map(stars.map((star) => [star.id, star.reveal]));
   const colorOf = new Map(rows.map((row) => [row.id, row.color]));
   const titleOf = new Map(rows.map((row) => [row.id, row.title]));
@@ -249,11 +264,13 @@ export function Constellation({
             key={fraction}
             data-slot="star-ring"
             data-outer={fraction === 1 ? "" : undefined}
+            data-mid={fraction === 0.5 ? "" : undefined}
             cx={STAR_CENTER}
             cy={STAR_CENTER}
             r={STAR_RADIUS * fraction}
           />
         ))}
+        <path data-slot="star-ticks" d={TICKS} />
         {stars.map((star) => {
           const ax = STAR_CENTER + STAR_RADIUS * Math.cos(star.a);
           const ay = STAR_CENTER + STAR_RADIUS * Math.sin(star.a);
@@ -269,10 +286,15 @@ export function Constellation({
           );
         })}
         {showGhost && ghosts.length >= 2 ? (
-          <polygon
-            data-slot="star-ghost"
-            points={ghosts.map((ghost) => `${ghost.x.toFixed(1)},${ghost.y.toFixed(1)}`).join(" ")}
-          />
+          <>
+            <polygon
+              data-slot="star-ghost"
+              points={ghosts
+                .map((ghost) => `${ghost.x.toFixed(1)},${ghost.y.toFixed(1)}`)
+                .join(" ")}
+            />
+            <path data-slot="star-ghost-curve" d={ghostCurve} />
+          </>
         ) : null}
         <defs>
           {threads.map((thread) => (
@@ -295,25 +317,34 @@ export function Constellation({
           const reveal = Math.min(revealOf.get(thread.from) ?? 1, revealOf.get(thread.to) ?? 1);
           const quiet = sel != null && sel !== thread.from && sel !== thread.to;
           const dash = { strokeDasharray: len, strokeDashoffset: len * (1 - reveal) };
+          // Curves reveal by their normalised length, whatever their real one
+          const curveDash = { strokeDasharray: 1, strokeDashoffset: 1 - reveal };
+          const stroke = `url(#${rawId}-${thread.id})`;
+          const line = { x1: thread.x1, y1: thread.y1, x2: thread.x2, y2: thread.y2 };
           return (
             <g key={thread.id} data-slot="star-thread" data-quiet={quiet ? "" : undefined}>
-              <line
-                data-slot="star-thread-glow"
-                x1={thread.x1}
-                y1={thread.y1}
-                x2={thread.x2}
-                y2={thread.y2}
-                stroke={`url(#${rawId}-${thread.id})`}
-                style={dash}
+              <line data-slot="star-thread-glow" {...line} stroke={stroke} style={dash} />
+              <line data-slot="star-thread-line" {...line} stroke={stroke} style={dash} />
+              <path
+                data-slot="star-veil"
+                d={thread.d}
+                pathLength={1}
+                stroke={stroke}
+                style={curveDash}
               />
-              <line
-                data-slot="star-thread-line"
-                x1={thread.x1}
-                y1={thread.y1}
-                x2={thread.x2}
-                y2={thread.y2}
-                stroke={`url(#${rawId}-${thread.id})`}
-                style={dash}
+              <path
+                data-slot="star-veil-inner"
+                d={thread.d}
+                pathLength={1}
+                stroke={stroke}
+                style={curveDash}
+              />
+              <path
+                data-slot="star-curve"
+                d={thread.d}
+                pathLength={1}
+                stroke={stroke}
+                style={curveDash}
               />
             </g>
           );
@@ -328,6 +359,7 @@ export function Constellation({
               y2={picked.y}
             />
             <circle key={picked.id} data-slot="star-ripple" cx={picked.x} cy={picked.y} r={18} />
+            <circle data-slot="star-sel" cx={picked.x} cy={picked.y} r={9} />
           </g>
         ) : null}
         {stars.map((star, index) => {

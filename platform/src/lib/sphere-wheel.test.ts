@@ -11,6 +11,7 @@ import {
   sphereListLines,
   STAR_RADIUS,
   starPoints,
+  starCurves,
   starThreads,
   activityBands,
   wheelRows,
@@ -135,5 +136,41 @@ describe("sphere wheel", () => {
     expect(bands.reduce((sum, b) => sum + b.weight, 0)).toBeCloseTo(1);
     expect(lastActiveDay("s1", "2026-12-14", data)).toBe("2026-12-09");
     expect(lastActiveDay("s2", "2026-12-07", data)).toBeNull();
+  });
+});
+
+describe("starCurves", () => {
+  const star = (id: string, x: number, y: number) => ({ id, a: 0, r: 0, x, y, size: 1 });
+  test("two stars give one straight segment", () => {
+    const curves = starCurves([star("a", 0, 0), star("b", 10, 0)]);
+    expect(curves).toHaveLength(1);
+    expect(curves[0]!.d).toBe("M0.00 0.00L10.00 0.00");
+  });
+  test("a closed loop has one cubic segment per star, starting at its from star", () => {
+    const pts = [star("a", 0, 0), star("b", 100, 0), star("c", 50, 80)];
+    const curves = starCurves(pts);
+    expect(curves.map((c) => c.from)).toEqual(["a", "b", "c"]);
+    expect(curves.every((c) => c.d.includes("C"))).toBe(true);
+    expect(curves[0]!.d.startsWith("M0.00 0.00C")).toBe(true);
+    expect(curves[0]!.d.endsWith("100.00 0.00")).toBe(true);
+  });
+  test("handles stay short next to a close neighbour, so the quiet centre never loops", () => {
+    const pts = [star("a", 0, 0), star("b", 2, 0), star("c", 200, 100), star("d", -150, 120)];
+    for (const c of starCurves(pts)) {
+      const n = c.d.match(/-?\d+\.\d+/g)!.map(Number);
+      const [x0, y0, c1x, c1y, c2x, c2y, x3, y3] = n as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      const seg = Math.hypot(x3 - x0, y3 - y0);
+      expect(Math.hypot(c1x - x0, c1y - y0)).toBeLessThanOrEqual(seg * 0.4 + 0.01);
+      expect(Math.hypot(c2x - x3, c2y - y3)).toBeLessThanOrEqual(seg * 0.4 + 0.01);
+    }
   });
 });
