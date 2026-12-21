@@ -52,6 +52,9 @@ Provide secrets and configuration only through runtime environment variables, ne
 | `URSA_GITHUB_TOKEN` | For feedback | GitHub token with `Issues` scope only for the "Idea or bug" sheet. If empty, sending reports that it is not configured |
 | `URSA_GITHUB_REPO` | For feedback | Target GitHub repository in `owner/name` format for the "Idea or bug" sheet. If empty or invalid, sending reports that it is not configured |
 | `PORT` | No | Listening port inside the container; defaults to `3000` |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | For backups | S3-compatible bucket for encrypted database backups (section 7). The endpoint is the origin only, e.g. `https://<account>.r2.cloudflarestorage.com` |
+| `BACKUP_PASSPHRASE` | For backups | At least 16 characters; encrypts every backup. Keep a copy outside the server: without it backups cannot be read |
+| `BACKUP_EVERY_HOURS`, `BACKUP_KEEP` | No | Backup interval (default `24`) and number of copies kept (default `14`) |
 
 ## 4. Startup, migrations, and health check
 
@@ -87,7 +90,31 @@ Put all variables from section 3 in **Environment Settings** (runtime environmen
 
 ## 7. Backups
 
-Back up the PostgreSQL database regularly (for example with scheduled `pg_dump` runs or managed volume snapshots) and store a second copy off-server in encrypted object storage (such as an S3-compatible bucket). Because the database holds personal notes and diary entries, always encrypt off-server backups.
+When `S3_*` and `BACKUP_PASSPHRASE` are set, the server makes encrypted off-server backups by itself (`platform/prod/backup.ts`):
+
+- **What:** `pg_dump` of schema `ursa` (custom format) taken in one consistent snapshot, together with the exact row count of every table in that snapshot. The image includes `pg_dump` 18; its major version must be at least the server's.
+- **Encryption:** in the app process, before upload: AES-256-GCM with a key derived by scrypt from `BACKUP_PASSPHRASE`. The bucket stores only opaque objects `backups/ursa-<stamp>.enc`.
+- **When:** at start if the newest copy in the bucket is older than `BACKUP_EVERY_HOURS`, then checked hourly. The newest `BACKUP_KEEP` copies are kept. Logs show names, sizes and counts only (`backup uploaded: …` / `backup failed: …`).
+- **Bucket access:** a token limited to object read and write on this one bucket.
+
+Manual commands (environment from the password manager, never from files in git):
+
+```bash
+cd platform
+bun prod/backup-cli.ts list                               # copies, oldest first
+bun prod/backup-cli.ts now                                # one backup now (also needs DATABASE_URL)
+bun prod/backup-cli.ts fetch latest /tmp/ursa             # → /tmp/ursa.dump and /tmp/ursa.json
+```
+
+Restore into an **empty** database (never over the running one), then compare row counts:
+
+```bash
+createdb ursa_restore
+pg_restore --no-owner --no-privileges --dbname=postgres://…/ursa_restore /tmp/ursa.dump
+bun prod/backup-cli.ts verify /tmp/ursa.json postgres://…/ursa_restore
+```
+
+To switch production to a restored database, point `DATABASE_URL` at it and redeploy.
 
 ## 8. Updating and rolling back
 

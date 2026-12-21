@@ -22,6 +22,8 @@ RUN bun install --frozen-lockfile --production
 COPY --from=build /app/dist ./dist
 COPY drizzle ./drizzle
 COPY prod ./prod
+# pg_dump for encrypted backups (prod/backup.ts); major version must be >= the PostgreSQL server's.
+RUN apk add --no-cache postgresql18-client
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:3000/healthz || exit 1
