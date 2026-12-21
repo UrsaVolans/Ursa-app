@@ -6,7 +6,7 @@
 ## 1. Feel and principles
 
 - **Feel on opening:** airy, calm, minimalist, harmonious.
-- **Visual direction (2026-12-15):** **Theme D ("Night Glass")** — clean smoked-crystal frosted glass layered over the night aurora sky — is the **sole active design** of the application. Legacy opaque Themes A, B, and C are retired. A paired daytime light-glass theme over a light sky may be added later using the same semantic glass token layer.
+- **Visual direction:** two paired Wave 1 themes (2026-12-21, #532): **Frosted Light** ("Quiet Air", the default — light northern mist glass with Window Light, Pearl Edge and an optional Cloud Shadow drift) and **Celestial Atlas** (opaque ink-navy chart paper, brass gold, serif titles). Settings switches between them; stored legacy values (A–D) resolve to Frosted Light. Theme D ("Night Glass", 2026-12-15) and the legacy Themes A–C are retired. Daytime appearances are planned for Wave 1.5.
 - **Unwanted:** visual noise, nested card-in-card borders ("Russian-doll" framing), sub-tasks (they hide part of the work), a complex priority system, and stressful gamified percentages or red guilt indicators.
 - **Transparency:** the application uses layered frosted glass with calibrated light-on-dark inks and a 5-tier elevation hierarchy; see [design-system.md](design-system.md).
 
@@ -174,7 +174,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 ### 6.3 Weekly Review, Settings, and Task Rating
 
 - **Weekly Review (planned, 2026-12-16):** a lightweight 3-step guided sheet tying the three horizons together — (1) triage Inbox and carried-over tasks, (2) review active projects missing a Next step, (3) glance at the upcoming week load and sphere balance/feelings.
-- **Settings sheet:** rating visibility toggle, experimental layout variant toggles (while testing), JSON Download / Upload, and Agent access (MCP). Theme switcher is removed once Night Glass becomes the sole active theme (#441).
+- **Settings sheet:** rating visibility toggle, experimental layout variant toggles (while testing), JSON Download / Upload, and Agent access (MCP). Theme switcher: Frosted Light / Celestial Atlas, plus a per-device Cloud shadow toggle (#532).
 - **Task rating (#7):** optional subjective 0–100 rating (5 quiet steps, monochrome or non-competing with sphere colors) shown quietly beside spent time on completed tasks only.
 
 ## 7. Text and voice
@@ -185,7 +185,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 ## 8. Visual language
 
 - **Font and type scale:** Manrope (`44 / 24 / 18 / 16 / 16 input / 14 / 13 / 12 / 11 px`; see [design-system.md](design-system.md)). **Corners:** cards `24 px`, panels and sheets `28 px`. **Weights:** bold headings (`700`, `-0.015em` tracking), medium row titles (`500`), light display totals (`300`).
-- **Theme:** **Night Glass** (smoked-crystal frosted glass over the night aurora sky) is the sole active design; a paired daytime Light Glass theme may follow later via token swap.
+- **Theme:** two paired Wave 1 themes (2026-12-21, #532): **Frosted Light** ("Quiet Air", the default — light northern mist glass with Window Light, Pearl Edge and an optional Cloud Shadow drift) and **Celestial Atlas** (opaque ink-navy chart paper, brass gold, serif titles). Settings switches between them; stored legacy values (A–D) resolve to Frosted Light.
 - **Screen consistency:** all active screens — Today, Projects, Spheres, Menu, Habits, detail views, and Sign-in — share one cohesive sky-and-glass framing. On wide desktop viewports (`> 440 px`), the panel floats cleanly with rounded corners on all sides.
 - **Sphere & habit colors:** color lives in glowing orbs, dots, progress segments, and accents rather than heavy card backgrounds. Expanded muted/luminous palette tuned for dark glass is tracked in `#95`.
 - **Icons:** Lucide and matched SVG icons (`paths.ts`, `lucide.ts`), never hand-drawn.

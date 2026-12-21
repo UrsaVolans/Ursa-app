@@ -17,11 +17,11 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 
 | File | Contents |
 | --- | --- |
-| `src/styles/tokens.css` | All token values (`:root` / Night Glass; legacy theme blocks removed in `#441`) |
+| `src/styles/tokens.css` | All token values: Frosted Light (default) and Celestial Atlas (`#532`) |
 | `src/styles/theme-d.css` | Night Glass sky, panel, dock, sheet, and surface styling |
 | `src/styles/app.css` | Tailwind `@theme` mappings and shared rules (`body`, fields, buttons) |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
-| `src/lib/skin.ts` | Theme entry point (`Night Glass` sole active theme after `#441`) |
+| `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`; legacy values resolve to `frosted` (`#532`) |
 | `components.json` | shadcn/ui settings |
 | `src/components/ui/` | Base components: card, buttons, sheet, menu, confirm, toast, notice |
 | `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, "Idea or bug", pull-down, app column (`data-slot="app"`, `"top"`) |
@@ -114,7 +114,9 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
 | `size-ms-more`, `w-mspop-w`, `w-mscard-w` | `--ms-more`, `--mspop-w`, `--mscard-w` | 30, 220, 240 px | milestone row actions and cards |
 
-## Theme & Colors — Night Glass (sole active design)
+## Theme & Colors — Night Glass (historical; replaced by Wave 1 themes)
+
+> **2026-12-21 (#532):** the active themes are **Frosted Light** (default) and **Celestial Atlas**. Their token values live in `tokens.css`; the art-direction sources are studies 210, 219, 222, 224 and 225. The Night Glass description below is kept as the base the Wave 1 tokens were derived from.
 
 **Theme D ("Night Glass")** is the sole active visual design of Ursa App (2026-12-15). All surfaces and inks are parameterized through semantic glass tokens so a paired daytime **Light Glass** theme can be added later by swapping only token values and the sky image.
 

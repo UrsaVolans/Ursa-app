@@ -108,7 +108,7 @@ Two weeks of living without the previous task tool, with no desire to go back.
 
 - No paid-tier limitations.
 - Icons are ready-made or generated (Lucide / matched SVG paths); none are drawn by hand.
-- **Theme D ("Night Glass")** is the sole active visual design (2026-12-15); legacy Themes A–C are retired, with a paired daytime Light Glass theme planned later on the same semantic token layer.
+- Visual design: two paired Wave 1 themes (2026-12-21, #532): **Frosted Light** ("Quiet Air", the default — light northern mist glass with Window Light, Pearl Edge and an optional Cloud Shadow drift) and **Celestial Atlas** (opaque ink-navy chart paper, brass gold, serif titles). Settings switches between them; stored legacy values (A–D) resolve to Frosted Light (owner decision of 2026-12-21; replaces the sole Night Glass theme of 2026-12-15).
 - Standalone Diary is retired (2026-12-15); Photo of the day and Day mood/energy live in Today, while event/trip memories live in Events & Trips.
 - Unfinished tasks move to tomorrow automatically after 04:00; after 7 carry-overs they move to "Someday" automatically.
 - Penpot is discontinued (2026-12-16); specifications in `docs/`, `/design`, and 390 px screenshots are the authoritative design reference.
