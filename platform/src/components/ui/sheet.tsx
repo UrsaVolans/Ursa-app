@@ -148,6 +148,9 @@ function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
 const CLOSE_AT = 160;
 const CLOSE_PART = 0.28;
 const SLOP = 6;
+// A fast downward flick dismisses even when short (#534): px per ms, and a minimal travel
+const FLICK_SPEED = 0.35;
+const FLICK_MIN = 40;
 
 /** Vertical drag dismissal via touch (or mouse via handle/header). */
 function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
@@ -163,10 +166,15 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
     let y0: number | null = null;
     let dragging = false;
     let lastT = 0;
+    // Release velocity: offset and time of the previous move sample
+    let prevT = 0;
+    let prevAt = 0;
+    let speed = 0;
 
     const start = (y: number) => {
       y0 = y;
       dragging = false;
+      lastT = prevT = prevAt = speed = 0;
     };
     const move = (y: number, e: Event) => {
       if (y0 === null) return;
@@ -182,14 +190,19 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
         dragging = true;
         sh.style.transition = "none";
       }
+      prevT = lastT;
       lastT = dy > 0 ? dy * 0.85 : dy * 0.3; // Rubber-band resistance upward
+      const now = performance.now();
+      if (prevAt) speed = (lastT - prevT) / Math.max(1, now - prevAt);
+      prevAt = now;
       sh.style.transform = `translateY(${lastT}px)`;
       if (e.cancelable) e.preventDefault();
     };
     const end = () => {
       if (dragging) {
         sh.style.transition = "";
-        if (lastT > Math.min(CLOSE_AT, sh.offsetHeight * CLOSE_PART)) {
+        const flick = speed > FLICK_SPEED && lastT > FLICK_MIN;
+        if (flick || lastT > Math.min(CLOSE_AT, sh.offsetHeight * CLOSE_PART)) {
           // Slides out from the release offset (close animation has no starting keyframe)
           close();
           requestAnimationFrame(() => {

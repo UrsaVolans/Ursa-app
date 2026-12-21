@@ -29,17 +29,33 @@ export function Button({
   variant,
   asChild,
   type = "button",
+  onPointerDown,
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof buttonVariants> & AsChild) {
   const Comp = asChild ? Slot.Root : "button";
+  const primary = (variant ?? "primary") === "primary";
   return (
     <Comp
       data-slot="button"
+      data-variant={variant ?? "primary"}
       type={asChild ? undefined : type}
       className={cn(buttonVariants({ variant }), className)}
+      onPointerDown={(e) => {
+        // Living Glass (#534): one short glint along the lit edge, restarted by each press
+        if (primary) glint(e.currentTarget);
+        onPointerDown?.(e as Parameters<NonNullable<typeof onPointerDown>>[0]);
+      }}
       {...props}
     />
   );
+}
+
+/** Restart the one-shot glint animation on a primary button (styles in motion.css). */
+function glint(el: HTMLElement) {
+  el.removeAttribute("data-glint");
+  void el.offsetWidth; // Reflow so a rapid second press replays the animation
+  el.setAttribute("data-glint", "");
+  el.addEventListener("animationend", () => el.removeAttribute("data-glint"), { once: true });
 }
 
 /** Round icon button.
