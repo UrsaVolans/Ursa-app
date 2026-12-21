@@ -5,22 +5,35 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-latest-3178c6?logo=typescript&logoColor=white)
 ![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154?logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/DB-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
+![MCP](https://img.shields.io/badge/agents-MCP-8a63d2)
 
-A personal life-management application: tasks, projects, spheres of life, habits, personal state, and modular everyday helpers connected into one system and optionally synced to a markdown notes vault (such as Obsidian). The project is developed with the help of AI coding agents and reviewed by its author.
+**A personal life-management app that AI agents can work with.** Tasks, projects, spheres of life, habits, and day notes live in one mobile-first app. Any AI agent that speaks MCP can read the day and, with permission, add tasks, mark habits, or reschedule work. Tasks and daily plans can also be synced to a markdown notes vault such as Obsidian.
 
-- **Stack:** TanStack Start, Bun, Drizzle, and PostgreSQL ([stack decisions](docs/stack-decisions.md)).
+The app is in daily production use by its author. It is built by AI coding agents working from written specifications, with every change reviewed by the author.
 
-## Goals
+![Ursa screens: Today, Spheres, Projects, Menu (fictitious seed data)](docs/screenshots/overview.webp)
 
-- A personal application that is functionally comparable to existing task and habit trackers but follows its own design.
-- A basic first version with room to grow.
-- Data protection from the start.
+<sub>Screens at phone width with fictitious seed data: Today, Spheres, Projects, Menu.</sub>
 
-## Working principles
+## What it does
 
-- Specifications first, engineering second.
-- Anything outside the current scope goes to the backlog ("Later" in the product specification), not into work.
-- Small steps and frequent commits. Every change goes through a pull request.
+- **Today.** The day split into morning, day and evening, with a day strip and month calendar, a timer, a Timeline mode that tells the day as a story, and a pull-down day summary.
+- **Spheres of life.** Every task, habit and project belongs to spheres such as health, career or family. A pull-down "stars" view shows the balance between them as a constellation, without judging.
+- **Projects.** Projects by year with milestones, links, notes and photos, plus a summary of goals, routine, nearest deadlines and what needs attention.
+- **Habits.** Streaks, "N of M days", and a year or month heat map.
+- **Agent access over MCP.** One address, OAuth sign-in, and two modes: read only, or read and write. Agents can archive and restore tasks but can never erase anything. See [docs/mcp.md](docs/mcp.md).
+- **Vault bridge.** A vault-agnostic contract for syncing tasks, project logs and daily plans with markdown notes ([docs/bridge-agreement.md](docs/bridge-agreement.md)).
+- **Your data stays yours.** "Download everything" and "Upload" export and restore the whole account as one file.
+
+## How it is built
+
+Ursa is an experiment in building a real product with AI coding agents while the author acts as product owner and reviewer.
+
+- **Specifications first.** Product, design, data and design-system specs live in [`docs/`](docs) and are the source of truth. Work outside the current scope goes to the backlog.
+- **Issues as the work queue.** Every task is a GitHub issue with status and priority labels. Agents pick up issues labeled `status: ready` and follow [AGENTS.md](AGENTS.md): branch, checks, pull request, review, merge.
+- **Small, reviewed steps.** Since the end of November 2026 the project has gone through about 300 merged pull requests and 185 closed issues. Nothing reaches `main` without a pull request and green CI.
+- **Checks on every change.** oxlint, oxfmt, TypeScript, unit tests next to every logic module in `src/lib/`, and screen tests in WebKit at phone width.
+- **Stack:** TanStack Start and React, Bun, PostgreSQL with Drizzle and Zod, Tailwind ([why this stack](docs/stack-decisions.md)).
 
 ## Repository layout
 
@@ -39,6 +52,7 @@ A personal life-management application: tasks, projects, spheres of life, habits
 | [docs/archive/retired-specs.md](docs/archive/retired-specs.md) | Archived historical notes (retired Themes A–C, standalone Diary, prototype history) |
 | [docs/data-schema.md](docs/data-schema.md) | Data schema |
 | [docs/bridge-agreement.md](docs/bridge-agreement.md) | Vault-agnostic contract for syncing tasks, project logs, and daily plans |
+| [docs/screenshots/](docs/screenshots) | Screenshots with fictitious seed data |
 | [AGENTS.md](AGENTS.md) | Guide for contributors and agents: picking up tasks, delivering work, review and merge |
 | [SECURITY.md](SECURITY.md) | Security policy |
 | [Issues](../../issues) | Tasks; status and priority are expressed by labels |
@@ -89,7 +103,7 @@ Ursa runs as a Docker container built from `platform/Dockerfile` with an externa
 
 - **The authoritative specifications live in `docs/` in this repository**, alongside the code, technical plan, and tasks.
 - **There is no real data in this repository.** The author's entries are stored on the server and only the author has access. The repository holds code and documents; tests use fictitious data.
-- **Application assets only:** `platform/public/` holds the app icons and background artwork (`frost-sky.webp`). Personal screenshots and photos are kept out of the repository; tests use fictitious data and synthetic or royalty-free fixtures.
+- **Application assets only:** `platform/public/` holds the app icons and background artwork (`frost-sky.webp`). The screenshots in `docs/screenshots/` show fictitious seed data (`bun run db:seed`). Personal screenshots and photos are kept out of the repository; tests use fictitious data and synthetic or royalty-free fixtures.
 
 ## License
 
