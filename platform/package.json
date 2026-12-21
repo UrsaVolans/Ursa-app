@@ -7,7 +7,7 @@
     "build": "bun --bun vite build",
     "start": "bun prod/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test src",
+    "test": "bun test src prod",
     "test:e2e": "bun e2e/run.ts",
     "lint": "oxlint .",
     "format": "oxfmt .",

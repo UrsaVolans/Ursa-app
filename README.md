@@ -72,7 +72,7 @@ Migration tasks belong to the milestone [Migration to TanStack Start](../../mile
 - [x] **Production rollout** (2026-12-10) — legacy prototype replaced by the TanStack Start application on PostgreSQL (#176)
 - [x] **Agent access (MCP)** (2026-12-10) — password sign-in; "read only" or "read and write" modes; [how to connect](docs/mcp.md) (#177)
 - [ ] **Comparison with the prototype** — side-by-side screenshots done (#246); remaining differences are fixed as separate tasks; check on a phone (#203)
-- [ ] **Backups to object storage** — later, after the rollout
+- [x] **Backups to object storage** — nightly encrypted `pg_dump` to Cloudflare R2, 14 copies ([#266](../../issues/266), [deploy guide](docs/deploy.md#7-backups))
 
 Details: [technical plan, section 6](docs/tech-plan.md).
 

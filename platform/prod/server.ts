@@ -1,6 +1,7 @@
 // Production server for Docker: serves dist/client directly and delegates everything else to dist/server.
 // Run: bun prod/server.ts (after bun run build). Listens on PORT, default 3000.
 import { join, normalize, sep } from "node:path";
+import { startBackups } from "./backup";
 
 const root = join(import.meta.dir, "..");
 const clientDir = join(root, "dist", "client");
@@ -52,3 +53,6 @@ Bun.serve({
 });
 
 console.log(`Ursa listening on port ${port}`);
+
+// Encrypted off-server database backups (#266); off unless S3_* and BACKUP_PASSPHRASE are set.
+startBackups();
