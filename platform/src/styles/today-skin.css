@@ -174,13 +174,17 @@
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  padding: var(--sp-3) 0;
+  /* Three rows take exactly the dial height whatever the fonts, so the open summary still fits
+     without inner scrolling (design-spec §3.5); "N more spheres" folds anything beyond three */
+  height: calc(var(--dial-size) / 3);
+  padding: 0;
   font-size: var(--fs-small);
+  line-height: 1.2;
   color: var(--ink);
 }
 [data-slot="dial-row"] > button {
   width: 100%;
-  padding: 0;
+  height: 100%;
   text-align: left;
   color: var(--ink2);
 }
