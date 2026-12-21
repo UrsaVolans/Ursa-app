@@ -167,7 +167,7 @@ test("dot above tomorrow from seed (#67); no dot on today", async () => {
   const vars = await page.evaluate(() => {
     const probe = document.createElement("i");
     probe.style.cssText =
-      "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--frost-on-sky-ink)";
+      "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--strip-dot)";
     document.body.append(probe);
     const cs = getComputedStyle(probe);
     const out = { size: cs.width, color: cs.backgroundColor };

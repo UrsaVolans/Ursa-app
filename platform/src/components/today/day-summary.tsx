@@ -4,10 +4,11 @@
 import { useMemo } from "react";
 import { Icon } from "~/components/icons/icon";
 import { useVariant } from "~/components/settings/use-variant";
+import { TimeDial } from "./time-dial";
 import { useBalanceData } from "~/data/sphere-activity";
 import { useDayPhotoId, useDayPhotoSrc } from "~/data/use-day-photos";
 import { addDays, type Day, today, weekStart } from "~/lib/dates";
-import { activeDays, summaryStreak, weekDone } from "~/lib/day-summary";
+import { activeDays, type DialPart, summaryStreak, weekDone } from "~/lib/day-summary";
 import { dayLabelShort, fmtMin, WEEKDAYS_SHORT } from "~/lib/format";
 import {
   type BoardHabit,
@@ -203,8 +204,7 @@ export function DaySummary({
             <span>{streakLine}</span>
           </div>
           <div data-slot="sum-tile" data-k="time" className="wide">
-            <h3>Time spent today</h3>
-            <TimeBar parts={spent.parts} />
+            <TimeDial parts={spent.parts} />
           </div>
         </div>
       )}
@@ -213,28 +213,7 @@ export function DaySummary({
   );
 }
 
-type SpendPart = { id: string; label: string; minutes: number; color: string };
-
-function TimeBar({ parts }: { parts: SpendPart[] }) {
-  if (!parts.length) return <span>No time logged yet</span>;
-  return (
-    <>
-      <div data-slot="sum-stack" aria-hidden="true">
-        {parts.map((s) => (
-          <i key={s.id} style={{ flex: s.minutes, background: s.color }} />
-        ))}
-      </div>
-      <div data-slot="sum-legend">
-        {parts.map((s) => (
-          <span key={s.id}>
-            <i style={{ background: s.color }} />
-            {s.label} <b>{fmtMin(s.minutes)}</b>
-          </span>
-        ))}
-      </div>
-    </>
-  );
-}
+type SpendPart = DialPart;
 
 function TimeRibbon({ parts }: { parts: SpendPart[] }) {
   if (!parts.length) return <span>No time logged yet</span>;

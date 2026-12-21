@@ -1,0 +1,212 @@
+/* Today visual layer of the Wave 1 themes (#538): sky artwork, day strip, panel handle,
+   Timeline "Now" marker and the day-summary time dial. Studies 210 (Atlas) and 223–224 (Frosted).
+
+   Sky artwork: fixed layer just above the sky and below the panel glass, so the glass blurs what lies under it.
+   Static: no animation, so it costs nothing per frame. Colors and placement come from tokens. */
+[data-slot="today-art"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  margin-inline: auto;
+  width: min(var(--app-width), 100%);
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-slot="today-art"] > i {
+  position: absolute;
+  display: none;
+  -webkit-mask: var(--art-src) center / contain no-repeat;
+  mask: var(--art-src) center / contain no-repeat;
+}
+
+/* Celestial Atlas: engraved Bear with its constellation, on the header sky */
+[data-skin="atlas"] [data-slot="today-art"] > :is([data-art="bear"], [data-art="stars"]) {
+  display: block;
+  top: calc(env(safe-area-inset-top) + var(--art-bear-top));
+  left: var(--art-bear-left);
+  width: var(--art-bear-w);
+  aspect-ratio: 335 / 200;
+}
+[data-art="bear"] {
+  --art-src: url("/art/atlas-bear.svg");
+  background: var(--art-engrave);
+}
+[data-art="stars"] {
+  --art-src: url("/art/atlas-stars.svg");
+  background: var(--art-star);
+}
+
+/* Frosted Light: treeline on the horizon and umbel stems at the right edge of the glass */
+:root:not([data-skin="atlas"])
+  [data-slot="today-art"]
+  > :is([data-art="treeline"], [data-art="stems"]) {
+  display: block;
+}
+[data-art="treeline"] {
+  --art-src: url("/art/frosted-treeline.svg");
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top) + var(--art-horizon));
+  aspect-ratio: 390 / 37;
+  background: var(--art-treeline);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+[data-art="stems"] {
+  --art-src: url("/art/frosted-stems.svg");
+  right: var(--art-stems-right);
+  top: calc(env(safe-area-inset-top) + var(--art-stems-top));
+  width: var(--art-stems-w);
+  aspect-ratio: 160 / 260;
+  background: var(--art-stem);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="today-art"] {
+    display: none;
+  }
+}
+
+/* ── Day strip: weekday letter above the number, no plates; a ring marks today ── */
+[data-slot="sky"] [data-slot="days"] .day {
+  flex-direction: column-reverse;
+  gap: var(--sp-2);
+}
+[data-slot="sky"] [data-slot="days"] .day small {
+  color: var(--frost-on-sky-ink2);
+  letter-spacing: 0.04em;
+}
+[data-slot="sky"] [data-slot="days"] .day b {
+  font-weight: var(--strip-num-weight);
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="sky"] [data-slot="days"] .day.past:not(.has-photo) {
+  background: transparent;
+  box-shadow: none;
+}
+[data-slot="sky"] [data-slot="days"] .day.today:not(.has-photo) {
+  background: var(--strip-today-fill);
+  box-shadow: var(--strip-today-ring);
+}
+[data-slot="sky"] [data-slot="days"] .day.today:not(.has-photo) :is(b, small) {
+  color: var(--strip-today-ink);
+}
+[data-slot="sky"] [data-slot="days"] .day.sel:not(.today):not(.has-photo) {
+  box-shadow: var(--strip-sel-ring);
+}
+/* Plan dot sits under the number, as in the prototypes */
+[data-slot="sky"] [data-slot="days"] .day.planned::before {
+  top: auto;
+  bottom: calc(-1 * var(--sp-2));
+  background: var(--strip-dot);
+}
+
+/* ── Timeline "Now ✦": warm star and label in both themes ── */
+[data-slot="tl-now-star"],
+[data-slot="tl-now-label"] {
+  color: var(--now-ink);
+}
+[data-slot="tl-now-line"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--now-ink) 46%, transparent),
+    transparent
+  );
+}
+
+/* ── Day-summary time dial (study 210): engraved ring, arcs by sphere, one-column legend ── */
+[data-slot="time-dial"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-7);
+}
+[data-slot="dial"] {
+  flex: none;
+  width: var(--dial-size);
+  height: var(--dial-size);
+  overflow: visible;
+}
+[data-slot="dial"] circle,
+[data-slot="dial"] path {
+  fill: none;
+}
+[data-ring="ticks"] {
+  stroke: var(--dial-engrave);
+  stroke-width: 3;
+  stroke-dasharray: 0.6 1.6;
+}
+[data-ring="rim"] {
+  stroke: var(--dial-engrave);
+  stroke-width: 0.6;
+}
+[data-ring="track"] {
+  stroke: var(--dial-track);
+  stroke-width: 4.5;
+}
+[data-ring="arc"] {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+[data-slot="dial"] text {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+[data-ring="star"] {
+  fill: var(--dial-engrave);
+}
+[data-ring="total"] {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="dial-legend"] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-slot="dial-row"] + [data-slot="dial-row"] {
+  border-top: 1px solid var(--dial-hairline);
+}
+[data-slot="dial-row"],
+[data-slot="dial-row"] > button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) 0;
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+[data-slot="dial-row"] > button {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: var(--ink2);
+}
+[data-slot="dial-row"] > i,
+[data-slot="dial-row"] > button > i {
+  font-style: normal;
+  flex: none;
+  letter-spacing: 0.08em;
+}
+[data-slot="dial-row"] span {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="dial-row"] b {
+  font-weight: 500;
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="dial-empty"] {
+  flex: 1;
+  font-size: var(--fs-small);
+  color: var(--ink2);
+}

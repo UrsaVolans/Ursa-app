@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
+  dialArcs,
+  dialLegend,
   activeDays,
   edgeSpeed,
   pullClaim,
@@ -112,5 +114,45 @@ describe("edgeSpeed: edge auto-scroll", () => {
   });
   test("disabled when container is shorter than two edge zones", () => {
     expect(edgeSpeed(110, 100, 200, 60, 900)).toBe(0);
+  });
+});
+
+describe("dialArcs (#538)", () => {
+  const p = (id: string, minutes: number) => ({ id, label: id, minutes, color: "red" });
+
+  test("empty and zero-minute parts give no arcs", () => {
+    expect(dialArcs([])).toEqual([]);
+    expect(dialArcs([p("a", 0)])).toEqual([]);
+  });
+
+  test("a single sphere fills the ring without a gap", () => {
+    const [arc] = dialArcs([p("a", 30)]);
+    expect(arc.from).toBe(0);
+    expect(arc.to).toBe(360);
+  });
+
+  test("arcs are ordered by minutes, proportional, and separated by the gap", () => {
+    const arcs = dialArcs([p("small", 25), p("big", 50)], 4);
+    expect(arcs.map((a) => a.id)).toEqual(["big", "small"]);
+    const spans = arcs.map((a) => a.to - a.from);
+    expect(spans[0] / spans[1]).toBeCloseTo(2);
+    expect(spans[0] + spans[1] + 8).toBeCloseTo(360);
+    expect(arcs[1].from - arcs[0].to).toBeCloseTo(4);
+  });
+});
+
+describe("dialLegend (#538)", () => {
+  const p = (id: string, minutes: number) => ({ id, label: id, minutes, color: "red" });
+
+  test("up to three spheres are all listed, largest first", () => {
+    const { rows, rest } = dialLegend([p("a", 10), p("b", 30), p("c", 20)]);
+    expect(rows.map((r) => r.id)).toEqual(["b", "c", "a"]);
+    expect(rest).toBeNull();
+  });
+
+  test("from four up the two largest are listed and the rest fold together", () => {
+    const { rows, rest } = dialLegend([p("a", 10), p("b", 30), p("c", 20), p("d", 5), p("e", 0)]);
+    expect(rows.map((r) => r.id)).toEqual(["b", "c"]);
+    expect(rest).toEqual({ count: 2, minutes: 15, parts: [p("a", 10), p("d", 5)] });
   });
 });

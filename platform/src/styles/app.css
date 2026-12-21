@@ -25,6 +25,7 @@
 @import "./projects-dash.css";
 @import "./theme-d.css";
 @import "./motion.css";
+@import "./today-skin.css";
 
 @theme {
   --color-*: initial;
