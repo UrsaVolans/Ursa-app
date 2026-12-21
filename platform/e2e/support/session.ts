@@ -123,8 +123,8 @@ export async function tokenColor(
 /**
  * Opens Settings on Today and picks a theme (copy.settings.themeFrosted / themeAtlas). A tap
  * before hydration is lost, so it retries. The theme is stored in the database and shared by
- * every test file: wait until the save has reached the server before returning, or a closing
- * browser cancels it and the theme leaks into the files that follow.
+ * every test file: return only once the server renders the new theme, or a closing browser
+ * cancels the save and the theme leaks into the files that follow.
  */
 export async function pickTheme(page: Page, name: string): Promise<void> {
   // A navigation the app started a moment earlier can interrupt this one: try again
@@ -141,10 +141,14 @@ export async function pickTheme(page: Page, name: string): Promise<void> {
     await page.getByRole("button", { name: copy.settings.openButton }).click();
     await button.waitFor({ timeout: 1000 }).catch(() => {});
   }
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === "POST" && response.ok(),
-  );
   await button.click();
-  await saved;
   await page.keyboard.press("Escape");
+  // Done only when the server renders the new theme: a fresh page load reads it from the database
+  const skin = name === copy.settings.themeAtlas ? "atlas" : "frosted";
+  for (let i = 0; i < 40; i++) {
+    const html = await (await page.request.get(E2E_URL + "/")).text();
+    if (html.includes(`data-skin="${skin}"`)) return;
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`Theme ${skin} was not saved`);
 }
