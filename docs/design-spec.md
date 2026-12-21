@@ -126,7 +126,8 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ## 5. Spheres
 
-- **List:** glowing icon orb, sphere title, period totals (`time · done tasks · habits`), and a quiet right chevron (`›`). Reorder by long press. No percentage progress rings, overall balance score, or priority filters.
+- **List:** sphere icon, sphere title, period totals (`time · done tasks · habits`), and a quiet right chevron (`›`). Reorder by long press. No percentage progress rings, overall balance score, or priority filters.
+  - Wave 1 themes (#543): in **Celestial Atlas** the icon sits in an engraved relief seal (corners `10 10 10 3`, sphere-colour rim), names use the serif display font, and full-width hairlines divide the rows. In **Frosted Light** the icon has no box: it glows inside a soft mist halo of the sphere colour, and dividers fade at the ends.
 - **Sphere screen (#5):** colored halo, glowing icon, title, `‹ ›` arrows to neighboring spheres, "what it includes", vision, activity chart (`Week / Month / Year` with circular heat map #463), and the sphere's projects by year.
 - **Active day of a sphere:** a completed task or marked habit in the sphere plus at least 15 minutes invested (#5).
 
@@ -134,14 +135,16 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 Three separate layers never collapsed into a single score:
 
-1. **Where did the time go?** Time/activity shares (breakdown on tap; untagged tasks form a quiet "No sphere" slice excluded from the wheel).
+1. **Where did the time go?** Time/activity shares (breakdown on tap; untagged tasks form a quiet "No sphere" slice excluded from Stars).
 2. **Is it enough?** Weekly/monthly rhythm: active days against an optional target ("N days a week").
-3. **How do I feel in it?** Optional 0–10 personal feeling rating with history.
+3. **How do I feel in it?** Optional 0–10 personal feeling rating with history (planned, #155).
 
 Rules: computed from task/habit `sphereIds`; habits include a `"Count toward balance"` toggle (default yes for build, no for quit); multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).
 
 - **Spheres sky navigator & unified resting horizon:** compact period row (`‹ 14–20 Dec ›`, `Week / Month` switch; no time pill, #507) and `4 px` multi-color hairline bar weighted by the balance share — time plus completed tasks and marked habits, the same as Stars (#507) — sit directly in the sky header so Today, Projects, and Spheres share the exact same closed-panel height.
 - **Stars pull-down (#444, #503):** frosted-glass pull-down over the sky showing only **Stars** (the balance wheel and its switch were removed in #503). It renders an open Ursa-inspired celestial constellation (pearl-white cores, feathered pastel halos, delicate filaments, quiet center cluster for untouched spheres, weightless `ease-out-quint` motion disabled under `prefers-reduced-motion: reduce`), paired with two gentle insight tiles (brightest and quietest sphere, non-judgmental copy).
+  - Wave 1 themes (#543, study 222): the geometry and data are shared; only the drawing differs. **Celestial Atlas** is an engraved star chart: a crisp brass outer ring with 36 ornamental ticks, one faint inner ring, one ray per sphere, straight thin filaments and crisp four-point stars. **Frosted Light** is a light veil: no rings, rays or ticks (the coloured direction dots stay), smooth filaments through the same stars and a wide soft light along them, drawn with translucent strokes. The silhouette stays open in both: no fill.
+  - A picked star gets a thin neutral ring. Warm light is reserved for the 0–10 feeling rating (#155) and is not used until ratings exist.
 
 ## 6. Other screens and modules
 

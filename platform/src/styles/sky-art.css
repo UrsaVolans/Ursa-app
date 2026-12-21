@@ -2,7 +2,7 @@
    It sits just above the sky and below the panel glass, so the glass blurs what lies under it.
    Static: no animation, so it costs nothing per frame. Each piece is a monochrome SVG mask from
    public/art, tinted and placed by tokens. Today: Atlas Bear, Frosted treeline and stems (210, 223–224).
-   Projects: Atlas Swift, Frosted treeline (219). */
+   Projects: Atlas Swift, Frosted treeline (219). Spheres: Atlas astrolabe arcs, Frosted treeline (222). */
 [data-slot="sky-art"] {
   position: fixed;
   inset: 0;
@@ -30,6 +30,11 @@
   --art-src: url("/art/atlas-swift.svg");
   background: var(--art-engrave);
 }
+[data-art="astrolabe"] {
+  --art-src: url("/art/atlas-astrolabe.svg");
+  background: var(--art-engrave);
+  opacity: 0.32;
+}
 [data-art="treeline"] {
   --art-src: url("/art/frosted-treeline.svg");
   left: 0;
@@ -51,7 +56,7 @@
 /* Atlas pieces show only in Celestial Atlas, Frosted pieces everywhere else */
 [data-skin="atlas"]
   [data-slot="sky-art"]
-  > :is([data-art="bear"], [data-art="stars"], [data-art="swift"]),
+  > :is([data-art="bear"], [data-art="stars"], [data-art="swift"], [data-art="astrolabe"]),
 :root:not([data-skin="atlas"])
   [data-slot="sky-art"]
   > :is([data-art="treeline"], [data-art="stems"]) {
@@ -76,8 +81,20 @@
   width: var(--art-swift-w);
   aspect-ratio: 350 / 220;
 }
+/* Spheres */
+[data-screen="spheres"] > [data-art="astrolabe"] {
+  top: calc(env(safe-area-inset-top) + var(--art-astrolabe-top));
+  right: var(--art-astrolabe-right);
+  width: var(--art-astrolabe-w);
+  aspect-ratio: 1;
+}
+[data-screen="spheres"] > [data-art="treeline"] {
+  top: calc(env(safe-area-inset-top) + var(--art-spheres-horizon));
+}
 [data-screen="projects"] > [data-art="treeline"] {
   top: calc(env(safe-area-inset-top) + var(--art-projects-horizon));
+}
+:is([data-screen="projects"], [data-screen="spheres"]) > [data-art="treeline"] {
   /* No panel covers the ground here, so the trees fade out downward instead of ending in an edge */
   -webkit-mask:
     var(--art-src) 0 0 / 100% 100% no-repeat,
