@@ -89,6 +89,8 @@ export function TaskCard({
           aria-label={done ? "Clear mark" : "Mark done"}
           onClick={(e) => {
             e.stopPropagation();
+            // Check pop (#534) only for the mark just made, not for done tasks on first render
+            if (!done) popOnce(e.currentTarget);
             onToggleDone();
           }}
         >
@@ -235,4 +237,10 @@ function TaskMeta({
       {tail}
     </span>
   );
+}
+
+/** Mark the ring for one check-pop animation (styles in motion.css). */
+function popOnce(el: HTMLElement) {
+  el.setAttribute("data-pop", "");
+  setTimeout(() => el.removeAttribute("data-pop"), 400);
 }
