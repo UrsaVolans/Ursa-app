@@ -92,3 +92,50 @@
 [data-skin="atlas"] [data-slot="goals-gauge"] [data-gauge="halo"] {
   display: none;
 }
+
+/* ── Celestial Atlas: the deadline and attention tiles become a ruled ledger (#551, study 219) ── */
+[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] [data-slot="sum-tile"] {
+  gap: var(--sp-1);
+  padding: var(--sp-4) var(--sp-7);
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-align: left;
+}
+[data-skin="atlas"]
+  [data-slot="projects-dash"]
+  [data-slot="sum-grid"]
+  [data-slot="sum-tile"]::before {
+  display: none;
+}
+[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] h3 {
+  font-size: var(--fs-tiny);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] b {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: var(--title-weight);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] [data-k="awaiting"] h3 {
+  color: var(--warn);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] button[data-k="awaiting"] h3::after {
+  content: " ›";
+  color: var(--accent);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] button[data-k="awaiting"][aria-pressed="true"] {
+  border-left: 2px solid var(--warn);
+  background: linear-gradient(90deg, var(--ledger-filter), transparent);
+}

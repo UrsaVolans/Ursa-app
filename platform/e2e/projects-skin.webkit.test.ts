@@ -62,4 +62,10 @@ test("Celestial Atlas shows the swift and the Sextant instead", async () => {
   await page.getByRole("button", { name: copy.projects.showSummary }).click({ force: true });
   await page.locator('[data-slot="goals-gauge"]').waitFor();
   expect(await shown('[data-slot="goals-gauge"] > g', "gauge")).toEqual(["sextant"]);
+  // Deadline and attention become ruled ledger rows: no frosted tile, small-caps labels (#551)
+  const row = page.locator('[data-slot="sum-tile"][data-k="deadline"]');
+  expect(await row.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  expect(await row.locator("h3").evaluate((el) => getComputedStyle(el).textTransform)).toBe(
+    "uppercase",
+  );
 });
