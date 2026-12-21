@@ -5,6 +5,7 @@
 const PIECES = {
   today: ["bear", "stars", "treeline", "stems"],
   projects: ["swift", "treeline"],
+  spheres: ["astrolabe", "treeline"],
 } as const;
 
 export function SkyArt({ screen }: { screen: keyof typeof PIECES }) {

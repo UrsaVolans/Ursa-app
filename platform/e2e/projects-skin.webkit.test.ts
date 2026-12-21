@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp } from "./support/session";
+import { type AppSession, E2E_URL, openApp, pickTheme } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -18,21 +18,12 @@ beforeAll(async () => {
 
 afterAll(async () => {
   // The theme is stored in the database: restore Frosted Light for the test files that follow
-  await pickTheme(copy.settings.themeFrosted).catch(() => {});
-  await session?.close();
-});
-
-/** Opens Settings on Today and picks a theme. A tap before hydration is lost, so it retries. */
-async function pickTheme(name: string) {
-  await page.goto(E2E_URL + "/");
-  const button = page.getByRole("button", { name, exact: true });
-  for (let i = 0; i < 10 && !(await button.isVisible()); i++) {
-    await page.getByRole("button", { name: copy.settings.openButton }).click();
-    await button.waitFor({ timeout: 1000 }).catch(() => {});
+  try {
+    await pickTheme(page, copy.settings.themeFrosted);
+  } finally {
+    await session?.close();
   }
-  await button.click();
-  await page.keyboard.press("Escape");
-}
+});
 
 /** Which artwork layers and gauge instruments are displayed in the current theme. */
 async function shown(selector: string, key: string) {
@@ -62,7 +53,7 @@ test("the goals tile shows totals beside the Halo", async () => {
 
 test("Celestial Atlas shows the swift and the Sextant instead", async () => {
   await page.getByRole("button", { name: copy.projects.hideSummary }).click({ force: true });
-  await pickTheme(copy.settings.themeAtlas);
+  await pickTheme(page, copy.settings.themeAtlas);
   await page.goto(E2E_URL + "/projects");
   await page.getByRole("heading", { name: copy.projects.title }).first().waitFor();
   expect(await shown('[data-slot="sky-art"][data-screen="projects"] > i', "art")).toEqual([

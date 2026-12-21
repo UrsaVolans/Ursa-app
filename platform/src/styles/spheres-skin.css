@@ -1,0 +1,148 @@
+/* Spheres visual layer of the Wave 1 themes (#543, study 222): the Stars constellation and the
+   sphere list. Same geometry and data in both themes. Celestial Atlas draws an engraved brass
+   star chart; Frosted Light a soft light veil along smooth curves, with no rings or rays.
+   Warm light is reserved for the future 0–10 feeling rating (#155). Sky art: sky-art.css. */
+
+/* ── New layers are hidden unless a theme asks for them ── */
+[data-slot="star-ticks"],
+[data-slot="star-curve"],
+[data-slot="star-veil"],
+[data-slot="star-veil-inner"],
+[data-slot="star-ghost-curve"] {
+  display: none;
+  fill: none;
+  pointer-events: none;
+}
+/* The selected star gets a thin neutral ring instead of a coloured wash: warm light is
+   reserved for the feeling rating (#155) */
+[data-slot="star-wash"] {
+  display: none;
+}
+[data-slot="star-sel"] {
+  fill: none;
+  stroke: var(--star-sel-ring);
+  stroke-width: 1px;
+}
+
+/* ── Celestial Atlas: engraved chart ── */
+[data-skin="atlas"] [data-slot="star-ring"] {
+  stroke: var(--chart-ring-faint);
+  opacity: 1;
+}
+[data-skin="atlas"] [data-slot="star-ring"]:not([data-outer], [data-mid]) {
+  display: none;
+}
+[data-skin="atlas"] [data-slot="star-ring"][data-outer] {
+  stroke: var(--chart-ring);
+}
+[data-skin="atlas"] [data-slot="star-ticks"] {
+  display: inline;
+  stroke: var(--chart-tick);
+  stroke-width: 1px;
+}
+[data-skin="atlas"] [data-slot="star-guide"] {
+  stroke: var(--chart-guide);
+  opacity: 1;
+}
+[data-skin="atlas"] [data-slot="star-thread-glow"] {
+  display: none;
+}
+[data-skin="atlas"] [data-slot="star-spike"] {
+  stroke: var(--chart-star);
+  opacity: 1;
+  animation: none;
+}
+[data-skin="atlas"] [data-slot="star-lb"] {
+  font-family: var(--font-display);
+}
+
+/* ── Frosted Light: light veil ── */
+:root:not([data-skin="atlas"])
+  :is(
+    [data-slot="star-ring"],
+    [data-slot="star-guide"],
+    [data-slot="star-ghost"],
+    [data-slot="star-thread-line"],
+    [data-slot="star-thread-glow"]
+  ) {
+  display: none;
+}
+:root:not([data-skin="atlas"])
+  :is(
+    [data-slot="star-curve"],
+    [data-slot="star-veil"],
+    [data-slot="star-veil-inner"],
+    [data-slot="star-ghost-curve"]
+  ) {
+  display: inline;
+}
+[data-slot="star-curve"] {
+  stroke-width: 1px;
+  stroke-linecap: round;
+}
+[data-slot="star-veil"] {
+  stroke-width: var(--veil-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: var(--veil-opacity);
+}
+[data-slot="star-veil-inner"] {
+  stroke-width: var(--veil-inner-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: var(--veil-inner-opacity);
+}
+[data-slot="star-ghost-curve"] {
+  stroke: var(--ink4);
+  stroke-width: 1px;
+  stroke-dasharray: var(--sp-1) var(--sp-2);
+  opacity: 0.45;
+}
+[data-slot="stars"].has [data-slot="star-ghost-curve"] {
+  opacity: 0.2;
+}
+
+/* ── Sphere list ── */
+/* Atlas: engraved relief seals, serif names, full hairline dividers */
+[data-skin="atlas"] [data-sphere-card] [data-slot="glow"] {
+  border-radius: var(--seal-r);
+  background: color-mix(in srgb, var(--glow-c) 18%, var(--seal-paper));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--glow-c) 62%, transparent),
+    var(--seal-relief);
+  color: color-mix(in srgb, var(--glow-c) 55%, var(--ink));
+}
+[data-skin="atlas"] [data-sphere-card] [data-slot="glow"] > * {
+  filter: none;
+}
+[data-skin="atlas"] [data-sphere-card] b {
+  font-family: var(--font-display);
+  font-weight: var(--title-weight);
+}
+[data-skin="atlas"]
+  :is([data-slot="panel"], [data-panel])
+  [data-sphere-card]:not(:last-child)::after {
+  left: var(--sp-6);
+  background: var(--line);
+}
+/* Frosted: bare glowing icons in a soft mist halo, no box */
+:root:not([data-skin="atlas"]) [data-sphere-card] [data-slot="glow"] {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--glow-c) 38%, transparent) 0%,
+    color-mix(in srgb, var(--glow-c) 14%, transparent) 46%,
+    transparent 72%
+  );
+  box-shadow: none;
+  color: color-mix(in srgb, var(--glow-c) 35%, white);
+}
+:root:not([data-skin="atlas"]) [data-sphere-card] [data-slot="glow"] > * {
+  filter: drop-shadow(0 0 var(--sp-2) var(--glow-c));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="star-veil"],
+  [data-slot="star-veil-inner"] {
+    display: none !important;
+  }
+}

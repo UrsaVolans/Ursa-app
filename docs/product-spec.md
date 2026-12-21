@@ -52,7 +52,7 @@
    - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
 3. **Spheres** — life balance and long-term perspective:
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
-   - Pull-down balance view with three separate, non-judgmental layers: time/activity shares, weekly rhythm, and 0–10 personal feeling — visualized via the Ursa constellation and balance wheel.
+   - Pull-down balance view with three separate, non-judgmental layers: time/activity shares, weekly rhythm, and 0–10 personal feeling (planned, #155) — visualized via the Ursa constellation (Stars; the balance wheel was removed in #503).
 4. **Menu** — life modules & cross-cutting utilities:
    - **Active now:** **Habits** (full habit manager & archive), **Inbox** (quick access), plus a planned **Global Search** across tasks, projects, notes, and modules.
    - **Mind & Time:**

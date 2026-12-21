@@ -487,6 +487,10 @@
   --art-swift-right: -18px;
   --art-swift-w: 176px;
   --art-projects-horizon: 122px;
+  --art-spheres-horizon: 160px;
+  --art-astrolabe-top: -64px;
+  --art-astrolabe-right: -96px;
+  --art-astrolabe-w: 240px;
   --art-treeline: rgba(46, 66, 94, 0.86);
   --art-stem: rgba(22, 40, 64, 0.52);
   --art-engrave: transparent;
@@ -515,6 +519,21 @@
   --gauge-glow: 0 0 6px rgba(216, 242, 255, 0.6);
   --gauge-engrave: rgba(226, 242, 255, 0.5);
   --gauge-routine: rgba(226, 242, 255, 0.34);
+
+  /* Spheres Stars and list (#543): light veil along smooth curves, neutral selection ring */
+  --veil-w: 12px;
+  --veil-inner-w: 5px;
+  --veil-opacity: 0.1;
+  --veil-inner-opacity: 0.22;
+  --star-sel-ring: rgba(246, 251, 255, 0.72);
+  --chart-ring: rgba(231, 193, 133, 0.5);
+  --chart-ring-faint: rgba(231, 193, 133, 0.14);
+  --chart-tick: rgba(231, 193, 133, 0.42);
+  --chart-guide: rgba(231, 193, 133, 0.13);
+  --chart-star: rgba(255, 244, 222, 1);
+  --seal-r: 10px 10px 10px 3px;
+  --seal-paper: #1a2a3c;
+  --seal-relief: inset 0 1px 0 rgba(255, 236, 200, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -539,6 +558,7 @@
   --gauge-glow: none;
   --gauge-engrave: rgba(231, 193, 133, 0.6);
   --gauge-routine: rgba(176, 190, 203, 0.5);
+  --star-sel-ring: rgba(250, 240, 224, 0.7);
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;
   --title-weight: 400;
