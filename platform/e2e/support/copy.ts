@@ -279,6 +279,8 @@ export const copy = {
   projects: {
     title: "Projects",
     back: "Back",
+    showSummary: "Show projects summary",
+    hideSummary: "Hide projects summary",
     addButton: "Add project",
     currentYearButton: "Current year",
     views: {

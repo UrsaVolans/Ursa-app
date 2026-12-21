@@ -1,0 +1,96 @@
+/* Sky artwork of the Wave 1 themes (#538, #540), one fixed layer per screen (components/shell/sky-art.tsx).
+   It sits just above the sky and below the panel glass, so the glass blurs what lies under it.
+   Static: no animation, so it costs nothing per frame. Each piece is a monochrome SVG mask from
+   public/art, tinted and placed by tokens. Today: Atlas Bear, Frosted treeline and stems (210, 223–224).
+   Projects: Atlas Swift, Frosted treeline (219). */
+[data-slot="sky-art"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  margin-inline: auto;
+  width: min(var(--app-width), 100%);
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-slot="sky-art"] > i {
+  position: absolute;
+  display: none;
+  -webkit-mask: var(--art-src) center / contain no-repeat;
+  mask: var(--art-src) center / contain no-repeat;
+}
+[data-art="bear"] {
+  --art-src: url("/art/atlas-bear.svg");
+  background: var(--art-engrave);
+}
+[data-art="stars"] {
+  --art-src: url("/art/atlas-stars.svg");
+  background: var(--art-star);
+}
+[data-art="swift"] {
+  --art-src: url("/art/atlas-swift.svg");
+  background: var(--art-engrave);
+}
+[data-art="treeline"] {
+  --art-src: url("/art/frosted-treeline.svg");
+  left: 0;
+  right: 0;
+  aspect-ratio: 390 / 37;
+  background: var(--art-treeline);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+[data-art="stems"] {
+  --art-src: url("/art/frosted-stems.svg");
+  right: var(--art-stems-right);
+  top: calc(env(safe-area-inset-top) + var(--art-stems-top));
+  width: var(--art-stems-w);
+  aspect-ratio: 160 / 260;
+  background: var(--art-stem);
+}
+
+/* Atlas pieces show only in Celestial Atlas, Frosted pieces everywhere else */
+[data-skin="atlas"]
+  [data-slot="sky-art"]
+  > :is([data-art="bear"], [data-art="stars"], [data-art="swift"]),
+:root:not([data-skin="atlas"])
+  [data-slot="sky-art"]
+  > :is([data-art="treeline"], [data-art="stems"]) {
+  display: block;
+}
+
+/* Today */
+[data-screen="today"] > :is([data-art="bear"], [data-art="stars"]) {
+  top: calc(env(safe-area-inset-top) + var(--art-bear-top));
+  left: var(--art-bear-left);
+  width: var(--art-bear-w);
+  aspect-ratio: 335 / 200;
+}
+[data-screen="today"] > [data-art="treeline"] {
+  top: calc(env(safe-area-inset-top) + var(--art-horizon));
+}
+
+/* Projects */
+[data-screen="projects"] > [data-art="swift"] {
+  top: calc(env(safe-area-inset-top) + var(--art-swift-top));
+  right: var(--art-swift-right);
+  width: var(--art-swift-w);
+  aspect-ratio: 350 / 220;
+}
+[data-screen="projects"] > [data-art="treeline"] {
+  top: calc(env(safe-area-inset-top) + var(--art-projects-horizon));
+  /* No panel covers the ground here, so the trees fade out downward instead of ending in an edge */
+  -webkit-mask:
+    var(--art-src) 0 0 / 100% 100% no-repeat,
+    linear-gradient(black 30%, transparent);
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--art-src) 0 0 / 100% 100% no-repeat,
+    linear-gradient(black 30%, transparent);
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="sky-art"] {
+    display: none;
+  }
+}

@@ -20,7 +20,7 @@ afterAll(async () => {
 /** Which artwork layers are displayed in the current theme. */
 async function shownArt() {
   return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('[data-slot="today-art"] > i')]
+    [...document.querySelectorAll<HTMLElement>('[data-slot="sky-art"] > i')]
       .filter((el) => getComputedStyle(el).display !== "none")
       .map((el) => el.dataset.art),
   );
@@ -29,7 +29,7 @@ async function shownArt() {
 test("Frosted Light shows the treeline and stems; the art never takes taps", async () => {
   expect(await shownArt()).toEqual(["treeline", "stems"]);
   const pe = await page
-    .locator('[data-slot="today-art"]')
+    .locator('[data-slot="sky-art"]')
     .evaluate((el) => getComputedStyle(el).pointerEvents);
   expect(pe).toBe("none");
 });

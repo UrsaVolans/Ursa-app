@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Fragment, useMemo, useState } from "react";
 import { useVariant } from "~/components/settings/use-variant";
 import { Segmented } from "~/components/ui/segmented";
+import { GoalsGauge } from "./goals-gauge";
 import type { ProjectRow } from "~/data/collections";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection } from "~/data/use-data";
@@ -113,14 +114,18 @@ export function ProjectsDash({
         <>
           <div data-slot="sum-tile" data-k="goals" className="wide">
             <WindowHead title="Toward goals vs routine" window={window} onWindow={setWindow} />
-            <SplitBar goals={model.goalsMinutes} routine={model.routineMinutes} />
-            <div data-slot="sum-legend">
-              <span>
-                Toward goals <b>{fmtMin(model.goalsMinutes)}</b>
-              </span>
-              <span>
-                Routine <b>{fmtMin(model.routineMinutes)}</b>
-              </span>
+            <div data-slot="pd-goals">
+              <div data-slot="pd-totals">
+                <div>
+                  <b>{fmtMin(model.goalsMinutes)}</b>
+                  <span data-k="goals">Toward goals</span>
+                </div>
+                <div>
+                  <b>{fmtMin(model.routineMinutes)}</b>
+                  <span data-k="routine">Routine</span>
+                </div>
+              </div>
+              <GoalsGauge goals={model.goalsMinutes} routine={model.routineMinutes} />
             </div>
           </div>
           <div data-slot="sum-grid">

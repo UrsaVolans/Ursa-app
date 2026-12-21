@@ -14,7 +14,7 @@ import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { TodayGroups } from "~/components/today/today-groups";
 import { TodayTimeline } from "~/components/today/today-timeline";
-import { TodayArt } from "~/components/today/today-art";
+import { SkyArt } from "~/components/shell/sky-art";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
 import type { TaskDropResult } from "~/components/today/use-task-drag";
@@ -132,7 +132,7 @@ function Today() {
     >
       {/* sky and panel anchor Theme D (theme-d.css): header on sky, content on glass.
           In themes A–C these are plain unstyled containers. */}
-      <TodayArt />
+      <SkyArt screen="today" />
       <div data-slot="sky">
         <TodayHeader
           selected={selected}
