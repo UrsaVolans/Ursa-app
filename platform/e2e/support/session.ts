@@ -119,3 +119,24 @@ export async function tokenColor(
     { token, prop },
   );
 }
+
+/**
+ * Opens Settings on Today and picks a theme (copy.settings.themeFrosted / themeAtlas). A tap
+ * before hydration is lost, so it retries. The theme is stored in the database and shared by
+ * every test file: wait until the save has reached the server before returning, or a closing
+ * browser cancels it and the theme leaks into the files that follow.
+ */
+export async function pickTheme(page: Page, name: string): Promise<void> {
+  await page.goto(E2E_URL + "/");
+  const button = page.getByRole("button", { name, exact: true });
+  for (let i = 0; i < 10 && !(await button.isVisible()); i++) {
+    await page.getByRole("button", { name: copy.settings.openButton }).click();
+    await button.waitFor({ timeout: 1000 }).catch(() => {});
+  }
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.ok(),
+  );
+  await button.click();
+  await saved;
+  await page.keyboard.press("Escape");
+}

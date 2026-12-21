@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp } from "./support/session";
+import { type AppSession, E2E_URL, openApp, pickTheme } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -18,21 +18,12 @@ beforeAll(async () => {
 
 afterAll(async () => {
   // The theme is stored in the database: restore Frosted Light for the test files that follow
-  await pickTheme(copy.settings.themeFrosted).catch(() => {});
-  await session?.close();
-});
-
-/** Opens Settings on Today and picks a theme. A tap before hydration is lost, so it retries. */
-async function pickTheme(name: string) {
-  await page.goto(E2E_URL + "/");
-  const button = page.getByRole("button", { name, exact: true });
-  for (let i = 0; i < 10 && !(await button.isVisible()); i++) {
-    await page.getByRole("button", { name: copy.settings.openButton }).click();
-    await button.waitFor({ timeout: 1000 }).catch(() => {});
+  try {
+    await pickTheme(page, copy.settings.themeFrosted);
+  } finally {
+    await session?.close();
   }
-  await button.click();
-  await page.keyboard.press("Escape");
-}
+});
 
 /** How many elements of a constellation layer are displayed. */
 async function shownCount(slot: string) {
@@ -84,7 +75,7 @@ test("Frosted list icons have no box", async () => {
 });
 
 test("Celestial Atlas draws the engraved chart and seals in the list", async () => {
-  await pickTheme(copy.settings.themeAtlas);
+  await pickTheme(page, copy.settings.themeAtlas);
   await page.goto(E2E_URL + "/spheres");
   await page.waitForLoadState("networkidle");
   const radius = await page
