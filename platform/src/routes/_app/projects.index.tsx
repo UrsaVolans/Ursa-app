@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
+import { SkyArt } from "~/components/shell/sky-art";
 import { Icon } from "~/components/icons/icon";
 import { MonthBar } from "~/components/projects/month-bar";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
@@ -65,6 +66,7 @@ function Projects() {
   return (
     <section aria-label="Projects">
       <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
+      <SkyArt screen="projects" />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top">

@@ -1,0 +1,94 @@
+/* Projects visual layer of the Wave 1 themes (#540): the goals tile of the pull-down shows
+   totals beside one instrument, the Sextant in Celestial Atlas and the Ice-Light Halo in
+   Frosted Light (study 219). Component: components/projects/goals-gauge.tsx. */
+[data-slot="pd-goals"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+}
+[data-slot="pd-totals"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+[data-slot="pd-totals"] b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: var(--fs-title);
+  font-weight: var(--title-weight);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+[data-slot="pd-totals"] span {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-tiny);
+  color: var(--ink3);
+}
+[data-slot="pd-totals"] span::before {
+  content: "";
+  flex: none;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--gauge-routine);
+}
+[data-slot="pd-totals"] span[data-k="goals"]::before {
+  background: var(--gauge-arc);
+  box-shadow: var(--gauge-glow);
+}
+
+[data-slot="goals-gauge"] {
+  flex: none;
+  width: var(--gauge-size);
+  height: var(--gauge-size);
+  overflow: visible;
+}
+[data-slot="goals-gauge"] :is(path, circle) {
+  fill: none;
+  stroke-linecap: round;
+}
+[data-slot="goals-gauge"] [data-g="track"] {
+  stroke: var(--gauge-track);
+  stroke-width: 2;
+}
+[data-slot="goals-gauge"] [data-g="arc"] {
+  stroke: var(--gauge-arc);
+  stroke-width: 3;
+  filter: drop-shadow(var(--gauge-arc-shadow));
+}
+[data-slot="goals-gauge"] [data-g="ticks"] {
+  stroke: var(--gauge-engrave);
+  stroke-width: 1;
+}
+[data-slot="goals-gauge"] [data-g="needle"],
+[data-slot="goals-gauge"] [data-g="spark"] {
+  fill: var(--gauge-arc);
+  stroke: none;
+}
+[data-slot="goals-gauge"] text {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+[data-slot="goals-gauge"] [data-g="share"] {
+  font-family: var(--font-num);
+  font-weight: var(--title-weight);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="goals-gauge"] [data-g="caption"] {
+  fill: var(--ink3);
+}
+
+/* One instrument per theme */
+[data-slot="goals-gauge"] [data-gauge="sextant"] {
+  display: none;
+}
+[data-skin="atlas"] [data-slot="goals-gauge"] [data-gauge="sextant"] {
+  display: inline;
+}
+[data-skin="atlas"] [data-slot="goals-gauge"] [data-gauge="halo"] {
+  display: none;
+}

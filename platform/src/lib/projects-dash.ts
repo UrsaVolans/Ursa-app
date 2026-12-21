@@ -319,3 +319,10 @@ export function projectsDash(input: DashInput): ProjectsDash {
 
   return { goalsMinutes, routineMinutes, nearest, awaiting, year, motion };
 }
+
+/** Share of tracked time that went toward goals, in whole percent; null when nothing was tracked (#540). */
+export function goalsShare(goals: number, routine: number): number | null {
+  const total = goals + routine;
+  if (total <= 0) return null;
+  return Math.round((goals / total) * 100);
+}

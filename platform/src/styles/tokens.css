@@ -483,6 +483,10 @@
   --art-stems-top: 236px;
   --art-stems-right: -12px;
   --art-stems-w: 150px;
+  --art-swift-top: -24px;
+  --art-swift-right: -18px;
+  --art-swift-w: 176px;
+  --art-projects-horizon: 122px;
   --art-treeline: rgba(46, 66, 94, 0.86);
   --art-stem: rgba(22, 40, 64, 0.52);
   --art-engrave: transparent;
@@ -502,6 +506,15 @@
   --dial-engrave: rgba(226, 242, 255, 0.5);
   --dial-track: rgba(226, 242, 255, 0.14);
   --dial-hairline: rgba(226, 242, 255, 0.16);
+
+  /* Projects goals gauge (#540): Ice-Light Halo with a spark at the arc tip */
+  --gauge-size: 92px;
+  --gauge-track: rgba(226, 242, 255, 0.16);
+  --gauge-arc: rgba(246, 251, 255, 0.94);
+  --gauge-arc-shadow: 0 0 3px rgba(216, 242, 255, 0.7);
+  --gauge-glow: 0 0 6px rgba(216, 242, 255, 0.6);
+  --gauge-engrave: rgba(226, 242, 255, 0.5);
+  --gauge-routine: rgba(226, 242, 255, 0.34);
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -520,6 +533,12 @@
   --dial-engrave: rgba(231, 193, 133, 0.6);
   --dial-track: rgba(231, 193, 133, 0.14);
   --dial-hairline: rgba(236, 215, 180, 0.19);
+  --gauge-track: rgba(231, 193, 133, 0.18);
+  --gauge-arc: #f2cd8c;
+  --gauge-arc-shadow: 0 0 0 transparent;
+  --gauge-glow: none;
+  --gauge-engrave: rgba(231, 193, 133, 0.6);
+  --gauge-routine: rgba(176, 190, 203, 0.5);
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;
   --title-weight: 400;

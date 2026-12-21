@@ -25,7 +25,9 @@
 @import "./projects-dash.css";
 @import "./theme-d.css";
 @import "./motion.css";
+@import "./sky-art.css";
 @import "./today-skin.css";
+@import "./projects-skin.css";
 
 @theme {
   --color-*: initial;

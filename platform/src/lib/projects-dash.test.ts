@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   ATTENTION_QUIET_DAYS,
+  goalsShare,
   projectsDash,
   type DashInput,
   type DashProject,
@@ -223,5 +224,16 @@ describe("projects dashboard", () => {
       missingNext: true,
     });
     expect(dash.motion[1]?.missingNext).toBe(false);
+  });
+});
+
+describe("goalsShare (#540)", () => {
+  test("no tracked time gives no share", () => {
+    expect(goalsShare(0, 0)).toBeNull();
+  });
+  test("whole percent of time toward goals", () => {
+    expect(goalsShare(400, 255)).toBe(61);
+    expect(goalsShare(30, 0)).toBe(100);
+    expect(goalsShare(0, 15)).toBe(0);
   });
 });
