@@ -539,6 +539,7 @@
   --gauge-glow: none;
   --gauge-engrave: rgba(231, 193, 133, 0.6);
   --gauge-routine: rgba(176, 190, 203, 0.5);
+  --ledger-filter: rgba(240, 169, 132, 0.14);
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;
   --title-weight: 400;
