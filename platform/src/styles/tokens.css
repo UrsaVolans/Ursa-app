@@ -474,10 +474,52 @@
   --hm-w: 52px;
   --sphere-chip-dot: 10px;
   --act-gap: 1px;
+
+  /* Today sky artwork (#538): placement for both themes, tints for Frosted Light */
+  --art-bear-top: 4px;
+  --art-bear-left: 42%;
+  --art-bear-w: 124px;
+  --art-horizon: 378px;
+  --art-stems-top: 236px;
+  --art-stems-right: -12px;
+  --art-stems-w: 150px;
+  --art-treeline: rgba(46, 66, 94, 0.86);
+  --art-stem: rgba(22, 40, 64, 0.52);
+  --art-engrave: transparent;
+  --art-star: transparent;
+
+  /* Today day strip (#538): pearl ring on today, plain numbers elsewhere */
+  --strip-num-weight: 500;
+  --strip-today-fill: rgba(238, 248, 255, 0.1);
+  --strip-today-ring: inset 0 0 0 1px rgba(246, 251, 255, 0.86), 0 0 12px rgba(216, 242, 255, 0.3);
+  --strip-today-ink: rgba(255, 255, 255, 1);
+  --strip-sel-ring: inset 0 0 0 1px rgba(246, 251, 255, 0.42);
+  --strip-dot: rgba(246, 251, 255, 0.82);
+
+  /* Today Timeline "Now" and the day-summary time dial (#538) */
+  --now-ink: #ffdcae;
+  --dial-size: 68px;
+  --dial-engrave: rgba(226, 242, 255, 0.5);
+  --dial-track: rgba(226, 242, 255, 0.14);
+  --dial-hairline: rgba(226, 242, 255, 0.16);
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
 [data-skin="atlas"] {
+  /* Today sky artwork (#538): brass engraving and warm star points */
+  --art-engrave: rgba(240, 214, 162, 0.46);
+  --art-star: rgba(255, 236, 200, 0.82);
+  /* Today day strip (#538): brass medallion on today */
+  --strip-num-weight: 400;
+  --strip-today-fill: #f2cd8c;
+  --strip-today-ring: inset 0 0 0 2px rgba(122, 86, 40, 0.5), 0 0 0 1px rgba(242, 205, 140, 0.5);
+  --strip-today-ink: #162235;
+  --strip-sel-ring: inset 0 0 0 1px rgba(242, 205, 140, 0.62);
+  --strip-dot: #f2cd8c;
+  --now-ink: #f2cd8c;
+  --dial-engrave: rgba(231, 193, 133, 0.6);
+  --dial-track: rgba(231, 193, 133, 0.14);
+  --dial-hairline: rgba(236, 215, 180, 0.19);
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;
   --title-weight: 400;

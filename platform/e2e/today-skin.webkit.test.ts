@@ -1,0 +1,62 @@
+// Today visual layer of the Wave 1 themes (#538): sky artwork per theme, day strip with the
+// weekday above the number, and the day-summary time dial. WebKit, iPhone 390 width.
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { type Page } from "playwright";
+import { copy } from "./support/copy";
+import { type AppSession, openApp } from "./support/session";
+
+let session: AppSession;
+let page: Page;
+
+beforeAll(async () => {
+  session = await openApp();
+  page = session.page;
+}, 60_000);
+
+afterAll(async () => {
+  await session?.close();
+});
+
+/** Which artwork layers are displayed in the current theme. */
+async function shownArt() {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-slot="today-art"] > i')]
+      .filter((el) => getComputedStyle(el).display !== "none")
+      .map((el) => el.dataset.art),
+  );
+}
+
+test("Frosted Light shows the treeline and stems; the art never takes taps", async () => {
+  expect(await shownArt()).toEqual(["treeline", "stems"]);
+  const pe = await page
+    .locator('[data-slot="today-art"]')
+    .evaluate((el) => getComputedStyle(el).pointerEvents);
+  expect(pe).toBe("none");
+});
+
+test("day strip puts the weekday above the number", async () => {
+  const order = await page.locator('[data-slot="sky"] .day.today').evaluate((el) => {
+    const b = el.querySelector("b")!.getBoundingClientRect();
+    const small = el.querySelector("small")!.getBoundingClientRect();
+    return { numberTop: b.top, weekdayTop: small.top };
+  });
+  expect(order.weekdayTop).toBeLessThan(order.numberTop);
+});
+
+test("time dial shows the total and one legend row per sphere", async () => {
+  const dial = page.locator('[data-slot="time-dial"]');
+  await dial.waitFor({ state: "attached" });
+  const label = await dial.locator('[data-slot="dial"]').getAttribute("aria-label");
+  expect(label).toMatch(/tracked$/);
+  const arcs = await dial.locator('[data-ring="arc"]').count();
+  const rows = await dial.locator('[data-slot="dial-row"]').count();
+  expect(rows).toBe(arcs);
+});
+
+test("Celestial Atlas shows the Bear and its stars instead", async () => {
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
+  expect(await shownArt()).toEqual(["bear", "stars"]);
+  await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
+  expect(await shownArt()).toEqual(["treeline", "stems"]);
+});
