@@ -7,6 +7,7 @@ import { CloudNotice } from "~/components/cloud-notice";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
+import { ProjectLinksEditor } from "~/components/projects/project-links";
 import { MilestoneBar } from "~/components/projects/milestone-bar";
 import { ProjectNotesPanel } from "~/components/projects/project-notes";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
@@ -24,6 +25,7 @@ import { AddButton } from "~/components/ui/add-button";
 import { Button, Round } from "~/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
+import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
 import { requestAutoshiftAgain } from "~/data/use-autoshift";
@@ -54,17 +56,16 @@ import { cn } from "~/lib/utils";
 
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
 
-/** Active status button: background, border, and status color. Uses aria-pressed: to override
- * Round's aria-pressed:bg-sel and Button's bg-gray-soft (tailwind-merge keeps ours). */
-const PRESSED = {
-  done: "border-2 border-transparent aria-pressed:border-st-done-line aria-pressed:bg-st-done-bg aria-pressed:text-st-done",
-  frozen:
-    "border-2 border-transparent aria-pressed:border-st-frozen-line aria-pressed:bg-st-frozen-bg aria-pressed:text-st-frozen",
-  closed:
-    "border-2 border-transparent aria-pressed:border-st-closed-line aria-pressed:bg-st-closed-bg aria-pressed:text-st-closed",
-  cancelled:
-    "border-2 border-transparent aria-pressed:border-st-cancelled-line aria-pressed:bg-st-cancelled-bg aria-pressed:text-late",
-} as const;
+type ProjectStatus = keyof typeof PROJECT_STATUSES;
+type ProjectTab = "project" | "history" | "links";
+
+const STATUS_OPTIONS: { key: ProjectStatus; desc: string }[] = [
+  { key: "active", desc: "Active work on this year's board" },
+  { key: "done", desc: "Finished and kept on the Completed shelf" },
+  { key: "frozen", desc: "Paused for now — easy to resume anytime" },
+  { key: "closed", desc: "Wrapped up without finishing — no failure" },
+  { key: "cancelled", desc: "Decided not to pursue" },
+];
 
 export function ProjectScreen({ projectId }: { projectId: string }) {
   const projectsQ = useCollection("projects");
@@ -80,17 +81,18 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
 
   const [doneOpen, setDoneOpen] = useState(false);
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
+  const [statusOpen, setStatusOpen] = useState(false);
   const [scrollToMilestones, setScrollToMilestones] = useState(false);
-  const [notesView, setNotesView] = useState<{ projectId: string; selected: boolean }>({
+  const [tabState, setTabState] = useState<{ projectId: string; tab: ProjectTab }>({
     projectId,
-    selected: false,
+    tab: "project",
   });
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const showingNotes = notesView.projectId === projectId && notesView.selected;
+  const activeTab: ProjectTab = tabState.projectId === projectId ? tabState.tab : "project";
   const nowDay = today();
 
   const project = (projectsQ.data ?? []).find((p) => p.id === projectId && !p.deletedAt) as
@@ -163,18 +165,34 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     [projectId, boardTasks, minutesByTask],
   );
 
-  const setStatus = (pressed: "done" | "frozen" | "closed" | "cancelled") => {
+  const setStatus = (pressed: ProjectStatus) => {
     if (!project || !cloud.ok) {
       if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
       return;
     }
-    const next = toggleProjectStatus(statusOf(project), pressed);
+    const prevStatus = statusOf(project);
+    const prevClosedAt = project.closedAt ?? null;
+    const next = pressed === "active" ? "active" : toggleProjectStatus(prevStatus, pressed);
+    if (next === prevStatus) {
+      setStatusOpen(false);
+      return;
+    }
     projects.save({
       id: project.id,
       status: next,
       closedAt: closedAtForStatus(next, project),
     });
     if (next === "active") requestAutoshiftAgain();
+    setStatusOpen(false);
+    toast(`Status: ${PROJECT_STATUSES[next].t}`, {
+      action: {
+        label: "Undo",
+        run: () => {
+          projects.save({ id: project.id, status: prevStatus, closedAt: prevClosedAt });
+          if (prevStatus === "active") requestAutoshiftAgain();
+        },
+      },
+    });
   };
 
   const setNextTask = useCallback(
@@ -367,6 +385,10 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 <PickIcon name="star" size={18} />
                 <span>{project.starred ? "Remove from focus" : "Add to focus"}</span>
               </MenuItem>
+              <MenuItem onSelect={() => setStatusOpen(true)}>
+                <Icon name={st.icon} size={18} stroke={1.9} />
+                <span>Project status</span>
+              </MenuItem>
               <MenuItem onSelect={() => setEdit({ id: project.id })}>
                 <Icon name="edit" size={18} stroke={1.9} />
                 <span>Project settings</span>
@@ -382,54 +404,155 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           className={cn(usePastel && "nocover light", !usePastel && tone.light && "lightcover")}
           style={{ backgroundImage: bg }}
         >
+          <div className="pshade" aria-hidden="true" />
           <div className="pside tl">
             <span className="ppill">
               <PickIcon name={(project.icon as PickIconName) || "star"} size={20} />
             </span>
           </div>
-        </div>
-
-        <div data-slot="pjtitle">
-          <div data-slot="pjmeta">
-            <h2>{project.title || "Untitled"}</h2>
-            {projectSpheres.length ? (
-              <span data-slot="pjsph">
-                {/* Matches prototype: dot₁ → title (+N) → dots for the remaining spheres */}
-                <i style={{ background: projectSpheres[0]!.color }} aria-hidden="true" />
-                {`${projectSpheres[0]!.title}${projectSpheres.length > 1 ? ` +${projectSpheres.length - 1}` : ""}`}
-                {projectSpheres.slice(1).map((x) => (
-                  <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
-                ))}
-              </span>
-            ) : null}
+          <div className="pside">
+            <button
+              type="button"
+              data-slot="pjst"
+              className={cn("ppill-st", `st-${cur}`)}
+              aria-label={`Project status: ${st.t}`}
+              onClick={() => setStatusOpen(true)}
+            >
+              <Icon name={st.icon} size={14} stroke={2} />
+              <span>{st.t}</span>
+            </button>
           </div>
-          <div data-slot="pjright">
-            <div data-slot="pjst" className={`st-${cur}`}>
-              <Icon name={st.icon} size={15} stroke={2} />
-              {st.t}
+          <div data-slot="pjcover-foot">
+            <div data-slot="pjmeta">
+              <h2>{project.title || "Untitled"}</h2>
+              {projectSpheres.length ? (
+                <span data-slot="pjsph">
+                  {/* Matches prototype: dot₁ → title (+N) → dots for the remaining spheres */}
+                  <i style={{ background: projectSpheres[0]!.color }} aria-hidden="true" />
+                  {`${projectSpheres[0]!.title}${projectSpheres.length > 1 ? ` +${projectSpheres.length - 1}` : ""}`}
+                  {projectSpheres.slice(1).map((x) => (
+                    <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
+                  ))}
+                </span>
+              ) : null}
             </div>
             {deadline ? (
-              <div data-slot="pjdl" className={cn(deadline.late && "late")}>
-                {deadline.text}
+              <div data-slot="pjright">
+                <div data-slot="pjdl" className={cn(deadline.late && "late")}>
+                  {deadline.text}
+                </div>
               </div>
             ) : null}
           </div>
         </div>
 
+        <MilestoneBar
+          projectId={project.id}
+          sphereColor={color}
+          onAddMilestones={() => {
+            setScrollToMilestones(true);
+            setEdit({ id: project.id });
+          }}
+        />
+
         <Segmented
           label="Show"
-          value={showingNotes ? "notes" : "data"}
-          onChange={(value) => setNotesView({ projectId, selected: value === "notes" })}
+          value={activeTab}
+          onChange={(value) => setTabState({ projectId, tab: value as ProjectTab })}
           options={[
-            { value: "data", label: "Data" },
-            { value: "notes", label: "Notes" },
+            { value: "project", label: "Project" },
+            { value: "history", label: "History" },
+            {
+              value: "links",
+              label: project.links.length ? `Links ${project.links.length}` : "Links",
+            },
           ]}
           className="project-notes-tabs"
         />
-        {showingNotes ? (
-          <ProjectNotesPanel projectId={project.id} />
+        {activeTab === "history" ? (
+          <div data-slot="pjhistory">
+            {stats.min || stats.done ? (
+              <p data-slot="pjhistory-meta">
+                {[
+                  stats.min ? `${fmtMin(stats.min)} logged` : null,
+                  stats.done ? `${stats.done} completed` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            ) : null}
+            <ProjectNotesPanel projectId={project.id} />
+            {buckets.done.length ? (
+              <div data-slot="pjsec" className="pjsec">
+                <div
+                  className="parthead tap"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setDoneOpen((o) => !o)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setDoneOpen((o) => !o);
+                    }
+                  }}
+                >
+                  <Round
+                    size="m"
+                    aria-expanded={doneOpen}
+                    aria-label={doneOpen ? "Collapse" : "Expand"}
+                    className="shadow-none"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDoneOpen((o) => !o);
+                    }}
+                  >
+                    <Icon name={doneOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
+                  </Round>
+                  <h2>
+                    COMPLETED
+                    <span className="count">
+                      {buckets.done.length}
+                      {doneMin ? ` · ${fmtMin(doneMin)}` : ""}
+                    </span>
+                  </h2>
+                </div>
+                {doneOpen ? (
+                  <div data-slot="tasks" className="tasks">
+                    {buckets.done.map((t) => card(t, true))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : activeTab === "links" ? (
+          <div data-slot="pjlinks-tab">
+            <ProjectLinksEditor
+              links={project.links}
+              onChange={(links) => {
+                if (!cloud.ok) {
+                  toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+                  return;
+                }
+                projects.save({ id: project.id, links });
+              }}
+            />
+          </div>
         ) : (
           <>
+            {cur !== "active" ? (
+              <div data-slot="pjstatus-strip" className={`st-${cur}`}>
+                <Icon name={st.icon} size={16} stroke={2} />
+                <span>{st.t}</span>
+                <Button
+                  variant="ghost"
+                  className="min-h-btn-m px-sp-6 text-small"
+                  onClick={() => setStatus("active")}
+                >
+                  Resume
+                </Button>
+              </div>
+            ) : null}
+
             {project.vision.trim() ? (
               <VisionText
                 text={project.vision}
@@ -441,70 +564,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 Add vision
               </button>
             )}
-
-            <div data-slot="pjstats">
-              {(
-                [
-                  ["Spent", stats.min ? fmtMin(stats.min) : "--"],
-                  ["Done", stats.done || "--"],
-                  ["Habits", boardHabits.length ? String(boardHabits.length) : "--"],
-                ] as const
-              ).map(([k, v]) => (
-                <div key={k}>
-                  <small>{k}</small>
-                  <b>{v}</b>
-                </div>
-              ))}
-            </div>
-
-            <div data-slot="pjact">
-              <Button
-                variant="ghost"
-                data-pjbtn="done"
-                className={cn("pjbtn", PRESSED.done)}
-                aria-pressed={cur === "done"}
-                aria-label="Complete project"
-                onClick={() => setStatus("done")}
-              >
-                {cur === "done" ? "Completed" : "Complete"}
-              </Button>
-              <Round
-                data-pjbtn="frozen"
-                className={cn("pjbtn shadow-none", PRESSED.frozen)}
-                aria-pressed={cur === "frozen"}
-                aria-label="Freeze"
-                onClick={() => setStatus("frozen")}
-              >
-                <Icon name="statusFrozen" size={20} />
-              </Round>
-              <Round
-                data-pjbtn="closed"
-                className={cn("pjbtn shadow-none", PRESSED.closed)}
-                aria-pressed={cur === "closed"}
-                aria-label="Close project"
-                onClick={() => setStatus("closed")}
-              >
-                <Icon name="statusClosed" size={20} />
-              </Round>
-              <Round
-                data-pjbtn="cancelled"
-                className={cn("pjbtn shadow-none", PRESSED.cancelled)}
-                aria-pressed={cur === "cancelled"}
-                aria-label="Cancel"
-                onClick={() => setStatus("cancelled")}
-              >
-                <Icon name="statusCancelled" size={20} />
-              </Round>
-            </div>
-
-            <MilestoneBar
-              projectId={project.id}
-              sphereColor={color}
-              onAddMilestones={() => {
-                setScrollToMilestones(true);
-                setEdit({ id: project.id });
-              }}
-            />
 
             <div data-slot="pjsec" className="pjsec" data-sec="habits">
               <div className="parthead">
@@ -603,69 +662,69 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               </div>
             ) : null}
 
-            <AddButton
-              onClick={() => {
-                if (!cloud.ok) {
-                  toast(`Cloud offline (${cloud.reason}) — nothing saved`);
-                  return;
-                }
-                setSheet({
-                  mode: "new",
-                  day: now,
-                  part: "any",
-                  projectId: project.id,
-                  sphereIds: (project.sphereIds ?? []).slice(),
-                  date: null,
-                });
-              }}
-            >
-              Add task
-            </AddButton>
-
-            {buckets.done.length ? (
-              <div data-slot="pjsec" className="pjsec">
-                <div
-                  className="parthead tap"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setDoneOpen((o) => !o)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setDoneOpen((o) => !o);
-                    }
-                  }}
-                >
-                  <Round
-                    size="m"
-                    aria-expanded={doneOpen}
-                    aria-label={doneOpen ? "Collapse" : "Expand"}
-                    className="shadow-none"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDoneOpen((o) => !o);
-                    }}
-                  >
-                    <Icon name={doneOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
-                  </Round>
-                  <h2>
-                    COMPLETED
-                    <span className="count">
-                      {buckets.done.length}
-                      {doneMin ? ` · ${fmtMin(doneMin)}` : ""}
-                    </span>
-                  </h2>
-                </div>
-                {doneOpen ? (
-                  <div data-slot="tasks" className="tasks">
-                    {buckets.done.map((t) => card(t, true))}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+            <div data-slot="pjfooter">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setScrollToMilestones(true);
+                  setEdit({ id: project.id });
+                }}
+              >
+                Edit stages
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (!cloud.ok) {
+                    toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+                    return;
+                  }
+                  setSheet({
+                    mode: "new",
+                    day: now,
+                    part: "any",
+                    projectId: project.id,
+                    sphereIds: (project.sphereIds ?? []).slice(),
+                    date: null,
+                  });
+                }}
+              >
+                <Icon name="plus" size={18} stroke={2.2} />
+                Add task
+              </Button>
+            </div>
           </>
         )}
       </div>
+
+      <Sheet open={statusOpen} onOpenChange={setStatusOpen} title="Project status">
+        <div data-slot="pstatus-list">
+          {STATUS_OPTIONS.map(({ key, desc }) => {
+            const meta = PROJECT_STATUSES[key];
+            const active = cur === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                data-slot="pstatus-opt"
+                data-pjbtn={key}
+                className={`st-${key}`}
+                aria-pressed={active}
+                onClick={() => setStatus(key)}
+              >
+                <span data-slot="pstatus-ic" aria-hidden="true">
+                  <Icon name={meta.icon} size={18} stroke={2} />
+                </span>
+                <span data-slot="pstatus-body">
+                  <b>{meta.t}</b>
+                  <small>{desc}</small>
+                </span>
+                {active ? <Icon name="check" size={18} stroke={2.4} /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
 
       <ProjectEdit
         target={edit}

@@ -312,6 +312,7 @@ export const copy = {
       projectSettings: "Project settings",
       addToFocus: "Add to focus",
       removeFromFocus: "Remove from focus",
+      resume: "Resume",
       actions: {
         complete: "Complete project",
         completeLabel: "Complete",
@@ -321,8 +322,9 @@ export const copy = {
       },
     },
     notes: {
-      dataTab: "Data",
-      tab: "Notes",
+      dataTab: "Project",
+      tab: "History",
+      linksTab: "Links",
       emptyFeed: "No notes yet",
       addButton: "Add a note…",
       newSheetTitle: "New note",

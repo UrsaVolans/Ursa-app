@@ -135,14 +135,14 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ### 4.2 Project screen
 
-- Opens as a detail page with a back button.
-- **Layout:** cover photo with icon circle at top left; title (`text-h2`), sphere, status, and remaining-days label directly beneath.
-- **Status buttons:** tap to color and toggle directly without confirmation dialogs; tapping again returns to active.
-- **Vision:** `+ Add vision` plain muted line.
-- **Next step:** single top slot above tasks; assign via long-press drag or `"Make next step"` in `…`; completing it empties the slot with plain hint `"Choose the next step"`.
-- **Tasks & Habits:** custom drag order separated into `With date` and `Someday`, plus a `Habits` block for project-linked habits.
-- **Milestones ("Stages"):** independent goal checkpoints (not tied to tasks — no sub-tasks).
-- **Notes feed (`Data / Notes` switch):** chronological cards with date, text, and up to one photo; `obsidian://` links render by note name.
+- Opens as a detail page with Back, a 1-tap Focus star toggle, and `…` (`Add/Remove from focus`, `Project status`, `Project settings`).
+- **Cover & overlay:** 180 px cover photo with dark bottom scrim (or calm theme-adapted no-cover plate), icon circle at top left, clickable status pill at top right, and title (`text-h2`), sphere dots, and remaining-days label cleanly overlaid along the bottom.
+- **Shared Path strip:** directly below the cover and above the tabs, a thin segmented milestone bar (`N of M stages`) with popover achievement cards on tap (or `+ Add milestones` when empty). Milestones ("Stages") are independent goal checkpoints (not tied to tasks — no sub-tasks).
+- **Three tabs (`Project | History | Links`):**
+  - **Project:** calm ended-status strip with 1-tap `Resume` when inactive, Vision text (tap to edit; `+ Add vision` when empty), active linked **Habits**, **Next step** (single top slot filled by long-press drag or `"Make next step"` in `…`; empty hint `"Choose the next step"`), dated and someday tasks, and a two-button footer (`Edit stages` + `+ Add task`).
+  - **History:** quiet logged-time and completed-count summary line, chronological **Project notes** (date, text, optional photo with full-screen lightbox; `obsidian://` links render by note name), and collapsible **Completed** tasks.
+  - **Links** (`Links N` when populated; hides `0` count when empty): inline list of web and `obsidian://` links with `+ Add link`, rename, and delete.
+- **Status sheet:** tapping the status pill (or `… → Project status`) opens a calm bottom sheet for all five statuses (`In progress`, `Completed`, `Frozen`, `Closed`, `Cancelled`) with an Undo toast.
 
 ## 5. Spheres
 
