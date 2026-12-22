@@ -20,6 +20,14 @@ export type ObjectStore = {
   remove(key: string): Promise<void>;
 };
 
+/** Subset of ObjectStore used by read-only operations (listing, fetching, local mirroring). */
+export type ReadOnlyObjectStore = Pick<ObjectStore, "get" | "list">;
+
+/** Quick structural check (no passphrase required) that bytes carry the Ursa backup header. */
+export function isEncryptedBackup(data: Uint8Array): boolean {
+  return data.length >= 48 && Buffer.from(data.buffer, data.byteOffset, 4).equals(MAGIC);
+}
+
 export function s3Store(env: Record<string, string | undefined> = process.env): ObjectStore | null {
   const { S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
   if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) return null;
@@ -73,7 +81,7 @@ export class Sealer {
   }
   async open(sealed: Uint8Array) {
     const b = Buffer.from(sealed);
-    if (b.length < 48 || !b.subarray(0, 4).equals(MAGIC)) {
+    if (!isEncryptedBackup(b)) {
       throw new Error("not an encrypted Ursa backup");
     }
     const d = createDecipheriv(
@@ -129,7 +137,7 @@ export function backupName(now = new Date()) {
 }
 
 /** Backup names in the bucket, oldest first. */
-export async function listBackups(store: ObjectStore) {
+export async function listBackups(store: Pick<ObjectStore, "list">) {
   return (await store.list("backups/"))
     .filter((k) => k.endsWith(".enc"))
     .map((k) => k.slice("backups/".length, -".enc".length))
@@ -230,11 +238,29 @@ export async function backupToStore(opts: {
   return { name, bytes: dump.length, tables: Object.keys(counts).length, removed: drop.length };
 }
 
-/** Downloads and decrypts one backup. */
-export async function fetchBackup(store: ObjectStore, sealer: Sealer, name: string) {
-  const { manifest, dump } = unpack(await sealer.open(await store.get(backupKey(name))));
-  if (manifest.name !== name) throw new Error(`unexpected backup contents: ${name}`);
+/** Decrypts and unpacks an encrypted backup blob (from S3 or a local `.enc` copy). */
+export async function openBackup(sealed: Uint8Array, sealer: Sealer, expectedName?: string) {
+  const { manifest, dump } = unpack(await sealer.open(sealed));
+  if (expectedName && manifest.name !== expectedName) {
+    throw new Error(`unexpected backup contents: ${expectedName}`);
+  }
   return { manifest, dump };
+}
+
+/** Downloads and decrypts one backup. */
+export async function fetchBackup(store: ReadOnlyObjectStore, sealer: Sealer, name: string) {
+  return openBackup(await store.get(backupKey(name)), sealer, name);
+}
+
+/** Redacts URLs and bounds length so logs and notifications never leak credentials. */
+export function sanitizeBackupError(err: unknown): string {
+  const e = err instanceof Error ? err : new Error(String(err));
+  const msg = e.message
+    .replace(/\w+:\/\/\S+/g, "<url>")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+  return `${e.name}: ${msg}`;
 }
 
 /** Compares a restored database with the counts recorded at dump time. */
@@ -284,8 +310,7 @@ export function startBackups(env: Record<string, string | undefined> = process.e
         `backup uploaded: ${r.name} (${r.bytes} bytes, ${r.tables} tables, ${r.removed} old removed)`,
       );
     } catch (e) {
-      const msg = (e as Error).message.replace(/\w+:\/\/\S+/g, "<url>").slice(0, 200);
-      console.error(`backup failed: ${(e as Error).name}: ${msg}`);
+      console.error(`backup failed: ${sanitizeBackupError(e)}`);
     } finally {
       running = false;
     }

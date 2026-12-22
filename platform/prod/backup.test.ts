@@ -7,9 +7,12 @@ import {
   backupTime,
   backupToStore,
   fetchBackup,
+  isEncryptedBackup,
   listBackups,
+  openBackup,
   pack,
   pgEnv,
+  sanitizeBackupError,
   Sealer,
   unpack,
   verifyRestore,
@@ -122,6 +125,21 @@ describe("upload and retention", () => {
     const got = await fetchBackup(store, new Sealer(PASS), "ursa-20261204-030000");
     expect(new TextDecoder().decode(got.dump)).toBe("PGDMP fictitious day 4");
     expect(got.manifest.counts).toEqual({ tasks: 3, notes: 1 });
+
+    // Local `.enc` copy decrypts offline without touching the remote store.
+    const raw = m.get("backups/ursa-20261204-030000.enc")!;
+    expect(isEncryptedBackup(raw)).toBe(true);
+    expect(isEncryptedBackup(new TextEncoder().encode("not a backup"))).toBe(false);
+    const local = await openBackup(raw, new Sealer(PASS), "ursa-20261204-030000");
+    expect(local.manifest.name).toBe("ursa-20261204-030000");
+    expect(new TextDecoder().decode(local.dump)).toBe("PGDMP fictitious day 4");
+    await expect(openBackup(raw, new Sealer(PASS), "ursa-20261203-030000")).rejects.toThrow(
+      /unexpected backup contents/,
+    );
+
+    expect(
+      sanitizeBackupError(new Error("failed connecting to https://key:secret@r2.example/bucket")),
+    ).toBe("Error: failed connecting to <url>");
   });
 });
 
