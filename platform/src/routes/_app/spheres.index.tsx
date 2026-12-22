@@ -17,6 +17,7 @@ export const Route = createFileRoute("/_app/spheres/")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.prefetchQuery(collectionQuery("spheres")),
+      context.queryClient.prefetchQuery(collectionQuery("projects")),
       context.queryClient.prefetchQuery(collectionQuery("settings")),
     ]),
   component: Spheres,
@@ -24,7 +25,9 @@ export const Route = createFileRoute("/_app/spheres/")({
 
 function Spheres() {
   const { data } = useCollection("spheres");
+  const { data: projectsData } = useCollection("projects");
   const spheres = data ?? [];
+  const projects = projectsData ?? [];
   const sky = useSphereSky(spheres);
   const [edit, setEdit] = useState<SphereEditTarget>(null);
   const [onboard, setOnboard] = useState(false);
@@ -57,8 +60,9 @@ function Spheres() {
       >
         <SphereList
           spheres={spheres}
-          lines={sky.lines}
+          projects={projects}
           onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
+          onEdit={(id) => setEdit({ id })}
           onNew={() => setEdit("new")}
           onOpenOnboard={() => setOnboard(true)}
         />
