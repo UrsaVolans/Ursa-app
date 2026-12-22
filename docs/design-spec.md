@@ -69,6 +69,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Multi-sphere tasks:** in by-sphere mode, shown under the primary sphere with colored dots for additional spheres.
 - **"No sphere" / "No project"** groups remain visible at the bottom even when empty so dragging into a sphere assigns it. Dragging between spheres replaces the sphere; adding a second sphere is done in the sheet.
 - **Empty spheres and projects** remain visible (muted) in groupings.
+- **Landscape (Frosted Light):** Today opens onto one static scene hung on a single waterline: twilight sky with four-point sparks, warm dawn on the right, a treeline on the shore, a lake below it, and umbel stems in front. Stems and trees read as soft shapes behind the panel glass and stay sharp above its edge. Day-summary tiles use smoky glass so light text stays readable over the dawn. The scene stays still while the calendar slides in.
 - **Day boundary at 04:00:** actions before 04:00 count as the previous day; automatic carry-over runs after 04:00.
 
 ### 3.2 Task row

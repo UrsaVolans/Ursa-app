@@ -316,6 +316,8 @@
     calc(var(--wl-cast) * 0.25) 4px 16px rgba(10, 22, 42, 0.22),
     calc(var(--wl-cast) * 0.55) 10px var(--wl-penumbra) rgba(10, 22, 42, 0.18),
     var(--frost-specular-inset);
+  /* Day-summary tiles over the dawn (#555): smoky twilight glass keeps light text readable */
+  --frost-tile-fill-today: linear-gradient(160deg, rgba(48, 72, 106, 0.62), rgba(42, 64, 96, 0.72));
   --frost-tile-soon: rgba(238, 248, 255, 0.06);
   --frost-tile-soon-edge: rgba(238, 248, 255, 0.2);
 
@@ -329,6 +331,7 @@
       rgba(40, 58, 86, 0.78) 100%
     );
   --frost-panel-blur: blur(20px) saturate(1.12);
+  --frost-panel-blur-today: blur(2.5px) saturate(1.12);
   --frost-panel-top-edge: rgba(246, 252, 255, 0.24);
   --frost-panel-edge: rgba(246, 252, 255, 0.16);
   --frost-panel-sh:
@@ -479,10 +482,11 @@
   --art-bear-top: 4px;
   --art-bear-left: 42%;
   --art-bear-w: 124px;
-  --art-horizon: 378px;
-  --art-stems-top: 236px;
-  --art-stems-right: -12px;
-  --art-stems-w: 150px;
+  /* Today landscape (#555): waterline below the safe area, and one art unit (1/390) of the column */
+  --art-horizon: 309px;
+  --art-unit: calc(min(var(--app-width), 100vw) / 390);
+  --art-lake: #2e486a;
+  --art-text-sh: 0 1px 6px rgba(20, 36, 60, 0.6);
   --art-swift-top: -24px;
   --art-swift-right: -18px;
   --art-swift-w: 176px;
@@ -492,7 +496,7 @@
   --art-astrolabe-right: -96px;
   --art-astrolabe-w: 240px;
   --art-treeline: rgba(46, 66, 94, 0.86);
-  --art-stem: rgba(22, 40, 64, 0.52);
+  --art-stem: rgba(22, 40, 64, 0.66);
   --art-engrave: transparent;
   --art-star: transparent;
 

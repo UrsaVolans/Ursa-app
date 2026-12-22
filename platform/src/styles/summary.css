@@ -69,15 +69,18 @@
     left: 0;
     right: 0;
     height: 0;
-    /* clip, not hidden: a scrollport ancestor makes WebKit resample the tile blur while the height changes */
-    overflow: clip;
+    /* clip, not hidden: a scrollport ancestor makes WebKit resample the tile blur while the height changes.
+       Only vertically: clipped at the sides, tile shadows end in dark vertical edges (#555) */
+    overflow-x: visible;
+    overflow-y: clip;
     /* height is driven by the spring */
   }
   [data-slot="summary-inner"] {
     padding-bottom: var(--sp-4);
     /* Opacity stays 1: a value below 1 is a backdrop root and the tile blur flashes while the sheet moves (#387, #486).
        Fits over the sky: clipped to the space above the bottom bar, no inner scroll */
-    overflow: hidden;
+    overflow-x: visible;
+    overflow-y: clip;
   }
   [data-slot="summary-grip"] {
     display: flex;

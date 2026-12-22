@@ -69,7 +69,8 @@ body {
 [data-slot="auth-screen"]::before {
   content: "";
   position: fixed;
-  z-index: -1;
+  /* Under the Today landscape (-2, sky-art.css) and the ambient light layers (-1) */
+  z-index: -3;
   top: 0;
   left: 0;
   width: 100%;

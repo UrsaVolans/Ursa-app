@@ -46,9 +46,9 @@
 }
 [data-art="stems"] {
   --art-src: url("/art/frosted-stems.svg");
-  right: var(--art-stems-right);
-  top: calc(env(safe-area-inset-top) + var(--art-stems-top));
-  width: var(--art-stems-w);
+  right: 0;
+  top: calc(env(safe-area-inset-top) + var(--art-horizon) - 177 * var(--art-unit));
+  width: calc(160 * var(--art-unit));
   aspect-ratio: 160 / 260;
   background: var(--art-stem);
 }
@@ -71,7 +71,46 @@
   aspect-ratio: 335 / 200;
 }
 [data-screen="today"] > [data-art="treeline"] {
-  top: calc(env(safe-area-inset-top) + var(--art-horizon));
+  top: calc(env(safe-area-inset-top) + var(--art-horizon) - 37 * var(--art-unit));
+}
+/* Frosted Light landscape of Today (#555): twilight sky, dawn, sparks and lake in
+   one static image. Everything hangs on the waterline --art-horizon, in art units (1/390 of the
+   column): in the image it is 487 units from the top, and the treeline and stems use the same line.
+   Its own layer below Window Light and Cloud Shadow, so they still fall on it. */
+[data-slot="landscape"] {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  margin-inline: auto;
+  width: min(var(--app-width), 100%);
+  background: url("/art/frosted-landscape.webp") 0
+    calc(env(safe-area-inset-top) + var(--art-horizon) - 487 * var(--art-unit)) / 100% auto
+    no-repeat var(--art-lake);
+  pointer-events: none;
+}
+[data-skin="atlas"] [data-slot="landscape"] {
+  display: none;
+}
+/* Wider than the phone column: soft sides instead of a visible edge */
+@media (min-width: 37.5em) {
+  [data-slot="landscape"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
+}
+/* The summary date sits on the brightest part of the dawn */
+:root:not([data-skin="atlas"]) [data-slot="today-screen"] [data-slot="sum-head"] small {
+  color: var(--frost-on-sky-ink);
+  text-shadow: var(--art-text-sh);
+}
+:root:not([data-skin="atlas"]) [data-slot="today-screen"] [data-slot="sum-tile"] {
+  background: var(--frost-tile-fill-today);
+}
+/* Lighter blur than on other screens: the stems stay readable as soft shapes behind the glass */
+:root:not([data-skin="atlas"]) [data-slot="today-screen"] > [data-slot="panel"] {
+  -webkit-backdrop-filter: var(--frost-panel-blur-today);
+  backdrop-filter: var(--frost-panel-blur-today);
 }
 
 /* Projects */
@@ -107,7 +146,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  [data-slot="sky-art"] {
+  [data-slot="sky-art"],
+  [data-slot="landscape"] {
     display: none;
   }
 }
