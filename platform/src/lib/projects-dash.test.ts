@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
   ATTENTION_QUIET_DAYS,
+  awaitingReasons,
   goalsShare,
   projectsDash,
   type DashInput,
   type DashProject,
+  yearBeads,
+  yearCounts,
 } from "./projects-dash";
 
 const TODAY = "2026-12-16";
@@ -152,7 +155,7 @@ describe("projects dashboard", () => {
     expect(dash.awaiting).toEqual([]);
   });
 
-  test("year summary counts statuses and hours, and past years become a review", () => {
+  test("year summary counts statuses and hours of the selected year", () => {
     const minutesByTask = new Map([
       ["a", 90],
       ["b", 30],
@@ -176,10 +179,7 @@ describe("projects dashboard", () => {
     );
     expect(now.year).toMatchObject({
       year: 2026,
-      review: false,
       minutes: 120,
-      completed: 1,
-      monthsFilled: 12,
       counts: { active: 1, frozen: 1, done: 1, closed: 0, cancelled: 0 },
     });
 
@@ -195,35 +195,27 @@ describe("projects dashboard", () => {
       }),
     );
     expect(past.year).toMatchObject({
-      review: true,
       minutes: 500,
-      completed: 1,
-      monthsFilled: 12,
       counts: { active: 0, frozen: 0, done: 1, closed: 1, cancelled: 0 },
     });
   });
+});
 
-  test("motion lines follow milestone order and mark a missing next step", () => {
-    const dash = projectsDash(
-      base({
-        projects: [
-          project({ id: "b", title: "Beta", deadline: "2026-12-30", nextTaskId: "t" }),
-          project({ id: "a", title: "Alpha", deadline: "2026-12-20" }),
-          project({ id: "z", title: "Undated", status: "frozen" }),
-        ],
-        tasks: [{ id: "t", projectId: "b", status: "open" }],
-        milestones: [
-          { id: "2", projectId: "a", order: 2, achieved: null },
-          { id: "1", projectId: "a", order: 1, achieved: "2026-12-01" },
-        ],
-      }),
-    );
-    expect(dash.motion.map((p) => p.id)).toEqual(["a", "b"]);
-    expect(dash.motion[0]).toMatchObject({
-      stages: [true, false],
-      missingNext: true,
-    });
-    expect(dash.motion[1]?.missingNext).toBe(false);
+describe("summary captions (#565)", () => {
+  test("reasons count both causes and leave out an absent one", () => {
+    const row = { id: "a", title: "A" };
+    expect(awaitingReasons([{ ...row, missingNext: true, quietFor: 2 }])).toBe("1 no next step");
+    expect(
+      awaitingReasons([
+        { ...row, missingNext: true, quietFor: 20 },
+        { ...row, missingNext: false, quietFor: null },
+      ]),
+    ).toBe("1 no next step · 2 quiet >14 d");
+  });
+  test("year line names only statuses that are present, with a bead per project", () => {
+    const counts = { active: 2, frozen: 0, done: 1, closed: 0, cancelled: 0 };
+    expect(yearCounts(counts)).toBe("2 active · 1 done");
+    expect(yearBeads(counts)).toEqual(["active", "active", "done"]);
   });
 });
 

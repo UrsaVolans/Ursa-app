@@ -225,7 +225,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   background: var(--frost-on-sky-ink);
 }
 
-/* Year and month strips (Projects), sphere and habit subtitles over the sky */
+/* Year strip (Diary, sphere screen), sphere and habit subtitles over the sky */
 [data-slot="sky"] [data-slot="yrs"] button {
   color: var(--frost-on-sky-ink2);
 }
@@ -234,22 +234,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 }
 [data-slot="sky"] [data-slot="yrs"] .daybar {
   background: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="months"] {
-  background: var(--frost-on-sky);
-  border-color: var(--frost-on-sky-edge);
-  box-shadow: var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
-  backdrop-filter: var(--frost-sky-ctrl-blur);
-}
-[data-slot="sky"] [data-slot="months"] .mfill {
-  background: var(--months-fill);
-}
-[data-slot="sky"] [data-slot="months"] span {
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sky"] [data-slot="months"] span.cur {
-  color: var(--frost-on-sky-ink);
 }
 [data-slot="sky"] :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
   color: var(--frost-on-sky-ink2);
@@ -788,7 +772,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     .glass-pop
   ),
   [data-slot="sky"] [data-slot="round"],
-  [data-slot="sky"] [data-slot="months"],
   [data-slot="sphere-horizon"] [data-slot="segmented"] {
     background: var(--frost-fallback-chrome);
   }
@@ -818,7 +801,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     .glass-pop
   ),
   [data-slot="sky"] [data-slot="round"],
-  [data-slot="sky"] [data-slot="months"],
   [data-slot="sphere-horizon"] [data-slot="segmented"] {
     background: var(--frost-fallback-chrome);
     -webkit-backdrop-filter: none;

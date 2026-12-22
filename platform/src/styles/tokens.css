@@ -435,7 +435,6 @@
   --pcover-h: 120px;
   --pjcover-h: 180px;
   --pic-badge: 22px;
-  --months-fill: rgba(238, 248, 255, 0.22);
   --months-line: 1.45;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
@@ -474,7 +473,7 @@
   --art-swift-top: -24px;
   --art-swift-right: -18px;
   --art-swift-w: 176px;
-  --art-projects-horizon: 164px;
+  --art-projects-horizon: 132px;
   --art-spheres-horizon: 180px;
   --art-astrolabe-top: -64px;
   --art-astrolabe-right: -96px;
@@ -550,13 +549,22 @@
   );
 
   /* Projects goals gauge (#540): Ice-Light Halo with a spark at the arc tip */
-  --gauge-size: 92px;
+  --gauge-size: 102px;
   --gauge-track: rgba(226, 242, 255, 0.16);
-  --gauge-arc: rgba(246, 251, 255, 0.94);
-  --gauge-arc-shadow: 0 0 3px rgba(216, 242, 255, 0.7);
-  --gauge-glow: 0 0 6px rgba(216, 242, 255, 0.6);
+  --gauge-arc: #9ceee2;
+  --gauge-spark: #f7fbff;
+  --gauge-arc-shadow: 0 0 3px rgba(156, 238, 226, 0.6);
+  --gauge-glow: 0 0 6px rgba(156, 238, 226, 0.5);
   --gauge-engrave: rgba(226, 242, 255, 0.5);
   --gauge-routine: rgba(226, 242, 255, 0.34);
+  --pd-done: #b8ecc8;
+  --pd-split: linear-gradient(
+    transparent,
+    rgba(236, 248, 255, 0.26) 22%,
+    rgba(236, 248, 255, 0.26) 78%,
+    transparent
+  );
+  --ledger-filter: rgba(255, 208, 171, 0.24);
 
   /* Spheres Stars and list (#543): light veil along smooth curves, neutral selection ring */
   --veil-w: 12px;
@@ -604,6 +612,12 @@
   --sum-mark-shape: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
   --sum-more: #dfd0b4;
   --sum-hairline: linear-gradient(rgba(236, 215, 180, 0.2), rgba(236, 215, 180, 0.2));
+  --gauge-size: 158px;
+  --gauge-spark: #faf0e0;
+  /* Quiet choice (years, time window): engraved frame with a filled cell */
+  --quiet-bg: rgba(20, 34, 50, 0.83);
+  --quiet-on: #263b50;
+  --quiet-line: rgba(230, 204, 157, 0.26);
   --gauge-track: rgba(231, 193, 133, 0.18);
   --gauge-arc: #f2cd8c;
   --gauge-arc-shadow: 0 0 0 transparent;

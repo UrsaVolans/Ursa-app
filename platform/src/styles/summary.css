@@ -156,47 +156,10 @@
     font-weight: 400;
     color: var(--ink3);
   }
-  [data-slot="sum-tile"] > span,
-  [data-slot="sum-kpi"] span {
+  [data-slot="sum-tile"] > span {
     display: block;
     font-size: var(--fs-tiny);
     color: var(--ink3);
-  }
-  [data-slot="sum-kpi"] {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-5);
-  }
-  [data-slot="sum-ring"] {
-    flex: none;
-    width: var(--btn-l);
-    height: var(--btn-l);
-    transform: rotate(-90deg);
-  }
-  [data-slot="sum-ring"] circle {
-    fill: none;
-    stroke-width: var(--sp-2);
-    stroke: var(--frost-track);
-  }
-  [data-slot="sum-ring"] circle + circle {
-    stroke: var(--sel-strong);
-    stroke-linecap: round;
-  }
-  /* Inline legend (Projects pull-down, #465); restored after #538 removed it with the Today time bar */
-  [data-slot="sum-legend"] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2) var(--sp-6);
-    font-size: var(--fs-small);
-    color: var(--ink2);
-  }
-  [data-slot="sum-legend"] span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-3);
-  }
-  [data-slot="sum-legend"] b {
-    font-size: var(--fs-small);
   }
 }
 

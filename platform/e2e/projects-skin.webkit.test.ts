@@ -55,13 +55,14 @@ test("Frosted Light shows the treeline on Projects", async () => {
   expect(Math.abs(at.gap)).toBeLessThan(1);
 });
 
-test("the goals tile shows totals beside the Halo", async () => {
+test("the summary shows totals beside the Halo, without tiles (#565)", async () => {
   await page.getByRole("button", { name: copy.projects.showSummary }).click({ force: true });
   const gauge = page.locator('[data-slot="goals-gauge"]');
   await gauge.waitFor();
   expect(await gauge.getAttribute("aria-label")).toMatch(/on goals$|^No time/);
   expect(await page.locator('[data-slot="pd-totals"] b').count()).toBe(2);
-  expect(await shown('[data-slot="goals-gauge"] > g', "gauge")).toEqual(["halo"]);
+  expect(await shown('[data-slot="goals-gauge"] > svg', "gauge")).toEqual(["halo"]);
+  expect(await page.locator('[data-slot="projects-dash"] [data-slot="sum-tile"]').count()).toBe(0);
 });
 
 test("Celestial Atlas shows the swift and the Sextant instead", async () => {
@@ -74,10 +75,9 @@ test("Celestial Atlas shows the swift and the Sextant instead", async () => {
   ]);
   await page.getByRole("button", { name: copy.projects.showSummary }).click({ force: true });
   await page.locator('[data-slot="goals-gauge"]').waitFor();
-  expect(await shown('[data-slot="goals-gauge"] > g', "gauge")).toEqual(["sextant"]);
-  // Deadline and attention become ruled ledger rows: no frosted tile, small-caps labels (#551)
-  const row = page.locator('[data-slot="sum-tile"][data-k="deadline"]');
-  expect(await row.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  expect(await shown('[data-slot="goals-gauge"] > svg', "gauge")).toEqual(["sextant"]);
+  // Deadline and attention are ruled ledger rows with small-caps labels (#551)
+  const row = page.locator('[data-slot="pd-row"][data-k="deadline"]');
   expect(await row.locator("h3").evaluate((el) => getComputedStyle(el).textTransform)).toBe(
     "uppercase",
   );

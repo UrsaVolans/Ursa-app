@@ -51,17 +51,6 @@ describe("on-device variants", () => {
     }
   });
 
-  test("dashboard layout defaults to structured; calm persists on device", () => {
-    const s = memStore();
-    expect(readVariant("dashboard", s)).toBe("structured");
-    expect(parseVariant("dashboard", "nope")).toBe("structured");
-    writeVariant("dashboard", "calm", s);
-    expect(s.m.get(VARIANTS.dashboard.key)).toBe("calm");
-    expect(readVariant("dashboard", s)).toBe("calm");
-    writeVariant("dashboard", "structured", s);
-    expect(s.m.has(VARIANTS.dashboard.key)).toBe(false);
-  });
-
   test("project cards default to legacy style; compact persists on device", () => {
     const s = memStore();
     expect(readVariant("projectCards", s)).toBe("default");

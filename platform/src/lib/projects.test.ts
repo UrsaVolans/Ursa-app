@@ -8,7 +8,6 @@ import {
   isEndedStatus,
   lighten,
   liveProjects,
-  monthClass,
   mute,
   okCover,
   pastelGradient,
@@ -19,8 +18,8 @@ import {
   projectStats,
   projectTaskBuckets,
   projectYear,
+  projectYears,
   toggleProjectStatus,
-  yearProgressFrac,
 } from "./projects";
 
 describe("projects: cover and color", () => {
@@ -46,21 +45,10 @@ describe("projects: year and months", () => {
     expect(projectYear({ year: 2024 }, cy)).toBe(2024);
   });
 
-  test("year progress: past / future / current", () => {
-    const mid = new Date("2026-07-02T12:00:00+03:00");
-    expect(yearProgressFrac(2025, mid)).toBe(1);
-    expect(yearProgressFrac(2027, mid)).toBe(0);
-    const frac = yearProgressFrac(2026, mid);
-    expect(frac).toBeGreaterThan(0.4);
-    expect(frac).toBeLessThan(0.7);
-  });
-
-  test("month cell class", () => {
-    const mid = new Date("2026-07-02T12:00:00+03:00");
-    expect(monthClass(6, 2026, mid)).toBe("cur");
-    expect(monthClass(8, 2026, mid)).toBe("fut");
-    expect(monthClass(0, 2026, mid)).toBe("");
-    expect(monthClass(0, 2027, mid)).toBe("fut");
+  test("years: this year with neighbours, stretched to projects and the selection", () => {
+    expect(projectYears([], 2026, 2026)).toEqual([2025, 2026, 2027]);
+    expect(projectYears([2023, 2026], 2026, 2026)).toEqual([2023, 2024, 2025, 2026, 2027]);
+    expect(projectYears([], 2029, 2026)).toEqual([2025, 2026, 2027, 2028, 2029]);
   });
 });
 

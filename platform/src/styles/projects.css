@@ -1,5 +1,5 @@
-/* Projects (P5.8) — matches the prototype (.yrs, .months, .pcard, sheet) and project-links.css.
-   Year strip: bordered with overflow, exactly 5 years inside (#89). Month row height is fixed (#77). */
+/* Projects (P5.8) — matches the prototype (.yrs, .pcard, sheet) and project-links.css.
+   Year strip: bordered with overflow, exactly 5 years inside (#89). */
 @layer components {
   /* Like .yrs in the prototype: full column width (−sp-8), clipped at padding edge (#89, #258). */
   [data-slot="yrs-frame"] {
@@ -48,44 +48,6 @@
   }
   [data-slot="yrs"] button.dpulse {
     animation: daypop var(--daypop-ms) var(--ease);
-  }
-
-  /* Fixed height for the months row — bold current month does not shift the block (#77) */
-  [data-slot="months"] {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: center;
-    min-height: calc(var(--sp-4) * 2 + var(--fs-tiny) * var(--months-line));
-    padding: var(--sp-4) var(--sp-1);
-    border-radius: var(--r-s);
-    background: var(--card);
-    border: 1px solid var(--edge);
-    overflow: hidden;
-    margin: var(--sp-1) 0 var(--sp-7);
-  }
-  [data-slot="months"] .mfill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    background: var(--months-fill);
-    transition: width 0.4s var(--ease);
-  }
-  [data-slot="months"] span {
-    position: relative;
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    line-height: var(--months-line);
-    text-align: center;
-    color: var(--ink2);
-  }
-  [data-slot="months"] span.cur {
-    color: var(--ink);
-    font-weight: 700;
-  }
-  [data-slot="months"] span.fut {
-    color: var(--ink3);
   }
 
   [data-slot="plist"] {

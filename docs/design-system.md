@@ -40,8 +40,8 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
 | `text-display` | `--fs-display` | 44 | the large day-total number |
-| `text-hero` | `--fs-hero` | 38 | the day title on Today |
-| `text-title` | `--fs-title` | 24 | screen title (Projects, Spheres, Menu) |
+| `text-hero` | `--fs-hero` | 38 | the title of Today and Projects |
+| `text-title` | `--fs-title` | 24 | screen title (Spheres, Menu) |
 | `text-h2` | `--fs-h2` | 18 | sheet and dialog titles, years, project screen title |
 | `text-h3` | `--fs-h3` | 16 | project card titles, section card titles |
 | `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
