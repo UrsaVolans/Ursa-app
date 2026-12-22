@@ -1,9 +1,15 @@
 /* Today visual layer of the Wave 1 themes (#538): header, grouping row, day strip, Timeline "Now" marker and the
    day-summary time dial. Studies 210 (Atlas) and 223–224 (Frosted). Sky artwork: sky-art.css. */
-/* ── Day strip: weekday letter above the number, no plates; a ring marks today ── */
+/* ── Day strip: weekday letter above a compact number ring (#538, #575) ── */
 [data-slot="sky"] [data-slot="days"] .day {
   flex-direction: column-reverse;
   gap: var(--sp-2);
+}
+[data-slot="sky"] [data-slot="days"] .day:not(.has-photo) {
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 [data-slot="sky"] [data-slot="days"] .day small {
   color: var(--frost-on-sky-ink2);
@@ -14,18 +20,21 @@
   font-family: var(--font-num);
   font-variant-numeric: lining-nums tabular-nums;
 }
-[data-slot="sky"] [data-slot="days"] .day.past:not(.has-photo) {
-  background: transparent;
-  box-shadow: none;
+[data-slot="sky"] [data-slot="days"] .day:not(.has-photo) b {
+  display: grid;
+  place-items: center;
+  width: var(--strip-circle);
+  height: var(--strip-circle);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-ui);
+  color: var(--frost-on-sky-ink);
 }
-[data-slot="sky"] [data-slot="days"] .day.today:not(.has-photo) {
+[data-slot="sky"] [data-slot="days"] .day.today:not(.has-photo) b {
   background: var(--strip-today-fill);
   box-shadow: var(--strip-today-ring);
-}
-[data-slot="sky"] [data-slot="days"] .day.today:not(.has-photo) :is(b, small) {
   color: var(--strip-today-ink);
 }
-[data-slot="sky"] [data-slot="days"] .day.sel:not(.today):not(.has-photo) {
+[data-slot="sky"] [data-slot="days"] .day.sel:not(.today):not(.has-photo) b {
   box-shadow: var(--strip-sel-ring);
 }
 /* Plan dot sits under the number, as in the prototypes */
