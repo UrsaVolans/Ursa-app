@@ -91,3 +91,39 @@ test("a month shows one mark per day; the handle brings the list back", async ()
   expect(await page.locator('[data-slot="sphere-chevron"]').count()).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 }, 30_000);
+
+test("tapping the handle during the first-run peek wait keeps the sheet open (#561)", async () => {
+  const cases = [
+    { path: "/spheres", key: "lifeapp.spheresHint", box: '[data-slot="dash-box"]' },
+    { path: "/projects", key: "lifeapp.projectsHint", box: '[data-slot="dash-box"]' },
+    { path: "/", key: "lifeapp.summaryHint", box: '[data-slot="summary-box"]' },
+  ] as const;
+
+  for (const c of cases) {
+    await page.evaluate((k) => {
+      localStorage.removeItem(k);
+      localStorage.removeItem("lifeapp.summaryOpen");
+    }, c.key);
+    await page.goto(BASE + c.path);
+    await page.waitForLoadState("networkidle");
+    // Wait until the peek hint has opened and is sitting in its 250 ms pause (~60 px)
+    await page.waitForFunction(
+      (sel) => {
+        const el = document.querySelector(sel);
+        return !!el && el.getBoundingClientRect().height >= 55;
+      },
+      c.box,
+      { timeout: 5000 },
+    );
+    await page.waitForTimeout(60);
+    await page.locator('[data-slot="summary-grip"]').click();
+    // Wait past the 250 ms hint pause + close spring: the sheet must remain open
+    await page.waitForTimeout(500);
+    expect(await page.locator('[data-slot="summary-grip"]').getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+    const height = await page.locator(c.box).evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeGreaterThan(100);
+  }
+  expect(errors).toEqual([]);
+}, 30_000);
