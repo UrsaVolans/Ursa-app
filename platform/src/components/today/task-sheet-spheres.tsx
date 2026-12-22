@@ -57,8 +57,8 @@ export function SpheresBlock({
               data-slot="chip"
               aria-pressed={on}
               className={cn(
-                "flex min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                on && "bg-sel text-sel-ink",
+                "flex min-h-btn-m items-center gap-sp-4 rounded-pill border border-transparent bg-gray-soft px-sp-7 text-ui font-semibold",
+                on && "border-chip-on-edge bg-chip-on-bg text-chip-on-ink",
               )}
               onClick={() => onToggle(id)}
             >
@@ -122,8 +122,8 @@ export function ProjectBlock({
               data-slot="chip"
               aria-pressed={!!project}
               className={cn(
-                "flex max-w-full min-h-btn-m items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                project && "bg-sel text-sel-ink",
+                "flex max-w-full min-h-btn-m items-center gap-sp-4 rounded-pill border border-transparent bg-gray-soft px-sp-7 text-ui font-semibold",
+                project && "border-chip-on-edge bg-chip-on-bg text-chip-on-ink",
               )}
             >
               <Icon name="navProjects" size={20} />

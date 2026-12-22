@@ -4,7 +4,7 @@ import { type ComponentProps, forwardRef } from "react";
 import { cn } from "~/lib/utils";
 
 const field =
-  "mb-sp-3 w-full rounded-md border border-field-edge bg-gray-soft p-sp-7 text-input text-ink placeholder:text-ink3 focus:bg-field-focus focus:outline-2 focus:outline-accent";
+  "mb-sp-3 w-full rounded-md border border-field-edge bg-gray-soft p-sp-7 text-input text-ink placeholder:text-ink3 focus:border-accent focus:bg-field-focus focus:outline-none";
 
 export const Input = forwardRef<HTMLInputElement, ComponentProps<"input">>(function Input(
   { className, ...props },
@@ -19,7 +19,7 @@ export function Textarea({ className, rows = 2, ...props }: ComponentProps<"text
     <textarea
       data-slot="textarea"
       rows={rows}
-      className={cn(field, "min-h-btn-l resize-y leading-[1.4]", className)}
+      className={cn(field, "min-h-btn-l resize-none leading-[1.4]", className)}
       {...props}
     />
   );

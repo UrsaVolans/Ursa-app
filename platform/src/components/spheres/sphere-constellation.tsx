@@ -168,6 +168,11 @@ export function Constellation({
     <div data-slot="stars" data-settled={settled ? "" : undefined}>
       <svg viewBox={VIEW} role="group" aria-label="Sphere constellation">
         <defs>
+          <radialGradient id={`${uid}-disc`}>
+            <stop data-slot="disc-stop" offset="0%" />
+            <stop data-slot="disc-stop" offset="58%" stopOpacity="0.45" />
+            <stop data-slot="disc-stop" offset="100%" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id={`${uid}-fill`} cx="44%" cy="38%" r="68%">
             <stop data-slot="veil-stop" data-n="1" offset="0%" />
             <stop data-slot="veil-stop" data-n="2" offset="56%" />
@@ -184,7 +189,13 @@ export function Constellation({
           </radialGradient>
         </defs>
         <g aria-hidden="true">
-          <circle data-slot="star-disc" cx={STAR_CENTER} cy={STAR_CENTER} r={STAR_RADIUS + 6} />
+          <circle
+            data-slot="star-disc"
+            cx={STAR_CENTER}
+            cy={STAR_CENTER}
+            r={STAR_RADIUS + 18}
+            fill={`url(#${uid}-disc)`}
+          />
           {[34, 66, STAR_RADIUS].map((r) => (
             <circle
               key={r}

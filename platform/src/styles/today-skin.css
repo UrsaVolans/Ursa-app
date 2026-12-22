@@ -43,6 +43,11 @@
   bottom: calc(-1 * var(--sp-2));
   background: var(--strip-dot);
 }
+/* Wave 1 day strip marks today and selection on the circle itself; hide the legacy underline bar
+   visually while keeping its transform animation intact for strip motion. */
+[data-slot="sky"] [data-slot="days"] .daybar {
+  opacity: 0;
+}
 
 /* ── Timeline "Now ✦": warm star and label in both themes ── */
 [data-slot="tl-now-star"],

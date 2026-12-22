@@ -135,9 +135,9 @@
   color: var(--ink2);
 }
 [data-slot="daystate-moods"] button[aria-pressed="true"] {
-  border-color: var(--sel-strong);
-  background: var(--sel);
-  color: var(--sel-ink);
+  border-color: var(--chip-on-edge);
+  background: var(--chip-on-bg);
+  color: var(--chip-on-ink);
   font-weight: 600;
 }
 [data-slot="daystate-energy"] {

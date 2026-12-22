@@ -120,7 +120,7 @@ export function MenuScreen() {
   return (
     <section aria-label="Menu">
       <div data-slot="sky">
-        <div data-slot="top">
+        <div data-slot="top" data-hero="">
           <h1>Menu</h1>
           <Round aria-label="Settings" onClick={() => setSettingsOpen(true)}>
             <Icon name="settings" size={22} />

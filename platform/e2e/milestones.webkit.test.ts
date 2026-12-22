@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { signIn, tokenColor } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PROJECT = "Fictitious milestones project";
@@ -258,19 +258,10 @@ test("timeline card, achievement toggle, and settings persistence", async () => 
 
   const tickMetrics = await completedTick.boundingBox();
   expect(tickMetrics).toBeTruthy();
-  expect(tickMetrics!.height).toBe(22);
+  expect(tickMetrics!.height).toBe(6);
   expect(await card.textContent()).toMatch(copy.projects.milestones.longMonthPattern);
-  const completedColor = await completedTick.evaluate((el) => {
-    const expected = document.createElement("div");
-    expected.style.backgroundColor = (el as HTMLElement).style.getPropertyValue(
-      "--milestone-color",
-    );
-    document.body.append(expected);
-    const color = getComputedStyle(expected).backgroundColor;
-    expected.remove();
-    return { actual: getComputedStyle(el).backgroundColor, expected: color };
-  });
-  expect(completedColor.actual).toBe(completedColor.expected);
+  const completedColor = await completedTick.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(completedColor).toBe(await tokenColor(page, "--accent"));
 
   await card.getByRole("button", { name: copy.projects.milestones.unmarkAchieved }).click();
   await section

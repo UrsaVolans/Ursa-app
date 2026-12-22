@@ -70,6 +70,9 @@
 :root:not([data-skin="atlas"]) [data-slot="sphere-hairline"] {
   filter: drop-shadow(0 0 var(--sp-2) var(--star-halo));
 }
+:root:not([data-skin="atlas"]) [data-slot="sphere-hairline"] i {
+  opacity: 0.78;
+}
 
 /* ── Handle: the caption names what the pull opens, in the words of the theme ── */
 [data-slot="summary-grip-label"] em {
@@ -281,6 +284,10 @@
   border-top: 1px solid transparent;
   border-image: var(--modes-hairline) 1;
 }
+:root:not([data-skin="atlas"]) [data-slot="star-detail"] h2 {
+  font-size: var(--fs-h2);
+  font-weight: 400;
+}
 [data-skin="atlas"] [data-slot="star-detail"] {
   padding: var(--sp-6) var(--sp-7) var(--sp-7);
   border: 1px solid var(--quiet-line);
@@ -387,8 +394,8 @@
   ) {
   display: none;
 }
-[data-slot="star-disc"] {
-  fill: var(--veil-disc);
+[data-slot="disc-stop"] {
+  stop-color: var(--veil-disc);
 }
 [data-slot="veil-stop"] {
   stop-color: var(--veil-fill-1);
@@ -430,7 +437,7 @@
   fill: var(--white);
 }
 [data-slot="star-core"] {
-  fill: var(--c);
+  fill: var(--white);
 }
 @keyframes star-breathe {
   0%,
@@ -499,6 +506,9 @@
   );
   box-shadow: none;
   color: color-mix(in srgb, var(--glow-c) 35%, white);
+}
+:root:not([data-skin="atlas"]) [data-sphere-card] b {
+  font-weight: 500;
 }
 :root:not([data-skin="atlas"]) [data-sphere-card] [data-slot="glow"] > * {
   filter: drop-shadow(0 0 var(--sp-2) var(--glow-c));

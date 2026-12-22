@@ -73,7 +73,7 @@ export function DayCircle({
         </span>
       ) : null}
       <b>{dayNum(day)}</b>
-      {showWeekday ? <small>{WEEKDAYS_SHORT[weekday(day)]}</small> : null}
+      {showWeekday ? <small>{WEEKDAYS_SHORT[weekday(day)]![0]}</small> : null}
     </button>
   );
 }

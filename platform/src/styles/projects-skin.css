@@ -73,5 +73,28 @@
 [data-skin="atlas"] [data-slot="prow-icon"] {
   background: color-mix(in srgb, var(--p-c) 12%, var(--seal-paper));
   border: 1px solid color-mix(in srgb, var(--p-c) 42%, var(--quiet-line));
+  box-shadow: none;
   color: color-mix(in srgb, var(--p-c) 50%, var(--ink));
+}
+
+/* Wave 1 Frosted Light project detail (#577): calm frosted no-cover header and sleek mint stage bar */
+:root:not([data-skin="atlas"]) [data-slot="pjcover"].nocover {
+  background-image: var(--pjcover-frosted-bg) !important;
+  border: 1px solid var(--frost-ctrl-edge);
+  box-shadow: var(--frost-specular-inset);
+  color: var(--ink);
+}
+:root:not([data-skin="atlas"]) [data-slot="pjcover"].nocover .ppill {
+  background: var(--frost-ctrl-fill);
+  color: var(--ink);
+}
+:root:not([data-skin="atlas"]) [data-slot="milestone-tick"] {
+  height: var(--milestone-h);
+  border-color: transparent;
+  border-radius: var(--r-pill);
+  background: var(--frost-track);
+}
+:root:not([data-skin="atlas"]) [data-slot="milestone-tick"][aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: var(--gauge-glow);
 }

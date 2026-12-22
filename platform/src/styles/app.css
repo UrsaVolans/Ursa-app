@@ -169,6 +169,10 @@
   --color-scrim: var(--scrim);
   --color-photo-scrim: var(--photo-scrim);
   --color-seg-on: var(--seg-on);
+  --color-seg-ink: var(--seg-ink);
+  --color-chip-on-bg: var(--chip-on-bg);
+  --color-chip-on-edge: var(--chip-on-edge);
+  --color-chip-on-ink: var(--chip-on-ink);
 
   /* Names expected by shadcn/ui components (P3.1) — mapped to our colors.
      There is intentionally no "input" color: text-input is the input font size (16 px);

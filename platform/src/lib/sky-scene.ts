@@ -45,9 +45,8 @@ export const SCENES = {
     aurora: { x: 288, y: 58, wave: 22, reach: 130, power: 0.54, tall: 130 },
     path: { x: 206, spread: 16 },
     plants: [
-      { x: 378, y: 204, h: 210, tint: "far", size: 0.7, sway: 4, delay: 0.32 },
-      { x: 370, y: 264, h: 200, tint: "near", size: 0.8, sway: 6, delay: 0 },
-      { x: 380, y: 196, h: 270, tint: "front", size: 0.6, sway: 0, delay: 0 },
+      { x: 378, y: 306, h: 170, tint: "far", size: 0.65, sway: 4, delay: 0.32 },
+      { x: 372, y: 356, h: 185, tint: "far", size: 0.72, sway: 5, delay: 0 },
     ],
     motes: false,
   },

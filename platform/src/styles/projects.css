@@ -110,7 +110,7 @@
     place-items: center;
     width: 100%;
     height: 100%;
-    background: color-mix(in srgb, var(--p-c) 18%, var(--pfocus-plate-bg));
+    background: color-mix(in srgb, var(--p-c) 8%, var(--pfocus-plate-bg));
     color: color-mix(in srgb, var(--p-c) 38%, white);
   }
   [data-slot="pfocus-star"] {
@@ -210,7 +210,8 @@
     width: var(--prow-icon);
     height: var(--prow-icon);
     border-radius: var(--prow-icon-r);
-    background: color-mix(in srgb, var(--p-c) 20%, var(--card));
+    background: color-mix(in srgb, var(--p-c) 14%, var(--frost-ctrl-fill));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-c) 26%, var(--frost-ctrl-edge));
     color: color-mix(in srgb, var(--p-c) 45%, white);
   }
   [data-slot="prow-mid"] {
@@ -393,8 +394,9 @@
     text-decoration: none;
   }
   [data-slot="chip"][aria-pressed="true"] {
-    background: var(--sel);
-    color: var(--sel-ink);
+    background: var(--chip-on-bg);
+    color: var(--chip-on-ink);
+    box-shadow: inset 0 0 0 1px var(--chip-on-edge);
   }
   [data-slot="chip"] i {
     width: var(--sp-5);
@@ -718,10 +720,10 @@
   }
   [data-slot="pjstats"] div {
     background: var(--card);
-    border: 1px solid var(--edge);
+    border: 1px solid var(--stat-card-edge);
     border-radius: var(--r-m);
     padding: var(--sp-5) var(--sp-6);
-    box-shadow: var(--sh);
+    box-shadow: var(--frost-specular-inset);
   }
   [data-slot="pjstats"] small {
     display: block;
@@ -892,7 +894,14 @@
     gap: var(--sp-2);
   }
   [data-slot="milestone-tick"] {
+    position: relative;
+    height: var(--milestone-h);
     border-width: 1px;
+  }
+  [data-slot="milestone-tick"]::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--sp-5)) 0;
   }
   [data-slot="milestone-card"] {
     position: absolute;
