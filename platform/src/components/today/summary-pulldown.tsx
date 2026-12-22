@@ -74,7 +74,17 @@ export function SummaryPulldown({
   const full = useRef(false);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
+  const hintCancelled = useRef(false);
+  const hintTimer = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
+
+  const cancelHint = useCallback(() => {
+    hintCancelled.current = true;
+    if (hintTimer.current != null) {
+      window.clearTimeout(hintTimer.current);
+      hintTimer.current = null;
+    }
+  }, []);
 
   const max = () => innerRef.current?.offsetHeight ?? 0;
 
@@ -200,9 +210,11 @@ export function SummaryPulldown({
     } catch {
       seen = true;
     }
-    if (seen) return;
+    if (seen || hintCancelled.current) return;
     // Mark as seen only when hint actually plays (effects run twice in dev StrictMode)
     const t = window.setTimeout(async () => {
+      hintTimer.current = null;
+      if (hintCancelled.current) return;
       try {
         localStorage.setItem(HINT_KEY, "1");
       } catch {
@@ -210,16 +222,28 @@ export function SummaryPulldown({
       }
       toast("Pull the bar down for the day summary");
       // Skip peek if screen slid away (month calendar open), or summary is already open/dragging
-      const busy = () => !!drag.current || yRef.current > 0;
+      const busy = () => hintCancelled.current || !!drag.current || yRef.current > 0;
       if (reduced() || busy() || panelRef.current?.closest("[data-cal]")) return;
       const peek =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--btn-xl")) || 0;
       await springTo(peek, 700, 260, false);
-      if (drag.current) return;
-      await new Promise((r) => setTimeout(r, 250));
-      if (!drag.current) await springTo(0, 0, 260, false);
+      if (hintCancelled.current || drag.current) return;
+      await new Promise<void>((r) => {
+        hintTimer.current = window.setTimeout(() => {
+          hintTimer.current = null;
+          r();
+        }, 250);
+      });
+      if (!hintCancelled.current && !drag.current) await springTo(0, 0, 260, false);
     }, 900);
-    return () => window.clearTimeout(t);
+    hintTimer.current = t;
+    return () => {
+      window.clearTimeout(t);
+      if (hintTimer.current != null) {
+        window.clearTimeout(hintTimer.current);
+        hintTimer.current = null;
+      }
+    };
   }, [springTo]);
 
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
@@ -261,6 +285,7 @@ export function SummaryPulldown({
         const claim = pullClaim(t.clientX - g.x, t.clientY - g.y, g.start, MOVE_PX);
         if (claim === "wait") return;
         if (claim === "pass") return finish();
+        cancelHint();
         cancelAnimationFrame(anim.current);
         // Measure dy from the claim point to avoid jumping on initial threshold pixels
         g.d = {
@@ -306,10 +331,11 @@ export function SummaryPulldown({
       document.removeEventListener("touchcancel", end, { capture: true });
       panel.removeEventListener("touchstart", start);
     };
-  }, [follow, release]);
+  }, [cancelHint, follow, release]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
+    cancelHint();
     cancelAnimationFrame(anim.current);
     drag.current = {
       startY: e.clientY,
@@ -337,6 +363,7 @@ export function SummaryPulldown({
   };
 
   const toggle = () => {
+    cancelHint();
     if (suppressClick.current) {
       suppressClick.current = false;
       return;
@@ -376,9 +403,11 @@ export function SummaryPulldown({
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
+              cancelHint();
               void springTo(max());
             } else if (e.key === "ArrowUp" || e.key === "Escape") {
               e.preventDefault();
+              cancelHint();
               void springTo(0);
             }
           }}

@@ -33,8 +33,18 @@ export function ProjectsPulldown({
   const full = useRef(false);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
+  const hintCancelled = useRef(false);
+  const hintTimer = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
   const has = dash != null;
+
+  const cancelHint = useCallback(() => {
+    hintCancelled.current = true;
+    if (hintTimer.current != null) {
+      window.clearTimeout(hintTimer.current);
+      hintTimer.current = null;
+    }
+  }, []);
 
   const max = () => innerRef.current?.offsetHeight ?? 0;
 
@@ -91,29 +101,44 @@ export function ProjectsPulldown({
     } catch {
       seen = true;
     }
-    if (seen) return;
+    if (seen || hintCancelled.current) return;
     const t = window.setTimeout(async () => {
+      hintTimer.current = null;
+      if (hintCancelled.current) return;
       try {
         localStorage.setItem(HINT_KEY, "1");
       } catch {
         // will retry on next load if storage is unavailable
       }
       toast("Pull the bar down for the projects summary");
-      if (reduced() || drag.current || yRef.current > 0) return;
+      if (hintCancelled.current || reduced() || drag.current || yRef.current > 0) return;
       const peek =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--btn-xl")) || 0;
       await springTo(peek, 700, 260);
-      if (drag.current) return;
-      await new Promise((r) => setTimeout(r, 250));
-      if (!drag.current) await springTo(0, 0, 260);
+      if (hintCancelled.current || drag.current) return;
+      await new Promise<void>((r) => {
+        hintTimer.current = window.setTimeout(() => {
+          hintTimer.current = null;
+          r();
+        }, 250);
+      });
+      if (!hintCancelled.current && !drag.current) await springTo(0, 0, 260);
     }, 900);
-    return () => window.clearTimeout(t);
+    hintTimer.current = t;
+    return () => {
+      window.clearTimeout(t);
+      if (hintTimer.current != null) {
+        window.clearTimeout(hintTimer.current);
+        hintTimer.current = null;
+      }
+    };
   }, [springTo, has]);
 
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
+    cancelHint();
     cancelAnimationFrame(anim.current);
     drag.current = {
       startY: e.clientY,
@@ -149,6 +174,7 @@ export function ProjectsPulldown({
   };
 
   const toggle = () => {
+    cancelHint();
     if (suppressClick.current) {
       suppressClick.current = false;
       return;
@@ -189,9 +215,11 @@ export function ProjectsPulldown({
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
+                cancelHint();
                 void springTo(max());
               } else if (e.key === "ArrowUp" || e.key === "Escape") {
                 e.preventDefault();
+                cancelHint();
                 void springTo(0);
               }
             }}
