@@ -54,6 +54,20 @@ test("Frosted landscape: trees stand on the waterline, the lake continues below 
   expect(Math.abs(at.treesEnd - at.waterline)).toBeLessThan(1);
 });
 
+test("the landscape stays still while the calendar slides in (#555)", async () => {
+  const box = () =>
+    page.locator('[data-slot="landscape"]').evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return { left, top, width, height };
+    });
+  const before = await box();
+  await page.locator('[data-slot="sky"] button[aria-expanded]').first().click();
+  await page.locator('[data-slot="today-screen"][data-cal="open"]').waitFor({ state: "attached" });
+  expect(await box()).toEqual(before);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+});
+
 test("day strip puts the weekday above the number", async () => {
   const order = await page.locator('[data-slot="sky"] .day.today').evaluate((el) => {
     const b = el.querySelector("b")!.getBoundingClientRect();

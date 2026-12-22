@@ -124,218 +124,222 @@ function Today() {
   };
 
   return (
-    <section
-      aria-label="Today"
-      data-slot="today-screen"
-      data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
-      inert={calendar.phase !== "closed"}
-    >
-      {/* sky and panel anchor Theme D (theme-d.css): header on sky, content on glass.
-          In themes A–C these are plain unstyled containers. */}
+    <>
+      {/* Outside the section: the calendar slides it with a transform, which would re-anchor the
+          fixed sky layers to the section and make them jump (#555) */}
       <SkyArt screen="today" />
-      <div data-slot="sky">
-        <TodayHeader
-          selected={selected}
-          today={now}
-          mode={mode}
-          onModeChange={setMode}
-          onBackToday={() => selectDay(now, { pop: true })}
-          calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
-          onOpenCalendar={calendar.open}
-        />
-        <DayStrip
-          selected={selected}
-          motionNonce={motionNonce}
-          onSelect={selectDay}
-          onOpenPhoto={setPhotoSheetDay}
-        />
-      </div>
-      {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, filter, and
-          independently scrollable list so header and day strip stay pinned */}
-      <SummaryPulldown
-        summary={
-          <DaySummary
-            day={selected}
-            tasks={board.tasks}
-            habits={board.habits}
-            marks={board.habitMarksById}
-            projects={board.projects}
-            spheres={board.spheres}
-            onOpenPhoto={() => setPhotoSheetDay(selected)}
-          />
-        }
-        filters={
-          <DayFilterBar
-            value={filter}
-            onChange={setFilter}
-            onOpenInbox={() => setInboxOpen(true)}
-          />
-        }
+      <section
+        aria-label="Today"
+        data-slot="today-screen"
+        data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
+        inert={calendar.phase !== "closed"}
       >
-        {filter === "notes" ? (
-          <DayNotesList
-            day={selected}
-            onOpen={(id) => setNoteSheet({ mode: "edit", id })}
-            onNew={() => setNoteSheet({ mode: "new", day: selected })}
-            onOpenPhoto={() => setPhotoSheetDay(selected)}
+        {/* sky and panel anchor Theme D (theme-d.css): header on sky, content on glass.
+          In themes A–C these are plain unstyled containers. */}
+        <div data-slot="sky">
+          <TodayHeader
+            selected={selected}
+            today={now}
+            mode={mode}
+            onModeChange={setMode}
+            onBackToday={() => selectDay(now, { pop: true })}
+            calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
+            onOpenCalendar={calendar.open}
           />
-        ) : (
-          <>
-            {mode === "timeline" ? (
-              <TodayTimeline
-                day={selected}
-                filter={filter}
-                tasks={board.tasks}
-                habits={board.habits}
-                habitMarks={board.habitMarksById}
-                projects={board.projects}
-                spheres={board.spheres}
-                minutesByTask={board.minutesByTask}
-                onToggleDone={actions.toggleDone}
-                onOpenTask={openEdit}
-                onOpenHabit={openHabit}
-                onHabitTap={onHabitTap}
-                onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-                onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-                onNewTask={openNew}
-                onNewHabit={openNewHabit}
-                onOpenNote={(id) => setNoteSheet({ mode: "edit", id })}
-                onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
-              />
-            ) : (
-              <TodayGroups
-                day={selected}
-                mode={mode}
-                filter={filter}
-                tasks={board.tasks}
-                habits={board.habits}
-                habitMarks={board.habitMarksById}
-                projects={board.projects}
-                spheres={board.spheres}
-                minutesByTask={board.minutesByTask}
-                dragEnabled={actions.cloud.ok}
-                onToggleDone={actions.toggleDone}
-                onOpenTask={openEdit}
-                onOpenHabit={openHabit}
-                onHabitTap={onHabitTap}
-                onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-                onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-                onNewTask={openNew}
-                onNewHabit={openNewHabit}
-                onDrop={onDrop}
-              />
-            )}
-            {filter === "habits" ? (
-              <div className="mt-sp-3 flex justify-center">
-                <Pill asChild className="text-ink no-underline">
-                  <Link to="/habits" data-all-habits="">
-                    <Icon name="repeat" size={18} stroke={2} />
-                    All habits
-                  </Link>
-                </Pill>
-              </div>
-            ) : null}
-            <DayLogs
+          <DayStrip
+            selected={selected}
+            motionNonce={motionNonce}
+            onSelect={selectDay}
+            onOpenPhoto={setPhotoSheetDay}
+          />
+        </div>
+        {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, filter, and
+          independently scrollable list so header and day strip stay pinned */}
+        <SummaryPulldown
+          summary={
+            <DaySummary
               day={selected}
-              hidden={filter === "habits" || mode === "timeline"}
-              onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+              tasks={board.tasks}
+              habits={board.habits}
+              marks={board.habitMarksById}
+              projects={board.projects}
+              spheres={board.spheres}
               onOpenPhoto={() => setPhotoSheetDay(selected)}
             />
-          </>
-        )}
-      </SummaryPulldown>
-      <InboxSheet
-        open={inboxOpen}
-        onOpenChange={setInboxOpen}
-        onAdd={openInboxAdd}
-        onOpenTask={openInboxEdit}
-      />
-      <TaskSheet
-        target={sheet}
-        onOpenChange={(o) => !o && setSheet(null)}
-        onOpenHabit={(preset) => {
-          setSheet(null);
-          setHabitSheet({
-            mode: "new",
-            day: selected,
-            part: preset.part,
-            sphereIds: preset.sphereIds,
-            projectId: preset.projectId,
-            title: preset.title,
-            fromToday: true,
-          });
-        }}
-        onOpenNote={(preset) => {
-          setSheet(null);
-          setNoteSheet({ mode: "new", day: selected, ...preset });
-        }}
-        onSaved={(info) => {
-          if (info.from === "inbox") setInboxOpen(true);
-        }}
-      />
-      <HabitSheet
-        target={habitSheet}
-        onOpenChange={(o) => !o && setHabitSheet(null)}
-        onSwitchToTask={(preset) => {
-          setHabitSheet(null);
-          setSheet({
-            mode: "new",
-            day: selected,
-            part: preset.part,
-            sphereIds: preset.sphereIds,
-            projectId: preset.projectId,
-            title: preset.title,
-          });
-        }}
-        onSwitchToNote={(preset) => {
-          setHabitSheet(null);
-          setNoteSheet({ mode: "new", day: selected, ...preset });
-        }}
-      />
-      <DayLogSheet
-        target={noteSheet}
-        onOpenChange={(o) => !o && setNoteSheet(null)}
-        onSwitchKind={(kind, preset) => {
-          setNoteSheet(null);
-          const part = preset.part ?? "any";
-          if (kind === "task") {
-            setSheet({
-              mode: "new",
-              day: selected,
-              part,
-              sphereIds: preset.sphereIds,
-              projectId: preset.projectId,
-              ...taskPresetFromText(preset.title),
-            });
-          } else {
+          }
+          filters={
+            <DayFilterBar
+              value={filter}
+              onChange={setFilter}
+              onOpenInbox={() => setInboxOpen(true)}
+            />
+          }
+        >
+          {filter === "notes" ? (
+            <DayNotesList
+              day={selected}
+              onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+              onNew={() => setNoteSheet({ mode: "new", day: selected })}
+              onOpenPhoto={() => setPhotoSheetDay(selected)}
+            />
+          ) : (
+            <>
+              {mode === "timeline" ? (
+                <TodayTimeline
+                  day={selected}
+                  filter={filter}
+                  tasks={board.tasks}
+                  habits={board.habits}
+                  habitMarks={board.habitMarksById}
+                  projects={board.projects}
+                  spheres={board.spheres}
+                  minutesByTask={board.minutesByTask}
+                  onToggleDone={actions.toggleDone}
+                  onOpenTask={openEdit}
+                  onOpenHabit={openHabit}
+                  onHabitTap={onHabitTap}
+                  onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+                  onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+                  onNewTask={openNew}
+                  onNewHabit={openNewHabit}
+                  onOpenNote={(id) => setNoteSheet({ mode: "edit", id })}
+                  onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
+                />
+              ) : (
+                <TodayGroups
+                  day={selected}
+                  mode={mode}
+                  filter={filter}
+                  tasks={board.tasks}
+                  habits={board.habits}
+                  habitMarks={board.habitMarksById}
+                  projects={board.projects}
+                  spheres={board.spheres}
+                  minutesByTask={board.minutesByTask}
+                  dragEnabled={actions.cloud.ok}
+                  onToggleDone={actions.toggleDone}
+                  onOpenTask={openEdit}
+                  onOpenHabit={openHabit}
+                  onHabitTap={onHabitTap}
+                  onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+                  onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+                  onNewTask={openNew}
+                  onNewHabit={openNewHabit}
+                  onDrop={onDrop}
+                />
+              )}
+              {filter === "habits" ? (
+                <div className="mt-sp-3 flex justify-center">
+                  <Pill asChild className="text-ink no-underline">
+                    <Link to="/habits" data-all-habits="">
+                      <Icon name="repeat" size={18} stroke={2} />
+                      All habits
+                    </Link>
+                  </Pill>
+                </div>
+              ) : null}
+              <DayLogs
+                day={selected}
+                hidden={filter === "habits" || mode === "timeline"}
+                onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+                onOpenPhoto={() => setPhotoSheetDay(selected)}
+              />
+            </>
+          )}
+        </SummaryPulldown>
+        <InboxSheet
+          open={inboxOpen}
+          onOpenChange={setInboxOpen}
+          onAdd={openInboxAdd}
+          onOpenTask={openInboxEdit}
+        />
+        <TaskSheet
+          target={sheet}
+          onOpenChange={(o) => !o && setSheet(null)}
+          onOpenHabit={(preset) => {
+            setSheet(null);
             setHabitSheet({
               mode: "new",
               day: selected,
-              part,
+              part: preset.part,
               sphereIds: preset.sphereIds,
               projectId: preset.projectId,
-              title: preset.title.slice(0, 80),
+              title: preset.title,
               fromToday: true,
             });
-          }
-        }}
-      />
-      <DayPhotoSheet day={photoSheetDay} onOpenChange={(o) => !o && setPhotoSheetDay(null)} />
-      <HabitMarkSheet
-        target={habitMark}
-        marks={board.habitMarksById}
-        cloudOk={actions.cloud.ok}
-        onOpenChange={(o) => !o && setHabitMark(null)}
-        onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
-      />
-      {/* Calendar panel renders in document.body (portal) so parent transform and inert do not affect it */}
-      <Calendar
-        slide={calendar}
-        selected={selected}
-        today={now}
-        onPick={pickCalendarDay}
-        onToday={() => pickCalendarDay(now)}
-      />
-    </section>
+          }}
+          onOpenNote={(preset) => {
+            setSheet(null);
+            setNoteSheet({ mode: "new", day: selected, ...preset });
+          }}
+          onSaved={(info) => {
+            if (info.from === "inbox") setInboxOpen(true);
+          }}
+        />
+        <HabitSheet
+          target={habitSheet}
+          onOpenChange={(o) => !o && setHabitSheet(null)}
+          onSwitchToTask={(preset) => {
+            setHabitSheet(null);
+            setSheet({
+              mode: "new",
+              day: selected,
+              part: preset.part,
+              sphereIds: preset.sphereIds,
+              projectId: preset.projectId,
+              title: preset.title,
+            });
+          }}
+          onSwitchToNote={(preset) => {
+            setHabitSheet(null);
+            setNoteSheet({ mode: "new", day: selected, ...preset });
+          }}
+        />
+        <DayLogSheet
+          target={noteSheet}
+          onOpenChange={(o) => !o && setNoteSheet(null)}
+          onSwitchKind={(kind, preset) => {
+            setNoteSheet(null);
+            const part = preset.part ?? "any";
+            if (kind === "task") {
+              setSheet({
+                mode: "new",
+                day: selected,
+                part,
+                sphereIds: preset.sphereIds,
+                projectId: preset.projectId,
+                ...taskPresetFromText(preset.title),
+              });
+            } else {
+              setHabitSheet({
+                mode: "new",
+                day: selected,
+                part,
+                sphereIds: preset.sphereIds,
+                projectId: preset.projectId,
+                title: preset.title.slice(0, 80),
+                fromToday: true,
+              });
+            }
+          }}
+        />
+        <DayPhotoSheet day={photoSheetDay} onOpenChange={(o) => !o && setPhotoSheetDay(null)} />
+        <HabitMarkSheet
+          target={habitMark}
+          marks={board.habitMarksById}
+          cloudOk={actions.cloud.ok}
+          onOpenChange={(o) => !o && setHabitMark(null)}
+          onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
+        />
+        {/* Calendar panel renders in document.body (portal) so parent transform and inert do not affect it */}
+        <Calendar
+          slide={calendar}
+          selected={selected}
+          today={now}
+          onPick={pickCalendarDay}
+          onToday={() => pickCalendarDay(now)}
+        />
+      </section>
+    </>
   );
 }
