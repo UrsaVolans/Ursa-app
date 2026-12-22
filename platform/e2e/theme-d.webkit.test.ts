@@ -127,24 +127,6 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");
 });
 
-test("Night Glass: Day summary pull-down tiles render as frosted sky tiles", async () => {
-  await page.locator('[data-slot="summary-grip"]').click();
-  const tile = page.locator('[data-slot="sum-tile"]').first();
-  await tile.waitFor();
-  const style = await tile.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return {
-      bg: s.backgroundImage,
-      blur:
-        s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
-    };
-  });
-  expect(style.bg).toContain("linear-gradient");
-  expect(style.blur).toContain("blur");
-  // Close pull-down before subsequent navigation
-  await page.locator('[data-slot="summary-grip"]').click();
-});
-
 test("Night Glass: Projects, Spheres, All habits, and Diary have sky and full-width glass panel", async () => {
   for (const path of ["/projects", "/spheres", "/habits", "/diary"]) {
     await page.goto(E2E_URL + path);

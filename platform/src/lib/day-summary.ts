@@ -1,71 +1,4 @@
-// Day summary inside the Today sheet (Variant 2): streak and weekly done count from live data.
-// Tasks and Habits rings are computed on screen using day-part rules;
-// daily sphere balance uses balanceShares from lib/balance.ts.
-import { type BalanceTask, taskDoneDays } from "./balance";
-import { addDays, type Day, weekStart } from "./dates";
-import type { HabitMarkRecord } from "./habits";
-
-export type SummaryHabit = { id: string; dir: string; deletedAt?: Date | string | null };
-
-/** Days where something was completed: task (or repeating occurrence) or build habit mark > 0. */
-export function activeDays(
-  tasks: readonly BalanceTask[],
-  habits: readonly SummaryHabit[],
-  marks: readonly HabitMarkRecord[],
-): Set<Day> {
-  const days = new Set<Day>();
-  for (const t of tasks) for (const d of taskDoneDays(t)) days.add(d);
-  const build = new Set(habits.filter((h) => !h.deletedAt && h.dir !== "quit").map((h) => h.id));
-  for (const m of marks) {
-    if (!m.deletedAt && !m.slip && m.value > 0 && build.has(m.habitId)) days.add(m.day as Day);
-  }
-  return days;
-}
-
-export type SummaryStreak = { current: number; best: number };
-
-/**
- * Streak: consecutive days with completions up through `day` inclusive. Before anything is done
- * today, today does not break the streak (counts from yesterday). `best` is the all-time max streak.
- */
-export function summaryStreak(active: ReadonlySet<Day>, day: Day, todayDay: Day): SummaryStreak {
-  let current = 0;
-  let d = day;
-  if (!active.has(d) && d === todayDay) d = addDays(d, -1);
-  while (active.has(d)) {
-    current++;
-    d = addDays(d, -1);
-  }
-  let best = 0;
-  for (const a of active) {
-    if (active.has(addDays(a, -1))) continue;
-    let run = 0;
-    for (let x = a; active.has(x); x = addDays(x, 1)) run++;
-    if (run > best) best = run;
-  }
-  return { current, best: Math.max(best, current) };
-}
-
-/** Completions per day across the week of `day` (Mon…Sun): done tasks and build habit marks. */
-export function weekDone(
-  day: Day,
-  tasks: readonly BalanceTask[],
-  habits: readonly SummaryHabit[],
-  marks: readonly HabitMarkRecord[],
-): { day: Day; count: number }[] {
-  const mon = weekStart(day);
-  const week = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
-  const counts = new Map<Day, number>(week.map((d) => [d, 0]));
-  const add = (d: Day) => {
-    if (counts.has(d)) counts.set(d, counts.get(d)! + 1);
-  };
-  for (const t of tasks) for (const d of taskDoneDays(t)) add(d);
-  const build = new Set(habits.filter((h) => !h.deletedAt && h.dir !== "quit").map((h) => h.id));
-  for (const m of marks) {
-    if (!m.deletedAt && !m.slip && m.value > 0 && build.has(m.habitId)) add(m.day as Day);
-  }
-  return week.map((d) => ({ day: d, count: counts.get(d)! }));
-}
+// Day summary of the Today sheet: spring and gestures of the sheet, time by sphere on the dial.
 
 // ---------- Sheet physics: spring and rubber band ----------
 
@@ -160,8 +93,8 @@ export function dialArcs(parts: readonly DialPart[], gap = 3.6): DialArc[] {
 }
 
 /**
- * Legend rows under the dial: up to three spheres are listed in full; from four up the two largest
- * are listed and the rest fold into one "N more spheres" row with their total (study 210).
+ * Rows of the sphere list: up to three spheres are listed in full; from four up the two largest
+ * are listed and the rest fold into one "N more spheres" row with their total.
  */
 export function dialLegend(parts: readonly DialPart[]): {
   rows: DialPart[];

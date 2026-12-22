@@ -160,8 +160,6 @@ function Today() {
             <DaySummary
               day={selected}
               tasks={board.tasks}
-              habits={board.habits}
-              marks={board.habitMarksById}
               projects={board.projects}
               spheres={board.spheres}
               onOpenPhoto={() => setPhotoSheetDay(selected)}

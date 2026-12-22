@@ -64,7 +64,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
   - **Above "Now" (already happened):** completed tasks placed at their completion timestamp (`doneAt`) interleaved with **Day notes** at their recorded time (`time`) — showing the natural flow of the day (e.g. a walk, a spontaneous note, then lunch). Completed yes/no habits appear as quiet colored markers at completion time; multi-step count/quantity habits appear once when their goal is reached (or at the latest mark) rather than repeating every tap.
   - **Below "Now" (ahead today):** remaining open tasks and uncompleted habits sit quietly under upcoming Day/Evening star anchors; open tasks in `Any time` rest in a soft block beneath the timeline.
   - Viewing a past day in Timeline mode renders a calm chronological story of that day automatically.
-- **Wave 1 visual layer:** Today pairs per-screen sky artwork behind the panel with theme-adapted day strip styling (including a brass medallion on today in Celestial Atlas), Now marker, and the day-summary time dial (with inline legend).
+- **Wave 1 visual layer:** Today pairs per-screen sky artwork behind the panel with theme-adapted day strip styling (including a brass medallion on today in Celestial Atlas), and the Now marker.
 - **Memory of the mode:** every day starts in Parts of the day; switching modes during the day persists until the next day.
 - **Multi-sphere tasks:** in by-sphere mode, shown under the primary sphere with colored dots for additional spheres.
 - **"No sphere" / "No project"** groups remain visible at the bottom even when empty so dragging into a sphere assigns it. Dragging between spheres replaces the sphere; adding a second sphere is done in the sheet.
@@ -108,7 +108,10 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 ### 3.5 Pull-down dashboards and sheets
 
 - **Sheets:** draggable vertically; pulling all the way down closes them.
-- **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. Time by sphere uses hours and minutes (never percentages), the time dial summarizes the day, and the 7-day pulse shares the circular orb language. Current implementation evaluates structured tiles vs a calm editorial layout via `src/lib/variants.ts`.
+- **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
+  - **Frosted Light:** the horizon divides the summary. The photo is above the shore; the tracked total, one bar of light split by sphere and the list lie on the water, on the left, with the right side open to the lake and plants.
+  - **Celestial Atlas:** the photo sits beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
+  - **Mood and energy** beside the photo: *Planned* (#537).
 - **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
 - **Bottom bar:** elevated floating dock above the main panel with a crisp top rim and shadow.
 

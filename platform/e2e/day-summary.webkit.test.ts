@@ -113,12 +113,21 @@ test("tap handle opens summary with real data; Escape closes", async () => {
   const sum = page.getByRole("region", { name: copy.summary.regionLabel });
   await waitOpen();
   expect(await grip().getAttribute("aria-expanded")).toBe("true");
-  // Tasks tile: N of M matches the number of tasks on Today
-  const total = await page.locator('[data-slot="twrap"]:not(:has([data-habit]))').count();
-  const tiles = sum.locator('[data-slot="sum-tile"][data-k="tasks"] b');
-  expect(await tiles.textContent()).toMatch(copy.summary.ofTotalPattern(total));
-  expect(await sum.locator('[data-k="week"] [data-slot="sum-orbs"] span').count()).toBe(7);
-  expect(await sum.locator('[data-k="time"]').count()).toBe(1);
+  // Only the photo of the day and the time by sphere, with no tiles (#537)
+  expect(await sum.locator('[data-slot="sum-tile"]').count()).toBe(0);
+  expect(await sum.locator('[data-slot="sum-photo"]').isVisible()).toBe(true);
+  expect(await sum.locator('[data-slot="sum-total"]').textContent()).toMatch(/tracked$/);
+  // The horizon divides them: photo above the shore, time on the water
+  const at = await sum.evaluate((el) => {
+    const box = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+    return {
+      water: document.querySelector('[data-art="treeline"]')!.getBoundingClientRect().bottom,
+      photo: box('[data-slot="sum-photo"]').bottom,
+      total: box('[data-slot="sum-total"]').top,
+    };
+  });
+  expect(at.photo).toBeLessThan(at.water);
+  expect(Math.abs(at.total - at.water)).toBeLessThanOrEqual(2);
 
   await grip().focus();
   await page.keyboard.press("Escape");
@@ -136,14 +145,13 @@ test("drag handle down opens, up closes", async () => {
     await page.waitForTimeout(16);
   }
   expect(await height()).toBeGreaterThan(100);
-  // Tile blur must stay put while the sheet is moving: no fractional opacity, no will-change on the panel.
+  // Glass must stay put while the sheet is moving: no fractional opacity, no will-change on the panel.
   const moving = await page.evaluate(() => {
     const inner = document.querySelector('[data-slot="summary-inner"]') as HTMLElement;
-    const tile = document.querySelector('[data-slot="sum-tile"]') as HTMLElement;
     const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
     const blur =
-      getComputedStyle(tile).backdropFilter ||
-      (getComputedStyle(tile) as CSSStyleDeclaration & { webkitBackdropFilter: string })
+      getComputedStyle(panel).backdropFilter ||
+      (getComputedStyle(panel) as CSSStyleDeclaration & { webkitBackdropFilter: string })
         .webkitBackdropFilter;
     return {
       opacity: getComputedStyle(inner).opacity,

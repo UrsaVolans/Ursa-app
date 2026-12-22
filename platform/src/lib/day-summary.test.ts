@@ -2,69 +2,14 @@ import { describe, expect, test } from "bun:test";
 import {
   dialArcs,
   dialLegend,
-  activeDays,
   edgeSpeed,
   pullClaim,
   rubber,
   settleTarget,
   springStep,
-  summaryStreak,
-  weekDone,
 } from "./day-summary";
 
-const t = (id: string, date: string, status = "done") => ({
-  id,
-  status,
-  date: date as never,
-  sphereIds: [],
-});
-const habits = [
-  { id: "h1", dir: "build" },
-  { id: "q1", dir: "quit" },
-];
-const m = (habitId: string, day: string, value = 1, slip = false) => ({
-  id: `${habitId}_${day}`,
-  habitId,
-  day,
-  value,
-  slip,
-});
-
 describe("day summary", () => {
-  test("active days: tasks and build habits, excluding slips and quit habits", () => {
-    const days = activeDays([t("a", "2026-12-10"), t("b", "2026-12-11", "open")], habits, [
-      m("h1", "2026-12-12"),
-      m("h1", "2026-12-09", 0),
-      m("q1", "2026-12-08"),
-    ]);
-    expect([...days].sort()).toEqual(["2026-12-10", "2026-12-12"]);
-  });
-
-  test("streak: empty today does not break it; tracks best record", () => {
-    const set = new Set(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-11", "2026-12-12"]);
-    expect(summaryStreak(set as never, "2026-12-13", "2026-12-13")).toEqual({
-      current: 2,
-      best: 3,
-    });
-    expect(summaryStreak(set as never, "2026-12-10", "2026-12-13").current).toBe(0);
-    expect(summaryStreak(new Set() as never, "2026-12-13", "2026-12-13")).toEqual({
-      current: 0,
-      best: 0,
-    });
-  });
-
-  test("Monday-start week", () => {
-    // 2026-12-13 is Sunday; week 07…13
-    const w = weekDone(
-      "2026-12-13",
-      [t("a", "2026-12-07"), t("b", "2026-12-07"), t("c", "2026-12-14")],
-      habits,
-      [m("h1", "2026-12-13")],
-    );
-    expect(w.map((x) => x.count)).toEqual([2, 0, 0, 0, 0, 0, 1]);
-    expect(w[0]!.day).toBe("2026-12-07");
-  });
-
   test("rubber resistance, settle target, spring step", () => {
     expect(rubber(50, 100)).toBe(50);
     expect(rubber(150, 100)).toBeLessThan(150);

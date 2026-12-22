@@ -21,7 +21,7 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/tokens.css` | All token values: **Frosted Light** (`:root` / `[data-skin="frosted"]`, default) and **Celestial Atlas** (`[data-skin="atlas"]`) |
 | `src/styles/theme-d.css` | Shared sky, panel, dock, sheet, and surface layout rules consumed by both Wave 1 themes |
 | `src/styles/app.css` | Tailwind `@theme` mappings and shared rules (`body`, fields, buttons) |
-| `src/styles/motion.css`, `sky-art.css`, `today-skin.css`, `projects-skin.css`, `spheres-skin.css` | Shared micro-interactions, per-screen sky artwork behind the panel, and Wave 1 visual layers for Today, Projects, and Spheres |
+| `src/styles/motion.css`, `sky-art.css`, `today-skin.css`, `day-summary.css`, `projects-skin.css`, `spheres-skin.css` | Shared micro-interactions, per-screen sky artwork behind the panel, and Wave 1 visual layers for Today, Projects, and Spheres |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
