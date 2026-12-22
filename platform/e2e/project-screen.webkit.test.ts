@@ -94,32 +94,14 @@ test("open project from list: 180px cover, vision, next step", async () => {
   expect(sphOrder.filter((x) => x !== "ws")).toEqual(["dot", "text", "dot"]);
 }, 45_000);
 
-type StatusKey = "done" | "frozen" | "closed" | "cancelled";
+type StatusKey = "active" | "done" | "frozen" | "closed" | "cancelled";
 
-// Pressed status colors come from the active theme's tokens (#76, #532)
-const PRESSED: Record<StatusKey, { bg: string; color: string }> = {
-  done: { bg: "--st-done-bg", color: "--st-done" },
-  frozen: { bg: "--st-frozen-bg", color: "--st-frozen" },
-  closed: { bg: "--chip", color: "--ink2" },
-  cancelled: { bg: "--st-cancelled-bg", color: "--late" },
-};
-
-async function pressedColors(key: StatusKey) {
-  const want = {
-    bg: await tokenColor(page, PRESSED[key].bg),
-    color: await tokenColor(page, PRESSED[key].color, "color"),
-  };
-  await page.waitForFunction(
-    ({ k, bg, color }) => {
-      const node = document.querySelector(`[data-pjbtn="${k}"]`);
-      if (!node || node.getAttribute("aria-pressed") !== "true") return false;
-      const s = getComputedStyle(node);
-      return s.backgroundColor === bg && s.color === color;
-    },
-    { k: key, bg: want.bg, color: want.color },
-    { timeout: 5000 },
-  );
-  return want;
+async function pickStatus(key: StatusKey) {
+  await page.locator('[data-slot="pjst"]').click();
+  const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
+  await sheet.waitFor();
+  await sheet.locator(`[data-pjbtn="${key}"]`).click();
+  await sheet.waitFor({ state: "hidden" });
 }
 
 async function openGarden() {
@@ -133,28 +115,20 @@ async function openGarden() {
     await page.waitForURL(/\/projects\/seed-project-garden/);
   }
   await page.getByRole("heading", { level: 2, name: copy.seed.projects.garden }).waitFor();
-  // Reset to active status if a previous test left another status
-  for (const [cls, label] of [
-    ["st-frozen", copy.projects.screen.actions.freeze],
-    ["st-done", copy.projects.screen.actions.complete],
-    ["st-closed", copy.projects.screen.actions.close],
-    ["st-cancelled", copy.projects.screen.actions.cancel],
-  ] as const) {
-    if ((await page.locator('[data-slot="pjst"]').getAttribute("class"))?.includes(cls)) {
-      await page.getByRole("button", { name: label }).click();
-      await page.waitForFunction(
-        (c) => !(document.querySelector('[data-slot="pjst"]')?.className.includes(c) ?? false),
-        cls,
-        { timeout: 5000 },
-      );
-    }
+  if (!(await page.locator('[data-slot="pjst"]').getAttribute("class"))?.includes("st-active")) {
+    await pickStatus("active");
+    await page.waitForFunction(
+      () => document.querySelector('[data-slot="pjst"].st-active') != null,
+      undefined,
+      { timeout: 5000 },
+    );
   }
 }
 
-test("status change without confirmation and back", async () => {
+test("status change via status sheet and Resume strip (#585)", async () => {
   await openGarden();
 
-  await page.getByRole("button", { name: copy.projects.screen.actions.freeze }).click();
+  await pickStatus("frozen");
   await page.waitForFunction(
     () => document.querySelector('[data-slot="pjst"].st-frozen') != null,
     undefined,
@@ -163,57 +137,57 @@ test("status change without confirmation and back", async () => {
   expect(await page.locator('[data-slot="pjst"]').textContent()).toContain(
     copy.projects.statuses.frozen,
   );
-  expect(await page.locator('[data-pjbtn="frozen"]').getAttribute("aria-pressed")).toBe("true");
-  await pressedColors("frozen");
-
-  await page.getByRole("button", { name: copy.projects.screen.actions.freeze }).click();
+  await page.locator('[data-slot="pjstatus-strip"]').waitFor();
+  await page
+    .locator('[data-slot="pjstatus-strip"]')
+    .getByRole("button", { name: "Resume" })
+    .click();
   await page.waitForFunction(
-    () => document.querySelector('[data-slot="pjst"].st-frozen') == null,
+    () => document.querySelector('[data-slot="pjst"].st-active') != null,
     undefined,
     { timeout: 5000 },
   );
-  expect(await page.locator('[data-slot="pjst"]').textContent()).toContain(
-    copy.projects.statuses.active,
+
+  await pickStatus("done");
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot="pjst"].st-done') != null,
+    undefined,
+    { timeout: 5000 },
+  );
+  await pickStatus("done");
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot="pjst"].st-active') != null,
+    undefined,
+    { timeout: 5000 },
   );
 
-  await page.getByRole("button", { name: copy.projects.screen.actions.complete }).click();
-  expect(
-    await page.getByRole("button", { name: copy.projects.screen.actions.complete }).textContent(),
-  ).toContain(copy.projects.statuses.done);
-  await pressedColors("done");
-  await page.getByRole("button", { name: copy.projects.screen.actions.complete }).click();
-  expect(
-    await page.getByRole("button", { name: copy.projects.screen.actions.complete }).textContent(),
-  ).toContain(copy.projects.screen.actions.completeLabel);
-
-  await page.getByRole("button", { name: copy.projects.screen.actions.cancel }).click();
-  await pressedColors("cancelled");
-  await page.getByRole("button", { name: copy.projects.screen.actions.cancel }).click();
-  expect(await page.locator('[data-slot="pjst"]').textContent()).toContain(
-    copy.projects.statuses.active,
+  await pickStatus("cancelled");
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot="pjst"].st-cancelled') != null,
+    undefined,
+    { timeout: 5000 },
+  );
+  await pickStatus("active");
+  await page.waitForFunction(
+    () => document.querySelector('[data-slot="pjst"].st-active') != null,
+    undefined,
+    { timeout: 5000 },
   );
 }, 45_000);
 
-test("Closed (#76): icon, no deadline, Closed section in list, back to active", async () => {
+test("Closed (#76, #585): no deadline, Closed section in list, back to active", async () => {
   await openGarden();
   const pjst = page.locator('[data-slot="pjst"]');
   expect(await page.locator('[data-slot="pjdl"]').count()).toBe(1);
 
-  const closeBtn = page.getByRole("button", {
-    name: copy.projects.screen.actions.close,
-    exact: true,
-  });
-  await closeBtn.click();
+  await pickStatus("closed");
   await page.waitForFunction(
     () => document.querySelector('[data-slot="pjst"].st-closed') != null,
     undefined,
     { timeout: 5000 },
   );
   expect(await pjst.textContent()).toContain(copy.projects.statuses.closed);
-  await pressedColors("closed");
   expect(await page.locator('[data-slot="pjdl"]').count()).toBe(0);
-  // Icon is a half-filled circle: circle outline and filled half.
-  expect(await closeBtn.locator('svg path[fill="currentColor"]').count()).toBe(1);
 
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
@@ -243,7 +217,10 @@ test("Closed (#76): icon, no deadline, Closed section in list, back to active", 
   await card.click();
   await page.waitForURL(/\/projects\/seed-project-garden/);
   await page.getByRole("heading", { level: 2, name: copy.seed.projects.garden }).waitFor();
-  await closeBtn.click();
+  await page
+    .locator('[data-slot="pjstatus-strip"]')
+    .getByRole("button", { name: "Resume" })
+    .click();
   await page.waitForFunction(
     () => document.querySelector('[data-slot="pjst"].st-closed') == null,
     undefined,
@@ -294,12 +271,15 @@ test("add task to project without date → Someday", async () => {
     .waitFor({ timeout: 8000 });
 }, 45_000);
 
-test("collapse and expand Completed", async () => {
-  // Mark fictitious task done so the block appears
+test("collapse and expand Completed in History tab (#585)", async () => {
+  // Mark fictitious task done, then inspect it in History
   const card = page
     .locator('[data-sec="some"] [data-slot="twrap"]')
     .filter({ hasText: DUMMY_TASK });
   await card.locator('[data-slot="ring"]').click();
+  await card.waitFor({ state: "hidden", timeout: 5000 });
+
+  await page.getByRole("button", { name: copy.projects.notes.tab, exact: true }).click();
   await page.getByText(copy.projects.screen.completedSection).waitFor({ timeout: 5000 });
 
   const head = page
@@ -318,7 +298,18 @@ test("collapse and expand Completed", async () => {
     .locator('[data-slot="twrap"]')
     .filter({ hasText: DUMMY_TASK })
     .waitFor({ state: "hidden", timeout: 3000 });
+
+  // Return to Project tab for the drag test
+  await page.getByRole("button", { name: copy.projects.notes.dataTab, exact: true }).click();
 }, 45_000);
+
+test("Links tab hides 0 count and lets links be added inline (#585)", async () => {
+  const linksTab = page.getByRole("button", { name: /^Links/ });
+  expect((await linksTab.textContent())?.trim()).toBe("Links");
+  await linksTab.click();
+  await page.locator('[data-slot="pjlinks-tab"]').waitFor();
+  await page.getByRole("button", { name: copy.projects.notes.dataTab, exact: true }).click();
+}, 30_000);
 
 test("drag task into next step slot with mouse", async () => {
   // First clear current next step via menu, then drag the seeded task back

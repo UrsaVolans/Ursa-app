@@ -321,8 +321,9 @@ export const copy = {
       },
     },
     notes: {
-      dataTab: "Data",
-      tab: "Notes",
+      dataTab: "Project",
+      tab: "History",
+      linksTab: "Links",
       emptyFeed: "No notes yet",
       addButton: "Add a note…",
       newSheetTitle: "New note",

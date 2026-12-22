@@ -77,17 +77,7 @@ export function MilestoneBar({
   };
 
   return (
-    <div data-slot="pjsec" className="pjsec" data-milestone-section>
-      <div className="parthead">
-        <h2>
-          MILESTONES
-          {total ? (
-            <span className="count">
-              {achieved} of {total}
-            </span>
-          ) : null}
-        </h2>
-      </div>
+    <div data-slot="pjsec" className="pjsec pjpath" data-milestone-section>
       {milestones.length === 0 ? (
         <button
           type="button"
@@ -100,22 +90,30 @@ export function MilestoneBar({
         </button>
       ) : (
         <div ref={wrapRef} data-slot="milestone-bar-wrap">
-          <div data-slot="milestone-bar">
-            {milestones.map((milestone) => (
-              <button
-                key={milestone.id}
-                type="button"
-                data-slot="milestone-tick"
-                data-milestone-tick={milestone.id}
-                aria-pressed={!!milestone.achieved}
-                aria-label={`${milestone.title}${milestone.achieved ? " — achieved" : ""}`}
-                className="min-w-0 flex-1 rounded-xs border border-line bg-transparent transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--milestone-color)]"
-                style={{ "--milestone-color": sphereColor } as CSSProperties}
-                onClick={() =>
-                  setSelectedId((current) => (current === milestone.id ? null : milestone.id))
-                }
-              />
-            ))}
+          <div data-slot="milestone-inline">
+            <div data-slot="milestone-bar">
+              {milestones.map((milestone) => (
+                <button
+                  key={milestone.id}
+                  type="button"
+                  data-slot="milestone-tick"
+                  data-milestone-tick={milestone.id}
+                  aria-pressed={!!milestone.achieved}
+                  aria-label={`${milestone.title}${milestone.achieved ? " — achieved" : ""}`}
+                  className="min-w-0 flex-1 rounded-xs border border-line bg-transparent transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--milestone-color)]"
+                  style={{ "--milestone-color": sphereColor } as CSSProperties}
+                  onClick={() =>
+                    setSelectedId((current) => (current === milestone.id ? null : milestone.id))
+                  }
+                />
+              ))}
+            </div>
+            <span data-slot="milestone-meta">
+              <span className="count">
+                {achieved} of {total}
+              </span>{" "}
+              {total === 1 ? "stage" : "stages"}
+            </span>
           </div>
           {selected ? (
             <div

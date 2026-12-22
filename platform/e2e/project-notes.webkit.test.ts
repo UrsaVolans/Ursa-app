@@ -99,7 +99,8 @@ test("open notes tab, create four notes, and assert feed layout", async () => {
   await feed().waitFor();
   await feed().getByText(copy.projects.notes.emptyFeed, { exact: true }).waitFor();
   expect(await page.locator('[data-slot="pjstats"]').count()).toBe(0);
-  expect(await page.locator("[data-milestone-section]").count()).toBe(0);
+  // Shared stage path stays visible above Project | History | Links tabs (#585)
+  expect(await page.locator("[data-milestone-section]").count()).toBe(1);
 
   fixtureDate = today();
   await addNote(NOTE_FIRST, fixtureDate, `${NOTE_FIRST}: link ${OBSIDIAN}`, true);
