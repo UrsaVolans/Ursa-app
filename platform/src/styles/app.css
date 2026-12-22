@@ -61,7 +61,7 @@
   --text-small: var(--fs-small);
   --text-tiny: var(--fs-tiny);
 
-  /* Spacing and sizes: p-sp-7, gap-sp-4, size-btn-l, h-nav-btn … and zero: m-0, mt-0 */
+  /* Spacing and sizes: p-sp-7, gap-sp-4, size-btn-l, max-w-app-width … and zero: m-0, mt-0 */
   --spacing-0: 0px;
   --spacing-sp-1: var(--sp-1);
   --spacing-sp-2: var(--sp-2);
@@ -76,7 +76,6 @@
   --spacing-btn-m: var(--btn-m);
   --spacing-btn-l: var(--btn-l);
   --spacing-btn-xl: var(--btn-xl);
-  --spacing-nav-btn: var(--nav-btn);
   --spacing-app-width: var(--app-width);
   --spacing-toast-lift: var(--toast-lift);
   --spacing-login-width: var(--login-width);
@@ -137,7 +136,6 @@
   --color-card: var(--card);
   --color-edge: var(--edge);
   --color-soft: var(--soft);
-  --color-nav: var(--nav);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-fill: var(--danger-fill);

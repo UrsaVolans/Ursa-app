@@ -69,6 +69,36 @@ test("all sections open from bottom bar", async () => {
   );
 }, 30_000);
 
+test("bottom bar: every label fits, the active one is underlined, the bar reaches the edges (#563)", async () => {
+  // The previous tab's underline fades out for 0.2 s after navigation
+  await page.waitForFunction(() =>
+    document
+      .querySelector('[data-slot="navdock"]')!
+      .getAnimations({ subtree: true })
+      .every((a) => a.playState === "finished"),
+  );
+  const bar = await page.evaluate(() => {
+    const box = (el: Element) => el.getBoundingClientRect();
+    const dock = box(document.querySelector('[data-slot="navdock"]')!);
+    const plus = box(document.querySelector('[data-slot="quick-launch"]')!);
+    const labels = [...document.querySelectorAll('[data-slot="nav"] a')].map((a) => ({
+      left: box(a.querySelector("span")!).left,
+      right: box(a.querySelector("span")!).right,
+      tap: box(a).height,
+      lined: getComputedStyle(a.querySelector("span")!).borderBottomColor !== "rgba(0, 0, 0, 0)",
+      active: a.getAttribute("aria-current") === "page",
+    }));
+    return { dock: [dock.left, dock.right, dock.bottom], plus: plus.left, labels };
+  });
+  expect(bar.dock).toEqual([0, 390, DEFAULT_VIEWPORT.height]);
+  expect(bar.labels.length).toBe(4);
+  for (const [i, l] of bar.labels.entries()) {
+    expect(l.right).toBeLessThan(bar.labels[i + 1]?.left ?? bar.plus);
+    expect(l.tap).toBeGreaterThanOrEqual(44);
+    expect(l.lined).toBe(l.active);
+  }
+}, 30_000);
+
 test("project screen: Projects highlighted in bar, Back returns to list", async () => {
   await page.waitForLoadState("networkidle");
   await page.goto(E2E_URL + "/projects/demo");

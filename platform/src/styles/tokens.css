@@ -52,7 +52,6 @@
   --btn-m: 40px;
   --btn-l: 48px;
   --btn-xl: 60px;
-  --nav-btn: 56px;
   --app-width: 440px;
 
   /* Frosted Light · Quiet Air ink scale (high-legibility white on northern blue-hour mist) */
@@ -124,7 +123,7 @@
   /* Standalone tokens */
   --notice-bg: rgba(255, 208, 171, 0.18);
   --notice-ink: #ffebd2;
-  --toast-lift: 96px;
+  --toast-lift: 76px;
   --login-font: Manrope, system-ui, -apple-system, sans-serif;
   --login-width: 340px;
   --login-pad: 28px;
@@ -173,14 +172,11 @@
   --glow-inner: rgba(255, 232, 202, 0.45);
   --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 244, 230, 0.9));
 
-  /* Shell & floating bottom dock */
-  --app-pad-bottom: 120px;
-  --dock-w: 400px;
-  --nav: var(--frost-dock-fill);
-  --nav-line: transparent;
-  --nav-sh: var(--frost-dock-sh);
-  --nav-glass: var(--frost-dock-blur);
-  --nav-label-w: 120px;
+  /* Shell and flat bottom bar (#563) */
+  --app-pad-bottom: 104px;
+  --dock-h: 64px;
+  --dock-btn: 42px;
+  --dock-fade-h: 32px;
   --enter-shift: 4px;
 
   /* Day strip */
@@ -350,29 +346,16 @@
   --panel-margin-x: calc(-1 * var(--sp-8));
   --panel-margin-bottom: 0px;
 
-  /* Tier 4 — Floating bottom dock, moonlit-ice + FAB & timer pill */
-  --frost-dock-fill: linear-gradient(
-    160deg,
-    rgba(50, 76, 110, 0.9),
-    rgba(45, 69, 103, 0.94) 55%,
-    rgba(42, 65, 98, 0.95)
-  );
-  --frost-dock-blur: blur(16px) saturate(1.18);
-  --frost-dock-sh:
-    calc(var(--wl-cast) * 0.2) 4px 12px rgba(10, 22, 42, 0.3),
-    calc(var(--wl-cast) * 0.65) 10px var(--wl-penumbra) rgba(8, 18, 36, 0.36),
-    inset 0 1px 0.5px rgba(246, 252, 255, 0.38);
-  --fab-bg: radial-gradient(
-    circle at calc(50% + 28% * var(--az)) 24%,
-    rgba(255, 252, 246, 0.98),
-    rgba(226, 240, 252, 0.9) 62%,
-    rgba(196, 220, 242, 0.86) 100%
-  );
-  --fab-ink: #223854;
-  --fab-sh:
-    calc(var(--wl-cast) * 0.2) 2px 4px rgba(12, 24, 46, 0.34),
-    calc(var(--wl-cast) * 0.85) 8px var(--wl-penumbra) rgba(8, 18, 36, 0.48),
-    inset calc(var(--wl-cast) * -0.12) 1px 2px rgba(255, 255, 255, 0.85);
+  /* Tier 4 — Bottom bar, icy quick-add button & timer pill */
+  --dock-bg: #2d4567;
+  --dock-line: rgba(255, 255, 255, 0.16);
+  --dock-ink: #d6e4f2;
+  --dock-on: #f4f9ff;
+  --dock-on-glow: 0 0 12px rgba(176, 220, 252, 0.55);
+  --dock-fade: linear-gradient(rgba(45, 69, 103, 0), rgba(45, 69, 103, 0.96));
+  --fab-bg: rgba(246, 251, 255, 0.94);
+  --fab-ink: #273e5c;
+  --fab-sh: 0 4px 16px rgba(176, 214, 248, 0.34), inset 0 1px #ffffff;
   --fab-rim: conic-gradient(
     from calc(var(--wl-edge-light) - 24deg),
     rgba(255, 252, 244, 1) 0deg,
@@ -390,6 +373,7 @@
     rgba(255, 238, 210, 0.78) 52deg,
     transparent 88deg
   );
+  --frost-timer-blur: blur(16px) saturate(1.18);
   --frost-timer-fill:
     linear-gradient(180deg, rgba(244, 251, 255, 0.16), transparent 65%), rgba(42, 62, 92, 0.88);
 
@@ -730,10 +714,12 @@
   --frost-bar-muted: rgba(236, 215, 180, 0.24);
   --panel-radius: var(--r-atlas-panel) var(--r-atlas-panel) 0 0;
 
-  /* Tier 4 — Opaque dock & pressed gold + FAB */
-  --frost-dock-fill: #101d2d;
-  --frost-dock-blur: none;
-  --frost-dock-sh: 0 8px 24px rgba(2, 10, 20, 0.52);
+  /* Tier 4 — Bottom bar, brass quick-add button & timer pill */
+  --dock-bg: #101d2d;
+  --dock-line: rgba(255, 255, 255, 0.15);
+  --dock-on: #f2cd8c;
+  --dock-on-glow: none;
+  --dock-fade: linear-gradient(rgba(16, 29, 45, 0), rgba(16, 29, 45, 0.96));
   --fab-bg: #f2cd8c;
   --fab-ink: #162235;
   --fab-sh: 0 3px 12px rgba(5, 12, 22, 0.45);
@@ -749,6 +735,7 @@
     rgba(255, 250, 232, 0.9) 28deg,
     transparent 78deg
   );
+  --frost-timer-blur: none;
   --frost-timer-fill: #142231;
 
   /* Tier 5 — Engraved bottom sheets, menus, toast */
