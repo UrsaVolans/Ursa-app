@@ -1,16 +1,15 @@
 // Bottom bar and adjacent quick-add round button (#494; was "Idea or bug", now a Menu tile).
-// Tabs are links: active tab (aria-current="page") expands to show its label; others show icon only.
+// A flat bar: tabs are text links, the active one (aria-current="page") is underlined (#563).
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import type { UiIconName } from "~/components/icons/paths";
 import { QuickAddSheet } from "~/components/shell/quick-add-sheet";
 
-const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string; icon: UiIconName }[] = [
-  { to: "/", label: "Today", icon: "navToday" },
-  { to: "/projects", label: "Projects", icon: "navProjects" },
-  { to: "/spheres", label: "Spheres", icon: "navSpheres" },
-  { to: "/menu", label: "Menu", icon: "navMenu" },
+const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string }[] = [
+  { to: "/", label: "Today" },
+  { to: "/projects", label: "Projects" },
+  { to: "/spheres", label: "Spheres" },
+  { to: "/menu", label: "Menu" },
 ];
 
 export function NavDock() {
@@ -56,7 +55,6 @@ export function NavDock() {
             // Matching prototype: switching tabs always resets scroll to top
             resetScroll
           >
-            <Icon name={t.icon} size={24} />
             <span>{t.label}</span>
           </Link>
         ))}
@@ -72,7 +70,7 @@ export function NavDock() {
         onClick={() => setQuickOpen(true)}
       >
         <span data-slot="quick-glint" aria-hidden="true" />
-        <Icon name="plus" size={24} />
+        <Icon name="plus" size={20} />
       </button>
       <QuickAddSheet open={quickOpen} onOpenChange={setQuickOpen} />
     </div>

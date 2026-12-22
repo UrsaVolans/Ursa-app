@@ -34,7 +34,6 @@ export const THEME_NAMES = {
     "btn-m",
     "btn-l",
     "btn-xl",
-    "nav-btn",
     "app-width",
     "toast-lift",
     "login-width",

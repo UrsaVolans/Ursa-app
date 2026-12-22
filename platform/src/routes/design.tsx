@@ -102,7 +102,6 @@ const SPACES: [string, string, string][] = [
 const BUTTONS: [string, string, string][] = [
   ["btn-m", "40", "size-btn-m"],
   ["btn-l", "48", "size-btn-l"],
-  ["nav-btn", "56", "size-nav-btn"],
   ["btn-xl", "60", "size-btn-xl"],
 ];
 

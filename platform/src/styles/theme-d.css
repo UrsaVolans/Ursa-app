@@ -9,8 +9,8 @@
    2. Sky tiles ([data-slot="sum-tile"], active [data-menu-tile]) — pure white-frost crystal tiles;
    3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
-   4. Floating dock ([data-slot="nav"], [data-slot="quick-launch"]) & timer pill — bright
-      crystal frost above scrolling rows; crisp white active tab & filter pill with dark ink;
+   4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
+      button; the timer pill floats above it in smoked crystal;
    5. Frosted sheets & menus ([data-slot="sheet"], [data-slot="menu"], .glass-pop) — smoked
       glass with lifted crisp form fields.
 
@@ -636,43 +636,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     inset 0 0 0 1px var(--frost-on-sky-edge);
 }
 
-/* ── Tier 4: Floating bottom dock, moonlit-ice/gold + FAB & timer pill ─── */
-[data-slot="nav"] {
-  position: relative;
-  background: var(--frost-dock-fill);
-  border: 0;
-  box-shadow: var(--frost-dock-sh);
-  -webkit-backdrop-filter: var(--frost-dock-blur);
-  backdrop-filter: var(--frost-dock-blur);
-}
-[data-slot="quick-launch"] {
-  position: relative;
-  background: var(--fab-bg);
-  color: var(--fab-ink);
-  border: 0;
-  box-shadow: var(--fab-sh);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  transition:
-    transform 0.14s var(--ease),
-    box-shadow 0.2s var(--ease);
-}
-[data-slot="quick-launch"]:active {
-  transform: scale(0.94);
-}
-[data-slot="nav"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--frost-rim);
-  -webkit-mask: var(--frost-rim-mask);
-  -webkit-mask-composite: xor;
-  mask: var(--frost-rim-mask);
-  mask-composite: exclude;
-  pointer-events: none;
-}
+/* ── Tier 4: Quick-add rim and glint, timer pill (the bar itself: shell.css) ── */
 [data-slot="quick-launch"]::before {
   content: "";
   position: absolute;
@@ -716,19 +680,14 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     transform: rotate(54deg);
   }
 }
-[data-slot="nav"] a[aria-current="page"] {
-  background: var(--seg-on);
-  color: var(--sel-ink);
-  box-shadow: var(--sh);
-}
 
 /* Floating timer pill — smoked crystal above the bottom dock */
 [data-slot="timer-pill"] {
   background: var(--frost-timer-fill);
   border: 0;
   box-shadow: var(--pop-sh), var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-dock-blur);
-  backdrop-filter: var(--frost-dock-blur);
+  -webkit-backdrop-filter: var(--frost-timer-blur);
+  backdrop-filter: var(--frost-timer-blur);
 }
 [data-slot="timer-pill"]::before {
   content: "";
@@ -820,8 +779,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     background: var(--frost-fallback-panel);
   }
   :is(
-    [data-slot="nav"],
-    [data-slot="quick-launch"],
     [data-slot="timer-pill"],
     [data-slot="sheet"],
     [data-slot="menu"],
@@ -852,7 +809,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     backdrop-filter: none;
   }
   :is(
-    [data-slot="nav"],
     [data-slot="timer-pill"],
     [data-slot="sheet"],
     [data-slot="menu"],

@@ -50,7 +50,7 @@
     left: 50%;
     transform: translateX(-50%);
     bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift));
-    width: min(var(--dock-w), calc(100% - var(--sp-8) * 2));
+    width: calc(min(var(--app-width), 100%) - var(--sp-8) * 2);
     min-height: var(--btn-l);
     display: flex;
     align-items: center;

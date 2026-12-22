@@ -18,7 +18,7 @@
 
 ## 2. Screen map
 
-- **Bottom bar (4 tabs):** **Today**, **Projects**, **Spheres**, **Menu** (a section expands with a soft animation and reveals its name when selected).
+- **Bottom bar (4 tabs):** **Today**, **Projects**, **Spheres**, **Menu** as text labels, all visible at once; the active one is brighter and underlined.
 - **Core + Light Modules architecture:**
   - The three primary tabs form one coherent horizon family: **Today** (daily execution and pulse) → **Projects** (goals and trajectory) → **Spheres** (life balance and perspective).
   - **Menu** houses live utilities (**Habits**, **Inbox**, **Notes**, **Idea or bug**) plus planned specialized life modules (`Idea catcher`, `Events & Trips`, `Shopping`, `Subscriptions`, `Medicine`, `Pets`, `Breathing`). Modules store their own domain data in Menu without duplicating the task/habit engine, surfacing gently on Today only when relevant on that day.
@@ -39,7 +39,7 @@
 ### 2.2 Quick entry
 
 - **Inside Today:** adding happens inside a part-of-day block (defaulting to that part of the day) through the `Task / Habit / Note` switch. The task creation header includes an Inbox button to send a task straight to Inbox without assigning a sphere or project.
-- **Quick add button:** a round button beside the bottom bar opens the **Quick add** sheet with one input field and a `Task / Note` switcher — a task goes to Inbox, a note goes to today's day notes.
+- **Quick add button:** a round button at the right end of the bottom bar opens the **Quick add** sheet with one input field and a `Task / Note` switcher — a task goes to Inbox, a note goes to today's day notes.
 
 ### 2.3 First run
 
@@ -113,7 +113,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
   - **Celestial Atlas:** the photo sits beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
   - **Mood and energy** beside the photo: *Planned* (#537).
 - **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
-- **Bottom bar:** elevated floating dock above the main panel with a crisp top rim and shadow.
+- **Bottom bar:** flat and opaque, full column width, down to the screen edge, with a hairline on top; content dissolves into it instead of being cut. Frosted Light: icy active label with a soft glow and a milky "+"; Celestial Atlas: brass active label and "+".
 
 ## 4. Projects
 

@@ -100,9 +100,8 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 
 | Class | Variable | Value | Where |
 | --- | --- | --- | --- |
-| `h-nav-btn` | `--nav-btn` | 56 px | bottom-bar button |
 | `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on wide screens) |
-| — | `--toast-lift` | 96 px | toast offset above the bottom bar |
+| — | `--toast-lift` | 76 px | toast offset above the bottom bar |
 | `bg-notice-bg`, `text-notice-ink` | `--notice-bg`, `--notice-ink` | token-defined | warning notice strip |
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
 | `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | sheets and day/year strips |
@@ -113,7 +112,8 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `w-menu-w`, `w-menu-w-s` | `--menu-w`, `--menu-w-s` | 270, 250 px | header and in-sheet pop-over menus |
 | `size-add-dot` | `--add-dot` | 19 px | dashed "Add …" circle |
 | `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | halo 22 / 14 / 10 px | glowing sphere/habit orb; color comes from data via `--glow-c` |
-| — | `--app-pad-bottom`, `--dock-w`, `--nav-line`, `--nav-sh`, `--nav-glass`, `--nav-label-w`, `--enter-shift` | 120, 400 px; label up to 120 px; shift 4 px | shell and floating bottom dock |
+| — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
+| — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
 | — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-inset`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2, inset 2 px; 0.38 s / 0.42 s | day strip active underline and pulse |
 | — | `--task-ring`, `--meta-dot` | ring 22 px; sphere dot 8 px | task row geometry |
 | — | `--sw-w`, `--sw-h`, `--sw-knob`, `--sw-inset`, `--sw-shift`, `--sw-knob-sh` | switch 46 × 28, knob 22, shift 18, inset 3 | toggle switch |
@@ -128,7 +128,7 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 ### Frosted Light (`frosted`, default)
 
 - **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and an optional slow **Cloud Shadow** drift controlled per device via `data-cloud="on|off"` (Settings → Cloud shadow).
-- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, floating bottom dock, timer pill, sheets, and menus), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
+- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, timer pill, sheets, and menus), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
 - **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion (including Cloud Shadow drift) disables cleanly under `prefers-reduced-motion: reduce`.
 
 ### Celestial Atlas (`atlas`)
