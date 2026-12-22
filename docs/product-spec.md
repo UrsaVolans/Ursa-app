@@ -1,16 +1,19 @@
 # Product Specification — Ursa App
 
 > **About this document**
-> A living document describing the current product and planned roadmap. Decisions are stated as decisions; open items are listed in section 9. Retired concepts and early prototype history live in [archive/retired-specs.md](archive/retired-specs.md).
+> Authoritative specification of **what** Ursa App is and **why**: purpose, product principles, horizons, life modules, external integrations, product decisions, and open questions.
+> - Visual direction, themes, screens, and interactions: [design-spec.md](design-spec.md) and [design-system.md](design-system.md).
+> - Architecture, data invariants, agent access (MCP), vault bridge, and backups: [tech-spec.md](tech-spec.md).
+> - Live task status and roadmap tracking: [GitHub Issues](../../../issues) and [Milestones](../../../milestone/2).
 
 ## 1. Purpose and audience
 
-**What should become easier.** Tracking tasks, projects, personal state, and everyday life logistics in one calm, unified system suited to the author's way of working and connected to extended notes in Obsidian and AI agents via MCP:
+**What should become easier.** Tracking tasks, projects, personal state, and everyday life logistics in one calm, unified system suited to the owner's way of working, connected to extended notes in Obsidian and AI agents via MCP:
 
-- **Tasks & Habits:** calm daily execution without clutter or guilt.
+- **Tasks and Habits:** calm daily execution without clutter or guilt.
 - **Projects:** clear progress across goals and effortless switching without losing context or next steps.
 - **State:** energy level, mood, and daily moments alongside work so patterns, triggers, and blockers become visible.
-- **Life modules:** focused, lightweight helpers (ideas, events & trips, shopping, subscriptions, health, pets, breathing) that stay quiet in Menu and surface on Today only when relevant.
+- **Life modules:** focused, lightweight helpers (ideas, events and trips, shopping, subscriptions, health, pets, breathing) that stay quiet in Menu and surface on Today only when relevant.
 
 **Background.**
 
@@ -28,46 +31,49 @@
 
 **What defines Ursa:**
 
-- Calm, airy starry-glass visual atmosphere ("Night Glass").
-- Clear three-horizon core (**Today → Projects → Spheres**) plus a modular **Menu**.
+- **Calm, airy atmosphere:** quiet daily focus paired with optional richer overviews (visual direction and themes live in [design-spec.md](design-spec.md)).
+- **Clear three-horizon core plus modular Menu:** **Today → Projects → Spheres** plus **Menu**.
 - **Core + Light Modules architecture:** specialized life modules store their own structured data in Menu without duplicating the task/habit engine; when something is due (a trip prep task, a subscription renewal, a pet treatment, a medication), it surfaces gently on Today.
-- ADHD-friendly daily execution: "Now and Later" focus mode, single "Next step" per project, automatic carry-over to tomorrow and to "Someday" after 7 days, and a 04:00 day boundary.
-- AI-assisted data entry via MCP (agents can populate trips from emails, update subscriptions, paste shopping lists, or review tasks).
-- Honest visualization of completed work: where time goes, when work happened, sphere rhythm, and whether effort moves toward goals or stays in routine.
+- **ADHD-friendly daily execution:** "Now and Later" focus mode, single "Next step" per project, automatic carry-over to tomorrow and to "Someday" after 7 days, and a 04:00 day boundary.
+- **Low maintenance and inexpensive return:** Ursa should free more attention than it takes to maintain. Returning after a break must never require clearing a backlog first; old commitments remain retrievable without being silently discarded, rescheduled, or declared obsolete.
+- **Preserving experience across projects:** projects preserve three views of work — **intent** (what and why, references), **process** (intermediate photos, decisions, obstacles, solutions, and where to resume), and **outcome** (what was made or learned, including paused or unfinished work).
+- **Voluntary observation:** state logging and reflection are always optional. Gaps, quiet spheres, or uneven constellations carry no judgment or automatic interpretation; any AI-assisted reflection stays on demand, cites dates and entries, and leaves decisions with the person.
+- **AI-assisted data entry via MCP:** agents can read context, add or reschedule tasks, mark habits, and (as modules land) help populate trips, subscriptions, or shopping lists.
+- **Honest visualization of completed work:** where time goes, when work happened, sphere rhythm, and whether effort moves toward goals or stays in routine.
 
-## 3. Core Architecture & Scenarios
+## 3. Core Architecture and Scenarios
 
 ### 3.1 The 3 Horizons + Menu
 
 1. **Today** — daily execution and daily pulse:
    - Tasks, habits, and day notes in one calm list with filters (`All / Tasks / Habits / Notes`).
-   - The Notes tile in Menu opens all day notes grouped by date, newest first. Tap a note to open its editor.
-   - Five view/grouping modes: **Parts of day**, **Spheres**, **Projects**, **Now and Later**, and **Timeline** (chronological constellation thread placing completed tasks, day notes, and habits in real time order around a glowing "Now" marker).
-   - **Day state:** lightweight daily mood/energy check-in and **Photo of the day** directly inside Today (replacing the retired standalone Diary).
-   - **Calendar (`Week | Month`):** month grid plus a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load.
+   - Five view/grouping modes: **Parts of day**, **Spheres**, **Projects**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
+   - **Quick add:** round button beside the bottom bar for fast capture of a task (to Inbox) or a note (for today), alongside in-block adding inside Today.
+   - **Day state:** **Photo of the day** and timestamped **Day notes** are live inside Today; lightweight daily mood/energy check-in is planned (replacing the retired standalone Diary).
+   - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.
    - **Inbox & Someday:** quick triage sheet for unsorted tasks (no sphere/project) and undated tasks (Someday).
    - **Timer** on tasks with a floating pill (progress ring, elapsed time, pause/resume, quick-complete).
 2. **Projects** — goal execution across years:
-   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** ("Stages", independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
+   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
    - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
 3. **Spheres** — life balance and long-term perspective:
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
-   - Pull-down balance view with three separate, non-judgmental layers: time/activity shares, weekly rhythm, and 0–10 personal feeling (planned, #155) — visualized via the Ursa constellation (Stars; the balance wheel was removed in #503).
-4. **Menu** — life modules & cross-cutting utilities:
-   - **Active now:** **Habits** (full habit manager & archive), **Inbox** (quick access), plus a planned **Global Search** across tasks, projects, notes, and modules.
-   - **Mind & Time:**
+   - Pull-down balance view with three separate, non-judgmental layers: time/activity shares, weekly rhythm, and 0–10 personal feeling (planned) — visualized via the Ursa constellation (**Stars**).
+4. **Menu** — life modules and cross-cutting utilities:
+   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** across tasks, projects, notes, and modules is planned.
+   - **Mind & Time (planned):**
      - **Idea catcher** — non-actionable sparks (project ideas, gifts, creative ideas, places to try) kept cleanly separate from task Inbox, with a one-tap **"Promote to Task / Project"** action when an idea matures.
      - **Events & Trips** — one unified chronological feed of upcoming events and trips that moves automatically to a **Past / Archive** memory folder once completed:
        - Supports **one-off** events/trips and **yearly recurring** events (birthdays, anniversaries). A recurring event is one persistent card containing yearly editions so past gifts, venues, and notes stay together across years.
        - Events stay lightweight (date, place, prep tasks that stop auto-carrying on the event day, notes).
-       - Trips support optional modular blocks without forcing empty forms: **Logistics** (flights, trains, hotels, tickets — ideal for AI/MCP import from email), **Packing & Prep checklists** (with reusable templates), **Places & Tips** (with external map links rather than a heavy built-in map engine), **Notes & Photos**, upcoming weather preview shortly before departure, and a quiet **one-line weather memory** once the trip has passed.
-   - **Money & Stuff:**
+       - Trips support optional modular blocks without forcing empty forms: **Logistics** (flights, trains, hotels, tickets — suitable for AI/MCP import from email), **Packing & Prep checklists** (with reusable templates), **Places & Tips** (with external map links rather than a heavy built-in map engine), **Notes & Photos**, upcoming weather preview shortly before departure, and a quiet **one-line weather memory** once the trip has passed.
+   - **Money & Stuff (planned):**
      - **Shopping** — one module with two lightweight tabs: **`Buy now`** (fast store-grouped shopping checklist with Markdown paste from AI chats) and **`Wishlist`** (slow-burning wants by category — home, stationery, clothes, craft, books, courses, joy — with optional link/price/note and a one-tap **"→ Buy now"** action).
      - **Subscriptions** — compact monitor for recurring digital services and trials: monthly average total, list sorted by next renewal date, `Trial` badge, and a gentle reminder surfacing on Today a few days before renewal so unwanted charges never slip through.
-   - **Care & Calm:**
+   - **Care & Calm (planned):**
      - **Medicine** — personal health log alongside tasks and habits (medications, doctor visits, symptoms, measurements).
      - **Pets** — pet profiles, vet visits, vaccinations, recurring treatments (surfacing on Today when due), and care notes.
-     - **Breathing** — instant 1-tap interactive calm breathing utility (e.g. box breathing / 4-7-8) set over the night sky, optionally logging a linked mindfulness habit.
+     - **Breathing** — instant 1-tap interactive calm breathing utility (e.g. box breathing / 4-7-8), optionally logging a linked mindfulness habit.
 
 ### 3.2 Cross-cutting workflows
 
@@ -75,30 +81,31 @@
 - **Weekly Review (planned):** a calm 3-step guided flow connecting all three horizons — triage Inbox/carried-over tasks → check active projects missing a Next step → glance at the week load and sphere balance/feelings.
 - **Global Search (planned):** fast search across tasks, projects, project notes, day notes, habits, and Menu modules.
 
-## 4. Roadmap ("Later" & In Progress)
+## 4. Current Scope vs. Planned
 
-Core screens (Today, Projects, Spheres, Habits, Menu shell, Settings, MCP, PostgreSQL storage) are live in production. Planned additions and refinements live in GitHub Issues under the **After migration** milestone:
+Live progress and priorities are tracked in [GitHub Issues](../../../issues) and [Milestones](../../../milestone/2), not duplicated here.
 
-- **Visual refresh (Night Glass):** sole Night Glass theme (#441), refined Today/Habits/Spheres/Menu screens (#442–#445, #461, #463), pull-down dashboards (#465), Photo of the day on Today (#467), expanded sphere/habit color palette (#95).
-- **Today & Planning enhancements:** Timeline mode, Day mood/energy check-in, Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, Task satisfaction rating (#7), Project lifetime mode & optional retrospective (#127).
-- **Menu modules:** Shopping (`Buy now` + `Wishlist`, #72), Events & Trips (unified upcoming feed + archive + yearly recurrence, #83), Subscriptions, Idea catcher, Medicine (#107), Pets, Breathing.
-- **Integrations & analytics:** Vault bridge local sync (#8), cross-links between items (#108), "Toward goals vs busywork" analysis, Harada goal-setting method, health-habit correlations, off-server encrypted backups (#266), limited family access (#109), paired daytime Light Glass theme, desktop multi-column layout.
+- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox/Someday), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
+- **Planned (tracked in Issues):**
+  - **Today & Planning:** Day mood/energy check-in, Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, project lifetime mode and retrospective, sphere 0–10 feeling rating, expanded sphere/habit color palette.
+  - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
+  - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, "Toward goals vs routine" deeper analysis, Harada goal-setting method, health-habit correlations, limited family access, daytime themes, and desktop multi-column layout.
 
-## 5. Data and how the parts connect
+## 5. Data and Portability
 
-- One PostgreSQL database (`ursa` schema) where modular tables connect cleanly to the core records (tasks, habits, projects, spheres, calendar dates).
+- One relational database where modular tables connect cleanly to core records (tasks, habits, projects, spheres, calendar dates).
 - The number of spheres is flexible; starting set is the classic 8 spheres of the wheel of life, freely editable.
 - A project or task may belong to multiple spheres.
-- Data safety: personal entries and state records stay private; JSON **"Download everything"** and **"Upload from file"** merge safely without overwriting existing data; automatic off-server encrypted backups are planned (#266).
+- Data safety: personal entries and state records stay private; JSON **"Download everything"** and **"Upload from file"** merge safely without overwriting existing data; automated encrypted off-server backups are live (details in [tech-spec.md](tech-spec.md#5-portability-and-backups)).
 
 ## 6. Connections with the outside world
 
-- **AI agents (MCP):** OAuth sign-in with "read only" and "read and write" modes (no deletion); see [mcp.md](mcp.md).
-- **Obsidian notes vault:**
+- **AI agents (MCP):** OAuth sign-in with "read only" and "read and write" modes (no permanent deletion); see [tech-spec.md](tech-spec.md#6-agent-access-mcp).
+- **Obsidian notes vault (planned):**
   - `obsidian://` links on tasks, projects, notes, and visions render as the note's title.
   - Project notes and completed project steps/milestones sync to the project note's log; open project tasks appear in a small mirror section.
   - One-off tasks, day notes, and the daily plan sync to the daily note without duplicating entries.
-  - Bridge contract is defined in [bridge-agreement.md](bridge-agreement.md) and runs as a small local script against the server database.
+  - Contract is specified in [tech-spec.md](tech-spec.md#7-obsidian-vault-bridge).
 
 ## 7. Success criterion
 
@@ -108,14 +115,14 @@ Two weeks of living without the previous task tool, with no desire to go back.
 
 - No paid-tier limitations.
 - Icons are ready-made or generated (Lucide / matched SVG paths); none are drawn by hand.
-- Visual design: two paired Wave 1 themes (2026-12-21, #532): **Frosted Light** ("Quiet Air", the default — light northern mist glass with Window Light, Pearl Edge and an optional Cloud Shadow drift) and **Celestial Atlas** (opaque ink-navy chart paper, brass gold, serif titles). Settings switches between them; stored legacy values (A–D) resolve to Frosted Light (owner decision of 2026-12-21; replaces the sole Night Glass theme of 2026-12-15).
+- Visual design direction and active themes are governed solely by [design-spec.md](design-spec.md).
 - Standalone Diary is retired (2026-12-15); Photo of the day and Day mood/energy live in Today, while event/trip memories live in Events & Trips.
 - Unfinished tasks move to tomorrow automatically after 04:00; after 7 carry-overs they move to "Someday" automatically.
 - Penpot is discontinued (2026-12-16); specifications in `docs/`, `/design`, and 390 px screenshots are the authoritative design reference.
 
 ## 9. Open questions
 
-- Balance wheel: baseline satisfaction and deficit per sector alongside activity statistics.
+- Balance wheel / constellation: baseline satisfaction and deficit per sector alongside activity statistics.
 - What counts as a "good day": volume completed vs evenness across spheres.
 - What happens when a sphere is removed or archived: its tasks, projects, habits, and history.
 - Progress ring on projects: how to compute completion percentage cleanly when tasks are added mid-project.

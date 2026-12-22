@@ -1,4 +1,4 @@
-// Ursa tables in schema ursa (P2). Source: docs/data-schema.md and records persisted by prototype (prototype).
+// Ursa tables in schema ursa (P2). Source: docs/tech-spec.md and records persisted by prototype (prototype).
 // Record IDs come from prototype strings (UUID or custom IDs), so text rather than uuid preserves existing IDs.
 import {
   type AnyPgColumn,

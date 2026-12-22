@@ -1,7 +1,7 @@
 # Retired Specifications and Historical Notes — Ursa App
 
 > **About this archive**
-> This document holds retired design directions, superseded screens, and early prototype history moved out of the active specifications on 2026-12-16 so contributors and designers only read current decisions in `docs/`. Do not implement new features from this file.
+> This document holds retired design directions, superseded screens, legacy storage constraints, and completed migration history moved out of active specifications so active docs stay concise. **Contributors and AI agents must not read or implement from this file** unless a task explicitly asks for historical context.
 
 ---
 
@@ -81,3 +81,42 @@ The static JavaScript prototype lived in a cloud sandbox with JSON-box storage a
 
 - Prototype data was intentionally not migrated (`#174` dropped on 2026-12-07); the production PostgreSQL app started clean on 2026-12-10 while the prototype deployment was stopped and archived.
 - Side-by-side WebKit screenshots (`#246`) verified parity across P5.1–P5.14 (`#189`–`#202`).
+
+---
+
+## 4. Theme D — "Night Glass" (2026-12-15 – 2026-12-21)
+
+On 2026-12-15, Theme D ("Night Glass") replaced legacy opaque Themes A–C as a sole dark smoked-crystal theme over `frost-sky.webp` (migrated in `#441`). It used a 5-tier white-frost glass elevation ladder (sky controls, sky tiles, main panel, elevated bottom dock/timer pill, and smoked sheets/menus) with `1 px` specular gradient rims and calibrated light-on-dark inks (`#F4F7FF` primary text over `#0A0D1A` night sky).
+
+On 2026-12-21 (`#532`), Night Glass was replaced by the two paired Wave 1 themes (**Frosted Light** as default and **Celestial Atlas**). Any stored legacy `"A" | "B" | "C" | "D"` theme setting resolves to `"frosted"`.
+
+---
+
+## 5. Legacy Sandbox Storage, Prototype Backups, and Platform Migration (P1–P7)
+
+### Sandbox cloud storage limits (2026-11-28)
+
+Before moving to SQLite and then PostgreSQL, the cloud sandbox enforced a 256 KB per-record limit and a 25,000-record total cap. To fit inside those limits, time entries were stored one record per month (`timeLogs/2026-11`), habit marks were later split to one record per habit per day (`habitMarks/<habit>_<day>`), and backups were written in 50,000-character chunks into rotating slots `h00`–`h23` (hourly) and `d00`–`d29` (daily). Those limits no longer apply on PostgreSQL; automated encrypted off-server backups (`platform/prod/backup.ts`) replaced slot-based backups.
+
+### TanStack Start migration checklist (completed 2026-12-10)
+
+- **P1.** Skeleton, local setup, and automated tests (`#171`, `#183`) — done.
+- **P2.** Database schema, dates/links, sign-in, and data layer (`#172`, `#184`–`#186`) — done.
+- **P3.** Design tokens, base UI components, and icons (`#173`, `#187`, `#188`) — done.
+- **P5.** Core screens P5.1–P5.14 (`#189`–`#202`) — done; final phone parity check tracked in `#203`.
+- **P6.** Production deployment and prototype replacement (2026-12-10, `#176`) — done.
+- **P7.** Agent access via MCP and OAuth (2026-12-10, `#177`) — done.
+
+### Migration lessons recorded on 2026-12-06
+
+1. Prototype first, platform second — validating UX on a real phone simplified the rewrite.
+2. Specification before engineering — defining records as table-ready boxes mapped cleanly to PostgreSQL.
+3. Permanent IDs, `updated_at`, and soft deletion (`deleted_at`) from day one enabled lossless portability.
+4. Design database layout with future apps and AI agents in mind.
+5. Draw system boundaries before picking a framework (resolved shared-core vs separate-server design).
+6. Do not build shared cross-app code before a second application exists.
+7. Match local dev to the real laptop (native Bun + DBngin on macOS; Docker only for deployment).
+8. Decide encrypted off-server backups before giving agents write access to personal data.
+9. Freeze the prototype before rewriting so parity does not chase a moving target.
+10. Decide one question at a time and approve the plan before executing.
+11. Carry forward hard-won mobile details: no `ad…` / `banner` identifiers (`#35`), input font size `>= 16 px`, and token-only styling.

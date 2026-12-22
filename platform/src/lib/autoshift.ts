@@ -1,6 +1,6 @@
 // Autoshift overdue tasks (#195). Based on prototype
 // Runs on the client when opening the app on a new day (not via server cron) —
-// matching the prototype and docs/data-schema.md ("on first open on a new day").
+// matching the prototype and docs/tech-spec.md ("on first open on a new day").
 import { type Day, diffDays } from "./dates";
 import { isInactiveTask, type BoardProject } from "./today-board";
 

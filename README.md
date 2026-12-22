@@ -21,38 +21,33 @@ The app is in daily production use by its author. It is built by AI coding agent
 - **Spheres of life.** Every task, habit and project belongs to spheres such as health, career or family. A pull-down "stars" view shows the balance between them as a constellation, without judging.
 - **Projects.** Projects by year with milestones, links, notes and photos, plus a summary of goals, routine, nearest deadlines and what needs attention.
 - **Habits.** Streaks, "N of M days", and a year or month heat map.
-- **Agent access over MCP.** One address, OAuth sign-in, and two modes: read only, or read and write. Agents can archive and restore tasks but can never erase anything. See [docs/mcp.md](docs/mcp.md).
-- **Vault bridge.** A vault-agnostic contract for syncing tasks, project logs and daily plans with markdown notes ([docs/bridge-agreement.md](docs/bridge-agreement.md)).
+- **Agent access over MCP.** One address, OAuth sign-in, and two modes: read only, or read and write. Agents can archive and restore tasks but can never erase anything. See [docs/tech-spec.md](docs/tech-spec.md#6-agent-access-mcp).
+- **Vault bridge.** A vault-agnostic contract for syncing tasks, project logs and daily plans with markdown notes ([docs/tech-spec.md](docs/tech-spec.md#7-obsidian-vault-bridge)).
 - **Your data stays yours.** "Download everything" and "Upload" export and restore the whole account as one file.
 
 ## How it is built
 
 Ursa is an experiment in building a real product with AI coding agents while the author acts as product owner and reviewer.
 
-- **Specifications first.** Product, design, data and design-system specs live in [`docs/`](docs) and are the source of truth. Work outside the current scope goes to the backlog.
+- **Specifications first.** Three authoritative specs (product, design + design system, technical) live in [`docs/`](docs) and are the source of truth. Work outside the current scope goes to the backlog.
 - **Issues as the work queue.** Every task is a GitHub issue with status and priority labels. Agents pick up issues labeled `status: ready` and follow [AGENTS.md](AGENTS.md): branch, checks, pull request, review, merge.
 - **Small, reviewed steps.** Since the end of November 2026 the project has gone through about 300 merged pull requests and 185 closed issues. Nothing reaches `main` without a pull request and green CI.
 - **Checks on every change.** oxlint, oxfmt, TypeScript, unit tests next to every logic module in `src/lib/`, and screen tests in WebKit at phone width.
-- **Stack:** TanStack Start and React, Bun, PostgreSQL with Drizzle and Zod, Tailwind ([why this stack](docs/stack-decisions.md)).
+- **Stack:** TanStack Start and React, Bun, PostgreSQL with Drizzle and Zod, Tailwind ([architectural decisions](docs/tech-spec.md#2-key-architectural-decisions)).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | [platform/](platform) | The application (TanStack Start, Bun, Drizzle, PostgreSQL) |
-| [docs/local-setup.md](docs/local-setup.md) | Running the application locally on a Mac |
-| [docs/deploy.md](docs/deploy.md) | Generic deployment guide: Docker, PostgreSQL, HTTPS proxy, backups, and rollback |
-| [docs/mcp.md](docs/mcp.md) | Connecting an AI agent to the application |
-| [docs/tech-plan.md](docs/tech-plan.md) | Technical plan; this repository holds the authoritative version |
-| [docs/stack-decisions.md](docs/stack-decisions.md) | Why this stack was chosen |
-| [docs/product-spec.md](docs/product-spec.md) | Product specification: core horizons, life modules, and roadmap |
-| [docs/design-spec.md](docs/design-spec.md) | Design specification: screens, states, and visual language |
-| [docs/design-system.md](docs/design-system.md) | Design tokens, Night Glass surfaces, and shared components |
-| [docs/design-brief.md](docs/design-brief.md) | Visual design collaboration brief: guardrails and open creative exploration |
-| [docs/archive/retired-specs.md](docs/archive/retired-specs.md) | Archived historical notes (retired Themes A–C, standalone Diary, prototype history) |
-| [docs/data-schema.md](docs/data-schema.md) | Data schema |
-| [docs/bridge-agreement.md](docs/bridge-agreement.md) | Vault-agnostic contract for syncing tasks, project logs, and daily plans |
-| [docs/screenshots/](docs/screenshots) | Screenshots with fictitious seed data |
+| [docs/product-spec.md](docs/product-spec.md) | Product specification: purpose, principles, horizons, and life modules |
+| [docs/design-spec.md](docs/design-spec.md) | Design specification: Wave 1 themes, screens, states, and interactions |
+| [docs/design-system.md](docs/design-system.md) | Design-system appendix: tokens, surfaces, shared components, and icons |
+| [docs/tech-spec.md](docs/tech-spec.md) | Technical specification: stack, ADRs, data invariants, backups, MCP, and vault bridge |
+| [docs/guides/local-setup.md](docs/guides/local-setup.md) | Running the application locally on a Mac |
+| [docs/guides/deploy.md](docs/guides/deploy.md) | Deployment guide: Docker, PostgreSQL, HTTPS proxy, R2 backups, and rollback |
+| [docs/archive/retired-specs.md](docs/archive/retired-specs.md) | Archived history (retired Themes A–C, Night Glass, standalone Diary, prototype migration) |
+| [docs/screenshots/](docs/screenshots) | README overview collage with fictitious seed data |
 | [AGENTS.md](AGENTS.md) | Guide for contributors and agents: picking up tasks, delivering work, review and merge |
 | [SECURITY.md](SECURITY.md) | Security policy |
 | [Issues](../../issues) | Tasks; status and priority are expressed by labels |
@@ -68,18 +63,18 @@ Migration tasks belong to the milestone [Migration to TanStack Start](../../mile
 - [x] **Design system** — tokens and themes (#173), components (#187), icons (#188)
 - ~~**Data migration** (#174)~~ — dropped: the application started from an empty database; the prototype's data stays as an archive
 - [x] **Screens at parity with the prototype** — shell, spheres, Today, task sheet, groupings, inbox, projects, project screen, milestones, notes, habits, settings, "Idea or bug" (#189–#202)
-- [x] **Deployment image** — Dockerfile on Bun, production server, image check in CI, [instructions](docs/deploy.md) (#176)
+- [x] **Deployment image** — Dockerfile on Bun, production server, image check in CI, [instructions](docs/guides/deploy.md) (#176)
 - [x] **Production rollout** (2026-12-10) — legacy prototype replaced by the TanStack Start application on PostgreSQL (#176)
-- [x] **Agent access (MCP)** (2026-12-10) — password sign-in; "read only" or "read and write" modes; [how to connect](docs/mcp.md) (#177)
+- [x] **Agent access (MCP)** (2026-12-10) — password sign-in; "read only" or "read and write" modes; [how to connect](docs/tech-spec.md#6-agent-access-mcp) (#177)
 - [ ] **Comparison with the prototype** — side-by-side screenshots done (#246); remaining differences are fixed as separate tasks; check on a phone (#203)
 - [ ] **Wave 1 themes: Frosted Light and Celestial Atlas** — theme foundation (#532), motion (#534), Today (#538), Projects (#540), Spheres (#543); real-phone check next
-- [x] **Backups to object storage** — nightly encrypted `pg_dump` to Cloudflare R2, 14 copies ([#266](../../issues/266), [deploy guide](docs/deploy.md#7-backups))
+- [x] **Backups to object storage** — nightly encrypted `pg_dump` to Cloudflare R2, 14 copies ([#266](../../issues/266), [deploy guide](docs/guides/deploy.md#7-backups))
 
-Details: [technical plan, section 6](docs/tech-plan.md).
+Live progress and upcoming work: [GitHub Issues](../../issues) and [Milestones](../../milestone/2).
 
 ## Running locally
 
-No Docker: Bun and PostgreSQL (started through DBngin) run directly on a Mac. Full instructions: [docs/local-setup.md](docs/local-setup.md). In short:
+No Docker: Bun and PostgreSQL (started through DBngin) run directly on a Mac. Full instructions: [docs/guides/local-setup.md](docs/guides/local-setup.md). In short:
 
 ```bash
 cd platform
@@ -92,7 +87,7 @@ Open `http://localhost:3000`; the page should report that the database is connec
 
 ## Deployment
 
-Ursa runs as a Docker container built from `platform/Dockerfile` with an external PostgreSQL database and an HTTPS reverse proxy. See [docs/deploy.md](docs/deploy.md) for requirements, environment variables, database setup, and rollback instructions.
+Ursa runs as a Docker container built from `platform/Dockerfile` with an external PostgreSQL database and an HTTPS reverse proxy. See [docs/guides/deploy.md](docs/guides/deploy.md) for requirements, environment variables, database setup, and rollback instructions.
 
 ## Security
 
@@ -104,7 +99,7 @@ Ursa runs as a Docker container built from `platform/Dockerfile` with an externa
 
 - **The authoritative specifications live in `docs/` in this repository**, alongside the code, technical plan, and tasks.
 - **There is no real data in this repository.** The author's entries are stored on the server and only the author has access. The repository holds code and documents; tests use fictitious data.
-- **Application assets only:** `platform/public/` holds the app icons and background artwork (`frost-sky.webp`). The screenshots in `docs/screenshots/` show fictitious seed data (`bun run db:seed`). Personal screenshots and photos are kept out of the repository; tests use fictitious data and synthetic or royalty-free fixtures.
+- **Application assets only:** `platform/public/` holds the app icons, background artwork (`frost-sky.webp`), and Wave 1 SVG sky masks (`platform/public/art/*.svg`). `docs/screenshots/overview.webp` is the README overview collage built from fictitious seed data (`bun run db:seed`). Reference images, mood boards, personal screenshots, and PR screenshots are never committed to git.
 
 ## License
 
