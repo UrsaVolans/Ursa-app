@@ -219,21 +219,21 @@ test("Closed (#76): icon, no deadline, Closed section in list, back to active", 
   await page.waitForLoadState("networkidle");
   const heads = page.locator('[data-slot="psec"] h2');
   await heads.first().waitFor();
-  const names = (await heads.allTextContents()).map((t) => t.replace(/\d+$/, ""));
-  const closedSection = copy.projects.sections.closed.toUpperCase();
+  const names = await heads.allTextContents();
+  const closedSection = copy.projects.sections.closed;
   expect(names).toContain(closedSection);
   // Closed section sits after Frozen and Completed, before Cancelled.
-  const order = [
-    copy.projects.sections.frozen.toUpperCase(),
-    copy.projects.sections.done.toUpperCase(),
+  const order: string[] = [
+    copy.projects.sections.frozen,
+    copy.projects.sections.done,
     closedSection,
-    copy.projects.sections.cancelled.toUpperCase(),
+    copy.projects.sections.cancelled,
   ];
   const seen = names.filter((n) => order.includes(n));
   expect(seen).toEqual(order.filter((n) => seen.includes(n)));
 
   const sec = page.locator('[data-slot="psec"]').filter({ has: page.getByText(closedSection) });
-  await sec.locator(".parthead").click();
+  await sec.locator('[data-slot="pshelf"]').click();
   const card = sec.locator("[data-project-card]").filter({ hasText: copy.seed.projects.garden });
   await card.waitFor();
   expect(await card.getAttribute("aria-label")).toBe(

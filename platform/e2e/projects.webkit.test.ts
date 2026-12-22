@@ -1,15 +1,13 @@
-// P5.8 / #196: project list, years, summary.
+// Projects (#565, #567): years, summary, quiet Wave 1 list, starred In focus, folded shelves.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import postgres from "postgres";
 import { currentYear } from "../src/lib/projects";
 import { copy } from "./support/copy";
-import { signIn, openSettings } from "./support/session";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const LONG_PROJECT_TITLE =
-  "Dummy very long project title for checking single-line overflow clipping on phone";
 
 let browser: Browser;
 let page: Page;
@@ -36,15 +34,26 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("header, views, active project from seed", async () => {
+test("header has no view switcher, active project renders as quiet row, shelves are folded", async () => {
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.projects.title);
-  expect(await page.getByRole("button", { name: copy.projects.views.large }).count()).toBe(1);
-  expect(await page.getByRole("button", { name: copy.projects.views.grid }).count()).toBe(1);
+  expect(await page.locator('[data-slot="viewsw"]').count()).toBe(0);
   expect(await page.getByRole("button", { name: copy.projects.addButton }).count()).toBe(1);
-  await page
-    .locator("[data-project-card]")
-    .filter({ hasText: copy.seed.projects.garden })
-    .waitFor();
+  // In focus is hidden when nothing is starred
+  expect(await page.locator('[data-slot="pfocus-sec"]').count()).toBe(0);
+
+  const row = page
+    .locator('[data-slot="prow"][data-project-card]')
+    .filter({ hasText: copy.seed.projects.garden });
+  await row.waitFor();
+  expect(await row.locator('[data-slot="prow-sub"]').textContent()).toContain("1 of 2 stages");
+
+  // Frozen shelf is folded with a count
+  const frozen = page
+    .locator('[data-slot="pshelf"]')
+    .filter({ hasText: copy.projects.sections.frozen });
+  await frozen.waitFor();
+  expect(await frozen.getAttribute("aria-expanded")).toBe("false");
+
   // Nothing wider than the screen: the page must not pan sideways (#499)
   expect(
     await page.evaluate(
@@ -53,30 +62,39 @@ test("header, views, active project from seed", async () => {
   ).toBe(0);
 }, 30_000);
 
-test("card shows same time and task count as project screen (#256)", async () => {
-  const nums = page
-    .locator("[data-project-card]")
-    .filter({ hasText: copy.seed.projects.garden })
-    .locator(".pnums em");
-  // Minutes arrive in a separate request: wait until time replaces "--".
-  await nums.first().filter({ hasText: /\d/ }).waitFor();
-  const [time, done] = await nums.allTextContents();
+test("starring a project from its … menu moves it to In focus and unstarring hides the section (#567)", async () => {
+  const row = page
+    .locator('[data-slot="prow"][data-project-card]')
+    .filter({ hasText: copy.seed.projects.garden });
+  await row.click();
+  await page.waitForURL(/\/projects\/seed-project-garden/);
 
-  await page.locator("[data-project-card]").filter({ hasText: copy.seed.projects.garden }).click();
-  const stats = page.locator('[data-slot="pjstats"] b');
-  await stats.first().filter({ hasText: /\d/ }).waitFor();
-  expect((await stats.allTextContents()).slice(0, 2)).toEqual([time!, done!]);
+  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.projects.screen.addToFocus }).click();
+  await page.waitForTimeout(300);
 
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.locator('[data-slot="years"] button[aria-pressed="true"]').waitFor();
-}, 30_000);
+  const focusCard = page
+    .locator('[data-slot="pfocus-card"][data-project-card]')
+    .filter({ hasText: copy.seed.projects.garden });
+  await focusCard.waitFor();
+  expect(await page.locator('[data-slot="pfocus-sec"] h2').textContent()).toBe("In focus");
 
-test("view switcher: large ↔ grid", async () => {
-  await page.getByRole("button", { name: copy.projects.views.grid }).click();
-  expect(await page.locator('[data-slot="pgrid"] [data-project-card]').count()).toBeGreaterThan(0);
-  await page.getByRole("button", { name: copy.projects.views.large }).click();
-  expect(await page.locator('[data-slot="plist"] [data-project-card]').count()).toBeGreaterThan(0);
+  // Unstar it again so seed state stays clean for subsequent tests
+  await focusCard.click();
+  await page.waitForURL(/\/projects\/seed-project-garden/);
+  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.projects.screen.removeFromFocus }).click();
+  await page.waitForTimeout(300);
+
+  await page.goto(BASE + "/projects");
+  await page.waitForLoadState("networkidle");
+  expect(await page.locator('[data-slot="pfocus-sec"]').count()).toBe(0);
+  await page
+    .locator('[data-slot="prow"][data-project-card]')
+    .filter({ hasText: copy.seed.projects.garden })
+    .waitFor();
 }, 30_000);
 
 test("years: neighbours around this year, a choice changes the list without moving it (#565)", async () => {
@@ -100,12 +118,19 @@ test("years: neighbours around this year, a choice changes the list without movi
 
 test("summary: awaiting attention filters the list and lets it go", async () => {
   const id = "e2e-awaiting";
+  const title = "Unplanned shelf";
   const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
   try {
     // A project without a next step waits for attention
-    await db`insert into ursa.projects (id, title, year, "order") values (${id}, 'Unplanned shelf', ${currentYear()}, 99)`;
+    await db`insert into ursa.projects (id, title, year, "order") values (${id}, ${title}, ${currentYear()}, 99)`;
     await page.reload();
     await page.waitForLoadState("networkidle");
+    const unplanned = page
+      .locator('[data-slot="prow"][data-project-card]')
+      .filter({ hasText: title });
+    await unplanned.waitFor();
+    expect(await unplanned.locator('[data-slot="prow-note"]').textContent()).toBe("No next step");
+
     await page.getByRole("button", { name: copy.projects.showSummary }).click();
     const awaiting = page.locator('button[data-slot="pd-row"][data-k="awaiting"]');
     await awaiting.click();
@@ -138,102 +163,4 @@ test("add project opens New project sheet", async () => {
     .waitFor({
       state: "hidden",
     });
-}, 30_000);
-
-test("compact project card view toggles via variant without breaking rows", async () => {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => localStorage.removeItem("lifeapp.v.projectCards"));
-  await page.reload();
-  await page.waitForLoadState("networkidle");
-  await openSettings(page);
-  const settings = page.locator('[data-slot="sheet"][data-state="open"]');
-  const variant = settings.locator('[data-variant="projectCards"]');
-  await variant.waitFor();
-  expect(
-    await variant
-      .getByRole("button", { name: copy.variants.projectCards.tab, exact: true })
-      .getAttribute("aria-pressed"),
-  ).toBe("true");
-
-  await settings.getByRole("button", { name: copy.common.close }).click();
-  await settings.waitFor({ state: "hidden" });
-  await page.goto(BASE + "/projects");
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
-  expect(await page.locator('[data-slot="pcard"].compact').count()).toBe(0);
-  expect(await page.getByRole("group", { name: copy.projects.views.groupLabel }).count()).toBe(1);
-
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  await openSettings(page);
-  const settingsForCompact = page.locator('[data-slot="sheet"][data-state="open"]');
-  const compactVariant = settingsForCompact.locator('[data-variant="projectCards"]');
-  await compactVariant.waitFor();
-  await compactVariant
-    .getByRole("button", { name: copy.variants.projectCards.compact, exact: true })
-    .click();
-  await settingsForCompact.getByRole("button", { name: copy.common.close }).click();
-  await settingsForCompact.waitFor({ state: "hidden" });
-  await page.goto(BASE + "/projects");
-  await page.waitForLoadState("networkidle");
-  expect(await page.getByRole("group", { name: copy.projects.views.groupLabel }).count()).toBe(0);
-
-  const cards = page.locator('[data-slot="pcard"][data-card-variant="compact"]');
-  await cards.first().waitFor();
-  expect(await page.locator('[data-slot="pgrid"]').count()).toBe(0);
-  const card = cards.filter({ hasText: copy.seed.projects.garden }).first();
-  await card.waitFor();
-  for (const slot of [
-    "pcard-compact-top",
-    "pcard-compact-middle",
-    "pcard-compact-dates",
-    "pcard-compact-ring",
-  ]) {
-    expect(await card.locator(`[data-slot="${slot}"]`).count()).toBe(1);
-  }
-  expect(await card.locator('[data-slot="pcard-compact-meta"]').textContent()).toContain(
-    copy.projects.card.remainingPrefix,
-  );
-  expect(await card.locator('[data-slot="pcard-compact-count"]').textContent()).toMatch(
-    /\d+ \/ \d+/,
-  );
-  expect(await card.locator('[data-slot="pcard-compact-dates"]').textContent()).toContain(
-    copy.projects.card.startPrefix,
-  );
-  const geometry = await card.evaluate((el) => {
-    const title = el.querySelector('[data-slot="pcard-compact-title"]')!.getBoundingClientRect();
-    const ring = el.querySelector('[data-slot="pcard-compact-ring"]')!.getBoundingClientRect();
-    const count = el.querySelector('[data-slot="pcard-compact-count"]')!.getBoundingClientRect();
-    return {
-      width: el.getBoundingClientRect().width,
-      titleRight: title.right,
-      ringLeft: ring.left,
-      countLeft: count.left,
-      countRight: count.right,
-      cardRight: el.getBoundingClientRect().right,
-    };
-  });
-  // 350: Night Glass panel omits left/right borders on mobile viewports (<= 440 px)
-  expect(geometry.width).toBe(350);
-  expect(geometry.titleRight).toBeLessThan(geometry.ringLeft);
-  expect(geometry.countRight).toBeLessThanOrEqual(geometry.cardRight);
-  const longGeometry = await card.evaluate((el, longTitle) => {
-    const title = el.querySelector('[data-slot="pcard-compact-title"]')!;
-    const original = title.textContent;
-    title.textContent = longTitle;
-    const titleBox = title.getBoundingClientRect();
-    const ringBox = el.querySelector('[data-slot="pcard-compact-ring"]')!.getBoundingClientRect();
-    const style = getComputedStyle(title);
-    title.textContent = original;
-    return {
-      titleRight: titleBox.right,
-      ringLeft: ringBox.left,
-      whiteSpace: style.whiteSpace,
-      overflow: style.overflow,
-    };
-  }, LONG_PROJECT_TITLE);
-  expect(longGeometry.titleRight).toBeLessThan(longGeometry.ringLeft);
-  expect(longGeometry.whiteSpace).toBe("nowrap");
-  expect(longGeometry.overflow).toBe("hidden");
 }, 30_000);

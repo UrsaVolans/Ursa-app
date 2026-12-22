@@ -427,9 +427,29 @@
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
-  /* Compact project card: cover on right, text on left */
-  --pcard-compact-cover-mask: linear-gradient(to right, transparent 12%, black 58%);
-  --pcard-compact-cover-wash: color-mix(in srgb, #2d4567 52%, transparent);
+  /* Wave 1 project list (#567): focus cards and quiet rows */
+  --pfocus-media-h: 82px;
+  --pfocus-badge: 24px;
+  --pfocus-star-size: 11px;
+  --pfocus-star-shape: polygon(
+    50% 0,
+    63% 36%,
+    100% 50%,
+    63% 64%,
+    50% 100%,
+    37% 64%,
+    0 50%,
+    37% 36%
+  );
+  --pfocus-r: var(--r-s);
+  --pfocus-bg: rgba(238, 248, 255, 0.11);
+  --pfocus-border: none;
+  --pfocus-plate-bg: rgba(238, 248, 255, 0.14);
+  --pfocus-badge-bg: rgba(16, 30, 50, 0.48);
+  --pfocus-badge-line: transparent;
+  --pfocus-badge-ink: var(--white);
+  --prow-icon: 38px;
+  --prow-icon-r: var(--r-s);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
@@ -700,7 +720,14 @@
   --notice-bg: rgba(242, 205, 140, 0.16);
   --notice-ink: #faf0e0;
   --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
-  --pcard-compact-cover-wash: color-mix(in srgb, #142231 64%, transparent);
+  --pfocus-r: var(--r-xs);
+  --pfocus-bg: var(--quiet-bg);
+  --pfocus-border: 1px solid var(--quiet-line);
+  --pfocus-plate-bg: rgba(16, 29, 44, 0.72);
+  --pfocus-badge-bg: rgba(16, 29, 44, 0.72);
+  --pfocus-badge-line: var(--quiet-line);
+  --pfocus-badge-ink: var(--accent);
+  --prow-icon-r: var(--r-xs);
 
   /* Deep ink-navy sky (no photo sky, zero backdrop-blur cost) */
   --frost-sky-tint: #101b2b;

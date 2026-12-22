@@ -122,7 +122,7 @@ function tasksOf(projectId: string, tasks: readonly DashTask[]): DashTask[] {
   return tasks.filter((t) => !t.deletedAt && t.projectId === projectId);
 }
 
-function hasOpenNext(project: DashProject, tasks: readonly DashTask[]): boolean {
+export function hasOpenNext(project: DashProject, tasks: readonly DashTask[]): boolean {
   if (!project.nextTaskId) return false;
   return tasks.some(
     (t) =>
@@ -146,7 +146,7 @@ function milestonesOf(projectId: string, rows: readonly DashMilestone[]): DashMi
 }
 
 /** Latest day of real activity, not after today. Creation counts, so a new project is not quiet. */
-function lastActivity(
+export function lastActivity(
   project: DashProject,
   tasks: readonly DashTask[],
   entries: readonly DashEntry[],

@@ -164,6 +164,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         links: r.links,
         obsidianNote: r.obsidianNote,
         order: r.order,
+        starred: r.starred,
         closedAt: iso(r.closedAt),
         sphereIds: projectSpheres.get(r.id) ?? [],
       })),

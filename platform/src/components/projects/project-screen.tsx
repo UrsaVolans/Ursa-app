@@ -22,6 +22,7 @@ import { TaskCard } from "~/components/today/task-card";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { AddButton } from "~/components/ui/add-button";
 import { Button, Round } from "~/components/ui/button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
@@ -338,9 +339,29 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             </Link>
           </Round>
           <span data-slot="phtitle" />
-          <Round aria-label="Project settings" onClick={() => setEdit({ id: project.id })}>
-            <Icon name="edit" size={20} />
-          </Round>
+          <Menu>
+            <MenuTrigger asChild>
+              <Round aria-label="More">
+                <Icon name="more" size={20} />
+              </Round>
+            </MenuTrigger>
+            <MenuContent label="Project actions" size="s">
+              <MenuItem
+                onSelect={() => {
+                  const next = !project.starred;
+                  projects.save({ id: project.id, starred: next });
+                  toast(next ? "Added to focus" : "Removed from focus");
+                }}
+              >
+                <PickIcon name="star" size={18} />
+                <span>{project.starred ? "Remove from focus" : "Add to focus"}</span>
+              </MenuItem>
+              <MenuItem onSelect={() => setEdit({ id: project.id })}>
+                <Icon name="edit" size={18} stroke={1.9} />
+                <span>Project settings</span>
+              </MenuItem>
+            </MenuContent>
+          </Menu>
         </div>
       </div>
 

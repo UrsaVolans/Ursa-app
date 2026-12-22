@@ -294,7 +294,8 @@ test("timeline card, achievement toggle, and settings persistence", async () => 
   await page.getByRole("heading", { level: 2, name: PROJECT }).click();
   await card.waitFor({ state: "hidden" });
 
-  await page.getByRole("button", { name: copy.projects.screen.projectSettings }).click();
+  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.projects.screen.projectSettings }).click();
   await editor.getByText(MILESTONE_DELTA, { exact: true }).waitFor({ state: "visible" });
   await editor.getByText(MILESTONE_GAMMA, { exact: true }).waitFor({ state: "visible" });
 }, 60_000);

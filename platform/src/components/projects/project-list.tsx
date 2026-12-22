@@ -1,27 +1,27 @@
-// Year project list: active + frozen/completed/cancelled sections (renderProjects in the prototype).
+// Year project list (#567): starred In focus cards, quiet In progress rows, and folded shelves.
+import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { ProjectCard } from "~/components/projects/project-card";
-import { useVariant } from "~/components/settings/use-variant";
+import { ProjectFocusCard, ProjectListRow } from "~/components/projects/project-card";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
+import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection, useRecords } from "~/data/use-data";
-import { useProjectMinutes } from "~/data/use-project-time";
+import { addDays, today } from "~/lib/dates";
 import {
   STATUS_SECTIONS,
   currentYear,
   liveProjects,
-  projectCardTaskProgress,
-  projectStats,
+  projectRowNotice,
+  projectStageCount,
   projectYear,
   statusOf,
-  type ProjView,
 } from "~/lib/projects";
+
 export function ProjectList({
   projects,
   spheres,
   year,
-  view,
   afterActive,
   onlyIds = null,
   reorder = true,
@@ -29,29 +29,39 @@ export function ProjectList({
   projects: ProjectRow[];
   spheres: Row<"spheres">[];
   year: number;
-  view: ProjView;
-  /** Rendered between active projects and the "Заморожены…" (Frozen…) sections, where "Добавить проект" (Add project) sits in the prototype. */
+  /** Rendered between active projects and the folded status shelves ("Add project"). */
   afterActive?: ReactNode;
-  /** When set, the list shows these projects and ignores the year strip. */
+  /** When set, the list shows these projects as rows and ignores the year strip. */
   onlyIds?: ReadonlySet<string> | null;
-  /** Long press reorders projects globally; disabled on the sphere screen (subset of projects, #5). */
+  /** Long press reorders active rows; disabled on the sphere screen (subset of projects, #5). */
   reorder?: boolean;
 }) {
   const { save } = useRecords("projects");
   const tasks = useCollection("tasks").data ?? [];
-  const minutesByTask = useProjectMinutes();
-  const [cardVariant] = useVariant("projectCards");
-  const compact = cardVariant === "compact";
+  const milestones = useCollection("milestones").data ?? [];
+  const notes = useCollection("projectNotes").data ?? [];
   const cy = currentYear();
+  const nowDay = today();
+  const timeQ = useQuery(timeRangeQuery(addDays(nowDay, -29), nowDay));
+  const entries = timeQ.data ?? [];
+
   const pool = liveProjects(projects).filter((p) => !onlyIds || onlyIds.has(p.id));
   const inYear = onlyIds ? pool : pool.filter((p) => projectYear(p, cy) === year);
   const active = inYear.filter((p) => statusOf(p) === "active");
+  const inFocus = onlyIds ? [] : active.filter((p) => p.starred);
+  const restActive = onlyIds ? active : active.filter((p) => !p.starred);
+
   const listRef = useRef<HTMLDivElement>(null);
   const [openSecs, setOpenSecs] = useState<Set<ProjectStatus>>(() => new Set());
 
   const onReorder = useCallback(
     (ids: string[]) => {
-      ids.forEach((id, i) => {
+      const idSet = new Set(ids);
+      const focusFirst = liveProjects(projects)
+        .filter((p) => p.starred && statusOf(p) === "active" && !idSet.has(p.id))
+        .map((p) => p.id);
+      const ordered = [...focusFirst, ...ids];
+      ordered.forEach((id, i) => {
         const p = projects.find((x) => x.id === id);
         if (p) save({ id, order: i + 1 });
       });
@@ -61,76 +71,102 @@ export function ProjectList({
 
   useLongPressReorder({
     listRef,
-    itemSelector: "[data-project-card]",
-    enabled: reorder && (compact || view === "big"),
-    gapPx: 12,
+    itemSelector: '[data-slot="prow"]',
+    enabled: reorder,
+    gapPx: 0,
     onReorder,
   });
 
-  const grid = !compact && view === "grid";
-  const listSlot = grid ? "pgrid" : "plist";
-  const card = (p: ProjectRow) => (
-    <ProjectCard
+  const renderRow = (p: ProjectRow) => (
+    <ProjectListRow
       key={p.id}
       project={p}
       spheres={spheres}
-      stats={projectStats(p.id, tasks, minutesByTask)}
-      taskProgress={compact ? projectCardTaskProgress(p.id, tasks) : undefined}
-      grid={grid}
-      compact={compact}
+      stages={projectStageCount(p.id, milestones, nowDay)}
+      notice={projectRowNotice({
+        project: p,
+        tasks,
+        entries,
+        notes,
+        milestones,
+        nowDay,
+      })}
     />
   );
 
   return (
     <>
-      <div ref={listRef} data-slot={listSlot}>
-        {active.map(card)}
-        {!active.length ? (
-          <p data-slot="nowhint">
-            {onlyIds ? "No projects in this view" : `No active projects in ${year}`}
-          </p>
-        ) : null}
-      </div>
-      {afterActive}
+      {inFocus.length ? (
+        <div data-slot="pfocus-sec">
+          <div data-slot="psec-head">
+            <h2>In focus</h2>
+            <span>{inFocus.length}</span>
+          </div>
+          <div data-slot="pfocus">
+            {inFocus.map((p) => (
+              <ProjectFocusCard
+                key={p.id}
+                project={p}
+                spheres={spheres}
+                stages={projectStageCount(p.id, milestones, nowDay)}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
 
-      {STATUS_SECTIONS.map(({ key, name }) => {
-        const items = inYear.filter((p) => p.status === key);
-        if (!items.length) return null;
-        const open = openSecs.has(key);
-        return (
-          <div key={key} data-slot="psec">
-            <button
-              type="button"
-              className="parthead"
-              aria-expanded={open}
-              onClick={() => {
-                setOpenSecs((prev) => {
-                  const next = new Set(prev);
-                  if (next.has(key)) next.delete(key);
-                  else next.add(key);
-                  return next;
-                });
-              }}
-            >
-              <span
-                className="round grid size-btn-m flex-none place-items-center rounded-pill bg-gray-soft"
-                aria-hidden="true"
-              >
-                <Icon name={open ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
-              </span>
-              <h2>
-                {name.toUpperCase()}
-                <span className="count">{items.length}</span>
-              </h2>
-            </button>
-            {open ? (
-              <div data-slot={listSlot} className="mt-sp-2">
-                {items.map(card)}
-              </div>
+      {restActive.length || !inFocus.length ? (
+        <div data-slot="pactive-sec">
+          <div data-slot="psec-head">
+            <h2>{onlyIds ? "Awaiting attention" : `In progress · ${year}`}</h2>
+            {restActive.length ? <span>{restActive.length}</span> : null}
+          </div>
+          <div ref={listRef} data-slot="plist">
+            {restActive.map(renderRow)}
+            {!restActive.length ? (
+              <p data-slot="nowhint">
+                {onlyIds ? "No projects in this view" : `No active projects in ${year}`}
+              </p>
             ) : null}
           </div>
-        );
-      })}
+        </div>
+      ) : null}
+
+      {afterActive}
+
+      <div data-slot="pshelves">
+        {STATUS_SECTIONS.map(({ key, name }) => {
+          const items = inYear.filter((p) => p.status === key);
+          if (!items.length) return null;
+          const open = openSecs.has(key);
+          return (
+            <div key={key} data-slot="psec">
+              <button
+                type="button"
+                data-slot="pshelf"
+                aria-expanded={open}
+                onClick={() => {
+                  setOpenSecs((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(key)) next.delete(key);
+                    else next.add(key);
+                    return next;
+                  });
+                }}
+              >
+                <Icon name="chevronDown" size={14} stroke={2} />
+                <h2>{name}</h2>
+                <span className="count">{items.length}</span>
+              </button>
+              {open ? (
+                <div data-slot="plist" data-shelf-list="">
+                  {items.map(renderRow)}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
     </>
   );
 }

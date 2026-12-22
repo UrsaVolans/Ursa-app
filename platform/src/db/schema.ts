@@ -75,6 +75,7 @@ export const projects = ursa.table(
     links: jsonb().$type<ProjectLink[]>().notNull().default([]),
     obsidianNote: text().notNull().default(""),
     order: doublePrecision(),
+    starred: boolean().notNull().default(false),
     closedAt: stamp(),
   },
   (t) => [index().on(t.year)],

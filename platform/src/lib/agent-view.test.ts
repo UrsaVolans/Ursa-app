@@ -43,6 +43,7 @@ function project(id: string, extra: Record<string, unknown> = {}) {
     nextTaskId: null,
     links: [],
     order: null,
+    starred: false,
     sphereIds: [],
     ...extra,
   };

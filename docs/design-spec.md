@@ -119,10 +119,11 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ### 4.1 List
 
-- Large full-width cards with an optional two-column compact grid switch. The years sit above the list.
-- **Card:** rounded card with custom icon circle and deadline ring (days remaining inside) at top right; project title and sphere at bottom left; counters (`time · tasks done · habits`) at bottom right.
-- **Without a cover:** soft pastel gradient derived from the sphere color; with a cover photo: legible white text with subtle veil/shadow and translucent icon badges.
-- **Statuses:** active, frozen `❄`, completed `✓`, cancelled `⊘`, closed (half-filled circle — unfinished without calling it "failed"; hides deadline). Inactive projects live in collapsed sections below active projects.
+- Quiet list without large pastel cards or a grid view switch. The years sit above the list.
+- **In focus:** starred active projects (starred by hand from the project's `…` menu) as two cards in a row, with a cover (or the project icon on a tinted plate), a star badge, the title, and one line of context (stages, deadline). Hidden when nothing is starred.
+- **In progress · year:** the remaining active projects as rows: icon plate, title, sphere and stages, and on the right the one thing worth noticing (`No next step`, `Quiet N d`, deadline, or recency). Reorder by long press.
+- **Shelves:** Frozen, Completed, Closed, and Cancelled live below active projects as folded lines with a count.
+- **Themes:** Frosted Light uses no 1 px frames, sans titles, and dividers fading at the edges; Celestial Atlas uses serif titles, engraved frames, and full-width rules.
 - **Header:** the same large light title as on Today and a quiet left-aligned row of years: this year with its neighbours, stretched to every year that has projects. The selected year is underlined in Frosted Light and a filled cell of an engraved frame in Celestial Atlas.
 - **Project settings sheet:** icon picker, title, vision, cover photo (upload/remove icons without pills), year dropdown, deadline toggle + date, spheres, Obsidian note link, web links, delete, and status row (icon + word, no pills).
 - **Projects summary:** the handle ("Projects summary" / "Back to projects") pulls the list down and opens the summary right on the sky and the water, without tiles, answering four calm questions without guilt:

@@ -121,6 +121,7 @@ const projectRecord = createInsertSchema(projects, {
   links: z.array(projectLink).optional(),
   obsidianNote: z.string().max(2048).optional(),
   order: z.number().finite().nullable().optional(),
+  starred: z.boolean().optional(),
   closedAt: z.coerce.date().nullable().optional(),
 })
   .omit(SERVER_FIELDS)
