@@ -310,6 +310,8 @@ export const copy = {
       completedSection: "COMPLETED",
       habitsStub: "Coming with habits",
       projectSettings: "Project settings",
+      addToFocus: "Add to focus",
+      removeFromFocus: "Remove from focus",
       actions: {
         complete: "Complete project",
         completeLabel: "Complete",
@@ -403,10 +405,6 @@ export const copy = {
       icon: "B · caption",
       showNote: "Show note",
       hideNote: "Hide note",
-    },
-    projectCards: {
-      tab: "As now",
-      compact: "Compact",
     },
   },
   feedback: {

@@ -1,8 +1,19 @@
 // Projects: statuses, live list, cover tint, deadline ring — prototype
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
-import { type Day, addDays, dayOf, diffDays, timeOf, today } from "~/lib/dates";
+import { type Day, addDays, diffDays, timeOf, today } from "~/lib/dates";
 import { MONTHS, dayLabelShort } from "~/lib/format";
+import {
+  ATTENTION_QUIET_DAYS,
+  type DashEntry,
+  type DashMilestone,
+  type DashNote,
+  type DashProject,
+  type DashTask,
+  hasOpenNext,
+  isQuiet,
+  lastActivity,
+} from "~/lib/projects-dash";
 
 export const PROJECT_STATUSES = {
   active: { t: "In progress", icon: "statusActive" as UiIconName },
@@ -24,19 +35,6 @@ export const STATUS_SECTIONS: readonly { key: ProjectStatus; name: string }[] = 
   { key: "closed", name: "Closed" },
   { key: "cancelled", name: "Cancelled" },
 ];
-
-export type ProjView = "big" | "grid";
-export const VIEW_KEY = "lifeapp.projView";
-
-export function readProjView(): ProjView {
-  if (typeof localStorage === "undefined") return "big";
-  return localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "big";
-}
-
-export function writeProjView(v: ProjView) {
-  if (typeof localStorage === "undefined") return;
-  localStorage.setItem(VIEW_KEY, v);
-}
 
 /** Live projects: non-deleted, ordered. */
 export function liveProjects(list: ProjectRow[] | undefined): ProjectRow[] {
@@ -100,40 +98,6 @@ export function projectYears(years: readonly number[], selected: number, cy: num
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 }
 
-/** Deadline ring: remaining days and fill ratio from creation to deadline. */
-export function deadlineRing(
-  p: { deadline: Day | null; createdAt: Date | string | null; status?: ProjectStatus | null },
-  nowDay: Day = today(),
-): { n: number; frac: number; label: string; late: boolean } | null {
-  if (!p.deadline || isEndedStatus(p.status)) return null;
-  const n = diffDays(nowDay, p.deadline);
-  const start =
-    (typeof p.createdAt === "string" ? p.createdAt : (p.createdAt?.toISOString() ?? "")).slice(
-      0,
-      10,
-    ) || nowDay;
-  const total = Math.max(1, diffDays(start, p.deadline));
-  const frac = Math.min(1, Math.max(0, 1 - n / total));
-  return {
-    n,
-    frac,
-    late: n < 0,
-    label: deadlineRingAriaLabel(p.deadline, nowDay),
-  };
-}
-
-export function deadlineDaysWord(n: number): string {
-  return Math.abs(n) === 1 ? "day" : "days";
-}
-
-function deadlineRingAriaLabel(deadline: Day, nowDay: Day): string {
-  const n = diffDays(nowDay, deadline);
-  if (n === 0) return "Due today";
-  if (n > 0) return `${n} ${n === 1 ? "day" : "days"} left`;
-  const overdue = -n;
-  return `${overdue} ${overdue === 1 ? "day" : "days"} overdue`;
-}
-
 /** Default deadline is 30 days ahead (matches plusDays(today, 30) in prototype). */
 export function defaultDeadline(nowDay: Day = today()): Day {
   return addDays(nowDay, 30);
@@ -152,35 +116,128 @@ export function statusOf(p: { status?: ProjectStatus | null }): ProjectStatus {
 
 export type ProjectStats = { min: number; done: number };
 
-export type ProjectCardTaskProgress = { done: number; total: number; remaining: number };
+export type ProjectStages = { achieved: number; total: number };
 
-/** Card task progress: cancelled and deleted tasks are excluded. */
-export function projectCardTaskProgress(
+/** Count milestones for a project, counting only stages achieved up to today. */
+export function projectStageCount(
   projectId: string,
-  tasks: readonly {
-    projectId: string | null;
-    status: string;
-    deletedAt?: Date | string | null;
-  }[],
-): ProjectCardTaskProgress {
-  const live = tasks.filter(
-    (task) =>
-      task.projectId === projectId &&
-      !task.deletedAt &&
-      (task.status === "open" || task.status === "done"),
+  milestones: readonly DashMilestone[],
+  nowDay: Day = today(),
+): ProjectStages {
+  let achieved = 0;
+  let total = 0;
+  for (const m of milestones) {
+    if (m.deletedAt || m.projectId !== projectId) continue;
+    total++;
+    if (m.achieved && m.achieved <= nowDay) achieved++;
+  }
+  return { achieved, total };
+}
+
+function formatDueDate(deadline: Day): string {
+  return dayLabelShort(deadline).replace(/\.$/, "");
+}
+
+export type FocusContext = {
+  lead: string;
+  highlight: { text: string; late: boolean } | null;
+};
+
+/** One line of context for a starred In focus card: stages and/or deadline, falling back to sphere. */
+export function projectFocusContext(opts: {
+  sphereTitle?: string | null;
+  stages: ProjectStages;
+  deadline?: Day | null;
+  status?: ProjectStatus | null;
+  nowDay?: Day;
+}): FocusContext {
+  const nowDay = opts.nowDay ?? today();
+  const hasDeadline = !!opts.deadline && !isEndedStatus(opts.status);
+  let highlight: { text: string; late: boolean } | null = null;
+  if (hasDeadline && opts.deadline) {
+    const n = diffDays(nowDay, opts.deadline);
+    if (n < 0) highlight = { text: `${-n} d overdue`, late: true };
+    else if (n === 0) highlight = { text: "Due today", late: false };
+    else highlight = { text: `Due ${formatDueDate(opts.deadline)}`, late: false };
+  }
+
+  if (opts.stages.total > 0) {
+    const stageStr = highlight
+      ? `${opts.stages.achieved} of ${opts.stages.total}`
+      : `${opts.stages.achieved} of ${opts.stages.total} ${opts.stages.total === 1 ? "stage" : "stages"}`;
+    const lead = !highlight && opts.sphereTitle ? `${opts.sphereTitle} · ${stageStr}` : stageStr;
+    return { lead, highlight };
+  }
+
+  return { lead: opts.sphereTitle ?? "", highlight };
+}
+
+/** Quiet second line under a project row title: sphere and stages. */
+export function projectRowSub(
+  sphereTitle: string | null | undefined,
+  stages: ProjectStages,
+): string {
+  const parts: string[] = [];
+  if (sphereTitle) parts.push(sphereTitle);
+  if (stages.total > 0) {
+    parts.push(`${stages.achieved} of ${stages.total} ${stages.total === 1 ? "stage" : "stages"}`);
+  }
+  return parts.join(" · ");
+}
+
+export type ProjectRowNotice = { text: string; tone: "warn" | "muted" };
+
+/** The one thing worth noticing on the right of an active project row:
+ * overdue deadline → No next step → Quiet N d → upcoming deadline → N d ago. */
+export function projectRowNotice(opts: {
+  project: DashProject;
+  tasks: readonly DashTask[];
+  entries: readonly DashEntry[];
+  notes: readonly DashNote[];
+  milestones: readonly DashMilestone[];
+  nowDay?: Day;
+}): ProjectRowNotice | null {
+  if (statusOf(opts.project) !== "active") return null;
+  const nowDay = opts.nowDay ?? today();
+
+  if (opts.project.deadline) {
+    const n = diffDays(nowDay, opts.project.deadline);
+    if (n < 0) return { text: `${-n} d overdue`, tone: "warn" };
+  }
+
+  if (!hasOpenNext(opts.project, opts.tasks)) {
+    return { text: "No next step", tone: "warn" };
+  }
+
+  const last = lastActivity(
+    opts.project,
+    opts.tasks,
+    opts.entries,
+    opts.notes,
+    opts.milestones,
+    nowDay,
   );
-  const done = live.filter((task) => task.status === "done").length;
-  return { done, total: live.length, remaining: live.length - done };
-}
+  const quietDays = last ? diffDays(last, nowDay) : null;
+  if (isQuiet(quietDays)) {
+    return {
+      text: quietDays == null ? `Quiet >${ATTENTION_QUIET_DAYS} d` : `Quiet ${quietDays} d`,
+      tone: "muted",
+    };
+  }
 
-/** Short date on project card: "1 дек" (no period after abbreviated month). */
-export function projectCardDateLabel(day: Day): string {
-  return dayLabelShort(day).replace(/\.$/, "");
-}
+  if (opts.project.deadline) {
+    const n = diffDays(nowDay, opts.project.deadline);
+    return {
+      text: n === 0 ? "Due today" : `Due ${formatDueDate(opts.project.deadline)}`,
+      tone: n === 0 ? "warn" : "muted",
+    };
+  }
 
-/** Project creation day in the app timezone. */
-export function projectStartLabel(createdAt: Date | string | null): string {
-  return createdAt ? projectCardDateLabel(dayOf(createdAt)) : "—";
+  if (quietDays != null) {
+    return { text: quietDays === 0 ? "Today" : `${quietDays} d ago`, tone: "muted" };
+  }
+
+  return null;
 }
 
 /**

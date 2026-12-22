@@ -186,6 +186,7 @@ function projectSummary(ix: ReturnType<typeof index>, p: ProjectRow) {
     title: p.title,
     status: statusOf(p),
     year: projectYear(p),
+    starred: p.starred || undefined,
     deadline: p.deadline ?? undefined,
     spheres: ix.sphereTitles(p.sphereIds),
     openTasks: ix.tasks.filter((t) => !t.deletedAt && t.projectId === p.id && t.status === "open")

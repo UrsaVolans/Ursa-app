@@ -222,6 +222,7 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       links: linksOf(record.links),
       obsidianNote: str(record.obsidianNote) ?? "",
       order: num(record.order),
+      starred: bool(record.starred, false),
       closedAt,
       ...when,
     };

@@ -10,7 +10,7 @@ import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
 import type { Row } from "~/data/collections";
 import { useCollection } from "~/data/use-data";
-import { currentYear, liveProjects, projectYear, readProjView } from "~/lib/projects";
+import { currentYear, liveProjects, projectYear } from "~/lib/projects";
 import { sphereProjects } from "~/lib/spheres";
 
 export function SphereProjects({
@@ -26,8 +26,6 @@ export function SphereProjects({
 
   const [year, setYear] = useState(cy);
   const [motionNonce, setMotionNonce] = useState(0);
-  // Card view mode comes from Projects; no separate toggle needed here.
-  const [view] = useState(() => readProjView());
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
 
   const live = liveProjects(projects);
@@ -64,7 +62,6 @@ export function SphereProjects({
         projects={projects}
         spheres={spheres}
         year={year}
-        view={view}
         reorder={false}
         afterActive={
           <AddButton

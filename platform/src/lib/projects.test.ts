@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
   closedAtForStatus,
   currentYear,
-  deadlineRing,
   doneMinutes,
   formatDeadlineChip,
   isEndedStatus,
@@ -11,10 +10,11 @@ import {
   mute,
   okCover,
   pastelGradient,
-  projectCardDateLabel,
-  projectCardTaskProgress,
   projectDeadlineText,
-  projectStartLabel,
+  projectFocusContext,
+  projectRowNotice,
+  projectRowSub,
+  projectStageCount,
   projectStats,
   projectTaskBuckets,
   projectYear,
@@ -53,51 +53,131 @@ describe("projects: year and months", () => {
 });
 
 describe("projects: deadline and list", () => {
-  test("compact card task progress excludes cancelled and deleted tasks", () => {
-    const tasks = [
-      { projectId: "p1", status: "done" },
-      { projectId: "p1", status: "open" },
-      { projectId: "p1", status: "cancelled" },
-      { projectId: "p1", status: "done", deletedAt: new Date() },
-      { projectId: "p2", status: "open" },
+  test("stage count includes only live milestones achieved up to today", () => {
+    const ms = [
+      { id: "m1", projectId: "p1", achieved: "2026-12-01" },
+      { id: "m2", projectId: "p1", achieved: "2026-12-20" },
+      { id: "m3", projectId: "p1", achieved: null },
+      { id: "m4", projectId: "p1", achieved: "2026-12-01", deletedAt: new Date() },
+      { id: "m5", projectId: "p2", achieved: "2026-12-01" },
     ];
-    expect(projectCardTaskProgress("p1", tasks)).toEqual({ done: 1, total: 2, remaining: 1 });
-    expect(projectCardTaskProgress("p3", tasks)).toEqual({ done: 0, total: 0, remaining: 0 });
+    expect(projectStageCount("p1", ms, "2026-12-10")).toEqual({ achieved: 1, total: 3 });
+    expect(projectStageCount("p3", ms, "2026-12-10")).toEqual({ achieved: 0, total: 0 });
   });
 
-  test("short date and start day in Ursa timezone", () => {
-    expect(projectCardDateLabel("2026-12-01")).toBe("Dec 1");
-    expect(projectStartLabel("2026-12-01T10:00:00.000Z")).toBe("Dec 1");
-    expect(projectStartLabel(null)).toBe("—");
-  });
-
-  test("deadline progress ring", () => {
-    const r = deadlineRing(
-      { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "active" },
-      "2026-07-05",
-    );
-    expect(r).not.toBeNull();
-    expect(r!.n).toBe(5);
-    expect(r!.late).toBe(false);
-    expect(r!.frac).toBeGreaterThan(0);
-    expect(r!.label).toMatch(/day|days/);
-  });
-
-  test("overdue deadline", () => {
-    const r = deadlineRing(
-      { deadline: "2026-07-01", createdAt: "2026-06-01T00:00:00.000Z", status: "active" },
-      "2026-07-05",
-    );
-    expect(r!.late).toBe(true);
-    expect(r!.n).toBe(-4);
-  });
-
-  test("completed project has no deadline ring", () => {
+  test("focus context combines stages and deadline, falling back to sphere", () => {
     expect(
-      deadlineRing(
-        { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "done" },
-        "2026-07-05",
-      ),
+      projectFocusContext({
+        sphereTitle: "Home",
+        stages: { achieved: 2, total: 4 },
+        deadline: "2026-12-31",
+        status: "active",
+        nowDay: "2026-12-19",
+      }),
+    ).toEqual({ lead: "2 of 4", highlight: { text: "Due Dec 31", late: false } });
+
+    expect(
+      projectFocusContext({
+        sphereTitle: "Health",
+        stages: { achieved: 1, total: 3 },
+        deadline: null,
+        status: "active",
+        nowDay: "2026-12-19",
+      }),
+    ).toEqual({ lead: "Health · 1 of 3 stages", highlight: null });
+
+    expect(
+      projectFocusContext({
+        sphereTitle: "Home",
+        stages: { achieved: 0, total: 0 },
+        deadline: "2026-12-15",
+        status: "active",
+        nowDay: "2026-12-19",
+      }),
+    ).toEqual({ lead: "Home", highlight: { text: "4 d overdue", late: true } });
+  });
+
+  test("row subtitle joins sphere and stages", () => {
+    expect(projectRowSub("Family", { achieved: 1, total: 3 })).toBe("Family · 1 of 3 stages");
+    expect(projectRowSub("Family", { achieved: 0, total: 0 })).toBe("Family");
+    expect(projectRowSub(null, { achieved: 1, total: 1 })).toBe("1 of 1 stage");
+    expect(projectRowSub(null, { achieved: 0, total: 0 })).toBe("");
+  });
+
+  test("row notice prioritizes overdue, missing next step, quiet, deadline, then recency", () => {
+    const base = {
+      id: "p1",
+      title: "Garden",
+      status: "active" as const,
+      nextTaskId: "t1",
+      createdAt: "2026-12-01T10:00:00Z",
+    };
+    const openNext = [{ id: "t1", projectId: "p1", status: "open" }];
+
+    expect(
+      projectRowNotice({
+        project: { ...base, deadline: "2026-12-18" },
+        tasks: openNext,
+        entries: [],
+        notes: [],
+        milestones: [],
+        nowDay: "2026-12-20",
+      }),
+    ).toEqual({ text: "2 d overdue", tone: "warn" });
+
+    expect(
+      projectRowNotice({
+        project: { ...base, nextTaskId: null },
+        tasks: [],
+        entries: [],
+        notes: [],
+        milestones: [],
+        nowDay: "2026-12-05",
+      }),
+    ).toEqual({ text: "No next step", tone: "warn" });
+
+    expect(
+      projectRowNotice({
+        project: base,
+        tasks: openNext,
+        entries: [],
+        notes: [],
+        milestones: [],
+        nowDay: "2026-12-20",
+      }),
+    ).toEqual({ text: "Quiet 19 d", tone: "muted" });
+
+    expect(
+      projectRowNotice({
+        project: { ...base, deadline: "2026-12-31" },
+        tasks: openNext,
+        entries: [{ taskId: "t1", day: "2026-12-18", minutes: 30 }],
+        notes: [],
+        milestones: [],
+        nowDay: "2026-12-20",
+      }),
+    ).toEqual({ text: "Due Dec 31", tone: "muted" });
+
+    expect(
+      projectRowNotice({
+        project: base,
+        tasks: openNext,
+        entries: [{ taskId: "t1", day: "2026-12-18", minutes: 30 }],
+        notes: [],
+        milestones: [],
+        nowDay: "2026-12-20",
+      }),
+    ).toEqual({ text: "2 d ago", tone: "muted" });
+
+    expect(
+      projectRowNotice({
+        project: { ...base, status: "frozen" },
+        tasks: [],
+        entries: [],
+        notes: [],
+        milestones: [],
+        nowDay: "2026-12-20",
+      }),
     ).toBeNull();
   });
 
@@ -171,13 +251,7 @@ describe("projects: deadline and list", () => {
     expect(toggleProjectStatus("closed", "closed")).toBe("active");
   });
 
-  test("closed (#76) without deadline shows neither ring nor text", () => {
-    expect(
-      deadlineRing(
-        { deadline: "2026-07-10", createdAt: "2026-07-01T00:00:00.000Z", status: "closed" },
-        "2026-07-05",
-      ),
-    ).toBeNull();
+  test("closed (#76) without deadline hides deadline text", () => {
     expect(
       projectDeadlineText({ deadline: "2026-07-10", status: "closed" }, "2026-07-05"),
     ).toBeNull();
@@ -281,6 +355,7 @@ describe("projects: deadline and list", () => {
         nextTaskId: null,
         links: [],
         obsidianNote: "",
+        starred: false,
         closedAt: null,
         sphereIds: [],
       },
@@ -300,6 +375,7 @@ describe("projects: deadline and list", () => {
         nextTaskId: null,
         links: [],
         obsidianNote: "",
+        starred: false,
         closedAt: null,
         sphereIds: [],
       },
@@ -319,6 +395,7 @@ describe("projects: deadline and list", () => {
         nextTaskId: null,
         links: [],
         obsidianNote: "",
+        starred: false,
         closedAt: null,
         sphereIds: [],
       },

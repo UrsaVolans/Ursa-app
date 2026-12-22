@@ -30,16 +30,6 @@ export const VARIANTS = {
     ],
     fallback: "tab",
   },
-  projectCards: {
-    key: "lifeapp.v.projectCards",
-    title: "Project cards",
-    hint: "As now — large covers or grid; compact — horizontal list",
-    options: [
-      { value: "default", label: "As now" },
-      { value: "compact", label: "Compact" },
-    ],
-    fallback: "default",
-  },
 } as const satisfies Record<string, VariantDef>;
 
 export type VariantName = keyof typeof VARIANTS;

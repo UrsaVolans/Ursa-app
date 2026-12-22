@@ -50,13 +50,4 @@ describe("on-device variants", () => {
       expect(def.options.some((o) => o.value === def.fallback)).toBe(true);
     }
   });
-
-  test("project cards default to legacy style; compact persists on device", () => {
-    const s = memStore();
-    expect(readVariant("projectCards", s)).toBe("default");
-    writeVariant("projectCards", "compact", s);
-    expect(readVariant("projectCards", s)).toBe("compact");
-    writeVariant("projectCards", "default", s);
-    expect(s.m.has(VARIANTS.projectCards.key)).toBe(false);
-  });
 });

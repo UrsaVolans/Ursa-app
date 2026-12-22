@@ -50,6 +50,13 @@
       "when": 1797035421063,
       "tag": "0006_little_garia",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797955144801,
+      "tag": "0007_blue_wallow",
+      "breakpoints": true
     }
   ]
 }

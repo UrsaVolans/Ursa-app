@@ -1,0 +1,1 @@
+ALTER TABLE "ursa"."projects" ADD COLUMN "starred" boolean DEFAULT false NOT NULL;

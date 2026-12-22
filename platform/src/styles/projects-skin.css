@@ -61,3 +61,17 @@
 [data-skin="atlas"] [data-slot="goals-gauge"] [data-gauge="halo"] {
   display: none;
 }
+
+/* Wave 1 project list (#567): Celestial Atlas serif titles and engraved plates */
+[data-skin="atlas"] [data-slot="pfocus-plate"] {
+  background: color-mix(in srgb, var(--p-c) 10%, var(--pfocus-plate-bg));
+  color: var(--accent);
+}
+[data-skin="atlas"] :is([data-slot="pfocus-title"], [data-slot="prow-title"]) {
+  font-weight: var(--title-weight);
+}
+[data-skin="atlas"] [data-slot="prow-icon"] {
+  background: color-mix(in srgb, var(--p-c) 12%, var(--seal-paper));
+  border: 1px solid color-mix(in srgb, var(--p-c) 42%, var(--quiet-line));
+  color: color-mix(in srgb, var(--p-c) 50%, var(--ink));
+}

@@ -1,28 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
-import { SkyArt } from "~/components/shell/sky-art";
 import { Icon } from "~/components/icons/icon";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectList } from "~/components/projects/project-list";
 import { ProjectYears } from "~/components/projects/project-years";
 import { ProjectsDash } from "~/components/projects/projects-dash";
 import { ProjectsPulldown } from "~/components/projects/projects-pulldown";
+import { SkyArt } from "~/components/shell/sky-art";
 import { AddButton } from "~/components/ui/add-button";
-import { Round } from "~/components/ui/button";
-import { useVariant } from "~/components/settings/use-variant";
 import { collectionQuery, useCollection } from "~/data/use-data";
-import {
-  currentYear,
-  liveProjects,
-  projectYear,
-  projectYears,
-  readProjView,
-  writeProjView,
-  type ProjView,
-} from "~/lib/projects";
+import { currentYear, liveProjects, projectYear, projectYears } from "~/lib/projects";
 
-// Projects: years, summary, list, settings sheet (P5.8, #196). Reference: prototype
+// Projects: years, summary, quiet Wave 1 list, settings sheet (#565, #567).
 export const Route = createFileRoute("/_app/projects/")({
   staticData: { view: "projects" },
   loader: ({ context }) =>
@@ -44,8 +34,6 @@ function Projects() {
   const cy = currentYear();
 
   const [year, setYear] = useState(cy);
-  const [view, setView] = useState<ProjView>(() => readProjView());
-  const [projectCardVariant] = useVariant("projectCards");
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
   const [focusIds, setFocusIds] = useState<readonly string[] | null>(null);
 
@@ -60,39 +48,13 @@ function Projects() {
     setFocusIds(null);
   };
 
-  const setViewMode = (v: ProjView) => {
-    setView(v);
-    writeProjView(v);
-  };
-
   return (
     <section aria-label="Projects">
       <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
       <SkyArt screen="projects" />
-      {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
         <div data-slot="top" data-hero="">
           <h1>Projects</h1>
-          {projectCardVariant === "default" ? (
-            <div data-slot="viewsw" role="group" aria-label="List view">
-              <Round
-                aria-label="Large cards"
-                className="shadow-none aria-pressed:bg-sel-strong aria-pressed:text-sel-ink"
-                aria-pressed={view === "big"}
-                onClick={() => setViewMode("big")}
-              >
-                <Icon name="viewBig" size={20} stroke={1.8} />
-              </Round>
-              <Round
-                aria-label="Two-column grid"
-                className="shadow-none aria-pressed:bg-sel-strong aria-pressed:text-sel-ink"
-                aria-pressed={view === "grid"}
-                onClick={() => setViewMode("grid")}
-              >
-                <Icon name="viewGrid" size={20} stroke={1.8} />
-              </Round>
-            </div>
-          ) : null}
         </div>
 
         <ProjectYears years={years} selected={year} onSelect={selectYear} />
@@ -117,7 +79,6 @@ function Projects() {
           projects={projects}
           spheres={spheres}
           year={year}
-          view={view}
           onlyIds={focusIds ? new Set(focusIds) : null}
           afterActive={
             <AddButton

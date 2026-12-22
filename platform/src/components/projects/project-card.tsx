@@ -1,43 +1,32 @@
-// Project card — large and grid variants.
+// Wave 1 project list items (#567): starred In focus card and quiet project row.
 import { useNavigate } from "@tanstack/react-router";
-import { Icon, PickIcon } from "~/components/icons/icon";
+import type { CSSProperties } from "react";
+import { PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
 import type { ProjectRow, Row } from "~/data/collections";
-import { fmtMin } from "~/lib/format";
 import {
   PROJECT_STATUSES,
-  deadlineDaysWord,
-  deadlineRing,
   mainSphere,
   okCover,
-  pastelGradient,
-  projectCardDateLabel,
-  projectStartLabel,
+  projectFocusContext,
+  projectRowSub,
   statusOf,
-  type ProjectCardTaskProgress,
-  type ProjectStats,
+  type ProjectRowNotice,
+  type ProjectStages,
 } from "~/lib/projects";
 import { SPHERE_COLORS } from "~/lib/spheres";
-import { cn } from "~/lib/utils";
 
 const FALLBACK_COLOR = SPHERE_COLORS[3]!;
 
-const C = 2 * Math.PI * 22.5;
-export function ProjectCard({
+export function ProjectFocusCard({
   project,
   spheres,
-  stats,
-  taskProgress,
-  grid,
-  compact = false,
+  stages,
 }: {
   project: ProjectRow;
   spheres: Row<"spheres">[];
-  stats: ProjectStats;
-  taskProgress?: ProjectCardTaskProgress;
-  grid: boolean;
-  compact?: boolean;
+  stages: ProjectStages;
 }) {
   const navigate = useNavigate();
   const st = PROJECT_STATUSES[statusOf(project)];
@@ -45,160 +34,98 @@ export function ProjectCard({
   const color = sp?.color || FALLBACK_COLOR;
   const hasCover = okCover(project.cover);
   const tone = useCoverTone(hasCover ? project.cover : null);
-  const usePastel = !hasCover || tone.failed;
-  const ring = deadlineRing(project);
-  const bg = usePastel ? pastelGradient(color) : `url("${project.cover}")`;
-
-  if (compact) {
-    const progress = taskProgress ?? { done: 0, total: 0, remaining: 0 };
-    const fraction = progress.total ? progress.done / progress.total : 0;
-    return (
-      <button
-        type="button"
-        data-slot="pcard"
-        data-project-card
-        data-card-variant="compact"
-        data-id={project.id}
-        aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
-        className={cn(
-          "compact",
-          project.status && project.status !== "active" && "faded",
-          usePastel && "nocover light",
-          !usePastel && tone.light && "lightcover",
-        )}
-        style={usePastel ? { backgroundImage: bg } : undefined}
-        onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
-      >
-        {!usePastel ? (
-          <span data-slot="pcard-cover" aria-hidden="true" style={{ backgroundImage: bg }} />
-        ) : null}
-        <span data-slot="pcard-compact-content">
-          <span data-slot="pcard-compact-top">
-            {sp ? (
-              <span data-slot="pcard-compact-sphere">
-                <i style={{ background: sp.color }} />
-                <span>{sp.title}</span>
-              </span>
-            ) : (
-              <span data-slot="pcard-compact-sphere" className="empty">
-                No sphere
-              </span>
-            )}
-            <span data-slot="pcard-compact-meta">
-              <span>{fmtMin(stats.min)}</span>
-              <span>
-                {progress.total
-                  ? `${progress.remaining} ${progress.remaining === 1 ? "task" : "tasks"} left`
-                  : "No tasks"}
-              </span>
-            </span>
-          </span>
-          <span data-slot="pcard-compact-middle">
-            <b data-slot="pcard-compact-title" title={project.title || "Untitled"}>
-              {project.title || "Untitled"}
-            </b>
-            <span data-slot="pcard-compact-leader" aria-hidden="true" />
-            <span data-slot="pcard-compact-ring" aria-hidden="true">
-              <svg viewBox="0 0 52 52">
-                <circle cx="26" cy="26" r="22.5" className="track" />
-                <circle
-                  cx="26"
-                  cy="26"
-                  r="22.5"
-                  className="progress"
-                  strokeDasharray={`${(C * fraction).toFixed(1)} ${C.toFixed(1)}`}
-                  transform="rotate(-90 26 26)"
-                />
-              </svg>
-              <PickIcon name={(project.icon as PickIconName) || "star"} size={18} />
-            </span>
-            <b data-slot="pcard-compact-count">
-              {progress.total ? `${progress.done} / ${progress.total}` : "—"}
-            </b>
-          </span>
-          <span data-slot="pcard-compact-dates">
-            <span>Start: {projectStartLabel(project.createdAt)}</span>
-            <span>
-              {project.deadline ? `Due: ${projectCardDateLabel(project.deadline)}` : "No deadline"}
-            </span>
-          </span>
-        </span>
-      </button>
-    );
-  }
+  const showCover = hasCover && !tone.failed;
+  const ctx = projectFocusContext({
+    sphereTitle: sp?.title,
+    stages,
+    deadline: project.deadline,
+    status: project.status,
+  });
 
   return (
     <button
       type="button"
-      data-slot="pcard"
+      data-slot="pfocus-card"
       data-project-card
+      data-focus-card
       data-id={project.id}
       aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
-      className={cn(
-        grid && "small",
-        project.status && project.status !== "active" && "faded",
-        usePastel && "nocover light",
-        !usePastel && tone.light && "lightcover",
-      )}
-      style={{ backgroundImage: bg }}
+      style={{ "--p-c": color } as CSSProperties}
       onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
     >
-      <i className="pshade" aria-hidden="true" />
-      <div className="ptop">
-        {grid ? (
-          <span className="pstat">
-            <Icon name={st.icon} size={14} stroke={2.2} />
-          </span>
+      <span data-slot="pfocus-media" data-has-cover={showCover ? "" : undefined}>
+        {showCover ? (
+          <span
+            data-slot="pfocus-cover"
+            aria-hidden="true"
+            style={{ backgroundImage: `url("${project.cover}")` }}
+          />
         ) : (
-          <span className="pstat">
-            <Icon name={st.icon} size={14} stroke={2.2} />
-            {st.t}
+          <span data-slot="pfocus-plate" aria-hidden="true">
+            <PickIcon name={(project.icon as PickIconName) || "star"} size={24} />
           </span>
         )}
-      </div>
-      {!grid ? (
-        <div className="pside">
-          <span className="ppill">
-            <PickIcon name={(project.icon as PickIconName) || "star"} size={20} />
-          </span>
-          {ring ? (
-            <span className={cn("pring", ring.late && "late")} role="img" aria-label={ring.label}>
-              <svg viewBox="0 0 52 52" aria-hidden="true">
-                <circle cx="26" cy="26" r="22.5" className="tr" />
-                <circle
-                  cx="26"
-                  cy="26"
-                  r="22.5"
-                  className="pg"
-                  strokeDasharray={`${(C * ring.frac).toFixed(1)} ${C.toFixed(1)}`}
-                  transform="rotate(-90 26 26)"
-                />
-              </svg>
-              <b>{Math.abs(ring.n)}</b>
-              <small>{ring.late ? "overdue" : deadlineDaysWord(ring.n)}</small>
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-      <div className="pbot">
-        <div className="pleft">
-          {sp ? (
-            <span className="psph">
-              <i style={{ background: sp.color }} />
-              {sp.title}
-            </span>
-          ) : null}
-          <b className="ptitle">{project.title || "Untitled"}</b>
-        </div>
-        <span className="pnums">
-          <Icon name="timer" size={15} />
-          <em>{stats.min ? fmtMin(stats.min) : "--"}</em>
-          <Icon name="checks" size={15} />
-          <em>{stats.done || "--"}</em>
-          <Icon name="repeat" size={15} />
-          <em>--</em>
+        <span data-slot="pfocus-star" aria-hidden="true">
+          <i />
         </span>
-      </div>
+      </span>
+      <span data-slot="pfocus-body">
+        <b data-slot="pfocus-title">{project.title || "Untitled"}</b>
+        {ctx.lead || ctx.highlight ? (
+          <span data-slot="pfocus-ctx">
+            {ctx.lead}
+            {ctx.lead && ctx.highlight ? " · " : null}
+            {ctx.highlight ? (
+              <em data-late={ctx.highlight.late ? "" : undefined}>{ctx.highlight.text}</em>
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  );
+}
+
+export function ProjectListRow({
+  project,
+  spheres,
+  stages,
+  notice,
+}: {
+  project: ProjectRow;
+  spheres: Row<"spheres">[];
+  stages: ProjectStages;
+  notice: ProjectRowNotice | null;
+}) {
+  const navigate = useNavigate();
+  const st = PROJECT_STATUSES[statusOf(project)];
+  const sp = mainSphere(project, spheres);
+  const color = sp?.color || FALLBACK_COLOR;
+  const sub = projectRowSub(sp?.title, stages);
+  const inactive = statusOf(project) !== "active";
+
+  return (
+    <button
+      type="button"
+      data-slot="prow"
+      data-project-card
+      data-id={project.id}
+      data-inactive={inactive ? "" : undefined}
+      aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
+      style={{ "--p-c": color } as CSSProperties}
+      onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
+    >
+      <span data-slot="prow-icon" aria-hidden="true">
+        <PickIcon name={(project.icon as PickIconName) || "star"} size={18} />
+      </span>
+      <span data-slot="prow-mid">
+        <b data-slot="prow-title">{project.title || "Untitled"}</b>
+        {sub ? <span data-slot="prow-sub">{sub}</span> : null}
+      </span>
+      {notice ? (
+        <span data-slot="prow-note" data-tone={notice.tone}>
+          {notice.text}
+        </span>
+      ) : null}
     </button>
   );
 }
