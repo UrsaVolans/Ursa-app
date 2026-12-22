@@ -71,6 +71,26 @@ async function waitClosed() {
   });
 }
 
+/** Empty when the page fits the window; otherwise what sticks out, now and half a second later (#554). */
+async function overflowReport(): Promise<string> {
+  const look = () =>
+    page.evaluate(() => {
+      const root = document.documentElement;
+      if (root.scrollWidth <= window.innerWidth) return "";
+      const past = [...document.querySelectorAll<HTMLElement>("body *")]
+        .map((el) => ({ el, right: Math.round(el.getBoundingClientRect().right) }))
+        .filter(({ right }) => right > window.innerWidth + 1)
+        .slice(0, 8)
+        .map(({ el, right }) => `${el.tagName}.${el.dataset.slot ?? el.className}:${right}`);
+      const clip = [root, document.body].map((el) => getComputedStyle(el).overflowX);
+      return `scroll ${root.scrollWidth}/${root.clientWidth}, body ${document.body.scrollWidth}, window ${window.innerWidth}, clip ${clip.join("+")}, past the edge: ${past.join(" ")}`;
+    });
+  const now = await look();
+  if (!now) return "";
+  await page.waitForTimeout(500);
+  return `${now} | later: ${(await look()) || "fits"}`;
+}
+
 /** Scroll the feed so the month sits at the top. */
 const scrollToMonth = (m: string) =>
   monthBlock(m).evaluate((el: HTMLElement) => {
@@ -142,9 +162,7 @@ test("tap month: screen slides right, calendar opens on today's month without a 
   // Year is in the calendar header
   expect(await page.locator('[data-slot="cal"] h1').textContent()).toBe(now.slice(0, 4));
   // Off-screen Today does not widen the page: cannot pan horizontally (#339)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
+  expect(await overflowReport()).toBe("");
 
   // Today is highlighted like in the day strip: dark circle and selected underline
   const todayCircle = calDay(now);
