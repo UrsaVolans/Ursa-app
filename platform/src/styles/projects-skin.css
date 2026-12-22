@@ -1,50 +1,12 @@
-/* Projects visual layer of the Wave 1 themes (#540): the goals tile of the pull-down shows
-   totals beside one instrument, the Sextant in Celestial Atlas and the Ice-Light Halo in
-   Frosted Light (study 219). Component: components/projects/goals-gauge.tsx. */
-[data-slot="pd-goals"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-5);
-}
-[data-slot="pd-totals"] {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  min-width: 0;
-}
-[data-slot="pd-totals"] b {
-  display: block;
-  font-family: var(--font-num);
-  font-size: var(--fs-title);
-  font-weight: var(--title-weight);
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--ink);
-}
-[data-slot="pd-totals"] span {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-tiny);
-  color: var(--ink3);
-}
-[data-slot="pd-totals"] span::before {
-  content: "";
-  flex: none;
-  width: var(--sp-3);
-  height: var(--sp-3);
-  border-radius: var(--r-pill);
-  background: var(--gauge-routine);
-}
-[data-slot="pd-totals"] span[data-k="goals"]::before {
-  background: var(--gauge-arc);
-  box-shadow: var(--gauge-glow);
-}
-
+/* Goals gauge of the Projects summary (#540, #565): the Sextant in Celestial Atlas, the Ice-Light
+   Halo in Frosted Light. Component: components/projects/goals-gauge.tsx. */
 [data-slot="goals-gauge"] {
   flex: none;
   width: var(--gauge-size);
-  height: var(--gauge-size);
+}
+[data-slot="goals-gauge"] svg {
+  display: block;
+  width: 100%;
   overflow: visible;
 }
 [data-slot="goals-gauge"] :is(path, circle) {
@@ -64,10 +26,17 @@
   stroke: var(--gauge-engrave);
   stroke-width: 1;
 }
-[data-slot="goals-gauge"] [data-g="needle"],
-[data-slot="goals-gauge"] [data-g="spark"] {
-  fill: var(--gauge-arc);
+[data-slot="goals-gauge"] [data-g="needle"] {
+  stroke: var(--gauge-engrave);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+[data-slot="goals-gauge"] :is([data-g="hub"], [data-g="knob"], [data-g="spark"]) {
+  fill: var(--gauge-spark);
   stroke: none;
+}
+[data-slot="goals-gauge"] [data-g="hub"] {
+  fill: var(--gauge-arc);
 }
 [data-slot="goals-gauge"] text {
   text-anchor: middle;
@@ -75,7 +44,7 @@
 }
 [data-slot="goals-gauge"] [data-g="share"] {
   font-family: var(--font-num);
-  font-weight: var(--title-weight);
+  font-weight: var(--hero-weight);
   font-variant-numeric: lining-nums tabular-nums;
 }
 [data-slot="goals-gauge"] [data-g="caption"] {
@@ -87,55 +56,8 @@
   display: none;
 }
 [data-skin="atlas"] [data-slot="goals-gauge"] [data-gauge="sextant"] {
-  display: inline;
+  display: block;
 }
 [data-skin="atlas"] [data-slot="goals-gauge"] [data-gauge="halo"] {
   display: none;
-}
-
-/* ── Celestial Atlas: the deadline and attention tiles become a ruled ledger (#551, study 219) ── */
-[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] {
-  grid-template-columns: 1fr;
-  gap: 0;
-  border-top: 1px solid var(--line);
-}
-[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] [data-slot="sum-tile"] {
-  gap: var(--sp-1);
-  padding: var(--sp-4) var(--sp-7);
-  border-radius: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  text-align: left;
-}
-[data-skin="atlas"]
-  [data-slot="projects-dash"]
-  [data-slot="sum-grid"]
-  [data-slot="sum-tile"]::before {
-  display: none;
-}
-[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] h3 {
-  font-size: var(--fs-tiny);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink3);
-}
-[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="sum-grid"] b {
-  font-family: var(--font-num);
-  font-variant-numeric: lining-nums tabular-nums;
-  font-weight: var(--title-weight);
-}
-[data-skin="atlas"] [data-slot="projects-dash"] [data-k="awaiting"] h3 {
-  color: var(--warn);
-}
-[data-skin="atlas"] [data-slot="projects-dash"] button[data-k="awaiting"] h3::after {
-  content: " ›";
-  color: var(--accent);
-}
-[data-skin="atlas"] [data-slot="projects-dash"] button[data-k="awaiting"][aria-pressed="true"] {
-  border-left: 2px solid var(--warn);
-  background: linear-gradient(90deg, var(--ledger-filter), transparent);
 }

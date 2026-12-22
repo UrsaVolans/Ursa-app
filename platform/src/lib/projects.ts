@@ -92,35 +92,12 @@ export function mainSphere(
   return id ? spheres.find((s) => s.id === id) : undefined;
 }
 
-/** Year progress bar under months: past years = 1, future = 0, current = day fraction. */
-export function yearProgressFrac(projYear: number, now: Date | number = Date.now()): number {
-  const cy = currentYear(now);
-  if (projYear < cy) return 1;
-  if (projYear > cy) return 0;
-  const day = today(now);
-  const y0 = Date.UTC(cy, 0, 1, 12);
-  const y1 = Date.UTC(cy + 1, 0, 1, 12);
-  const dayIdx = Math.round(
-    (Date.UTC(cy, Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)), 12) - y0) / 864e5,
-  );
-  const yLen = Math.round((y1 - y0) / 864e5);
-  return (dayIdx + 1) / yLen;
-}
-
-export function monthClass(
-  monthIndex: number,
-  projYear: number,
-  now: Date | number = Date.now(),
-): "cur" | "fut" | "" {
-  const cy = currentYear(now);
-  const curM = projYear === cy ? Number(today(now).slice(5, 7)) - 1 : -1;
-  if (monthIndex === curM) return "cur";
-  if (projYear > cy || (projYear === cy && monthIndex > curM)) return "fut";
-  return "";
-}
-
-export function monthShort(i: number): string {
-  return MONTHS[i]!.slice(0, 3).toLowerCase();
+/** Years offered above the project list: this year with its neighbours, stretched without gaps
+    to every year that has projects and to the selected one. */
+export function projectYears(years: readonly number[], selected: number, cy: number): number[] {
+  const from = Math.min(cy - 1, selected, ...years);
+  const to = Math.max(cy + 1, selected, ...years);
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 }
 
 /** Deadline ring: remaining days and fill ratio from creation to deadline. */

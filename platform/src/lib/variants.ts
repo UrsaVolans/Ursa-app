@@ -40,16 +40,6 @@ export const VARIANTS = {
     ],
     fallback: "default",
   },
-  dashboard: {
-    key: "lifeapp.v.dashboard",
-    title: "Dashboard layout",
-    hint: "Structured tiles or a calm editorial layout for the Projects pull-down",
-    options: [
-      { value: "structured", label: "Structured" },
-      { value: "calm", label: "Calm" },
-    ],
-    fallback: "structured",
-  },
 } as const satisfies Record<string, VariantDef>;
 
 export type VariantName = keyof typeof VARIANTS;

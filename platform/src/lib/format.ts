@@ -90,10 +90,15 @@ export const dayLabelShort = (day: Day): string => {
   return `${MONTHS_SHORT[month - 1]} ${dom}`;
 };
 
+/** Day and month: "31 Dec". */
+export const dayMonth = (day: Day): string => {
+  const { dom, month } = monthDom(day);
+  return `${dom} ${MONTHS_SHORT[month - 1]}`;
+};
+
 /** Date line under the Today title: "Sat, 19 Dec". */
 export const dayDateLine = (day: Day): string => {
-  const { dom, month } = monthDom(day);
-  return `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]}, ${dom} ${MONTHS_SHORT[month - 1]}`;
+  return `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]}, ${dayMonth(day)}`;
 };
 
 /** Today screen title: Today, Yesterday, Tomorrow, otherwise the weekday. */

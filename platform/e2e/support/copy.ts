@@ -273,6 +273,7 @@ export const copy = {
     title: "Projects",
     back: "Back",
     showSummary: "Show projects summary",
+    emptyYear: (year: number) => `No active projects in ${year}`,
     hideSummary: "Hide projects summary",
     addButton: "Add project",
     currentYearButton: "Current year",

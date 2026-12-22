@@ -197,6 +197,9 @@ export function ProjectsPulldown({
             }}
           >
             <i aria-hidden="true" />
+            <span data-slot="summary-grip-label" aria-hidden="true">
+              {open ? "Back to projects" : "Projects summary"}
+            </span>
           </button>
         ) : null}
         {children}

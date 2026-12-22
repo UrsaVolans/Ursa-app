@@ -119,18 +119,19 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ### 4.1 List
 
-- Large full-width cards with an optional two-column compact grid switch. The year strip sits above the list.
+- Large full-width cards with an optional two-column compact grid switch. The years sit above the list.
 - **Card:** rounded card with custom icon circle and deadline ring (days remaining inside) at top right; project title and sphere at bottom left; counters (`time · tasks done · habits`) at bottom right.
 - **Without a cover:** soft pastel gradient derived from the sphere color; with a cover photo: legible white text with subtle veil/shadow and translucent icon badges.
 - **Statuses:** active, frozen `❄`, completed `✓`, cancelled `⊘`, closed (half-filled circle — unfinished without calling it "failed"; hides deadline). Inactive projects live in collapsed sections below active projects.
-- **Year strip:** five years with the active year centered, traveling underline, and exact-by-day year progress bar beneath the months.
+- **Header:** the same large light title as on Today and a quiet left-aligned row of years: this year with its neighbours, stretched to every year that has projects. The selected year is underlined in Frosted Light and a filled cell of an engraved frame in Celestial Atlas.
 - **Project settings sheet:** icon picker, title, vision, cover photo (upload/remove icons without pills), year dropdown, deadline toggle + date, spheres, Obsidian note link, web links, delete, and status row (icon + word, no pills).
-- **Projects pull-down dashboard:** reveals the Year / 7–30 day horizon over the sky, answering four calm questions without percentages or guilt:
-  1. **Toward goals vs routine** (`7 d / 30 d` switch): project time vs non-project routine time;
-  2. **Nearest deadline & milestone motion**;
-  3. **Awaiting attention:** gentle cue for active projects missing a Next step or quiet for >14 days;
-  4. **Selected-year summary** (doubles as a calm annual review for past years).
-  Wave 1 renders a **goals gauge** and per-screen sky artwork behind the pull-down; in **Celestial Atlas**, the pull-down also uses an engraved **ledger** layout. Structured vs calm layout variants remain switchable in Settings while under evaluation.
+- **Projects summary:** the handle ("Projects summary" / "Back to projects") pulls the list down and opens the summary right on the sky and the water, without tiles, answering four calm questions without guilt:
+  1. **Where time goes** (`7 d / 30 d`): project time against routine time, both totals and the share on goals;
+  2. **Nearest deadline** with stage dots, days left and the date; opens the project;
+  3. **Awaiting attention:** active projects missing a Next step or quiet for >14 days, with the reasons; a tap filters the list;
+  4. **Selected year** in one line: time, projects by status and a bead per project.
+  - **Frosted Light:** the signals on the left, the ice-light halo with both totals on the right.
+  - **Celestial Atlas:** the totals beside an engraved sextant, then the signals as a ruled ledger.
 
 ### 4.2 Project screen
 

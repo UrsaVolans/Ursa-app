@@ -1,167 +1,418 @@
-/* Projects pull-down (#465) — components/projects/projects-dash.tsx.
-   Tiles reuse the day-summary frost (sum-tile). The sheet clip is dash-box in summary.css. */
-@layer components {
-  [data-slot="projects-dash"] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-    padding-top: var(--sp-4);
-  }
-  [data-slot="projects-dash"] [data-slot="sum-grid"] {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--sp-4);
-  }
-  [data-slot="pd-head"] {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-4);
-  }
-  [data-slot="pd-head"] h3 {
-    margin: 0;
-  }
-  [data-slot="pd-head"] [data-slot="segmented"] {
-    flex: none;
-    width: calc(var(--btn-xl) + var(--btn-xl));
-  }
-  [data-slot="pd-head"] [data-slot="segmented"] button {
-    padding-inline: var(--sp-5);
-  }
-  [data-slot="pd-split"] {
-    display: flex;
-    gap: var(--sp-1);
-    height: var(--sp-4);
-  }
-  [data-slot="pd-split"] i {
-    min-width: var(--sp-1);
-    border-radius: var(--r-pill);
-  }
-  [data-slot="pd-split"] i[data-k="goals"] {
-    background: var(--sel-strong);
-  }
-  [data-slot="pd-split"] i[data-k="routine"] {
-    background: var(--frost-done-fill);
-  }
-  [data-slot="pd-where"] {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--sp-5);
-  }
-  [data-slot="pd-where"] span,
-  [data-slot="sum-tile"][data-k="year"] > span {
-    display: block;
-    font-size: var(--fs-tiny);
-    color: var(--ink3);
-  }
-  [data-slot="sum-tile"] [data-slot="pd-calm-goals"] {
-    display: block;
-    font-size: var(--fs-display);
-    font-weight: 300;
-    line-height: 1;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  [data-slot="sum-tile"] [data-slot="pd-calm-routine"] {
-    display: block;
-    font-size: var(--fs-h2);
-    font-weight: 300;
-    line-height: 1;
-    color: var(--ink3);
-    font-variant-numeric: tabular-nums;
-  }
-  [data-slot="pd-where"] > div:last-child {
-    text-align: right;
-  }
-  [data-slot="sum-tile"][data-k="awaiting"] {
-    text-align: left;
-  }
-  [data-slot="pd-counts"] {
-    margin: 0;
-    font-size: var(--fs-small);
-    color: var(--ink2);
-  }
-  [data-slot="pd-motion"] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-  }
-  [data-slot="pd-line"] {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--sp-2);
-    color: inherit;
-    text-decoration: none;
-  }
-  [data-slot="pd-name"] {
-    font-size: var(--fs-ui);
-    color: var(--ink);
-  }
-  [data-slot="pd-track"] {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: var(--sp-4);
-  }
-  [data-slot="pd-bead"] {
-    flex: none;
-    width: var(--sp-4);
-    height: var(--sp-4);
-    border-radius: var(--r-pill);
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--ink2);
-  }
-  [data-slot="pd-bead"][data-on] {
-    background: var(--ink2);
-    box-shadow: none;
-  }
-  [data-slot="pd-join"] {
-    flex: 1;
-    max-width: var(--sp-8);
-    height: 1px;
-    background: var(--line);
-  }
-  [data-slot="pd-join"][data-dash] {
-    height: 0;
-    background: none;
-    border-top: 1px dashed var(--line);
-  }
-  [data-slot="pd-await"] {
-    font-size: var(--fs-small);
-    color: var(--ink3);
-  }
-  [data-slot="pd-yearline"] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-3) var(--sp-4);
-  }
-  [data-slot="pd-yearbeads"] {
-    display: flex;
-    gap: var(--sp-2);
-  }
-  [data-slot="pd-yearbeads"] i {
-    width: var(--sp-3);
-    height: var(--sp-3);
-    border-radius: var(--r-pill);
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--ink3);
-  }
-  [data-slot="pd-yearbeads"] i[data-on] {
-    background: var(--ink2);
-    box-shadow: none;
-  }
-  [data-slot="pd-focus"] {
-    display: flex;
-    width: 100%;
-    margin-bottom: var(--sp-4);
-    padding: var(--sp-3) var(--sp-5);
-    border-radius: var(--r-pill);
-    background: var(--frost-ctrl-fill);
-    color: var(--ink2);
-    font-size: var(--fs-small);
-    text-align: left;
+/* Head and summary of Projects (#465, #565) — components/projects/project-years.tsx, projects-dash.tsx.
+   No tiles: text lies on the sky and the water. The sheet clip is dash-box in summary.css. */
+
+/* ── Head: large title, view switch without plates ── */
+[data-slot="sky"] [data-slot="top"][data-hero] [data-slot="round"] {
+  width: var(--btn-m);
+  height: var(--btn-m);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--frost-on-sky-ink2);
+  opacity: 0.6;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-slot="sky"] [data-slot="top"][data-hero] [data-slot="round"][aria-pressed="true"] {
+  color: var(--frost-on-sky-ink);
+  opacity: 1;
+}
+
+/* ── Quiet choice: years and "7 d / 30 d". Underlined words in Frosted Light, an engraved
+   frame with a filled cell in Celestial Atlas ── */
+[data-slot="years"] {
+  display: flex;
+  width: fit-content;
+  max-width: calc(100% + var(--sp-8));
+  margin-top: var(--sp-3);
+  margin-right: calc(-1 * var(--sp-8));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-slot="years"]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="years"] button {
+  flex: none;
+  height: var(--sp-10);
+  font-size: var(--fs-h3);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="years"] button[aria-pressed="true"] {
+  font-weight: 500;
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="projects-dash"] [data-slot="segmented"] {
+  flex: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-slot="projects-dash"] [data-slot="seg-thumb"] {
+  display: none;
+}
+[data-slot="projects-dash"] [data-slot="segmented"] button {
+  height: var(--sp-9);
+  border-radius: 0;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  color: var(--frost-on-sky-ink2);
+}
+/* Low buttons: the touch area reaches past them */
+[data-slot="projects-dash"] [data-slot="segmented"] button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-3));
+}
+[data-slot="projects-dash"] [data-slot="segmented"] button[aria-pressed="true"] {
+  background: none;
+  font-weight: 500;
+  color: var(--frost-on-sky-ink);
+}
+:root:not([data-skin="atlas"]) [data-slot="years"],
+:root:not([data-skin="atlas"]) [data-slot="projects-dash"] [data-slot="segmented"] {
+  gap: var(--sp-7);
+}
+:root:not([data-skin="atlas"])
+  :is([data-slot="years"], [data-slot="projects-dash"] [data-slot="segmented"])
+  button
+  span {
+  padding-bottom: var(--sp-1);
+  border-bottom: 2px solid transparent;
+}
+:root:not([data-skin="atlas"])
+  :is([data-slot="years"], [data-slot="projects-dash"] [data-slot="segmented"])
+  button[aria-pressed="true"]
+  span {
+  border-color: currentColor;
+}
+[data-skin="atlas"] :is([data-slot="years"], [data-slot="projects-dash"] [data-slot="segmented"]) {
+  padding: var(--sp-1);
+  border: 1px solid var(--quiet-line);
+  border-radius: var(--r-s);
+  background: var(--quiet-bg);
+}
+[data-skin="atlas"]
+  :is([data-slot="years"], [data-slot="projects-dash"] [data-slot="segmented"])
+  button {
+  padding: 0 var(--sp-5);
+  border-radius: var(--sp-4);
+}
+[data-skin="atlas"] [data-slot="years"] button {
+  height: calc(var(--sp-9) + var(--sp-2));
+  font-size: var(--fs-ui);
+}
+[data-skin="atlas"]
+  :is([data-slot="years"], [data-slot="projects-dash"] [data-slot="segmented"])
+  button[aria-pressed="true"] {
+  background: var(--quiet-on);
+}
+
+/* ── Summary: shared text ── */
+[data-slot="projects-dash"] {
+  position: relative;
+  padding-top: var(--sp-2);
+  color: var(--frost-on-sky-ink);
+  text-shadow: var(--art-text-sh);
+}
+[data-slot="projects-dash"] :is(h3, p) {
+  margin: 0;
+}
+[data-slot="projects-dash"] h3 {
+  font-size: var(--fs-tiny);
+  font-weight: 400;
+  line-height: var(--sp-7);
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="pd-totals"] em {
+  font-style: normal;
+}
+[data-slot="pd-totals"] b {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="pd-row"] {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+[data-slot="pd-row"] > b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.25;
+}
+[data-slot="pd-sub"],
+[data-slot="pd-due"] {
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="pd-sub"][data-k="stages"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+[data-slot="pd-due"] em {
+  font-style: normal;
+  color: var(--warn);
+}
+button[data-slot="pd-row"] h3 {
+  color: var(--warn);
+}
+[data-slot="pd-dots"],
+[data-slot="pd-beads"] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+}
+:is([data-slot="pd-dots"], [data-slot="pd-beads"]) i {
+  width: var(--sp-3);
+  height: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--gauge-routine);
+}
+[data-slot="pd-dots"] i[data-on],
+[data-slot="pd-beads"] i[data-status="active"] {
+  background: var(--gauge-arc);
+  box-shadow: var(--gauge-glow);
+}
+[data-slot="pd-beads"] i[data-status="done"] {
+  background: var(--pd-done);
+}
+[data-slot="pd-year"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-5);
+  font-size: var(--fs-small);
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="pd-year"] b {
+  font-weight: 500;
+  color: var(--frost-on-sky-ink);
+}
+
+/* ── Frosted Light: signals on the left, the halo and totals on the right ── */
+:root:not([data-skin="atlas"]) [data-slot="projects-dash"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-7);
+}
+:root:not([data-skin="atlas"]) [data-slot="projects-dash"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--sp-8)) calc(-1 * var(--sp-6));
+  background: var(--sum-veil);
+  -webkit-mask-image: linear-gradient(transparent, black var(--sp-10));
+  mask-image: linear-gradient(transparent, black var(--sp-10));
+  pointer-events: none;
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-time"] {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-left: var(--sp-7);
+  border-left: 1px solid transparent;
+  border-image: var(--pd-split) 1;
+}
+/* The halo names itself: the heading stays for screen readers */
+:root:not([data-skin="atlas"]) [data-slot="pd-time"] h3,
+:root:not([data-skin="atlas"]) [data-slot="pd-sub"][data-k="stages"] > span:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-totals"] {
+  font-size: var(--fs-tiny);
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--frost-on-sky-ink2);
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-totals"] b {
+  font-weight: 500;
+  color: var(--frost-on-sky-ink);
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-totals"] [data-k="goals"] b {
+  color: var(--gauge-arc);
+}
+/* One narrow line under the halo: "6h 40m goals" */
+:root:not([data-skin="atlas"]) [data-slot="pd-totals"] span {
+  text-transform: lowercase;
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-totals"] em {
+  display: none;
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-row"] {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sp-3);
+  align-items: center;
+  padding: var(--sp-3) 0;
+}
+:root:not([data-skin="atlas"])
+  [data-slot="pd-row"]
+  > :not([data-slot="pd-sub"][data-k="stages"], [data-slot="pd-due"]) {
+  grid-column: 1 / -1;
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-due"] {
+  grid-column: auto / -1;
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-due"] em::after {
+  content: " · ";
+  color: var(--frost-on-sky-ink2);
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-row"] + [data-slot="pd-row"] {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-6);
+  border-top: 1px solid transparent;
+  border-image: var(--sum-hairline) 1;
+}
+:root:not([data-skin="atlas"]) button[data-slot="pd-row"] h3::after {
+  content: " ›";
+}
+:root:not([data-skin="atlas"]) button[data-slot="pd-row"][aria-pressed="true"] {
+  background: radial-gradient(ellipse at 35% 60%, var(--ledger-filter), transparent 75%);
+}
+:root:not([data-skin="atlas"]) [data-slot="pd-year"] {
+  order: 2;
+  grid-column: 1 / -1;
+  margin-top: var(--sp-5);
+  border-top: 1px solid transparent;
+  border-image: var(--modes-hairline) 1;
+}
+
+/* ── Celestial Atlas: totals beside the sextant, then a ruled ledger ── */
+[data-skin="atlas"] [data-slot="pd-time"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] h3 {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+[data-skin="atlas"] [data-slot="pd-time"] h3 {
+  color: var(--accent);
+}
+[data-skin="atlas"] [data-slot="projects-dash"] [data-slot="segmented"] {
+  justify-self: end;
+}
+[data-skin="atlas"] [data-slot="goals-gauge"] {
+  order: 1;
+}
+[data-skin="atlas"] [data-slot="pd-totals"] {
+  display: grid;
+  gap: var(--sp-4);
+}
+[data-skin="atlas"] [data-slot="pd-totals"] b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  line-height: 1.1;
+}
+[data-skin="atlas"] [data-slot="pd-totals"] [data-k="goals"] b {
+  font-size: var(--fs-title);
+  color: var(--accent);
+}
+[data-skin="atlas"] [data-slot="pd-totals"] span {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-small);
+  color: var(--frost-on-sky-ink2);
+}
+[data-skin="atlas"] [data-slot="pd-totals"] span::before {
+  content: "";
+  display: inline-block;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  margin-right: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--gauge-routine);
+}
+[data-skin="atlas"] [data-slot="pd-totals"] [data-k="goals"] span::before,
+[data-skin="atlas"] [data-slot="pd-dots"] i[data-on],
+[data-skin="atlas"] [data-slot="pd-beads"] i[data-status="done"] {
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border-radius: 0;
+  background: var(--accent);
+  clip-path: var(--sum-mark-shape);
+}
+[data-skin="atlas"] [data-slot="pd-signals"] {
+  border-top: 1px solid var(--line);
+}
+[data-skin="atlas"] [data-slot="pd-row"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--sp-5);
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+[data-skin="atlas"] [data-slot="pd-row"] > :not([data-slot="pd-due"]) {
+  grid-column: 1;
+}
+[data-skin="atlas"] [data-slot="pd-row"] > b {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+[data-skin="atlas"] [data-slot="pd-due"] {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  text-align: right;
+}
+[data-skin="atlas"] [data-slot="pd-due"] :is(em, span) {
+  display: block;
+}
+[data-skin="atlas"] button[data-slot="pd-row"]::after {
+  content: "›";
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  font-size: var(--fs-h2);
+  color: var(--accent);
+}
+[data-skin="atlas"] button[data-slot="pd-row"][aria-pressed="true"] {
+  box-shadow: inset 2px 0 var(--warn);
+  padding-left: var(--sp-4);
+  background: linear-gradient(90deg, var(--ledger-filter), transparent);
+}
+[data-skin="atlas"] [data-slot="pd-year"] {
+  padding-top: var(--sp-4);
+}
+
+/* ── Filter note above the list ── */
+[data-slot="pd-focus"] {
+  display: flex;
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-pill);
+  background: var(--frost-ctrl-fill);
+  color: var(--ink2);
+  font-size: var(--fs-small);
+  text-align: left;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-skin="atlas"]) [data-slot="projects-dash"]::before {
+    background: var(--frost-fallback-panel);
   }
 }

@@ -1,7 +1,8 @@
-// P5.8 / #196: project list, year strip, months without jump (#77), edges (#89).
+// P5.8 / #196: project list, years, summary.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import postgres from "postgres";
 import { currentYear } from "../src/lib/projects";
 import { copy } from "./support/copy";
 import { signIn, openSettings } from "./support/session";
@@ -28,7 +29,7 @@ beforeAll(async () => {
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
-  await page.locator('[data-slot="yrs"] button[aria-pressed="true"]').waitFor();
+  await page.locator('[data-slot="years"] button[aria-pressed="true"]').waitFor();
 }, 60_000);
 
 afterAll(async () => {
@@ -68,7 +69,7 @@ test("card shows same time and task count as project screen (#256)", async () =>
 
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
-  await page.locator('[data-slot="yrs"] button[aria-pressed="true"]').waitFor();
+  await page.locator('[data-slot="years"] button[aria-pressed="true"]').waitFor();
 }, 30_000);
 
 test("view switcher: large ↔ grid", async () => {
@@ -78,49 +79,51 @@ test("view switcher: large ↔ grid", async () => {
   expect(await page.locator('[data-slot="plist"] [data-project-card]').count()).toBeGreaterThan(0);
 }, 30_000);
 
-test("month strip does not jump when changing year (#77)", async () => {
+test("years: neighbours around this year, a choice changes the list without moving it (#565)", async () => {
   const cy = currentYear();
-  const neighbor = cy === 2026 ? 2025 : cy - 1;
-
-  const before = await page.locator('[data-slot="months"]').evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { top: r.top, height: r.height };
-  });
-
-  await page.locator(`[data-slot="yrs"] button[data-y="${neighbor}"]`).click();
-  await page.waitForTimeout(500);
-
-  const after = await page.locator('[data-slot="months"]').evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { top: r.top, height: r.height };
-  });
-
-  expect(Math.abs(after.top - before.top)).toBeLessThan(1.5);
-  expect(Math.abs(after.height - before.height)).toBeLessThan(1.5);
-
-  // Back to current year
-  await page.getByRole("button", { name: copy.projects.currentYearButton }).click();
-  await page.waitForTimeout(400);
+  const years = page.locator('[data-slot="years"] button');
+  const shown = (await years.allTextContents()).map(Number);
+  expect(shown).toContain(cy - 1);
+  expect(shown).toContain(cy + 1);
+  const panelTop = () =>
+    page.locator('[data-slot="panel"]').evaluate((el) => el.getBoundingClientRect().top);
+  const before = await panelTop();
+  await years.filter({ hasText: String(cy + 1) }).click();
+  await page.getByText(copy.projects.emptyYear(cy + 1)).waitFor();
+  expect(await panelTop()).toBe(before);
+  await years.filter({ hasText: String(cy) }).click();
+  await page
+    .locator("[data-project-card]")
+    .filter({ hasText: copy.seed.projects.garden })
+    .waitFor();
 }, 30_000);
 
-test("outermost visible years fit completely inside the strip (#89)", async () => {
-  await page.waitForFunction(
-    () => {
-      const strip = document.querySelector('[data-slot="yrs"]')!;
-      const br = strip.getBoundingClientRect();
-      const years = [...strip.querySelectorAll("button")].filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.right > br.left + 0.5 && r.left < br.right - 0.5;
-      });
-      if (years.length === 0) return false;
-      const tol = 1.25;
-      const first = years[0]!.getBoundingClientRect();
-      const last = years[years.length - 1]!.getBoundingClientRect();
-      return first.left >= br.left - tol && last.right <= br.right + tol;
-    },
-    undefined,
-    { timeout: 3000 },
-  );
+test("summary: awaiting attention filters the list and lets it go", async () => {
+  const id = "e2e-awaiting";
+  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+  try {
+    // A project without a next step waits for attention
+    await db`insert into ursa.projects (id, title, year, "order") values (${id}, 'Unplanned shelf', ${currentYear()}, 99)`;
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: copy.projects.showSummary }).click();
+    const awaiting = page.locator('button[data-slot="pd-row"][data-k="awaiting"]');
+    await awaiting.click();
+    expect(await awaiting.getAttribute("aria-pressed")).toBe("true");
+    await page.locator('[data-slot="pd-focus"]').click();
+    expect(await awaiting.getAttribute("aria-pressed")).toBe("false");
+    // The open summary does not make the page pan sideways
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+  } finally {
+    await db`delete from ursa.projects where id = ${id}`;
+    await db.end();
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+  }
 }, 30_000);
 
 test("add project opens New project sheet", async () => {

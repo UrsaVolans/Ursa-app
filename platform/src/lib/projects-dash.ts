@@ -86,22 +86,8 @@ export type AwaitingProject = {
 
 export type YearSummary = {
   year: number;
-  /** Past years are read as a calm annual review. */
-  review: boolean;
   minutes: number;
-  completed: number;
   counts: Record<DashStatus, number>;
-  /** Months filled on the year bead strip, 0–12. */
-  monthsFilled: number;
-};
-
-export type MotionProject = {
-  id: string;
-  title: string;
-  /** Achieved flag per stage, in milestone order. Empty when the project has no stages. */
-  stages: boolean[];
-  missingNext: boolean;
-  quietFor: number | null;
 };
 
 export type ProjectsDash = {
@@ -110,7 +96,6 @@ export type ProjectsDash = {
   nearest: NearestDeadline | null;
   awaiting: AwaitingProject[];
   year: YearSummary;
-  motion: MotionProject[];
 };
 
 const STATUSES: readonly DashStatus[] = ["active", "frozen", "done", "closed", "cancelled"];
@@ -202,19 +187,12 @@ function quietFor(project: DashProject, input: DashInput): number | null {
   return last ? diffDays(last, input.today) : null;
 }
 
-function isQuiet(days: number | null): boolean {
+export function isQuiet(days: number | null): boolean {
   return days == null || days > ATTENTION_QUIET_DAYS;
 }
 
 function emptyCounts(): Record<DashStatus, number> {
   return { active: 0, frozen: 0, done: 0, closed: 0, cancelled: 0 };
-}
-
-function monthsFilled(year: number, currentYear: number, today: Day): number {
-  if (year < currentYear) return 12;
-  if (year > currentYear) return 0;
-  const month = Number(today.slice(5, 7));
-  return month >= 1 && month <= 12 ? month : 0;
 }
 
 /** Minutes on project tasks versus tasks with no project, inside the window ending today. */
@@ -291,33 +269,9 @@ export function projectsDash(input: DashInput): ProjectsDash {
     if (t.deletedAt || !t.projectId || !yearIds.has(t.projectId)) continue;
     minutes += input.minutesByTask.get(t.id) ?? 0;
   }
-  const year: YearSummary = {
-    year: input.selectedYear,
-    review: input.selectedYear < input.currentYear,
-    minutes,
-    completed: counts.done,
-    counts,
-    monthsFilled: monthsFilled(input.selectedYear, input.currentYear, input.today),
-  };
+  const year: YearSummary = { year: input.selectedYear, minutes, counts };
 
-  const motion = active
-    .slice()
-    .sort((a, b) => {
-      const da = a.deadline ?? "9999-99-99";
-      const db = b.deadline ?? "9999-99-99";
-      return da.localeCompare(db) || a.title.localeCompare(b.title);
-    })
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      stages: milestonesOf(p.id, input.milestones).map(
-        (m) => !!(m.achieved && m.achieved <= input.today),
-      ),
-      missingNext: !hasOpenNext(p, input.tasks),
-      quietFor: quietFor(p, input),
-    }));
-
-  return { goalsMinutes, routineMinutes, nearest, awaiting, year, motion };
+  return { goalsMinutes, routineMinutes, nearest, awaiting, year };
 }
 
 /** Share of tracked time that went toward goals, in whole percent; null when nothing was tracked (#540). */
@@ -325,4 +279,28 @@ export function goalsShare(goals: number, routine: number): number | null {
   const total = goals + routine;
   if (total <= 0) return null;
   return Math.round((goals / total) * 100);
+}
+
+/** Why projects wait: "1 no next step · 1 quiet >14 d". A project may count in both. */
+export function awaitingReasons(rows: readonly AwaitingProject[]): string {
+  const missing = rows.filter((p) => p.missingNext).length;
+  const quiet = rows.filter((p) => isQuiet(p.quietFor)).length;
+  return [
+    missing ? `${missing} no next step` : "",
+    quiet ? `${quiet} quiet >${ATTENTION_QUIET_DAYS} d` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** "4 active · 1 frozen · 2 done": statuses present in the year, in list order. */
+export function yearCounts(counts: Record<DashStatus, number>): string {
+  return STATUSES.filter((status) => counts[status] > 0)
+    .map((status) => `${counts[status]} ${status}`)
+    .join(" · ");
+}
+
+/** One bead per project of the year, in the same order as the counts. */
+export function yearBeads(counts: Record<DashStatus, number>): DashStatus[] {
+  return STATUSES.flatMap((status) => Array.from({ length: counts[status] }, () => status));
 }

@@ -57,6 +57,8 @@
 }
 [data-slot="today-head"] h1 {
   margin: 0;
+}
+:is([data-slot="today-head"], [data-slot="top"][data-hero]) h1 {
   font-size: var(--fs-hero);
   font-weight: var(--hero-weight);
   letter-spacing: -0.02em;
@@ -99,7 +101,7 @@
 }
 
 /* ── Handle caption and the grouping row (#536) ── */
-[data-slot="today-screen"] [data-slot="summary-grip"] {
+[data-slot="panel"] [data-slot="summary-grip"]:has(> [data-slot="summary-grip-label"]) {
   height: var(--btn-m);
   flex-direction: column;
   gap: var(--sp-3);
