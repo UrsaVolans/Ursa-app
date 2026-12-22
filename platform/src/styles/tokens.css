@@ -522,10 +522,37 @@
 
   /* Today Timeline "Now" and the day-summary time dial (#538) */
   --now-ink: #ffdcae;
-  --dial-size: 68px;
+  --dial-size: 134px;
+  --dial-face: transparent;
+  --dial-ticks: rgba(226, 242, 255, 0.5);
   --dial-engrave: rgba(226, 242, 255, 0.5);
-  --dial-track: rgba(226, 242, 255, 0.14);
-  --dial-hairline: rgba(226, 242, 255, 0.16);
+  --dial-track: rgba(206, 225, 244, 0.22);
+  /* Day summary (#537). --sum-sky: from the caption down to the waterline --art-horizon */
+  --sum-sky: 119px;
+  --sum-caps: #e0f0ff;
+  --sum-photo: 64px;
+  --sum-photo-r: var(--r-s);
+  --sum-photo-sh: 0 4px 14px rgba(12, 24, 44, 0.32), 0 0 0 1px rgba(244, 251, 255, 0.42);
+  --sum-photo-dash: rgba(232, 246, 255, 0.58);
+  --sum-photo-empty: rgba(42, 64, 94, 0.46);
+  --sum-veil: linear-gradient(
+    96deg,
+    rgba(28, 46, 72, 0.54) 0%,
+    rgba(28, 46, 72, 0.38) 48%,
+    rgba(28, 46, 72, 0.14) 68%,
+    transparent 82%
+  );
+  --sum-row-h: 28px;
+  --sum-row-fs: var(--fs-body);
+  --sum-mark: 7px;
+  --sum-mark-shape: circle(50%);
+  --sum-more: #d4e3f2;
+  --sum-hairline: linear-gradient(
+    90deg,
+    rgba(232, 246, 255, 0.24),
+    rgba(232, 246, 255, 0.06) 82%,
+    transparent
+  );
 
   /* Projects goals gauge (#540): Ice-Light Halo with a spark at the arc tip */
   --gauge-size: 92px;
@@ -565,9 +592,21 @@
   --strip-sel-ring: inset 0 0 0 1px rgba(242, 205, 140, 0.62);
   --strip-dot: #f2cd8c;
   --now-ink: #f2cd8c;
-  --dial-engrave: rgba(231, 193, 133, 0.6);
-  --dial-track: rgba(231, 193, 133, 0.14);
-  --dial-hairline: rgba(236, 215, 180, 0.19);
+  --dial-face: #15293b;
+  --dial-ticks: rgba(155, 168, 172, 0.6);
+  --dial-engrave: rgba(199, 173, 122, 0.44);
+  --dial-track: rgba(193, 181, 138, 0.17);
+  --sum-caps: #e3cda9;
+  --sum-photo: 66px;
+  --sum-photo-r: var(--r-xs);
+  --sum-photo-sh: 0 -1px 2px #050e19, 0 0 0 1px rgba(220, 185, 135, 0.33);
+  --sum-photo-dash: rgba(230, 201, 152, 0.46);
+  --sum-photo-empty: rgba(16, 32, 48, 0.4);
+  --sum-row-h: 31px;
+  --sum-mark: 11px;
+  --sum-mark-shape: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+  --sum-more: #dfd0b4;
+  --sum-hairline: linear-gradient(rgba(236, 215, 180, 0.2), rgba(236, 215, 180, 0.2));
   --gauge-track: rgba(231, 193, 133, 0.18);
   --gauge-arc: #f2cd8c;
   --gauge-arc-shadow: 0 0 0 transparent;

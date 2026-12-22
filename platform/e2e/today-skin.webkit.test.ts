@@ -124,14 +124,14 @@ test("day strip puts the weekday above the number", async () => {
   expect(order.weekdayTop).toBeLessThan(order.numberTop);
 });
 
-test("time dial shows the total and one legend row per sphere", async () => {
-  const dial = page.locator('[data-slot="time-dial"]');
-  await dial.waitFor({ state: "attached" });
-  const label = await dial.locator('[data-slot="dial"]').getAttribute("aria-label");
-  expect(label).toMatch(/tracked$/);
-  const arcs = await dial.locator('[data-ring="arc"]').count();
-  const rows = await dial.locator('[data-slot="dial-row"]').count();
-  expect(rows).toBe(arcs);
+test("day summary: a bar of light in Frosted Light, one row per sphere", async () => {
+  const sum = page.locator('[data-slot="day-summary"]');
+  await sum.waitFor({ state: "attached" });
+  expect(await sum.locator('[data-slot="dial"]').isVisible()).toBe(false);
+  const parts = await sum.locator('[data-slot="sum-light"] i:not([data-empty])').count();
+  const rows = await sum.locator('[data-slot="sphere-time"]').count();
+  expect(rows).toBe(parts > 3 ? 2 : parts);
+  expect(await sum.locator('[data-ring="arc"]').count()).toBe(parts);
 });
 
 test("Celestial Atlas shows the Bear and its stars instead", async () => {

@@ -337,9 +337,9 @@ test("photo of the day: attach via + -> Note (photo-only & with text), circle in
 
   // 4. Today pull-down quick slot shows thumbnail and lets user remove the photo cleanly.
   await page.getByRole("button", { name: copy.summary.showButton }).click();
-  const photoSlot = page.locator('[data-slot="sum-tile"][data-k="photo"]');
+  const photoSlot = page.locator('[data-slot="sum-photo"]');
   await photoSlot.waitFor();
-  await photoSlot.locator('[data-slot="sum-photo-thumb"] img').waitFor();
+  await photoSlot.locator("img").waitFor();
   if (SHOTS) {
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${SHOTS}/summary-photo-slot.png` });

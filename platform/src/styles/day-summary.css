@@ -1,0 +1,232 @@
+/* Day summary on Today (#537) — components/today/day-summary.tsx, sphere-times.tsx.
+   No tiles: text lies on the sky itself. Frosted Light splits it by the horizon (photo above the
+   shore, time on the water); Celestial Atlas puts the photo beside the engraved dial. */
+[data-slot="day-summary"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="day-summary"] > h2 {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--fs-tiny);
+  font-weight: 500;
+  line-height: var(--sp-7);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sum-caps);
+}
+[data-slot="sum-photo"] {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  width: var(--sum-photo);
+  height: var(--sum-photo);
+  padding: 0;
+  border-radius: var(--sum-photo-r);
+  overflow: hidden;
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  color: var(--frost-on-sky-ink);
+  box-shadow: var(--sum-photo-sh);
+}
+[data-slot="sum-photo"][data-empty] {
+  border: 1px dashed var(--sum-photo-dash);
+  background: var(--sum-photo-empty);
+  box-shadow: none;
+}
+[data-slot="sum-photo"] b {
+  font-size: var(--fs-h2);
+  font-weight: 300;
+  line-height: 1;
+}
+[data-slot="sum-photo"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Total and the bar of light (Frosted Light) ── */
+[data-slot="sum-total"] p {
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.05;
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="sum-total"] b {
+  margin-right: var(--sp-2);
+  font-size: var(--fs-title);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--frost-on-sky-ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="sum-light"] {
+  display: flex;
+  gap: var(--sp-1);
+  height: var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-3);
+}
+[data-slot="sum-light"] i {
+  flex: 1 1 0;
+  min-width: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--c);
+  box-shadow: 0 0 var(--sp-3) color-mix(in srgb, var(--c) 60%, transparent);
+}
+[data-slot="sum-light"] i[data-empty] {
+  background: var(--dial-track);
+  box-shadow: none;
+}
+
+/* ── Spheres of the day ── */
+[data-slot="sphere-times"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sum-row-fs);
+}
+[data-slot="sphere-time"],
+[data-slot="sphere-more"] > button {
+  display: flex;
+  width: 100%;
+  height: var(--sum-row-h);
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0;
+  text-align: left;
+}
+[data-slot="sphere-times"] > li {
+  border-top: 1px solid transparent;
+  border-image: var(--sum-hairline) 1;
+}
+[data-slot="sphere-times"] span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="sphere-times"] b {
+  flex: none;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="sphere-times"] i {
+  flex: none;
+  width: var(--sum-mark);
+  height: var(--sum-mark);
+  background: var(--c);
+  clip-path: var(--sum-mark-shape);
+}
+[data-slot="sphere-more"] > button {
+  position: relative;
+  color: var(--sum-more);
+}
+/* The row is low: the touch area reaches past it */
+[data-slot="sphere-more"] > button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-4)) 0;
+}
+[data-slot="sphere-more"] span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+[data-slot="sphere-more"] em {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+/* ── Frosted Light: the horizon divides the summary ── */
+:root:not([data-skin="atlas"]) [data-slot="day-summary"] {
+  /* The photo row ends exactly on the waterline, whatever is inside it */
+  grid-template-rows: auto var(--sum-sky) auto auto;
+  text-shadow: var(--art-text-sh);
+}
+/* Soft smoky shade on the left, so light text reads over the dawn; the right side stays open */
+:root:not([data-skin="atlas"]) [data-slot="day-summary"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--sp-8)) calc(-1 * var(--sp-4));
+  background: var(--sum-veil);
+  -webkit-mask-image: linear-gradient(transparent, black var(--sp-10));
+  mask-image: linear-gradient(transparent, black var(--sp-10));
+  pointer-events: none;
+}
+:root:not([data-skin="atlas"]) [data-slot="sum-photo"] {
+  margin-top: var(--sp-3);
+}
+:root:not([data-skin="atlas"]) :is([data-slot="sum-total"], [data-slot="sphere-times"]) {
+  grid-column: 1 / -1;
+  width: 65%;
+}
+:root:not([data-skin="atlas"]) [data-slot="sum-total"] {
+  padding-top: var(--sp-4);
+}
+:root:not([data-skin="atlas"]) [data-slot="day-summary"] > [data-slot="dial"] {
+  display: none;
+}
+
+/* ── Celestial Atlas: photo beside the dial, spheres across the full width ── */
+[data-skin="atlas"] [data-slot="day-summary"] {
+  grid-template-rows: auto 1fr auto;
+  row-gap: var(--sp-6);
+}
+[data-skin="atlas"] [data-slot="sum-total"] {
+  display: none;
+}
+[data-skin="atlas"] [data-slot="dial"] {
+  grid-area: 1 / 2 / 3 / 3;
+  justify-self: end;
+}
+[data-skin="atlas"] [data-slot="sphere-times"] {
+  grid-column: 1 / -1;
+}
+[data-slot="dial"] {
+  width: var(--dial-size);
+  height: var(--dial-size);
+}
+[data-slot="dial"] :is(circle, path) {
+  fill: none;
+}
+[data-slot="dial"] [data-ring="face"] {
+  fill: var(--dial-face);
+}
+[data-ring="ticks"] {
+  stroke: var(--dial-ticks);
+  stroke-width: 5;
+  stroke-dasharray: 1 4.236;
+}
+[data-ring="rim"] {
+  stroke: var(--dial-engrave);
+  stroke-width: 1;
+}
+[data-ring="track"] {
+  stroke: var(--dial-track);
+  stroke-width: 3.5;
+}
+[data-ring="arc"] {
+  stroke-width: 4.5;
+}
+[data-slot="dial"] text {
+  text-anchor: middle;
+  fill: var(--now-ink);
+}
+[data-ring="total"] {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-skin="atlas"]) [data-slot="day-summary"]::before {
+    background: var(--frost-fallback-panel);
+  }
+}

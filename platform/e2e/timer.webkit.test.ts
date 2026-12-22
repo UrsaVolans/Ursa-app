@@ -111,7 +111,7 @@ test("stop records minutes to task (time for the day)", async () => {
 }, 40_000);
 
 test("quick-complete (✓) on timer pill stops timer, marks task done, and updates the time spent in the day summary", async () => {
-  const spentTile = '[data-slot="sum-tile"][data-k="time"]';
+  const spentTile = '[data-slot="sum-total"]';
   const totalBefore = await page.locator(spentTile).textContent();
   await callRow()
     .getByRole("button", { name: copy.timer.startButton(copy.seed.tasks.callFriend) })

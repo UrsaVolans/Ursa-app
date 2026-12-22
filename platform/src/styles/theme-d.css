@@ -171,7 +171,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   font-weight: var(--title-weight);
   color: var(--frost-on-sky-ink);
 }
-[data-skin="atlas"] :is([data-slot="sum-calm-time"], [data-slot="sum-tile"] b) {
+[data-skin="atlas"] [data-slot="sum-tile"] b {
   font-family: var(--font-num);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -274,12 +274,8 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 }
 
 /* Open pull-down headings and captions directly over the night sky */
-[data-slot="app"] [data-slot="sum-head"] h2,
 [data-slot="app"] [data-slot="wheel-picked"] {
   color: var(--frost-on-sky-ink);
-}
-[data-slot="app"] [data-slot="sum-head"] small {
-  color: var(--frost-on-sky-ink2);
 }
 
 /* Calendar slides over Today: calmed sky layer + glass month scroll */

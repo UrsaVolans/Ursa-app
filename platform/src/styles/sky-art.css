@@ -129,14 +129,6 @@
     mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
   }
 }
-/* The summary date sits on the brightest part of the dawn */
-:root:not([data-skin="atlas"]) [data-slot="today-screen"] [data-slot="sum-head"] small {
-  color: var(--frost-on-sky-ink);
-  text-shadow: var(--art-text-sh);
-}
-:root:not([data-skin="atlas"]) [data-slot="today-screen"] [data-slot="sum-tile"] {
-  background: var(--frost-tile-fill-today);
-}
 /* The month strip of Projects lies on the sunrise itself */
 :root:not([data-skin="atlas"]) [data-slot="sky"] [data-slot="months"] {
   background: var(--frost-tile-fill-today);

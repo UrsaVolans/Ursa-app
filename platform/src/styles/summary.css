@@ -1,5 +1,5 @@
 /* Day-summary pull-down on Today (Variant 2) — components/today/summary-pulldown.tsx,
-   day-summary.tsx. Tiles use .glass classes in theme D (PR 361), theme cards in A/B/C.
+   day-summary.tsx (its look: day-summary.css). Tiles here serve Projects and Spheres.
    Stage 2: Today screen matches viewport height. Header and day strip stay fixed, page
    does not scroll; list scrolls inside the panel ([data-slot="today-scroll"]). Summary
    sits under the panel; the pull-down shifts the panel with transform and reveals the summary
@@ -103,28 +103,6 @@
     background: var(--frost-grab-on);
   }
 
-  [data-slot="day-summary"] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-  }
-  [data-slot="sum-head"] {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 0 var(--sp-2);
-  }
-  /* styled like a part-of-day heading */
-  [data-slot="sum-head"] h2 {
-    margin: 0;
-    font-size: var(--fs-ui);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-  [data-slot="sum-head"] small {
-    font-size: var(--fs-tiny);
-    color: var(--ink2);
-  }
   [data-slot="sum-grid"] {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -204,42 +182,6 @@
     stroke: var(--sel-strong);
     stroke-linecap: round;
   }
-  /* Seven circular day orbs (Mon…Sun). Calm uses the quiet fill. */
-  [data-slot="sum-orbs"] {
-    display: flex;
-    gap: var(--sp-2);
-  }
-  [data-slot="sum-orbs"] span {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sp-2);
-  }
-  [data-slot="sum-orbs"] i {
-    width: var(--sp-8);
-    height: var(--sp-8);
-    border-radius: var(--r-pill);
-    background: var(--frost-track);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
-  [data-slot="sum-orbs"] [data-on] i {
-    background: var(--sel-strong);
-  }
-  [data-slot="sum-orbs"] [data-sel] i {
-    box-shadow: inset 0 0 0 2px var(--ink);
-  }
-  [data-slot="sum-orbs"][data-quiet] [data-on] i {
-    background: var(--frost-done-edge);
-  }
-  [data-slot="sum-orbs"][data-quiet] [data-sel] i {
-    box-shadow: inset 0 0 0 1px var(--ink2);
-  }
-  [data-slot="sum-orbs"] small {
-    font-size: var(--fs-tiny);
-    color: var(--ink3);
-  }
   /* Inline legend (Projects pull-down, #465); restored after #538 removed it with the Today time bar */
   [data-slot="sum-legend"] {
     display: flex;
@@ -255,96 +197,6 @@
   }
   [data-slot="sum-legend"] b {
     font-size: var(--fs-small);
-  }
-  /* Compact Photo of the day quick slot (#467) */
-  [data-slot="sum-tile"][data-k="photo"] {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--sp-5);
-    padding: var(--sp-3) var(--sp-6);
-    text-align: left;
-    cursor: pointer;
-  }
-  [data-slot="sum-tile"][data-k="photo"] [data-slot="sum-photo-thumb"] {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: var(--sp-10);
-    height: var(--sp-10);
-    border-radius: var(--r-xs);
-    overflow: hidden;
-    background: var(--frost-ctrl-fill);
-    border: 1px solid var(--frost-on-sky-edge);
-    color: var(--ink2);
-  }
-  [data-slot="sum-photo-thumb"] img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  [data-slot="sum-photo-copy"] {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--sp-1);
-    line-height: 1.25;
-  }
-  [data-slot="sum-photo-copy"] strong {
-    font-size: var(--fs-ui);
-    font-weight: 600;
-    color: var(--ink);
-  }
-  [data-slot="sum-photo-copy"] small {
-    font-size: var(--fs-tiny);
-    color: var(--ink3);
-  }
-
-  /* Calm editorial: large time (nearest type token to 36px is --fs-display) and a thin dual ring. */
-  [data-slot="sum-calm"] {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-5);
-  }
-  [data-slot="sum-calm-copy"] {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--sp-2);
-  }
-  [data-slot="sum-tile"] [data-slot="sum-calm-time"] {
-    font-size: var(--fs-display);
-    font-weight: 300;
-    line-height: 1;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  [data-slot="sum-dual"] {
-    flex: none;
-    width: var(--btn-l);
-    height: var(--btn-l);
-    transform: rotate(-90deg);
-  }
-  [data-slot="sum-dual"] circle {
-    fill: none;
-    stroke-width: var(--sp-1);
-    stroke: var(--frost-track);
-  }
-  [data-slot="sum-dual"] circle[data-on] {
-    stroke: var(--ink2);
-    stroke-linecap: round;
-  }
-  /* Hairline sphere-time ribbon. 3.5px maps to --sp-2 (4px), the nearest token. */
-  [data-slot="sum-ribbon"] {
-    display: flex;
-    gap: 1px;
-    height: var(--sp-2);
-  }
-  [data-slot="sum-ribbon"] i {
-    min-width: var(--sp-1);
-    border-radius: var(--r-pill);
   }
 }
 

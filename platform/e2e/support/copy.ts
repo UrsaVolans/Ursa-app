@@ -90,7 +90,6 @@ export const copy = {
     showButton: "Show day summary",
     hideButton: "Hide day summary",
     regionLabel: "Day summary",
-    ofTotalPattern: (total: number) => new RegExp(` of ${total}$`),
   },
   timer: {
     startButton: (title: string) => `Timer: ${title}`,

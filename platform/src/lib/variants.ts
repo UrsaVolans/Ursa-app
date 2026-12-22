@@ -43,7 +43,7 @@ export const VARIANTS = {
   dashboard: {
     key: "lifeapp.v.dashboard",
     title: "Dashboard layout",
-    hint: "Structured tiles or a calm editorial layout for the Today and Projects pull-downs",
+    hint: "Structured tiles or a calm editorial layout for the Projects pull-down",
     options: [
       { value: "structured", label: "Structured" },
       { value: "calm", label: "Calm" },
