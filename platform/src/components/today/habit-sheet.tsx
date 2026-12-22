@@ -640,11 +640,9 @@ function HabitSheetBody({
             <button
               key={n}
               type="button"
+              data-slot="wday"
               aria-pressed={weekdays.has(i)}
-              className={cn(
-                "h-btn-m rounded-pill bg-gray-soft text-small font-semibold text-ink2",
-                weekdays.has(i) && "bg-sel text-sel-ink",
-              )}
+              className="h-btn-m rounded-pill bg-gray-soft text-small font-semibold text-ink2"
               onClick={() => {
                 setWeekdays((prev) => {
                   const next = new Set(prev);

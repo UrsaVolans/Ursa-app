@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { BalanceData } from "./balance";
 import {
+  constellationScaleDays,
   periodContaining,
   periodLabel,
   QUIET_RADIUS_RATIO,
@@ -52,6 +53,17 @@ describe("sphere wheel", () => {
     expect(none!.r / STAR_RADIUS).toBeCloseTo(QUIET_RADIUS_RATIO);
     expect(some!.r).toBeGreaterThan(none!.r);
     expect(all!.r).toBeCloseTo(STAR_RADIUS);
+  });
+
+  test("in-progress week scales by elapsed days so far while completed weeks scale by 7", () => {
+    const rows = [
+      { id: "a", title: "A", color: "#0f0", active: ["2026-12-21", "2026-12-22"] },
+      { id: "b", title: "B", color: "#f00", active: [] },
+    ];
+    // Tuesday of 21–27 Dec: 2 days elapsed → 2 active days reaches the outer ring
+    expect(constellationScaleDays("2026-12-21", "2026-12-27", rows, "2026-12-22")).toBe(2);
+    // Completed past week: full 7 days
+    expect(constellationScaleDays("2026-12-14", "2026-12-20", rows, "2026-12-22")).toBe(7);
   });
 
   test("the brightest sphere has the most active days; the first one wins a tie", () => {

@@ -38,6 +38,7 @@ export function TimeTotal({ parts }: { parts: DialPart[] }) {
           <i data-empty="" />
         )}
       </div>
+      {!arcs.length ? <small data-slot="sum-quiet">No time logged yet</small> : null}
     </div>
   );
 }

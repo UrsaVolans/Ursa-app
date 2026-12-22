@@ -174,7 +174,7 @@ function SphereEditForm({
         onChange={(e) => setVision(e.target.value)}
       />
       <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Color</p>
-      <div className="flex flex-wrap gap-sp-5" role="radiogroup" aria-label="Color">
+      <div className="grid w-fit grid-cols-5 gap-sp-5" role="radiogroup" aria-label="Color">
         {SPHERE_COLORS.map((c) => (
           <button
             key={c}

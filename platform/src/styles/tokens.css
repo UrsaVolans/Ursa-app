@@ -291,7 +291,7 @@
     rgba(255, 250, 240, 0.92) 360deg
   );
   --frost-rim-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  --frost-specular-inset: inset 0 1px 0.5px rgba(246, 252, 255, 0.34);
+  --frost-specular-inset: inset 0 1px 0.5px rgba(246, 252, 255, 0.18);
   --scroll-mask: linear-gradient(
     transparent 0px,
     transparent 4px,
@@ -625,16 +625,16 @@
   --star-mark: 6.5px;
   --star-rule: 2.5px;
   --star-mark-off: rgba(232, 246, 255, 0.2);
-  /* Light veil along a smooth curve, neutral selection ring */
-  --veil-w: 12px;
-  --veil-inner-w: 5px;
-  --veil-opacity: 0.1;
-  --veil-inner-opacity: 0.18;
-  --veil-line: rgba(244, 251, 255, 0.62);
-  --veil-disc: rgba(220, 240, 255, 0.08);
-  --veil-fill-1: rgba(232, 248, 255, 0.28);
-  --veil-fill-2: rgba(156, 238, 226, 0.2);
-  --veil-fill-3: rgba(184, 216, 248, 0.08);
+  /* Light veil along a smooth curve, neutral selection ring (study 222) */
+  --veil-w: 6px;
+  --veil-inner-w: 2.5px;
+  --veil-opacity: 0.08;
+  --veil-inner-opacity: 0.12;
+  --veil-line: rgba(244, 251, 255, 0.72);
+  --veil-disc: rgba(216, 238, 255, 0.16);
+  --veil-fill-1: rgba(210, 246, 252, 0.34);
+  --veil-fill-2: rgba(152, 236, 224, 0.28);
+  --veil-fill-3: rgba(176, 214, 246, 0.14);
   --star-halo: rgba(223, 246, 255, 0.5);
   --star-warm: rgba(247, 206, 134, 0.8);
   --star-pole: rgba(244, 251, 255, 0.45);
