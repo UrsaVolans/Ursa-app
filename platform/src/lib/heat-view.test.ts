@@ -16,22 +16,25 @@ function memoryStore(initial: Record<string, string> = {}) {
   };
 }
 
-describe("heat-map view mode (11.4)", () => {
+describe("heat-map view mode (11.4, #463)", () => {
   test("string parsing", () => {
-    expect(parseHeatView(null)).toBe("both");
-    expect(parseHeatView("year")).toBe("year");
+    expect(parseHeatView(null)).toBe("month");
+    expect(parseHeatView("week")).toBe("week");
     expect(parseHeatView("month")).toBe("month");
-    expect(parseHeatView("weird")).toBe("both");
+    expect(parseHeatView("year")).toBe("year");
+    // Legacy stored "both" falls back cleanly to "month"
+    expect(parseHeatView("both")).toBe("month");
+    expect(parseHeatView("weird")).toBe("month");
   });
 
   test("reading and writing", () => {
     const store = memoryStore();
-    expect(readHeatView(store)).toBe("both");
-    writeHeatView("year", store);
-    expect(store.data[HEAT_VIEW_KEY]).toBe("year");
-    expect(readHeatView(store)).toBe("year");
-    writeHeatView("month", store);
     expect(readHeatView(store)).toBe("month");
-    expect(readHeatView(null)).toBe("both");
+    writeHeatView("week", store);
+    expect(store.data[HEAT_VIEW_KEY]).toBe("week");
+    expect(readHeatView(store)).toBe("week");
+    writeHeatView("year", store);
+    expect(readHeatView(store)).toBe("year");
+    expect(readHeatView(null)).toBe("month");
   });
 });

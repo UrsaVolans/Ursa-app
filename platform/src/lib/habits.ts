@@ -510,3 +510,50 @@ export function streakText(s: HabitStreak, dir: HabitDir): string {
 /** "5 of 7 days", "20 of 31 days". */
 export const periodText = (p: HabitPeriod): string =>
   `${p.done} of ${p.total} ${plural(p.total, ["day", "days", "days"])}`;
+
+/** Seven Monday-first days of the week containing the given day (#463). */
+export function habitWeekDays(day: Day = today()): Day[] {
+  const mon = weekStart(day);
+  return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+}
+
+/** Whether a #RRGGBB habit color is bright enough that dark ink gives better contrast on a filled orb (#463). */
+export function habitOrbLight(hex: string): boolean {
+  const clean = hex.trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const ch = (i: number) => {
+    const s = parseInt(clean.slice(i, i + 2), 16) / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
+  return lum >= 0.42;
+}
+
+/** Compact weekly summary line under the Week circular orbs (#463):
+ * e.g. "3 of 7 days · avg 5 / 8" for quantified build habits, or "3 of 7 days this week". */
+export function habitWeekSummary(h: HabitRecord, marks: Marks, todayDay: Day = today()): string {
+  const days = habitWeekDays(todayDay);
+  const period = habitPeriod(h, days[0]!, days[6]!, marks, todayDay);
+  const base = periodText(period);
+  if (h.kind === "yesno" || h.dir === "quit") {
+    return h.dir === "quit" ? `${base} clean` : `${base} this week`;
+  }
+  const { list, map } = marksBoth(marks);
+  let sum = 0;
+  let logged = 0;
+  for (const d of days) {
+    if (d > todayDay || !habitOnDay(h, d, list)) continue;
+    const v = habitValue(map, h.id, d);
+    if (v > 0) {
+      sum += v;
+      logged++;
+    }
+  }
+  if (!logged) return `${base} this week`;
+  const avg = sum / logged;
+  const avgText =
+    h.kind === "time"
+      ? fmtMin(Math.round(avg))
+      : `${fmtNum(Math.round(avg * 10) / 10)}${h.unit ? ` ${h.unit}` : ""}`;
+  return `${base} · avg ${avgText}`;
+}

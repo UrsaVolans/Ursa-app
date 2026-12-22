@@ -1,10 +1,10 @@
-/* Habit page (11.4): header and title match the project screen (projects.css), streak tiles
-   and "N of M days" match project tiles, "Year / Month" heat map. Sizes via tokens only;
+/* Habit page (11.4, #463): luminous glowing habit orb, compact 3-column metrics strip, and
+   unified circular orb heat maps across Week, Month, and Year. Sizes via tokens only;
    habit color comes from data (--hc), cell fill share is --hf. */
 @layer components {
   [data-habit-page] {
-    --hy-cell: var(--sp-5); /* year cell: 10 px, like GitHub */
-    --hy-head: calc(var(--fs-tiny) * 1.5); /* month row above the year grid */
+    --hy-cell: var(--hy-orb);
+    --hy-head: calc(var(--fs-tiny) * 1.5);
     --heat-slip: linear-gradient(
       to top right,
       transparent calc(50% - 1px),
@@ -14,9 +14,16 @@
     );
   }
 
-  /* Title: habit icon, like the card circle (hic), just larger */
+  /* Header: luminous glowing habit orb matching Spheres */
   [data-habit-page] [data-slot="pjtitle"] {
     align-items: center;
+    margin-bottom: var(--sp-5);
+  }
+  [data-habit-page] [data-slot="pjmeta"] h2 {
+    font-family: var(--font-display);
+    font-size: var(--fs-title);
+    font-weight: var(--title-weight);
+    line-height: 1.15;
   }
   [data-slot="hpic"] {
     display: grid;
@@ -25,8 +32,18 @@
     width: var(--btn-l);
     height: var(--btn-l);
     border-radius: 50%;
-    color: var(--ink);
-    background: color-mix(in srgb, var(--hc) 28%, var(--card));
+    color: var(--white);
+    background: radial-gradient(
+      circle at 42% 34%,
+      color-mix(in srgb, var(--hc) 70%, white),
+      var(--hc) 72%
+    );
+    box-shadow:
+      0 0 var(--glow-l) color-mix(in srgb, var(--hc) 58%, transparent),
+      inset 0 0 var(--glow-inset) var(--glow-inner);
+  }
+  [data-slot="hpic"] svg {
+    filter: var(--glow-icon-filter);
   }
   [data-slot="hpproj"] {
     font-size: var(--fs-small);
@@ -43,35 +60,46 @@
     font-weight: 600;
   }
 
-  /* Streak and "N of M days" — tiles, like pjstats on the project screen */
+  /* Compact 3-column metrics strip separated by quiet vertical hairlines */
   [data-slot="hpstats"] {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-4);
-    margin: var(--sp-7) 0;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    margin: var(--sp-4) 0 var(--sp-7);
+    padding: var(--sp-5) 0;
+    border-radius: var(--r-m);
+    border: 1px solid var(--stat-card-edge);
+    background: var(--card);
+    box-shadow: var(--frost-specular-inset);
   }
   [data-slot="hpstats"] > div {
-    background: var(--card);
-    border: 1px solid var(--edge);
-    border-radius: var(--r-m);
-    padding: var(--sp-5) var(--sp-6);
-    box-shadow: var(--sh);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+    padding: 0 var(--sp-5);
+  }
+  [data-slot="hpstats"] > div + div {
+    border-left: 1px solid var(--frost-divider);
   }
   [data-slot="hpstats"] small {
     display: block;
     font-size: var(--fs-tiny);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--ink3);
   }
   [data-slot="hpstats"] b {
-    font-size: var(--fs-h3);
-    font-weight: 700;
-  }
-  [data-slot="hpstreak"] {
-    grid-column: 1 / -1;
+    font-family: var(--font-num);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--ink);
   }
   [data-slot="hpstreak"] span {
-    margin-left: var(--sp-3);
-    font-size: var(--fs-small);
+    display: block;
+    font-size: var(--fs-tiny);
+    line-height: 1.2;
     color: var(--ink3);
   }
 
@@ -80,15 +108,166 @@
     gap: var(--sp-7);
   }
 
-  /* Year: weeks are columns, days are Monday-first rows */
+  /* ── Shared circular day orb (Week & Month) ── */
+  [data-slot="hw-cell"],
+  [data-slot="hm-cell"] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--soft);
+    font-family: var(--font-num);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--ink2);
+    touch-action: manipulation;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s,
+      transform 0.16s var(--spring);
+  }
+  [data-slot="hw-cell"]:active:not(:disabled),
+  [data-slot="hm-cell"]:active:not(:disabled) {
+    transform: scale(0.93);
+  }
+  [data-slot="hw-cell"]:disabled,
+  [data-slot="hm-cell"]:disabled {
+    cursor: default;
+  }
+  [data-slot="orb-ring"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  [data-slot="orb-ring"] [data-ring="track"] {
+    fill: none;
+    stroke: var(--frost-track);
+    stroke-width: 2.5;
+  }
+  [data-slot="orb-ring"] [data-ring="arc"] {
+    fill: none;
+    stroke: var(--hc);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  [data-slot="orb-num"] {
+    position: relative;
+    z-index: 1;
+  }
+  [data-slot="orb-off"] {
+    width: var(--orb-off-dot);
+    height: var(--orb-off-dot);
+    border-radius: 50%;
+    background: var(--ink4);
+  }
+
+  /* Partial goal: dark translucent orb well framed by the SVG progress arc */
+  [data-slot="hw-cell"][data-partial],
+  [data-slot="hm-cell"][data-partial] {
+    background: color-mix(in srgb, var(--hc) 14%, var(--soft));
+    color: var(--ink);
+  }
+  /* 100% completed: luminous glowing circular orb */
+  [data-slot="hw-cell"][data-done],
+  [data-slot="hm-cell"][data-done] {
+    background: radial-gradient(
+      circle at 40% 32%,
+      color-mix(in srgb, var(--hc) 76%, white),
+      var(--hc) 72%
+    );
+    box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--hc) 55%, transparent);
+    color: var(--white);
+    font-weight: 700;
+  }
+  /* Light habit colors (yellow, lime, cyan, mint) switch to dark ink for legibility */
+  [data-slot="hw-cell"][data-light-orb],
+  [data-slot="hm-cell"][data-light-orb] {
+    color: var(--sel-ink);
+  }
+  /* Off-schedule days: quiet miniature dot without a full well */
+  [data-slot="hw-cell"][data-state="off"],
+  [data-slot="hm-cell"][data-state="off"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  /* Future days: subtle hollow circular outline */
+  [data-slot="hw-cell"][data-state="future"],
+  [data-slot="hm-cell"][data-state="future"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--soft);
+    color: var(--ink3);
+  }
+  /* Slip for quit habits: hollow orb with diagonal coral slash */
+  [data-slot="hw-cell"][data-state="slip"],
+  [data-slot="hm-cell"][data-state="slip"] {
+    background: var(--heat-slip), var(--soft);
+    color: var(--late);
+  }
+  /* Crisp halo ring on today (outer offset so it never collides with partial SVG arcs) */
+  [data-slot="hw-cell"][data-today],
+  [data-slot="hm-cell"][data-today] {
+    box-shadow:
+      0 0 0 2px var(--sel-strong),
+      0 0 var(--glow-s) color-mix(in srgb, var(--sel-strong) 35%, transparent);
+  }
+  [data-slot="hw-cell"][data-done][data-today],
+  [data-slot="hm-cell"][data-done][data-today] {
+    box-shadow:
+      0 0 0 2px var(--sel-strong),
+      0 0 var(--glow-m) color-mix(in srgb, var(--hc) 58%, transparent);
+  }
+
+  /* ── Week view: 7 tactile circular day orbs + compact summary line ── */
+  [data-slot="hweek-map"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    padding: var(--sp-4) var(--sp-2) var(--sp-2);
+  }
+  [data-slot="hw-grid"] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--sp-3);
+    align-items: end;
+  }
+  [data-slot="hw-col"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  [data-slot="hw-col"] [data-slot="hw-cell"] {
+    max-width: var(--orb-week-max);
+  }
+  [data-slot="hw-wd"] {
+    font-size: var(--fs-tiny);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink3);
+  }
+  [data-slot="hw-summary"] {
+    margin: 0;
+    text-align: center;
+    font-size: var(--fs-small);
+    color: var(--ink2);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* ── Year view: circular micro-orb dot-matrix directly on the panel ── */
   [data-slot="hyear"] {
     display: flex;
     gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-2) var(--sp-2);
   }
   [data-slot="hy-wd"] {
     display: grid;
     grid-template-rows: repeat(7, var(--hy-cell));
-    row-gap: var(--sp-1);
+    row-gap: var(--sp-2);
     flex: none;
     padding-top: calc(var(--hy-head) + var(--sp-2));
     font-size: var(--fs-tiny);
@@ -110,7 +289,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: var(--hy-cell);
-    column-gap: var(--sp-1);
+    column-gap: var(--sp-2);
     width: max-content;
   }
   [data-slot="hy-months"] {
@@ -123,20 +302,35 @@
   }
   [data-slot="hy-grid"] {
     grid-template-rows: repeat(7, var(--hy-cell));
-    row-gap: var(--sp-1);
+    row-gap: var(--sp-2);
+    padding: var(--sp-1);
   }
   [data-slot="hy-cell"] {
-    border-radius: var(--sp-1);
+    border-radius: 50%;
     background: color-mix(in srgb, var(--hc) var(--hf, 0%), var(--soft));
+  }
+  [data-slot="hy-cell"][data-done] {
+    box-shadow: 0 0 var(--sp-2) color-mix(in srgb, var(--hc) 62%, transparent);
   }
   [data-slot="hy-cell"][data-state="none"] {
     background: none;
   }
+  [data-slot="hy-cell"][data-state="off"] {
+    background: var(--ink4);
+    transform: scale(0.45);
+    opacity: 0.45;
+  }
+  [data-slot="hy-cell"][data-state="slip"] {
+    background: var(--heat-slip), var(--soft);
+  }
   [data-slot="hy-cell"][data-today] {
-    box-shadow: inset 0 0 0 1px var(--sel-strong);
+    box-shadow: 0 0 0 1px var(--sel-strong);
   }
 
-  /* Month: one slide per month, swipeable */
+  /* ── Month view: swipeable circular calendar directly on the glass panel ── */
+  [data-slot="hmonths"] {
+    overflow: hidden;
+  }
   [data-slot="hm-scroll"] {
     display: flex;
     overflow-x: auto;
@@ -152,25 +346,40 @@
     flex: 0 0 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-    padding: var(--sp-6) var(--sp-7) var(--sp-7);
+    padding: var(--sp-2) var(--sp-2) var(--sp-4);
   }
   [data-slot="hm-head"] {
     display: flex;
     align-items: center;
-    gap: var(--sp-5);
+    gap: var(--sp-4);
     margin-bottom: var(--sp-5);
+  }
+  [data-slot="hm-nav"] {
+    display: grid;
+    place-items: center;
+    width: var(--btn-m);
+    height: var(--btn-m);
+    border-radius: 50%;
+    color: var(--ink2);
+    transition:
+      opacity 0.2s,
+      background 0.2s;
+  }
+  [data-slot="hm-nav"]:active:not(:disabled) {
+    background: var(--soft);
+  }
+  [data-slot="hm-nav"]:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
   [data-slot="hm-head"] h3 {
     flex: 1;
     margin: 0;
     text-align: center;
-    font-size: var(--fs-body);
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--title-weight);
     letter-spacing: var(--tracking-title);
-  }
-  [data-slot="hm-head"] [data-slot="round"]:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
   [data-slot="hm-wd"],
   [data-slot="hm-grid"] {
@@ -181,48 +390,22 @@
   [data-slot="hm-wd"] {
     margin-bottom: var(--sp-3);
     font-size: var(--fs-tiny);
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-align: center;
     color: var(--ink3);
   }
-  [data-slot="hm-cell"] {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    border-radius: var(--r-xs);
-    background: color-mix(in srgb, var(--hc) var(--hf, 0%), var(--soft));
-    font-size: var(--fs-small);
-    font-weight: 600;
-    color: var(--ink2);
-    touch-action: manipulation;
-    transition: background 0.2s;
+  [data-slot="hm-grid"] {
+    padding: var(--sp-1);
   }
-  [data-slot="hm-cell"]:disabled {
-    cursor: default;
-  }
-  [data-slot="hm-cell"][data-state="future"] {
-    background: none;
-    box-shadow: inset 0 0 0 1px var(--soft);
-    color: var(--ink3);
-  }
-  [data-slot="hm-cell"][data-done] {
-    color: var(--ink);
-    font-weight: 700;
-  }
-  [data-slot="hm-cell"][data-state="slip"] {
-    color: var(--late);
-  }
-  [data-slot="hm-cell"][data-today] {
-    box-shadow: inset 0 0 0 2px var(--sel-strong);
-  }
+}
 
-  /* Unscheduled and out-of-range — neutral, matching .is-off on the card's week strip */
-  [data-slot="hy-cell"][data-state="off"],
-  [data-slot="hm-cell"][data-state="off"] {
-    opacity: 0.45;
-  }
-  /* Slip for a quit habit — empty cell with a diagonal slash, matching the slip circle on Today */
-  [data-slot="hy-cell"][data-state="slip"],
-  [data-slot="hm-cell"][data-state="slip"] {
-    background: var(--heat-slip), var(--soft);
-  }
+/* Celestial Atlas harmony: 10 px bookish summary strip and subtle engraved seal glow */
+[data-skin="atlas"] [data-slot="hpstats"] {
+  border-radius: var(--r-xs);
+}
+[data-skin="atlas"] [data-slot="hpic"] {
+  box-shadow:
+    0 0 var(--glow-m) color-mix(in srgb, var(--hc) 42%, transparent),
+    inset 0 0 0 1px var(--edge);
 }
