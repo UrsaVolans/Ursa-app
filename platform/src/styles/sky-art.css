@@ -32,7 +32,7 @@
 [data-art="astrolabe"] {
   --art-src: url("/art/atlas-astrolabe.svg");
   background: var(--art-engrave);
-  opacity: 0.32;
+  opacity: 0.42;
 }
 [data-art="treeline"] {
   --art-src: url("/art/frosted-treeline.svg");

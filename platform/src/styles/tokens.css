@@ -489,9 +489,9 @@
   --art-unit: calc(min(var(--app-width), 100vw) / 390);
   --art-lake: #2e486a;
   --art-text-sh: 0 1px 6px rgba(20, 36, 60, 0.6);
-  --art-swift-top: -24px;
-  --art-swift-right: -18px;
-  --art-swift-w: 176px;
+  --art-swift-top: -18px;
+  --art-swift-right: -14px;
+  --art-swift-w: 208px;
   --art-projects-horizon: 132px;
   --art-spheres-horizon: 112px;
   --art-astrolabe-top: -64px;
@@ -517,6 +517,7 @@
   --art-star: transparent;
 
   /* Today day strip (#538): pearl ring on today, plain numbers elsewhere */
+  --strip-circle: 32px;
   --strip-num-weight: 500;
   --strip-today-fill: rgba(238, 248, 255, 0.1);
   --strip-today-ring: inset 0 0 0 1px rgba(246, 251, 255, 0.86), 0 0 12px rgba(216, 242, 255, 0.3);
@@ -627,9 +628,11 @@
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
 [data-skin="atlas"] {
-  /* Today sky artwork (#538): brass engraving and warm star points */
-  --art-engrave: rgba(240, 214, 162, 0.46);
-  --art-star: rgba(255, 236, 200, 0.82);
+  /* Today sky artwork (#538, #575): brighter brass engraving and warm star points */
+  --art-engrave: rgba(242, 218, 168, 0.62);
+  --art-star: rgba(255, 240, 208, 0.92);
+  /* Subtle chart-paper grain for Atlas panels and bottom bar (#575) */
+  --atlas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   /* Today day strip (#538): brass medallion on today */
   --strip-num-weight: 400;
   --strip-today-fill: #f2cd8c;
