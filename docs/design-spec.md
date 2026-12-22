@@ -103,15 +103,14 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 ### 3.4 Day notes, photo of the day, and day state
 
 - **Day notes & Photo of the day:** short timestamped notes and a single **photo of the day** entered via `+` → `Note` (text, photo, or both). The photo of the day also has a one-tap quick slot in the Today pull-down (and on re-tapping the selected day circle), renders inside that day's circle in the strip and calendar, and appears quietly in the "Day notes" block on Today. All day notes across dates are also browsable from **Menu → Notes**.
-- **Day state (mood & energy, planned):** lightweight daily state tracking (mood / energy check-in) belongs directly inside **Today** (e.g. inside Day notes or the Today pull-down) so personal state stays effortless to record daily without leaving Today. Exact visual presentation is open for design exploration.
+- **Day state (mood & energy, #537):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a quiet `+ Mood & energy` prompt.
 
 ### 3.5 Pull-down dashboards and sheets
 
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
-  - **Frosted Light:** the horizon divides the summary. The photo is above the shore; the tracked total, one bar of light split by sphere and the list lie on the water, on the left, with the right side open to the lake and plants.
-  - **Celestial Atlas:** the photo sits beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
-  - **Mood and energy** beside the photo: *Planned* (#537).
+  - **Frosted Light:** the horizon divides the summary. The photo and mood/energy sit above the shore; the tracked total, one bar of light split by sphere and the list lie on the water, on the left, with the right side open to the lake and plants.
+  - **Celestial Atlas:** the photo and mood/energy sit beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
 - **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
 - **Bottom bar:** flat and opaque, full column width, down to the screen edge, with a hairline on top; content dissolves into it instead of being cut. Frosted Light: icy active label with a soft glow and a milky "+"; Celestial Atlas: brass active label and "+".
 

@@ -49,7 +49,7 @@
    - Tasks, habits, and day notes in one calm list.
    - Five view/grouping modes: **Parts of day**, **Projects**, **Spheres**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
    - **Quick add:** round button in the bottom bar for fast capture of a task (to Inbox) or a note (for today), alongside in-block adding inside Today.
-   - **Day state:** **Photo of the day** and timestamped **Day notes** are live inside Today; lightweight daily mood/energy check-in is planned (replacing the retired standalone Diary).
+   - **Day state:** **Photo of the day**, timestamped **Day notes**, and a lightweight **Mood & energy** check-in (calm word + `1–10` energy) are live inside Today (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.
    - **Inbox & Someday:** quick triage sheet for unsorted tasks (no sphere/project) and undated tasks (Someday).
    - **Timer** on tasks with a floating pill (progress ring, elapsed time, pause/resume, quick-complete).
@@ -87,7 +87,7 @@ Live progress and priorities are tracked in [GitHub Issues](../../../issues) and
 
 - **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox/Someday), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
-  - **Today & Planning:** Day mood/energy check-in, Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, project lifetime mode and retrospective, expanded sphere/habit color palette.
+  - **Today & Planning:** Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, project lifetime mode and retrospective, expanded sphere/habit color palette.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
   - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, "Toward goals vs routine" deeper analysis, Harada goal-setting method, health-habit correlations, limited family access, daytime themes, and desktop multi-column layout.
 

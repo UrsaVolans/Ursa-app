@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import type { appDb } from "~/db/client";
 import * as t from "~/db/schema";
+import { isMoodWord, normalizeEnergy } from "~/lib/day-state";
 import { type Coll, type PlanItem, entriesFromTimeLog, okId } from "~/lib/snapshot";
 import {
   HABIT_DIRS,
@@ -187,6 +188,8 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       day,
       text: str(record.text) ?? "",
       mood: mood != null && Number.isInteger(mood) && mood >= 1 && mood <= 5 ? mood : null,
+      moodLabel: isMoodWord(record.moodLabel) ? record.moodLabel : null,
+      energy: normalizeEnergy(num(record.energy)),
       fav: bool(record.fav, false),
       photoId: ref(record.photoId, have.photos),
       ...times(record, now),

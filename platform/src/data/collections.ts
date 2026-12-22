@@ -19,6 +19,7 @@ import {
   type ProjectLink,
   type ProjectStatus,
 } from "~/db/schema";
+import { MOOD_WORDS } from "~/lib/day-state";
 import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
 
 // Record ID format — matches okId in prototype.
@@ -204,6 +205,8 @@ const diaryRecord = createInsertSchema(diary, {
   day: diaryDay,
   text: text.optional(),
   mood: z.number().int().min(1).max(5).nullable().optional(),
+  moodLabel: z.enum(MOOD_WORDS).nullable().optional(),
+  energy: z.number().int().min(1).max(10).nullable().optional(),
   fav: z.boolean().optional(),
   photoId: recordId.nullable().optional(),
 })

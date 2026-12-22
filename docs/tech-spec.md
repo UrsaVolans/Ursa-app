@@ -68,7 +68,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
 | `project_notes` | Project note feed entries with date, text, and optional `photo_id` |
 | `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
-| `diary` | One row per day (`id = day`); currently holds **Photo of the day** (`photo_id`), reserved `mood` (1–5), `fav`, and legacy standalone diary text |
+| `diary` | One row per day (`id = day`); holds **Photo of the day** (`photo_id`), Today **Day state** (`mood_label`, `energy` 1–10), legacy `mood` (1–5), `fav`, and legacy standalone diary text |
 | `sphere_ratings` | Optional `0–10` personal feeling rating per sphere per day (`id = <sphere>_<day>`, #155) |
 | `sphere_period_notes` | Short personal note for a sphere over a week or month period (`id = <sphere>_<from>_<to>`, #545) |
 | `settings` | Single row (`id = 'main'`): `theme` (Drizzle type retains legacy `"A" \| "B" \| "C" \| "D"` default `"B"`; `collections.ts` accepts `"frosted"` and `"atlas"` alongside legacy values, and `src/lib/skin.ts` resolves legacy values to `"frosted"`), `group_mode`, `show_rating`, `spheres_setup`, `last_export_at`, `schema_version` |
