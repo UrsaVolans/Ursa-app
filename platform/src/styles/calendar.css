@@ -10,10 +10,11 @@
   [data-slot="today-screen"][data-cal="open"] {
     transform: translate3d(100vw, 0, 0);
   }
-  /* Off-screen panel must not widen the page: without this it can be panned sideways (#339).
+  /* Today past the right edge must not widen the page: without this it can be panned sideways (#339).
+     On the app wrapper, not on html / body: their overflow belongs to the window, and WebKit does not
+     always apply it when it changes on the fly (#554).
      clip rather than hidden — does not create a scroll container or break position: sticky. */
-  html:has([data-slot="today-screen"][data-cal]),
-  body:has([data-slot="today-screen"][data-cal]) {
+  [data-slot="app"]:has([data-slot="today-screen"][data-cal]) {
     overflow-x: clip;
   }
 

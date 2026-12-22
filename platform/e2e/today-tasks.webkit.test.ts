@@ -41,8 +41,11 @@ test("day parts with seeded tasks; add only via header plus (#145)", async () =>
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.parts.morning}`, "i") }).count(),
   ).toBe(1);
+  // Not "Day summary": its heading shows for a moment while the first-run hint plays
   expect(
-    await page.getByRole("heading", { name: new RegExp(`^${copy.parts.day}`, "i") }).count(),
+    await page
+      .getByRole("heading", { name: new RegExp(`^${copy.parts.day}(?! summary)`, "i") })
+      .count(),
   ).toBe(1);
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.parts.evening}`, "i") }).count(),

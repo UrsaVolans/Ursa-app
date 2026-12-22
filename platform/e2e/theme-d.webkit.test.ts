@@ -53,7 +53,6 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
       h1Size: h1 ? getComputedStyle(h1).fontSize : null,
       h1Weight: h1 ? getComputedStyle(h1).fontWeight : null,
       sky: sky.backgroundImage,
-      skyFilter: sky.filter,
       page: getComputedStyle(document.body).backgroundColor,
       scrollMask: scroll
         ? getComputedStyle(scroll).maskImage ||
@@ -71,8 +70,8 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
   expect(look.rowWeight).toBe("500");
   expect(look.h1Size).toBe("24px");
   expect(look.h1Weight).toBe("700");
-  expect(look.sky).toContain("frost-sky");
-  expect(look.skyFilter).toContain("brightness");
+  expect(look.sky).toContain("linear-gradient");
+  expect(look.sky).not.toContain("url(");
   expect(look.scrollMask).toContain("linear-gradient");
   expect(look.windowLightDisplay).toBe("block");
   // Used by iPhone to tint the status bar (#324B6D)
@@ -178,12 +177,11 @@ test("Night Glass: Sign-in uses calmed sky and frosted glass card", async () => 
           s.backdropFilter ||
           (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
         sky: sky.backgroundImage,
-        skyFilter: sky.filter,
       };
     });
     expect(look.blur).toContain("blur");
-    expect(look.sky).toContain("frost-sky");
-    expect(look.skyFilter).toContain("brightness");
+    expect(look.sky).toContain("linear-gradient");
+    expect(look.sky).not.toContain("url(");
   } finally {
     await anon.close();
   }

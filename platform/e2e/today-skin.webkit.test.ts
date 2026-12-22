@@ -26,8 +26,8 @@ async function shownArt() {
   );
 }
 
-test("Frosted Light shows the treeline and stems; the art never takes taps", async () => {
-  expect(await shownArt()).toEqual(["treeline", "stems"]);
+test("Frosted Light shows the treeline; the art never takes taps", async () => {
+  expect(await shownArt()).toEqual(["treeline"]);
   const pe = await page
     .locator('[data-slot="sky-art"]')
     .evaluate((el) => getComputedStyle(el).pointerEvents);
@@ -68,6 +68,53 @@ test("the landscape stays still while the calendar slides in (#555)", async () =
   await page.waitForLoadState("networkidle");
 });
 
+/** Fingerprint of what a canvas shows right now. */
+const drawn = (slot: string, on: Page = page) =>
+  on.locator(`[data-slot="${slot}"]`).evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum = (sum * 31 + d[i + 3]! * (i + 1)) % 1e9;
+    return sum;
+  });
+const ready = async (on: Page = page) => {
+  for (const slot of ["sky-aurora", "sky-plants", "sky-lights"])
+    await on.locator(`[data-slot="${slot}"][data-ready]`).waitFor({ state: "attached" });
+};
+
+test("aurora, plants and lights are separate layers; they rest under a sheet (#558)", async () => {
+  await ready();
+  const aurora = await drawn("sky-aurora");
+  const lights = await drawn("sky-lights");
+  expect(await drawn("sky-plants")).toBeGreaterThan(0);
+  await page.waitForTimeout(600);
+  expect(await drawn("sky-aurora")).not.toBe(aurora);
+  expect(await drawn("sky-lights")).not.toBe(lights);
+
+  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await page.locator('[data-slot="sheet"]').waitFor();
+  await page.waitForTimeout(200);
+  const covered = await drawn("sky-aurora");
+  await page.waitForTimeout(500);
+  expect(await drawn("sky-aurora")).toBe(covered);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+});
+
+test("reduced motion keeps one still frame of the landscape (#558)", async () => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await ready();
+  const still = [await drawn("sky-aurora"), await drawn("sky-plants"), await drawn("sky-lights")];
+  await page.waitForTimeout(500);
+  expect([await drawn("sky-aurora"), await drawn("sky-plants"), await drawn("sky-lights")]).toEqual(
+    still,
+  );
+  await page.emulateMedia({ reducedMotion: null });
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+});
+
 test("day strip puts the weekday above the number", async () => {
   const order = await page.locator('[data-slot="sky"] .day.today').evaluate((el) => {
     const b = el.querySelector("b")!.getBoundingClientRect();
@@ -91,7 +138,8 @@ test("Celestial Atlas shows the Bear and its stars instead", async () => {
   await page.getByRole("button", { name: copy.settings.openButton }).click();
   await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
   expect(await shownArt()).toEqual(["bear", "stars"]);
-  expect(await page.locator('[data-slot="landscape"]').isVisible()).toBe(false);
+  for (const slot of ["landscape", "sky-plants", "sky-lights"])
+    expect(await page.locator(`[data-slot="${slot}"]`).isVisible()).toBe(false);
   await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
-  expect(await shownArt()).toEqual(["treeline", "stems"]);
+  expect(await shownArt()).toEqual(["treeline"]);
 });

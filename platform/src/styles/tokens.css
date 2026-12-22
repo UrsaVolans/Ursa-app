@@ -244,19 +244,17 @@
   );
 
   /* ── Frosted Light · Quiet Air: 5-tier lighter northern mist glass ── */
-  /* Sky layer: lighter northern blue-hour mist over subtle aurora grain */
+  /* Sky layer: calm northern blue-hour gradient; the landscape lies over it */
   --frost-sky-tint: #324b6d;
-  --frost-sky-img:
-    linear-gradient(
-      180deg,
-      rgba(41, 65, 100, 0.78) 0%,
-      rgba(104, 140, 174, 0.62) 28%,
-      rgba(226, 202, 182, 0.36) 46%,
-      rgba(46, 72, 106, 0.86) 66%,
-      rgba(38, 60, 92, 0.94) 100%
-    ),
-    url("/frost-sky.webp");
-  --frost-sky-filter: brightness(1.04) saturate(0.92) contrast(0.98);
+  --frost-sky-img: linear-gradient(
+    180deg,
+    #294164 0%,
+    #45658c 24%,
+    #5b7ea2 46%,
+    #476688 70%,
+    #2e486a 100%
+  );
+  --frost-sky-filter: none;
 
   /* Hairlines, tracks, handles, directional Fresnel Pearl Edge */
   --frost-divider: rgba(232, 246, 255, 0.18);
@@ -490,13 +488,27 @@
   --art-swift-top: -24px;
   --art-swift-right: -18px;
   --art-swift-w: 176px;
-  --art-projects-horizon: 122px;
-  --art-spheres-horizon: 160px;
+  --art-projects-horizon: 164px;
+  --art-spheres-horizon: 180px;
   --art-astrolabe-top: -64px;
   --art-astrolabe-right: -96px;
   --art-astrolabe-w: 240px;
   --art-treeline: rgba(46, 66, 94, 0.86);
-  --art-stem: rgba(22, 40, 64, 0.66);
+  /* Living layers of the landscape (#558): aurora ribbons, plants, small lights */
+  --life-aurora-sea-1: rgba(118, 176, 216, 0.26);
+  --life-aurora-sea-2: rgba(150, 224, 214, 0.38);
+  --life-aurora-sea-3: rgba(136, 212, 204, 0.24);
+  --life-aurora-dusk-1: rgba(156, 132, 184, 0.18);
+  --life-aurora-dusk-2: rgba(196, 154, 192, 0.2);
+  --life-aurora-dusk-3: rgba(182, 148, 186, 0.14);
+  --life-plant-near: rgba(26, 47, 75, 0.85);
+  --life-plant-far: rgba(56, 80, 112, 0.58);
+  --life-plant-front: rgba(30, 51, 80, 0.72);
+  --life-star: #e6f4ff;
+  --life-path: rgba(255, 211, 153, 0.27);
+  --life-firefly: #fff4cd;
+  --life-firefly-glow: rgba(255, 225, 150, 0.52);
+  --life-mote: #ffefd2;
   --art-engrave: transparent;
   --art-star: transparent;
 

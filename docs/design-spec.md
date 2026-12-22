@@ -69,7 +69,13 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Multi-sphere tasks:** in by-sphere mode, shown under the primary sphere with colored dots for additional spheres.
 - **"No sphere" / "No project"** groups remain visible at the bottom even when empty so dragging into a sphere assigns it. Dragging between spheres replaces the sphere; adding a second sphere is done in the sheet.
 - **Empty spheres and projects** remain visible (muted) in groupings.
-- **Landscape (Frosted Light):** Today opens onto one static scene hung on a single waterline: twilight sky with four-point sparks, warm dawn on the right, a treeline on the shore, a lake below it, and umbel stems in front. Stems and trees read as soft shapes behind the panel glass and stay sharp above its edge. Day-summary tiles use smoky glass so light text stays readable over the dawn. The scene stays still while the calendar slides in.
+- **Landscape (Frosted Light):** Today, Projects and Spheres open onto the same northern lake, each hung on its own waterline: twilight sky with four-point sparks, dawn, a shore, and water below it. Menu and other screens keep a calm gradient without artwork. The day summary, the projects summary and Stars open over the water. The scene stays still while the calendar slides in, and light text on it sits on smoky glass where the dawn is bright.
+- **The world breathes, quietly:** the landscape is built of separate layers, each with its own slow rhythm, so nothing pulls the eye away from a task:
+  - **Picture** — sky, dawn, sparks and lake; never moves.
+  - **Aurora** — muted sea-green and violet ribbons behind the shore, drifting slowly; no neon and no constellation figures.
+  - **Plants** — umbel stems at the right edge, sharp above the panel and soft behind its glass. A breeze passes every 20–38 seconds and reaches farther stems later; in between they are still. The nearest stem leans a little with the moving panel and settles when it stops; scrolling a list never moves it.
+  - **Lights** — faintly twinkling stars and a shimmering light path on the water; on Today also fireflies near the plants and warm motes in the dawn, only above the glass and only while the panel is pulled down.
+  - Layers pause while the app is hidden or a sheet, menu or calendar covers them; Reduce Motion shows one still frame; Reduce Transparency removes the scene.
 - **Day boundary at 04:00:** actions before 04:00 count as the previous day; automatic carry-over runs after 04:00.
 
 ### 3.2 Task row
