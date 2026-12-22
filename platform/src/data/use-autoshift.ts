@@ -12,7 +12,7 @@ let carriedFor: string | null = null;
 /**
  * When collections are online, shifts overdue open tasks forward.
  * Runs on client load (and when returning to the tab once TanStack Query refetches),
- * not via a server cron — matching prototype and docs/data-schema.md.
+ * not via a server cron — matching prototype and docs/tech-spec.md.
  */
 export function useAutoshift() {
   const tasksQ = useCollection("tasks");

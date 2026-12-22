@@ -3,9 +3,41 @@ name: docs-check
 on:
   push:
     branches: [main]
-    paths: ["**/*.md", ".github/workflows/docs-check.yml"]
+    paths:
+      - "**/*.md"
+      - "docs/**"
+      - ".github/workflows/docs-check.yml"
+      - "**/*.png"
+      - "**/*.jpg"
+      - "**/*.jpeg"
+      - "**/*.webp"
+      - "**/*.gif"
+      - "**/*.heic"
+      - "**/*.bmp"
+      - "**/*.tiff"
+      - "**/*.avif"
+      - "**/*.pdf"
+      - "**/*.fig"
+      - "**/*.sketch"
+      - "**/*.psd"
   pull_request:
-    paths: ["**/*.md", ".github/workflows/docs-check.yml"]
+    paths:
+      - "**/*.md"
+      - "docs/**"
+      - ".github/workflows/docs-check.yml"
+      - "**/*.png"
+      - "**/*.jpg"
+      - "**/*.jpeg"
+      - "**/*.webp"
+      - "**/*.gif"
+      - "**/*.heic"
+      - "**/*.bmp"
+      - "**/*.tiff"
+      - "**/*.avif"
+      - "**/*.pdf"
+      - "**/*.fig"
+      - "**/*.sketch"
+      - "**/*.psd"
 
 permissions:
   contents: read
@@ -20,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check relative Markdown links
+      - name: Check Markdown links, anchors, docs layout, and images
         run: |
           python3 - <<'PY'
           import re
@@ -29,53 +61,146 @@ jobs:
           from pathlib import Path
 
           root = Path.cwd().resolve()
-          files = subprocess.check_output(["git", "ls-files", "*.md"], text=True).splitlines()
+          tracked_files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          md_files = [f for f in tracked_files if f.endswith(".md")]
+          docs_files = set(subprocess.check_output(["git", "ls-files", "docs/"], text=True).splitlines())
+
+          ALLOWED_DOCS = {
+              "docs/product-spec.md",
+              "docs/design-spec.md",
+              "docs/design-system.md",
+              "docs/tech-spec.md",
+              "docs/guides/local-setup.md",
+              "docs/guides/deploy.md",
+              "docs/archive/retired-specs.md",
+              "docs/screenshots/overview.webp",
+          }
+          IMAGE_EXTS = {
+              ".png", ".jpg", ".jpeg", ".webp", ".gif", ".heic",
+              ".bmp", ".tiff", ".avif", ".pdf", ".fig", ".sketch", ".psd",
+          }
+          ALLOWED_IMAGE_PREFIXES = ("platform/public/", "platform/e2e/fixtures/")
+          ALLOWED_IMAGE_EXACT = {"docs/screenshots/overview.webp"}
+
           github_rel_re = re.compile(r"^((?:\.\./)+)(issues|milestone)(?:/.*)?$")
           link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          heading_re = re.compile(r"^#{1,6}\s+(.*)$")
+          inline_link_re = re.compile(r"\[([^\]]*)\]\([^)]+\)")
+
+          def strip_fences(text: str) -> str:
+              return re.sub(r"```.*?```", "", text, flags=re.S)
+
+          def slugify(heading: str) -> str:
+              s = heading.strip()
+              s = re.sub(r"\s+#+\s*$", "", s)
+              s = inline_link_re.sub(r"\1", s)
+              s = s.replace("`", "")
+              s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
+              s = s.strip().lower().replace(" ", "-")
+              return s
+
+          anchor_cache: dict[Path, set[str]] = {}
+
+          def file_anchors(path: Path) -> set[str]:
+              if path in anchor_cache:
+                  return anchor_cache[path]
+              text = strip_fences(path.read_text(encoding="utf-8"))
+              counts: dict[str, int] = {}
+              anchors: set[str] = set()
+              for line in text.splitlines():
+                  m = heading_re.match(line)
+                  if not m:
+                      continue
+                  base = slugify(m.group(1))
+                  if not base:
+                      continue
+                  idx = counts.get(base, 0)
+                  counts[base] = idx + 1
+                  slug = base if idx == 0 else f"{base}-{idx}"
+                  anchors.add(slug)
+              anchor_cache[path] = anchors
+              return anchors
+
           errors = []
 
-          for rel_file in files:
+          # 1. Check relative Markdown links and local #anchors
+          for rel_file in md_files:
               md_path = Path(rel_file)
-              text = md_path.read_text(encoding="utf-8")
-              text = re.sub(r"```.*?```", "", text, flags=re.S)
+              text = strip_fences(md_path.read_text(encoding="utf-8"))
               text = re.sub(r"`[^`]*`", "", text)
 
               for match in link_re.finditer(text):
                   raw_target = match.group(1).strip()
-                  if raw_target.startswith(("http://", "https://", "mailto:", "#")):
+                  if raw_target.startswith(("http://", "https://", "mailto:")):
                       continue
 
-                  target = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
-                  if not target:
-                      continue
-                  if target.startswith("<") and target.endswith(">"):
-                      target = target[1:-1]
+                  anchor = ""
+                  if raw_target.startswith("#"):
+                      target = ""
+                      anchor = raw_target[1:].strip().lower()
+                      resolved = (root / md_path).resolve()
                   else:
-                      target = target.split()[0]
+                      parts = raw_target.split("#", 1)
+                      target_part = parts[0].split("?", 1)[0].strip()
+                      if len(parts) > 1:
+                          anchor = parts[1].strip().lower()
+                      if target_part.startswith("<") and target_part.endswith(">"):
+                          target = target_part[1:-1]
+                      else:
+                          target = target_part.split()[0] if target_part else ""
 
-                  gh_match = github_rel_re.match(target)
-                  if gh_match:
-                      up_count = len(gh_match.group(1)) // 3
-                      expected_depth = len(md_path.parent.parts) + 2
-                      if up_count != expected_depth:
+                      gh_match = github_rel_re.match(target)
+                      if gh_match:
+                          up_count = len(gh_match.group(1)) // 3
+                          expected_depth = len(md_path.parent.parts) + 2
+                          if up_count != expected_depth:
+                              errors.append(
+                                  f"{rel_file}: {raw_target} has {up_count} '../' segments, expected {expected_depth}"
+                              )
+                          continue
+
+                      resolved = (root / md_path.parent / target).resolve()
+                      try:
+                          resolved.relative_to(root)
+                      except ValueError:
+                          errors.append(f"{rel_file}: {raw_target} escapes repository root")
+                          continue
+
+                      if not resolved.exists():
+                          errors.append(f"{rel_file}: {raw_target} -> {resolved.relative_to(root)} does not exist")
+                          continue
+
+                  if anchor and resolved.is_file() and resolved.suffix.lower() == ".md":
+                      if anchor not in file_anchors(resolved):
                           errors.append(
-                              f"{rel_file}: {raw_target} has {up_count} '../' segments, expected {expected_depth}"
+                              f"{rel_file}: {raw_target} -> anchor '#{anchor}' not found in {resolved.relative_to(root)}"
                           )
-                      continue
 
-                  resolved = (root / md_path.parent / target).resolve()
-                  try:
-                      resolved.relative_to(root)
-                  except ValueError:
-                      errors.append(f"{rel_file}: {raw_target} escapes repository root")
-                      continue
+          # 2. Enforce docs/ file whitelist
+          unexpected_docs = sorted(docs_files - ALLOWED_DOCS)
+          for path in unexpected_docs:
+              errors.append(
+                  f"Unexpected file in docs/: {path} (allowed docs are listed in .github/workflows/docs-check.yml)"
+              )
 
-                  if not resolved.exists():
-                      errors.append(f"{rel_file}: {raw_target} -> {resolved.relative_to(root)} does not exist")
+          # 3. Enforce repository-wide image/reference whitelist
+          for path in tracked_files:
+              ext = Path(path).suffix.lower()
+              if ext not in IMAGE_EXTS:
+                  continue
+              if path in ALLOWED_IMAGE_EXACT or path.startswith(ALLOWED_IMAGE_PREFIXES):
+                  continue
+              errors.append(
+                  f"Disallowed image or reference file in git: {path} "
+                  "(keep reference images and PR screenshots out of the repository)"
+              )
 
           if errors:
               print("\n".join(errors), file=sys.stderr)
               sys.exit(1)
 
-          print(f"Checked {len(files)} markdown files: 0 broken links.")
+          print(
+              f"Checked {len(md_files)} markdown files, {len(docs_files)} docs/ files, "
+              f"and {len(tracked_files)} tracked files: 0 broken links/anchors, layout and images valid."
+          )
           PY

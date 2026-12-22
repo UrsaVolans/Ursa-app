@@ -16,5 +16,6 @@ Closes #<number>  <!-- Use "Refs #<number>" if the task is only partly done. -->
 
 - [ ] `bun run lint`, `bun run typecheck` and the relevant tests pass
 - [ ] Sizes and colors come only from design tokens
+- [ ] If behavior, UI, or schema changed, the relevant spec in `docs/` is updated in place (no duplicate facts, historical notes, or reference images)
 - [ ] No secrets and no real personal data
 - [ ] The issue label is set to `status: in review`

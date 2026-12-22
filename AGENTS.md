@@ -12,15 +12,31 @@ This file is read by every contributor, human or AI agent, before taking a task.
 - The legacy prototype was replaced on 2026-12-10 and removed from the repository (#434; reachable in git history). Its stopped deployment and data volume must not be deleted without the owner's approval.
 - The migration is closed by one remaining manual check (#203).
 - Tasks belong to one of two milestones: **Migration to TanStack Start** (parity fixes and migration bugs) and **After migration** (new features and ideas). Tasks from both milestones may be taken when they carry the label `status: ready`. A new feature is built from the description in its issue, not from the prototype.
-- Locally the project runs **without Docker**: Bun and a local PostgreSQL. Docker is used only for deployment. See [docs/local-setup.md](docs/local-setup.md).
+- Locally the project runs **without Docker**: Bun and a local PostgreSQL. Docker is used only for deployment. See [docs/guides/local-setup.md](docs/guides/local-setup.md).
 - Inside `platform/` use **Bun only**: no Node for running, scripts or tests. Linting and formatting use **oxlint** and **oxfmt** (`bun run lint`, `bun run format`). TypeScript stays on the latest version. Update dependencies regularly (`bun outdated`, `bun update`) instead of accumulating debt.
 
 ## Where things are
 
-- **Tasks** — Issues. Status, priority and owner involvement are expressed by labels.
-- **Plan** — [docs/tech-plan.md](docs/tech-plan.md); this repository holds the authoritative version.
-- **Specifications** — `docs/`: [product](docs/product-spec.md), [design](docs/design-spec.md), [design system](docs/design-system.md), [data schema](docs/data-schema.md), [vault bridge](docs/bridge-agreement.md), [agent access (MCP)](docs/mcp.md), and the reasons for the stack in [docs/stack-decisions.md](docs/stack-decisions.md). If a specification and an issue disagree, ask in the issue; do not choose on your own.
-- **Code** — `platform/`. How it is deployed: [docs/deploy.md](docs/deploy.md).
+Tasks live in **Issues** (status, priority, and owner involvement are expressed by labels). Read only the specification relevant to your task:
+
+| Task area | Authoritative doc | Scope |
+| --- | --- | --- |
+| Product behavior, modules, scope | [docs/product-spec.md](docs/product-spec.md) | What and why: principles, horizons, life modules, open questions |
+| Visual direction, screens, UX | [docs/design-spec.md](docs/design-spec.md) + [docs/design-system.md](docs/design-system.md) | Wave 1 themes, screen states, interactions, token/component contract |
+| Architecture, DB, sync, MCP, bridge, backups | [docs/tech-spec.md](docs/tech-spec.md) | Stack, ADRs, schema invariants, data layer, snapshot/backups, MCP, vault bridge |
+| Local setup and deployment | [docs/guides/local-setup.md](docs/guides/local-setup.md) · [docs/guides/deploy.md](docs/guides/deploy.md) | Operational runbooks (macOS dev, Docker deploy, R2 backup CLI) |
+
+If a specification and an issue disagree, ask in the issue; do not choose on your own.
+
+### Documentation rules
+
+- **One owner per fact:** do not copy themes into `product-spec.md`, raw HEX tables into `design-spec.md`, or issue progress checklists into `docs/`. Live task status belongs only in GitHub Issues and Milestones.
+- **Overwrite in place:** specs describe the current state (and clearly marked *Planned* items). Replace superseded decisions in place instead of stacking historical caveats; move retired context to [docs/archive/retired-specs.md](docs/archive/retired-specs.md).
+- **Skip the archive:** do not read `docs/archive/` unless a task explicitly asks for historical context.
+- **Self-contained:** write decisions directly using names and tokens; never cite local out-of-repo research folders or study numbers.
+- **Code is truth for inventories:** `src/db/schema.ts`, `src/db/oauth-schema.ts`, and `src/styles/tokens.css` are authoritative for column lists and exact token values.
+- **Keep specs current in the same PR:** when changing behavior, UI, or schema, update the matching spec in place.
+- **No extra files or reference images in git:** `docs/` and image paths are enforced by `.github/workflows/docs-check.yml`. Reference images, mood boards, local drafts, and PR screenshots stay out of git.
 
 ## Code map — read only the file you need
 
@@ -29,8 +45,8 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 ### How the pieces fit together
 
 - **Screen** — a route in `src/routes/_app/` → components in `src/components/<section>/` → React-free logic in `src/lib/`.
-- **Data** — a table in `src/db/schema.ts` → a collection with its Zod schema in `src/data/collections.ts` → on screen `useCollection("…")` / `useRecords("…")` (`src/data/use-data.ts`) → on the server `src/server/records.ts`. Details: [docs/data-schema.md](docs/data-schema.md), section "Data layer".
-- **New field or table** — `src/db/schema.ts` → `bun run db:generate` (the migration goes to `platform/drizzle/`; never write it by hand) → `collections.ts` → a row in `docs/data-schema.md` → check "Download everything / Upload" (`src/server/snapshot.ts` exports, `snapshot-apply.ts` imports, `src/lib/snapshot.ts`) and the agent access layer (`src/server/agent-*.ts`).
+- **Data** — a table in `src/db/schema.ts` → a collection with its Zod schema in `src/data/collections.ts` → on screen `useCollection("…")` / `useRecords("…")` (`src/data/use-data.ts`) → on the server `src/server/records.ts`. Details: [docs/tech-spec.md](docs/tech-spec.md#4-data-layer-and-client-sync).
+- **New field or table** — `src/db/schema.ts` → `bun run db:generate` (the migration goes to `platform/drizzle/`; never write it by hand) → `collections.ts` → update the table list in `docs/tech-spec.md` (if a new table) → check "Download everything / Upload" (`src/server/snapshot.ts` exports, `snapshot-apply.ts` imports, `src/lib/snapshot.ts`) and the agent access layer (`src/server/agent-*.ts`).
 - **Days** — a day is a string such as `2026-11-27` in Finland time, and a new day starts at 04:00. Always use the functions in `src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`); never recompute.
 
 ### Folders and files
@@ -67,14 +83,14 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 | `src/data/` | Data layer: `collections.ts`, `use-data.ts`, server functions `*-fns.ts`, assembly of Today (`use-today-board`, `today-data`), `planned-days`, `use-autoshift` |
 | `src/db/` | Tables (`schema.ts`, `oauth-schema.ts`), connection, fictitious seed data `seed.ts` (`bun run db:seed`) |
 | `src/server/` | Server only: records (`records.ts`), sign-in (`auth.ts`, `login-guard.ts`), "Download everything" (`snapshot.ts`; loading into the database in `snapshot-apply.ts`, values from the file in `snapshot-values.ts`), security headers (`security-headers.ts`: HSTS behind HTTPS, CSP in report-only mode, #328), MCP (`mcp.ts`; `agent-data.ts` reads, `agent-write.ts` writes), OAuth, feedback to Issues, project notes |
-| `src/styles/` | `tokens.css` holds **all** numbers and colors of the design system (themes A–D are in the file; Settings offers A and D, D is the default, and B and C are disabled); `app.css` connects Tailwind; the other files are per-section styles (`timeline.css`: Timeline mode on Today; `motion.css`: micro-interactions shared by both themes — segmented thumb, switches, check pop, toast, press feedback, primary-button glint, #534; `sky-art.css`: Wave 1 sky artwork; `today-skin.css`: Today visual layer of the Wave 1 themes — day strip, Now marker, time dial, #538; `projects-skin.css`: Projects pull-down goals gauge, #540, and the Atlas ledger, #551; `spheres-skin.css`: Stars as an engraved chart or a light veil, and sphere list icons, #543); `theme-d.css` is theme D, "Text on glass" (sky `data-slot="sky"`, glass `data-slot="panel"`) |
+| `src/styles/` | `tokens.css` holds **all** numbers and colors of the design system for Wave 1 themes (**Frosted Light**, default, and **Celestial Atlas**; legacy A–D resolve to `frosted` in `src/lib/skin.ts`); `app.css` connects Tailwind; `theme-d.css` holds shared sky, panel, dock, and sheet layout rules; per-section styles include `timeline.css` (Timeline mode on Today), `motion.css` (shared micro-interactions, #534), `sky-art.css` (Wave 1 sky artwork), `today-skin.css` (Today visual layer, #538), `projects-skin.css` (Projects pull-down goals gauge, #540, and Atlas ledger, #551), and `spheres-skin.css` (Stars engraved chart or light veil, and sphere list icons, #543) |
 | `e2e/` | Screen tests in WebKit at 390 px: `<section>.webkit.test.ts`, run with `bun run test:e2e` |
 | `prod/` | Production server and migrations for Docker |
 | `drizzle/` | Database migrations, generated by `bun run db:generate` |
 
 ### Checks before a pull request
 
-`bun run check` (`lint`, `format --check`, `typecheck`, and unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/local-setup.md](docs/local-setup.md).
+`bun run check` (`lint`, `format --check`, `typecheck`, and unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/guides/local-setup.md](docs/guides/local-setup.md).
 
 ### Naming
 
@@ -131,6 +147,7 @@ The owner may switch between contributors at any moment. Leave every task in a s
   - input fields are at least 16 px;
   - names do not start with `ad…` and do not contain `banner`;
   - there are no secrets and no real personal data of the owner;
+  - if behavior, UI, or schema changed, the matching specification in `docs/` was updated in place (no duplicate facts, historical caveats, extra files in `docs/`, or reference images in git);
   - `bun run lint`, `bun run typecheck`, the unit tests and CI pass.
 - Put remarks in a single pull-request comment, as a list. The author fixes them in the same branch; the reviewer then looks again.
 - With no remarks and green CI, merge the pull request and set the issue's label accordingly (a merged pull request with `Closes #<number>` closes the issue by itself).
@@ -174,7 +191,7 @@ Human collaborators with write access follow the same rules as agents: a branch 
 - Every issue that is ready for work has a status label and a priority label.
 - Feedback sent from the in-app "Idea or bug" sheet arrives in Issues as backlog items; the owner or a delegated contributor triages them: sets priority, a milestone and, when ready, `status: ready`.
 - A decision of the owner that changes a specification goes into the specification immediately; otherwise contributors will keep working from the old one.
-- Keep **README.md** current: progress against the technical plan, badges, status. Update it with every notable change (a new plan milestone, a status change of a key issue, a deployment).
+- Keep **README.md** current with notable milestones, badges, and links. Live task status stays in GitHub Issues and Milestones.
 
 ## General
 

@@ -1,0 +1,178 @@
+# Technical Specification — Ursa App
+
+> **About this document**
+> Authoritative specification of **how** Ursa App is built and operated: platform stack, architectural decisions, data model and invariants, data layer, portability and backups, agent access (MCP), and the Obsidian vault bridge.
+> - Product scope and principles: [product-spec.md](product-spec.md).
+> - Screens, themes, and UI tokens: [design-spec.md](design-spec.md) and [design-system.md](design-system.md).
+> - Operational runbooks: [guides/local-setup.md](guides/local-setup.md) and [guides/deploy.md](guides/deploy.md).
+> - Live task queue: [GitHub Issues](../../../issues). Retired prototype history: [archive/retired-specs.md](archive/retired-specs.md).
+
+## 1. Platform Architecture and Stack
+
+Ursa App runs in `platform/` as a full-stack web application deployed on a single server with PostgreSQL:
+
+- **TanStack Start (React):** UI screens, server functions, `/api`, and `/mcp` in one application.
+- **Bun:** runtime, package manager, test runner, and build tool (no Node inside `platform/`).
+- **PostgreSQL + Drizzle + Zod:** relational tables in the `ursa` schema, schema-validated payloads, migrations generated via `bun run db:generate` into `platform/drizzle/` (never written by hand).
+- **Tailwind + shadcn/ui:** strict token-only design system ([design-system.md](design-system.md)), enforced by automated CI tests (`no-raw-values.test.ts`, `tokens.test.ts`, `blur-order.test.ts`).
+- **Local vs. production:** local development runs natively on macOS without Docker (Bun + DBngin PostgreSQL, [guides/local-setup.md](guides/local-setup.md)); Docker is used for production deployment ([guides/deploy.md](guides/deploy.md)).
+- **Shared PostgreSQL server for future apps/modules:** dedicated `ursa` schema with a schema-limited role; upcoming Menu modules follow the **Core + Light Modules** pattern, adding only domain-specific tables that join cleanly to core records (`tasks`, `habits`, `projects`, `spheres`, calendar days) instead of duplicating task or habit engines.
+- **Viewports:** centered phone-width column (`440 px`) floating over the full-viewport sky; wide-screen multi-column layout is planned for later.
+
+## 2. Key Architectural Decisions
+
+| Topic | Decision | Reason |
+| --- | --- | --- |
+| Platform | **TanStack Start** (React): screens and server in one app | One cohesive TypeScript codebase for UI, server functions, and `/mcp` |
+| Runtime | **Bun** | Owner's choice; fast dev/test/build toolchain |
+| Database | **PostgreSQL with real tables** (not JSON boxes) | Foreign keys, balance/activity queries, and future apps sharing one server |
+| Schema & validation | **Drizzle** (tables + migrations), **Zod** (API + MCP payloads) | Schema in code; one validation layer for UI and agents |
+| Multi-app DB layout | **One Postgres server**, separate schema and role per app | Shared database infrastructure without coupling server processes |
+| Server processes | **Separate per application** | Avoid building a premature shared backend core before a second app exists |
+| Design system | **Tailwind + shadcn/ui** bound to custom tokens | Strict visual consistency and zero arbitrary values |
+| Off-server backups | **Encrypted `pg_dump` to S3-compatible bucket** (R2) | Protects personal records and notes off-server |
+| Local dev | **Native Bun + DBngin PostgreSQL** (no Docker on Mac) | Lighter local workflow; Docker reserved for production |
+| Hosting | **Single small VPS** | Modest runtime footprint for a personal app |
+
+**Considered and rejected:**
+
+- **SQLite + Litestream:** less initial work, but prevents future apps from sharing the database directly.
+- **PostgreSQL with JSON boxes:** awkward balance/time queries and no database-enforced foreign keys.
+- **PocketBase / Supabase:** imposes external auth/access models and adds weight on a small server.
+- **Separate Hono / Fastify / NestJS / FastAPI backend:** unnecessary split for a single-user full-stack app (note: agents are less familiar with TanStack Start than Express/Hono, and SSR provides limited benefit behind sign-in).
+- **Premature shared core API/MCP service:** deferred until a second application actually exists.
+
+## 3. Data Model and Invariants
+
+**Single source of truth for columns, types, and indexes:** `platform/src/db/schema.ts` and `platform/src/db/oauth-schema.ts`. Do not duplicate column-by-column listings here.
+
+### 3.1 Universal record rules
+
+- **Permanent `id`:** text IDs preserved across imports, exports, and migrations.
+- **Timestamps (`created_at`, `updated_at`):** set only by the server; on merge, the newer `updated_at` wins.
+- **Soft deletion (`deleted_at`):** deleting marks a timestamp instead of erasing the row, keeping restoration and sync conflict tracking possible.
+- **Days (`YYYY-MM-DD`):** Finland time with a **04:00 day boundary** (before 04:00 belongs to the previous day). Always use `platform/src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`).
+- **Schema version:** stored in `settings.schema_version` so future exports/imports recognize older snapshot formats.
+
+### 3.2 PostgreSQL tables (schema `ursa`)
+
+| Table | Role |
+| --- | --- |
+| `spheres` | Life spheres (title, description, vision, color, icon, order, archived) |
+| `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link; many-to-many ordered sphere links |
+| `milestones` | Independent project checkpoints (`reached` date or null); not linked to tasks |
+| `tasks`, `task_spheres` | Flat tasks with day part, status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
+| `time_entries` | One row per task per day (minutes); written by manual `−15m / +15m` / field edits and by the live floating timer |
+| `habits`, `habit_spheres` | Habits (`yesno` / `time` / `count` / `amount`, `build` / `quit`, goal, step, weekdays, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
+| `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag |
+| `photos` | Compressed image payloads referenced by ID from notes and `diary` |
+| `project_notes` | Project note feed entries with date, text, and optional `photo_id` |
+| `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
+| `diary` | One row per day (`id = day`); currently holds **Photo of the day** (`photo_id`), reserved `mood` (1–5), `fav`, and legacy standalone diary text |
+| `settings` | Single row (`id = 'main'`): `theme` (Drizzle type retains legacy `"A" \| "B" \| "C" \| "D"` default `"B"`; `collections.ts` accepts `"frosted"` and `"atlas"` alongside legacy values, and `src/lib/skin.ts` resolves legacy values to `"frosted"`), `group_mode`, `show_rating`, `spheres_setup`, `last_export_at`, `schema_version` |
+| `outbox` | Pending append-only vault bridge events (`task_done`, `task_cancelled`, `milestone`, `note`) with snapshot text at send time and `delivered_at` |
+| `sessions` | Web sign-in sessions (cookie holds random token; DB stores hash only) |
+| `agent_keys` | Deprecated API-key agent auth table retained for safety (do not drop without owner approval); replaced by OAuth |
+| `leftovers` | Lossless store for legacy snapshot collections without dedicated tables (`notes`, `habitLogs`) |
+| `oauth_*` (12 tables) | Better Auth MCP/OAuth tables (`oauth_user`, `oauth_session`, `oauth_account`, `oauth_verification`, `oauth_jwks`, `oauth_client`, `oauth_resource`, `oauth_client_resource`, `oauth_consent`, `oauth_refresh_token`, `oauth_access_token`, `oauth_client_assertion`) defined in `platform/src/db/oauth-schema.ts` |
+
+### 3.3 Domain invariants not visible from column types
+
+- **Computed views (never duplicated as tables):** **Inbox** = open tasks with no spheres and no project; **Someday** = tasks with no date. A task may appear in both; adding a sphere/project leaves Inbox, adding a date leaves Someday.
+- **Auto-carry-over (client-side on first open of a new day, `src/lib/autoshift.ts` / `src/data/use-autoshift.ts`):** open non-repeating past-dated tasks move to today, increment carry-over count, and move from "Now" to "Any time". Seven or more days after the first planned date, the date is cleared and the task moves to Someday. Setting a date manually resets the first planned date.
+- **Repeating tasks (`src/lib/repeat.ts`):** future occurrences are computed from `date` and `repeat` (`unit`, `every`, `weekdays`, `monthDay`, `until` or `count`), not materialized as copies. `repeatDone` and `repeatSkip` store completed/moved days. Skipped occurrences stay faded and skip auto-carry-over; repeating tasks do not light future-day dots. Editing a series with past history closes the old task the day before (`until`, status `done`) and creates a new task starting today (or tomorrow if today already has a mark, skip, or time entry).
+- **Habit balance rule:** `in_balance = null` follows direction (`build` counts, `quit` does not). For `quit` habits with a counter, `slip` is set when `value` exceeds `goal`.
+- **Project links (`src/lib/links.ts`):** `http(s)` titles derive locally from the domain without network calls (e.g. `github.com` → `GitHub`); `obsidian://` links display the note name without `.md`.
+- **Day notes vs. diary:** `day_logs` never enter `diary`. Photo of the day attaches via `diary.photo_id` without exposing standalone Diary in navigation.
+
+## 4. Data Layer and Client Sync
+
+Implementation lives in `platform/src/data/` and `platform/src/server/records.ts`.
+
+- **Reading:** `useCollection("<name>")` returns all records including soft-deleted rows (screens filter them). Server loaders prefetch via `loader` + `collectionQuery` so pages arrive populated.
+- **Writing:** `const { save, remove } = useRecords("<name>")`. `save` creates or patches fields; `remove(id)` sets `deleted_at`. Server sets `created_at` and `updated_at`.
+- **Optimistic conflict detection:** writes send the last-seen `updated_at`. If the server holds a newer row, the write is rejected, fresh data is shown, and a toast notifies the user.
+- **Optimistic updates and rollback:** UI updates immediately; on server failure, changes roll back with a toast containing the short error code (details stay in server logs).
+- **Refetching:** returning to the app refetches at most once every 15 seconds. Pull-to-refresh calls `refreshAll(queryClient)` on non-Today screens; on Today, pull-down opens the day summary and refreshes stale data.
+- **Offline read-only mode:** when initial loads fail, `<CloudNotice>` appears, browsing continues, and writes are blocked.
+- **Auth expiry:** HTTP `401` redirects to `/login`.
+- **Strict validation:** every collection registers a `createInsertSchema(...).omit(serverFields).strict()` Zod schema in `platform/src/data/collections.ts`. Unknown or invalid fields return code `invalid`.
+- **Adding a new table or field:** `src/db/schema.ts` → `bun run db:generate` → `src/data/collections.ts` (+ validation test) → update this spec's table list if a new table → check JSON export/import (`src/lib/snapshot.ts`, `src/server/snapshot.ts`, `snapshot-apply.ts`, `snapshot-values.ts`) and agent layer (`src/server/agent-*.ts`).
+
+## 5. Portability and Backups
+
+- **JSON export/import ("Download everything" / "Upload from file"):** handled by `platform/src/lib/snapshot.ts`, `platform/src/server/snapshot.ts`, `snapshot-apply.ts`, and `snapshot-values.ts`.
+  - Exports schema version, timestamp, and all domain boxes (excluding session/OAuth secrets). Time entries remain grouped monthly as `timeLogs` in the JSON format for compatibility and expand back into `time_entries` rows on import.
+  - "Upload" previews record counts and performs a safe additive merge by `id` (newer `updated_at` wins). Settings are included in export but never overwritten by Upload or Erase.
+  - Invalid `dayLogs` rows (bad time or empty text) are skipped safely during import.
+- **Encrypted off-server backups (live):** when `S3_*` and `BACKUP_PASSPHRASE` are configured, `platform/prod/backup.ts` takes consistent `pg_dump` snapshots of schema `ursa` with exact per-table row counts, encrypts them in-process with AES-256-GCM (scrypt-derived key), uploads opaque `backups/ursa-<stamp>.enc` objects to an S3-compatible bucket (such as Cloudflare R2), and keeps the newest `BACKUP_KEEP` copies (default `14`). Setup, CLI commands, and restore verification live in [guides/deploy.md](guides/deploy.md#7-backups).
+
+## 6. Agent Access (MCP)
+
+Ursa exposes a single OAuth-protected MCP endpoint at `https://<your-domain>/mcp` (`platform/src/server/mcp.ts`, `platform/src/server/oauth.ts`).
+
+### 6.1 Connecting and disconnecting
+
+1. Give the agent `https://<your-domain>/mcp` (exact URL shown in Settings → "Agents").
+2. Sign in with the app password in the browser, choose the access level, and click **Connect**.
+3. Clients:
+   - **Claude (web/app):** `claude.ai/customize/connectors` → Add → Custom → Web.
+   - **Claude Code:** `claude mcp add --transport http ursa https://<your-domain>/mcp`, then `/mcp` → Authenticate.
+   - **ChatGPT:** `chatgpt.com/plugins` → Add.
+   - **Codex:** `codex mcp add ursa --url https://<your-domain>/mcp`, then `codex mcp login ursa`.
+4. **Disconnect:** Settings → "Agents" → "Disconnect" (takes effect immediately; changing access level requires reconnecting). Coding agents developing Ursa itself must never be granted access to real data.
+
+### 6.2 Access modes and tools
+
+`"Read only"` is preselected on the consent page. Agents can archive and restore **tasks** (setting/clearing `deleted_at`) but can **never** erase anything permanently or archive projects/habits. Images are never returned.
+
+| Tool | Mode | Purpose |
+| --- | --- | --- |
+| `get_day` | read / write | Tasks and habits for a day |
+| `get_inbox` | read / write | Inbox and Someday |
+| `search_tasks` | read / write | Search by words, period, and status (up to 100); `archived: true` queries archived tasks |
+| `list_projects`, `get_project` | read / write | All projects, or one project in full |
+| `list_spheres` | read / write | Spheres of life |
+| `add_task` | read and write | Create a task |
+| `set_task_done` | read and write | Mark a task done or reopen it |
+| `move_task` | read and write | Move to another day, project, or sphere |
+| `mark_habit` | read and write | Mark a habit for a day |
+| `archive_task` | read and write | Soft-delete (archive) a task |
+| `restore_task` | read and write | Restore an archived task |
+
+### 6.3 Configuration and security notes
+
+- **Env vars:** `URSA_AUTH_SECRET` (≥ 32 chars) and `URSA_URL` (public `https://` origin; required in production, defaults to `http://localhost:3000` in dev).
+- **OAuth stack:** Better Auth (`mcp()`, `cimd()`, `jwt()`). Clients register via CIMD with DCR fallback (max 20 registrations/hour/IP). Access tokens are 1-hour JWTs bound to `/mcp`; refresh tokens last 30 days and rotate on refresh. Only `authorize`, `token`, `revoke`, `register`, `jwks`, and `.well-known` are exposed.
+- **Authorization:** single user authenticated via app password; a 1-hour Better Auth session opens only after verifying a regular app session. Every request checks consent revocation and intersects consent scope with token scope; write tools are registered only in read-and-write mode.
+- **Auditing:** no per-action confirmation prompt and no UI change journal yet; server logs record agent name, tool name, and affected record ID.
+- **Data boundary:** `diary` is **not** exposed to agents until a read journal in Settings, key rotation, and a host security review (SSH, firewall) exist. Whatever an agent reads reaches that agent's provider. Automated encrypted off-server backups are live ([section 5](#5-portability-and-backups)).
+
+## 7. Obsidian Vault Bridge
+
+Vault-agnostic contract (planned implementation) for syncing Ursa data with an external Markdown notes vault without duplicating entries. Headings and folder placeholders below are conventions matched consistently by the bridge script or agent skill.
+
+### 7.1 Two delivery mechanisms
+
+1. **Mirrors:** rebuild an entire section from live app data on every run (idempotent; edits flow automatically).
+2. **Appends:** deliver each `outbox` row once and mark `delivered_at`.
+
+### 7.2 Sync rules
+
+- **Open project tasks → project note `## Tasks (Ursa App mirror)` (mirror):**
+  - First line: `*Updated by the bridge on synchronization. Mark tasks in the application.*`
+  - Open tasks only: `- ▫️ Title (date)` (date only if assigned; Next step first). Completed/cancelled tasks move to the log; project habits are omitted.
+- **Completed/cancelled tasks, milestones, and project notes → project note `## Log` (append):**
+  - `- YYYY-MM-DD — ✅ Title` / `- YYYY-MM-DD — ✖️ Title` / `- YYYY-MM-DD — 🏔 Milestone: Title` / `- YYYY-MM-DD — 📝 note text` (multi-line notes nest subsequent lines).
+  - Date is completion/creation day. If edited in the app, the bridge updates its own line matched by `outbox.text`; if undone, it removes the line. If the vault line was edited by hand, the bridge leaves it untouched and reports the conflict (vault takes precedence).
+- **Daily plan and tasks → `<daily notes folder>/YYYY-MM-DD.md`, section `## Today's plan` (mirror):**
+  - Under heading: `---`, then `*From Ursa App; mark tasks in the application.*`
+  - All tasks dated that day (project tasks carry the project name): `- ▫️ Title`, `- ✅ Title`, `- ✖️ Title`, ordered morning → day → evening → any time.
+  - Past days rebuild on retroactive changes. Missing daily notes are created from `<daily note template>` only for today and past days, never future dates.
+- **Day notes:** synced as timed lines in the daily note's app section without touching user-written notes (see [product-spec.md](product-spec.md)).
+- **Untouched by the bridge:** habits (deferred), the user's own `## Notes` section in daily notes, and all other vault content.
+
+### 7.3 Note lookup and execution
+
+- Projects store the **note name without folder** (e.g. `Sample Project`). The bridge locates it anywhere under `<projects folder>/` even if moved across status subfolders, matching the `obsidian://open?vault=<vault name>&file=…` link. If missing or empty, nothing is written and `outbox` rows wait.
+- Runs either as an **AI agent skill** (during daily briefing or on request) or as a **scheduled local script**, reporting mirror counts, delivered appends, and unresolved project notes.

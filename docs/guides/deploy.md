@@ -47,7 +47,7 @@ Provide secrets and configuration only through runtime environment variables, ne
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string for the `ursa` role (e.g. `postgres://ursa:<password>@<host>:5432/ursa`) |
 | `URSA_PASSWORD` | Yes | Sign-in password, at least 10 characters |
-| `URSA_AUTH_SECRET` | For agents | Random string of at least 32 characters for agent OAuth ([mcp.md](mcp.md)). If empty, the app works without agent connections |
+| `URSA_AUTH_SECRET` | For agents | Random string of at least 32 characters for agent OAuth ([tech-spec.md](../tech-spec.md#6-agent-access-mcp)). If empty, the app works without agent connections |
 | `URSA_URL` | For agents in production | Public `https://` origin of the app (e.g. `https://ursa.example.com`). In production without `URSA_URL`, agent OAuth stays disabled even when `URSA_AUTH_SECRET` is set |
 | `URSA_GITHUB_TOKEN` | For feedback | GitHub token with `Issues` scope only for the "Idea or bug" sheet. If empty, sending reports that it is not configured |
 | `URSA_GITHUB_REPO` | For feedback | Target GitHub repository in `owner/name` format for the "Idea or bug" sheet. If empty or invalid, sending reports that it is not configured |
