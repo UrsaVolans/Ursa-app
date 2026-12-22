@@ -312,6 +312,7 @@ export const copy = {
       projectSettings: "Project settings",
       addToFocus: "Add to focus",
       removeFromFocus: "Remove from focus",
+      resume: "Resume",
       actions: {
         complete: "Complete project",
         completeLabel: "Complete",

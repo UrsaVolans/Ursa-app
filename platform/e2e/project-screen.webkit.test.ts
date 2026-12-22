@@ -140,7 +140,7 @@ test("status change via status sheet and Resume strip (#585)", async () => {
   await page.locator('[data-slot="pjstatus-strip"]').waitFor();
   await page
     .locator('[data-slot="pjstatus-strip"]')
-    .getByRole("button", { name: "Resume" })
+    .getByRole("button", { name: copy.projects.screen.resume })
     .click();
   await page.waitForFunction(
     () => document.querySelector('[data-slot="pjst"].st-active') != null,
@@ -219,7 +219,7 @@ test("Closed (#76, #585): no deadline, Closed section in list, back to active", 
   await page.getByRole("heading", { level: 2, name: copy.seed.projects.garden }).waitFor();
   await page
     .locator('[data-slot="pjstatus-strip"]')
-    .getByRole("button", { name: "Resume" })
+    .getByRole("button", { name: copy.projects.screen.resume })
     .click();
   await page.waitForFunction(
     () => document.querySelector('[data-slot="pjst"].st-closed') == null,
@@ -280,11 +280,10 @@ test("collapse and expand Completed in History tab (#585)", async () => {
   await card.waitFor({ state: "hidden", timeout: 5000 });
 
   await page.getByRole("button", { name: copy.projects.notes.tab, exact: true }).click();
-  await page.getByText(copy.projects.screen.completedSection).waitFor({ timeout: 5000 });
-
   const head = page
     .locator(".pjsec .parthead.tap")
     .filter({ hasText: copy.projects.screen.completedSection });
+  await head.waitFor({ timeout: 5000 });
   expect(await page.locator(".pjsec").filter({ hasText: DUMMY_TASK }).count()).toBe(0);
 
   await head.click();
@@ -303,9 +302,12 @@ test("collapse and expand Completed in History tab (#585)", async () => {
   await page.getByRole("button", { name: copy.projects.notes.dataTab, exact: true }).click();
 }, 45_000);
 
-test("Links tab hides 0 count and lets links be added inline (#585)", async () => {
-  const linksTab = page.getByRole("button", { name: /^Links/ });
-  expect((await linksTab.textContent())?.trim()).toBe("Links");
+test("Links tab shows count and opens inline link editor (#585)", async () => {
+  const linksTab = page
+    .locator('[data-slot="segmented"] button')
+    .filter({ hasText: copy.projects.notes.linksTab });
+  await linksTab.waitFor();
+  expect((await linksTab.textContent())?.trim()).toBe(`${copy.projects.notes.linksTab} 1`);
   await linksTab.click();
   await page.locator('[data-slot="pjlinks-tab"]').waitFor();
   await page.getByRole("button", { name: copy.projects.notes.dataTab, exact: true }).click();

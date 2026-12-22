@@ -1029,7 +1029,7 @@
   }
   [data-slot="milestone-card"] {
     position: absolute;
-    bottom: calc(100% + var(--sp-5));
+    top: calc(100% + var(--sp-5));
     left: var(--milestone-card-left, 0%);
     z-index: 6;
     display: flex;
