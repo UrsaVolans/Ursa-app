@@ -73,8 +73,8 @@
 [data-screen="today"] > [data-art="treeline"] {
   top: calc(env(safe-area-inset-top) + var(--art-horizon) - 37 * var(--art-unit));
 }
-/* Frosted Light landscape of Today (#555, studies 223–224): twilight sky, dawn, sparks and lake in
-   one static image. Everything hangs on the waterline --art-horizon, in study units (1/390 of the
+/* Frosted Light landscape of Today (#555): twilight sky, dawn, sparks and lake in
+   one static image. Everything hangs on the waterline --art-horizon, in art units (1/390 of the
    column): in the image it is 487 units from the top, and the treeline and stems use the same line.
    Its own layer below Window Light and Cloud Shadow, so they still fall on it. */
 [data-slot="landscape"] {

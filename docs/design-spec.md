@@ -60,6 +60,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Multi-sphere tasks:** in by-sphere mode, shown under the primary sphere with colored dots for additional spheres.
 - **"No sphere" / "No project"** groups remain visible at the bottom even when empty so dragging into a sphere assigns it. Dragging between spheres replaces the sphere; adding a second sphere is done in the sheet.
 - **Empty spheres and projects** remain visible (muted) in groupings.
+- **Landscape (Frosted Light):** Today opens onto one static scene hung on a single waterline: twilight sky with four-point sparks, warm dawn on the right, a treeline on the shore, a lake below it, and umbel stems in front. Stems and trees read as soft shapes behind the panel glass and stay sharp above its edge. Day-summary tiles use smoky glass so light text stays readable over the dawn. The scene stays still while the calendar slides in.
 - **Day boundary at 04:00:** actions before 04:00 count as the previous day; automatic carry-over runs after 04:00.
 
 ### 3.2 Task row
@@ -92,7 +93,6 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 ### 3.5 Pull-down dashboards and sheets
 
 - **Sheets:** draggable vertically; pulling all the way down closes them.
-- **Today landscape, Frosted Light (#555, studies 223–224):** one static scene hung on a single waterline (`--art-horizon`): twilight sky with four-point sparks, warm dawn on the right, a treeline on the shore, the lake below it and umbel stems in front. The panel uses a lighter blur on Today so the stems read as soft shapes behind the glass; day-summary tiles use smoky glass so light text stays readable over the dawn. Celestial Atlas is unchanged.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky in frosted glass, sized to fit cleanly without inner scrolling. Time by sphere uses hours and minutes (never percentages), and the 7-day pulse shares the circular orb language (#463). Current implementation evaluates structured tiles vs a calm editorial layout via `src/lib/variants.ts` (#465), and visual refinements remain open during design exploration.
 - **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
 - **Bottom bar:** bright crystal frosted glass elevated above the main panel with a crisp `1 px` specular rim and shadow (#54).
