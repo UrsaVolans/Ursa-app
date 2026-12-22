@@ -211,25 +211,33 @@ test("task from + still creates normally", async () => {
   expect(await block().count()).toBe(0);
 }, 60_000);
 
-test("photo of the day: attach via + -> Note (photo-only & with text), circle in strip & calendar, quick slot replace/remove", async () => {
+test("photo of the day: separate from Note sheet (169 A), attach/replace/remove via Today quick slot, circle in strip & calendar", async () => {
   const now = today();
   const stripCircle = page.locator(`[data-slot="days"] [data-slot="day"][data-d="${now}"]`);
+  const photoSheet = page.locator('[data-slot="dayphoto-sheet"]');
 
-  // 1. Photo-only via + -> Note (no text required).
-  const ed = await openNewNote();
-  await ed.getByLabel(copy.dayLogs.uploadPhoto).setInputFiles({
+  // 0. Note sheet stays strictly separate from Photo of the day (#169 A / #587).
+  const pureNote = await openNewNote();
+  expect(await pureNote.locator('[data-slot="daylog-photo-box"]').count()).toBe(0);
+  await page.keyboard.press("Escape");
+  await sheetClosed();
+
+  // 1. Attach Photo of the day via Today pull-down quick slot.
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
+  const photoSlot = page.locator('[data-slot="sum-photo"]');
+  await photoSlot.waitFor();
+  await photoSlot.click();
+  await photoSheet.waitFor();
+  await sheetSettled(photoSheet);
+  await photoSheet.getByLabel(copy.dayLogs.uploadPhoto).setInputFiles({
     name: "fictitious-day-a.png",
     mimeType: "image/png",
     buffer: PHOTO_A,
   });
-  await ed.locator('[data-slot="daylog-photo-flag"]').waitFor();
-  expect(await ed.locator('[data-slot="daylog-photo-preview"] img').count()).toBe(0);
-  if (SHOTS) {
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: `${SHOTS}/note-sheet-photo.png` });
-  }
-  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
+  await photoSheet.locator('[data-slot="dayphoto-frame"] img').waitFor();
+  await page.keyboard.press("Escape");
   await sheetClosed();
+  await page.getByRole("button", { name: copy.summary.hideButton }).click();
 
   // DayCircle in Today strip displays the clean photo under dark veil with crisp white day number (no corner badge).
   await stripCircle.locator('[data-slot="day-photo"] img').waitFor();
@@ -267,17 +275,15 @@ test("photo of the day: attach via + -> Note (photo-only & with text), circle in
   await stripCircle.locator('[data-slot="day-photo"] img').waitFor();
   const firstSrc = await stripCircle.locator('[data-slot="day-photo"] img').getAttribute("src");
 
-  // 2. Note with text + replacing photo via + -> Note.
-  const ed2 = await openNewNote();
-  await ed2.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(WITH_PHOTO_TEXT);
-  await ed2.getByLabel(copy.dayLogs.uploadPhoto).setInputFiles({
+  // 2. Replace photo by re-tapping selected day circle, and add a pure text note separately.
+  await stripCircle.tap();
+  await photoSheet.waitFor();
+  await sheetSettled(photoSheet);
+  await photoSheet.getByLabel(copy.dayLogs.uploadPhoto).setInputFiles({
     name: "fictitious-day-b.png",
     mimeType: "image/png",
     buffer: PHOTO_B,
   });
-  await ed2.getByRole("button", { name: copy.common.done, exact: true }).tap();
-  await sheetClosed();
-  await row(WITH_PHOTO_TEXT).waitFor();
   await page.waitForFunction(
     ({ day, prev }) => {
       const img = document.querySelector<HTMLImageElement>(
@@ -287,19 +293,17 @@ test("photo of the day: attach via + -> Note (photo-only & with text), circle in
     },
     { day: now, prev: firstSrc },
   );
-
-  // 3. Re-tapping already-selected day circle with photo opens Photo of the day sheet.
-  await stripCircle.tap();
-  const photoSheet = page.locator('[data-slot="dayphoto-sheet"]');
-  await photoSheet.waitFor();
-  await sheetSettled(photoSheet);
-  await photoSheet.locator('[data-slot="dayphoto-frame"] img').waitFor();
   await page.keyboard.press("Escape");
   await sheetClosed();
 
-  // 4. Today pull-down quick slot shows thumbnail and lets user remove the photo cleanly.
+  const ed2 = await openNewNote();
+  await ed2.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(WITH_PHOTO_TEXT);
+  await ed2.getByRole("button", { name: copy.common.done, exact: true }).tap();
+  await sheetClosed();
+  await row(WITH_PHOTO_TEXT).waitFor();
+
+  // 3. Today pull-down quick slot shows thumbnail and lets user remove the photo cleanly.
   await page.getByRole("button", { name: copy.summary.showButton }).click();
-  const photoSlot = page.locator('[data-slot="sum-photo"]');
   await photoSlot.waitFor();
   await photoSlot.locator("img").waitFor();
   if (SHOTS) {

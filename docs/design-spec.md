@@ -87,8 +87,8 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place (experimental layout variants remain switchable in Settings while under evaluation).
 - **Active timer indicator and floating pill:** logged minutes appear before the row timer button; while running, tapping the row badge pauses or resumes the timer, while progress ring and quick-complete (`✓`) live in the floating timer pill above the bottom bar.
 - **"…" menu:** icons for rescheduling to tomorrow and deleting; date controls read in words ("with a date", "tomorrow", "no date").
-- **Spent time:** adjusted via `−15m / +15m` or manual tap in the task sheet.
-- **Task sheet:** spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project.
+- **Spent time:** adjusted via `−15m / +15m` or manual tap when editing an existing task (hidden when creating a new task).
+- **Task sheet:** unified header (`New task` / `Task`, calm frosted `To Inbox` chip, `Done`, `×`); spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project.
 - **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator, edits apply to future occurrences only. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
 - **No day total under the list:** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
 
@@ -102,7 +102,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ### 3.4 Day notes, photo of the day, and day state
 
-- **Day notes & Photo of the day:** short timestamped notes and a single **photo of the day** entered via `+` → `Note` (text, photo, or both). The photo of the day also has a one-tap quick slot in the Today pull-down (and on re-tapping the selected day circle), renders inside that day's circle in the strip and calendar, and appears quietly in the "Day notes" block on Today. All day notes across dates are also browsable from **Menu → Notes**.
+- **Day notes & Photo of the day:** strictly separate. Day notes are entered via `+` → `Note` (pure note editor with editable `HH:MM` time, unified header with `Done` and `×`, and Undo on delete) and browsable from **Menu → Notes**. The single **photo of the day** is managed through its own quick slot in the Today pull-down (and on re-tapping the selected day circle), renders inside that day's circle in the strip and calendar, and appears quietly in the "Day notes" block on Today.
 - **Day state (mood & energy, #537):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a quiet `+ Mood & energy` prompt.
 
 ### 3.5 Pull-down dashboards and sheets

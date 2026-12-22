@@ -1,19 +1,18 @@
-// Day notes (#48) and Photo of the day (#467): subtle "Day notes" section below the list,
-// and the Note sheet (+ -> Note) supporting text, photo of the day, or both.
+// Day notes (#48, #169 A): subtle "Day notes" section below the list (with quiet Photo of the day
+// thumbnail when set) and a pure Note sheet (+ -> Note) with editable time and Undo on delete.
+import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Button, Round } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
-import { Sheet } from "~/components/ui/sheet";
+import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
-import { useDayPhotoId, useDayPhotoSrc, useSaveDayPhoto } from "~/data/use-day-photos";
-import { shrinkCover } from "~/lib/cover";
+import { useDayPhotoId, useDayPhotoSrc } from "~/data/use-day-photos";
 import { clockTime, type Day } from "~/lib/dates";
 import { dayLogsOf } from "~/lib/day-logs";
-import { MAX_DAY_PHOTO_DATA } from "~/lib/day-photos";
 import { newId } from "~/lib/id";
 
 /** What to create from "+" on Today — shared switcher across the three sheets. */
@@ -102,9 +101,8 @@ export function DayLogSheet({
   onSwitchKind?: (kind: Exclude<CreateKind, "note">, preset: CreatePreset) => void;
 }) {
   const open = target !== null;
-  const editing = target?.mode === "edit";
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Note" : "New note"}>
+    <SheetFrame open={open} onOpenChange={onOpenChange}>
       {target ? (
         <DayLogForm
           key={target.mode === "edit" ? `edit:${target.id}` : `new:${target.day}`}
@@ -113,11 +111,11 @@ export function DayLogSheet({
           onSwitchKind={onSwitchKind}
         />
       ) : null}
-    </Sheet>
+    </SheetFrame>
   );
 }
 
-type PhotoDraft = { kind: "keep" } | { kind: "set"; data: string } | { kind: "remove" };
+const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function DayLogForm({
   target,
@@ -130,26 +128,19 @@ function DayLogForm({
 }) {
   const rows = useCollection("dayLogs").data ?? [];
   const logs = useRecords("dayLogs");
-  const { savePhoto } = useSaveDayPhoto();
   const editing = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
-  const targetDay = target.mode === "new" ? target.day : (editing?.day ?? null);
-  const existingPhotoId = useDayPhotoId(targetDay ?? "2000-01-01");
 
   const [text, setText] = useState(
     target.mode === "new" ? (target.title ?? "") : (editing?.text ?? ""),
   );
-  const [photoDraft, setPhotoDraft] = useState<PhotoDraft>({ kind: "keep" });
-  const [saving, setSaving] = useState(false);
+  const [time, setTime] = useState(
+    target.mode === "new" ? clockTime() : (editing?.time ?? clockTime()),
+  );
 
   const isNew = target.mode === "new";
-  const hasPhoto =
-    isNew &&
-    (photoDraft.kind === "set" || (photoDraft.kind === "keep" && Boolean(existingPhotoId)));
-  const photoChanged =
-    isNew &&
-    (photoDraft.kind === "set" || (photoDraft.kind === "remove" && Boolean(existingPhotoId)));
   const trimmed = text.trim();
-  const canSave = !saving && (isNew ? Boolean(trimmed) || photoChanged : Boolean(trimmed));
+  const safeTime = VALID_TIME.test(time) ? time : (editing?.time ?? clockTime());
+  const canSave = Boolean(trimmed);
 
   // Focus input once on opening a new note after the sheet slide-in finishes (matches task sheet).
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -159,36 +150,14 @@ function DayLogForm({
     return () => window.clearTimeout(t);
   }, [isNew]);
 
-  const onPickPhoto = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const data = await shrinkCover(file);
-      if (data.length > MAX_DAY_PHOTO_DATA) throw new Error("large-photo");
-      setPhotoDraft({ kind: "set", data });
-    } catch (error) {
-      console.error("day-note-photo:", error instanceof Error ? error.message : "read");
-      toast("Could not compress photo");
-    }
-  };
-
-  const onSave = async () => {
+  const onSave = () => {
     if (!canSave) return;
     if (target.mode === "new") {
-      if (photoChanged) {
-        setSaving(true);
-        const ok = await savePhoto(target.day, photoDraft.kind === "set" ? photoDraft.data : null);
-        setSaving(false);
-        if (!ok) return;
-      }
-      if (trimmed) {
-        logs.save({ id: newId(), day: target.day, time: clockTime(), text: trimmed });
-        toast("Note added");
-      } else if (photoChanged) {
-        toast(photoDraft.kind === "set" ? "Photo saved" : "Photo removed");
-      }
+      logs.save({ id: newId(), day: target.day, time: safeTime, text: trimmed });
+      toast("Note added");
     } else if (editing) {
-      if (trimmed !== editing.text) {
-        logs.save({ id: editing.id, text: trimmed });
+      if (trimmed !== editing.text || safeTime !== editing.time) {
+        logs.save({ id: editing.id, text: trimmed, time: safeTime });
         toast("Saved");
       }
     }
@@ -200,18 +169,54 @@ function DayLogForm({
   const onDelete = () => {
     if (!editing) return;
     onClose();
-    const { day, time, text: was } = editing;
+    const { day, time: wasTime, text: was } = editing;
     logs.remove(editing.id);
     toast("Note deleted", {
       action: {
         label: "Restore",
-        run: () => logs.save({ id: newId(), day, time, text: was }),
+        run: () => logs.save({ id: newId(), day, time: wasTime, text: was }),
       },
     });
   };
 
   return (
     <div data-slot="daylog-ed">
+      <div className="mb-sp-7 flex items-center gap-sp-4">
+        <Dialog.Title asChild>
+          <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
+            {editing ? "Note" : "New note"}
+          </h3>
+        </Dialog.Title>
+        {editing ? (
+          <Menu>
+            <MenuTrigger asChild>
+              <Round size="sm" aria-label="More" aria-haspopup="menu">
+                <Icon name="more" size={20} />
+              </Round>
+            </MenuTrigger>
+            <MenuContent label="More" size="s" align="end">
+              <MenuItem danger onSelect={onDelete}>
+                <Icon name="trash" size={20} />
+                <span>Delete</span>
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        ) : null}
+        <Button
+          type="button"
+          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
+          disabled={!canSave}
+          onClick={onSave}
+        >
+          Done
+        </Button>
+        <Dialog.Close asChild>
+          <Round aria-label="Close">
+            <Icon name="close" size={18} stroke={2} />
+          </Round>
+        </Dialog.Close>
+      </div>
+
       {isNew && onSwitchKind ? (
         <div className="mb-sp-7" data-slot="kindsw">
           <Segmented
@@ -231,26 +236,18 @@ function DayLogForm({
         </div>
       ) : null}
 
-      {editing ? (
-        <div className="mb-sp-5 flex items-center gap-sp-5">
-          <p data-slot="daylog-when" className="m-0 flex-1 text-small text-ink3">
-            {editing.time}
-          </p>
-          <Menu>
-            <MenuTrigger asChild>
-              <Round size="sm" aria-label="More" aria-haspopup="menu">
-                <Icon name="more" size={20} />
-              </Round>
-            </MenuTrigger>
-            <MenuContent label="More" size="s" align="end">
-              <MenuItem danger onSelect={onDelete}>
-                <Icon name="trash" size={20} />
-                <span>Delete</span>
-              </MenuItem>
-            </MenuContent>
-          </Menu>
-        </div>
-      ) : null}
+      <div data-slot="daylog-meta" className="mb-sp-5 flex items-center gap-sp-4">
+        <label data-slot="daylog-time-wrap">
+          <span className="text-small text-ink3">Time</span>
+          <input
+            type="time"
+            data-slot="daylog-time-input"
+            aria-label="Note time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+          />
+        </label>
+      </div>
 
       <Textarea
         ref={textRef}
@@ -261,60 +258,6 @@ function DayLogForm({
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-
-      {isNew ? (
-        <div data-slot="daylog-photo-box">
-          {hasPhoto ? (
-            <div data-slot="daylog-photo-bar">
-              <i data-slot="daylog-photo-flag" aria-hidden="true">
-                <Icon name="check" size={18} />
-              </i>
-              <span>Photo of the day</span>
-              <label data-slot="icbtn" title="Replace photo">
-                <Icon name="camera" size={20} stroke={1.8} />
-                <input
-                  type="file"
-                  accept="image/*"
-                  aria-label="Upload photo of the day"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    void onPickPhoto(file);
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                data-slot="icbtn"
-                aria-label="Remove photo of the day"
-                title="Remove photo"
-                onClick={() => setPhotoDraft({ kind: "remove" })}
-              >
-                <Icon name="trash" size={20} stroke={1.8} />
-              </button>
-            </div>
-          ) : (
-            <label data-slot="daylog-photo-pick">
-              <Icon name="camera" size={18} />
-              <span>Photo of the day</span>
-              <input
-                type="file"
-                accept="image/*"
-                aria-label="Upload photo of the day"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  void onPickPhoto(file);
-                }}
-              />
-            </label>
-          )}
-        </div>
-      ) : null}
-
-      <Button className="mt-sp-5 w-full" disabled={!canSave} onClick={() => void onSave()}>
-        {saving ? "Saving…" : "Done"}
-      </Button>
     </div>
   );
 }

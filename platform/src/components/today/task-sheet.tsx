@@ -107,7 +107,6 @@ export function TaskSheet({
 
   return (
     <SheetFrame open={open} onOpenChange={onOpenChange}>
-      <Dialog.Title data-slot="sheet-title-hidden">Task</Dialog.Title>
       {open && target ? (
         <TaskSheetForm
           key={formKey}
@@ -308,50 +307,32 @@ function TaskSheetForm({
 
   if (view === "repeat") {
     return (
-      <RepeatPicker
-        value={repeat}
-        day={series ? day : (date ?? day)}
-        onDone={(rule) => {
-          setRepeat(rule);
-          if (rule && !date) setDate(day);
-          setView("form");
-        }}
-      />
+      <>
+        <Dialog.Title data-slot="sheet-title-hidden">Repeat</Dialog.Title>
+        <RepeatPicker
+          value={repeat}
+          day={series ? day : (date ?? day)}
+          onDone={(rule) => {
+            setRepeat(rule);
+            if (rule && !date) setDate(day);
+            setView("form");
+          }}
+        />
+      </>
     );
   }
 
   return (
     <div data-slot="task-ed">
-      {showKind ? (
-        <div className="mb-sp-7" data-slot="kindsw">
-          <Segmented
-            label="What to create"
-            value={kind}
-            onChange={(v) => {
-              const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
-              if (v === "habit") onOpenHabit?.(preset);
-              else if (v === "note") onOpenNote?.(preset);
-              else setKind(v);
-            }}
-            // "Заметка" (Note) appears only where there is a handler to open it (from "+" on Today).
-            options={onOpenNote ? CREATE_KINDS : CREATE_KINDS.filter((k) => k.value !== "note")}
-          />
-        </div>
-      ) : null}
-
-      <div data-slot="tbar" className="relative mb-sp-6 flex flex-wrap items-center gap-sp-3">
-        <TimeChips
-          spent={spent}
-          baseSpent={baseSpent}
-          ready={timeReady}
-          failed={timeQ.isError}
-          open={timeOpen}
-          onToggle={() => setTimeOpen((o) => !o)}
-          setDelta={setDelta}
-        />
-        <span className="flex-1" />
-        <Round
-          size="sm"
+      <div className="mb-sp-7 flex items-center gap-sp-4">
+        <Dialog.Title asChild>
+          <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
+            {editing ? "Task" : "New task"}
+          </h3>
+        </Dialog.Title>
+        <button
+          type="button"
+          data-slot="inbox-chip"
           aria-label="To Inbox"
           aria-pressed={!spheres.size && !projectId}
           onClick={() => {
@@ -360,8 +341,8 @@ function TaskSheetForm({
             setSoftSphere(null);
           }}
         >
-          <Icon name="inbox" size={20} />
-        </Round>
+          <Icon name="inbox" size={18} />
+        </button>
         {editing ? (
           <Menu>
             <MenuTrigger asChild>
@@ -401,9 +382,45 @@ function TaskSheetForm({
         >
           Done
         </Button>
+        <Dialog.Close asChild>
+          <Round aria-label="Close">
+            <Icon name="close" size={18} stroke={2} />
+          </Round>
+        </Dialog.Close>
       </div>
 
-      {timeOpen && timeReady ? (
+      {showKind ? (
+        <div className="mb-sp-7" data-slot="kindsw">
+          <Segmented
+            label="What to create"
+            value={kind}
+            onChange={(v) => {
+              const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
+              if (v === "habit") onOpenHabit?.(preset);
+              else if (v === "note") onOpenNote?.(preset);
+              else setKind(v);
+            }}
+            // "Заметка" (Note) appears only where there is a handler to open it (from "+" on Today).
+            options={onOpenNote ? CREATE_KINDS : CREATE_KINDS.filter((k) => k.value !== "note")}
+          />
+        </div>
+      ) : null}
+
+      {editing ? (
+        <div data-slot="tbar" className="relative mb-sp-6 flex flex-wrap items-center gap-sp-3">
+          <TimeChips
+            spent={spent}
+            baseSpent={baseSpent}
+            ready={timeReady}
+            failed={timeQ.isError}
+            open={timeOpen}
+            onToggle={() => setTimeOpen((o) => !o)}
+            setDelta={setDelta}
+          />
+        </div>
+      ) : null}
+
+      {editing && timeOpen && timeReady ? (
         <TimeFields spent={spent} baseSpent={baseSpent} setDelta={setDelta} />
       ) : null}
 
