@@ -115,6 +115,11 @@ body {
 [data-slot="wl-shade"] {
   background: var(--wl-shade-bg);
 }
+/* The window light belongs to Today: elsewhere the warm pool would only grey the sky */
+[data-slot="app"]:not(:has([data-slot="today-screen"]))
+  :is([data-slot="wl-pool"], [data-slot="wl-beam"]) {
+  display: none;
+}
 [data-slot="cloud-shadow"] {
   -webkit-mask-image: var(--wl-cloud-mask);
   mask-image: var(--wl-cloud-mask);

@@ -191,6 +191,8 @@
   [data-slot="top"] {
     display: flex;
     align-items: center;
+    /* One title line on every screen, with or without buttons, clear of the iOS top-edge blur */
+    min-height: var(--btn-l);
     gap: var(--sp-5);
     position: relative;
   }

@@ -1,8 +1,7 @@
-/* Sky artwork of the Wave 1 themes (#538, #540), one fixed layer per screen (components/shell/sky-art.tsx).
-   It sits just above the sky and below the panel glass, so the glass blurs what lies under it.
-   Static: no animation, so it costs nothing per frame. Each piece is a monochrome SVG mask from
-   public/art, tinted and placed by tokens. Today: Atlas Bear, Frosted treeline and stems (210, 223–224).
-   Projects: Atlas Swift, Frosted treeline (219). Spheres: Atlas astrolabe arcs, Frosted treeline (222). */
+/* Sky artwork of the Wave 1 themes (#538, #540, #558), fixed layers per screen (components/shell/sky-art.tsx).
+   They sit just above the sky and below the panel glass, so the glass blurs what lies under it.
+   Still pieces cost nothing per frame: pictures and monochrome SVG masks from public/art, tinted and
+   placed by tokens. The living layers of Frosted Light are canvases (components/shell/sky-life.tsx). */
 [data-slot="sky-art"] {
   position: fixed;
   inset: 0;
@@ -44,22 +43,11 @@
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
 }
-[data-art="stems"] {
-  --art-src: url("/art/frosted-stems.svg");
-  right: 0;
-  top: calc(env(safe-area-inset-top) + var(--art-horizon) - 177 * var(--art-unit));
-  width: calc(160 * var(--art-unit));
-  aspect-ratio: 160 / 260;
-  background: var(--art-stem);
-}
-
 /* Atlas pieces show only in Celestial Atlas, Frosted pieces everywhere else */
 [data-skin="atlas"]
   [data-slot="sky-art"]
   > :is([data-art="bear"], [data-art="stars"], [data-art="swift"], [data-art="astrolabe"]),
-:root:not([data-skin="atlas"])
-  [data-slot="sky-art"]
-  > :is([data-art="treeline"], [data-art="stems"]) {
+:root:not([data-skin="atlas"]) [data-slot="sky-art"] > [data-art="treeline"] {
   display: block;
 }
 
@@ -70,26 +58,68 @@
   width: var(--art-bear-w);
   aspect-ratio: 335 / 200;
 }
-[data-screen="today"] > [data-art="treeline"] {
-  top: calc(env(safe-area-inset-top) + var(--art-horizon) - 37 * var(--art-unit));
+
+/* Frosted Light landscape (#555, #558). Everything on a screen hangs on its waterline --water, in
+   art units (1/390 of the column): the picture, the shore above it and the living layers.
+   --lake-up is how far below its own top edge the picture has the waterline. */
+[data-screen="today"] {
+  --water: var(--art-horizon);
+  --lake: url("/art/frosted-landscape.webp");
+  --lake-up: 487;
 }
-/* Frosted Light landscape of Today (#555): twilight sky, dawn, sparks and lake in
-   one static image. Everything hangs on the waterline --art-horizon, in art units (1/390 of the
-   column): in the image it is 487 units from the top, and the treeline and stems use the same line.
-   Its own layer below Window Light and Cloud Shadow, so they still fall on it. */
+[data-screen="projects"] {
+  --water: var(--art-projects-horizon);
+  --lake: url("/art/frosted-lake-projects.webp");
+  --lake-up: 288;
+}
+[data-screen="spheres"] {
+  --water: var(--art-spheres-horizon);
+  --lake: url("/art/frosted-lake-spheres.webp");
+  --lake-up: 274;
+}
 [data-slot="landscape"] {
   position: fixed;
   z-index: -2;
   inset: 0;
-  display: block;
   margin-inline: auto;
   width: min(var(--app-width), 100%);
-  background: url("/art/frosted-landscape.webp") 0
-    calc(env(safe-area-inset-top) + var(--art-horizon) - 487 * var(--art-unit)) / 100% auto
+  background: var(--lake) 0
+    calc(env(safe-area-inset-top) + var(--water) - var(--lake-up) * var(--art-unit)) / 100% auto
     no-repeat var(--art-lake);
+  overflow: hidden;
   pointer-events: none;
 }
-[data-skin="atlas"] [data-slot="landscape"] {
+[data-slot="sky-art"] > [data-art="treeline"] {
+  top: calc(env(safe-area-inset-top) + var(--water) - 37 * var(--art-unit));
+}
+:is([data-screen="projects"], [data-screen="spheres"]) > [data-art="treeline"] {
+  --art-src: url("/art/frosted-shore.svg");
+  top: calc(env(safe-area-inset-top) + var(--water) - 26 * var(--art-unit));
+  aspect-ratio: 390 / 26;
+}
+/* Living layers: the component gives the box (--bx … --bh) in art units from the waterline */
+:is([data-slot="sky-aurora"], [data-slot="sky-plants"], [data-slot="sky-lights"]) {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--water) + var(--by) * var(--art-unit));
+  left: calc(var(--bx) * var(--art-unit));
+  width: calc(var(--bw) * var(--art-unit));
+  height: calc(var(--bh) * var(--art-unit));
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+:is([data-slot="sky-aurora"], [data-slot="sky-plants"], [data-slot="sky-lights"])[data-ready] {
+  opacity: 1;
+}
+[data-slot="sky-aurora"] {
+  mix-blend-mode: plus-lighter;
+}
+[data-skin="atlas"]
+  :is(
+    [data-slot="landscape"],
+    [data-slot="sky-aurora"],
+    [data-slot="sky-plants"],
+    [data-slot="sky-lights"]
+  ) {
   display: none;
 }
 /* Wider than the phone column: soft sides instead of a visible edge */
@@ -105,6 +135,10 @@
   text-shadow: var(--art-text-sh);
 }
 :root:not([data-skin="atlas"]) [data-slot="today-screen"] [data-slot="sum-tile"] {
+  background: var(--frost-tile-fill-today);
+}
+/* The month strip of Projects lies on the sunrise itself */
+:root:not([data-skin="atlas"]) [data-slot="sky"] [data-slot="months"] {
   background: var(--frost-tile-fill-today);
 }
 /* Lighter blur than on other screens: the stems stay readable as soft shapes behind the glass */
@@ -127,24 +161,6 @@
   width: var(--art-astrolabe-w);
   aspect-ratio: 1;
 }
-[data-screen="spheres"] > [data-art="treeline"] {
-  top: calc(env(safe-area-inset-top) + var(--art-spheres-horizon));
-}
-[data-screen="projects"] > [data-art="treeline"] {
-  top: calc(env(safe-area-inset-top) + var(--art-projects-horizon));
-}
-:is([data-screen="projects"], [data-screen="spheres"]) > [data-art="treeline"] {
-  /* No panel covers the ground here, so the trees fade out downward instead of ending in an edge */
-  -webkit-mask:
-    var(--art-src) 0 0 / 100% 100% no-repeat,
-    linear-gradient(black 30%, transparent);
-  -webkit-mask-composite: source-in;
-  mask:
-    var(--art-src) 0 0 / 100% 100% no-repeat,
-    linear-gradient(black 30%, transparent);
-  mask-composite: intersect;
-}
-
 @media (prefers-reduced-transparency: reduce) {
   [data-slot="sky-art"],
   [data-slot="landscape"] {

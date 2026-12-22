@@ -40,6 +40,19 @@ test("Frosted Light shows the treeline on Projects", async () => {
   expect(await shown('[data-slot="sky-art"][data-screen="projects"] > i', "art")).toEqual([
     "treeline",
   ]);
+  // The lake picture hangs on the same waterline as the shore (#558)
+  const at = await page.evaluate(() => {
+    const land = document.querySelector<HTMLElement>('[data-slot="landscape"]')!;
+    const cs = getComputedStyle(land);
+    const unit = land.getBoundingClientRect().width / 390;
+    const shore = document.querySelector('[data-art="treeline"]')!.getBoundingClientRect();
+    return {
+      image: cs.backgroundImage,
+      gap: shore.bottom - parseFloat(cs.backgroundPositionY) - 288 * unit,
+    };
+  });
+  expect(at.image).toContain("frosted-lake-projects.webp");
+  expect(Math.abs(at.gap)).toBeLessThan(1);
 });
 
 test("the goals tile shows totals beside the Halo", async () => {

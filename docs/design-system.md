@@ -137,9 +137,11 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 
 ### Sky artwork
 
-- `platform/src/components/shell/sky-art.tsx` (`src/styles/sky-art.css`) renders per-screen SVG mask artwork from `platform/public/art/` behind the panel:
-  - Frosted Light: `frosted-stems.svg`, `frosted-treeline.svg`.
+- `platform/src/components/shell/sky-art.tsx` (`src/styles/sky-art.css`) renders per-screen artwork from `platform/public/art/` behind the panel:
+  - Frosted Light: a still picture per screen (`frosted-landscape.webp`, `frosted-lake-projects.webp`, `frosted-lake-spheres.webp`) and shore masks (`frosted-treeline.svg`, `frosted-shore.svg`). Aurora, plants and lights are never painted into a picture: they are canvases in `sky-life.tsx`, with the motion maths in `src/lib/sky-scene.ts` and colors in the `--life-*` tokens.
   - Celestial Atlas: `atlas-astrolabe.svg`, `atlas-bear.svg`, `atlas-stars.svg`, `atlas-swift.svg`.
+- All pieces of a screen are placed from its waterline (`--art-horizon`, `--art-projects-horizon`, `--art-spheres-horizon`) in `--art-unit`, 1/390 of the column.
+- **Motion budget of living layers:** aurora about 12 frames per second at a third of the resolution, lights about 20, plants redrawn only while they move; full frame rate only while the nearest stem settles.
 
 ### Semantic token categories and data colors
 

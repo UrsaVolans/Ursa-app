@@ -99,7 +99,7 @@ Ursa runs as a Docker container built from `platform/Dockerfile` with an externa
 
 - **The authoritative specifications live in `docs/` in this repository**, alongside the code, technical plan, and tasks.
 - **There is no real data in this repository.** The author's entries are stored on the server and only the author has access. The repository holds code and documents; tests use fictitious data.
-- **Application assets only:** `platform/public/` holds the app icons, background artwork (`frost-sky.webp`), and Wave 1 SVG sky masks (`platform/public/art/*.svg`). `docs/screenshots/overview.webp` is the README overview collage built from fictitious seed data (`bun run db:seed`). Reference images, mood boards, personal screenshots, and PR screenshots are never committed to git.
+- **Application assets only:** `platform/public/` holds the app icons and Wave 1 sky artwork (`platform/public/art/`: SVG masks and landscape pictures). `docs/screenshots/overview.webp` is the README overview collage built from fictitious seed data (`bun run db:seed`). Reference images, mood boards, personal screenshots, and PR screenshots are never committed to git.
 
 ## License
 
