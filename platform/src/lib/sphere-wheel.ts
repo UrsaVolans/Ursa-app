@@ -1,30 +1,23 @@
-// Spheres balance for a week or a month: rows, Stars constellation, period bar and captions.
-// Active days: done task, marked habit, or ≥ 15 minutes. The period bar uses the balance share (#507).
-// Stars: untouched spheres sit in a small central cluster; active ones extend outward by share.
+// Spheres balance for a week or a month (#544): rows, Stars geometry, period and the activity hairline.
+// Active days: done task, marked habit, or ≥ 15 minutes. The distance of a star and the length of a
+// hairline segment both mean active days, never a share of time.
 import {
   balanceActiveDays,
   type BalanceData,
   type BalanceHabit,
   balanceMinutesByDay,
-  balanceShares,
   habitInBalance,
   taskDoneDays,
 } from "./balance";
-import { addDays, type Day, diffDays, monthOf, today, weekStart } from "./dates";
+import { addDays, type Day, monthOf, today, weekStart } from "./dates";
 import { fmtMin } from "./format";
 import { habitOnDay, habitSlip, type HabitMarkRecord } from "./habits";
 
 export type WheelSphere = { id: string; title: string; color: string };
 
 export type WheelRow = WheelSphere & {
-  /** Active days in the period */
-  days: number;
-  /** Share of the period, % (time + items). Display copy never shows this number. */
-  share: number;
-  /** Minutes in the period */
-  minutes: number;
-  /** Completed tasks and marked habit days */
-  count: number;
+  /** Active days in the period, in calendar order */
+  active: readonly Day[];
 };
 
 export function wheelRows(
@@ -33,17 +26,20 @@ export function wheelRows(
   to: Day,
   data: BalanceData,
 ): WheelRow[] {
-  const shares = new Map(balanceShares(from, to, data).map((s) => [s.id, s]));
-  return spheres.map((s) => {
-    const sh = shares.get(s.id);
-    return {
-      ...s,
-      days: balanceActiveDays(s.id, from, to, data).length,
-      share: sh?.share ?? 0,
-      minutes: Math.round(sh?.time ?? 0),
-      count: Math.round((sh?.count ?? 0) * 10) / 10,
-    };
-  });
+  return spheres.map((s) => ({ ...s, active: balanceActiveDays(s.id, from, to, data) }));
+}
+
+/** The sphere with the most active days; the first one when the period is empty or tied. */
+export function brightestRow(rows: readonly WheelRow[]): WheelRow | undefined {
+  return rows.reduce<WheelRow | undefined>(
+    (best, row) => (best && best.active.length >= row.active.length ? best : row),
+    undefined,
+  );
+}
+
+export function activeDaysLabel(days: number): string {
+  if (days === 0) return "No days logged";
+  return days === 1 ? "1 active day" : `${days} active days`;
 }
 
 export type PeriodKind = "week" | "month";
@@ -65,11 +61,9 @@ const SHORT_MONTHS = [
 
 /** Chart geometry shared by the constellation and its tests. */
 export const STAR_CENTER = 100;
-export const STAR_RADIUS = 88;
-/** Untouched spheres rest on this fraction of the outer ring (12–16%). */
-export const QUIET_RADIUS_RATIO = 0.14;
-/** Most active sphere reaches this fraction of the outer ring, inside the anchor dots. */
-export const ACTIVE_REACH_RATIO = 0.78;
+export const STAR_RADIUS = 98;
+/** A sphere without active days rests on this fraction of the outer ring; every day active reaches it. */
+export const QUIET_RADIUS_RATIO = 0.245;
 
 export function periodContaining(kind: PeriodKind, day: Day): { from: Day; to: Day } {
   if (kind === "week") {
@@ -106,84 +100,33 @@ export function periodLabel(from: Day, to: Day): string {
 
 export type ActivityBand = { id: string; title: string; color: string; weight: number };
 
-/**
- * Hairline weights from the balance share (time and completed items, like Stars, #507),
- * in sphere order. Empty when the period has no activity.
- */
+/** Hairline weights from active days, in sphere order. Empty when the period has no activity. */
 export function activityBands(rows: readonly WheelRow[]): ActivityBand[] {
-  const used = rows.filter((r) => r.share > 0);
-  const total = used.reduce((sum, r) => sum + r.share, 0);
-  if (total <= 0) return [];
-  return used.map((r) => ({
-    id: r.id,
-    title: r.title,
-    color: r.color,
-    weight: r.share / total,
-  }));
+  return rows
+    .filter((r) => r.active.length > 0)
+    .map((r) => ({ id: r.id, title: r.title, color: r.color, weight: r.active.length }));
 }
 
-/**
- * Gentle rhythm line. Active periods stay "N of M days".
- * A quiet period says when the sphere was last touched, never a percentage.
- */
-export function rhythmPhrase(days: number, total: number, lastDay: Day | null, today: Day): string {
-  if (days > 0) return `${days} of ${total} days`;
-  if (!lastDay) return "quiet lately";
-  const n = diffDays(lastDay, today);
-  if (n <= 0) return "last time today";
-  if (n === 1) return "last time 1 day ago";
-  return `last time ${n} days ago`;
+export type StarPoint = { id: string; a: number; r: number; x: number; y: number };
+
+/** Rounded: server and browser engines differ in the last digit of cos and hypot, which breaks hydration. */
+export const chartUnit = (v: number) => Math.round(v * 100) / 100;
+
+export function starAt(id: string, a: number, r: number): StarPoint {
+  const x = chartUnit(STAR_CENTER + r * Math.cos(a));
+  const y = chartUnit(STAR_CENTER + r * Math.sin(a));
+  return { id, a, r, x, y };
 }
 
-/** Latest active day strictly before `before`, looking back one year. Null if none. */
-export function lastActiveDay(sphereId: string, before: Day, data: BalanceData): Day | null {
-  const from = addDays(before, -365);
-  const until = addDays(before, -1);
-  if (until < from) return null;
-  return balanceActiveDays(sphereId, from, until, data).at(-1) ?? null;
-}
-
-export type StarPoint = { id: string; a: number; r: number; x: number; y: number; size: number };
-
-function pointAt(id: string, a: number, r: number, c: number, size: number): StarPoint {
-  return { id, a, r, x: c + r * Math.cos(a), y: c + r * Math.sin(a), size };
-}
-
-/**
- * Constellation layout. Angle follows sphere order.
- * Untouched spheres share a small central ring; any touch lifts a star outward,
- * and the largest share of the period reaches ACTIVE_REACH_RATIO of the outer ring.
- * `size` is the diffraction-spike scale.
- */
-export function starPoints(
-  rows: readonly WheelRow[],
-  c = STAR_CENTER,
-  R = STAR_RADIUS,
-): StarPoint[] {
-  const n = rows.length || 1;
-  const top = Math.max(1, ...rows.map((r) => r.share));
-  const quietR = R * QUIET_RADIUS_RATIO;
-  const reach = R * ACTIVE_REACH_RATIO;
+/** Constellation layout: a fixed direction per sphere (sphere order), distance = active days. */
+export function starPoints(rows: readonly WheelRow[], totalDays: number): StarPoint[] {
+  const quiet = STAR_RADIUS * QUIET_RADIUS_RATIO;
   return rows.map((row, i) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-    const untouched = row.minutes <= 0 && row.days <= 0 && row.count <= 0;
-    const activity = Math.min(1, row.days / 5 + Math.min(row.count, 6) / 8);
-    const size = 3.2 + activity * 6;
-    if (untouched) return pointAt(row.id, a, quietR, c, size);
-    const t = Math.min(1, Math.max(row.share / top, 0.22));
-    return pointAt(row.id, a, quietR + (reach - quietR) * t, c, size);
+    const t = Math.min(1, row.active.length / Math.max(1, totalDays));
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / rows.length;
+    return starAt(row.id, a, quiet + (STAR_RADIUS - quiet) * t);
   });
 }
-
-export type StarThread = {
-  id: string;
-  from: string;
-  to: string;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-};
 
 /** Sphere-row caption for the selected period: time, done tasks, and habits. */
 export function sphereListLine(minutes: number, tasks: number, habits: number): string {
@@ -258,30 +201,24 @@ function taskDoneDaysIn(task: BalanceData["tasks"][number], from: Day, to: Day):
   return taskDoneDays(task).filter((day) => day >= from && day <= to).length;
 }
 
-/** Open silhouette: one hairline between neighbors. A pair gets a single thread; three or more close the loop. */
-export function starThreads(points: readonly StarPoint[]): StarThread[] {
-  if (points.length < 2) return [];
-  const n = points.length >= 3 ? points.length : points.length - 1;
-  return points.slice(0, n).map((p, i) => {
-    const q = points[(i + 1) % points.length]!;
-    return { id: `${p.id}-${q.id}`, from: p.id, to: q.id, x1: p.x, y1: p.y, x2: q.x, y2: q.y };
-  });
+const HANDLE_LIMIT = 0.4; // A curve handle never exceeds this share of the shorter adjacent segment
+const coord = (v: number) => v.toFixed(2);
+
+/** Straight outline through the stars (Celestial Atlas); closed from three stars on. */
+export function starOutline(points: readonly StarPoint[]): string {
+  if (points.length < 2) return "";
+  const d = points.map((p) => `${coord(p.x)} ${coord(p.y)}`).join("L");
+  return `M${d}${points.length > 2 ? "Z" : ""}`;
 }
 
-const HANDLE_LIMIT = 0.4; // A curve handle never exceeds this share of the shorter adjacent segment
-
 /**
- * Smooth closed curve through the stars (Frosted Light veil, #543): one cubic segment per
- * thread, Catmull-Rom tangents clamped so close stars near the quiet centre never loop.
- * Two stars give one straight segment. Each `d` starts at the thread's `from` star.
+ * Smooth closed curve through the stars (Frosted Light veil, #543): one cubic segment per pair of
+ * neighbours, Catmull-Rom tangents clamped so close stars near the quiet centre never loop.
+ * Two stars give one straight segment.
  */
-export function starCurves(points: readonly StarPoint[]): (StarThread & { d: string })[] {
-  const threads = starThreads(points);
+export function starVeil(points: readonly StarPoint[]): string {
   const n = points.length;
-  const f = (v: number) => v.toFixed(2);
-  if (n < 3) {
-    return threads.map((t) => ({ ...t, d: `M${f(t.x1)} ${f(t.y1)}L${f(t.x2)} ${f(t.y2)}` }));
-  }
+  if (n < 3) return starOutline(points);
   const at = (i: number) => points[(i + n) % n]!;
   const dist = (p: StarPoint, q: StarPoint) => Math.hypot(q.x - p.x, q.y - p.y);
   // Tangent handle at point i, scaled to fit both neighbouring segments
@@ -295,14 +232,13 @@ export function starCurves(points: readonly StarPoint[]): (StarThread & { d: str
     const k = len > limit && len > 0 ? limit / len : 1;
     return { x: hx * k, y: hy * k };
   };
-  return threads.map((t, i) => {
+  let d = `M${coord(at(0).x)} ${coord(at(0).y)}`;
+  for (let i = 0; i < n; i++) {
     const p = at(i);
     const q = at(i + 1);
     const hp = handle(i);
     const hq = handle(i + 1);
-    return {
-      ...t,
-      d: `M${f(p.x)} ${f(p.y)}C${f(p.x + hp.x)} ${f(p.y + hp.y)} ${f(q.x - hq.x)} ${f(q.y - hq.y)} ${f(q.x)} ${f(q.y)}`,
-    };
-  });
+    d += `C${coord(p.x + hp.x)} ${coord(p.y + hp.y)} ${coord(q.x - hq.x)} ${coord(q.y - hq.y)} ${coord(q.x)} ${coord(q.y)}`;
+  }
+  return `${d}Z`;
 }

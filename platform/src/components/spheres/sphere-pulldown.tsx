@@ -1,7 +1,6 @@
-// Spheres sheet (Variant 2): the Stars balance view slides out between header and list panel — like the
-// Today summary, but simpler: the whole page scrolls and only the handle can be dragged, so
-// pull-to-refresh keeps working. Handle has data-no-ptr. Spring and rubber physics live in
-// lib/day-summary.ts.
+// Spheres sheet: the Stars summary slides out between the header and the list panel and fills the
+// screen down to the handle (#568). Only the handle can be dragged, so pull-to-refresh keeps working.
+// Handle has data-no-ptr. Spring and rubber physics live in lib/day-summary.ts.
 import { Fragment, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "~/components/ui/toast";
 import { rubber, settleTarget, springStep } from "~/lib/day-summary";
@@ -50,6 +49,8 @@ export function SpherePulldown({
     const box = boxRef.current;
     if (!box) return;
     box.style.height = `${Math.max(0, y)}px`;
+    // Fully open: only the handle of the list stays in sight, so the page has nothing to scroll
+    box.toggleAttribute("data-full", y > 0 && y >= max() - 0.5);
   }, []);
 
   const springTo = useCallback(
@@ -218,6 +219,16 @@ export function SpherePulldown({
             }}
           >
             <i aria-hidden="true" />
+            <span data-slot="summary-grip-label" aria-hidden="true">
+              {open ? (
+                "Back to spheres"
+              ) : (
+                <>
+                  <em data-theme-name="atlas">✦ Stars & balance</em>
+                  <em data-theme-name="frosted">Light & balance</em>
+                </>
+              )}
+            </span>
           </button>
         ) : null}
         {children}

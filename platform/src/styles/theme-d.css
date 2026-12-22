@@ -6,7 +6,7 @@
 
    5-tier elevation ladder:
    1. Sky & sky controls ([data-slot="sky"]) — directly over the calmed night aurora sky;
-   2. Sky tiles ([data-slot="sum-tile"], active [data-menu-tile]) — pure white-frost crystal tiles;
+   2. Sky tiles (active [data-menu-tile]) — pure white-frost crystal tiles;
    3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
    4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
@@ -171,10 +171,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   font-weight: var(--title-weight);
   color: var(--frost-on-sky-ink);
 }
-[data-skin="atlas"] [data-slot="sum-tile"] b {
-  font-family: var(--font-num);
-  font-variant-numeric: lining-nums tabular-nums;
-}
 /* Round buttons over the sky — translucent white frost */
 [data-slot="sky"] [data-slot="round"] {
   background: var(--frost-on-sky);
@@ -241,25 +237,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 /* Bottom spacing of sky header so panel starts cleanly below it */
 [data-slot="sky"] > :last-child {
   margin-bottom: var(--sp-7);
-}
-
-/* Segmented control sitting directly over the sky (Spheres horizon) */
-[data-slot="sphere-horizon"] [data-slot="segmented"] {
-  background: var(--frost-on-sky);
-  border: 1px solid var(--frost-on-sky-edge);
-  box-shadow: var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
-  backdrop-filter: var(--frost-sky-ctrl-blur);
-}
-[data-slot="sphere-horizon"] [data-slot="segmented"] [aria-pressed="true"] {
-  background: var(--seg-on);
-  color: var(--sel-ink);
-  box-shadow: var(--sh);
-}
-
-/* Open pull-down headings and captions directly over the night sky */
-[data-slot="app"] [data-slot="wheel-picked"] {
-  color: var(--frost-on-sky-ink);
 }
 
 /* Calendar slides over Today: calmed sky layer + glass month scroll */
@@ -758,7 +735,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :is([data-slot="panel"], [data-panel]),
   [data-slot="cal"] [data-slot="cal-scroll"],
-  [data-slot="sum-tile"],
   [data-menu-tile]:not([data-soon]) {
     background: var(--frost-fallback-panel);
   }
@@ -771,8 +747,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     [data-slot="toast"],
     .glass-pop
   ),
-  [data-slot="sky"] [data-slot="round"],
-  [data-slot="sphere-horizon"] [data-slot="segmented"] {
+  [data-slot="sky"] [data-slot="round"] {
     background: var(--frost-fallback-chrome);
   }
 }
@@ -785,7 +760,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   }
   :is([data-slot="panel"], [data-panel]),
   [data-slot="cal"] [data-slot="cal-scroll"],
-  [data-slot="sum-tile"],
   [data-menu-tile]:not([data-soon]) {
     background: var(--frost-fallback-panel);
     -webkit-backdrop-filter: none;
@@ -800,8 +774,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     [data-slot="toast"],
     .glass-pop
   ),
-  [data-slot="sky"] [data-slot="round"],
-  [data-slot="sphere-horizon"] [data-slot="segmented"] {
+  [data-slot="sky"] [data-slot="round"] {
     background: var(--frost-fallback-chrome);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

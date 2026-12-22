@@ -1,19 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import type { BalanceData } from "./balance";
 import {
-  lastActiveDay,
   periodContaining,
   periodLabel,
   QUIET_RADIUS_RATIO,
-  rhythmPhrase,
   shiftPeriod,
   sphereListLine,
   sphereListLines,
   STAR_RADIUS,
   starPoints,
-  starCurves,
-  starThreads,
+  starOutline,
+  starVeil,
+  activeDaysLabel,
   activityBands,
+  brightestRow,
   wheelRows,
 } from "./sphere-wheel";
 
@@ -36,41 +36,29 @@ const data: BalanceData = {
 };
 
 describe("sphere wheel", () => {
-  test("active days, shares, and minutes for the week", () => {
+  test("active days of the week, in calendar order", () => {
     const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
-    expect(rows.map((r) => r.days)).toEqual([2, 1]);
-    expect(rows[0]!.minutes).toBe(30);
-    expect(rows[0]!.share + rows[1]!.share).toBe(100);
-    expect(rows[0]!.share).toBeGreaterThan(rows[1]!.share);
+    expect(rows.map((r) => r.active)).toEqual([["2026-12-08", "2026-12-09"], ["2026-12-09"]]);
   });
 
-  test("stars with larger share sit farther out", () => {
-    const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
-    const [a, b] = starPoints(rows);
-    expect(a!.r).toBeGreaterThan(b!.r);
-  });
-
-  test("untouched stars rest in the central cluster; threads join neighbors", () => {
-    const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
-    const quiet = {
-      id: "s3",
-      title: "Quiet",
+  test("distance means active days: none rests near the centre, every day reaches the ring", () => {
+    const row = (id: string, days: number) => ({
+      id,
+      title: id,
       color: "#00f",
-      days: 0,
-      share: 0,
-      minutes: 0,
-      count: 0,
-    };
-    const points = starPoints([...rows, quiet]);
-    const q = points.find((p) => p.id === "s3")!;
-    expect(q.r / STAR_RADIUS).toBeGreaterThanOrEqual(0.12);
-    expect(q.r / STAR_RADIUS).toBeLessThanOrEqual(0.16);
-    expect(q.r / STAR_RADIUS).toBeCloseTo(QUIET_RADIUS_RATIO);
-    expect(points[0]!.r).toBeGreaterThan(q.r);
-    const threads = starThreads(points);
-    expect(threads).toHaveLength(3);
-    expect(starThreads(points.slice(0, 2))).toHaveLength(1);
-    expect(starThreads(points.slice(0, 1))).toHaveLength(0);
+      active: Array.from({ length: days }, (_, i) => `2026-12-${String(7 + i).padStart(2, "0")}`),
+    });
+    const [none, some, all] = starPoints([row("a", 0), row("b", 3), row("c", 7)], 7);
+    expect(none!.r / STAR_RADIUS).toBeCloseTo(QUIET_RADIUS_RATIO);
+    expect(some!.r).toBeGreaterThan(none!.r);
+    expect(all!.r).toBeCloseTo(STAR_RADIUS);
+  });
+
+  test("the brightest sphere has the most active days; the first one wins a tie", () => {
+    const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
+    expect(brightestRow(rows)?.id).toBe("s1");
+    expect(brightestRow(wheelRows(spheres, "2026-11-02", "2026-11-08", data))?.id).toBe("s1");
+    expect(brightestRow([])).toBeUndefined();
   });
 
   test("week and month ranges, and a compact label", () => {
@@ -123,54 +111,42 @@ describe("sphere wheel", () => {
     expect(lines.get("s2")).toBe("0m · 1 task · 0 habits");
   });
 
-  test("insight phrasing stays gentle and the hairline uses time and done items", () => {
-    expect(rhythmPhrase(5, 5, null, "2026-12-16")).toBe("5 of 5 days");
-    expect(rhythmPhrase(0, 7, "2026-12-12", "2026-12-16")).toBe("last time 4 days ago");
-    expect(rhythmPhrase(0, 7, null, "2026-12-16")).toBe("quiet lately");
-    expect(rhythmPhrase(0, 7, "2026-12-16", "2026-12-16")).not.toContain("%");
-    const rows = wheelRows(spheres, "2026-12-07", "2026-12-13", data);
-    const bands = activityBands(rows);
-    // s2 has a done task but no minutes: it still gets a band (#507)
-    expect(bands.map((b) => b.id)).toEqual(["s1", "s2"]);
-    expect(bands[0]!.weight).toBeGreaterThan(bands[1]!.weight);
-    expect(bands.reduce((sum, b) => sum + b.weight, 0)).toBeCloseTo(1);
-    expect(lastActiveDay("s1", "2026-12-14", data)).toBe("2026-12-09");
-    expect(lastActiveDay("s2", "2026-12-07", data)).toBeNull();
+  test("captions stay gentle and the hairline follows active days", () => {
+    expect([0, 1, 5].map(activeDaysLabel)).toEqual([
+      "No days logged",
+      "1 active day",
+      "5 active days",
+    ]);
+    const bands = activityBands(wheelRows(spheres, "2026-12-07", "2026-12-13", data));
+    expect(bands.map((b) => [b.id, b.weight])).toEqual([
+      ["s1", 2],
+      ["s2", 1],
+    ]);
+    expect(activityBands(wheelRows(spheres, "2026-11-02", "2026-11-08", data))).toEqual([]);
   });
 });
 
-describe("starCurves", () => {
-  const star = (id: string, x: number, y: number) => ({ id, a: 0, r: 0, x, y, size: 1 });
-  test("two stars give one straight segment", () => {
-    const curves = starCurves([star("a", 0, 0), star("b", 10, 0)]);
-    expect(curves).toHaveLength(1);
-    expect(curves[0]!.d).toBe("M0.00 0.00L10.00 0.00");
+describe("constellation outlines", () => {
+  const star = (id: string, x: number, y: number) => ({ id, a: 0, r: 0, x, y });
+  const square = [star("a", 0, 0), star("b", 100, 0), star("c", 50, 80)];
+  test("two stars give one straight open segment in both themes", () => {
+    const pair = square.slice(0, 2);
+    expect(starOutline(pair)).toBe("M0.00 0.00L100.00 0.00");
+    expect(starVeil(pair)).toBe(starOutline(pair));
+    expect(starOutline(square.slice(0, 1))).toBe("");
   });
-  test("a closed loop has one cubic segment per star, starting at its from star", () => {
-    const pts = [star("a", 0, 0), star("b", 100, 0), star("c", 50, 80)];
-    const curves = starCurves(pts);
-    expect(curves.map((c) => c.from)).toEqual(["a", "b", "c"]);
-    expect(curves.every((c) => c.d.includes("C"))).toBe(true);
-    expect(curves[0]!.d.startsWith("M0.00 0.00C")).toBe(true);
-    expect(curves[0]!.d.endsWith("100.00 0.00")).toBe(true);
+  test("three stars close the shape: straight sides or one cubic segment per star", () => {
+    expect(starOutline(square)).toBe("M0.00 0.00L100.00 0.00L50.00 80.00Z");
+    expect(starVeil(square).match(/C/g)).toHaveLength(3);
+    expect(starVeil(square).endsWith("0.00 0.00Z")).toBe(true);
   });
   test("handles stay short next to a close neighbour, so the quiet centre never loops", () => {
     const pts = [star("a", 0, 0), star("b", 2, 0), star("c", 200, 100), star("d", -150, 120)];
-    for (const c of starCurves(pts)) {
-      const n = c.d.match(/-?\d+\.\d+/g)!.map(Number);
-      const [x0, y0, c1x, c1y, c2x, c2y, x3, y3] = n as [
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-      ];
-      const seg = Math.hypot(x3 - x0, y3 - y0);
-      expect(Math.hypot(c1x - x0, c1y - y0)).toBeLessThanOrEqual(seg * 0.4 + 0.01);
-      expect(Math.hypot(c2x - x3, c2y - y3)).toBeLessThanOrEqual(seg * 0.4 + 0.01);
-    }
+    const n = starVeil(pts)
+      .match(/-?\d+\.\d+/g)!
+      .map(Number);
+    // First segment a → b is 2 long: both handles stay within 40% of it
+    expect(Math.hypot(n[2]! - n[0]!, n[3]! - n[1]!)).toBeLessThanOrEqual(0.81);
+    expect(Math.hypot(n[6]! - n[4]!, n[7]! - n[5]!)).toBeLessThanOrEqual(0.81);
   });
 });

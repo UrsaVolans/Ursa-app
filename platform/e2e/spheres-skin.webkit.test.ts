@@ -43,27 +43,14 @@ async function openStars() {
   await page.locator('[data-slot="stars"][data-settled]').waitFor();
 }
 
-test("Frosted Light draws the light veil: curves, no rings, rays or ticks", async () => {
+test("Frosted Light draws the light veil: one curve, no rings, rays or ticks", async () => {
   await openStars();
-  expect(await shownCount("star-curve")).toBeGreaterThan(0);
-  expect(await shownCount("star-veil")).toBeGreaterThan(0);
-  expect(await shownCount("star-ring")).toBe(0);
-  expect(await shownCount("star-guide")).toBe(0);
-  expect(await shownCount("star-ticks")).toBe(0);
-  expect(await shownCount("star-thread-line")).toBe(0);
-  // The coloured direction dots stay
-  expect(await shownCount("star-anchor")).toBeGreaterThan(0);
-});
-
-test("a picked star gets a neutral ring and no coloured wash", async () => {
-  // Quiet stars overlap at the centre, so tap an active one
-  await page
-    .locator('[data-slot="star"]:not([aria-label*=": 0 of"]) [data-slot="star-core"]')
-    .first()
-    .click();
-  await page.locator('[data-slot="star"][data-on]').waitFor({ state: "attached" });
-  expect(await page.locator('[data-slot="star-sel"]').count()).toBe(1);
-  expect(await page.locator('[data-slot="star-wash"]:visible').count()).toBe(0);
+  expect(await shownCount("star-curve")).toBe(1);
+  expect(await shownCount("star-veil")).toBe(1);
+  for (const slot of ["star-ring", "star-guide", "star-ticks", "star-outline"])
+    expect(await shownCount(slot)).toBe(0);
+  // The selected star has a thin ring
+  expect(await shownCount("star-sel")).toBe(1);
 });
 
 test("Frosted list icons have no box", async () => {
@@ -88,9 +75,9 @@ test("Celestial Atlas draws the engraved chart and seals in the list", async () 
     .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
   expect(radius).not.toBe(other);
   await openStars();
-  expect(await shownCount("star-ticks")).toBe(1);
-  expect(await shownCount("star-ring")).toBe(2);
-  expect(await shownCount("star-thread-line")).toBeGreaterThan(0);
-  expect(await shownCount("star-curve")).toBe(0);
-  expect(await shownCount("star-veil")).toBe(0);
+  expect(await shownCount("star-ticks")).toBe(2);
+  expect(await shownCount("star-ring")).toBe(3);
+  expect(await shownCount("star-outline")).toBe(1);
+  for (const slot of ["star-curve", "star-veil", "star-halo"])
+    expect(await shownCount(slot)).toBe(0);
 });

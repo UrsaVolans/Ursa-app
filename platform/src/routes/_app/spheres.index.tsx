@@ -5,7 +5,7 @@ import { SkyArt } from "~/components/shell/sky-art";
 import { OnboardSheet } from "~/components/spheres/onboard";
 import { SphereDash } from "~/components/spheres/sphere-dash";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
-import { SphereHorizon, useSphereSky } from "~/components/spheres/sphere-horizon";
+import { SphereHairline, SpherePeriod, useSphereSky } from "~/components/spheres/sphere-horizon";
 import { SphereList } from "~/components/spheres/sphere-list";
 import { SpherePulldown } from "~/components/spheres/sphere-pulldown";
 import { collectionQuery, useCollection } from "~/data/use-data";
@@ -36,30 +36,22 @@ function Spheres() {
       <SkyArt screen="spheres" />
       {/* sky and panel anchor Theme D (theme-d.css); plain wrappers in themes A–C */}
       <div data-slot="sky">
-        <div data-slot="top">
+        <div data-slot="top" data-hero="">
           <h1>Spheres</h1>
+          <SpherePeriod
+            kind={sky.kind}
+            label={sky.label}
+            canNext={sky.canNext}
+            onKind={sky.setKind}
+            onShift={sky.shift}
+          />
         </div>
-        <SphereHorizon
-          kind={sky.kind}
-          label={sky.label}
-          canNext={sky.canNext}
-          bands={sky.bands}
-          onKind={sky.setKind}
-          onShift={sky.shift}
-        />
+        <SphereHairline bands={sky.bands} />
       </div>
       <SpherePulldown
         dash={
           spheres.some((s) => !s.deletedAt && !s.archived) ? (
-            <SphereDash
-              rows={sky.rows}
-              previous={sky.previous}
-              totalDays={sky.totalDays}
-              periodFrom={sky.range.from}
-              today={sky.today}
-              data={sky.data}
-              kind={sky.kind}
-            />
+            <SphereDash rows={sky.rows} from={sky.range.from} to={sky.range.to} />
           ) : null
         }
       >
