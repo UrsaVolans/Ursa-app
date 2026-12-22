@@ -452,5 +452,44 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     done++;
   }
 
+  for (const { record } of by("sphereRatings")) {
+    const sphereId = ref(record.sphereId, have.spheres);
+    const day = dayOrNull(record.day);
+    const value = intIn(record.value, 0, 10);
+    if (!sphereId || !day || value == null) continue;
+    const row = { id: record.id, sphereId, day, value, ...times(record, now) };
+    const { id: _id, ...set } = row;
+    const ok = await keep(async (sp) => {
+      await sp
+        .insert(t.sphereRatings)
+        .values(row)
+        .onConflictDoUpdate({ target: t.sphereRatings.id, set });
+    });
+    if (!ok) continue;
+    done++;
+  }
+
+  for (const { record } of by("spherePeriodNotes")) {
+    const sphereId = ref(record.sphereId, have.spheres);
+    const periodKey = str(record.periodKey);
+    if (!sphereId || !periodKey) continue;
+    const row = {
+      id: record.id,
+      sphereId,
+      periodKey,
+      text: str(record.text) ?? "",
+      ...times(record, now),
+    };
+    const { id: _id, ...set } = row;
+    const ok = await keep(async (sp) => {
+      await sp
+        .insert(t.spherePeriodNotes)
+        .values(row)
+        .onConflictDoUpdate({ target: t.spherePeriodNotes.id, set });
+    });
+    if (!ok) continue;
+    done++;
+  }
+
   return done;
 }

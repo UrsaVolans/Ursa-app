@@ -74,6 +74,8 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     leftoverRows,
     settingsRows,
     diaryRows,
+    sphereRatingRows,
+    spherePeriodNoteRows,
   ] = await Promise.all([
     db.select().from(t.spheres),
     db.select().from(t.projects),
@@ -92,6 +94,8 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     db.select().from(t.leftovers),
     db.select().from(t.settings),
     db.select().from(t.diary),
+    db.select().from(t.sphereRatings),
+    db.select().from(t.spherePeriodNotes),
   ]);
 
   const projectSpheres = byParent(
@@ -257,6 +261,18 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         fav: r.fav,
         photoId: r.photoId,
       })),
+      sphereRatings: sphereRatingRows.map((r) => ({
+        ...base(r),
+        sphereId: r.sphereId,
+        day: r.day,
+        value: r.value,
+      })),
+      spherePeriodNotes: spherePeriodNoteRows.map((r) => ({
+        ...base(r),
+        sphereId: r.sphereId,
+        periodKey: r.periodKey,
+        text: r.text,
+      })),
     },
   };
 }
@@ -344,6 +360,8 @@ export async function wipeData(tx: Tx) {
   await tx.delete(t.dayLogs);
   await tx.delete(t.projectSpheres);
   await tx.delete(t.projects);
+  await tx.delete(t.spherePeriodNotes);
+  await tx.delete(t.sphereRatings);
   await tx.delete(t.spheres);
   await tx.delete(t.leftovers);
 }

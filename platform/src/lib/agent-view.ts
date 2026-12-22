@@ -12,6 +12,7 @@ import {
 } from "./habits";
 import { isInboxTask, isSomedayTask } from "./inbox";
 import { liveProjects, projectStats, projectTaskBuckets, projectYear, statusOf } from "./projects";
+import { latestRatingOverall } from "./sphere-feeling";
 import { repeatLabel } from "./repeat";
 import { isNow, PART_KEYS, PARTS, tasksForDay } from "./today-board";
 
@@ -21,6 +22,7 @@ export type AgentData = {
   habitMarks: Row<"habitMarks">[];
   projects: ProjectRow[];
   spheres: Row<"spheres">[];
+  sphereRatings?: Row<"sphereRatings">[];
   milestones: Row<"milestones">[];
   notes: Row<"projectNotes">[];
   diary?: Row<"diary">[];
@@ -238,11 +240,15 @@ export function spheresView(data: AgentData) {
     spheres: data.spheres
       .filter((s) => !s.deletedAt && !s.archived)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((s) => ({
-        id: s.id,
-        title: s.title,
-        includes: s.includes || undefined,
-        vision: s.vision || undefined,
-      })),
+      .map((s) => {
+        const latest = latestRatingOverall(data.sphereRatings, s.id);
+        return {
+          id: s.id,
+          title: s.title,
+          includes: s.includes || undefined,
+          vision: s.vision || undefined,
+          feeling: latest ? { value: latest.value, day: latest.day } : undefined,
+        };
+      }),
   };
 }

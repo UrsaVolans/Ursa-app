@@ -271,6 +271,34 @@ export const diary = ursa.table("diary", {
   photoId: text().references(() => photos.id),
 });
 
+/** Sphere feeling ratings (0–10, #155): at most one rating per sphere per day (`id = <sphere>_<day>`). */
+export const sphereRatings = ursa.table(
+  "sphere_ratings",
+  {
+    ...record,
+    sphereId: text()
+      .notNull()
+      .references(() => spheres.id),
+    day: day().notNull(),
+    value: smallint().notNull(),
+  },
+  (t) => [uniqueIndex().on(t.sphereId, t.day), index().on(t.day)],
+);
+
+/** Short personal note for a sphere over a week/month period (#545). */
+export const spherePeriodNotes = ursa.table(
+  "sphere_period_notes",
+  {
+    ...record,
+    sphereId: text()
+      .notNull()
+      .references(() => spheres.id),
+    periodKey: text().notNull(),
+    text: text().notNull().default(""),
+  },
+  (t) => [uniqueIndex().on(t.sphereId, t.periodKey)],
+);
+
 /** App settings — single row with id = 'main'. */
 export const settings = ursa.table("settings", {
   ...record,

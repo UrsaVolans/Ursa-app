@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_app/spheres/")({
     Promise.all([
       context.queryClient.prefetchQuery(collectionQuery("spheres")),
       context.queryClient.prefetchQuery(collectionQuery("projects")),
+      context.queryClient.prefetchQuery(collectionQuery("sphereRatings")),
+      context.queryClient.prefetchQuery(collectionQuery("spherePeriodNotes")),
       context.queryClient.prefetchQuery(collectionQuery("settings")),
     ]),
   component: Spheres,

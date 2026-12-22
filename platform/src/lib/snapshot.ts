@@ -28,6 +28,8 @@ export const COLLS = [
   "dayLogs",
   // Platform-only collections follow prototype collections.
   "diary",
+  "sphereRatings",
+  "spherePeriodNotes",
 ] as const;
 
 export type Coll = (typeof COLLS)[number];
