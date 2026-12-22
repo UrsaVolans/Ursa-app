@@ -304,6 +304,43 @@ test("open summary fits completely, cards not clipped", async () => {
   await page.setViewportSize({ width: 390, height: 844 });
 }, 30_000);
 
+test("day state: pick mood and energy beside photo, persist across reload, and clear (#537)", async () => {
+  const mood = "Calm";
+  const energy = "7";
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
+  await waitOpen();
+
+  await page.locator('[data-slot="sum-state"]').click();
+  const sheet = page.locator('[data-slot="daystate-sheet"]');
+  await sheet.waitFor();
+  await sheet.locator('[data-slot="daystate-moods"] button', { hasText: mood }).click();
+  await sheet.locator('[data-slot="daystate-energy"] button', { hasText: energy }).first().click();
+  await page.getByRole("button", { name: copy.common.close }).click();
+  await sheet.waitFor({ state: "hidden" });
+
+  expect(await page.locator('[data-slot="sum-mood"]').textContent()).toBe(mood);
+  expect(await page.locator('[data-slot="sum-energy"]').textContent()).toContain("7 / 10");
+
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await waitOpen();
+  expect(await page.locator('[data-slot="sum-mood"]').textContent()).toBe(mood);
+  expect(await page.locator('[data-slot="sum-energy"]').textContent()).toContain("7 / 10");
+
+  // Clear state again so seed stays clean
+  await page.locator('[data-slot="sum-state"]').click();
+  await sheet.waitFor();
+  await sheet.locator('[data-slot="daystate-moods"] button', { hasText: mood }).click();
+  await sheet.locator('[data-slot="daystate-energy"] button', { hasText: energy }).first().click();
+  await page.getByRole("button", { name: copy.common.close }).click();
+  await sheet.waitFor({ state: "hidden" });
+  expect(await page.locator('[data-slot="sum-state"][data-empty]').count()).toBe(1);
+
+  await grip().focus();
+  await page.keyboard.press("Escape");
+  await waitClosed();
+}, 30_000);
+
 test("no page errors", () => {
   expect(errors).toEqual([]);
 });

@@ -254,6 +254,8 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         day: r.day,
         text: r.text,
         mood: r.mood,
+        moodLabel: r.moodLabel,
+        energy: r.energy,
         fav: r.fav,
         photoId: r.photoId,
       })),

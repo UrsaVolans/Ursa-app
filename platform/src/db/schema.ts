@@ -266,6 +266,9 @@ export const diary = ursa.table("diary", {
   day: day().notNull(),
   text: text().notNull().default(""),
   mood: smallint(),
+  // Day state (#537): calm mood word and 1–10 energy level on Today.
+  moodLabel: text(),
+  energy: smallint(),
   // ♡ — favorite day.
   fav: boolean().notNull().default(false),
   photoId: text().references(() => photos.id),
