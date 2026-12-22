@@ -435,7 +435,6 @@
   --pcover-h: 120px;
   --pjcover-h: 180px;
   --pic-badge: 22px;
-  --months-line: 1.45;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
   --sw-sm-knob: 16px;
@@ -474,7 +473,7 @@
   --art-swift-right: -18px;
   --art-swift-w: 176px;
   --art-projects-horizon: 132px;
-  --art-spheres-horizon: 180px;
+  --art-spheres-horizon: 112px;
   --art-astrolabe-top: -64px;
   --art-astrolabe-right: -96px;
   --art-astrolabe-w: 240px;
@@ -566,17 +565,40 @@
   );
   --ledger-filter: rgba(255, 208, 171, 0.24);
 
-  /* Spheres Stars and list (#543): light veil along smooth curves, neutral selection ring */
+  /* Spheres (#543, #568). --sph-head: header below the safe area with the closed panel under it;
+     the open summary fills the screen from there down to the handle --sph-lip above the bottom bar */
+  --sph-head: 98px;
+  --sph-lip: 42px;
+  --sph-hairline-h: 3px;
+  --sph-veil: linear-gradient(
+    rgba(32, 50, 76, 0.18),
+    rgba(32, 50, 76, 0.46) 58%,
+    rgba(28, 46, 72, 0.58)
+  );
+  --star-mark: 6.5px;
+  --star-rule: 2.5px;
+  --star-mark-off: rgba(232, 246, 255, 0.2);
+  /* Light veil along a smooth curve, neutral selection ring */
   --veil-w: 12px;
   --veil-inner-w: 5px;
   --veil-opacity: 0.1;
-  --veil-inner-opacity: 0.22;
-  --star-sel-ring: rgba(246, 251, 255, 0.72);
-  --chart-ring: rgba(231, 193, 133, 0.5);
-  --chart-ring-faint: rgba(231, 193, 133, 0.14);
-  --chart-tick: rgba(231, 193, 133, 0.42);
-  --chart-guide: rgba(231, 193, 133, 0.13);
-  --chart-star: rgba(255, 244, 222, 1);
+  --veil-inner-opacity: 0.18;
+  --veil-line: rgba(244, 251, 255, 0.62);
+  --veil-disc: rgba(232, 246, 255, 0.04);
+  --veil-fill-1: rgba(232, 248, 255, 0.28);
+  --veil-fill-2: rgba(156, 238, 226, 0.2);
+  --veil-fill-3: rgba(184, 216, 248, 0.08);
+  --star-halo: rgba(223, 246, 255, 0.5);
+  --star-pole: rgba(244, 251, 255, 0.45);
+  --star-sel-ring: rgba(255, 255, 255, 0.82);
+  --chart-ring: rgba(230, 203, 153, 0.34);
+  --chart-ring-faint: rgba(230, 203, 153, 0.18);
+  --chart-tick: rgba(230, 203, 153, 0.5);
+  --chart-tick-faint: rgba(230, 203, 153, 0.22);
+  --chart-guide: rgba(230, 203, 153, 0.18);
+  --chart-line: rgba(230, 203, 153, 0.5);
+  --chart-fill: rgba(242, 205, 140, 0.06);
+  --chart-star: #dbe9f8;
   --seal-r: 10px 10px 10px 3px;
   --seal-paper: #1a2a3c;
   --seal-relief: inset 0 1px 0 rgba(255, 236, 200, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
@@ -624,7 +646,14 @@
   --gauge-glow: none;
   --gauge-engrave: rgba(231, 193, 133, 0.6);
   --gauge-routine: rgba(176, 190, 203, 0.5);
-  --star-sel-ring: rgba(250, 240, 224, 0.7);
+  --star-sel-ring: rgba(250, 240, 224, 0.85);
+  --star-pole: rgba(230, 203, 153, 0.45);
+  --star-mark-off: rgba(236, 215, 180, 0.14);
+  --sph-veil: linear-gradient(
+    rgba(16, 27, 43, 0.2),
+    rgba(16, 27, 43, 0.58) 50%,
+    rgba(16, 27, 43, 0.84)
+  );
   --ledger-filter: rgba(240, 169, 132, 0.14);
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;

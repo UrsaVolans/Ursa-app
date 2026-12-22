@@ -1,10 +1,9 @@
-// Closed-panel horizon for Spheres (#444): period navigator and multi-color activity hairline,
-// visible while the pull-down is shut so the sky matches the Projects resting height.
+// Head of Spheres (#444, #568): the period beside the title and the multi-color activity hairline
+// under it. Both stay visible while the Stars summary is open.
 import { useMemo, useState } from "react";
-import { Segmented } from "~/components/ui/segmented";
 import type { Row } from "~/data/collections";
 import { useBalanceData } from "~/data/sphere-activity";
-import { addDays, diffDays, today, type Day } from "~/lib/dates";
+import { today, type Day } from "~/lib/dates";
 import { liveSpheres } from "~/lib/spheres";
 import {
   periodContaining,
@@ -17,19 +16,13 @@ import {
   type ActivityBand,
 } from "~/lib/sphere-wheel";
 
-const KINDS: { value: PeriodKind; label: string }[] = [
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
-];
-
 export function useSphereSky(spheres: Row<"spheres">[]) {
   const now = today();
   const [kind, setKindState] = useState<PeriodKind>("week");
   const [cursor, setCursor] = useState<Day>(now);
   const range = periodContaining(kind, cursor);
-  const previousRange = shiftPeriod(kind, range.from, -1);
   const canNext = shiftPeriod(kind, range.from, 1).from <= now;
-  const data = useBalanceData(addDays(range.from, -366), range.to);
+  const data = useBalanceData(range.from, range.to);
   const live = useMemo(
     () =>
       liveSpheres(spheres).map((s) => ({
@@ -42,10 +35,6 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
   const rows = useMemo(
     () => wheelRows(live, range.from, range.to, data),
     [live, range.from, range.to, data],
-  );
-  const previous = useMemo(
-    () => wheelRows(live, previousRange.from, previousRange.to, data),
-    [live, previousRange.from, previousRange.to, data],
   );
   const bands = useMemo(() => activityBands(rows), [rows]);
   const lines = useMemo(
@@ -81,60 +70,65 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
     canNext,
     shift,
     rows,
-    previous,
     lines,
-    totalDays: diffDays(range.from, range.to) + 1,
     bands,
-    data,
-    today: now,
   };
 }
 
-export function SphereHorizon({
+/** ‹ 14–20 Dec ›. Tapping the range switches between the week and its month. */
+export function SpherePeriod({
   kind,
   label,
   canNext,
-  bands,
   onKind,
   onShift,
 }: {
   kind: PeriodKind;
   label: string;
   canNext: boolean;
-  bands: ActivityBand[];
   onKind: (kind: PeriodKind) => void;
   onShift: (dir: -1 | 1) => void;
 }) {
-  const hairline =
+  const week = kind === "week";
+  return (
+    <div data-slot="sphere-period" role="group" aria-label="Period">
+      <button
+        type="button"
+        aria-label={week ? "Previous week" : "Previous month"}
+        onClick={() => onShift(-1)}
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        data-slot="sphere-range"
+        aria-label={`${label}. ${week ? "Show month" : "Show week"}`}
+        onClick={() => onKind(week ? "month" : "week")}
+      >
+        <span aria-live="polite">{label}</span>
+      </button>
+      <button
+        type="button"
+        aria-label={week ? "Next week" : "Next month"}
+        disabled={!canNext}
+        onClick={() => onShift(1)}
+      >
+        ›
+      </button>
+    </div>
+  );
+}
+
+export function SphereHairline({ bands }: { bands: ActivityBand[] }) {
+  const label =
     bands.length > 0
       ? `Activity in this period: ${bands.map((band) => band.title).join(", ")}`
       : "No sphere activity in this period";
   return (
-    <div data-slot="sphere-horizon">
-      <div data-slot="sphere-period">
-        <div data-slot="sphere-nav">
-          <button type="button" aria-label="Previous period" onClick={() => onShift(-1)}>
-            ‹
-          </button>
-          <span data-slot="sphere-range" aria-live="polite">
-            {label}
-          </span>
-          <button
-            type="button"
-            aria-label="Next period"
-            disabled={!canNext}
-            onClick={() => onShift(1)}
-          >
-            ›
-          </button>
-        </div>
-        <Segmented label="Period" options={KINDS} value={kind} onChange={onKind} />
-      </div>
-      <div data-slot="sphere-hairline" role="img" aria-label={hairline}>
-        {bands.map((band) => (
-          <i key={band.id} style={{ flexGrow: band.weight, background: band.color }} />
-        ))}
-      </div>
+    <div data-slot="sphere-hairline" role="img" aria-label={label}>
+      {bands.map((band) => (
+        <i key={band.id} style={{ flexGrow: band.weight, background: band.color }} />
+      ))}
     </div>
   );
 }
