@@ -13,6 +13,8 @@ beforeAll(async () => {
   session = await openApp({ hasTouch: true, waitForSelector: '[data-slot="parts"]' });
   page = session.page;
   errors = session.errors;
+  // Today is loaded afresh after each visit to Settings: the first-run peek must not move the cards
+  await page.evaluate(() => localStorage.setItem("lifeapp.summaryHint", "1"));
 }, 60_000);
 
 afterAll(async () => {
