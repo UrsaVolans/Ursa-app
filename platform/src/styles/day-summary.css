@@ -198,6 +198,12 @@
   background: var(--dial-track);
   box-shadow: none;
 }
+[data-slot="sum-quiet"] {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--frost-on-sky-ink2);
+  opacity: 0.72;
+}
 
 /* ── Spheres of the day ── */
 [data-slot="sphere-times"] {

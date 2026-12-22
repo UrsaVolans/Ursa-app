@@ -23,10 +23,12 @@ export function ProjectFocusCard({
   project,
   spheres,
   stages,
+  starred = true,
 }: {
   project: ProjectRow;
   spheres: Row<"spheres">[];
   stages: ProjectStages;
+  starred?: boolean;
 }) {
   const navigate = useNavigate();
   const st = PROJECT_STATUSES[statusOf(project)];
@@ -47,7 +49,8 @@ export function ProjectFocusCard({
       type="button"
       data-slot="pfocus-card"
       data-project-card
-      data-focus-card
+      data-gallery-card
+      data-focus-card={starred ? "" : undefined}
       data-id={project.id}
       aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
       style={{ "--p-c": color } as CSSProperties}
@@ -65,9 +68,11 @@ export function ProjectFocusCard({
             <PickIcon name={(project.icon as PickIconName) || "star"} size={24} />
           </span>
         )}
-        <span data-slot="pfocus-star" aria-hidden="true">
-          <i />
-        </span>
+        {starred ? (
+          <span data-slot="pfocus-star" aria-hidden="true">
+            <i />
+          </span>
+        ) : null}
       </span>
       <span data-slot="pfocus-body">
         <b data-slot="pfocus-title">{project.title || "Untitled"}</b>

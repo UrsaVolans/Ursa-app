@@ -339,6 +339,17 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             </Link>
           </Round>
           <span data-slot="phtitle" />
+          <Round
+            aria-label={project.starred ? "Remove from focus" : "Add to focus"}
+            aria-pressed={Boolean(project.starred)}
+            onClick={() => {
+              const next = !project.starred;
+              projects.save({ id: project.id, starred: next });
+              toast(next ? "Added to focus" : "Removed from focus");
+            }}
+          >
+            <PickIcon name="star" size={18} />
+          </Round>
           <Menu>
             <MenuTrigger asChild>
               <Round aria-label="More">

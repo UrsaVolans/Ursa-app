@@ -71,8 +71,8 @@ export function ProjectList({
 
   useLongPressReorder({
     listRef,
-    itemSelector: '[data-slot="prow"]',
-    enabled: reorder,
+    itemSelector: onlyIds ? '[data-slot="prow"]' : '[data-slot="pfocus-card"]',
+    enabled: reorder && Boolean(onlyIds),
     gapPx: 0,
     onReorder,
   });
@@ -121,14 +121,26 @@ export function ProjectList({
             <h2>{onlyIds ? "Awaiting attention" : `In progress · ${year}`}</h2>
             {restActive.length ? <span>{restActive.length}</span> : null}
           </div>
-          <div ref={listRef} data-slot="plist">
-            {restActive.map(renderRow)}
-            {!restActive.length ? (
-              <p data-slot="nowhint">
-                {onlyIds ? "No projects in this view" : `No active projects in ${year}`}
-              </p>
-            ) : null}
-          </div>
+          {onlyIds ? (
+            <div ref={listRef} data-slot="plist">
+              {restActive.map(renderRow)}
+              {!restActive.length ? <p data-slot="nowhint">No projects in this view</p> : null}
+            </div>
+          ) : restActive.length ? (
+            <div ref={listRef} data-slot="pfocus" data-gallery="">
+              {restActive.map((p) => (
+                <ProjectFocusCard
+                  key={p.id}
+                  project={p}
+                  spheres={spheres}
+                  stages={projectStageCount(p.id, milestones, nowDay)}
+                  starred={false}
+                />
+              ))}
+            </div>
+          ) : (
+            <p data-slot="nowhint">{`No active projects in ${year}`}</p>
+          )}
         </div>
       ) : null}
 

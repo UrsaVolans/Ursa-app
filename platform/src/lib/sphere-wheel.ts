@@ -9,7 +9,7 @@ import {
   habitInBalance,
   taskDoneDays,
 } from "./balance";
-import { addDays, type Day, monthOf, today, weekStart } from "./dates";
+import { addDays, type Day, diffDays, monthOf, today, weekStart } from "./dates";
 import { fmtMin } from "./format";
 import { habitOnDay, habitSlip, type HabitMarkRecord } from "./habits";
 
@@ -63,7 +63,26 @@ const SHORT_MONTHS = [
 export const STAR_CENTER = 100;
 export const STAR_RADIUS = 98;
 /** A sphere without active days rests on this fraction of the outer ring; every day active reaches it. */
-export const QUIET_RADIUS_RATIO = 0.245;
+export const QUIET_RADIUS_RATIO = 0.34;
+
+/**
+ * Denominator for constellation distances: full period length for past/future periods, or elapsed
+ * days so far when viewing the current in-progress week/month so stars expand naturally from day 1.
+ */
+export function constellationScaleDays(
+  from: Day,
+  to: Day,
+  rows: readonly WheelRow[],
+  nowDay: Day = today(),
+): number {
+  const total = Math.max(1, diffDays(from, to) + 1);
+  const maxActive = rows.reduce((best, r) => Math.max(best, r.active.length), 0);
+  if (nowDay >= from && nowDay <= to) {
+    const elapsed = Math.max(1, diffDays(from, nowDay) + 1);
+    return Math.min(total, Math.max(elapsed, maxActive));
+  }
+  return Math.max(total, maxActive);
+}
 
 export function periodContaining(kind: PeriodKind, day: Day): { from: Day; to: Day } {
   if (kind === "week") {

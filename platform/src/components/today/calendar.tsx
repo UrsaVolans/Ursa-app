@@ -214,7 +214,7 @@ function CalendarPanel({
       <div data-slot="cal-col">
         {/* sky is a theme D hook (theme-d.css): header and weekday labels over the night sky */}
         <div data-slot="sky">
-          <div data-slot="top">
+          <div data-slot="top" data-hero="">
             <h1>{topMonth.slice(0, 4)}</h1>
             <Round aria-label="Today" onClick={onToday}>
               <Icon name="navToday" size={22} />

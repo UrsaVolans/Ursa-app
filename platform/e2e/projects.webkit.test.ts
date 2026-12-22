@@ -34,18 +34,18 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("header has no view switcher, active project renders as quiet row, shelves are folded", async () => {
+test("header has no view switcher, active project renders in 2-column cover gallery, shelves are folded", async () => {
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.projects.title);
   expect(await page.locator('[data-slot="viewsw"]').count()).toBe(0);
   expect(await page.getByRole("button", { name: copy.projects.addButton }).count()).toBe(1);
   // In focus is hidden when nothing is starred
   expect(await page.locator('[data-slot="pfocus-sec"]').count()).toBe(0);
 
-  const row = page
-    .locator('[data-slot="prow"][data-project-card]')
+  const card = page
+    .locator('[data-slot="pfocus-card"][data-project-card]')
     .filter({ hasText: copy.seed.projects.garden });
-  await row.waitFor();
-  expect(await row.locator('[data-slot="prow-sub"]').textContent()).toContain("1 of 2 stages");
+  await card.waitFor();
+  expect(await card.locator('[data-slot="pfocus-ctx"]').textContent()).toContain("1 of 2");
 
   // Frozen shelf is folded with a count
   const frozen = page
@@ -62,21 +62,20 @@ test("header has no view switcher, active project renders as quiet row, shelves 
   ).toBe(0);
 }, 30_000);
 
-test("starring a project from its … menu moves it to In focus and unstarring hides the section (#567)", async () => {
-  const row = page
-    .locator('[data-slot="prow"][data-project-card]')
+test("starring a project moves it to In focus and unstarring hides the section (#567, #583)", async () => {
+  const card = page
+    .locator('[data-slot="pfocus-card"][data-project-card]')
     .filter({ hasText: copy.seed.projects.garden });
-  await row.click();
+  await card.click();
   await page.waitForURL(/\/projects\/seed-project-garden/);
 
-  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.projects.screen.addToFocus }).click();
+  await page.getByRole("button", { name: copy.projects.screen.addToFocus, exact: true }).click();
   await page.waitForTimeout(300);
 
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   const focusCard = page
-    .locator('[data-slot="pfocus-card"][data-project-card]')
+    .locator('[data-slot="pfocus-sec"] [data-slot="pfocus-card"][data-focus-card]')
     .filter({ hasText: copy.seed.projects.garden });
   await focusCard.waitFor();
   expect(await page.locator('[data-slot="pfocus-sec"] h2').textContent()).toBe("In focus");
@@ -84,15 +83,16 @@ test("starring a project from its … menu moves it to In focus and unstarring h
   // Unstar it again so seed state stays clean for subsequent tests
   await focusCard.click();
   await page.waitForURL(/\/projects\/seed-project-garden/);
-  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.projects.screen.removeFromFocus }).click();
+  await page
+    .getByRole("button", { name: copy.projects.screen.removeFromFocus, exact: true })
+    .click();
   await page.waitForTimeout(300);
 
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   expect(await page.locator('[data-slot="pfocus-sec"]').count()).toBe(0);
   await page
-    .locator('[data-slot="prow"][data-project-card]')
+    .locator('[data-slot="pactive-sec"] [data-slot="pfocus-card"][data-project-card]')
     .filter({ hasText: copy.seed.projects.garden })
     .waitFor();
 }, 30_000);
@@ -125,16 +125,22 @@ test("summary: awaiting attention filters the list and lets it go", async () => 
     await db`insert into ursa.projects (id, title, year, "order") values (${id}, ${title}, ${currentYear()}, 99)`;
     await page.reload();
     await page.waitForLoadState("networkidle");
-    const unplanned = page
-      .locator('[data-slot="prow"][data-project-card]')
+    const unplannedCard = page
+      .locator('[data-slot="pfocus-card"][data-project-card]')
       .filter({ hasText: title });
-    await unplanned.waitFor();
-    expect(await unplanned.locator('[data-slot="prow-note"]').textContent()).toBe("No next step");
+    await unplannedCard.waitFor();
 
     await page.getByRole("button", { name: copy.projects.showSummary }).click();
     const awaiting = page.locator('button[data-slot="pd-row"][data-k="awaiting"]');
     await awaiting.click();
     expect(await awaiting.getAttribute("aria-pressed")).toBe("true");
+    const unplannedRow = page
+      .locator('[data-slot="prow"][data-project-card]')
+      .filter({ hasText: title });
+    await unplannedRow.waitFor();
+    expect(await unplannedRow.locator('[data-slot="prow-note"]').textContent()).toBe(
+      "No next step",
+    );
     await page.locator('[data-slot="pd-focus"]').click();
     expect(await awaiting.getAttribute("aria-pressed")).toBe("false");
     // The open summary does not make the page pan sideways

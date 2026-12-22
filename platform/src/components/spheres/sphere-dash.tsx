@@ -13,7 +13,12 @@ import {
   spherePeriodNoteId,
   sphereRatingId,
 } from "~/lib/sphere-feeling";
-import { activeDaysLabel, brightestRow, type WheelRow } from "~/lib/sphere-wheel";
+import {
+  activeDaysLabel,
+  brightestRow,
+  constellationScaleDays,
+  type WheelRow,
+} from "~/lib/sphere-wheel";
 import { Constellation } from "./sphere-constellation";
 
 export function SphereDash({ rows, from, to }: { rows: WheelRow[]; from: Day; to: Day }) {
@@ -72,7 +77,7 @@ export function SphereDash({ rows, from, to }: { rows: WheelRow[]; from: Day; to
     <section data-slot="sphere-dash" aria-label="Sphere balance">
       <Constellation
         rows={rows}
-        totalDays={days.length}
+        totalDays={constellationScaleDays(from, to, rows)}
         sel={picked.id}
         feelings={feelings}
         onPick={setSel}

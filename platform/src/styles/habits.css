@@ -331,3 +331,8 @@ input.hbunit {
 [data-slot="card"].habit-card.is-slip [data-slot="hcount"] {
   color: var(--late);
 }
+[data-slot="wday"][aria-pressed="true"] {
+  background: var(--chip-on-bg);
+  color: var(--chip-on-ink);
+  box-shadow: inset 0 0 0 1px var(--chip-on-edge);
+}
