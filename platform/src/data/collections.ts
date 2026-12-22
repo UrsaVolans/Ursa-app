@@ -10,6 +10,8 @@ import {
   projects,
   settings,
   spheres,
+  sphereRatings,
+  spherePeriodNotes,
   tasks,
   milestones,
   projectNotes,
@@ -212,8 +214,28 @@ const diaryRecord = createInsertSchema(diary, {
   .strict()
   .refine((r) => r.id === r.day, { message: "номер записи дневника — её день", path: ["id"] });
 
+const sphereRatingRecord = createInsertSchema(sphereRatings, {
+  id: recordId,
+  sphereId: recordId,
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  value: z.number().int().min(0).max(10),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
+const spherePeriodNoteRecord = createInsertSchema(spherePeriodNotes, {
+  id: recordId,
+  sphereId: recordId,
+  periodKey: z.string().trim().min(1).max(40),
+  text: text.optional(),
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 export const collections = {
   spheres: { table: spheres, record: sphereRecord },
+  sphereRatings: { table: sphereRatings, record: sphereRatingRecord },
+  spherePeriodNotes: { table: spherePeriodNotes, record: spherePeriodNoteRecord },
   settings: { table: settings, record: settingsRecord },
   tasks: { table: tasks, record: taskRecord },
   projects: { table: projects, record: projectRecord },

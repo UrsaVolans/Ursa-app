@@ -609,6 +609,7 @@
   --veil-fill-2: rgba(156, 238, 226, 0.2);
   --veil-fill-3: rgba(184, 216, 248, 0.08);
   --star-halo: rgba(223, 246, 255, 0.5);
+  --star-warm: rgba(247, 206, 134, 0.8);
   --star-pole: rgba(244, 251, 255, 0.45);
   --star-sel-ring: rgba(255, 255, 255, 0.82);
   --chart-ring: rgba(230, 203, 153, 0.34);
@@ -667,6 +668,7 @@
   --gauge-engrave: rgba(231, 193, 133, 0.6);
   --gauge-routine: rgba(176, 190, 203, 0.5);
   --star-sel-ring: rgba(250, 240, 224, 0.85);
+  --star-warm: rgba(242, 205, 140, 0.86);
   --star-pole: rgba(230, 203, 153, 0.45);
   --star-mark-off: rgba(236, 215, 180, 0.14);
   --sph-veil: linear-gradient(

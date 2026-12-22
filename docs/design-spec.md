@@ -158,17 +158,17 @@ Three separate layers never collapsed into a single score:
 
 1. **Where did the time go?** Time/activity shares (breakdown on tap; untagged tasks form a quiet "No sphere" slice excluded from Stars).
 2. **Is it enough?** Weekly/monthly rhythm: active days against an optional target ("N days a week").
-3. **How do I feel in it?** Optional 0–10 personal feeling rating with history (planned).
+3. **How do I feel in it?** Optional 0–10 personal feeling rating tied to date (`sphere_ratings`) and a short period note (`sphere_period_notes`) inside Stars.
 
 Rules: computed from task/habit `sphereIds`; habits include a `"Count toward balance"` toggle (default yes for build, no for quit); multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).
 
 - **Header:** the same large light title as on Today and Projects with the period beside it (`‹ 14–20 Dec ›`; plain in Frosted Light, an engraved frame in Celestial Atlas). Tapping the range switches between the week and its month. Under it, a thin multi-color hairline: one segment per sphere, as long as its active days. Both stay in place while the summary is open.
-- **Stars summary:** the handle ("Light & balance" in Frosted Light, "✦ Stars & balance" in Celestial Atlas / "Back to spheres") pulls the list down until only the handle is left above the bottom bar. The summary fills the screen, lies right on the water or the chart, and has no tiles:
+- **Stars summary:** the handle ("Light & balance" in Frosted Light, "✦ Stars & reflection" in Celestial Atlas / "Back to spheres") pulls the list down until only the handle is left above the bottom bar. The summary fills the screen, lies right on the water or the chart, and has no tiles:
   - **Constellation:** every sphere keeps its own direction, so the shape can be compared week to week; the distance from the centre means active days, never a share of time. A sphere without active days rests near the centre. Stars drift out on opening and glide when the period changes; Reduce Motion shows the final frame.
-  - **Selected sphere:** name, active days ("No days logged" when there are none) and one mark per day, `M T W T F S S` for a week and dates for a month. The sphere with the most active days is shown first; tapping a star or its name selects another.
+  - **Selected sphere:** name, active days ("No days logged" when there are none), one mark per day (`M T W T F S S` for a week and dates for a month), an optional short period note (`#545`), and a borderless `0–10` feeling row (`Rough` – `Great`, tap the active stop again to clear, `#155`). The sphere with the most active days is shown first; tapping a star or its name selects another.
   - **Celestial Atlas:** engraved star chart with a ticked brass ring, two faint inner rings, one ray per sphere, a straight outline, crisp four-point stars, and the selected sphere in an engraved frame with ruled day marks.
   - **Frosted Light:** one smooth light veil through the stars with a soft fill, no rings, rays, or ticks; the selected sphere is open text with glowing day drops.
-  - The selected star gets a thin neutral ring. Warm light is reserved for the planned 0–10 feeling rating (#155) and is not used until ratings exist.
+  - The selected star gets a thin neutral ring. Rated stars emit a warm radial glow (`Warm glow · your feeling`) scaled to their 0–10 rating, with 0 visibly distinct from unrated.
 
 ## 6. Other screens and modules
 

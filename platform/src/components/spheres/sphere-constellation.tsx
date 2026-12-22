@@ -3,6 +3,7 @@
 // the engraved chart (rings, ticks, straight outline) in Celestial Atlas and the light veil (smooth
 // curve) in Frosted Light.
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { warmGlow } from "~/lib/sphere-feeling";
 import {
   activeDaysLabel,
   chartUnit,
@@ -147,11 +148,13 @@ export function Constellation({
   rows,
   totalDays,
   sel,
+  feelings,
   onPick,
 }: {
   rows: readonly WheelRow[];
   totalDays: number;
   sel: string;
+  feelings?: ReadonlyMap<string, number>;
   onPick: (id: string) => void;
 }) {
   const reduced = useReducedMotion();
@@ -173,6 +176,11 @@ export function Constellation({
           <radialGradient id={`${uid}-halo`}>
             <stop data-slot="halo-stop" offset="0%" />
             <stop data-slot="halo-stop" offset="100%" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-warm`}>
+            <stop data-slot="warm-stop" offset="0%" />
+            <stop data-slot="warm-stop" offset="52%" stopOpacity="0.45" />
+            <stop data-slot="warm-stop" offset="100%" stopOpacity="0" />
           </radialGradient>
         </defs>
         <g aria-hidden="true">
@@ -216,16 +224,23 @@ export function Constellation({
           if (!row) return null;
           const on = star.id === sel;
           const label = labelAt(star.a);
+          const feeling = feelings?.get(star.id);
+          const warm = feeling != null ? warmGlow(feeling) : null;
           return (
             <g
               key={star.id}
               data-slot="star"
               data-on={on ? "" : undefined}
               data-quiet={row.active.length === 0 ? "" : undefined}
+              data-rated={feeling != null ? "" : undefined}
               style={{ ["--c" as string]: row.color, ["--reveal" as string]: star.reveal }}
               role="button"
               tabIndex={0}
-              aria-label={`${row.title}: ${activeDaysLabel(row.active.length)}`}
+              aria-label={
+                feeling != null
+                  ? `${row.title}: ${activeDaysLabel(row.active.length)}, felt ${feeling} of 10`
+                  : `${row.title}: ${activeDaysLabel(row.active.length)}`
+              }
               aria-pressed={on}
               onClick={() => onPick(star.id)}
               onKeyDown={(event) => {
@@ -236,6 +251,16 @@ export function Constellation({
               }}
             >
               <circle data-slot="star-hit" cx={star.x} cy={star.y} r={hitRadius(star, stars)} />
+              {warm ? (
+                <circle
+                  data-slot="star-warm"
+                  cx={star.x}
+                  cy={star.y}
+                  r={warm.r}
+                  fill={`url(#${uid}-warm)`}
+                  style={{ opacity: warm.opacity }}
+                />
+              ) : null}
               <circle
                 data-slot="star-halo"
                 cx={star.x}

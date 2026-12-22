@@ -96,6 +96,38 @@ test("a month shows one mark per day; the handle brings the list back", async ()
   expect(errors).toEqual([]);
 }, 30_000);
 
+test("feeling 0–10 rating adds warm glow and period note persists (#155, #545)", async () => {
+  const stop = "8";
+  const noteText = "Quiet and steady week";
+  await page.getByRole("button", { name: copy.spheres.dash.showStars }).click();
+  await dash().waitFor();
+  await page.locator('[data-slot="stars"][data-settled]').waitFor();
+
+  const feelBtn = dash()
+    .locator('[data-slot="star-feel-row"] button')
+    .filter({ hasText: new RegExp(`^${stop}$`) });
+  await feelBtn.click();
+  expect(await feelBtn.getAttribute("aria-pressed")).toBe("true");
+  expect(await dash().locator('[data-slot="star-warm"]').count()).toBeGreaterThan(0);
+
+  await dash().locator('[data-slot="star-note"]').click();
+  const input = dash().locator('[data-slot="star-note-input"]');
+  await input.fill(noteText);
+  await input.press("Enter");
+  expect(await dash().locator('[data-slot="star-note"]').textContent()).toBe(noteText);
+
+  // Clean up: clear feeling and note
+  await feelBtn.click();
+  expect(await feelBtn.getAttribute("aria-pressed")).toBe("false");
+  await dash().locator('[data-slot="star-note"]').click();
+  await input.fill("");
+  await input.press("Enter");
+  expect(await dash().locator('[data-slot="star-note"][data-empty]').count()).toBe(1);
+
+  await page.getByRole("button", { name: copy.spheres.dash.hideStars }).click();
+  expect(errors).toEqual([]);
+}, 30_000);
+
 test("tapping the handle during the first-run peek wait keeps the sheet open (#561)", async () => {
   const cases = [
     { path: "/spheres", key: "lifeapp.spheresHint", box: '[data-slot="dash-box"]' },

@@ -64,6 +64,13 @@
       "when": 1797959213889,
       "tag": "0008_mighty_dragon_man",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797961302997,
+      "tag": "0009_lonely_norman_osborn",
+      "breakpoints": true
     }
   ]
 }

@@ -252,7 +252,7 @@ export function SpherePulldown({
                 "Back to spheres"
               ) : (
                 <>
-                  <em data-theme-name="atlas">✦ Stars & balance</em>
+                  <em data-theme-name="atlas">✦ Stars &amp; reflection</em>
                   <em data-theme-name="frosted">Light & balance</em>
                 </>
               )}
