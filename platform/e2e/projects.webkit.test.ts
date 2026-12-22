@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { currentYear } from "../src/lib/projects";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { signIn, openSettings } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const LONG_PROJECT_TITLE =
@@ -143,7 +143,7 @@ test("compact project card view toggles via variant without breaking rows", asyn
   await page.evaluate(() => localStorage.removeItem("lifeapp.v.projectCards"));
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   const settings = page.locator('[data-slot="sheet"][data-state="open"]');
   const variant = settings.locator('[data-variant="projectCards"]');
   await variant.waitFor();
@@ -163,7 +163,7 @@ test("compact project card view toggles via variant without breaking rows", asyn
 
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   const settingsForCompact = page.locator('[data-slot="sheet"][data-state="open"]');
   const compactVariant = settingsForCompact.locator('[data-variant="projectCards"]');
   await compactVariant.waitFor();

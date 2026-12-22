@@ -117,14 +117,4 @@
     background: var(--sel-strong);
     pointer-events: none;
   }
-
-  /* Calendar icon and month title in Today header form one button styled like the title;
-     height matches nearby round buttons for a comfortable touch target */
-  [data-slot="month-btn"] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-4);
-    min-height: var(--btn-l);
-    text-align: left;
-  }
 }

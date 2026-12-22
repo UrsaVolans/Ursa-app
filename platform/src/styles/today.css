@@ -448,9 +448,6 @@
     place-items: center;
     color: var(--ink3);
   }
-  [data-slot="daynotes-photo"] {
-    margin: 0 var(--sp-4) var(--sp-5);
-  }
   [data-slot="daylog-photo-box"] {
     margin-top: var(--sp-4);
   }
@@ -584,35 +581,6 @@
     top: calc(env(safe-area-inset-top) + var(--sp-7));
     right: var(--sp-7);
     z-index: 1;
-  }
-
-  /* Variant 2: "Notes" filter — each note is a card: time above, full text below (#495) */
-  [data-slot="daynotes"] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-  }
-  [data-slot="daynote"] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-    width: 100%;
-    padding: var(--sp-6) var(--sp-7);
-    border-radius: var(--r);
-    background: var(--card);
-    box-shadow: var(--sh);
-    text-align: left;
-    font-size: var(--fs-body);
-    color: var(--ink);
-    cursor: pointer;
-  }
-  [data-slot="daynote"] [data-slot="daylog-time"] {
-    font-size: var(--fs-small);
-  }
-  [data-slot="daynote-text"] {
-    line-height: 1.4;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
   }
 
   /* Task sheet (P5.5) — prototype CSS .datechip / .icchip / .hm */

@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { setMode, signIn } from "./support/session";
 
 let browser: Browser;
 let page: Page;
@@ -29,14 +29,8 @@ afterAll(async () => {
 
 test("day parts with seeded tasks; add only via header plus (#145)", async () => {
   // Another e2e test could have left a different mode in settings — restore day parts
-  const mode = await page.locator('[data-slot="parts"]').getAttribute("data-mode");
-  if (mode !== "parts") {
-    await page.getByRole("button", { name: copy.today.groupingButtonPattern }).click();
-    await page.getByRole("menuitemradio", { name: copy.today.groupModes.parts }).click();
-    await page.waitForFunction(
-      () => document.querySelector('[data-slot="parts"]')?.getAttribute("data-mode") === "parts",
-    );
-  }
+  await setMode(page, copy.today.groupModes.parts);
+  await page.locator('[data-slot="parts"][data-mode="parts"]').waitFor();
 
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.parts.morning}`, "i") }).count(),
@@ -74,14 +68,7 @@ test("done task is struck through; note with link; no day total under the list",
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 }, 30_000);
 
-test("Tasks / Habits filter and completion toggle", async () => {
-  await page.getByRole("button", { name: copy.today.filter.habits }).click();
-  // Seed already includes habits — in the Habits filter cards are visible.
-  expect(await page.locator('[data-slot="card"].habit-card').count()).toBeGreaterThan(0);
-
-  await page.getByRole("button", { name: copy.today.filter.tasks }).click();
-  expect(await page.getByText(copy.seed.tasks.waterSeedlings).count()).toBeGreaterThan(0);
-
+test("completion toggle", async () => {
   const title = copy.seed.tasks.waterSeedlings;
   const wrap = page.locator('[data-slot="twrap"]').filter({ hasText: title });
   await wrap.locator('[data-slot="ring"]').click();
@@ -168,7 +155,6 @@ test("no page errors", () => {
 });
 
 test("row info: auto-carried task shows carried over 2× (Variant 2)", async () => {
-  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   const call = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.callFriend });
   expect(await call.locator('[data-slot="tinfo"]').textContent()).toBe(copy.today.carriedCount(2));
   // Task without carryovers has no caption

@@ -59,6 +59,11 @@
   aspect-ratio: 335 / 200;
 }
 
+/* Another day has a longer title and "↶" over the Bear: it steps back */
+[data-screen="today"]:has(+ [data-other-day]) > :is([data-art="bear"], [data-art="stars"]) {
+  opacity: 0.3;
+}
+
 /* Frosted Light landscape (#555, #558). Everything on a screen hangs on its waterline --water, in
    art units (1/390 of the column): the picture, the shore above it and the living layers.
    --lake-up is how far below its own top edge the picture has the waterline. */

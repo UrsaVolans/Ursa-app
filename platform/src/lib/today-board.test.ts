@@ -164,7 +164,6 @@ describe("groupings P5.6", () => {
       day,
       spheres,
       projectMap,
-      false,
     );
     expect(groups.map((g) => g.key)).toEqual(["now", "later"]);
     expect(groups[0]!.items.map((t) => t.id)).toEqual(["now1"]);

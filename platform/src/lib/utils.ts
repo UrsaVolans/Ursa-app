@@ -6,7 +6,19 @@ import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 export const THEME_NAMES = {
-  text: ["display", "title", "h2", "h3", "input", "body", "ui", "small", "tiny", "login-title"],
+  text: [
+    "display",
+    "hero",
+    "title",
+    "h2",
+    "h3",
+    "input",
+    "body",
+    "ui",
+    "small",
+    "tiny",
+    "login-title",
+  ],
   spacing: [
     "0",
     "sp-1",

@@ -90,6 +90,21 @@ export const dayLabelShort = (day: Day): string => {
   return `${MONTHS_SHORT[month - 1]} ${dom}`;
 };
 
+/** Date line under the Today title: "Sat, 19 Dec". */
+export const dayDateLine = (day: Day): string => {
+  const { dom, month } = monthDom(day);
+  return `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]}, ${dom} ${MONTHS_SHORT[month - 1]}`;
+};
+
+/** Today screen title: Today, Yesterday, Tomorrow, otherwise the weekday. */
+export const dayTitle = (day: Day, today: Day): string => {
+  const n = diffDays(today, day);
+  if (n === 0) return "Today";
+  if (n === -1) return "Yesterday";
+  if (n === 1) return "Tomorrow";
+  return WEEKDAYS_LONG[(dayToDate(day).getUTCDay() + 6) % 7]!;
+};
+
 /** Date caption in task sheet: "Sunday, December 6". */
 export const dayLabelLong = (day: Day): string => {
   const { dom, month } = monthDom(day);

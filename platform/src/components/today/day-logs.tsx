@@ -1,5 +1,5 @@
 // Day notes (#48) and Photo of the day (#467): subtle "Day notes" section below the list,
-// "Notes" filter view, and the Note sheet (+ -> Note) supporting text, photo of the day, or both.
+// and the Note sheet (+ -> Note) supporting text, photo of the day, or both.
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Button, Round } from "~/components/ui/button";
@@ -88,64 +88,6 @@ export function DayLogs({
         </button>
       ))}
     </section>
-  );
-}
-
-/**
- * "Notes" filter on Today (Variant 2): shows day notes and photo of the day instead of tasks and habits.
- * Section header matches day parts with "+"; each note is a card with its time and full text (#495);
- * tap opens note sheet.
- */
-export function DayNotesList({
-  day,
-  onOpen,
-  onNew,
-  onOpenPhoto,
-}: {
-  day: Day;
-  onOpen: (id: string) => void;
-  onNew: () => void;
-  onOpenPhoto?: () => void;
-}) {
-  const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
-  const photoId = useDayPhotoId(day);
-  return (
-    <div data-slot="parts" data-mode="notes">
-      <div data-slot="part" data-g="notes">
-        <div data-slot="parthead">
-          <h2>
-            DAY NOTES
-            <span data-slot="count">{logs.length || ""}</span>
-          </h2>
-          <Round size="m" data-slot="part-new" aria-label="New note" onClick={onNew}>
-            <Icon name="plus" size={18} stroke={2} />
-          </Round>
-        </div>
-        {photoId ? (
-          <div data-slot="daynotes-photo">
-            <DayPhotoThumb day={day} onOpenPhoto={onOpenPhoto} />
-          </div>
-        ) : null}
-        {logs.length ? (
-          <div data-slot="daynotes" role="list">
-            {logs.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                role="listitem"
-                data-slot="daynote"
-                onClick={() => onOpen(l.id)}
-              >
-                <span data-slot="daylog-time">{l.time}</span>
-                <span data-slot="daynote-text">{l.text}</span>
-              </button>
-            ))}
-          </div>
-        ) : !photoId ? (
-          <p data-slot="nowhint">No notes for this day — add with “+”</p>
-        ) : null}
-      </div>
-    </div>
   );
 }
 

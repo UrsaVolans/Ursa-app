@@ -58,21 +58,16 @@ export const copy = {
     conflictSnippet: "changed on another device",
   },
   today: {
-    backToToday: "Today",
-    groupingButtonPattern: /^Groupings:/,
+    title: "Today",
+    backToToday: "Back to today",
+    calendarTodayButton: "Today",
+    groupingsLabel: "Groupings",
     groupModes: {
-      parts: "Morning · day · evening",
+      parts: "Parts of day",
       spheres: "By spheres",
       projects: "By projects",
       now: "Now and Later",
       timeline: "Timeline",
-    },
-    filter: {
-      groupLabel: "Tasks and habits filter",
-      all: "All",
-      tasks: "Tasks",
-      habits: "Habits",
-      notes: "Notes",
     },
     addToGroup: (group: string) => `Add to “${group}”`,
     carriedCount: (n: number) => `carried over ${n}×`,
@@ -171,7 +166,6 @@ export const copy = {
   },
   habits: {
     allTitle: "All habits",
-    todayLink: "All habits",
     back: "Back",
     addButton: "Add habit",
     kinds: {

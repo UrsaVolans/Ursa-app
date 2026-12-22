@@ -22,7 +22,7 @@
 - **Core + Light Modules architecture:**
   - The three primary tabs form one coherent horizon family: **Today** (daily execution and pulse) → **Projects** (goals and trajectory) → **Spheres** (life balance and perspective).
   - **Menu** houses live utilities (**Habits**, **Inbox**, **Notes**, **Idea or bug**) plus planned specialized life modules (`Idea catcher`, `Events & Trips`, `Shopping`, `Subscriptions`, `Medicine`, `Pets`, `Breathing`). Modules store their own domain data in Menu without duplicating the task/habit engine, surfacing gently on Today only when relevant on that day.
-- **Top bar of Today:** the filter `All / Tasks / Habits / Notes` in a row with the Inbox button; above it sit the day strip (opening the `Week | Month` calendar), the month label, settings, and the grouping switch.
+- **Top bar of Today:** the day title with the date line and Inbox, then the day strip; the grouping row sits under the panel handle (§3.1). Settings opens from the gear in the Menu header.
 - **Global Search (planned):** a quiet search entry point in the Menu (or Today) header searching across tasks, projects, project notes, day notes, habits, and Menu modules.
 - **Project:** a switch between "data" mode and "notes only" mode. A "lifetime" mode is deferred.
 - **Large screens** (a desktop browser): for now a centered phone-width column floating over the full-viewport sky. A dedicated multi-column layout comes later.
@@ -50,11 +50,12 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 ### 3.1 Parts of the day and view modes
 
 - Default grouping: **Morning / Day / Evening / Any time**, each block with a counter and its own `+`.
-- A grouping switch sits next to the settings gear (a round icon button opening a menu of modes with icons). The icon for parts of the day is a sunset over the horizon.
+- **Header:** a large light day title (Georgia in Celestial Atlas), the date line `Sat, 19 Dec ⌄` under it, which opens the month calendar, and Inbox on the right. On another day the title reads Yesterday, Tomorrow or the weekday, and a compact `↶` returns to today.
+- **Grouping row:** directly under the panel handle, five icons switch the mode in one tap; the current one shows its label. There is no content filter: tasks, habits and day notes share one list. The handle is captioned `Day summary`, and `Back to timeline` or `Back to the day` while the summary is open.
 - **Five modes:**
   1. **Parts of the day** (default every morning)
-  2. **By spheres**
-  3. **By projects**
+  2. **By projects**
+  3. **By spheres**
   4. **Now and Later** (ADHD-friendly focus mode)
   5. **Timeline** (chronological constellation flow)
 - **Now and Later:** the user drags 1–3 tasks to "Now" to focus on them (no hard limit in code); "Later" is muted and holds remaining and completed tasks. The hint inside "Now" is plain text without a plate. `"Now"` may sit in a subtle elevated container while `"Later"` remains flat rows with hairline dividers. Unfinished tasks in "Now" move the next day to "Any time".
@@ -90,13 +91,12 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Task sheet:** spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project.
 - **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator, edits apply to future occurrences only. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
 - **No day total under the list:** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
-- When viewing a day other than today, a `↶ Today` button appears at the top.
 
 ### 3.3 Day strip and Calendar (`Week | Month`)
 
-- **Day strip:** day circles with dynamic traveling underline and soft selection pulse; `↶ Today` returns to today.
+- **Day strip:** day circles with dynamic traveling underline and soft selection pulse; `↶` in the header returns to today.
 - **Photo of the day & dots:** circles display the photo of the day (under a subtle dark veil) and a dot for future days with tasks/events. Any photo badge sits cleanly at the outer bottom-right corner without overlapping the day number. Mood is not drawn on strip circles ("too many dots").
-- **Calendar (`Week | Month`):** opens from the calendar icon or month label (main screen slides right, calendar slides in). A quiet segmented switch at the top will toggle between:
+- **Calendar (`Week | Month`):** opens from the date line in the header (main screen slides right, calendar slides in). A quiet segmented switch at the top will toggle between:
   - **Month view (live):** vertical feed of Monday-first months sharing the same `DayCircle` component as the strip.
   - **Week overview (planned):** a vertically scrollable list of **7 compact day cards** (Mon–Sun, with previous/next week controls) showing each day's scheduled events/trips, tasks, and quiet daily load at a glance so the user can balance a week across multiple visible days at once. Tapping a day card opens that day on Today.
 
@@ -200,7 +200,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 ### 6.3 Weekly Review, Settings, and Task Rating
 
 - **Weekly Review (planned):** a lightweight 3-step guided sheet tying the three horizons together — (1) triage Inbox and carried-over tasks, (2) review active projects missing a Next step, (3) glance at the upcoming week load and sphere balance/feelings.
-- **Settings sheet:** theme switcher (**Frosted Light** / **Celestial Atlas**), per-device **Cloud shadow** toggle for Frosted Light, rating visibility toggle, experimental layout variant toggles (while testing), JSON Download / Upload, and Agent access (MCP).
+- **Settings sheet:** opens from the round gear in the Menu header; theme switcher (**Frosted Light** / **Celestial Atlas**), per-device **Cloud shadow** toggle for Frosted Light, rating visibility toggle, experimental layout variant toggles (while testing), JSON Download / Upload, and Agent access (MCP).
 - **Task rating (planned):** optional subjective rating shown quietly beside spent time on completed tasks only (exact scale and placement to be validated with the owner).
 
 ## 7. Text and voice

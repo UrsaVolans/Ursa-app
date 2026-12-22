@@ -51,6 +51,7 @@
 
   /* Text: text-display … text-tiny */
   --text-display: var(--fs-display);
+  --text-hero: var(--fs-hero);
   --text-title: var(--fs-title);
   --text-h2: var(--fs-h2);
   --text-h3: var(--fs-h3);

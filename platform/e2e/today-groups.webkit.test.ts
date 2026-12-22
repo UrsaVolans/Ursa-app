@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn, tokenColor } from "./support/session";
+import { setMode, signIn, tokenColor } from "./support/session";
 
 const HOLD_MS = 500;
 
@@ -29,14 +29,8 @@ afterAll(async () => {
   await browser?.close();
 });
 
-async function setMode(name: RegExp | string) {
-  await page.getByRole("button", { name: copy.today.groupingButtonPattern }).click();
-  await page.getByRole("menuitemradio", { name }).click();
-  await page.waitForTimeout(200);
-}
-
-test("mode menu: spheres, projects, Now and Later", async () => {
-  await setMode(copy.today.groupModes.spheres);
+test("grouping row: spheres, projects, Now and Later", async () => {
+  await setMode(page, copy.today.groupModes.spheres);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("spheres");
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.today.noSphere}`, "i") }).count(),
@@ -49,13 +43,13 @@ test("mode menu: spheres, projects, Now and Later", async () => {
       .count(),
   ).toBeGreaterThan(0);
 
-  await setMode(copy.today.groupModes.projects);
+  await setMode(page, copy.today.groupModes.projects);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("projects");
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.today.noProject}`, "i") }).count(),
   ).toBe(1);
 
-  await setMode(copy.today.groupModes.now);
+  await setMode(page, copy.today.groupModes.now);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("now");
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.today.nowHeading}`, "i") }).count(),
@@ -93,7 +87,7 @@ test("mode menu: spheres, projects, Now and Later", async () => {
   // No day total under the list: time spent lives in the day-summary pull-down (#505)
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
 
-  await setMode(copy.today.groupModes.parts);
+  await setMode(page, copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 
   // Outside Now / Later every group gets the same glass box, so neighbours stay apart (#501)
@@ -106,8 +100,7 @@ test("mode menu: spheres, projects, Now and Later", async () => {
 }, 45_000);
 
 test("mouse drag from Later to Now persists", async () => {
-  await setMode(copy.today.groupModes.now);
-  await page.getByRole("button", { name: copy.today.filter.tasks }).click();
+  await setMode(page, copy.today.groupModes.now);
 
   const later = page.locator('[data-slot="part"][data-g="later"]');
   const now = page.locator('[data-slot="part"][data-g="now"]');
@@ -154,7 +147,7 @@ test("mouse drag from Later to Now persists", async () => {
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
   // "now" mode for today persists — task is in "Now"
-  await setMode(copy.today.groupModes.now);
+  await setMode(page, copy.today.groupModes.now);
   expect(
     await page
       .locator('[data-slot="part"][data-g="now"]')
@@ -163,7 +156,7 @@ test("mouse drag from Later to Now persists", async () => {
   ).toBe(1);
 
   // Restore day parts: otherwise subsequent e2e tests (today-tasks) see "Now/Later" from settings
-  await setMode(copy.today.groupModes.parts);
+  await setMode(page, copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 }, 60_000);
 

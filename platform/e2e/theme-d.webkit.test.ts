@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp } from "./support/session";
+import { type AppSession, E2E_URL, openApp, openSettings } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -68,8 +68,8 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
   expect(look.cardBg).toBe("rgba(0, 0, 0, 0)");
   expect(look.rowSize).toBe("14px");
   expect(look.rowWeight).toBe("500");
-  expect(look.h1Size).toBe("24px");
-  expect(look.h1Weight).toBe("700");
+  expect(look.h1Size).toBe("38px");
+  expect(look.h1Weight).toBe("300");
   expect(look.sky).toContain("linear-gradient");
   expect(look.sky).not.toContain("url(");
   expect(look.scrollMask).toContain("linear-gradient");
@@ -79,7 +79,7 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
 });
 
 test("Settings switches live between Frosted Light and Celestial Atlas", async () => {
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
   await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
@@ -95,6 +95,9 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   expect(await page.locator("html").getAttribute("data-cloud")).toBe("on");
 
   await page.getByRole("button", { name: copy.common.close }).click();
+  await page.waitForTimeout(500);
+  await page.goto(E2E_URL + "/");
+  await page.waitForLoadState("networkidle");
 
   const atlasLook = await page
     .locator('[data-slot="today-screen"] [data-slot="panel"]')
@@ -121,7 +124,7 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   expect(atlasLook.windowLightDisplay).toBe("none");
 
   // Restore Frosted Light so subsequent tests see the default skin
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
   await page.getByRole("button", { name: copy.common.close }).click();
   expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");

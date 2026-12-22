@@ -17,12 +17,13 @@ afterAll(async () => {
   await session?.close();
 });
 
-const filter = () => page.getByRole("group", { name: copy.today.filter.groupLabel });
+/** Task / Note switch of the Quick add sheet: a segmented control with a sliding thumb. */
+const kindSwitch = () => page.locator('[data-slot="sheet"] [data-slot="segmented"]');
 const openSheet = () => page.locator('[data-slot="sheet"][data-state="open"]');
 
-/** Thumb offset and the selected button offset inside the Today filter. */
+/** Thumb offset and the selected button offset inside the switch. */
 async function thumbAndPressed() {
-  return filter().evaluate((el) => {
+  return kindSwitch().evaluate((el) => {
     const thumb = el.querySelector<HTMLElement>('[data-slot="seg-thumb"]');
     const on = el.querySelector<HTMLElement>('button[aria-pressed="true"]')!;
     return {
@@ -36,9 +37,10 @@ async function thumbAndPressed() {
 }
 
 test("segmented thumb slides under the selected option and carries the fill", async () => {
-  await filter().waitFor();
-  expect(await filter().getAttribute("data-thumb")).toBe("");
-  await filter().getByRole("button", { name: copy.today.filter.tasks, exact: true }).click();
+  await page.getByRole("button", { name: copy.nav.quickAddButton }).click();
+  await kindSwitch().waitFor();
+  expect(await kindSwitch().getAttribute("data-thumb")).toBe("");
+  await kindSwitch().getByRole("button").last().click();
   // Wait for the spring to settle on the new option
   await page.waitForFunction(() => {
     const el = document.querySelector('[data-slot="seg-thumb"]');
@@ -48,7 +50,8 @@ test("segmented thumb slides under the selected option and carries the fill", as
   expect(Math.abs(look.thumbX! - look.onX)).toBeLessThan(1);
   expect(Math.abs(look.thumbW! - look.onW)).toBeLessThan(1);
   expect(look.onBg).toBe("rgba(0, 0, 0, 0)");
-  await filter().getByRole("button", { name: copy.today.filter.all, exact: true }).click();
+  await page.keyboard.press("Escape");
+  await openSheet().waitFor({ state: "detached" });
 }, 30_000);
 
 /** Drag the open sheet's handle down by `dy` in `steps`, pausing `pause` ms between steps. */
@@ -99,6 +102,8 @@ test("primary button glints once on press and clears afterwards", async () => {
 test("reduced motion: thumb and switches change instantly", async () => {
   const calm = await openApp({ reducedMotion: "reduce" });
   try {
+    await calm.page.getByRole("button", { name: copy.nav.quickAddButton }).click();
+    await calm.page.locator('[data-slot="seg-thumb"]').first().waitFor();
     const durations = await calm.page.evaluate(() => {
       const thumb = document.querySelector('[data-slot="seg-thumb"]')!;
       return getComputedStyle(thumb).transitionDuration;

@@ -22,14 +22,14 @@ beforeAll(async () => {
   page.on("pageerror", (e) => errors.push(e.message));
 
   await signIn(page);
-  await page.locator('[data-slot="filters"]').waitFor();
+  await page.locator('[data-slot="modes"]').waitFor();
 }, 60_000);
 
 afterAll(async () => {
   await browser?.close();
 });
 
-test("inbox button in filter opens Inbox sheet", async () => {
+test("inbox button in the header opens Inbox sheet", async () => {
   const btn = page.locator('[data-slot="inbox-btn"]');
   await btn.waitFor();
   expect(await btn.getAttribute("aria-label")).toContain(copy.inbox.title);

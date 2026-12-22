@@ -121,26 +121,45 @@ export async function tokenColor(
 }
 
 /**
- * Opens Settings on Today and picks a theme (copy.settings.themeFrosted / themeAtlas). A tap
- * before hydration is lost, so it retries. The theme is stored in the database and shared by
- * every test file: return only once the server renders the new theme, or a closing browser
- * cancels the save and the theme leaks into the files that follow.
+ * Opens Settings from the gear in the Menu header (#536). A tap before hydration is lost, so it
+ * retries; a navigation the app started a moment earlier can interrupt this one, so that retries too.
  */
-export async function pickTheme(page: Page, name: string): Promise<void> {
-  // A navigation the app started a moment earlier can interrupt this one: try again
+export async function openSettings(page: Page): Promise<void> {
   for (let i = 0; i < 3; i++) {
-    const ok = await page.goto(E2E_URL + "/").then(
+    const ok = await page.goto(E2E_URL + "/menu").then(
       () => true,
       () => false,
     );
-    if (ok && new URL(page.url()).pathname === "/") break;
+    if (ok && new URL(page.url()).pathname === "/menu") break;
     await page.waitForLoadState("load").catch(() => {});
   }
-  const button = page.getByRole("button", { name, exact: true });
-  for (let i = 0; i < 10 && !(await button.isVisible()); i++) {
+  const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
+  for (let i = 0; i < 10 && !(await sheet.isVisible()); i++) {
     await page.getByRole("button", { name: copy.settings.openButton }).click();
-    await button.waitFor({ timeout: 1000 }).catch(() => {});
+    await sheet.waitFor({ timeout: 1000 }).catch(() => {});
   }
+}
+
+/** Switches the Today grouping with one tap in the row under the panel handle. */
+export async function setMode(page: Page, name: string): Promise<void> {
+  const button = page
+    .getByRole("group", { name: copy.today.groupingsLabel })
+    .getByRole("button", { name, exact: true });
+  for (let i = 0; i < 10 && (await button.getAttribute("aria-pressed")) !== "true"; i++) {
+    await button.click();
+    await page.waitForTimeout(200);
+  }
+}
+
+/**
+ * Picks a theme in Settings (copy.settings.themeFrosted / themeAtlas) and leaves the page on Menu.
+ * The theme is stored in the database and shared by every test file: return only once the server
+ * renders the new theme, or a closing browser cancels the save and the theme leaks into the files
+ * that follow.
+ */
+export async function pickTheme(page: Page, name: string): Promise<void> {
+  await openSettings(page);
+  const button = page.getByRole("button", { name, exact: true });
   await button.click();
   await page.keyboard.press("Escape");
   // Done only when the server renders the new theme: a fresh page load reads it from the database

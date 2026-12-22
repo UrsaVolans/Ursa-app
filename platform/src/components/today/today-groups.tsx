@@ -1,7 +1,6 @@
 // Today blocks across all grouping modes — fillTasks() in prototype (P5.6 / P5.12).
 import { useCallback, useRef, useState } from "react";
 import { Glow, Icon, PickIcon } from "~/components/icons/icon";
-import { AddButton } from "~/components/ui/add-button";
 import { Round, roundVariants } from "~/components/ui/button";
 import { HabitCard } from "~/components/today/habit-card";
 import { TaskCard } from "~/components/today/task-card";
@@ -27,7 +26,6 @@ import { cn } from "~/lib/utils";
 export function TodayGroups({
   day,
   mode,
-  filter,
   tasks,
   habits,
   habitMarks,
@@ -42,12 +40,10 @@ export function TodayGroups({
   onHabitMinus,
   onHabitMark,
   onNewTask,
-  onNewHabit,
   onDrop,
 }: {
   day: Day;
   mode: GroupMode;
-  filter: "all" | "tasks" | "habits" | "notes";
   tasks: BoardTask[];
   habits: BoardHabit[];
   habitMarks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
@@ -62,19 +58,13 @@ export function TodayGroups({
   onHabitMinus: (habit: BoardHabit, step: number) => void;
   onHabitMark: (habit: BoardHabit) => void;
   onNewTask: (add: BoardGroupAdd) => void;
-  onNewHabit: (add: BoardGroupAdd) => void;
   onDrop: (result: TaskDropResult) => void;
 }) {
-  const showTasks = filter !== "habits";
-  const showHabits = filter !== "tasks";
-  const habitOnly = filter === "habits";
   const [closed, setClosed] = useState<Partial<Record<string, boolean>>>({});
   const boxRef = useRef<HTMLDivElement>(null);
 
-  const dayTasks = showTasks ? tasksForDay(tasks, projects, day) : [];
-  const dayHabits = showHabits ? habits : [];
-  const items: BoardItem[] = [...dayTasks, ...dayHabits];
-  const groups = prepareGroups(mode, items, day, spheres, projects, habitOnly, habitMarks);
+  const items: BoardItem[] = [...tasksForDay(tasks, projects, day), ...habits];
+  const groups = prepareGroups(mode, items, day, spheres, projects, habitMarks);
 
   const sphereOf = (id: string) => spheres.find((s) => s.id === id && !s.deletedAt && !s.archived);
 
@@ -87,17 +77,6 @@ export function TodayGroups({
 
   useTaskDrag({ boxRef, enabled: dragEnabled, onDrop: handleDrop });
 
-  if (!groups.length && habitOnly) {
-    return (
-      <div data-slot="parts" data-mode={mode}>
-        <div data-slot="part">
-          <p data-slot="nowhint">No habits scheduled for this day</p>
-          <AddButton onClick={() => onNewHabit({ part: "any" })}>Add habit</AddButton>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div ref={boxRef} data-slot="parts" data-mode={mode}>
       {groups.map((g) => {
@@ -105,8 +84,6 @@ export function TodayGroups({
         const doneTotal = g.items.filter((t) => itemDoneForCount(t, day, habitMarks)).length;
         const isClosed = !!closed[g.key];
         const canCollapse = !!g.chev;
-        const addLabel = habitOnly ? `Add habit to “${g.title}”` : `Add to “${g.title}”`;
-        const onAdd = () => (habitOnly ? onNewHabit(g.add) : onNewTask(g.add));
 
         return (
           <div
@@ -141,7 +118,12 @@ export function TodayGroups({
                 </>
               )}
               {/* Add only via this "+" button (#145): Round M 40 px, matching the guide */}
-              <Round size="m" data-slot="part-new" aria-label={addLabel} onClick={onAdd}>
+              <Round
+                size="m"
+                data-slot="part-new"
+                aria-label={`Add to “${g.title}”`}
+                onClick={() => onNewTask(g.add)}
+              >
                 <Icon name="plus" size={18} stroke={2} />
               </Round>
             </div>
@@ -186,9 +168,7 @@ export function TodayGroups({
                   })}
                 </div>
                 {g.key === "now" && !g.items.length ? (
-                  <p data-slot="nowhint">
-                    Drag 1–3 {habitOnly ? "habits" : "tasks"} here from “Later”
-                  </p>
+                  <p data-slot="nowhint">Drag 1–3 tasks here from “Later”</p>
                 ) : null}
               </>
             ) : null}

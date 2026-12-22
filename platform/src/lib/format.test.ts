@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { dayLabel, dayLabelLong, daysLeft, fmtMin, fmtNum, fmtTime, plural } from "./format";
+import {
+  dayDateLine,
+  dayLabel,
+  dayLabelLong,
+  daysLeft,
+  fmtMin,
+  fmtNum,
+  fmtTime,
+  dayTitle,
+  plural,
+} from "./format";
 
 // Expected values captured from the prototype functions for identical inputs.
 describe("labels match prototype", () => {
@@ -43,6 +53,14 @@ describe("labels match prototype", () => {
     expect(dayLabel("2026-12-06", "2026-12-06")).toBe("December 6");
     expect(dayLabel("2027-03-01", "2026-12-06")).toBe("March 1, 2027");
   });
+  test("Today header: title and date line", () => {
+    expect(dayDateLine("2026-12-19")).toBe("Sat, 19 Dec");
+    expect(dayTitle("2026-12-19", "2026-12-19")).toBe("Today");
+    expect(dayTitle("2026-12-18", "2026-12-19")).toBe("Yesterday");
+    expect(dayTitle("2027-01-01", "2026-12-31")).toBe("Tomorrow");
+    expect(dayTitle("2026-12-22", "2026-12-19")).toBe("Tuesday");
+  });
+
   test("dayLabelLong", () => {
     expect(dayLabelLong("2026-12-06")).toBe("Sunday, December 6");
   });
