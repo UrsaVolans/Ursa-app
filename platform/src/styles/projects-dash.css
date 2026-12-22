@@ -2,7 +2,7 @@
    No tiles: text lies on the sky and the water. The sheet clip is dash-box in summary.css. */
 
 /* ── Head: large title, view switch without plates ── */
-[data-slot="sky"] [data-slot="top"][data-hero] [data-slot="round"] {
+[data-slot="sky"]:has([data-slot="years"]) [data-slot="top"][data-hero] [data-slot="round"] {
   width: var(--btn-m);
   height: var(--btn-m);
   background: none;
@@ -13,7 +13,9 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-[data-slot="sky"] [data-slot="top"][data-hero] [data-slot="round"][aria-pressed="true"] {
+[data-slot="sky"]:has([data-slot="years"])
+  [data-slot="top"][data-hero]
+  [data-slot="round"][aria-pressed="true"] {
   color: var(--frost-on-sky-ink);
   opacity: 1;
 }
@@ -208,6 +210,7 @@ button[data-slot="pd-row"] h3 {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--sp-7);
+  padding-top: var(--sp-7);
 }
 :root:not([data-skin="atlas"]) [data-slot="projects-dash"]::before {
   content: "";

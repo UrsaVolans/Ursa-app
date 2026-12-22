@@ -149,7 +149,7 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 Exact values are defined once in `platform/src/styles/tokens.css` (and checked by `tokens.test.ts`):
 
 - **Text & strokes:** `--ink`, `--ink2`, `--ink3`, `--ink4`, `--line`, `--sel-ink`, `--sel-ink-muted`.
-- **Surfaces & elevation:** `--bg`, `--card`, `--edge`, `--note`, `--soft`, `--chip`, `--gray-soft`, `--field-edge`, `--field-focus`, `--sel`, `--sel-strong`, `--seg-on`, `--sheet-task-*`, plus shadow tokens (`--sh`, `--sh-lift`, `--pop-sh`, `--drag-sh`).
+- **Surfaces & elevation:** `--bg`, `--card`, `--edge`, `--note`, `--soft`, `--chip`, `--gray-soft`, `--field-edge`, `--field-focus`, `--sel`, `--sel-strong`, `--seg-on`, `--seg-ink`, `--seg-sh`, `--chip-on-*`, `--sheet-task-*`, plus shadow tokens (`--sh`, `--sh-lift`, `--pop-sh`, `--drag-sh`).
 - **Semantic accents & statuses:** `--accent`, `--warn`, `--danger`, `--danger-soft`, `--danger-fill`, `--late`, `--st-done*`, `--st-frozen*`, `--st-cancelled*`, `--st-closed*`.
 - **Data colors (`--sphere-1` … `--sphere-10`):** synced with `platform/src/lib/spheres.ts`. A sphere, project, or habit's own color is **data** from the database, not styling, so it may be passed via `style={{ color: sphere.color }}` or `--glow-c`.
 

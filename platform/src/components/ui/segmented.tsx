@@ -60,7 +60,7 @@ export function Segmented<T extends string>({
           title={o.title}
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className="relative flex h-btn-m flex-1 items-center justify-center gap-sp-3 rounded-pill text-ui text-ink2 aria-pressed:bg-seg-on aria-pressed:font-bold aria-pressed:text-sel-ink aria-pressed:shadow-card"
+          className="relative flex h-btn-m flex-1 items-center justify-center gap-sp-3 rounded-pill text-ui text-ink2 aria-pressed:bg-seg-on aria-pressed:font-semibold aria-pressed:text-seg-ink aria-pressed:shadow-card"
         >
           {o.label}
         </button>

@@ -94,7 +94,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ### 3.3 Day strip and Calendar (`Week | Month`)
 
-- **Day strip:** day circles with dynamic traveling underline and soft selection pulse; `↶` in the header returns to today.
+- **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse; `↶` in the header returns to today.
 - **Photo of the day & dots:** circles display the photo of the day (under a subtle dark veil) and a dot for future days with tasks/events. Any photo badge sits cleanly at the outer bottom-right corner without overlapping the day number. Mood is not drawn on strip circles ("too many dots").
 - **Calendar (`Week | Month`):** opens from the date line in the header (main screen slides right, calendar slides in). A quiet segmented switch at the top will toggle between:
   - **Month view (live):** vertical feed of Monday-first months sharing the same `DayCircle` component as the strip.
@@ -183,7 +183,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 ### 6.2 Menu & Life Modules
 
 - **Menu canvas:** tiles float directly over the sky background with **no outer `[data-slot="panel"]` sheet** (avoiding surface-on-surface stacking). Active sections use crisp elevated tiles; upcoming (`soon`) placeholders use quieter recessed tiles with a thin dashed border and no shadow, styled via tokens in [design-system.md](design-system.md).
-- **Header:** section title `Menu` plus a reserved slot for **Global Search** (planned).
+- **Header:** large light display title `Menu` matching the other main sections, plus the round Settings gear button and a reserved slot for **Global Search** (planned).
 - **Grouped module catalog:**
 
 | Group | Module | Status | Core behavior |

@@ -78,7 +78,12 @@
   --sel-strong: rgba(246, 251, 255, 0.94);
   --sel-ink: #223854;
   --sel-ink-muted: rgba(34, 56, 84, 0.68);
-  --seg-on: rgba(246, 251, 255, 0.94);
+  --seg-on: rgba(238, 248, 255, 0.24);
+  --seg-ink: var(--ink);
+  --seg-sh: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 8px rgba(10, 22, 42, 0.18);
+  --chip-on-bg: rgba(156, 238, 226, 0.16);
+  --chip-on-edge: rgba(156, 238, 226, 0.58);
+  --chip-on-ink: var(--ink);
   --sw-on: var(--accent);
   --sh: 0 8px 24px rgba(10, 22, 42, 0.24);
   --sh-lift: 0 4px 12px rgba(10, 22, 42, 0.2);
@@ -314,6 +319,12 @@
     var(--frost-specular-inset);
   /* Day-summary tiles over the dawn (#555): smoky twilight glass keeps light text readable */
   --frost-tile-fill-today: linear-gradient(160deg, rgba(48, 72, 106, 0.62), rgba(42, 64, 96, 0.72));
+  --frost-tile-rim: linear-gradient(
+    155deg,
+    rgba(246, 252, 255, 0.3),
+    rgba(232, 246, 255, 0.06) 45%,
+    rgba(246, 252, 255, 0.14)
+  );
   --frost-tile-soon: rgba(238, 248, 255, 0.06);
   --frost-tile-soon-edge: rgba(238, 248, 255, 0.2);
 
@@ -327,7 +338,9 @@
       rgba(40, 58, 86, 0.78) 100%
     );
   --frost-panel-blur: blur(20px) saturate(1.12);
-  --frost-panel-blur-today: blur(2.5px) saturate(1.12);
+  --frost-panel-blur-today: blur(14px) saturate(1.14);
+  --part-box-edge: transparent;
+  --stat-card-edge: transparent;
   --frost-panel-top-edge: rgba(246, 252, 255, 0.24);
   --frost-panel-edge: rgba(246, 252, 255, 0.16);
   --frost-panel-sh:
@@ -444,12 +457,19 @@
   --pfocus-r: var(--r-s);
   --pfocus-bg: rgba(238, 248, 255, 0.11);
   --pfocus-border: none;
-  --pfocus-plate-bg: rgba(238, 248, 255, 0.14);
+  --pfocus-plate-bg: rgba(210, 232, 250, 0.18);
   --pfocus-badge-bg: rgba(16, 30, 50, 0.48);
   --pfocus-badge-line: transparent;
   --pfocus-badge-ink: var(--white);
   --prow-icon: 38px;
-  --prow-icon-r: var(--r-s);
+  --prow-icon-r: var(--r-pill);
+  --pjcover-frosted-bg: linear-gradient(
+    150deg,
+    rgba(226, 242, 255, 0.2),
+    rgba(164, 198, 228, 0.1) 52%,
+    rgba(44, 68, 102, 0.28)
+  );
+  --milestone-h: var(--sp-3);
   --pring-fs: 8px;
   --pring-stroke: 4.5;
   --pcover-h: 120px;
@@ -590,7 +610,7 @@
      the open summary fills the screen from there down to the handle --sph-lip above the bottom bar */
   --sph-head: 98px;
   --sph-lip: 42px;
-  --sph-hairline-h: 3px;
+  --sph-hairline-h: 2px;
   --sph-veil: linear-gradient(
     rgba(32, 50, 76, 0.18),
     rgba(32, 50, 76, 0.46) 58%,
@@ -605,7 +625,7 @@
   --veil-opacity: 0.1;
   --veil-inner-opacity: 0.18;
   --veil-line: rgba(244, 251, 255, 0.62);
-  --veil-disc: rgba(232, 246, 255, 0.04);
+  --veil-disc: rgba(220, 240, 255, 0.08);
   --veil-fill-1: rgba(232, 248, 255, 0.28);
   --veil-fill-2: rgba(156, 238, 226, 0.2);
   --veil-fill-3: rgba(184, 216, 248, 0.08);
@@ -708,6 +728,11 @@
   --sel-ink: #162235;
   --sel-ink-muted: rgba(22, 34, 53, 0.72);
   --seg-on: #f2cd8c;
+  --seg-ink: #162235;
+  --seg-sh: var(--sh);
+  --chip-on-bg: var(--sel);
+  --chip-on-edge: var(--sel);
+  --chip-on-ink: var(--sel-ink);
   --sw-on: #f2cd8c;
   --sh: 0 4px 14px rgba(2, 10, 20, 0.42);
   --sh-lift: 0 3px 10px rgba(2, 10, 20, 0.36);
@@ -733,6 +758,9 @@
   --pfocus-badge-line: var(--quiet-line);
   --pfocus-badge-ink: var(--accent);
   --prow-icon-r: var(--r-xs);
+  --milestone-h: var(--chk);
+  --part-box-edge: var(--frost-ctrl-edge);
+  --stat-card-edge: var(--edge);
 
   /* Deep ink-navy sky (no photo sky, zero backdrop-blur cost) */
   --frost-sky-tint: #101b2b;
@@ -773,6 +801,7 @@
   /* Tier 2 — Engraved folio tiles */
   --frost-tile-fill: linear-gradient(160deg, rgba(26, 44, 61, 0.94), rgba(18, 33, 48, 0.96));
   --frost-tile-blur: none;
+  --frost-tile-rim: var(--frost-rim);
   --frost-tile-sh: 0 4px 14px rgba(2, 10, 20, 0.42), inset 0 2px 5px rgba(5, 12, 22, 0.42);
   --frost-tile-soon: rgba(18, 33, 48, 0.65);
   --frost-tile-soon-edge: rgba(230, 203, 153, 0.24);

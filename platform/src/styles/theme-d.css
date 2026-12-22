@@ -303,7 +303,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: var(--frost-rim);
+  background: var(--frost-tile-rim);
   -webkit-mask: var(--frost-rim-mask);
   -webkit-mask-composite: xor;
   mask: var(--frost-rim-mask);
@@ -433,7 +433,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   padding: var(--sp-5) var(--sp-2) var(--sp-3);
   border-radius: var(--r);
   background: var(--frost-ctrl-fill);
-  border: 1px solid var(--frost-ctrl-edge);
+  border: 1px solid var(--part-box-edge);
   box-shadow: var(--frost-specular-inset);
 }
 [data-slot="part"][data-boxed] [data-slot="parthead"] {
@@ -475,8 +475,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 }
 :is([data-slot="panel"], [data-panel]) [data-slot="segmented"] [aria-pressed="true"] {
   background: var(--seg-on);
-  color: var(--sel-ink);
-  box-shadow: var(--sh);
+  color: var(--seg-ink);
+  box-shadow: var(--seg-sh);
 }
 :is([data-slot="panel"], [data-panel]) [data-slot="hminus"] i {
   background: var(--frost-ctrl-fill);
@@ -671,8 +671,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   border: 1px solid var(--frost-ctrl-edge);
 }
 [data-slot="timer-btn"][data-kind="complete"] {
-  background: var(--seg-on);
-  border-color: var(--seg-on);
+  background: var(--sel-strong);
+  border-color: var(--sel-strong);
   color: var(--sel-ink);
   box-shadow: var(--sh);
 }
@@ -710,8 +710,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 }
 [data-slot="sheet"] [data-slot="segmented"] [aria-pressed="true"] {
   background: var(--seg-on);
-  color: var(--sel-ink);
-  box-shadow: var(--sh);
+  color: var(--seg-ink);
+  box-shadow: var(--seg-sh);
 }
 
 /* Sign-in and OAuth consent card over the calmed night sky */

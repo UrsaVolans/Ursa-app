@@ -109,7 +109,7 @@ export function MilestoneBar({
                 data-milestone-tick={milestone.id}
                 aria-pressed={!!milestone.achieved}
                 aria-label={`${milestone.title}${milestone.achieved ? " — achieved" : ""}`}
-                className="h-chk min-w-0 flex-1 rounded-xs border border-line bg-transparent transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--milestone-color)]"
+                className="min-w-0 flex-1 rounded-xs border border-line bg-transparent transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--milestone-color)]"
                 style={{ "--milestone-color": sphereColor } as CSSProperties}
                 onClick={() =>
                   setSelectedId((current) => (current === milestone.id ? null : milestone.id))

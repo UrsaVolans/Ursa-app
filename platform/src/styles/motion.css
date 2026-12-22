@@ -10,7 +10,7 @@
   left: 0;
   border-radius: var(--r-pill);
   background: var(--seg-on);
-  box-shadow: var(--sh);
+  box-shadow: var(--seg-sh);
   transition:
     transform 0.34s var(--spring),
     width 0.34s var(--spring);
