@@ -163,6 +163,19 @@ test("tap month: screen slides right, calendar opens on today's month without a 
   expect(await page.locator('[data-slot="cal"] h1').textContent()).toBe(now.slice(0, 4));
   // Off-screen Today does not widen the page: cannot pan horizontally (#339)
   expect(await overflowReport()).toBe("");
+  // The app wrapper holds the width by itself, without the clip on html / body (#554)
+  const rootClip = (value: string) =>
+    page.evaluate((v) => {
+      for (const el of [document.documentElement, document.body]) el.style.overflowX = v;
+      // WebKit keeps the old page width until something is laid out again
+      const app = document.querySelector<HTMLElement>('[data-slot="app"]')!;
+      app.style.display = "none";
+      void app.offsetWidth;
+      app.style.display = "";
+    }, value);
+  await rootClip("visible");
+  expect(await overflowReport()).toBe("");
+  await rootClip("");
 
   // Today is highlighted like in the day strip: dark circle and selected underline
   const todayCircle = calDay(now);
