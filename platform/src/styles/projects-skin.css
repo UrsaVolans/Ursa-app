@@ -64,7 +64,7 @@
 
 /* Wave 1 project list (#567): Celestial Atlas serif titles and engraved plates */
 [data-skin="atlas"] [data-slot="pfocus-plate"] {
-  background: color-mix(in srgb, var(--p-c) 10%, var(--pfocus-plate-bg));
+  background: color-mix(in srgb, var(--p-c) 5%, var(--pfocus-plate-bg));
   color: var(--accent);
 }
 [data-skin="atlas"] :is([data-slot="pfocus-title"], [data-slot="prow-title"]) {
@@ -77,7 +77,7 @@
   color: color-mix(in srgb, var(--p-c) 50%, var(--ink));
 }
 
-/* Wave 1 Frosted Light project detail (#577): calm frosted no-cover header and sleek mint stage bar */
+/* Wave 1 project detail (#577, #579): themed no-cover header, sleek stage bar, and Atlas folio geometry */
 :root:not([data-skin="atlas"]) [data-slot="pjcover"].nocover {
   background-image: var(--pjcover-frosted-bg) !important;
   border: 1px solid var(--frost-ctrl-edge);
@@ -88,13 +88,34 @@
   background: var(--frost-ctrl-fill);
   color: var(--ink);
 }
-:root:not([data-skin="atlas"]) [data-slot="milestone-tick"] {
+[data-skin="atlas"] [data-slot="pjcover"] {
+  border-radius: var(--r-xs);
+}
+[data-skin="atlas"] [data-slot="pjcover"].nocover {
+  background-image: var(--pjcover-atlas-bg) !important;
+  border: 1px solid var(--edge);
+  box-shadow: var(--sh);
+  color: var(--accent);
+}
+[data-skin="atlas"] [data-slot="pjcover"].nocover .ppill {
+  background: var(--quiet-bg);
+  border: 1px solid var(--quiet-line);
+  color: var(--accent);
+}
+[data-skin="atlas"] [data-slot="pjmeta"] h2 {
+  font-family: var(--font-display);
+  font-weight: var(--title-weight);
+}
+[data-skin="atlas"] [data-slot="pjstats"] div {
+  border-radius: var(--r-xs);
+}
+[data-slot="milestone-tick"] {
   height: var(--milestone-h);
   border-color: transparent;
   border-radius: var(--r-pill);
   background: var(--frost-track);
 }
-:root:not([data-skin="atlas"]) [data-slot="milestone-tick"][aria-pressed="true"] {
+[data-slot="milestone-tick"][aria-pressed="true"] {
   background: var(--accent);
   box-shadow: var(--gauge-glow);
 }
