@@ -189,6 +189,7 @@ test("sphere vision: Add vision → sheet → text on screen", async () => {
     .locator("[data-sphere-card]")
     .filter({ hasText: copy.seed.spheres.finance })
     .locator("button")
+    .first()
     .click();
   await page.waitForURL(/\/spheres\/[^/]+$/);
   const screen = page.locator("[data-sphere-screen]");

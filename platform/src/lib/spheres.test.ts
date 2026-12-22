@@ -4,6 +4,7 @@ import {
   SPHERE_COLORS,
   liveSpheres,
   nextSphereColor,
+  sphereContextLine,
   sphereNeighbors,
   sphereProjects,
 } from "./spheres";
@@ -79,5 +80,36 @@ describe("sphereProjects (#5)", () => {
   test("no spheres and empty project list return empty", () => {
     expect(sphereProjects(projects, "s3")).toEqual([]);
     expect(sphereProjects(undefined, "s1")).toEqual([]);
+  });
+});
+
+describe("sphereContextLine (#546)", () => {
+  const projects = [
+    { id: "p3", title: "Third", status: "active", order: 3, sphereIds: ["s1"] },
+    { id: "p1", title: "First", status: "active", order: 1, sphereIds: ["s1"] },
+    { id: "p2", title: "Second", status: "active", order: 2, sphereIds: ["s1"] },
+    { id: "pf", title: "Frozen", status: "frozen", order: 0, sphereIds: ["s1"] },
+    {
+      id: "pd",
+      title: "Deleted",
+      status: "active",
+      order: 0,
+      deletedAt: new Date(),
+      sphereIds: ["s1"],
+    },
+  ];
+
+  test("prefers trimmed includes over active projects", () => {
+    expect(sphereContextLine({ id: "s1", includes: "  body, sleep, movement  " }, projects)).toBe(
+      "body, sleep, movement",
+    );
+  });
+
+  test("falls back to up to two active projects in order when includes is empty", () => {
+    expect(sphereContextLine({ id: "s1", includes: "   " }, projects)).toBe("First · Second");
+  });
+
+  test("returns empty string when neither includes nor active projects exist", () => {
+    expect(sphereContextLine({ id: "s2", includes: "" }, projects)).toBe("");
   });
 });

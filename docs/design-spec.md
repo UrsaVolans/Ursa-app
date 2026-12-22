@@ -147,7 +147,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ## 5. Spheres
 
-- **List:** sphere icon, sphere title, period totals (`time · done tasks · habits`), and a quiet right chevron (`›`). Reorder by long press. No percentage progress rings, overall balance score, or priority filters.
+- **List:** top meta line (`N active spheres` · `Personal context`), then rows with sphere icon, sphere title, personal context (`spheres.includes`, or up to two active projects when empty, or omitted when neither exists), and a quiet `···` row menu (Edit / Open). Reorder by long press. No period counts, percentage progress rings, overall balance score, or priority filters.
   - **Celestial Atlas:** icon sits in an engraved relief seal (sphere-color rim), names use the serif display font, and full-width hairlines divide rows.
   - **Frosted Light:** icon has no box; it glows inside a soft mist halo of the sphere color, and dividers fade at the ends.
 - **Sphere screen:** colored halo, glowing icon, title, `‹ ›` arrows to neighboring spheres, "what it includes", vision, activity chart (`Week / Month / Year` with circular heat map), and the sphere's projects by year.

@@ -67,6 +67,36 @@ export function sphereProjects<T extends { sphereIds?: string[] | null }>(
   return (projects ?? []).filter((p) => (p.sphereIds ?? []).includes(sphereId));
 }
 
+export type SphereContextProject = {
+  id: string;
+  title: string;
+  status?: string | null;
+  order?: number | null;
+  deletedAt?: Date | null;
+  sphereIds?: string[] | null;
+};
+
+/** Second line of a sphere row (#546): personal context (`includes`), or up to two active projects, or empty. */
+export function sphereContextLine(
+  sphere: { id: string; includes?: string | null },
+  projects: readonly SphereContextProject[] | undefined,
+): string {
+  const inc = sphere.includes?.trim();
+  if (inc) return inc;
+  const active = (projects ?? [])
+    .filter(
+      (p) =>
+        !p.deletedAt &&
+        (!p.status || p.status === "active") &&
+        (p.sphereIds ?? []).includes(sphere.id) &&
+        p.title.trim().length > 0,
+    )
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .slice(0, 2)
+    .map((p) => p.title.trim());
+  return active.join(" · ");
+}
+
 /** Next unused color from palette, matching nextColor() in prototype. */
 export function nextSphereColor(list: LiveSphere[]): string {
   const used = new Set(liveSpheres(list).map((s) => s.color));

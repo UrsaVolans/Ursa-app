@@ -88,7 +88,11 @@ test("a month shows one mark per day; the handle brings the list back", async ()
   await page.waitForFunction(
     () => document.querySelector('[data-slot="dash-box"]')!.getBoundingClientRect().height < 1,
   );
-  expect(await page.locator('[data-slot="sphere-chevron"]').count()).toBeGreaterThan(0);
+  expect(await page.locator('[data-slot="sphere-more"]').count()).toBeGreaterThan(0);
+  expect(await page.locator('[data-slot="slist-meta"]').count()).toBe(1);
+  expect(await page.locator('[data-slot="sphere-context"]').first().textContent()).not.toContain(
+    "0m ·",
+  );
   expect(errors).toEqual([]);
 }, 30_000);
 
