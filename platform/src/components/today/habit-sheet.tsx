@@ -699,10 +699,7 @@ function HabitSheetBody({
                     data-slot="chip"
                     aria-label={`Project: ${projectTitle}`}
                     aria-pressed={!!selectedProject}
-                    className={cn(
-                      "flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold",
-                      selectedProject && "bg-sel text-sel-ink",
-                    )}
+                    className="flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
                   >
                     <Icon name="navProjects" size={18} />
                     <span className="truncate">{projectTitle}</span>
