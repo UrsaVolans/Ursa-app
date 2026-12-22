@@ -1,9 +1,8 @@
-// Habit heat map (11.4): GitHub-style year grid (53 weeks × 7 days) and swipeable month cards;
-// tapping a cell in the month grid toggles or logs check-ins retroactively.
-import { useLayoutEffect, useMemo, useRef } from "react";
+// Unified circular orb heat maps (#463): Week (7 tactile orbs + summary), Month (circular
+// calendar grid with SVG progress rings), and Year (circular micro-orb dot-matrix).
+// Tapping any scheduled past/today orb in Week or Month toggles or logs check-ins retroactively.
+import { type CSSProperties, useLayoutEffect, useMemo, useRef } from "react";
 import { Icon } from "~/components/icons/icon";
-import { Card } from "~/components/ui/card";
-import { Round } from "~/components/ui/button";
 import { type Day, addDays, monthOf, weekday } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT, dayLabel } from "~/lib/format";
 import {
@@ -13,6 +12,9 @@ import {
   habitCellDone,
   habitCellMap,
   habitCount,
+  habitOrbLight,
+  habitWeekDays,
+  habitWeekSummary,
   heatPercent,
   heatYearWeeks,
   monthDays,
@@ -22,12 +24,129 @@ type Marks = ReadonlyMap<string, HabitMarkRecord>;
 
 const OFF: HabitCell = { state: "off", share: 0 };
 
+// SVG ring geometry for partial progress on circular day orbs (r = 16 in 36×36 viewBox)
+const RING_R = 16;
+const RING_CIRC = 2 * Math.PI * RING_R;
+
 /** Cell fill using habit color (--hc on map) scaled by --hf opacity. */
-const fillStyle = (c: HabitCell) => ({ ["--hf" as string]: `${heatPercent(c)}%` });
+const fillStyle = (c: HabitCell): CSSProperties => ({ ["--hf" as string]: `${heatPercent(c)}%` });
 
 const monthShort = (month: string) => MONTHS[Number(month.slice(5)) - 1]!.slice(0, 3).toLowerCase();
 
-/** Year grid: columns are Monday-first weeks ending with current week; future days omitted. */
+/** Circular day orb shared by Week and Month views (#463):
+ * full completion = luminous orb, partial = SVG progress ring, off-schedule = quiet miniature dot. */
+function DayOrb({
+  slot,
+  habit,
+  day,
+  cell,
+  marks,
+  todayDay,
+  lightOrb,
+  onTap,
+}: {
+  slot: "hw-cell" | "hm-cell";
+  habit: HabitRecord;
+  day: Day;
+  cell: HabitCell;
+  marks: Marks;
+  todayDay: Day;
+  lightOrb: boolean;
+  onTap?: (day: Day) => void;
+}) {
+  const done = habitCellDone(cell);
+  const partial = cell.state === "fill" && cell.share > 0 && cell.share < 1;
+  const canTap = !!onTap && (cell.state === "fill" || cell.state === "slip");
+  const dashOffset = partial ? RING_CIRC * (1 - cell.share) : RING_CIRC;
+
+  return (
+    <button
+      type="button"
+      data-slot={slot}
+      data-day={day}
+      data-state={cell.state}
+      data-done={done || undefined}
+      data-partial={partial || undefined}
+      data-light-orb={done && lightOrb ? "" : undefined}
+      data-today={day === todayDay || undefined}
+      disabled={!canTap}
+      aria-label={cellLabel(habit, day, cell, marks, todayDay)}
+      style={fillStyle(cell)}
+      onClick={() => onTap?.(day)}
+    >
+      {partial ? (
+        <svg data-slot="orb-ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle data-ring="track" cx="18" cy="18" r={RING_R} />
+          <circle
+            data-ring="arc"
+            cx="18"
+            cy="18"
+            r={RING_R}
+            strokeDasharray={RING_CIRC.toFixed(2)}
+            strokeDashoffset={dashOffset.toFixed(2)}
+            transform="rotate(-90 18 18)"
+          />
+        </svg>
+      ) : null}
+      {cell.state === "off" ? (
+        <i data-slot="orb-off" aria-hidden="true" />
+      ) : (
+        <span data-slot="orb-num">{Number(day.slice(8))}</span>
+      )}
+    </button>
+  );
+}
+
+/** Week view (#463): 7 tactile circular day orbs (Mon–Sun) plus a compact summary/average line. */
+export function HeatWeek({
+  habit,
+  marks,
+  todayDay,
+  onTap,
+}: {
+  habit: HabitRecord;
+  marks: Marks;
+  todayDay: Day;
+  onTap?: (day: Day) => void;
+}) {
+  const days = useMemo(() => habitWeekDays(todayDay), [todayDay]);
+  const cells = useMemo(
+    () => habitCellMap(habit, days, marks, todayDay),
+    [habit, days, marks, todayDay],
+  );
+  const summary = useMemo(() => habitWeekSummary(habit, marks, todayDay), [habit, marks, todayDay]);
+  const lightOrb = habitOrbLight(habit.color);
+
+  return (
+    <div data-slot="hweek-map" role="region" aria-label="Marks for the week">
+      <div data-slot="hw-grid">
+        {days.map((d, i) => {
+          const c = cells.get(d) ?? OFF;
+          return (
+            <div key={d} data-slot="hw-col">
+              <span data-slot="hw-wd" aria-hidden="true">
+                {WEEKDAYS_SHORT[i]![0]}
+              </span>
+              <DayOrb
+                slot="hw-cell"
+                habit={habit}
+                day={d}
+                cell={c}
+                marks={marks}
+                todayDay={todayDay}
+                lightOrb={lightOrb}
+                onTap={onTap}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <p data-slot="hw-summary">{summary}</p>
+    </div>
+  );
+}
+
+/** Year view (#463): circular micro-orb dot-matrix (53 Monday-first weeks × 7 days). */
 export function HeatYear({
   habit,
   marks,
@@ -44,17 +163,17 @@ export function HeatYear({
   }, [habit, weeks, marks, todayDay]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Matching GitHub: open scrolled to today's week on the right
+  // Open scrolled to today's week on the right
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollLeft = el.scrollWidth;
   }, []);
 
   return (
-    <Card data-slot="hyear" className="px-sp-7 py-sp-6">
+    <div data-slot="hyear">
       <div data-slot="hy-wd" aria-hidden="true">
         {WEEKDAYS_SHORT.map((n, i) => (
-          <span key={n}>{i % 2 === 0 && i < 6 ? n : ""}</span>
+          <span key={n}>{i % 2 === 0 && i < 6 ? n[0] : ""}</span>
         ))}
       </div>
       <div ref={scrollRef} data-slot="hy-scroll" role="img" aria-label="Marks for the year">
@@ -87,11 +206,11 @@ export function HeatYear({
           )}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
-/** Month carousel: one slide per month using scroll-snap, opening on current month. */
+/** Month carousel (#463): circular calendar orbs directly on the glass panel, opening on current month. */
 export function HeatMonths({
   habit,
   marks,
@@ -111,6 +230,7 @@ export function HeatMonths({
     () => habitCellMap(habit, months.flatMap(monthDays), marks, todayDay),
     [habit, months, marks, todayDay],
   );
+  const lightOrb = habitOrbLight(habit.color);
   // Initialize scroll offset to current month on mount only, then let user swipe freely
   const openAt = useRef(Math.max(0, months.indexOf(monthOf(todayDay))));
   useLayoutEffect(() => {
@@ -124,7 +244,7 @@ export function HeatMonths({
   };
 
   return (
-    <Card data-slot="hmonths" className="overflow-hidden p-0">
+    <div data-slot="hmonths">
       <div ref={scrollRef} data-slot="hm-scroll">
         {months.map((m, i) => {
           const days = monthDays(m);
@@ -132,27 +252,29 @@ export function HeatMonths({
           return (
             <section key={m} data-slot="hm-month" data-month={m} aria-label={monthTitle(m)}>
               <div data-slot="hm-head">
-                <Round
-                  size="m"
+                <button
+                  type="button"
+                  data-slot="hm-nav"
                   aria-label="Previous month"
                   disabled={i === 0}
                   onClick={() => flip(-1)}
                 >
-                  <Icon name="back" size={18} stroke={2} />
-                </Round>
+                  <Icon name="back" size={16} stroke={2} />
+                </button>
                 <h3>{monthTitle(m)}</h3>
-                <Round
-                  size="m"
+                <button
+                  type="button"
+                  data-slot="hm-nav"
                   aria-label="Next month"
                   disabled={i === months.length - 1}
                   onClick={() => flip(1)}
                 >
-                  <Icon name="back" size={18} stroke={2} className="rotate-180" />
-                </Round>
+                  <Icon name="back" size={16} stroke={2} className="rotate-180" />
+                </button>
               </div>
               <div data-slot="hm-wd" aria-hidden="true">
                 {WEEKDAYS_SHORT.map((n) => (
-                  <span key={n}>{n}</span>
+                  <span key={n}>{n[0]}</span>
                 ))}
               </div>
               <div data-slot="hm-grid">
@@ -161,23 +283,18 @@ export function HeatMonths({
                 ))}
                 {days.map((d) => {
                   const c = cells.get(d) ?? OFF;
-                  const canTap = !!onTap && (c.state === "fill" || c.state === "slip");
                   return (
-                    <button
+                    <DayOrb
                       key={d}
-                      type="button"
-                      data-slot="hm-cell"
-                      data-day={d}
-                      data-state={c.state}
-                      data-done={habitCellDone(c) || undefined}
-                      data-today={d === todayDay || undefined}
-                      disabled={!canTap}
-                      aria-label={cellLabel(habit, d, c, marks, todayDay)}
-                      style={fillStyle(c)}
-                      onClick={() => onTap?.(d)}
-                    >
-                      {Number(d.slice(8))}
-                    </button>
+                      slot="hm-cell"
+                      habit={habit}
+                      day={d}
+                      cell={c}
+                      marks={marks}
+                      todayDay={todayDay}
+                      lightOrb={lightOrb}
+                      onTap={onTap}
+                    />
                   );
                 })}
               </div>
@@ -185,7 +302,7 @@ export function HeatMonths({
           );
         })}
       </div>
-    </Card>
+    </div>
   );
 }
 

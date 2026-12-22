@@ -1,10 +1,10 @@
-// Heat-map view mode on habit page (11.4): "Год / Месяц / Оба" (Year / Month / Both). Choice persists
-// in localStorage like grouping mode; defaults on server.
+// Heat-map view mode on habit page (11.4, #463): "Week / Month / Year". Choice persists
+// in localStorage like grouping mode; defaults on server. Legacy "both" falls back to "month".
 
-export type HeatView = "year" | "month" | "both";
+export type HeatView = "week" | "month" | "year";
 
 export const HEAT_VIEW_KEY = "ursa.habit-heat-view";
-export const HEAT_VIEW_DEFAULT: HeatView = "both";
+export const HEAT_VIEW_DEFAULT: HeatView = "month";
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -18,7 +18,7 @@ function browserStore(): Store | null {
 }
 
 export function parseHeatView(raw: string | null | undefined): HeatView {
-  if (raw === "year" || raw === "month" || raw === "both") return raw;
+  if (raw === "week" || raw === "month" || raw === "year") return raw;
   return HEAT_VIEW_DEFAULT;
 }
 

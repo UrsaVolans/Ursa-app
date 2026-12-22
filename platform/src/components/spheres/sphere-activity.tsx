@@ -62,11 +62,12 @@ export function SphereActivity({ sphereId }: { sphereId: string }) {
 const dayTitle = (d: ActivityDay) =>
   `${dayLabelShort(d.day)}: ${d.minutes ? fmtMin(d.minutes) : "no minutes"}${d.active ? " · active day" : ""}`;
 
-/** Day flags for styles and tests: active, ahead. */
-const dayAttrs = (d: ActivityDay) => ({
+/** Day flags for styles and tests: active, ahead, today. */
+const dayAttrs = (d: ActivityDay, todayDay?: Day) => ({
   "data-day": d.day,
   "data-active": d.active ? "" : undefined,
   "data-future": d.future ? "" : undefined,
+  "data-today": todayDay && d.day === todayDay ? "" : undefined,
   title: dayTitle(d),
 });
 
@@ -148,7 +149,7 @@ function ActivityLine({
   );
 }
 
-/** GitHub-style heatmap: each column is a Monday-first week; a single week renders as one row. */
+/** Unified circular orb heat map (#463): 7 tactile week orbs, circular month grid, or year micro-orbs. */
 function ActivityMap({
   activity,
   period,
@@ -158,16 +159,26 @@ function ActivityMap({
   period: ActivityPeriod;
   label: string;
 }) {
+  const todayDay = today();
   // Leading empty cells before the first day so days align with their weekday rows
   const lead = period === "week" ? 0 : weekday(activity.from as Day);
   return (
-    <div data-slot="actmap" data-period={period} role="img" aria-label={label}>
-      {Array.from({ length: lead }, (_, i) => (
-        <i key={`lead-${i}`} aria-hidden="true" />
-      ))}
-      {activity.days.map((d) => (
-        <span key={d.day} {...dayAttrs(d)} />
-      ))}
+    <div data-slot="actmap-wrap" data-period={period}>
+      {period === "week" ? (
+        <div data-slot="actlabels" aria-hidden="true">
+          {WEEKDAYS_SHORT.map((w) => (
+            <span key={w}>{w[0]}</span>
+          ))}
+        </div>
+      ) : null}
+      <div data-slot="actmap" data-period={period} role="img" aria-label={label}>
+        {Array.from({ length: lead }, (_, i) => (
+          <i key={`lead-${i}`} aria-hidden="true" />
+        ))}
+        {activity.days.map((d) => (
+          <span key={d.day} {...dayAttrs(d, todayDay)} />
+        ))}
+      </div>
     </div>
   );
 }

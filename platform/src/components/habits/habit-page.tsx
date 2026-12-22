@@ -3,7 +3,7 @@
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
-import { HeatMonths, HeatYear } from "~/components/habits/habit-heatmap";
+import { HeatMonths, HeatWeek, HeatYear } from "~/components/habits/habit-heatmap";
 import { Icon } from "~/components/icons/icon";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
@@ -27,9 +27,9 @@ import { HEAT_VIEW_DEFAULT, type HeatView, readHeatView, writeHeatView } from "~
 import type { BoardHabit } from "~/lib/today-board";
 
 const VIEWS: { value: HeatView; label: string }[] = [
-  { value: "year", label: "Year" },
+  { value: "week", label: "Week" },
   { value: "month", label: "Month" },
-  { value: "both", label: "Both" },
+  { value: "year", label: "Year" },
 ];
 
 export function HabitPage({ habitId }: { habitId: string }) {
@@ -175,19 +175,21 @@ export function HabitPage({ habitId }: { habitId: string }) {
             <span>· {streakBest}</span>
           </div>
           <div data-slot="hpweek">
-            <small>This week</small>
+            <small>Week</small>
             <b>{periodText(stats.week)}</b>
           </div>
           <div data-slot="hpmonth">
-            <small>This month</small>
+            <small>Month</small>
             <b>{periodText(stats.month)}</b>
           </div>
         </div>
 
         <div data-slot="hpheat">
           <Segmented label="Heat map view" options={VIEWS} value={view} onChange={setView} />
-          {view !== "month" ? <HeatYear habit={habit} marks={marks} todayDay={nowDay} /> : null}
-          {view !== "year" ? (
+          {view === "week" ? (
+            <HeatWeek habit={habit} marks={marks} todayDay={nowDay} onTap={tapDay} />
+          ) : null}
+          {view === "month" ? (
             <HeatMonths
               habit={habit}
               marks={marks}
@@ -196,6 +198,7 @@ export function HabitPage({ habitId }: { habitId: string }) {
               onTap={tapDay}
             />
           ) : null}
+          {view === "year" ? <HeatYear habit={habit} marks={marks} todayDay={nowDay} /> : null}
         </div>
       </div>
 

@@ -500,7 +500,11 @@
   /* Task sheet & sphere screen */
   --hm-w: 52px;
   --sphere-chip-dot: 10px;
-  --act-gap: 1px;
+  --act-gap: 2px;
+  /* Unified circular heat maps (#463): year micro-orb, off-schedule dot, week orb */
+  --hy-orb: 9px;
+  --orb-off-dot: 6px;
+  --orb-week-max: 42px;
 
   /* Today sky artwork (#538): placement for both themes, tints for Frosted Light */
   --art-bear-top: 12px;

@@ -214,9 +214,9 @@ export const copy = {
       settingsButton: "Habit settings",
       heatmapViewGroup: "Heat map view",
       views: {
-        year: "Year",
+        week: "Week",
         month: "Month",
-        both: "Both",
+        year: "Year",
       },
       oneDayStreak: "1 day in a row",
       bestRecord: (n: number) => `· best ${n}`,

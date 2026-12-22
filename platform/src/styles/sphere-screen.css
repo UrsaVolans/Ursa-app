@@ -155,12 +155,19 @@
     text-align: center;
   }
 
-  /* Heat map: active day uses sphere color, others are grey, future days are outlined */
+  /* Unified circular orb heat map (#463): active orbs glow in sphere color, future days outlined */
+  [data-slot="actmap-wrap"] {
+    margin-top: var(--sp-7);
+  }
+  [data-slot="actmap-wrap"] [data-slot="actlabels"] {
+    margin-top: 0;
+    margin-bottom: var(--sp-3);
+  }
   [data-slot="actmap"] {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--sp-3);
-    margin-top: var(--sp-7);
+    padding: var(--sp-1);
   }
   [data-slot="actmap"][data-period="year"] {
     grid-template-columns: none;
@@ -171,14 +178,34 @@
   }
   [data-slot="actmap"] span {
     aspect-ratio: 1;
-    border-radius: var(--daybar-r);
+    border-radius: 50%;
     background: var(--soft);
   }
   [data-slot="actmap"] span[data-active] {
+    background: radial-gradient(
+      circle at 40% 32%,
+      color-mix(in srgb, var(--sc) 76%, white),
+      var(--sc) 72%
+    );
+    box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--sc) 55%, transparent);
+  }
+  [data-slot="actmap"][data-period="year"] span[data-active] {
     background: var(--sc);
+    box-shadow: 0 0 var(--sp-2) color-mix(in srgb, var(--sc) 55%, transparent);
   }
   [data-slot="actmap"] span[data-future] {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--soft);
+  }
+  [data-slot="actmap"] span[data-today] {
+    box-shadow: 0 0 0 2px var(--sel-strong);
+  }
+  [data-slot="actmap"][data-period="year"] span[data-today] {
+    box-shadow: 0 0 0 1px var(--sel-strong);
+  }
+  [data-slot="actmap"] span[data-active][data-today] {
+    box-shadow:
+      0 0 0 2px var(--sel-strong),
+      0 0 var(--glow-s) color-mix(in srgb, var(--sc) 55%, transparent);
   }
 }

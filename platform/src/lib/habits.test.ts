@@ -18,14 +18,17 @@ import {
   habitMonthPeriod,
   habitMonths,
   habitOnDay,
+  habitOrbLight,
   habitPeriod,
   habitSlip,
   habitStep,
   habitStreak,
   habitValue,
   habitWeek,
+  habitWeekDays,
   habitWeekdaysSummary,
   habitWeekPeriod,
+  habitWeekSummary,
   heatPercent,
   heatYearWeeks,
   liveHabits,
@@ -484,5 +487,43 @@ describe("startDate on save (#305)", () => {
   });
   test("new habit defaults to sheet creation day", () => {
     expect(habitStartToSave(null, marks, "2026-12-13")).toBe("2026-12-13");
+  });
+});
+
+describe("circular heat-map helpers (#463)", () => {
+  test("habitWeekDays returns Monday through Sunday", () => {
+    const days = habitWeekDays("2026-12-10");
+    expect(days).toHaveLength(7);
+    expect(days[0]).toBe("2026-12-07");
+    expect(days[6]).toBe("2026-12-13");
+  });
+
+  test("habitOrbLight picks dark ink for bright palette hues and white for deep ones", () => {
+    expect(habitOrbLight("#f2b730")).toBe(true); // yellow
+    expect(habitOrbLight("#9bcb3c")).toBe(true); // lime
+    expect(habitOrbLight("#3cc4e8")).toBe(true); // cyan
+    expect(habitOrbLight("#4cc38a")).toBe(true); // mint green
+    expect(habitOrbLight("#8b6cf0")).toBe(false); // purple
+    expect(habitOrbLight("#4c8df0")).toBe(false); // blue
+    expect(habitOrbLight("#f0605a")).toBe(false); // red
+    expect(habitOrbLight("invalid")).toBe(false);
+  });
+
+  test("habitWeekSummary formats yes/no, quit, count, and time habits", () => {
+    const now = "2026-12-10";
+    const yn = H("y", "Y", { startDate: "2026-12-01" });
+    expect(habitWeekSummary(yn, marks([mk("y", "2026-12-07"), mk("y", now)]), now)).toBe(
+      "2 of 7 days this week",
+    );
+    const quit = H("q", "Q", { dir: "quit", startDate: "2026-12-01" });
+    expect(habitWeekSummary(quit, [], now)).toBe("3 of 7 days clean");
+    const count = H("c", "C", { kind: "count", goal: 8, startDate: "2026-12-01" });
+    expect(habitWeekSummary(count, marks([mk("c", "2026-12-08", 8), mk("c", now, 4)]), now)).toBe(
+      "1 of 7 days · avg 6",
+    );
+    const timed = H("t", "T", { kind: "time", goal: 30, startDate: "2026-12-01" });
+    expect(habitWeekSummary(timed, marks([mk("t", "2026-12-08", 30), mk("t", now, 15)]), now)).toBe(
+      "1 of 7 days · avg 23m",
+    );
   });
 });

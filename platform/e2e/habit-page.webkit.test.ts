@@ -101,24 +101,52 @@ test("streak and N of 7 days are visible", async () => {
   await shot("1-top");
 }, 30_000);
 
-test("Year / Month / Both switches and persists after reload", async () => {
-  // Default shows both views
-  expect(await viewBtn(copy.habits.page.views.both).getAttribute("aria-pressed")).toBe("true");
-  await page.locator('[data-slot="hyear"]').waitFor();
+test("Week / Month / Year switches, renders circular orbs, and persists after reload", async () => {
+  // Default opens on Month with circular day orbs
+  expect(await viewBtn(copy.habits.page.views.month).getAttribute("aria-pressed")).toBe("true");
   await page.locator('[data-slot="hmonths"]').waitFor();
-  // Today in both views is filled with the habit color
-  expect(await page.locator('[data-slot="hy-cell"][data-today]').getAttribute("data-done")).toBe(
-    "true",
-  );
+  expect(await page.locator('[data-slot="hyear"]').count()).toBe(0);
+  expect(await page.locator('[data-slot="hweek-map"]').count()).toBe(0);
   expect(await page.locator('[data-slot="hm-cell"][data-today]').getAttribute("data-done")).toBe(
     "true",
   );
-  await shot("4-both");
+  const monthRadius = await page
+    .locator('[data-slot="hm-cell"][data-today]')
+    .evaluate((el) => getComputedStyle(el).borderRadius);
+  expect(monthRadius).toBe("50%");
+  await shot("3-month");
 
+  // Week view: 7 circular orbs + summary line; tapping toggles today and restores it
+  await viewBtn(copy.habits.page.views.week).click();
+  await page.locator('[data-slot="hweek-map"]').waitFor();
+  expect(await page.locator('[data-slot="hw-cell"]').count()).toBe(7);
+  expect(await page.locator('[data-slot="hw-summary"]').textContent()).toMatch(/of \d+ day/);
+  const todayWeekCell = page.locator('[data-slot="hw-cell"][data-today]');
+  expect(await todayWeekCell.getAttribute("data-done")).toBe("true");
+  await todayWeekCell.click();
+  await page.waitForFunction(
+    () => !document.querySelector('[data-slot="hw-cell"][data-today]')?.hasAttribute("data-done"),
+  );
+  await todayWeekCell.click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-slot="hw-cell"][data-today]')?.getAttribute("data-done") ===
+      "true",
+  );
+  await shot("4-week");
+
+  // Year view: 53×7 circular micro-orbs scrolled to current week on the right; persists across reload
   await viewBtn(copy.habits.page.views.year).click();
+  await page.locator('[data-slot="hyear"]').waitFor();
   expect(await page.locator('[data-slot="hmonths"]').count()).toBe(0);
   expect(await page.locator('[data-slot="hy-cell"]').count()).toBe(53 * 7);
-  // Year opens on the current week — scrolled all the way to the right
+  expect(await page.locator('[data-slot="hy-cell"][data-today]').getAttribute("data-done")).toBe(
+    "true",
+  );
+  const yearRadius = await page
+    .locator('[data-slot="hy-cell"][data-today]')
+    .evaluate((el) => getComputedStyle(el).borderRadius);
+  expect(yearRadius).toBe("50%");
   const atEnd = await page
     .locator('[data-slot="hy-scroll"]')
     .evaluate((el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
@@ -140,7 +168,6 @@ test("Year / Month / Both switches and persists after reload", async () => {
   await viewBtn(copy.habits.page.views.month).click();
   await page.locator('[data-slot="hmonths"]').waitFor();
   expect(await page.locator('[data-slot="hyear"]').count()).toBe(0);
-  await shot("3-month");
 }, 45_000);
 
 test("… opens habit settings sheet", async () => {
@@ -246,7 +273,8 @@ test("tap past day in month: quit marks slip, count opens manual input", async (
   );
   await page.keyboard.press("Escape");
   await mark.waitFor({ state: "detached" });
-  await viewBtn(copy.habits.page.views.both).click();
+  await viewBtn(copy.habits.page.views.week).click();
+  await page.locator('[data-slot="hweek-map"]').waitFor();
   await shot("6-count");
 }, 60_000);
 
