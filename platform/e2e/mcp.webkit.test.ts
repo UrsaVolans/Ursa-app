@@ -12,6 +12,7 @@ import {
   E2E_URL,
   signIn,
   submitLoginForm,
+  openSettings,
 } from "./support/session";
 
 const RESOURCE = E2E_URL + "/mcp";
@@ -338,7 +339,7 @@ test("token refreshes even after logging out of the app", async () => {
 
 test("settings list connected agents; disconnected agent loses access immediately", async () => {
   await signInIfAsked();
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   expect(await page.getByTestId("agent-address").innerText()).toBe(RESOURCE);
   await page.getByText(READER).waitFor();
   await page.getByText(WRITER).waitFor();

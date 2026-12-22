@@ -2,8 +2,6 @@
 // Run: bun run test:e2e (e2e/run.ts starts the app on the test database).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
-import { MONTHS } from "../src/lib/format";
-import { today } from "../src/lib/dates";
 import { copy } from "./support/copy";
 import { DEFAULT_VIEWPORT, E2E_URL, submitLoginForm } from "./support/session";
 
@@ -37,7 +35,7 @@ test("Today opens after login", async () => {
   await page.waitForURL(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
 
-  expect(await h1()).toBe(MONTHS[Number(today().slice(5, 7)) - 1]);
+  expect(await h1()).toBe(copy.today.title);
   expect(await current()).toBe(copy.nav.today);
   expect(await page.getByRole("button", { name: copy.nav.quickAddButton }).count()).toBe(1);
   // First render has no enter animation (#86)
@@ -119,7 +117,7 @@ test("bottom bar opens section at top (#253)", async () => {
   // Scroll list down → another section → Today again — list is at top
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(E2E_URL + "/");
-  await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
+  await shown(copy.today.title);
   await todayList.evaluate((el) => {
     const pad = document.createElement("div");
     pad.style.height = "2000px";
@@ -132,7 +130,7 @@ test("bottom bar opens section at top (#253)", async () => {
   await shown(copy.projects.title);
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(E2E_URL + "/");
-  await shown(MONTHS[Number(today().slice(5, 7)) - 1]);
+  await shown(copy.today.title);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await todayList.evaluate((el) => el.scrollTop)).toBe(0);
 

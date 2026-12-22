@@ -40,7 +40,8 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
 | `text-display` | `--fs-display` | 44 | the large day-total number |
-| `text-title` | `--fs-title` | 24 | screen title (month, Projects, Spheres, Menu) |
+| `text-hero` | `--fs-hero` | 38 | the day title on Today |
+| `text-title` | `--fs-title` | 24 | screen title (Projects, Spheres, Menu) |
 | `text-h2` | `--fs-h2` | 18 | sheet and dialog titles, years, project screen title |
 | `text-h3` | `--fs-h3` | 16 | project card titles, section card titles |
 | `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
@@ -51,7 +52,7 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 
 Exception: the digit inside the deadline ring has its own size so it fits cleanly inside the ring.
 
-Weights: `font-light` 300 (day-total number) · `font-normal` 400 · `font-medium` 500 (row titles) · `font-semibold` 600 · `font-bold` 700 (screen and part-of-day titles, with `--tracking-title` `-0.015em` to keep headings crisp).
+Weights: `font-light` 300 (day title, day-total number) · `font-normal` 400 · `font-medium` 500 (row titles) · `font-semibold` 600 · `font-bold` 700 (screen and part-of-day titles, with `--tracking-title` `-0.015em` to keep headings crisp).
 
 - **Default / Frosted Light:** Manrope (`--font`, bundled locally via `@fontsource-variable/manrope` with no external font requests) for body, display, and numerals.
 - **Celestial Atlas:** keeps the same size scale and `>= 16 px` input floor while overriding `--font-display` (serif display titles, Georgia) and `--font-num` (lining numerals, Baskerville) in `tokens.css`.

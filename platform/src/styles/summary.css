@@ -36,7 +36,7 @@
     min-height: 0;
     flex-direction: column;
   }
-  [data-slot="panel"] > [data-slot="filters"] {
+  [data-slot="panel"] > [data-slot="modes"] {
     flex: none;
   }
   /* Day list: scrolls on its own. Side padding prevents clipping card shadows;

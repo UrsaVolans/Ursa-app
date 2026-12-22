@@ -11,6 +11,7 @@
 
   /* Typography — optical scale calibrated for Manrope on 390 px screens */
   --fs-display: 44px;
+  --fs-hero: 38px;
   --fs-title: 24px;
   --fs-h2: 18px;
   --fs-h3: 16px;
@@ -24,6 +25,7 @@
   --font-display: var(--font);
   --font-num: var(--font);
   --title-weight: 700;
+  --hero-weight: 300;
 
   /* Radii */
   --r-xs: 10px;
@@ -477,9 +479,9 @@
   --act-gap: 1px;
 
   /* Today sky artwork (#538): placement for both themes, tints for Frosted Light */
-  --art-bear-top: 4px;
-  --art-bear-left: 42%;
-  --art-bear-w: 124px;
+  --art-bear-top: 12px;
+  --art-bear-left: 43%;
+  --art-bear-w: 150px;
   /* Today landscape (#555): waterline below the safe area, and one art unit (1/390) of the column */
   --art-horizon: 309px;
   --art-unit: calc(min(var(--app-width), 100vw) / 390);
@@ -527,8 +529,17 @@
   --dial-ticks: rgba(226, 242, 255, 0.5);
   --dial-engrave: rgba(226, 242, 255, 0.5);
   --dial-track: rgba(206, 225, 244, 0.22);
+  /* Grouping row under the Today handle (#536) */
+  --modes-on: var(--ink);
+  --modes-hairline: linear-gradient(
+    90deg,
+    transparent,
+    rgba(232, 246, 255, 0.18) 20%,
+    rgba(232, 246, 255, 0.18) 84%,
+    transparent
+  );
   /* Day summary (#537). --sum-sky: from the caption down to the waterline --art-horizon */
-  --sum-sky: 119px;
+  --sum-sky: 118px;
   --sum-caps: #e0f0ff;
   --sum-photo: 64px;
   --sum-photo-r: var(--r-s);
@@ -592,6 +603,8 @@
   --strip-sel-ring: inset 0 0 0 1px rgba(242, 205, 140, 0.62);
   --strip-dot: #f2cd8c;
   --now-ink: #f2cd8c;
+  --modes-on: #f2cd8c;
+  --modes-hairline: linear-gradient(rgba(236, 215, 180, 0.2), rgba(236, 215, 180, 0.2));
   --dial-face: #15293b;
   --dial-ticks: rgba(155, 168, 172, 0.6);
   --dial-engrave: rgba(199, 173, 122, 0.44);
@@ -618,6 +631,7 @@
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;
   --title-weight: 400;
+  --hero-weight: 400;
 
   /* Warm ivory & parchment slate inks */
   --ink: #faf0e0;

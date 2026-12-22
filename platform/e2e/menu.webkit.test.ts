@@ -39,8 +39,10 @@ test("Menu tab: grouped tiles over sky, recessed soon tiles, and navigation to h
     copy.menu.groups.careCalm,
   ]);
 
-  // No round buttons in the header — only the title (owner decision)
-  expect(await page.locator('[data-slot="top"] [data-slot="round"]').count()).toBe(0);
+  // The only round button in the header is the Settings gear (#536)
+  const gear = page.locator('[data-slot="top"] [data-slot="round"]');
+  expect(await gear.count()).toBe(1);
+  expect(await gear.getAttribute("aria-label")).toBe(copy.settings.openButton);
 
   // Active tiles use bright white-frost sky glass; upcoming tiles recede with dashed border and no shadow
   const look = await page.evaluate(() => {

@@ -1,12 +1,11 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
-import { Icon } from "~/components/icons/icon";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
-import { DayLogSheet, DayLogs, type DayLogTarget, DayNotesList } from "~/components/today/day-logs";
+import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-logs";
 import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
-import { DayFilterBar, useDayFilter } from "~/components/today/day-filter";
 import { DayStrip } from "~/components/today/day-strip";
 import { DaySummary } from "~/components/today/day-summary";
+import { GroupModes } from "~/components/today/group-modes";
 import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
@@ -18,7 +17,6 @@ import { SkyArt } from "~/components/shell/sky-art";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
 import type { TaskDropResult } from "~/components/today/use-task-drag";
-import { Pill } from "~/components/ui/button";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
@@ -26,7 +24,7 @@ import { taskPresetFromText } from "~/lib/task-sheet";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // Today: header, day strip (P5.3), groupings & drag (P5.6), task sheet (P5.5),
-// inbox & autoshift (P5.7), habits (P5.12), All habits link (11.3),
+// inbox & autoshift (P5.7), habits (P5.12),
 // month calendar (#110), day-summary pull-down (Variant 2): fixed header, list
 // scrolls inside the panel (summary-pulldown.tsx).
 export const Route = createFileRoute("/_app/")({
@@ -37,7 +35,6 @@ export const Route = createFileRoute("/_app/")({
 function Today() {
   const [selected, setSelected] = useState<Day>(() => today());
   const [motionNonce, setMotionNonce] = useState(0);
-  const [filter, setFilter] = useDayFilter();
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
@@ -74,15 +71,6 @@ function Today() {
       sphereIds: add.sphereIds,
       projectId: add.projectId,
       now: add.now,
-    });
-  const openNewHabit = (add: BoardGroupAdd) =>
-    setHabitSheet({
-      mode: "new",
-      day: selected,
-      part: add.part ?? "any",
-      sphereIds: add.sphereIds,
-      projectId: add.projectId,
-      fromToday: true,
     });
   const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
   // Tapping a habit opens its detail page (11.4); settings are under "…".
@@ -131,6 +119,7 @@ function Today() {
       <section
         aria-label="Today"
         data-slot="today-screen"
+        data-other-day={selected === now ? undefined : ""}
         data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
         inert={calendar.phase !== "closed"}
       >
@@ -140,11 +129,10 @@ function Today() {
           <TodayHeader
             selected={selected}
             today={now}
-            mode={mode}
-            onModeChange={setMode}
             onBackToday={() => selectDay(now, { pop: true })}
             calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
             onOpenCalendar={calendar.open}
+            onOpenInbox={() => setInboxOpen(true)}
           />
           <DayStrip
             selected={selected}
@@ -153,7 +141,7 @@ function Today() {
             onOpenPhoto={setPhotoSheetDay}
           />
         </div>
-        {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, filter, and
+        {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, groupings, and
           independently scrollable list so header and day strip stay pinned */}
         <SummaryPulldown
           summary={
@@ -165,85 +153,55 @@ function Today() {
               onOpenPhoto={() => setPhotoSheetDay(selected)}
             />
           }
-          filters={
-            <DayFilterBar
-              value={filter}
-              onChange={setFilter}
-              onOpenInbox={() => setInboxOpen(true)}
-            />
-          }
+          closeLabel={mode === "timeline" ? "Back to timeline" : "Back to the day"}
+          modes={<GroupModes value={mode} onChange={setMode} />}
         >
-          {filter === "notes" ? (
-            <DayNotesList
+          {mode === "timeline" ? (
+            <TodayTimeline
               day={selected}
-              onOpen={(id) => setNoteSheet({ mode: "edit", id })}
-              onNew={() => setNoteSheet({ mode: "new", day: selected })}
-              onOpenPhoto={() => setPhotoSheetDay(selected)}
+              tasks={board.tasks}
+              habits={board.habits}
+              habitMarks={board.habitMarksById}
+              projects={board.projects}
+              spheres={board.spheres}
+              minutesByTask={board.minutesByTask}
+              onToggleDone={actions.toggleDone}
+              onOpenTask={openEdit}
+              onOpenHabit={openHabit}
+              onHabitTap={onHabitTap}
+              onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+              onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+              onNewTask={openNew}
+              onOpenNote={(id) => setNoteSheet({ mode: "edit", id })}
+              onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
             />
           ) : (
-            <>
-              {mode === "timeline" ? (
-                <TodayTimeline
-                  day={selected}
-                  filter={filter}
-                  tasks={board.tasks}
-                  habits={board.habits}
-                  habitMarks={board.habitMarksById}
-                  projects={board.projects}
-                  spheres={board.spheres}
-                  minutesByTask={board.minutesByTask}
-                  onToggleDone={actions.toggleDone}
-                  onOpenTask={openEdit}
-                  onOpenHabit={openHabit}
-                  onHabitTap={onHabitTap}
-                  onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-                  onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-                  onNewTask={openNew}
-                  onNewHabit={openNewHabit}
-                  onOpenNote={(id) => setNoteSheet({ mode: "edit", id })}
-                  onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
-                />
-              ) : (
-                <TodayGroups
-                  day={selected}
-                  mode={mode}
-                  filter={filter}
-                  tasks={board.tasks}
-                  habits={board.habits}
-                  habitMarks={board.habitMarksById}
-                  projects={board.projects}
-                  spheres={board.spheres}
-                  minutesByTask={board.minutesByTask}
-                  dragEnabled={actions.cloud.ok}
-                  onToggleDone={actions.toggleDone}
-                  onOpenTask={openEdit}
-                  onOpenHabit={openHabit}
-                  onHabitTap={onHabitTap}
-                  onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
-                  onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
-                  onNewTask={openNew}
-                  onNewHabit={openNewHabit}
-                  onDrop={onDrop}
-                />
-              )}
-              {filter === "habits" ? (
-                <div className="mt-sp-3 flex justify-center">
-                  <Pill asChild className="text-ink no-underline">
-                    <Link to="/habits" data-all-habits="">
-                      <Icon name="repeat" size={18} stroke={2} />
-                      All habits
-                    </Link>
-                  </Pill>
-                </div>
-              ) : null}
-              <DayLogs
-                day={selected}
-                hidden={filter === "habits" || mode === "timeline"}
-                onOpen={(id) => setNoteSheet({ mode: "edit", id })}
-                onOpenPhoto={() => setPhotoSheetDay(selected)}
-              />
-            </>
+            <TodayGroups
+              day={selected}
+              mode={mode}
+              tasks={board.tasks}
+              habits={board.habits}
+              habitMarks={board.habitMarksById}
+              projects={board.projects}
+              spheres={board.spheres}
+              minutesByTask={board.minutesByTask}
+              dragEnabled={actions.cloud.ok}
+              onToggleDone={actions.toggleDone}
+              onOpenTask={openEdit}
+              onOpenHabit={openHabit}
+              onHabitTap={onHabitTap}
+              onHabitMinus={(h, step) => actions.minusHabit(h, step, board.habitMarksById)}
+              onHabitMark={(h) => setHabitMark({ habit: h, day: selected })}
+              onNewTask={openNew}
+              onDrop={onDrop}
+            />
           )}
+          <DayLogs
+            day={selected}
+            hidden={mode === "timeline"}
+            onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+            onOpenPhoto={() => setPhotoSheetDay(selected)}
+          />
         </SummaryPulldown>
         <InboxSheet
           open={inboxOpen}

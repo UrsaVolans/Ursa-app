@@ -34,7 +34,6 @@ function Star({ slot }: { slot: string }) {
 
 export function TodayTimeline({
   day,
-  filter,
   tasks,
   habits,
   habitMarks,
@@ -48,12 +47,10 @@ export function TodayTimeline({
   onHabitMinus,
   onHabitMark,
   onNewTask,
-  onNewHabit,
   onOpenNote,
   onNewNote,
 }: {
   day: Day;
-  filter: "all" | "tasks" | "habits" | "notes";
   tasks: BoardTask[];
   habits: BoardHabit[];
   habitMarks: ReadonlyMap<string, HabitMarkRecord>;
@@ -67,7 +64,6 @@ export function TodayTimeline({
   onHabitMinus: (habit: BoardHabit, step: number) => void;
   onHabitMark: (habit: BoardHabit) => void;
   onNewTask: (add: BoardGroupAdd) => void;
-  onNewHabit: (add: BoardGroupAdd) => void;
   onOpenNote: (id: string) => void;
   onNewNote: () => void;
 }) {
@@ -88,7 +84,6 @@ export function TodayTimeline({
   const timeline = buildTimeline({
     day,
     nowMs,
-    filter,
     tasks,
     habits,
     habitMarks,
@@ -133,8 +128,7 @@ export function TodayTimeline({
     );
   };
 
-  const habitOnly = filter === "habits";
-  const addLabel = (title: string) => (habitOnly ? `Add habit to “${title}”` : `Add to “${title}”`);
+  const addLabel = (title: string) => `Add to “${title}”`;
   const contentNodes = timeline.nodes.filter((n) => n.kind !== "now");
   const isEmpty = contentNodes.length === 0 && timeline.anytime.length === 0;
 
@@ -150,9 +144,7 @@ export function TodayTimeline({
               size="m"
               data-slot="tl-anchor-new"
               aria-label={addLabel(node.label)}
-              onClick={() =>
-                habitOnly ? onNewHabit({ part: node.period }) : onNewTask({ part: node.period })
-              }
+              onClick={() => onNewTask({ part: node.period })}
             >
               <Icon name="plus" size={18} stroke={2} />
             </Round>
@@ -247,16 +239,12 @@ export function TodayTimeline({
   };
 
   return (
-    <div data-slot="timeline" data-filter={filter}>
+    <div data-slot="timeline">
       {isEmpty ? (
         <div data-slot="tl-empty">
           <p className="m-0">Nothing on the timeline yet</p>
-          <AddButton
-            onClick={() => (habitOnly ? onNewHabit({ part: "any" }) : onNewTask({ part: "any" }))}
-          >
-            {habitOnly ? "Add habit" : "Add task"}
-          </AddButton>
-          {filter === "all" ? <AddButton onClick={onNewNote}>Add note</AddButton> : null}
+          <AddButton onClick={() => onNewTask({ part: "any" })}>Add task</AddButton>
+          <AddButton onClick={onNewNote}>Add note</AddButton>
         </div>
       ) : (
         <div data-slot="tl-thread">{timeline.nodes.map(renderNode)}</div>
@@ -273,7 +261,7 @@ export function TodayTimeline({
               size="m"
               data-slot="tl-any-new"
               aria-label={addLabel("Anytime")}
-              onClick={() => (habitOnly ? onNewHabit({ part: "any" }) : onNewTask({ part: "any" }))}
+              onClick={() => onNewTask({ part: "any" })}
             >
               <Icon name="plus" size={18} stroke={2} />
             </Round>

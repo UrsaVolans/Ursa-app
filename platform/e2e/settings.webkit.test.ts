@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, openApp } from "./support/session";
+import { type AppSession, openApp, openSettings } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -18,7 +18,7 @@ afterAll(async () => {
 });
 
 test("gear opens settings: Wave 1 theme switcher, data summary, download", async () => {
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
   // Legacy Theme A–D buttons remain retired; Wave 1 offers Frosted Light & Celestial Atlas (#532)

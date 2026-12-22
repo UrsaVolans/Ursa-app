@@ -46,8 +46,8 @@
 ### 3.1 The 3 Horizons + Menu
 
 1. **Today** — daily execution and daily pulse:
-   - Tasks, habits, and day notes in one calm list with filters (`All / Tasks / Habits / Notes`).
-   - Five view/grouping modes: **Parts of day**, **Spheres**, **Projects**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
+   - Tasks, habits, and day notes in one calm list.
+   - Five view/grouping modes: **Parts of day**, **Projects**, **Spheres**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
    - **Quick add:** round button beside the bottom bar for fast capture of a task (to Inbox) or a note (for today), alongside in-block adding inside Today.
    - **Day state:** **Photo of the day** and timestamped **Day notes** are live inside Today; lightweight daily mood/energy check-in is planned (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.

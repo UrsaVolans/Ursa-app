@@ -12,8 +12,6 @@ const EDITED = "Dummy day log e2e, edited";
 const TOMORROW_TEXT = "Dummy tomorrow day log e2e";
 const DRAFT_TITLE = "Dummy draft e2e";
 const TASK_BESIDE_NOTES = "Dummy task beside notes e2e";
-const MULTILINE_FIRST = "Dummy first line e2e";
-const MULTILINE_NOTE = `${MULTILINE_FIRST}\nand continuation`;
 const WITH_PHOTO_TEXT = "Dummy note with photo e2e";
 const SHOTS = process.env.E2E_SHOTS;
 
@@ -213,41 +211,6 @@ test("task from + still creates normally", async () => {
   expect(await block().count()).toBe(0);
 }, 60_000);
 
-test("Notes filter: day notes only, +, full-text cards, tap opens sheet", async () => {
-  const filters = page.getByRole("group", { name: copy.today.filter.groupLabel });
-  await filters.getByRole("button", { name: copy.today.filter.notes, exact: true }).tap();
-  const list = page.locator('[data-slot="parts"][data-mode="notes"]');
-  await list.waitFor();
-  // No tasks or habits, no day total or notes block below it either
-  expect(await page.locator('[data-slot="twrap"]').count()).toBe(0);
-  expect(await page.locator('[data-slot="total"]').count()).toBe(0);
-
-  await list.getByRole("button", { name: copy.dayLogs.newNoteButton }).tap();
-  const ed = page.locator('[data-slot="daylog-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
-  await ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(MULTILINE_NOTE);
-  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
-  await sheetClosed();
-  const note = list.locator('[data-slot="daynote"]').filter({ hasText: MULTILINE_FIRST });
-  await note.waitFor();
-  // Full text on its own card, line breaks kept (#495)
-  expect(await note.locator('[data-slot="daynote-text"]').textContent()).toBe(MULTILINE_NOTE);
-  expect(await list.locator('[data-slot="count"]').textContent()).toBe("1");
-
-  await note.tap();
-  await ed.waitFor();
-  await sheetSettled(ed);
-  await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
-  await note.waitFor({ state: "detached" });
-  await list.locator('[data-slot="nowhint"]').waitFor();
-
-  // Filter persists across tab reload; restore All so other checks start clean
-  await filters.getByRole("button", { name: copy.today.filter.all, exact: true }).tap();
-  await page.locator('[data-slot="parts"]:not([data-mode="notes"])').waitFor();
-}, 60_000);
-
 test("photo of the day: attach via + -> Note (photo-only & with text), circle in strip & calendar, quick slot replace/remove", async () => {
   const now = today();
   const stripCircle = page.locator(`[data-slot="days"] [data-slot="day"][data-d="${now}"]`);
@@ -286,8 +249,7 @@ test("photo of the day: attach via + -> Note (photo-only & with text), circle in
   }
 
   // Month calendar renders the photo inside the shared DayCircle as well.
-  const monthName = copy.dates.months[Number(now.slice(5, 7)) - 1]!;
-  await page.getByRole("button", { name: monthName, exact: true }).tap();
+  await page.locator('[data-slot="date-btn"]').tap();
   await page.locator('[data-slot="cal"][data-state="open"]').waitFor();
   const calCircle = page.locator(`[data-slot="cal"] [data-slot="day"][data-d="${now}"]`);
   await calCircle.locator('[data-slot="day-photo"] img').waitFor();

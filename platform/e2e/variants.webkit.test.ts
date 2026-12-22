@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, openApp } from "./support/session";
+import { type AppSession, openApp, E2E_URL, openSettings } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -24,13 +24,15 @@ const wrap = () =>
   page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.waterSeedlings });
 
 async function pickNotes(label: string) {
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await openSettings(page);
   const group = page.getByRole("group", { name: copy.variants.taskNotes.group });
   await group.getByRole("button", { name: label }).click();
   expect(await group.getByRole("button", { name: label }).getAttribute("aria-pressed")).toBe(
     "true",
   );
   await page.getByRole("button", { name: copy.common.close }).click();
+  await page.goto(E2E_URL + "/");
+  await page.locator('[data-slot="parts"]').waitFor();
 }
 
 test("default matches current: note tab under card", async () => {

@@ -46,7 +46,7 @@ async function shot(name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
-const allHabits = () => page.getByRole("link", { name: copy.habits.todayLink });
+const allHabits = () => page.locator('[data-menu-tile="habits"]');
 const habitSheet = () =>
   page.locator('[data-slot="sheet"]', { has: page.locator('[data-slot="habit-ed"]') });
 // Exact name: seeded water habit without exact could also match another test's habit.
@@ -57,6 +57,8 @@ const todayCard = (name: string) =>
   page.locator('[data-slot="card"].habit-card').filter({ has: title(name) });
 
 async function openList() {
+  await page.goto(BASE + "/menu");
+  await page.waitForLoadState("networkidle");
   await allHabits().click();
   await page.waitForURL(BASE + "/habits");
   await page.locator('[data-slot="habit-list"]').waitFor();
@@ -64,6 +66,11 @@ async function openList() {
 
 async function backToToday() {
   await page.getByRole("link", { name: copy.habits.back }).click();
+  await page.waitForURL(BASE + "/menu");
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.today })
+    .click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
 }
@@ -76,29 +83,6 @@ async function selectTomorrow() {
   await page.waitForSelector(`[data-slot="days"] [data-d="${tomorrow}"].sel`);
   await todayCard(copy.seed.habits.water).waitFor();
 }
-
-test("All habits button appears only in Habits filter", async () => {
-  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
-  expect(await allHabits().count()).toBe(0);
-
-  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
-  await allHabits().waitFor();
-  // At the bottom: after all habit blocks
-  const below = await page.evaluate(() => {
-    const link = document.querySelector("[data-all-habits]");
-    const parts = document.querySelector('[data-slot="parts"]');
-    if (!link || !parts) return false;
-    return link.getBoundingClientRect().top >= parts.getBoundingClientRect().bottom - 1;
-  });
-  expect(below).toBe(true);
-
-  await page.getByRole("button", { name: copy.today.filter.tasks, exact: true }).click();
-  expect(await allHabits().count()).toBe(0);
-
-  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
-  await allHabits().scrollIntoViewIfNeeded();
-  await shot("1-today-all-habits");
-}, 45_000);
 
 test("opens list: decluttered active habits, single sky +, Menu highlighted in bottom bar", async () => {
   await openList();
@@ -189,7 +173,6 @@ test("Archive via sheet … menu moves habit to collapsible Archive (N)", async 
 
   // On Today, the habit remains visible through the archive day inclusive, then disappears tomorrow
   await backToToday();
-  await allHabits().waitFor(); // Habits filter is remembered
   await selectTomorrow();
   expect(await todayCard(NAME).count()).toBe(0);
 }, 60_000);
@@ -207,7 +190,6 @@ test("Restore returns habit to list and Today", async () => {
   );
 
   await backToToday();
-  await allHabits().waitFor();
   await selectTomorrow();
   await todayCard(NAME).waitFor();
 }, 60_000);

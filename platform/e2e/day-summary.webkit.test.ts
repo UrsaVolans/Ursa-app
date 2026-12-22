@@ -219,8 +219,8 @@ test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet
   expect(await grip().getAttribute("aria-expanded")).toBe("false");
   expect(await height()).toBe(0);
 
-  // By filter: drags pull-down even when list is scrolled
-  const f = (await page.locator('[data-slot="filters"]').boundingBox())!;
+  // By the grouping row: drags pull-down even when list is scrolled
+  const f = (await page.locator('[data-slot="modes"]').boundingBox())!;
   await swipe(f.x + f.width / 2, f.y + f.height / 2, 320);
   await waitOpen();
   await page.getByRole("button", { name: copy.summary.hideButton }).click();

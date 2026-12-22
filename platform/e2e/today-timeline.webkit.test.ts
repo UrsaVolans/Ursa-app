@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { setMode, signIn } from "./support/session";
 
 let browser: Browser;
 let page: Page;
@@ -27,14 +27,8 @@ afterAll(async () => {
   await browser?.close();
 });
 
-async function setMode(name: RegExp | string) {
-  await page.getByRole("button", { name: copy.today.groupingButtonPattern }).click();
-  await page.getByRole("menuitemradio", { name }).click();
-  await page.waitForTimeout(200);
-}
-
 test("timeline mode: renders constellation thread, Now star, and hides duplicate DayLogs", async () => {
-  await setMode(copy.today.groupModes.timeline);
+  await setMode(page, copy.today.groupModes.timeline);
 
   const tl = page.locator('[data-slot="timeline"]');
   await tl.waitFor();
@@ -56,7 +50,7 @@ test("timeline mode: renders constellation thread, Now star, and hides duplicate
   expect(anchors + rows).toBeGreaterThan(0);
 
   // Switching back to Parts restores normal groups
-  await setMode(copy.today.groupModes.parts);
+  await setMode(page, copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
   expect(await page.locator('[data-slot="timeline"]').count()).toBe(0);
   expect(errors).toEqual([]);

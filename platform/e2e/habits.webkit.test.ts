@@ -68,7 +68,14 @@ test("create habit from + and see card", async () => {
   expect(await card.locator('[data-slot="hweek"] [data-slot="hday"]').count()).toBe(7);
 }, 60_000);
 
-test("yes/no mark and Habits filter", async () => {
+/** "+" on a part of the day opens the task sheet: switch it to Habit. */
+async function openNewHabit() {
+  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
+  await page.locator('[data-slot="task-ed"]').waitFor();
+  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
+}
+
+test("yes/no mark", async () => {
   const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
   await card.locator('[data-slot="hval"]').click();
   await page.waitForFunction(
@@ -81,16 +88,10 @@ test("yes/no mark and Habits filter", async () => {
   expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(
     copy.habits.card.donePattern,
   );
-
-  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
-  expect(await page.locator('[data-slot="card"].habit-card').count()).toBeGreaterThan(0);
-  expect(await page.locator('[data-slot="twrap"] [data-slot="ring"]').count()).toBe(0);
-  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
 }, 45_000);
 
 test("time-based habit: tap +15 and manual input", async () => {
-  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
-  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
+  await openNewHabit();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
@@ -133,8 +134,7 @@ test("time-based habit: tap +15 and manual input", async () => {
 }, 60_000);
 
 test("Count toward balance (#151): defaults by type, disabled stays disabled after reload", async () => {
-  // Habits filter remained active from the previous test: "+" opens the habit sheet directly.
-  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
+  await openNewHabit();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
@@ -154,8 +154,6 @@ test("Count toward balance (#151): defaults by type, disabled stays disabled aft
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  // Reload in the All filter (the Habits filter from sessionStorage diverges between SSR and client).
-  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
@@ -193,7 +191,6 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
-  await page.getByRole("button", { name: copy.today.filter.all, exact: true }).click();
   await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
   await page.locator('[data-slot="task-ed"]').waitFor();
   await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
@@ -271,14 +268,11 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
   expect(sizes.every((s) => s >= 16)).toBe(true);
 
   await page.keyboard.press("Escape");
-  // Hydration from filter sessionStorage is not treated as a habit behavior error.
-  const real = errors.filter((e) => !e.includes("Hydration failed"));
-  expect(real).toEqual([]);
+  expect(errors).toEqual([]);
 }, 45_000);
 
 test("count habit stepper, segments, and week mark (#443)", async () => {
-  await page.getByRole("button", { name: copy.today.filter.habits, exact: true }).click();
-  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
+  await openNewHabit();
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);

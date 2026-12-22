@@ -6,10 +6,10 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { addMonths, monthGrid } from "../src/lib/calendar";
 import { addDays, monthOf, today, weekday } from "../src/lib/dates";
+import { dayTitle } from "~/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.E2E_SHOTS;
 
 let browser: Browser;
@@ -35,7 +35,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-const monthName = (day: string) => copy.dates.months[Number(day.slice(5, 7)) - 1]!;
+const dateBtn = () => page.locator('[data-slot="date-btn"]');
 const calDay = (d: string) => page.locator(`[data-slot="cal"] [data-slot="day"][data-d="${d}"]`);
 const monthBlock = (m: string) => page.locator(`[data-slot="cal-month"][data-month="${m}"]`);
 
@@ -140,7 +140,7 @@ test("tap month: screen slides right, calendar opens on today's month without a 
   const now = today();
   const thisMonth = monthOf(now);
   await watchFirstFrame();
-  const monthBtn = page.getByRole("button", { name: monthName(now), exact: true });
+  const monthBtn = dateBtn();
   expect(await monthBtn.getAttribute("aria-expanded")).toBe("false");
   await monthBtn.tap();
 
@@ -270,7 +270,7 @@ test("tap day returns to that day", async () => {
   await waitClosed();
 
   await page.locator(`[data-slot="days"] [data-slot="day"][data-d="${pick}"].sel`).waitFor();
-  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(monthName(pick));
+  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(dayTitle(pick, now));
   expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(1);
   if (SHOTS) {
     await page.waitForTimeout(500);
@@ -282,7 +282,7 @@ test("calendar opens on selected day's month; calendar icon switches to today", 
   const now = today();
   const pick = `${addMonths(monthOf(now), 1)}-15`;
   await watchFirstFrame();
-  await page.getByRole("button", { name: monthName(pick), exact: true }).tap();
+  await dateBtn().tap();
   const first = await firstFrame();
   await waitOpened();
   // Month in the middle of the feed: already in place on the first frame, does not shift later
@@ -292,47 +292,26 @@ test("calendar opens on selected day's month; calendar icon switches to today", 
   expect(await calDay(pick).getAttribute("aria-pressed")).toBe("true");
 
   const cal = page.getByRole("dialog", { name: copy.calendar.dialogLabel });
-  await cal.getByRole("button", { name: copy.today.backToToday }).tap();
+  await cal.getByRole("button", { name: copy.today.calendarTodayButton }).tap();
   await waitClosed();
   await page.locator('[data-slot="days"] [data-slot="day"].today.sel').waitFor();
-  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(monthName(now));
+  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.today.title);
   expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
 }, 30_000);
 
 test("with reduced motion, calendar opens and closes immediately", async () => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   try {
-    await page.getByRole("button", { name: monthName(today()), exact: true }).tap();
+    await dateBtn().tap();
     await page.locator('[data-slot="cal"][data-state="open"]').waitFor();
     expect(await page.locator('[data-slot="cal"][data-state="enter"]').count()).toBe(0);
     await page
       .getByRole("dialog", { name: copy.calendar.dialogLabel })
-      .getByRole("button", { name: copy.today.backToToday })
+      .getByRole("button", { name: copy.today.calendarTodayButton })
       .tap();
     await waitClosed();
   } finally {
     await page.emulateMedia({ reducedMotion: "no-preference" });
   }
   expect(errors).toEqual([]);
-}, 30_000);
-
-test("calendar icon sits left of month and opens calendar", async () => {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  const button = page.locator('[data-slot="month-btn"]');
-  const icon = button.locator("svg");
-  const iconBox = (await icon.boundingBox())!;
-  const textLeft = await button.evaluate((el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el.lastChild!);
-    return range.getBoundingClientRect().left;
-  });
-  expect(iconBox.x + iconBox.width).toBeLessThan(textLeft);
-  await icon.tap();
-  await waitOpened();
-  await page
-    .locator('[data-slot="cal"]')
-    .getByRole("button", { name: copy.today.backToToday })
-    .tap();
-  await waitClosed();
 }, 30_000);

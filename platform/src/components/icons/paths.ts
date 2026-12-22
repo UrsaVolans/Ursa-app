@@ -131,17 +131,13 @@ export const UI_ICONS = {
     '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M8 4.5V20M11 9h5M11 13h5"/>',
   linkWeb:
     '<circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4M12 3.5c2.2 2.3 3.3 5.1 3.3 8.5S14.2 18.2 12 20.5C9.8 18.2 8.7 15.4 8.7 12S9.8 5.8 12 3.5z"/>',
-  modeParts:
-    '<path d="M3 16.5h18"/><path d="M6.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M6 20h12" opacity=".5"/>',
+  modeParts: '<path d="M3 17h18M6 14a6 6 0 0 1 12 0M12 3v2M4 6l1 1M20 6l-1 1"/>',
   modeSpheres:
-    '<circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-dasharray="9.5 3.07" transform="rotate(-80 12 12)"/>',
-  modeProjects:
-    '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/>',
-  modeNow:
-    '<rect x="4" y="4" width="16" height="7" rx="2.5"/><path d="M6.5 16h11" opacity=".5"/><path d="M8 19.5h8" opacity=".3"/>',
-  // Timeline (#473): a vertical thread with three nodes and their ticks
-  modeTimeline:
-    '<path d="M8 3v18" opacity=".5"/><circle cx="8" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="8" cy="18" r="2"/><path d="M13 6h7M13 12h7M13 18h4" opacity=".5"/>',
+    '<circle cx="12" cy="9" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/>',
+  modeProjects: '<path d="M3 6h7l2 2h9v12H3Z"/>',
+  modeNow: '<path d="M4 5h16M4 12h10M4 19h6"/>',
+  // Timeline (#473): a vertical thread with three entries
+  modeTimeline: '<path d="M5 3v18M10 6h10M10 12h7M10 18h10"/>',
   statusActive:
     '<circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>',
   statusFrozen:

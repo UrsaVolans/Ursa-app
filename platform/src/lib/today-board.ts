@@ -12,9 +12,6 @@ export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
 export const PARTS = ["Morning", "Day", "Evening", "Anytime"] as const;
 
-/** "Заметки" (Notes) — shows day notes instead of tasks and habits (Variant 2). */
-export type DayFilter = "all" | "tasks" | "habits" | "notes";
-
 export type BoardTask = {
   itemKind?: "task";
   id: string;
@@ -389,24 +386,19 @@ export function groupsFor(
   }));
 }
 
-/** Sort items inside each group and drop empty groups when habitOnly is set (except now). */
+/** Groups of the mode with their items sorted. */
 export function prepareGroups(
   mode: GroupMode,
   items: readonly BoardItem[],
   day: Day,
   spheres: readonly BoardSphere[],
   projects: ReadonlyMap<string, BoardProject>,
-  habitOnly: boolean,
   marks?: Parameters<typeof habitDone>[2],
 ): BoardGroup[] {
-  let groups = groupsFor(mode, items, day, spheres, projects, marks).map((g) => ({
+  return groupsFor(mode, items, day, spheres, projects, marks).map((g) => ({
     ...g,
     items: g.items.slice().sort((a, b) => sortInGroup(mode, a, b, day, marks)),
   }));
-  if (habitOnly) {
-    groups = !items.length ? [] : mode === "now" ? groups : groups.filter((g) => g.items.length);
-  }
-  return groups;
 }
 
 /**

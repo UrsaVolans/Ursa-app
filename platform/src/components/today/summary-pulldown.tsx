@@ -1,8 +1,8 @@
 // Today day summary sheet (Variant 2), stage 2. Header and day strip stay fixed while
-// below sits the panel: handle, filter, and task list scrolling inside the panel
+// below sits the panel: handle, groupings, and task list scrolling inside the panel
 // ([data-slot="today-scroll"]) rather than the whole page. Summary sits underneath; the sheet
 // shifts the panel down (translate3d) and clips the summary to the gap between header and panel
-// without redrawing the list. Drag by the handle (touch and mouse), the filter bar, or the list
+// without redrawing the list. Drag by the handle (touch and mouse), the grouping row, or the list
 // when at the very top; an upward swipe on the panel closes an open summary. Today has no pull-to-refresh
 // (owner decision of 2026-12-13): data refreshes by itself, and opening the summary refetches it.
 // Open state persists on device. Spring, rubber, and gesture arbitration live in lib/day-summary.ts.
@@ -50,13 +50,16 @@ type Drag = { startY: number; base: number; moved: boolean; samples: [number, nu
 
 export function SummaryPulldown({
   summary,
-  filters,
+  modes,
+  closeLabel,
   children,
 }: {
   /** Day summary content below the panel */
   summary: ReactNode;
-  /** Filter bar at the top of the panel — also acts as a drag handle */
-  filters: ReactNode;
+  /** Grouping row at the top of the panel — also acts as a drag handle */
+  modes: ReactNode;
+  /** Handle caption while the summary is open */
+  closeLabel: string;
   /** Day list scrolling inside the panel */
   children: ReactNode;
 }) {
@@ -154,7 +157,7 @@ export function SummaryPulldown({
     [apply],
   );
 
-  // Cap summary height to the space above the bottom bar so the filter stays visible. Content is clipped, not scrolled.
+  // Cap summary height to the space above the bottom bar so the groupings stay visible. Content is clipped, not scrolled.
   useEffect(() => {
     const scroll = scrollRef.current;
     const inner = innerRef.current;
@@ -181,7 +184,7 @@ export function SummaryPulldown({
   }, [open, apply]);
 
   // Restore previously open summary immediately before first paint without animation;
-  // handle label and inert attributes follow right after, like day filter (useDayFilter)
+  // handle label and inert attributes follow right after
   useLayoutEffect(() => {
     if (!readOpen()) return;
     full.current = true;
@@ -221,7 +224,7 @@ export function SummaryPulldown({
 
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
 
-  // Touch on panel: drag via filter, list when at top, or anywhere while summary is open.
+  // Touch on panel: drag via the grouping row, list when at top, or anywhere while summary is open.
   // Attach non-passive touchmove on document only for the active gesture so normal list
   // scroll stays unblocked (matches pull-to-refresh, #44). Capture phase runs before task drag
   // (use-task-drag) so task drag sees the gesture is already owned by the sheet.
@@ -285,7 +288,7 @@ export function SummaryPulldown({
       const s = {
         open: yRef.current > 0,
         atTop: scroll.scrollTop <= 0,
-        zone: !!el.closest('[data-slot="filters"]'),
+        zone: !!el.closest('[data-slot="modes"]'),
       };
       // Gesture cannot claim the sheet — attach nothing and let scrolling proceed normally
       if (!s.open && !s.atTop && !s.zone) return;
@@ -381,8 +384,11 @@ export function SummaryPulldown({
           }}
         >
           <i aria-hidden="true" />
+          <span data-slot="summary-grip-label" aria-hidden="true">
+            {open ? closeLabel : "Day summary"}
+          </span>
         </button>
-        {filters}
+        {modes}
         <div ref={scrollRef} data-slot="today-scroll">
           {children}
         </div>

@@ -1,12 +1,11 @@
 // P5.3 / #191: header and day strip on Today. WebKit, iPhone 390×844.
 // Dots (#67), centering, and no edge clipping (#89). Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type ConsoleMessage, type Page, webkit } from "playwright";
+import { type Browser, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
+import { dayDateLine } from "~/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
-
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 
 let browser: Browser;
 let page: Page;
@@ -95,13 +94,14 @@ async function stripSettled() {
   await waitEdgesInside();
 }
 
-test("header: month, grouping, settings; ↶ hidden on today", async () => {
-  const month = copy.dates.months[Number(today().slice(5, 7)) - 1];
-  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(month);
-  expect(await page.getByRole("button", { name: copy.today.groupingButtonPattern }).count()).toBe(
-    1,
-  );
-  expect(await page.getByRole("button", { name: copy.settings.openButton }).count()).toBe(1);
+test("header: title, date line, Inbox and one-tap groupings; ↶ hidden on today", async () => {
+  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.today.title);
+  expect(await page.locator('[data-slot="date-btn"]').textContent()).toBe(dayDateLine(today()));
+  expect(await page.locator('[data-slot="inbox-btn"]').count()).toBe(1);
+  const modes = page.getByRole("group", { name: copy.today.groupingsLabel }).getByRole("button");
+  expect(await modes.count()).toBe(5);
+  // Settings live in the Menu header (#536)
+  expect(await page.getByRole("button", { name: copy.settings.openButton }).count()).toBe(0);
   expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
 }, 30_000);
 
@@ -282,38 +282,4 @@ test("keeps scrolling into the future without jumping back to the selected day (
   expect(state.fromEnd).toBeLessThan(await page.evaluate(() => innerWidth));
   await waitEdgesInside();
   expect(errors).toEqual([]);
-}, 30_000);
-
-test("filter persists after reload without hydration warning", async () => {
-  await page.goto(BASE + "/");
-  await page.waitForLoadState("networkidle");
-  const filters = page.getByRole("group", { name: copy.today.filter.groupLabel });
-  await filters.getByRole("button", { name: copy.today.filter.tasks, exact: true }).click();
-
-  const hydrationWarnings: string[] = [];
-  const collectConsoleError = (message: ConsoleMessage) => {
-    if (message.type() !== "error") return;
-    if (/hydrat|didn't match/i.test(message.text())) hydrationWarnings.push(message.text());
-  };
-  page.on("console", collectConsoleError);
-  try {
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-
-    const reloadedFilters = page.getByRole("group", { name: copy.today.filter.groupLabel });
-    await reloadedFilters.waitFor();
-    expect(
-      await reloadedFilters
-        .getByRole("button", { name: copy.today.filter.tasks, exact: true })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(
-      await reloadedFilters
-        .getByRole("button", { name: copy.today.filter.all, exact: true })
-        .getAttribute("aria-pressed"),
-    ).toBe("false");
-    expect(hydrationWarnings).toEqual([]);
-  } finally {
-    page.off("console", collectConsoleError);
-  }
 }, 30_000);

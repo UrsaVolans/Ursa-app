@@ -41,7 +41,6 @@ const build = (o: Partial<Parameters<typeof buildTimeline>[0]> = {}) =>
     day,
     todayDay: day,
     nowMs: Date.parse("2026-12-18T10:00:00Z"),
-    filter: "all",
     tasks: [],
     habits: [],
     habitMarks: new Map(),
@@ -108,22 +107,12 @@ describe("timeline", () => {
     expect(out.anytime).toHaveLength(2);
     expect(out.nodes.some((n) => n.kind.startsWith("open"))).toBe(false);
   });
-  test("filters tasks, habits and notes", () => {
-    const args = {
+  test("done tasks, habits and notes share one story", () => {
+    const out = build({
       tasks: [task("t")],
-      habits: [habit("h")],
       dayLogs: [{ id: "n", day, time: "09:00", text: "x", createdAt: day, deletedAt: null }],
-    };
-    expect(
-      build({ ...args, filter: "tasks" }).nodes.some(
-        (n) => n.kind === "note" || n.kind === "done-habit",
-      ),
-    ).toBe(false);
-    expect(
-      build({ ...args, filter: "habits" }).nodes.some(
-        (n) => n.kind === "done-task" || n.kind === "note",
-      ),
-    ).toBe(false);
-    expect(build(args).nodes.some((n) => n.kind === "note")).toBe(true);
+    });
+    expect(out.nodes.some((n) => n.kind === "note")).toBe(true);
+    expect(out.nodes.some((n) => n.kind === "done-task")).toBe(true);
   });
 });

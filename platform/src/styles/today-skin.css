@@ -1,4 +1,4 @@
-/* Today visual layer of the Wave 1 themes (#538): day strip, Timeline "Now" marker and the
+/* Today visual layer of the Wave 1 themes (#538): header, grouping row, day strip, Timeline "Now" marker and the
    day-summary time dial. Studies 210 (Atlas) and 223–224 (Frosted). Sky artwork: sky-art.css. */
 /* ── Day strip: weekday letter above the number, no plates; a ring marks today ── */
 [data-slot="sky"] [data-slot="days"] .day {
@@ -46,4 +46,90 @@
     color-mix(in srgb, var(--now-ink) 46%, transparent),
     transparent
   );
+}
+
+/* ── Header (#536): large day title, date line, Inbox; no plates ── */
+[data-slot="today-head"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  justify-items: start;
+}
+[data-slot="today-head"] h1 {
+  margin: 0;
+  font-size: var(--fs-hero);
+  font-weight: var(--hero-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+[data-slot="date-btn"] {
+  position: relative;
+  grid-column: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) 0 0;
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  color: var(--frost-on-sky-ink2);
+}
+/* The line is low: the touch area reaches past it, over the title */
+[data-slot="date-btn"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-3));
+}
+[data-slot="today-head-end"] {
+  grid-area: 1 / 2 / 3 / 3;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--sp-2);
+}
+[data-slot="inbox-btn"] {
+  display: grid;
+  place-items: center;
+  width: var(--btn-l);
+  height: var(--btn-m);
+  margin-right: calc(-1 * var(--sp-6));
+  color: var(--frost-on-sky-ink);
+}
+[data-slot="inbox-btn"][data-empty] {
+  opacity: 0.6;
+}
+
+/* ── Handle caption and the grouping row (#536) ── */
+[data-slot="today-screen"] [data-slot="summary-grip"] {
+  height: var(--btn-m);
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: 0;
+}
+[data-slot="summary-grip-label"] {
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  color: var(--ink2);
+}
+[data-slot="modes"] {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid transparent;
+  border-image: var(--modes-hairline) 1;
+}
+[data-slot="modes"] button {
+  display: flex;
+  flex: none;
+  min-width: var(--btn-m);
+  height: var(--btn-m);
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+}
+[data-slot="modes"] button[aria-pressed="true"] {
+  color: var(--modes-on);
+}
+[data-slot="modes"] span {
+  white-space: nowrap;
 }

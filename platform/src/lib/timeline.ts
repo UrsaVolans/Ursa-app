@@ -8,7 +8,6 @@ import {
   type BoardItem,
   type BoardProject,
   type BoardTask,
-  type DayFilter,
 } from "./today-board";
 import { habitDone, habitMarkId, type HabitMarkRecord } from "./habits";
 
@@ -66,22 +65,21 @@ export function buildTimeline(input: {
   day: Day;
   todayDay?: Day;
   nowMs?: number;
-  filter: DayFilter;
   tasks: readonly BoardTask[];
   habits: readonly BoardHabit[];
   habitMarks: ReadonlyMap<string, HabitMarkRecord>;
   dayLogs: readonly DayLog[];
   projects: ReadonlyMap<string, BoardProject>;
 }): TimelineData {
-  const { day, filter, habitMarks } = input,
+  const { day, habitMarks } = input,
     todayDay = input.todayDay ?? today(input.nowMs ?? Date.now()),
     isToday = day === todayDay,
     isPast = day < todayDay,
     isFuture = day > todayDay;
   const nowLabel = clockTime(input.nowMs ?? Date.now()),
     nowMin = isToday ? ursaMinutes(nowLabel) : null;
-  const tasks = filter === "habits" ? [] : tasksForDay(input.tasks, input.projects, day, todayDay),
-    habits = filter === "tasks" ? [] : input.habits;
+  const tasks = tasksForDay(input.tasks, input.projects, day, todayDay),
+    habits = input.habits;
   const story: Array<{
     node: Extract<TimelineNode, { kind: "done-task" | "note" | "done-habit" }>;
     tie: number;
@@ -113,15 +111,14 @@ export function buildTimeline(input: {
         period: periodOfMinutes(sortMin),
       });
     } else pushOpen(t);
-  if (filter === "all")
-    for (const log of dayLogsOf(input.dayLogs, day)) {
-      const sortMin = ursaMinutes(log.time);
-      story.push({
-        node: { kind: "note", id: log.id, log, timeLabel: log.time, sortMin },
-        tie: timeOf(log.createdAt),
-        period: periodOfMinutes(sortMin),
-      });
-    }
+  for (const log of dayLogsOf(input.dayLogs, day)) {
+    const sortMin = ursaMinutes(log.time);
+    story.push({
+      node: { kind: "note", id: log.id, log, timeLabel: log.time, sortMin },
+      tie: timeOf(log.createdAt),
+      period: periodOfMinutes(sortMin),
+    });
+  }
   for (const h of habits) {
     const done = habitDone(
         { id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal },

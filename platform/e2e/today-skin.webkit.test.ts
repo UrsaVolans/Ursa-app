@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, openApp } from "./support/session";
+import { type AppSession, openApp, E2E_URL, pickTheme } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -91,7 +91,7 @@ test("aurora, plants and lights are separate layers; they rest under a sheet (#5
   expect(await drawn("sky-aurora")).not.toBe(aurora);
   expect(await drawn("sky-lights")).not.toBe(lights);
 
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
+  await page.locator('[data-slot="inbox-btn"]').click();
   await page.locator('[data-slot="sheet"]').waitFor();
   await page.waitForTimeout(200);
   const covered = await drawn("sky-aurora");
@@ -135,11 +135,14 @@ test("day summary: a bar of light in Frosted Light, one row per sphere", async (
 });
 
 test("Celestial Atlas shows the Bear and its stars instead", async () => {
-  await page.getByRole("button", { name: copy.settings.openButton }).click();
-  await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
+  await pickTheme(page, copy.settings.themeAtlas);
+  await page.goto(E2E_URL + "/");
+  await page.waitForLoadState("networkidle");
   expect(await shownArt()).toEqual(["bear", "stars"]);
   for (const slot of ["landscape", "sky-plants", "sky-lights"])
     expect(await page.locator(`[data-slot="${slot}"]`).isVisible()).toBe(false);
-  await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
+  await pickTheme(page, copy.settings.themeFrosted);
+  await page.goto(E2E_URL + "/");
+  await page.waitForLoadState("networkidle");
   expect(await shownArt()).toEqual(["treeline"]);
 });

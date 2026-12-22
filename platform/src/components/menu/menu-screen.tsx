@@ -1,12 +1,14 @@
 // Menu screen (#332, #445): grouped module tiles floating directly over the Night Glass sky.
-// "Idea or bug" moved here from the bottom bar (#494).
+// Settings open from the gear in the header (#536). "Idea or bug" moved here from the bottom bar (#494).
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName, UiIconName } from "~/components/icons/paths";
+import { SettingsSheet } from "~/components/settings/settings-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
+import { Round } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { type Day, today } from "~/lib/dates";
 import type { BoardTask } from "~/lib/today-board";
@@ -95,6 +97,7 @@ function TileIcon({ icon }: { icon: MenuIcon }) {
 }
 
 export function MenuScreen() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
@@ -119,6 +122,9 @@ export function MenuScreen() {
       <div data-slot="sky">
         <div data-slot="top">
           <h1>Menu</h1>
+          <Round aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+            <Icon name="settings" size={22} />
+          </Round>
         </div>
       </div>
 
@@ -201,6 +207,7 @@ export function MenuScreen() {
         ))}
       </div>
 
+      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
       <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <InboxSheet
         open={inboxOpen}
