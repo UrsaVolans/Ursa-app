@@ -131,6 +131,8 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
     day,
     isToday: day === nowDay,
     hasPhoto: dayEntry?.photoId ? true : undefined,
+    mood: dayEntry?.moodLabel ?? undefined,
+    energy: dayEntry?.energy ?? undefined,
     tasks: tasks.map(ix.task),
     habits,
   };

@@ -68,7 +68,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
 | `project_notes` | Project note feed entries with date, text, and optional `photo_id` |
 | `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
-| `diary` | One row per day (`id = day`); currently holds **Photo of the day** (`photo_id`), reserved `mood` (1–5), `fav`, and legacy standalone diary text |
+| `diary` | One row per day (`id = day`); holds **Photo of the day** (`photo_id`), Today **Day state** (`mood_label`, `energy` 1–10), legacy `mood` (1–5), `fav`, and legacy standalone diary text |
 | `settings` | Single row (`id = 'main'`): `theme` (Drizzle type retains legacy `"A" \| "B" \| "C" \| "D"` default `"B"`; `collections.ts` accepts `"frosted"` and `"atlas"` alongside legacy values, and `src/lib/skin.ts` resolves legacy values to `"frosted"`), `group_mode`, `show_rating`, `spheres_setup`, `last_export_at`, `schema_version` |
 | `outbox` | Pending append-only vault bridge events (`task_done`, `task_cancelled`, `milestone`, `note`) with snapshot text at send time and `delivered_at` |
 | `sessions` | Web sign-in sessions (cookie holds random token; DB stores hash only) |
