@@ -101,9 +101,10 @@ Manual commands (environment from the password manager, never from files in git)
 
 ```bash
 cd platform
-bun prod/backup-cli.ts list                               # copies, oldest first
+bun prod/backup-cli.ts list                               # copies, oldest first (needs S3_* only)
 bun prod/backup-cli.ts now                                # one backup now (also needs DATABASE_URL)
 bun prod/backup-cli.ts fetch latest /tmp/ursa             # → /tmp/ursa.dump and /tmp/ursa.json
+bun prod/backup-cli.ts open /path/to/ursa-….enc /tmp/ursa # decrypt a local .enc copy (needs BACKUP_PASSPHRASE only)
 ```
 
 Restore into an **empty** database (never over the running one), then compare row counts:
@@ -115,6 +116,56 @@ bun prod/backup-cli.ts verify /tmp/ursa.json postgres://…/ursa_restore
 ```
 
 To switch production to a restored database, point `DATABASE_URL` at it and redeploy.
+
+### Local mirror on macOS
+
+To keep a second encrypted copy at home (so data survives loss of the Cloudflare account or bucket), mirror `backups/ursa-*.enc` to a local folder using `platform/prod/backup-mirror-cli.ts`:
+
+- **Read-only access:** create a separate R2 API token with **Object Read only** on the backup bucket. The mirror never writes to or deletes from the bucket, and never needs `BACKUP_PASSPHRASE`.
+- **Local folder:** pick a local directory that is **not** synced to a third-party cloud drive (for example `~/Backups/Ursa`).
+- **Retention:** keeps the newest `BACKUP_MIRROR_KEEP_DAILY` copies (default `30`) plus the latest copy of each calendar month (`BACKUP_MIRROR_KEEP_MONTHLY`, unlimited by default).
+- **Visibility:** every run appends a timestamped line to `BACKUP_MIRROR_LOG` (if set) and shows a macOS notification if a run fails or if the newest backup is older than `BACKUP_MIRROR_MAX_AGE_HOURS` (default `48`).
+
+Setup:
+
+1. Create an env file outside the repository with owner-only permissions (`chmod 600 ~/.config/ursa/backup-mirror.env`):
+
+   ```bash
+   S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com
+   S3_BUCKET=ursa-backups
+   S3_ACCESS_KEY_ID=<read-only-key-id>
+   S3_SECRET_ACCESS_KEY=<read-only-secret>
+   BACKUP_MIRROR_DIR=/Users/<you>/Backups/Ursa
+   BACKUP_MIRROR_LOG=/Users/<you>/Library/Logs/ursa-backup-mirror.log
+   ```
+
+2. Test a manual run:
+
+   ```bash
+   cd platform
+   bun prod/backup-mirror-cli.ts --env ~/.config/ursa/backup-mirror.env
+   ```
+
+3. Schedule daily runs (including automatic catch-up on wake if the Mac was asleep) by copying `platform/prod/com.ursa.backup-mirror.plist.example` to `~/Library/LaunchAgents/com.ursa.backup-mirror.plist`, replacing `/Users/YOU` and the `bun` path (`which bun`), and loading it:
+
+   ```bash
+   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ursa.backup-mirror.plist
+   ```
+
+### Restoring from a local copy
+
+Decrypting a mirrored `.enc` file works completely offline with only `BACKUP_PASSPHRASE` (no `S3_*` credentials required):
+
+```bash
+cd platform
+BACKUP_PASSPHRASE='<from password manager>' \
+  bun prod/backup-cli.ts open ~/Backups/Ursa/ursa-<stamp>.enc /tmp/ursa
+createdb ursa_restore
+pg_restore --no-owner --no-privileges --dbname=postgres://…/ursa_restore /tmp/ursa.dump
+bun prod/backup-cli.ts verify /tmp/ursa.json postgres://…/ursa_restore
+```
+
+Remove the temporary `/tmp/ursa.dump`, `/tmp/ursa.json`, and test database (`dropdb ursa_restore`) after verifying.
 
 ## 8. Updating and rolling back
 
