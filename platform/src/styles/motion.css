@@ -8,7 +8,7 @@
   top: var(--sp-2);
   bottom: var(--sp-2);
   left: 0;
-  border-radius: var(--r-pill);
+  border-radius: var(--seg-thumb-r);
   background: var(--seg-on);
   box-shadow: var(--seg-sh);
   transition:

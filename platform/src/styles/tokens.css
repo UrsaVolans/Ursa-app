@@ -81,6 +81,8 @@
   --seg-on: rgba(238, 248, 255, 0.24);
   --seg-ink: var(--ink);
   --seg-sh: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 8px rgba(10, 22, 42, 0.18);
+  --seg-r: var(--r-pill);
+  --seg-thumb-r: var(--r-pill);
   --chip-on-bg: rgba(156, 238, 226, 0.16);
   --chip-on-edge: rgba(156, 238, 226, 0.58);
   --chip-on-ink: var(--ink);
@@ -727,12 +729,14 @@
   --sel-strong: #f2cd8c;
   --sel-ink: #162235;
   --sel-ink-muted: rgba(22, 34, 53, 0.72);
-  --seg-on: #f2cd8c;
-  --seg-ink: #162235;
-  --seg-sh: var(--sh);
-  --chip-on-bg: var(--sel);
-  --chip-on-edge: var(--sel);
-  --chip-on-ink: var(--sel-ink);
+  --seg-on: #263b50;
+  --seg-ink: #faf0e0;
+  --seg-sh: inset 0 0 0 1px rgba(230, 203, 153, 0.42), 0 2px 6px rgba(2, 10, 20, 0.36);
+  --seg-r: var(--r-xs);
+  --seg-thumb-r: var(--sp-4);
+  --chip-on-bg: #1e3248;
+  --chip-on-edge: #f2cd8c;
+  --chip-on-ink: #faf0e0;
   --sw-on: #f2cd8c;
   --sh: 0 4px 14px rgba(2, 10, 20, 0.42);
   --sh-lift: 0 3px 10px rgba(2, 10, 20, 0.36);
@@ -753,12 +757,12 @@
   --pfocus-r: var(--r-xs);
   --pfocus-bg: var(--quiet-bg);
   --pfocus-border: 1px solid var(--quiet-line);
-  --pfocus-plate-bg: rgba(16, 29, 44, 0.72);
+  --pfocus-plate-bg: #142436;
   --pfocus-badge-bg: rgba(16, 29, 44, 0.72);
   --pfocus-badge-line: var(--quiet-line);
   --pfocus-badge-ink: var(--accent);
   --prow-icon-r: var(--r-xs);
-  --milestone-h: var(--chk);
+  --pjcover-atlas-bg: linear-gradient(148deg, #1d3146, #122131 76%);
   --part-box-edge: var(--frost-ctrl-edge);
   --stat-card-edge: var(--edge);
 

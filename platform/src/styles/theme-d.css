@@ -714,6 +714,36 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   box-shadow: var(--seg-sh);
 }
 
+/* Celestial Atlas (#579): bookish 10 px folio geometry and serif sheet titles (study 225) */
+[data-skin="atlas"]
+  :is(
+    [data-slot="part"][data-boxed],
+    [data-menu-tile],
+    [data-slot="toggle"],
+    [data-slot="agent-row"],
+    [data-slot="agent-code"],
+    [data-slot="button"],
+    [data-slot="input"],
+    [data-slot="textarea"]
+  ) {
+  border-radius: var(--r-xs);
+}
+[data-skin="atlas"]
+  :is([data-slot="panel"], [data-panel], [data-slot="sheet"])
+  [data-slot="segmented"] {
+  border-radius: var(--seg-r);
+}
+[data-skin="atlas"]
+  :is([data-slot="panel"], [data-panel], [data-slot="sheet"])
+  [data-slot="segmented"]
+  > button {
+  border-radius: var(--seg-thumb-r);
+}
+[data-skin="atlas"] [data-slot="sheet"] h3 {
+  font-family: var(--font-display);
+  font-weight: var(--title-weight);
+}
+
 /* Sign-in and OAuth consent card over the calmed night sky */
 [data-slot="auth-card"] {
   position: relative;
