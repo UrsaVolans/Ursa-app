@@ -128,9 +128,17 @@
 }
 [data-slot="modes"] {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--sp-2);
   border-bottom: 1px solid transparent;
   border-image: var(--modes-hairline) 1;
+}
+[data-slot="modes-group"] {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
 }
 [data-slot="modes"] button {
   display: flex;
@@ -143,8 +151,21 @@
   font-size: var(--fs-ui);
   color: var(--ink2);
 }
-[data-slot="modes"] button[aria-pressed="true"] {
+[data-slot="modes"] button[aria-pressed="true"],
+[data-slot="modes-filter"][data-active] {
   color: var(--modes-on);
+}
+[data-slot="modes-filter"] {
+  position: relative;
+}
+[data-slot="modes-filter-dot"] {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-3);
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: 50%;
+  background: var(--modes-on);
 }
 [data-slot="modes"] span {
   white-space: nowrap;

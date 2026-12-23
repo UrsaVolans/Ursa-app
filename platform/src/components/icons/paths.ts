@@ -64,6 +64,7 @@ export const PROJECT_ICONS = {
 /** UI icons: GIC, groupings, project statuses, and markup icons. */
 export const UI_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
+  filter: '<path d="M3 5h18M6 12h12M10 19h4"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
   chevronUp: '<path d="m6 15 6-6 6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',

@@ -12,7 +12,6 @@ import { Card } from "~/components/ui/card";
 import { today } from "~/lib/dates";
 import { NoteText } from "~/components/today/note-text";
 import { fmtMin } from "~/lib/format";
-import { carriedText } from "~/lib/row-info";
 import type { GroupMode } from "~/lib/group-mode";
 import { type BoardProject, type BoardSphere, type BoardTask, cardDone } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
@@ -112,11 +111,6 @@ export function TaskCard({
             groupKey={groupKey}
             after={noteToggle}
           />
-          {!done && carriedText(task.carriedCount) ? (
-            <span data-slot="tinfo" title="How many times the task auto-moved to the next day">
-              {carriedText(task.carriedCount)}
-            </span>
-          ) : null}
           {note && noteMode === "show" ? <NoteText text={note} inline /> : null}
         </div>
         {/* Minutes before ▶, so the button keeps its place at the right edge (#519) */}

@@ -309,4 +309,23 @@
     font-size: var(--fs-ui);
     line-height: 1.5;
   }
+
+  /* Quiet return-to-Now pill when scrolled away from Now (study 170 A, #591) */
+  [data-slot="tl-now-pill"] {
+    position: sticky;
+    bottom: var(--sp-5);
+    align-self: flex-end;
+    z-index: 3;
+    min-height: var(--btn-s);
+    padding: 0 var(--sp-6);
+    border: 1px solid var(--frost-ctrl-edge);
+    border-radius: var(--r-pill);
+    background: var(--frost-panel-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--now-ink);
+    box-shadow: var(--sh-card);
+  }
 }

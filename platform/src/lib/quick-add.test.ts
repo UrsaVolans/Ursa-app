@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { QUICK_TITLE_MAX, quickNoteDraft, quickTaskDraft, splitQuickText } from "./quick-add";
+import {
+  QUICK_TITLE_MAX,
+  quickNoteDraft,
+  quickTaskDraft,
+  quickTaskDrafts,
+  quickTaskLines,
+  splitQuickText,
+} from "./quick-add";
 
 const TODAY = "2026-12-17";
 
@@ -46,6 +53,42 @@ describe("quickTaskDraft", () => {
       order: 5,
     });
     expect(draft.repeat).toBeUndefined();
+  });
+});
+
+describe("quickTaskDrafts (study 141)", () => {
+  test("counts non-empty lines cleanly", () => {
+    expect(quickTaskLines("  Buy milk \n\n Call Mira \n  ")).toEqual(["Buy milk", "Call Mira"]);
+  });
+
+  test("splits into one Inbox task per non-empty line when splitLines is true", () => {
+    let i = 0;
+    const drafts = quickTaskDrafts({
+      text: "Buy milk\n\nCall Mira\nWater plants",
+      splitLines: true,
+      makeId: () => `id-${++i}`,
+      day: TODAY,
+      tasks: [{ id: "a", date: null, dayPart: "any", order: 2, deletedAt: null }],
+    });
+    expect(drafts.map((d) => ({ id: d.id, title: d.title, note: d.note, order: d.order }))).toEqual(
+      [
+        { id: "id-1", title: "Buy milk", note: "", order: 3 },
+        { id: "id-2", title: "Call Mira", note: "", order: 4 },
+        { id: "id-3", title: "Water plants", note: "", order: 5 },
+      ],
+    );
+  });
+
+  test("keeps single task with note when splitLines is false", () => {
+    const drafts = quickTaskDrafts({
+      text: "Buy milk\nwhole milk",
+      splitLines: false,
+      makeId: () => "id-1",
+      day: TODAY,
+      tasks: [],
+    });
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]).toMatchObject({ title: "Buy milk", note: "whole milk" });
   });
 });
 

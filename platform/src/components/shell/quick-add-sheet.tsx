@@ -9,7 +9,7 @@ import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
 import { clockTime, today } from "~/lib/dates";
 import { newId } from "~/lib/id";
-import { quickNoteDraft, quickTaskDraft, type QuickKind } from "~/lib/quick-add";
+import { quickNoteDraft, quickTaskDrafts, quickTaskLines, type QuickKind } from "~/lib/quick-add";
 
 export function QuickAddSheet({
   open,
@@ -20,11 +20,14 @@ export function QuickAddSheet({
 }) {
   const [kind, setKind] = useState<QuickKind>("task");
   const [text, setText] = useState("");
+  const [splitLines, setSplitLines] = useState(false);
   const tasksQ = useCollection("tasks");
   const tasks = useRecords("tasks");
   const logs = useRecords("dayLogs");
   const textRef = useRef<HTMLTextAreaElement>(null);
   const trimmed = text.trim();
+  const lines = quickTaskLines(text);
+  const multiLine = kind === "task" && lines.length >= 2;
 
   // Focus after the sheet slide-in finishes (matches the task and note sheets).
   useEffect(() => {
@@ -40,13 +43,21 @@ export function QuickAddSheet({
     }
     const day = today();
     if (kind === "task") {
-      tasks.save(quickTaskDraft({ text, id: newId(), tasks: tasksQ.data ?? [], day }));
-      toast("Added to Inbox");
+      const drafts = quickTaskDrafts({
+        text,
+        splitLines: multiLine && splitLines,
+        makeId: newId,
+        tasks: tasksQ.data ?? [],
+        day,
+      });
+      for (const draft of drafts) tasks.save(draft);
+      toast(drafts.length > 1 ? `Added ${drafts.length} tasks to Inbox` : "Added to Inbox");
     } else {
       logs.save(quickNoteDraft({ text, id: newId(), day, time: clockTime() }));
       toast("Note added");
     }
     setText("");
+    setSplitLines(false);
     onOpenChange(false);
   };
 
@@ -77,7 +88,11 @@ export function QuickAddSheet({
           aria-label={kind === "task" ? "Task text" : "Note text"}
           placeholder={kind === "task" ? "What needs doing?" : "What happened?"}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            setText(next);
+            if (quickTaskLines(next).length < 2) setSplitLines(false);
+          }}
           onKeyDown={(e) => {
             // Cmd/Ctrl+Enter saves; plain Enter keeps adding lines.
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -86,9 +101,26 @@ export function QuickAddSheet({
             }
           }}
         />
+        {multiLine ? (
+          <label
+            data-slot="quick-split"
+            className="mt-sp-5 flex cursor-pointer items-center justify-between gap-sp-4 text-ui text-ink"
+          >
+            <span>One task per line</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={splitLines}
+              onChange={(e) => setSplitLines(e.target.checked)}
+              className="size-sp-8 accent-[var(--accent)]"
+            />
+          </label>
+        ) : null}
         <p className="m-0 mt-sp-3 text-small text-ink3">
           {kind === "task"
-            ? "Goes to the Inbox. The first line is the title, the rest becomes the note."
+            ? multiLine && splitLines
+              ? `Adds ${lines.length} tasks to the Inbox.`
+              : "Goes to the Inbox. The first line is the title, the rest becomes the note."
             : "Added to today's notes."}
         </p>
         <div className="mt-sp-8">

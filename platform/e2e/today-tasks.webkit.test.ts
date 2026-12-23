@@ -154,10 +154,9 @@ test("no page errors", () => {
   expect(errors).toEqual([]);
 });
 
-test("row info: auto-carried task shows carried over 2× (Variant 2)", async () => {
+test("row info: auto-carried task shows no guilt carry-over count (#591)", async () => {
   const call = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.callFriend });
-  expect(await call.locator('[data-slot="tinfo"]').textContent()).toBe(copy.today.carriedCount(2));
-  // Task without carryovers has no caption
+  expect(await call.locator('[data-slot="tinfo"]').count()).toBe(0);
   const water = page
     .locator('[data-slot="twrap"]')
     .filter({ hasText: copy.seed.tasks.waterSeedlings });
