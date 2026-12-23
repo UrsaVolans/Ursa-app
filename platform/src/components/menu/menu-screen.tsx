@@ -6,9 +6,10 @@ import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName, UiIconName } from "~/components/icons/paths";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
+import { useHiddenMenu } from "~/components/settings/use-menu-visibility";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
-import { Round } from "~/components/ui/button";
+import { Button, Round } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { type Day, today } from "~/lib/dates";
 import type { BoardTask } from "~/lib/today-board";
@@ -101,7 +102,13 @@ export function MenuScreen() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
+  const { hidden, showAll } = useHiddenMenu();
   const now = today();
+
+  const visibleGroups = GROUPS.map((group) => ({
+    ...group,
+    tiles: group.tiles.filter((tile) => !hidden.has(tile.id)),
+  })).filter((group) => group.tiles.length > 0);
 
   const openInboxAdd = () => {
     setInboxOpen(false);
@@ -129,7 +136,18 @@ export function MenuScreen() {
       </div>
 
       <div data-slot="menu-sections" className="mt-sp-4 flex flex-col gap-sp-8">
-        {GROUPS.map((group) => (
+        {visibleGroups.length === 0 ? (
+          <Card className="px-sp-9 py-sp-10 text-center text-ink2">
+            <p className="m-0 text-body text-ink">All menu items are hidden</p>
+            <p className="mt-sp-2 mb-0 text-small text-ink3">
+              Your data is safe. Turn items back on in Settings or restore them here.
+            </p>
+            <Button variant="ghost" className="mt-sp-6" onClick={showAll}>
+              Show all
+            </Button>
+          </Card>
+        ) : null}
+        {visibleGroups.map((group) => (
           <div key={group.id} data-menu-group={group.id}>
             {group.label ? (
               <h2
