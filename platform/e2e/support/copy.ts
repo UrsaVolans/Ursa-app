@@ -354,6 +354,7 @@ export const copy = {
     },
     milestones: {
       addStagesButton: "Add milestones",
+      editStagesButton: "Edit stages",
       addStageButton: "Add milestone",
       sectionTitle: "Milestones",
       stageNameLabel: "Milestone name",

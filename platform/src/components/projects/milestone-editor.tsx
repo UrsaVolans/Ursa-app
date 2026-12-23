@@ -1,4 +1,4 @@
-// Milestones list inside the project settings sheet (P5.10 / #198).
+// Milestones editor & dedicated bottom sheet (P5.10 / #198, study 155 B / #611).
 import { useCallback, useMemo, useRef, useState, type Ref } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
@@ -6,6 +6,7 @@ import { Round } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Input } from "~/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
+import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
 import { dayToDate, today } from "~/lib/dates";
@@ -13,12 +14,31 @@ import { nextMilestoneOrder, sortMilestones } from "~/lib/milestones";
 import { newId } from "~/lib/id";
 import { useMilestoneDrag } from "./use-milestone-drag";
 
+export function MilestoneSheet({
+  open,
+  onOpenChange,
+  projectId,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  projectId: string;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title="Milestones">
+      {open ? <MilestoneEditor projectId={projectId} hideHeading /> : null}
+    </Sheet>
+  );
+}
+
 export function MilestoneEditor({
   projectId,
   sectionRef,
+  hideHeading = false,
 }: {
   projectId: string;
   sectionRef?: Ref<HTMLDivElement>;
+  /** True when mounted inside MilestoneSheet whose header already displays the title. */
+  hideHeading?: boolean;
 }) {
   const query = useCollection("milestones");
   const { save, remove, cloud } = useRecords("milestones");
@@ -84,7 +104,7 @@ export function MilestoneEditor({
 
   return (
     <div ref={sectionRef} data-slot="milestone-editor">
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Milestones</p>
+      {hideHeading ? null : <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Milestones</p>}
       <div ref={listRef} data-slot="milestone-list">
         {milestones.map((milestone) =>
           renameId === milestone.id ? (

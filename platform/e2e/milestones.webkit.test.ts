@@ -58,12 +58,10 @@ test("add milestones: cancel, blank, three rows, and row metrics", async () => {
   section = page.locator("[data-milestone-section]");
   await section.getByRole("button", { name: copy.projects.milestones.addStagesButton }).click();
   editor = page.locator('[data-slot="milestone-editor"]');
-  await page.waitForTimeout(400);
   const drawer = page.locator('[data-slot="sheet"][data-state="open"]');
-  expect(await drawer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  await editor.getByText(copy.projects.milestones.sectionTitle, { exact: true }).waitFor({
-    state: "visible",
-  });
+  await drawer
+    .getByRole("heading", { level: 3, name: copy.projects.milestones.sectionTitle, exact: true })
+    .waitFor({ state: "visible" });
 
   await editor.getByRole("button", { name: copy.projects.milestones.addStageButton }).click();
   const cancelledInput = editor.getByRole("textbox", {
@@ -285,8 +283,9 @@ test("timeline card, achievement toggle, and settings persistence", async () => 
   await page.getByRole("heading", { level: 2, name: PROJECT }).click();
   await card.waitFor({ state: "hidden" });
 
-  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.projects.screen.projectSettings }).click();
+  await page
+    .getByRole("button", { name: copy.projects.milestones.editStagesButton, exact: true })
+    .click();
   await editor.getByText(MILESTONE_DELTA, { exact: true }).waitFor({ state: "visible" });
   await editor.getByText(MILESTONE_GAMMA, { exact: true }).waitFor({ state: "visible" });
 }, 60_000);
