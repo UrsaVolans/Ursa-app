@@ -5,7 +5,7 @@ import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
 import type { PickIconName } from "~/components/icons/paths";
 import { Button } from "~/components/ui/button";
-import { confirm } from "~/components/ui/confirm";
+import { confirmRemoveSphere } from "~/components/spheres/remove-sphere";
 import { Input, Textarea } from "~/components/ui/field";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
@@ -124,12 +124,7 @@ function SphereEditForm({
   const onDelete = async () => {
     if (!editing) return;
     onClose();
-    const yes = await confirm({
-      title: `Remove sphere “${editing.title}”?`,
-      text: "The sphere will leave the list. Tasks and projects stay; they will simply lose this sphere. You can restore it from a backup or file.",
-      yes: "Remove",
-      danger: true,
-    });
+    const yes = await confirmRemoveSphere(editing.title);
     if (!yes) return;
     remove(editing.id);
     toast("Sphere removed");

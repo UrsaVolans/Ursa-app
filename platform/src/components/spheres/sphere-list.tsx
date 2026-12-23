@@ -1,10 +1,12 @@
 // Sphere list (#546, #593): glow/seal icon, title, personal context (includes or up to two active
-// projects), and quiet "…" row menu with Move up / Move down reorder (study 166 B, 178).
+// projects), and quiet "…" row menu with Move up / Move down reorder and Remove (study 166 B, 178).
 import { Glow, Icon } from "~/components/icons/icon";
+import { confirmRemoveSphere } from "~/components/spheres/remove-sphere";
 import { AddButton } from "~/components/ui/add-button";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
+import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
 import { useCloud, useRecords } from "~/data/use-data";
 import { liveSpheres, sphereContextLine } from "~/lib/spheres";
@@ -25,7 +27,7 @@ export function SphereList({
   onOpenOnboard: () => void;
 }) {
   const list = liveSpheres(spheres);
-  const { save } = useRecords("spheres");
+  const { save, remove } = useRecords("spheres");
   const cloud = useCloud(["spheres"]);
 
   const move = (index: number, delta: -1 | 1) => {
@@ -36,6 +38,12 @@ export function SphereList({
     if (!item) return;
     next.splice(target, 0, item);
     next.forEach((sp, i) => save({ id: sp.id, order: i + 1 }));
+  };
+
+  const onRemove = async (sphere: Row<"spheres">) => {
+    if (!cloud.ok || !(await confirmRemoveSphere(sphere.title))) return;
+    remove(sphere.id);
+    toast("Sphere removed");
   };
 
   if (!list.length) {
@@ -117,6 +125,10 @@ export function SphereList({
                   <MenuItem onSelect={() => onOpen(sp.id)}>
                     <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90" />
                     <span>Open sphere</span>
+                  </MenuItem>
+                  <MenuItem danger onSelect={() => void onRemove(sp)}>
+                    <Icon name="trash" size={18} stroke={1.9} />
+                    <span>Remove sphere</span>
                   </MenuItem>
                 </MenuContent>
               </Menu>

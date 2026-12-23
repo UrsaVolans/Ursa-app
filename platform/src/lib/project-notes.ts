@@ -41,14 +41,6 @@ export function projectNoteDateText(date: Day, today: Day): string {
   return dayLabel(date, today);
 }
 
-/** Photo updates link to the new record; marks previous photo deleted only when replaced or cleared. */
-export function projectNotePhotoChange(previousId: string | null, requestedId: string | null) {
-  return {
-    photoId: requestedId,
-    retiredPhotoId: previousId && previousId !== requestedId ? previousId : null,
-  };
-}
-
 /** Multi-photo diff: computes retired photo ids that are no longer referenced by the updated note. */
 export function projectNotePhotosChange(
   previousIds: readonly string[],

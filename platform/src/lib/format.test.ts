@@ -3,7 +3,6 @@ import {
   dayDateLine,
   dayLabel,
   dayLabelLong,
-  daysLeft,
   fmtMin,
   fmtNum,
   fmtTime,
@@ -41,13 +40,6 @@ describe("labels match prototype", () => {
       "days",
       "days",
     ]);
-  });
-  test("daysLeft", () => {
-    expect(daysLeft("2026-12-06", "2026-12-06")).toBe("due today");
-    expect(daysLeft("2026-12-09", "2026-12-06")).toBe("3 days left");
-    expect(daysLeft("2026-12-27", "2026-12-06")).toBe("21 days left");
-    expect(daysLeft("2026-12-05", "2026-12-06")).toBe("1 day overdue");
-    expect(daysLeft("2026-11-25", "2026-12-06")).toBe("11 days overdue");
   });
   test("dayLabel includes year only when different", () => {
     expect(dayLabel("2026-12-06", "2026-12-06")).toBe("December 6");

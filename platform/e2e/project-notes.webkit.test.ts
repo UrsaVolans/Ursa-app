@@ -289,6 +289,46 @@ test("remove photo from edited note", async () => {
   expect(await edited.locator('[data-slot="project-note-photo"]').count()).toBe(0);
 }, 60_000);
 
+test("note keeps several photos and drops only the removed one", async () => {
+  const fourth = cards().filter({ hasText: NOTE_FOURTH });
+  const photoIds = () =>
+    fourth
+      .locator('[data-slot="project-note-photo"]')
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-photo-id")));
+  const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
+  const openEditor = async () => {
+    await fourth.getByRole("button", { name: copy.projects.notes.noteActions }).click();
+    await page.getByRole("menuitem", { name: copy.projects.notes.editMenuItem }).click();
+    await sheet
+      .getByRole("heading", { name: copy.projects.notes.editSheetTitle, exact: true })
+      .waitFor();
+  };
+  const save = async () => {
+    await sheet.getByRole("button", { name: copy.forms.save }).click();
+    await sheet.waitFor({ state: "hidden" });
+  };
+  const [first] = await photoIds();
+
+  await openEditor();
+  await sheet.getByLabel(copy.projects.notes.addPhoto).setInputFiles({
+    name: "another-photo.png",
+    mimeType: "image/png",
+    buffer: VERTICAL_PHOTO,
+  });
+  await sheet.locator('[data-slot="project-note-photo-preview"] img').nth(1).waitFor();
+  await save();
+  await fourth.locator('[data-slot="project-note-photo"]').nth(1).waitFor();
+  const both = await photoIds();
+  expect(both).toHaveLength(2);
+  expect(both[0]).toBe(first!);
+
+  await openEditor();
+  await sheet.getByRole("button", { name: copy.projects.notes.removeThisPhoto }).first().click();
+  await save();
+  await fourth.locator('[data-slot="project-note-photo"]').nth(1).waitFor({ state: "detached" });
+  expect(await photoIds()).toEqual([both[1]!]);
+}, 60_000);
+
 test("note actions menu layout and delete second note", async () => {
   const second = cards().filter({ hasText: NOTE_SECOND });
   await second.getByRole("button", { name: copy.projects.notes.noteActions }).click();

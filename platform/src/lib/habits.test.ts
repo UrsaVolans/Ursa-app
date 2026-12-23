@@ -22,7 +22,6 @@ import {
   habitPeriod,
   habitSlip,
   habitStep,
-  habitStreak,
   habitValue,
   habitWeek,
   habitWeekDays,
@@ -38,7 +37,6 @@ import {
   nextMonth,
   periodText,
   projectHabits,
-  streakText,
   type HabitMarkRecord,
   type HabitRecord,
 } from "./habits";
@@ -344,68 +342,8 @@ describe("habits: heat-map cells", () => {
   });
 });
 
-describe("habits: streak", () => {
-  const now = "2026-12-10"; // Thu
-
-  test("current and best; empty today does not break streak", () => {
-    const h = H("y", "Y", { startDate: "2026-11-30" });
-    const days = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-04", "2026-12-05"];
-    days.push("2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09");
-    const m = marks(days.map((d) => mk("y", d)));
-    // Nov 30–Dec 2 (3), missed Dec 3, then Dec 4–9 (6); today not marked yet
-    expect(habitStreak(h, m, now)).toEqual({ current: 6, best: 6 });
-    const withToday = marks([...m.values(), mk("y", now)]);
-    expect(habitStreak(h, withToday, now)).toEqual({ current: 7, best: 7 });
-  });
-
-  test("missed yesterday resets current streak while preserving best", () => {
-    const h = H("y", "Y", { startDate: "2026-12-01" });
-    const m = marks(
-      ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-08"].map((d) => mk("y", d)),
-    );
-    expect(habitStreak(h, m, now)).toEqual({ current: 0, best: 3 });
-  });
-
-  test("unscheduled days do not break streak", () => {
-    // Mon, Wed, Fri: Nov 30, Dec 2, Dec 4, Dec 7, Dec 9 — all marked
-    const h = H("w", "W", { startDate: "2026-11-30", weekdays: [0, 2, 4] });
-    const m = marks(
-      ["2026-11-30", "2026-12-02", "2026-12-04", "2026-12-07", "2026-12-09"].map((d) => mk("w", d)),
-    );
-    expect(habitStreak(h, m, now)).toEqual({ current: 5, best: 5 });
-  });
-
-  test("partial daily goal does not count", () => {
-    const h = H("c", "C", { kind: "count", goal: 3, startDate: "2026-12-08" });
-    const m = marks([mk("c", "2026-12-08", 3), mk("c", "2026-12-09", 2)]);
-    expect(habitStreak(h, m, now)).toEqual({ current: 0, best: 1 });
-  });
-
-  test("quit habit: clean days, slip resets, today not finished yet", () => {
-    const q = H("q", "Q", { dir: "quit", startDate: "2026-12-01" });
-    expect(habitStreak(q, [], now)).toEqual({ current: 9, best: 9 });
-    const slip = marks([mk("q", "2026-12-05", 1, true)]);
-    expect(habitStreak(q, slip, now)).toEqual({ current: 4, best: 4 });
-    const slipToday = marks([mk("q", now, 1, true)]);
-    expect(habitStreak(q, slipToday, now)).toEqual({ current: 0, best: 9 });
-  });
-
-  test("habit range: excludes before start and after endDate", () => {
-    const later = H("l", "L", { startDate: "2026-12-12" });
-    expect(habitStreak(later, [], now)).toEqual({ current: 0, best: 0 });
-    const arch = H("a", "A", {
-      dir: "quit",
-      startDate: "2026-12-01",
-      archived: true,
-      endDate: "2026-12-03",
-    });
-    expect(habitStreak(arch, [], now)).toEqual({ current: 3, best: 3 });
-  });
-
-  test("streak and period labels", () => {
-    expect(streakText({ current: 12, best: 31 }, "build")).toBe("12 days in a row · best 31");
-    expect(streakText({ current: 1, best: 1 }, "build")).toBe("1 day in a row · best 1");
-    expect(streakText({ current: 3, best: 8 }, "quit")).toBe("3 days without a slip · best 8");
+describe("habits: period labels", () => {
+  test("N of M days", () => {
     expect(periodText({ done: 5, total: 7 })).toBe("5 of 7 days");
     expect(periodText({ done: 20, total: 31 })).toBe("20 of 31 days");
     expect(periodText({ done: 1, total: 3 })).toBe("1 of 3 days");

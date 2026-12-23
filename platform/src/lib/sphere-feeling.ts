@@ -37,6 +37,18 @@ export function ratingDayForPeriod(from: Day, to: Day, nowDay: Day = today()): D
   return nowDay >= from && nowDay <= to ? nowDay : to;
 }
 
+/** Every live rating of a sphere inside [from, to]: clearing a period removes them all (#620). */
+export function ratingsInPeriod(
+  ratings: readonly SphereRatingLike[] | undefined,
+  sphereId: string,
+  from: Day,
+  to: Day,
+): SphereRatingLike[] {
+  return (ratings ?? []).filter(
+    (r) => !r.deletedAt && r.sphereId === sphereId && r.day >= from && r.day <= to,
+  );
+}
+
 /** Latest live rating for a sphere inside [from, to], or null if unrated in that period. */
 export function latestRatingInPeriod(
   ratings: readonly SphereRatingLike[] | undefined,
@@ -45,8 +57,7 @@ export function latestRatingInPeriod(
   to: Day,
 ): SphereRatingLike | null {
   let best: SphereRatingLike | null = null;
-  for (const r of ratings ?? []) {
-    if (r.deletedAt || r.sphereId !== sphereId || r.day < from || r.day > to) continue;
+  for (const r of ratingsInPeriod(ratings, sphereId, from, to)) {
     if (!best || r.day > best.day) best = r;
   }
   return best;
