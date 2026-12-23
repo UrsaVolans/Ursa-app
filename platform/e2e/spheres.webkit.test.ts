@@ -11,8 +11,6 @@ import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-/** Slightly longer than HOLD_MS (420) in use-long-press-reorder */
-const HOLD_MS = 500;
 const VISION = "Fictitious sphere vision e2e";
 const SPHERE_ACTIVITY_TITLE = "Fictitious sphere activity e2e";
 const TASK_DONE = "Fictitious activity task e2e";
@@ -86,7 +84,7 @@ test("mouse click on sphere card opens its screen, edit in …", async () => {
   await page.getByRole("heading", { level: 1, name: copy.spheres.title, exact: true }).waitFor();
 }, 45_000);
 
-test("mouse long press and drag reorder spheres and persist", async () => {
+test("row menu Move down reorders spheres and persists (study 166 B, #593)", async () => {
   await loginAndOpenSpheres();
 
   const titlesBefore = await page.locator("[data-sphere-card] b").allTextContents();
@@ -94,43 +92,12 @@ test("mouse long press and drag reorder spheres and persist", async () => {
   expect(titlesBefore[0]).toBe(copy.seed.spheres.family);
   expect(titlesBefore[1]).toBe(copy.seed.spheres.partner);
 
-  const first = page.locator("[data-sphere-card]").nth(0);
-  const second = page.locator("[data-sphere-card]").nth(1);
-  const a = await first.boundingBox();
-  const b = await second.boundingBox();
-  expect(a && b).toBeTruthy();
+  await page
+    .getByRole("button", { name: copy.spheres.list.actionsButton(copy.seed.spheres.family) })
+    .click();
+  await page.getByRole("menuitem", { name: copy.spheres.list.moveDown, exact: true }).click();
 
-  const x = a!.x + a!.width / 2;
-  const y0 = a!.y + a!.height / 2;
-  const y1 = b!.y + b!.height / 2;
-
-  await page.mouse.move(x, y0);
-  await page.mouse.down();
-  await page.waitForTimeout(HOLD_MS);
-  // Wait for drag class — otherwise movement could have canceled the timer
-  await page.waitForFunction(
-    () => document.querySelector("[data-sphere-card].is-drag") != null,
-    undefined,
-    { timeout: 3000 },
-  );
-  // Slow steps: fast move({ steps }) in WebKit after setPointerCapture often fails to move the card
-  for (let i = 1; i <= 8; i++) {
-    await page.mouse.move(x, y0 + ((y1 - y0) * i) / 8);
-    await page.waitForTimeout(30);
-  }
-  // Wait for the rAF frame in useLongPressReorder that shifts the neighbor card and updates drag.to —
-  // otherwise mouse.up() on slow WebKit cancels rAF before the new position is computed (#386)
-  await page.waitForFunction(
-    () => {
-      const shifted = document.querySelectorAll<HTMLElement>("[data-sphere-card].is-shifting");
-      return [...shifted].some((el) => el.style.transform !== "");
-    },
-    undefined,
-    { timeout: 3000 },
-  );
-  await page.mouse.up();
-
-  // Order in DOM after drop and optimistic save
+  // Order in DOM after menu reorder and optimistic save
   await page.waitForFunction(
     ({ partner, family }) => {
       const titles = [...document.querySelectorAll("[data-sphere-card] b")].map(

@@ -116,6 +116,11 @@ export const copy = {
       nextSpherePattern: /^Next sphere/,
       prevSpherePattern: /^Previous sphere/,
     },
+    list: {
+      actionsButton: (title: string) => `Actions for ${title}`,
+      moveUp: "Move up",
+      moveDown: "Move down",
+    },
     activity: {
       chartViewGroup: "Chart view",
       periodGroup: "Activity period",
@@ -394,6 +399,8 @@ export const copy = {
     noBackupYet: "Last backup: none yet",
     downloadAll: "Download everything",
     agents: {
+      agentRow: (name: string) => `Agent: ${name}`,
+      disconnectAgent: "Disconnect agent",
       disconnectButton: (name: string) => `Disconnect: ${name}`,
       disconnectConfirm: "Disconnect",
       disconnectedToast: "Agent disconnected",

@@ -18,10 +18,8 @@ import {
   type HabitMarkRecord,
   habitMonthPeriod,
   habitMonths,
-  habitStreak,
   habitWeekPeriod,
   periodText,
-  streakText,
 } from "~/lib/habits";
 import { HEAT_VIEW_DEFAULT, type HeatView, readHeatView, writeHeatView } from "~/lib/heat-view";
 import type { BoardHabit } from "~/lib/today-board";
@@ -75,7 +73,6 @@ export function HabitPage({ habitId }: { habitId: string }) {
   const stats = useMemo(() => {
     if (!habit) return null;
     return {
-      streak: habitStreak(habit, marks, nowDay),
       week: habitWeekPeriod(habit, marks, nowDay),
       month: habitMonthPeriod(habit, marks, nowDay),
       months: habitMonths(habit, marks, nowDay),
@@ -115,7 +112,6 @@ export function HabitPage({ habitId }: { habitId: string }) {
   const project = habit.projectId
     ? (projectsQ.data ?? []).find((p) => p.id === habit.projectId && !p.deletedAt)
     : undefined;
-  const [streakMain, streakBest] = streakText(stats.streak, habit.dir).split(" · ");
   const board = toBoardHabit(habit);
 
   const tapDay = (day: string) => {
@@ -169,11 +165,6 @@ export function HabitPage({ habitId }: { habitId: string }) {
 
       <div data-slot="panel">
         <div data-slot="hpstats">
-          <div data-slot="hpstreak">
-            <small>Streak</small>
-            <b>{streakMain}</b>
-            <span>· {streakBest}</span>
-          </div>
           <div data-slot="hpweek">
             <small>Week</small>
             <b>{periodText(stats.week)}</b>

@@ -348,7 +348,10 @@ test("settings list connected agents; disconnected agent loses access immediatel
     await page.screenshot({ path: `${process.env.E2E_SHOTS}/connections.png` });
   }
 
-  await page.getByRole("button", { name: copy.settings.agents.disconnectButton(READER) }).click();
+  await page.getByRole("button", { name: copy.settings.agents.agentRow(READER) }).click();
+  await page
+    .getByRole("button", { name: copy.settings.agents.disconnectAgent, exact: true })
+    .click();
   await page
     .getByRole("button", { name: copy.settings.agents.disconnectConfirm, exact: true })
     .click();

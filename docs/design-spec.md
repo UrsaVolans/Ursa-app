@@ -146,7 +146,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ## 5. Spheres
 
-- **List:** top meta line (`N active spheres` · `Personal context`), then rows with sphere icon, sphere title, personal context (`spheres.includes`, or up to two active projects when empty, or omitted when neither exists), and a quiet `···` row menu (Edit / Open). Reorder by long press. No period counts, percentage progress rings, overall balance score, or priority filters.
+- **List:** top meta line (`N active spheres` · `Personal context`), then rows with sphere icon, sphere title, personal context (`spheres.includes`, or up to two active projects when empty, or omitted when neither exists), and a quiet `···` row menu (`Edit sphere`, `Move up`, `Move down`, `Open sphere`) — no separate Edit mode and no accidental long-press drag while scrolling. No period counts, percentage progress rings, overall balance score, or priority filters.
   - **Celestial Atlas:** icon sits in an engraved relief seal (sphere-color rim), names use the serif display font, and full-width hairlines divide rows.
   - **Frosted Light:** icon has no box; it glows inside a soft mist halo of the sphere color, and dividers fade at the ends.
 - **Sphere screen:** colored halo, glowing icon, title, `‹ ›` arrows to neighboring spheres, "what it includes", vision, activity chart (`Week / Month / Year` with circular heat map), and the sphere's projects by year.
@@ -176,9 +176,9 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 
 - **Types:** `yes/no` · `time` · `count` · `quantity`. **Direction:** `build` / `quit`.
 - **Editor sheet:** `Done` and `…` (Archive/Delete) in header, circular color orb beside title opening a 10-color tray, single-row 4-option segmented controls for tracking type and part of day, 2-column Goal & Step grid, live weekdays rhythm summary, collapsed sphere picker, and Project / `"Count toward balance"` beneath a hairline divider.
-- **All Habits screen:** single `+` button in the sky header; active habits list with colored orb, plan text, quiet streak pill, and right chevron `›`, followed by a collapsible `Archive (N)` section.
-- **On Today:** borderless row with colored glowing circular icon (no card border), a single weekly progress bar under the row (today highlighted), compact paired `− | +` stepper pill for count/quantity habits, `tabular-nums` counter, and long-tap manual input.
-- **Habit page & unified circular heat maps:** glowing orb header over the sky, compact 3-column metrics strip (Streak + best · Week · Month), and **Week / Month / Year** heat maps sharing one circular orb language (7 day orbs with progress rings, circular calendar grid, and starry micro-orb year matrix).
+- **All Habits screen:** single `+` button in the sky header; active habits list with colored orb, plan text, and right chevron `›` (no streaks), followed by a collapsible `Archive (N)` section.
+- **On Today:** borderless row with colored glowing circular icon (no card border, no streaks), a single weekly progress bar under the row (today highlighted), compact paired `− | +` stepper pill for count/quantity habits, `tabular-nums` counter, and long-tap manual input.
+- **Habit page & unified circular heat maps:** glowing orb header over the sky, compact 2-column metrics strip (Week · Month, no streaks), and **Week / Month / Year** heat maps sharing one circular orb language (7 day orbs with progress rings, circular calendar grid, and starry micro-orb year matrix).
 
 ### 6.2 Menu & Life Modules
 
@@ -203,7 +203,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 ### 6.3 Weekly Review, Settings, and Task Rating
 
 - **Weekly Review (planned):** a lightweight 3-step guided sheet tying the three horizons together — (1) triage Inbox and carried-over tasks, (2) review active projects missing a Next step, (3) glance at the upcoming week load and sphere balance/feelings.
-- **Settings sheet:** opens from the round gear in the Menu header; theme switcher (**Frosted Light** / **Celestial Atlas**), per-device **Cloud shadow** toggle for Frosted Light, rating visibility toggle, experimental layout variant toggles (while testing), JSON Download / Upload, and Agent access (MCP).
+- **Settings sheet:** opens from the round gear in the Menu header; **Personalisation** (theme switcher **Frosted Light** / **Celestial Atlas**, per-device **Cloud shadow** toggle, task note preview preference), **Backup & restore** (JSON download, upload with 3-tile `+New / Updated / Unchanged` preview sheet), **Agents** (connected agents above the 3-step setup guide when ≥1 agent is linked, detail sheet with permissions and two-step disconnect), and a separated **Danger zone** (single erase sheet with inline `Download backup first` and typing `ERASE` to confirm).
 - **Task rating (planned):** optional subjective rating shown quietly beside spent time on completed tasks only (exact scale and placement to be validated with the owner).
 
 ## 7. Text and voice
