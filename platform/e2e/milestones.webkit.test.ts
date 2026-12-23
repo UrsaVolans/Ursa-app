@@ -203,7 +203,12 @@ test("rename milestone and delete with confirmation", async () => {
   expect(rowBox).toBeTruthy();
   expect(menuBox!.width).toBe(220);
   expect(Math.abs(menuBox!.x - (rowBox!.x + rowBox!.width - menuBox!.width))).toBeLessThan(1);
-  expect(Math.abs(menuBox!.y - rowBox!.y - 36)).toBeLessThan(1);
+  // In the compact MilestoneSheet near the bottom of the viewport, Radix may flip the menu above the trigger.
+  const opensBelow = Math.abs(menuBox!.y - rowBox!.y - 36) < 1;
+  const opensAbove =
+    menuBox!.y + menuBox!.height <= rowBox!.y + 8 &&
+    rowBox!.y - (menuBox!.y + menuBox!.height) < 16;
+  expect(opensBelow || opensAbove).toBe(true);
   await page.getByRole("menuitem", { name: copy.projects.milestones.rename }).click();
   const renameInput = editor.getByRole("textbox", {
     name: copy.projects.milestones.stageNameLabel,
