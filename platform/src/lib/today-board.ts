@@ -58,6 +58,7 @@ export type BoardHabit = {
   weekdays: number[];
   dayPart: string;
   color: string;
+  icon?: string | null;
   order: number | null;
   orderS?: number | null;
   orderP?: number | null;

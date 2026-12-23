@@ -323,6 +323,7 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       weekdays: weekdaysOf(record.weekdays),
       dayPart: oneOf<Part>(record.dayPart, PARTS, "any"),
       color,
+      icon: str(record.icon),
       projectId: ref(record.projectId, have.projects),
       archived: bool(record.archived, false),
       // "Include in balance" (#151): empty means default by habit type; do not invent a value

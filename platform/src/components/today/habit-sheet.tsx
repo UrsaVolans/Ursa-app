@@ -1,7 +1,8 @@
 // Habit create/edit sheet (#461): aligned with TaskSheet and Theme D Night Glass.
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
-import { Icon } from "~/components/icons/icon";
+import { Icon, PickIcon } from "~/components/icons/icon";
+import { IconPick } from "~/components/icons/icon-pick";
 import { CREATE_KINDS } from "~/components/today/day-logs";
 import { SpheresBlock } from "~/components/today/task-sheet-spheres";
 import { Button, Round } from "~/components/ui/button";
@@ -207,7 +208,9 @@ function HabitSheetBody({
     return "any";
   });
   const [color, setColor] = useState(() => editing?.color ?? nextHabitColor(habitsQ.data ?? []));
+  const [icon, setIcon] = useState<string | null>(() => editing?.icon ?? null);
   const [colorOpen, setColorOpen] = useState(false);
+  const [iconOpen, setIconOpen] = useState(false);
   const [spheres, setSpheres] = useState(() => new Set(initialSelected));
   const [allSpheres, setAllSpheres] = useState(false);
   const [shown, setShown] = useState(() => ordered0.shown);
@@ -316,6 +319,7 @@ function HabitSheetBody({
       weekdays: [...weekdays].sort((a, b) => a - b),
       dayPart: part,
       color,
+      icon,
       sphereIds: [...spheres],
       projectId: projectId || null,
       archived: archive.archived,
@@ -485,10 +489,16 @@ function HabitSheetBody({
             data-slot="hb-color-btn"
             aria-label="Habit color"
             aria-expanded={colorOpen}
-            className={cn(colorOpen && "shadow-swatch")}
+            className={cn("grid place-items-center text-white", colorOpen && "shadow-swatch")}
             style={{ background: color, ["--hc" as string]: color }}
             onClick={() => setColorOpen((o) => !o)}
-          />
+          >
+            {icon ? (
+              <PickIcon name={icon} size={18} />
+            ) : (
+              <Icon name="repeat" size={16} stroke={2.4} />
+            )}
+          </button>
           <Input
             ref={titleRef}
             id="hbName"
@@ -512,28 +522,63 @@ function HabitSheetBody({
         {colorOpen ? (
           <div
             data-slot="hb-color-tray"
-            role="radiogroup"
-            aria-label="Color"
-            className="mt-sp-4 grid grid-cols-5 justify-items-center gap-sp-4 rounded-md border border-field-edge bg-gray-soft p-sp-5"
+            className="mt-sp-4 rounded-md border border-field-edge bg-gray-soft p-sp-5"
           >
-            {SPHERE_COLORS.map((c) => (
-              <button
-                key={c}
+            <div
+              role="radiogroup"
+              aria-label="Color"
+              className="grid grid-cols-5 justify-items-center gap-sp-4"
+            >
+              {SPHERE_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={c === color}
+                  aria-label={`Color ${c}`}
+                  data-c={c}
+                  className={cn("size-btn-m rounded-pill", c === color && "shadow-swatch")}
+                  style={{ background: c }}
+                  onClick={() => {
+                    setColor(c);
+                    setColorOpen(false);
+                  }}
+                />
+              ))}
+            </div>
+            <div className="mt-sp-5 flex items-center justify-between gap-sp-3 border-t border-field-edge pt-sp-4">
+              <Button
                 type="button"
-                role="radio"
-                aria-checked={c === color}
-                aria-label={`Color ${c}`}
-                data-c={c}
-                className={cn("size-btn-m rounded-pill", c === color && "shadow-swatch")}
-                style={{ background: c }}
+                variant="ghost"
+                className="min-h-btn-s w-auto px-sp-5 text-small"
                 onClick={() => {
-                  setColor(c);
                   setColorOpen(false);
+                  setIconOpen(true);
                 }}
-              />
-            ))}
+              >
+                Choose icon
+              </Button>
+              {icon ? (
+                <button
+                  type="button"
+                  className="text-small text-ink3"
+                  onClick={() => setIcon(null)}
+                >
+                  Reset icon
+                </button>
+              ) : null}
+            </div>
           </div>
         ) : null}
+        <IconPick
+          open={iconOpen}
+          onOpenChange={setIconOpen}
+          value={icon}
+          onPick={(next) => {
+            setIcon(next);
+            setIconOpen(false);
+          }}
+        />
 
         <p className={SEC_LABEL}>Direction</p>
         <Segmented

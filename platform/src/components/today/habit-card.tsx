@@ -1,6 +1,6 @@
 // Habit card on Today — matches habitCard() in prototype (11.2).
 import { useCallback, useRef } from "react";
-import { Icon } from "~/components/icons/icon";
+import { Icon, PickIcon } from "~/components/icons/icon";
 import { RowTimerButton } from "~/components/shell/timer";
 import { Card } from "~/components/ui/card";
 import { useTapOrHold } from "~/components/today/use-tap-or-hold";
@@ -92,7 +92,11 @@ export function HabitCard({
         onClick={onOpen}
       >
         <span data-slot="hic" aria-hidden="true">
-          <Icon name="repeat" size={13} stroke={2.4} />
+          {habit.icon ? (
+            <PickIcon name={habit.icon} size={14} />
+          ) : (
+            <Icon name="repeat" size={13} stroke={2.4} />
+          )}
         </span>
         <button
           type="button"

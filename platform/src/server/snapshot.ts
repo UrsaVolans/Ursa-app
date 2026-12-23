@@ -221,6 +221,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         weekdays: r.weekdays,
         dayPart: r.dayPart,
         color: r.color,
+        icon: r.icon,
         projectId: r.projectId,
         archived: r.archived,
         inBalance: r.inBalance,

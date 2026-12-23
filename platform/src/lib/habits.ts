@@ -43,6 +43,7 @@ export type HabitRecord = {
   weekdays?: number[] | null;
   dayPart?: string | null;
   color: string;
+  icon?: string | null;
   sphereIds?: string[] | null;
   projectId?: string | null;
   archived?: boolean | null;
@@ -556,4 +557,100 @@ export function habitWeekSummary(h: HabitRecord, marks: Marks, todayDay: Day = t
       ? fmtMin(Math.round(avg))
       : `${fmtNum(Math.round(avg * 10) / 10)}${h.unit ? ` ${h.unit}` : ""}`;
   return `${base} · avg ${avgText}`;
+}
+
+export type HabitListGroupMode = "part" | "spheres";
+
+export type HabitSphereLite = {
+  id: string;
+  title: string;
+  color: string;
+  order?: number | null;
+  archived?: boolean | null;
+  deletedAt?: Date | string | null;
+};
+
+export type HabitListSection = {
+  key: string;
+  title: string;
+  color?: string;
+  items: { habit: HabitRecord; alsoIn: string[] }[];
+};
+
+const PART_SECTIONS: readonly { key: string; title: string }[] = [
+  { key: "morning", title: "Morning" },
+  { key: "day", title: "Day" },
+  { key: "evening", title: "Evening" },
+  { key: "any", title: "Anytime" },
+];
+
+/** Group active habits by part of day (studies 133, 136). */
+export function groupHabitsByPart(active: readonly HabitRecord[]): HabitListSection[] {
+  const buckets = new Map<string, HabitRecord[]>();
+  for (const h of active) {
+    const part =
+      h.dayPart === "morning" || h.dayPart === "day" || h.dayPart === "evening" ? h.dayPart : "any";
+    const list = buckets.get(part) ?? [];
+    list.push(h);
+    buckets.set(part, list);
+  }
+  const sections: HabitListSection[] = [];
+  for (const s of PART_SECTIONS) {
+    const items = buckets.get(s.key);
+    if (!items?.length) continue;
+    sections.push({
+      key: s.key,
+      title: s.title,
+      items: items.map((habit) => ({ habit, alsoIn: [] })),
+    });
+  }
+  return sections;
+}
+
+/**
+ * Group active habits by sphere (studies 133, 135 A): shared habits appear under every linked
+ * sphere with `alsoIn` listing the other sphere names; unlinked habits go under "No sphere".
+ */
+export function groupHabitsBySphere(
+  active: readonly HabitRecord[],
+  spheres: readonly HabitSphereLite[],
+): HabitListSection[] {
+  const live = spheres
+    .filter((s) => !s.deletedAt && !s.archived)
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  const byId = new Map(live.map((s) => [s.id, s]));
+  const buckets = new Map<string, { habit: HabitRecord; alsoIn: string[] }[]>();
+  const unlinked: { habit: HabitRecord; alsoIn: string[] }[] = [];
+
+  for (const habit of active) {
+    const linked = (habit.sphereIds ?? [])
+      .map((id) => byId.get(id))
+      .filter((s): s is HabitSphereLite => Boolean(s));
+    if (!linked.length) {
+      unlinked.push({ habit, alsoIn: [] });
+      continue;
+    }
+    for (const sp of linked) {
+      const others = linked.filter((o) => o.id !== sp.id).map((o) => o.title.trim() || "Untitled");
+      const list = buckets.get(sp.id) ?? [];
+      list.push({ habit, alsoIn: others });
+      buckets.set(sp.id, list);
+    }
+  }
+
+  const sections: HabitListSection[] = [];
+  for (const sp of live) {
+    const items = buckets.get(sp.id);
+    if (!items?.length) continue;
+    sections.push({
+      key: sp.id,
+      title: sp.title.trim() || "Untitled",
+      color: sp.color,
+      items,
+    });
+  }
+  if (unlinked.length) {
+    sections.push({ key: "none", title: "No sphere", items: unlinked });
+  }
+  return sections;
 }
