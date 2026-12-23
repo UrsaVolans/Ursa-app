@@ -136,7 +136,9 @@ export function HabitList({
             onClick={() => setArchiveOpen((o) => !o)}
           >
             <Icon name={archiveOpen ? "chevronUp" : "chevronDown"} size={14} stroke={2.2} />
-            <span>Archive ({archived.length})</span>
+            <span>
+              Archive (<span data-slot="count">{archived.length}</span>)
+            </span>
           </button>
           {archiveOpen ? (
             <div data-slot="tasks" data-list="archive">
