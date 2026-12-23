@@ -20,8 +20,9 @@ import { CONFLICT_TEXT, RELOAD_MS } from "~/data/use-data";
 import { today } from "~/lib/dates";
 import {
   MAX_NOTE_PHOTO_DATA,
+  MAX_NOTE_PHOTOS,
+  notePhotoIds,
   projectNoteDateText,
-  projectNotePhotoChange,
   sortProjectNotes,
   type ProjectNote,
   type ProjectNoteDraft,
@@ -34,7 +35,7 @@ type NoteTarget = "new" | ProjectNote | null;
 type SaveNoteInput = {
   note: ProjectNoteDraft;
   knownUpdatedAt: Date | null;
-  newPhoto: { id: string; data: string } | null;
+  newPhotos: { id: string; data: string }[];
 };
 
 function notesQuery(projectId: string) {
@@ -62,9 +63,9 @@ export function ProjectNotesPanel({ projectId }: { projectId: string }) {
     [query.data, projectId],
   );
 
-  const save = async ({ note, knownUpdatedAt, newPhoto }: SaveNoteInput): Promise<boolean> => {
+  const save = async ({ note, knownUpdatedAt, newPhotos }: SaveNoteInput): Promise<boolean> => {
     const result = await saveProjectNoteFn({
-      data: { note, knownUpdatedAt, newPhoto },
+      data: { note, knownUpdatedAt, newPhotos },
     });
     if (!result.ok) {
       if (result.code === "conflict") {
@@ -258,12 +259,25 @@ function ProjectNoteCard({
           ),
         )}
       </div>
-      {note.photoId ? (
-        <ProjectNotePhoto photoId={note.photoId} preview={false} onView={onViewPhoto} />
-      ) : null}
+      {(() => {
+        const ids = notePhotoIds(note);
+        if (!ids.length) return null;
+        if (ids.length === 1) {
+          return <ProjectNotePhoto photoId={ids[0]!} preview={false} onView={onViewPhoto} />;
+        }
+        return (
+          <div data-slot="project-note-photos" className="grid grid-cols-2 gap-sp-3">
+            {ids.map((id) => (
+              <ProjectNotePhoto key={id} photoId={id} preview={false} onView={onViewPhoto} />
+            ))}
+          </div>
+        );
+      })()}
     </article>
   );
 }
+
+type FormPhoto = { id: string; localData?: string };
 
 function ProjectNoteForm({
   projectId,
@@ -281,11 +295,12 @@ function ProjectNoteForm({
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [date, setDate] = useState(note?.date ?? today());
   const [text, setText] = useState(note?.text ?? "");
-  const [photoId, setPhotoId] = useState<string | null>(note?.photoId ?? null);
-  const [newPhotoData, setNewPhotoData] = useState<string | null>(null);
+  const [formPhotos, setFormPhotos] = useState<FormPhoto[]>(() =>
+    note ? notePhotoIds(note).map((id) => ({ id })) : [],
+  );
   const [saving, setSaving] = useState(false);
   const links = useMemo(() => linksInText(text), [text]);
-  const hasPhoto = !!newPhotoData || !!photoId;
+  const hasPhoto = formPhotos.length > 0;
 
   useEffect(() => {
     if (note) return;
@@ -293,16 +308,25 @@ function ProjectNoteForm({
     return () => window.clearTimeout(timer);
   }, [note]);
 
-  const readFile = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const data = await shrinkCover(file);
-      if (data.length > MAX_NOTE_PHOTO_DATA) throw new Error("large-photo");
-      setNewPhotoData(data);
-    } catch (error) {
-      console.error("Фото заметки:", error instanceof Error ? error.message : "read");
-      toast("Could not compress photo");
+  const readFiles = async (files: FileList | null, append: boolean) => {
+    if (!files?.length) return;
+    const incoming: FormPhoto[] = [];
+    for (const file of Array.from(files)) {
+      try {
+        const data = await shrinkCover(file);
+        if (data.length > MAX_NOTE_PHOTO_DATA) throw new Error("large-photo");
+        incoming.push({ id: newId(), localData: data });
+      } catch (error) {
+        console.error("Фото заметки:", error instanceof Error ? error.message : "read");
+        toast("Could not compress photo");
+      }
     }
+    if (!incoming.length) return;
+    setFormPhotos((prev) =>
+      append
+        ? [...prev, ...incoming].slice(0, MAX_NOTE_PHOTOS)
+        : incoming.slice(0, MAX_NOTE_PHOTOS),
+    );
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -316,19 +340,21 @@ function ProjectNoteForm({
     }
     setSaving(true);
     try {
-      const newPhoto = newPhotoData ? { id: newId(), data: newPhotoData } : null;
-      const desiredPhotoId = newPhoto?.id ?? photoId;
-      const photo = projectNotePhotoChange(note?.photoId ?? null, desiredPhotoId);
+      const ids = formPhotos.map((p) => p.id);
+      const newPhotos = formPhotos
+        .filter((p): p is { id: string; localData: string } => Boolean(p.localData))
+        .map((p) => ({ id: p.id, data: p.localData }));
       const ok = await onSave({
         note: {
           id: note?.id ?? newId(),
           projectId,
           date: date || today(),
           text: trimmed,
-          photoId: photo.photoId,
+          photoId: ids[0] ?? null,
+          photoIds: ids.length ? ids : null,
         },
         knownUpdatedAt: note?.updatedAt ?? null,
-        newPhoto,
+        newPhotos,
       });
       if (ok) onClose();
     } catch (error) {
@@ -379,32 +405,76 @@ function ProjectNoteForm({
         </div>
       ) : null}
 
-      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">Photo</p>
-      <ProjectNotePhoto photoId={newPhotoData ? null : photoId} localData={newPhotoData} preview />
+      <p className="mt-sp-3 mb-sp-5 text-small text-ink2">
+        {formPhotos.length > 1 ? `Photos (${formPhotos.length}/${MAX_NOTE_PHOTOS})` : "Photo"}
+      </p>
+      {formPhotos.length <= 1 ? (
+        <ProjectNotePhoto
+          photoId={formPhotos[0]?.localData ? null : (formPhotos[0]?.id ?? null)}
+          localData={formPhotos[0]?.localData ?? null}
+          preview
+        />
+      ) : (
+        <div data-slot="project-note-photos" className="grid grid-cols-2 gap-sp-3">
+          {formPhotos.map((p) => (
+            <div key={p.id} className="relative">
+              <ProjectNotePhoto
+                photoId={p.localData ? null : p.id}
+                localData={p.localData ?? null}
+                preview
+              />
+              <button
+                type="button"
+                aria-label="Remove this photo"
+                className="absolute top-sp-2 right-sp-2 grid size-btn-s place-items-center rounded-pill bg-card text-ink"
+                onClick={() => setFormPhotos((prev) => prev.filter((x) => x.id !== p.id))}
+              >
+                <Icon name="close" size={14} stroke={2.4} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <div data-slot="coveract">
         <label data-slot="icbtn" title="Upload photo">
           <Icon name="upload" size={21} stroke={1.8} />
           <input
             type="file"
             accept="image/*"
+            multiple
             aria-label="Upload photo"
             onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              void readFile(file);
+              const files = event.target.files;
+              void readFiles(files, false).finally(() => {
+                event.target.value = "";
+              });
             }}
           />
         </label>
+        {hasPhoto && formPhotos.length < MAX_NOTE_PHOTOS ? (
+          <label data-slot="icbtn" title="Add another photo">
+            <Icon name="plus" size={21} stroke={1.8} />
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              aria-label="Add another photo"
+              onChange={(event) => {
+                const files = event.target.files;
+                void readFiles(files, true).finally(() => {
+                  event.target.value = "";
+                });
+              }}
+            />
+          </label>
+        ) : null}
         {hasPhoto ? (
           <button
             type="button"
             data-slot="icbtn"
             aria-label="Remove photo"
             title="Remove photo"
-            onClick={() => {
-              setNewPhotoData(null);
-              setPhotoId(null);
-            }}
+            onClick={() => setFormPhotos([])}
           >
             <Icon name="trash" size={21} stroke={1.8} />
           </button>

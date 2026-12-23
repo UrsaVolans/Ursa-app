@@ -1,0 +1,1 @@
+ALTER TABLE "ursa"."project_notes" ADD COLUMN "photo_ids" text[];

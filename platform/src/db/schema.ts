@@ -244,6 +244,8 @@ export const projectNotes = ursa.table(
     date: day().notNull(),
     text: text().notNull(),
     photoId: text().references(() => photos.id),
+    // Multiple photos per project note (studies 158 B, 159, #601); null falls back to [photoId].
+    photoIds: text().array(),
   },
   (t) => [index().on(t.projectId, t.date)],
 );

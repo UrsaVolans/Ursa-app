@@ -3,7 +3,7 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { recordId } from "~/data/collections";
 import { isDay } from "~/lib/dates";
-import { MAX_NOTE_PHOTO_DATA } from "~/lib/project-notes";
+import { MAX_NOTE_PHOTO_DATA, MAX_NOTE_PHOTOS, notePhotoIds } from "~/lib/project-notes";
 import {
   deleteProjectNote,
   getProjectPhoto,
@@ -29,26 +29,33 @@ const note = z
     date: day,
     text: z.string().trim().min(1).max(10_000),
     photoId: recordId.nullable(),
+    photoIds: z.array(recordId).max(MAX_NOTE_PHOTOS).nullable().optional(),
   })
   .strict();
 const photoData = z
   .string()
   .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)
   .max(MAX_NOTE_PHOTO_DATA);
+const photoUpload = z.object({ id: recordId, data: photoData }).strict();
 const saveInput = z
   .object({
     note,
     knownUpdatedAt: z.date().nullable(),
-    newPhoto: z.object({ id: recordId, data: photoData }).strict().nullable(),
+    newPhoto: photoUpload.nullable().optional(),
+    newPhotos: z.array(photoUpload).max(MAX_NOTE_PHOTOS).optional(),
   })
   .strict()
-  .superRefine(({ note: row, newPhoto }, ctx) => {
-    if (newPhoto && row.photoId !== newPhoto.id) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["note", "photoId"],
-        message: "Номер фото не совпадает",
-      });
+  .superRefine(({ note: row, newPhoto, newPhotos }, ctx) => {
+    const ids = notePhotoIds(row);
+    const uploads = newPhotos?.length ? newPhotos : newPhoto ? [newPhoto] : [];
+    for (const u of uploads) {
+      if (!ids.includes(u.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["note", "photoIds"],
+          message: "Номер фото не совпадает",
+        });
+      }
     }
   });
 
@@ -65,7 +72,9 @@ export const getProjectPhotoFn = createServerFn({ method: "GET" })
 export const saveProjectNoteFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(saveInput)
-  .handler(({ data }) => saveProjectNote(data.note, data.knownUpdatedAt, data.newPhoto));
+  .handler(({ data }) =>
+    saveProjectNote(data.note, data.knownUpdatedAt, data.newPhoto ?? null, data.newPhotos ?? []),
+  );
 
 export const deleteProjectNoteFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])

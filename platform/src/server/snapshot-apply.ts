@@ -382,7 +382,18 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     const text = str(record.text);
     if (!projectId || !date || text == null) continue;
     const photoId = ref(record.photoId, have.photos);
-    const row = { id: record.id, projectId, date, text, photoId, ...times(record, now) };
+    const photoIds = Array.isArray(record.photoIds)
+      ? record.photoIds.map((id) => ref(id, have.photos)).filter((id): id is string => id !== null)
+      : null;
+    const row = {
+      id: record.id,
+      projectId,
+      date,
+      text,
+      photoId: photoIds?.[0] ?? photoId,
+      photoIds: photoIds?.length ? photoIds : null,
+      ...times(record, now),
+    };
     const { id: _id, ...set } = row;
     const ok = await keep(async (sp) => {
       await sp

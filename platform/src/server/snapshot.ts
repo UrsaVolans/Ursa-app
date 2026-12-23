@@ -210,6 +210,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         date: r.date,
         text: r.text,
         photoId: r.photoId,
+        photoIds: r.photoIds,
       })),
       photos: photoRows.map((r) => ({ ...base(r), data: r.data })),
       habits: habitRows.map((r) => ({
