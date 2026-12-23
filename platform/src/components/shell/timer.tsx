@@ -69,8 +69,12 @@ function emit() {
 function setPool(next: TimerPool) {
   pool = next;
   try {
-    if (next.sessions.length > 0) localStorage.setItem(TIMER_KEY, JSON.stringify(next));
-    else localStorage.removeItem(TIMER_KEY);
+    if (next.sessions.length === 0) localStorage.removeItem(TIMER_KEY);
+    else if (next.sessions.length === 1) {
+      localStorage.setItem(TIMER_KEY, JSON.stringify(next.sessions[0]));
+    } else {
+      localStorage.setItem(TIMER_KEY, JSON.stringify(next));
+    }
   } catch {
     // Private browsing mode: timers still live for the current tab session
   }
