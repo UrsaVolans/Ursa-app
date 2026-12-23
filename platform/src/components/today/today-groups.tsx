@@ -6,6 +6,7 @@ import { HabitCard } from "~/components/today/habit-card";
 import { TaskCard } from "~/components/today/task-card";
 import { useTaskDrag, type TaskDropResult } from "~/components/today/use-task-drag";
 import type { Day } from "~/lib/dates";
+import type { DayFilter } from "~/lib/day-filter";
 import type { GroupMode } from "~/lib/group-mode";
 import type { HabitMarkRecord } from "~/lib/habits";
 import {
@@ -26,6 +27,7 @@ import { cn } from "~/lib/utils";
 export function TodayGroups({
   day,
   mode,
+  filter = "all",
   tasks,
   habits,
   habitMarks,
@@ -44,6 +46,7 @@ export function TodayGroups({
 }: {
   day: Day;
   mode: GroupMode;
+  filter?: DayFilter;
   tasks: BoardTask[];
   habits: BoardHabit[];
   habitMarks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
@@ -63,7 +66,12 @@ export function TodayGroups({
   const [closed, setClosed] = useState<Partial<Record<string, boolean>>>({});
   const boxRef = useRef<HTMLDivElement>(null);
 
-  const items: BoardItem[] = [...tasksForDay(tasks, projects, day), ...habits];
+  const items: BoardItem[] =
+    filter === "tasks"
+      ? tasksForDay(tasks, projects, day)
+      : filter === "habits"
+        ? habits
+        : [...tasksForDay(tasks, projects, day), ...habits];
   const groups = prepareGroups(mode, items, day, spheres, projects, habitMarks);
 
   const sphereOf = (id: string) => spheres.find((s) => s.id === id && !s.deletedAt && !s.archived);

@@ -39,7 +39,7 @@
 ### 2.2 Quick entry
 
 - **Inside Today:** adding happens inside a part-of-day block (defaulting to that part of the day) through the `Task / Habit / Note` switch. The task creation header includes an Inbox button to send a task straight to Inbox without assigning a sphere or project.
-- **Quick add button:** a round button at the right end of the bottom bar opens the **Quick add** sheet with one input field and a `Task / Note` switcher — a task goes to Inbox, a note goes to today's day notes.
+- **Quick add button:** a round button at the right end of the bottom bar opens the **Quick add** sheet with one input field and a `Task / Note` switcher — a task goes to Inbox, a note goes to today's day notes. Entering two or more non-empty lines in Task mode reveals a `One task per line` switch (off by default).
 
 ### 2.3 First run
 
@@ -51,7 +51,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 - Default grouping: **Morning / Day / Evening / Any time**, each block with a counter and its own `+`.
 - **Header:** a large light day title (Georgia in Celestial Atlas), the date line `Sat, 19 Dec ⌄` under it, which opens the month calendar, and Inbox on the right. On another day the title reads Yesterday, Tomorrow or the weekday, and a compact `↶` returns to today.
-- **Grouping row:** directly under the panel handle, five icons switch the mode in one tap; the current one shows its label. There is no content filter: tasks, habits and day notes share one list. The handle is captioned `Day summary`, and `Back to timeline` or `Back to the day` while the summary is open.
+- **Grouping row:** directly under the panel handle, five icons switch the mode in one tap; the current one shows its label. A compact filter icon on the right opens `All / Tasks / Habits / Notes` (hidden in Timeline, which always shows the complete day story). The handle is captioned `Day summary`, and `Back to timeline` or `Back to the day` while the summary is open.
 - **Five modes:**
   1. **Parts of the day** (default every morning)
   2. **By projects**
@@ -61,7 +61,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Now and Later:** the user drags 1–3 tasks to "Now" to focus on them (no hard limit in code); "Later" is muted and holds remaining and completed tasks. The hint inside "Now" is plain text without a plate. `"Now"` may sit in a subtle elevated container while `"Later"` remains flat rows with hairline dividers. Unfinished tasks in "Now" move the next day to "Any time".
 - **Timeline mode:** a quiet, compressed vertical chronological thread along a thin luminous line (never a rigid empty 24-hour calendar grid):
   - Small subtle star markers anchor **Morning · Day · Evening** transitions without heavy section headers.
-  - A slightly brighter glowing star marks the **present moment ("Now")** on the line.
+  - A slightly brighter glowing star marks the **present moment ("Now")** on the line; scrolling away from `Now` on today reveals a quiet `↑ Now` / `↓ Now` return pill.
   - **Above "Now" (already happened):** completed tasks placed at their completion timestamp (`doneAt`) interleaved with **Day notes** at their recorded time (`time`) — showing the natural flow of the day (e.g. a walk, a spontaneous note, then lunch). Completed yes/no habits appear as quiet colored markers at completion time; multi-step count/quantity habits appear once when their goal is reached (or at the latest mark) rather than repeating every tap.
   - **Below "Now" (ahead today):** remaining open tasks and uncompleted habits sit quietly under upcoming Day/Evening star anchors; open tasks in `Any time` rest in a soft block beneath the timeline.
   - Viewing a past day in Timeline mode renders a calm chronological story of that day automatically.
@@ -81,7 +81,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 
 ### 3.2 Task row
 
-- A round checkbox on the left, a title, and a time. Completed tasks fade with a soft check mark and struck-through title while keeping spent time visible.
+- A round checkbox on the left, a title, and a time. Completed tasks fade with a soft check mark and struck-through title while keeping spent time visible. Auto-carried tasks show no carry-over count.
 - **Surface:** borderless rows on the single main panel separated by hairline dividers aligned with row text (no nested card borders).
 - **Dragging:** long press grabs the row without handle icons or dashed placeholders; the dragged row lifts above the list and glides smoothly on drop.
 - **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place (experimental layout variants remain switchable in Settings while under evaluation).

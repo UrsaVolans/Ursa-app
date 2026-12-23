@@ -3,6 +3,7 @@
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
+import { AddButton } from "~/components/ui/add-button";
 import { Button, Round } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
@@ -61,23 +62,28 @@ function DayPhotoThumb({ day, onOpenPhoto }: { day: Day; onOpenPhoto?: () => voi
   );
 }
 
-/** Section below the list: quiet photo of the day (if any) and "HH:MM text" rows; hidden when empty. */
+/** Section below the list (or full-screen Notes filter view when `full` is set). */
 export function DayLogs({
   day,
   hidden,
+  full,
   onOpen,
   onOpenPhoto,
+  onNewNote,
 }: {
   day: Day;
   hidden?: boolean;
+  full?: boolean;
   onOpen: (id: string) => void;
   onOpenPhoto?: () => void;
+  onNewNote?: () => void;
 }) {
   const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
   const photoId = useDayPhotoId(day);
-  if (hidden || (!logs.length && !photoId)) return null;
+  if (hidden) return null;
+  if (!full && !logs.length && !photoId) return null;
   return (
-    <section data-slot="daylogs" aria-label="Day notes">
+    <section data-slot="daylogs" data-full={full ? "" : undefined} aria-label="Day notes">
       <p data-slot="daylogs-title">Day notes</p>
       {photoId ? <DayPhotoThumb day={day} onOpenPhoto={onOpenPhoto} /> : null}
       {logs.map((l) => (
@@ -86,6 +92,14 @@ export function DayLogs({
           <span data-slot="daylog-text">{l.text}</span>
         </button>
       ))}
+      {full && !logs.length && !photoId ? (
+        <p className="m-0 py-sp-5 text-small text-ink3">No notes for this day yet.</p>
+      ) : null}
+      {full && onNewNote ? (
+        <div className="mt-sp-4">
+          <AddButton onClick={onNewNote}>Add note</AddButton>
+        </div>
+      ) : null}
     </section>
   );
 }

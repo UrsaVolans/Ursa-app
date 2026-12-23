@@ -46,6 +46,51 @@ export function quickTaskDraft({
   });
 }
 
+/** Non-empty trimmed lines in Quick add input (study 141: 2+ reveals "One task per line"). */
+export function quickTaskLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Builds one Inbox task (first line = title, rest = note) or, when `splitLines` is enabled with
+ * 2+ non-empty lines, one Inbox task per line with sequential order values (study 141).
+ */
+export function quickTaskDrafts({
+  text,
+  splitLines,
+  makeId,
+  tasks,
+  day,
+}: {
+  text: string;
+  splitLines: boolean;
+  makeId: () => string;
+  tasks: Parameters<typeof taskDraft>[0]["tasks"];
+  day: Day;
+}): Draft<"tasks">[] {
+  const lines = quickTaskLines(text);
+  if (!splitLines || lines.length < 2) {
+    return [quickTaskDraft({ text, id: makeId(), tasks, day })];
+  }
+  const acc = [...tasks];
+  const drafts: Draft<"tasks">[] = [];
+  for (const line of lines) {
+    const draft = quickTaskDraft({ text: line, id: makeId(), tasks: acc, day });
+    drafts.push(draft);
+    acc.push({
+      id: draft.id,
+      date: draft.date ?? null,
+      dayPart: draft.dayPart ?? "any",
+      order: draft.order ?? null,
+      deletedAt: null,
+    });
+  }
+  return drafts;
+}
+
 /** New day note for `day` at `time` ("HH:MM"). */
 export function quickNoteDraft({
   text,

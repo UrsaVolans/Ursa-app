@@ -1,6 +1,6 @@
 // Today — Timeline mode (#473): a chronological story of the day along a luminous rail.
 // Layout and styles: styles/timeline.css. Logic: lib/timeline.ts (buildTimeline).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
@@ -69,6 +69,8 @@ export function TodayTimeline({
 }) {
   const dayLogs = useCollection("dayLogs").data ?? [];
   const isToday = day === today();
+  const nowRef = useRef<HTMLDivElement>(null);
+  const [nowOff, setNowOff] = useState<null | "above" | "below">(null);
 
   // Live "now": refreshed every minute, only while the screen shows today.
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -80,6 +82,33 @@ export function TodayTimeline({
     const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
     return () => window.clearInterval(id);
   }, [isToday]);
+
+  // Anchor to Now on entry (170 A) and track when the user scrolls away to show "↑/↓ Now".
+  useEffect(() => {
+    if (!isToday) {
+      // oxlint-disable-next-line react/set-state-in-effect -- clear pill when leaving today
+      setNowOff(null);
+      return;
+    }
+    const el = nowRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const root = el.closest('[data-slot="today-scroll"]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setNowOff(null);
+          return;
+        }
+        const rootTop = entry.rootBounds?.top ?? 0;
+        setNowOff(entry.boundingClientRect.top < rootTop ? "above" : "below");
+      },
+      { root: root ?? null, threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isToday, day]);
 
   const timeline = buildTimeline({
     day,
@@ -153,7 +182,7 @@ export function TodayTimeline({
 
       case "now":
         return (
-          <div key="now" data-slot="tl-now">
+          <div key="now" ref={nowRef} data-slot="tl-now">
             <Star slot="tl-now-star" />
             <span data-slot="tl-now-label">{`Now · ${node.timeLabel}`}</span>
             <span data-slot="tl-now-line" aria-hidden="true" />
@@ -268,6 +297,16 @@ export function TodayTimeline({
           </div>
           <div data-slot="tl-any-list">{timeline.anytime.map(renderItem)}</div>
         </section>
+      ) : null}
+      {isToday && nowOff ? (
+        <button
+          type="button"
+          data-slot="tl-now-pill"
+          aria-label="Return to Now"
+          onClick={() => nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+        >
+          {nowOff === "above" ? "↑ Now" : "↓ Now"}
+        </button>
       ) : null}
     </div>
   );

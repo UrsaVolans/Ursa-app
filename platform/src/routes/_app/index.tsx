@@ -5,7 +5,7 @@ import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-
 import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
 import { DayStrip } from "~/components/today/day-strip";
 import { DaySummary } from "~/components/today/day-summary";
-import { GroupModes } from "~/components/today/group-modes";
+import { GroupModes, useDayFilter } from "~/components/today/group-modes";
 import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
@@ -20,6 +20,7 @@ import type { TaskDropResult } from "~/components/today/use-task-drag";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
+import { effectiveDayFilter } from "~/lib/day-filter";
 import { taskPresetFromText } from "~/lib/task-sheet";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
@@ -42,6 +43,8 @@ function Today() {
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
+  const [filter, setFilter] = useDayFilter();
+  const activeFilter = effectiveDayFilter(filter, mode);
   const calendar = useCalendarSlide();
   const now = today();
   const board = useTodayBoard(selected);
@@ -156,7 +159,14 @@ function Today() {
             />
           }
           closeLabel={mode === "timeline" ? "Back to timeline" : "Back to the day"}
-          modes={<GroupModes value={mode} onChange={setMode} />}
+          modes={
+            <GroupModes
+              value={mode}
+              onChange={setMode}
+              filter={filter}
+              onFilterChange={setFilter}
+            />
+          }
         >
           {mode === "timeline" ? (
             <TodayTimeline
@@ -177,10 +187,19 @@ function Today() {
               onOpenNote={(id) => setNoteSheet({ mode: "edit", id })}
               onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
             />
+          ) : activeFilter === "notes" ? (
+            <DayLogs
+              day={selected}
+              full
+              onOpen={(id) => setNoteSheet({ mode: "edit", id })}
+              onOpenPhoto={() => setPhotoSheetDay(selected)}
+              onNewNote={() => setNoteSheet({ mode: "new", day: selected })}
+            />
           ) : (
             <TodayGroups
               day={selected}
               mode={mode}
+              filter={activeFilter}
               tasks={board.tasks}
               habits={board.habits}
               habitMarks={board.habitMarksById}
@@ -200,7 +219,7 @@ function Today() {
           )}
           <DayLogs
             day={selected}
-            hidden={mode === "timeline"}
+            hidden={mode === "timeline" || activeFilter !== "all"}
             onOpen={(id) => setNoteSheet({ mode: "edit", id })}
             onOpenPhoto={() => setPhotoSheetDay(selected)}
           />
