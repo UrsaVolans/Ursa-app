@@ -221,6 +221,10 @@ test("sphere activity: day with task and day with 15+ min are active, 10 min wit
     await page.goto(BASE + "/spheres/" + SPHERE);
     await page.waitForLoadState("networkidle");
     const screen = page.locator("[data-sphere-screen]");
+    await screen
+      .getByRole("group", { name: copy.spheres.screen.tabs.group })
+      .getByRole("button", { name: copy.spheres.screen.tabs.activity, exact: true })
+      .click();
     const act = screen.locator('[data-slot="sphact"]');
     await act.waitFor();
     const num = act.locator('[data-slot="sphnum"]');

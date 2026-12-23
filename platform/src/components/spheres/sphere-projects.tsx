@@ -10,7 +10,7 @@ import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
 import type { Row } from "~/data/collections";
 import { useCollection } from "~/data/use-data";
-import { currentYear, liveProjects, projectYear } from "~/lib/projects";
+import { currentYear, liveProjects, projectAssignedYears, projectInYear } from "~/lib/projects";
 import { sphereProjects } from "~/lib/spheres";
 
 export function SphereProjects({
@@ -29,8 +29,8 @@ export function SphereProjects({
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
 
   const live = liveProjects(projects);
-  const yearsHint = live.map((p) => projectYear(p, cy));
-  const inYear = live.filter((p) => projectYear(p, cy) === year).length;
+  const yearsHint = live.flatMap((p) => projectAssignedYears(p, cy));
+  const inYear = live.filter((p) => projectInYear(p, year, cy)).length;
 
   const selectYear = (y: number, opts?: { pop?: boolean }) => {
     setYear(y);

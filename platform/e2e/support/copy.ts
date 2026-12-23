@@ -115,6 +115,12 @@ export const copy = {
       addVision: "Add vision",
       nextSpherePattern: /^Next sphere/,
       prevSpherePattern: /^Previous sphere/,
+      tabs: {
+        group: "Sphere section",
+        projects: "Projects",
+        habits: "Habits",
+        activity: "Activity",
+      },
     },
     list: {
       actionsButton: (title: string) => `Actions for ${title}`,

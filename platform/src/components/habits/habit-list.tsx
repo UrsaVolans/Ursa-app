@@ -163,8 +163,8 @@ export function HabitList({
   );
 }
 
-/** Borderless list row in All habits: colored icon orb, title & plan, chevron, or Restore. */
-function HabitRow({
+/** Borderless list row in All habits and Sphere → Habits: colored icon orb, title & plan, chevron, or Restore. */
+export function HabitRow({
   habit,
   meta,
   onOpen,
