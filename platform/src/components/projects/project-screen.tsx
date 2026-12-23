@@ -46,9 +46,12 @@ import {
   okCover,
   pastelGradient,
   projectDeadlineText,
+  projectInFocus,
+  projectScreenYear,
   projectStats,
   projectTaskBuckets,
   statusOf,
+  toggleProjectFocusPatch,
   toggleProjectStatus,
 } from "~/lib/projects";
 import { SPHERE_COLORS } from "~/lib/spheres";
@@ -304,6 +307,8 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     );
   }
 
+  const focusYear = projectScreenYear(project);
+  const inFocus = projectInFocus(project, focusYear);
   const st = PROJECT_STATUSES[statusOf(project)];
   const cur = statusOf(project);
   const deadline = projectDeadlineText(project);
@@ -359,11 +364,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
           </Round>
           <span data-slot="phtitle" />
           <Round
-            aria-label={project.starred ? "Remove from focus" : "Add to focus"}
-            aria-pressed={Boolean(project.starred)}
+            aria-label={inFocus ? "Remove from focus" : "Add to focus"}
+            aria-pressed={inFocus}
             onClick={() => {
-              const next = !project.starred;
-              projects.save({ id: project.id, starred: next });
+              const next = !inFocus;
+              projects.save({ id: project.id, ...toggleProjectFocusPatch(project, focusYear) });
               toast(next ? "Added to focus" : "Removed from focus");
             }}
           >
@@ -378,13 +383,13 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             <MenuContent label="Project actions" size="s">
               <MenuItem
                 onSelect={() => {
-                  const next = !project.starred;
-                  projects.save({ id: project.id, starred: next });
+                  const next = !inFocus;
+                  projects.save({ id: project.id, ...toggleProjectFocusPatch(project, focusYear) });
                   toast(next ? "Added to focus" : "Removed from focus");
                 }}
               >
                 <PickIcon name="star" size={18} />
-                <span>{project.starred ? "Remove from focus" : "Add to focus"}</span>
+                <span>{inFocus ? "Remove from focus" : "Add to focus"}</span>
               </MenuItem>
               <MenuItem onSelect={() => setStatusOpen(true)}>
                 <Icon name={st.icon} size={18} stroke={1.9} />
@@ -439,9 +444,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             </div>
             {deadline ? (
               <div data-slot="pjright">
-                <div data-slot="pjdl" className={cn(deadline.late && "late")}>
-                  {deadline.text}
-                </div>
+                <div data-slot="pjdl">{deadline.text}</div>
               </div>
             ) : null}
           </div>

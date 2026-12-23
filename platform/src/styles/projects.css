@@ -194,8 +194,8 @@
     font-style: normal;
     color: var(--warn);
   }
-  [data-slot="pfocus-ctx"] em[data-late] {
-    color: var(--late);
+  [data-slot="pfocus-ctx"] em[data-past] {
+    color: inherit;
   }
 
   [data-slot="plist"] {
@@ -230,11 +230,11 @@
   [data-slot="prow"][data-inactive] {
     opacity: 0.72;
   }
-  [data-slot="prow"].is-drag {
+  [data-slot="pfocus-wrap"].is-drag {
     z-index: 3;
     transition: none;
   }
-  [data-slot="prow"].is-shifting {
+  [data-slot="pfocus-wrap"].is-shifting {
     transition: transform 0.22s var(--ease);
   }
   [data-slot="prow-icon"] {
@@ -780,12 +780,6 @@
     color: var(--ink2);
     opacity: 1;
     text-shadow: none;
-  }
-  [data-slot="pjdl"].late {
-    color: var(--pcard-ring-late);
-  }
-  [data-slot="pjcover"].nocover [data-slot="pjdl"].late {
-    color: var(--late);
   }
 
   [data-slot="pjvision"] {

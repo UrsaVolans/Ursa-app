@@ -128,6 +128,13 @@ describe("projects in task menu", () => {
     expect(sheetProjects(all, null, "2026-12-08").map((x) => x.id)).toEqual(["a", "b", "noyear"]);
   });
 
+  test("a project continued into the next year is offered in both years (#617)", () => {
+    const all = [p("walk", { year: 2025, years: [2025, 2026] })];
+    expect(sheetProjects(all, null, "2025-12-31")).toHaveLength(1);
+    expect(sheetProjects(all, null, "2026-01-02")).toHaveLength(1);
+    expect(sheetProjects(all, null, "2027-01-02")).toHaveLength(0);
+  });
+
   test("currently selected project stays at the end even if otherwise filtered out", () => {
     const all = [p("a"), p("other", { year: 2025 }), p("gone", { deletedAt: new Date() })];
     expect(sheetProjects(all, "other", "2026-12-08").map((x) => x.id)).toEqual(["a", "other"]);

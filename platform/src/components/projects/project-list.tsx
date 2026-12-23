@@ -18,6 +18,7 @@ import {
   projectInYear,
   projectRowNotice,
   projectStageCount,
+  reorderWithin,
   statusOf,
   toggleProjectFocusPatch,
 } from "~/lib/projects";
@@ -37,7 +38,7 @@ export function ProjectList({
   afterActive?: ReactNode;
   /** When set, the list shows these projects as rows and ignores the year strip. */
   onlyIds?: ReadonlySet<string> | null;
-  /** Long press reorders active rows; disabled on the sphere screen (subset of projects, #5). */
+  /** Long press reorders the In progress gallery; disabled on the sphere screen (subset of projects, #5). */
   reorder?: boolean;
 }) {
   const { save } = useRecords("projects");
@@ -60,24 +61,15 @@ export function ProjectList({
 
   const onReorder = useCallback(
     (ids: string[]) => {
-      const idSet = new Set(ids);
-      const focusFirst = liveProjects(projects)
-        .filter((p) => p.starred && statusOf(p) === "active" && !idSet.has(p.id))
-        .map((p) => p.id);
-      const ordered = [...focusFirst, ...ids];
-      ordered.forEach((id, i) => {
-        const p = projects.find((x) => x.id === id);
-        if (p) save({ id, order: i + 1 });
-      });
+      for (const patch of reorderWithin(liveProjects(projects), ids)) save(patch);
     },
     [projects, save],
   );
 
   useLongPressReorder({
     listRef,
-    itemSelector: onlyIds ? '[data-slot="prow"]' : '[data-slot="pfocus-card"]',
-    enabled: reorder && Boolean(onlyIds),
-    gapPx: 0,
+    itemSelector: '[data-slot="pfocus-wrap"]',
+    enabled: reorder && !onlyIds && restActive.length > 1,
     onReorder,
   });
 
@@ -149,7 +141,7 @@ export function ProjectList({
             {restActive.length ? <span>{restActive.length}</span> : null}
           </div>
           {onlyIds ? (
-            <div ref={listRef} data-slot="plist">
+            <div data-slot="plist">
               {restActive.map((p) => renderRow(p))}
               {!restActive.length ? <p data-slot="nowhint">No projects in this view</p> : null}
             </div>

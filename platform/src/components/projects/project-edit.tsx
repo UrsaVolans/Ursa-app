@@ -22,8 +22,10 @@ import {
   defaultDeadline,
   formatDeadlineChip,
   liveProjects,
+  moveProjectYearPatch,
   okCover,
-  projectYear,
+  projectAssignedYears,
+  projectLatestYear,
   statusOf,
 } from "~/lib/projects";
 import { liveSpheres } from "~/lib/spheres";
@@ -93,7 +95,8 @@ function ProjectEditForm({
   onSavedYear?: (year: number) => void;
   defaultSphereIds?: string[];
 }) {
-  const { save, remove } = useRecords("projects");
+  const { save, saveAsync, remove } = useRecords("projects");
+  const milestones = useRecords("milestones");
   const cy = currentYear();
   const [title, setTitle] = useState(editing?.title ?? "");
   const [vision, setVision] = useState(editing?.vision ?? "");
@@ -111,11 +114,14 @@ function ProjectEditForm({
       ),
   );
   const [links, setLinks] = useState<ProjectLink[]>(() => linksCopy(editing?.links));
-  const [year, setYear] = useState(editing ? projectYear(editing, cy) : defaultYear || cy);
+  const [year, setYear] = useState(editing ? projectLatestYear(editing, cy) : defaultYear || cy);
   const [deadline, setDeadline] = useState<string | null>(editing?.deadline ?? null);
   const [status, setStatus] = useState<ProjectStatus>(editing ? statusOf(editing) : "active");
   const [iconPick, setIconPick] = useState(false);
   const [extrasOpen, setExtrasOpen] = useState(Boolean(editing));
+  const [stagesOpen, setStagesOpen] = useState(false);
+  const [stages, setStages] = useState<string[]>([]);
+  const [stageDraft, setStageDraft] = useState("");
   const createStatuses: ProjectStatus[] = ["active", "frozen"];
   const visibleStatuses: ProjectStatus[] = editing
     ? (Object.keys(PROJECT_STATUSES) as ProjectStatus[])
@@ -133,7 +139,26 @@ function ProjectEditForm({
     return [...set].sort((a, b) => a - b);
   }, [cy, year]);
 
+  // Boards the project stays on whatever year is picked (it was continued from them)
+  const earlierYears = editing ? projectAssignedYears(editing, cy).slice(0, -1) : [];
   const noteLinks = linksInText(note);
+
+  const addStage = () => {
+    const stage = stageDraft.trim();
+    if (!stage) return;
+    setStages((list) => [...list, stage]);
+    setStageDraft("");
+  };
+
+  const createProject = async (id: string, record: Omit<Parameters<typeof save>[0], "id">) => {
+    // Text left in the field counts too: nobody should lose a stage for not pressing Add
+    const titles = [...stages, stageDraft.trim()].filter(Boolean);
+    // Stages refer to the project, so they wait until the server has it
+    if (!(await saveAsync({ ...record, id }))) return;
+    titles.forEach((stage, i) =>
+      milestones.save({ id: newId(), projectId: id, title: stage, order: i + 1, achieved: null }),
+    );
+  };
 
   const onSave = () => {
     const trimmed = title.trim();
@@ -154,7 +179,7 @@ function ProjectEditForm({
         icon,
         cover: cover || null,
         sphereIds: [...sphereIds],
-        year,
+        ...moveProjectYearPatch(editing, year, cy),
         deadline: deadline || null,
         status: nextStatus,
         links: links.map((l) => ({ url: l.url, title: l.title })),
@@ -164,8 +189,7 @@ function ProjectEditForm({
       toast("Saved");
     } else {
       const order = 1 + Math.max(0, ...live.map((p) => p.order || 0));
-      save({
-        id: newId(),
+      void createProject(newId(), {
         title: trimmed,
         vision: vision.trim(),
         icon,
@@ -252,6 +276,69 @@ function ProjectEditForm({
         value={vision}
         onChange={(e) => setVision(e.target.value)}
       />
+
+      {!editing ? (
+        <div data-slot="new-stages" className="mt-sp-7">
+          <button
+            type="button"
+            data-slot="toggle"
+            aria-expanded={stagesOpen}
+            onClick={() => setStagesOpen((o) => !o)}
+          >
+            <span>
+              + Add stages
+              <small>Optional steps of the project Path</small>
+            </span>
+            <Icon
+              name={stagesOpen ? "chevronUp" : "chevronDown"}
+              size={16}
+              stroke={2}
+              className="text-ink3"
+            />
+          </button>
+          {stagesOpen ? (
+            <div className="mt-sp-5 flex flex-col gap-sp-5">
+              {stages.length ? (
+                <ol className="m-0 flex list-none flex-col gap-sp-3 p-0">
+                  {stages.map((stage, i) => (
+                    <li key={`${i}:${stage}`} className="flex items-center gap-sp-4 text-body">
+                      <span className="text-ink3">{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate">{stage}</span>
+                      <button
+                        type="button"
+                        data-slot="icbtn"
+                        aria-label={`Remove stage ${stage}`}
+                        onClick={() => setStages((list) => list.filter((_, j) => j !== i))}
+                      >
+                        <Icon name="trash" size={18} stroke={1.8} />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              <div className="flex items-center gap-sp-4">
+                <Input
+                  aria-label="Stage name"
+                  placeholder="Stage name"
+                  autoComplete="off"
+                  maxLength={200}
+                  className="mb-0 flex-1"
+                  value={stageDraft}
+                  onChange={(e) => setStageDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    addStage();
+                  }}
+                />
+                <Button variant="ghost" disabled={!stageDraft.trim()} onClick={addStage}>
+                  Add
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Cover</p>
       <div
@@ -355,6 +442,9 @@ function ProjectEditForm({
           </div>
         ) : null}
       </div>
+      {earlierYears.length ? (
+        <p className="mt-sp-3 mb-0 text-small text-ink3">Also in {earlierYears.join(", ")}</p>
+      ) : null}
 
       <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Status</p>
       <div data-slot="stlist" role="radiogroup" aria-label="Status">
@@ -427,33 +517,38 @@ function ProjectEditForm({
         </div>
       ) : null}
 
-      <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={noteId}>
-        Note in Obsidian
-      </label>
-      <Input
-        id={noteId}
-        maxLength={2048}
-        autoComplete="off"
-        placeholder="obsidian://open?file=Note"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      {noteLinks.length ? (
-        <div data-slot="chips" className="mt-sp-3">
-          {noteLinks.map((url) => (
-            <a
-              key={url.href}
-              data-slot="chip"
-              href={url.href}
-              title={url.href}
-              {...(url.protocol === "obsidian:"
-                ? { rel: "noopener" }
-                : { target: "_blank", rel: "noopener noreferrer" })}
-            >
-              {linkAutoTitle(url)}
-            </a>
-          ))}
-        </div>
+      {/* Offered only where a note link is already saved, so it stays reachable */}
+      {editing?.obsidianNote ? (
+        <>
+          <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={noteId}>
+            Note in Obsidian
+          </label>
+          <Input
+            id={noteId}
+            maxLength={2048}
+            autoComplete="off"
+            placeholder="obsidian://open?file=Note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          {noteLinks.length ? (
+            <div data-slot="chips" className="mt-sp-3">
+              {noteLinks.map((url) => (
+                <a
+                  key={url.href}
+                  data-slot="chip"
+                  href={url.href}
+                  title={url.href}
+                  {...(url.protocol === "obsidian:"
+                    ? { rel: "noopener" }
+                    : { target: "_blank", rel: "noopener noreferrer" })}
+                >
+                  {linkAutoTitle(url)}
+                </a>
+              ))}
+            </div>
+          ) : null}
+        </>
       ) : null}
 
       <div className="mt-sp-8 flex gap-sp-5">
