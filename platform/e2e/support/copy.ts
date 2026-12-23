@@ -304,6 +304,7 @@ export const copy = {
     sections: {
       frozen: "Frozen",
       done: "Completed",
+      archive: "Archive",
       closed: "Closed",
       cancelled: "Cancelled",
     },

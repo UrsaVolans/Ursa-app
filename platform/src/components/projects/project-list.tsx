@@ -4,12 +4,14 @@ import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { ProjectFocusCard, ProjectListRow } from "~/components/projects/project-card";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
-import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
+import { toast } from "~/components/ui/toast";
+import type { ProjectRow, Row } from "~/data/collections";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection, useRecords } from "~/data/use-data";
 import { addDays, today } from "~/lib/dates";
 import {
-  STATUS_SECTIONS,
+  PROJECT_SHELVES,
+  type ProjectShelfKey,
   currentYear,
   liveProjects,
   projectInFocus,
@@ -54,7 +56,7 @@ export function ProjectList({
   const restActive = onlyIds ? active : active.filter((p) => !projectInFocus(p, year, cy));
 
   const listRef = useRef<HTMLDivElement>(null);
-  const [openSecs, setOpenSecs] = useState<Set<ProjectStatus>>(() => new Set());
+  const [openSecs, setOpenSecs] = useState<Set<ProjectShelfKey>>(() => new Set());
 
   const onReorder = useCallback(
     (ids: string[]) => {
@@ -79,7 +81,21 @@ export function ProjectList({
     onReorder,
   });
 
-  const renderRow = (p: ProjectRow) => (
+  const restoreProject = (p: ProjectRow) => {
+    const prevStatus = statusOf(p);
+    const prevClosedAt = p.closedAt ?? null;
+    const label = p.title.trim() || "Project";
+    const verb = prevStatus === "frozen" ? "resumed" : "restored";
+    save({ id: p.id, status: "active", closedAt: null });
+    toast(`${label} — ${verb}`, {
+      action: {
+        label: "Undo",
+        run: () => save({ id: p.id, status: prevStatus, closedAt: prevClosedAt }),
+      },
+    });
+  };
+
+  const renderRow = (p: ProjectRow, opts?: { shelf?: ProjectShelfKey }) => (
     <ProjectListRow
       key={p.id}
       project={p}
@@ -93,6 +109,9 @@ export function ProjectList({
         milestones,
         nowDay,
       })}
+      showStatus={opts?.shelf === "archive"}
+      onRestore={opts?.shelf ? () => restoreProject(p) : undefined}
+      restoreLabel={opts?.shelf === "frozen" ? "Resume" : opts?.shelf ? "Restore" : undefined}
     />
   );
 
@@ -131,7 +150,7 @@ export function ProjectList({
           </div>
           {onlyIds ? (
             <div ref={listRef} data-slot="plist">
-              {restActive.map(renderRow)}
+              {restActive.map((p) => renderRow(p))}
               {!restActive.length ? <p data-slot="nowhint">No projects in this view</p> : null}
             </div>
           ) : restActive.length ? (
@@ -156,12 +175,12 @@ export function ProjectList({
       {afterActive}
 
       <div data-slot="pshelves">
-        {STATUS_SECTIONS.map(({ key, name }) => {
-          const items = inYear.filter((p) => p.status === key);
+        {PROJECT_SHELVES.map(({ key, name, statuses }) => {
+          const items = inYear.filter((p) => statuses.includes(statusOf(p)));
           if (!items.length) return null;
           const open = openSecs.has(key);
           return (
-            <div key={key} data-slot="psec">
+            <div key={key} data-slot="psec" data-shelf={key}>
               <button
                 type="button"
                 data-slot="pshelf"
@@ -181,7 +200,7 @@ export function ProjectList({
               </button>
               {open ? (
                 <div data-slot="plist" data-shelf-list="">
-                  {items.map(renderRow)}
+                  {items.map((p) => renderRow(p, { shelf: key }))}
                 </div>
               ) : null}
             </div>
