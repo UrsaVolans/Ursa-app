@@ -1,6 +1,5 @@
-// Sphere list (#546): glow/seal icon, title, personal context (includes or up to two active projects),
-// quiet "…" row menu, and long-press reorder. Tapping a row opens the sphere screen (#5).
-import { useRef } from "react";
+// Sphere list (#546, #593): glow/seal icon, title, personal context (includes or up to two active
+// projects), and quiet "…" row menu with Move up / Move down reorder (study 166 B, 178).
 import { Glow, Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Button } from "~/components/ui/button";
@@ -9,7 +8,6 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import type { ProjectRow, Row } from "~/data/collections";
 import { useCloud, useRecords } from "~/data/use-data";
 import { liveSpheres, sphereContextLine } from "~/lib/spheres";
-import { useLongPressReorder } from "./use-long-press-reorder";
 
 export function SphereList({
   spheres,
@@ -29,16 +27,16 @@ export function SphereList({
   const list = liveSpheres(spheres);
   const { save } = useRecords("spheres");
   const cloud = useCloud(["spheres"]);
-  const listRef = useRef<HTMLDivElement>(null);
 
-  useLongPressReorder({
-    listRef,
-    itemSelector: "[data-sphere-card]",
-    enabled: cloud.ok && list.length > 0,
-    onReorder: (ids) => {
-      ids.forEach((id, i) => save({ id, order: i + 1 }));
-    },
-  });
+  const move = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (!cloud.ok || target < 0 || target >= list.length) return;
+    const next = [...list];
+    const [item] = next.splice(index, 1);
+    if (!item) return;
+    next.splice(target, 0, item);
+    next.forEach((sp, i) => save({ id: sp.id, order: i + 1 }));
+  };
 
   if (!list.length) {
     return (
@@ -63,8 +61,8 @@ export function SphereList({
         </span>
         <span>Personal context</span>
       </div>
-      <div ref={listRef} className="flex flex-col gap-sp-5">
-        {list.map((sp) => {
+      <div className="flex flex-col gap-sp-5">
+        {list.map((sp, index) => {
           const context = sphereContextLine(sp, projects);
           return (
             <Card
@@ -72,7 +70,7 @@ export function SphereList({
               kind="task"
               data-sphere-card
               data-id={sp.id}
-              className="relative flex items-center gap-sp-3 px-sp-7 py-sp-5 select-none [-webkit-touch-callout:none]"
+              className="relative flex items-center gap-sp-3 px-sp-7 py-sp-5"
             >
               <button
                 type="button"
@@ -104,6 +102,18 @@ export function SphereList({
                     <Icon name="edit" size={18} stroke={1.9} />
                     <span>Edit sphere</span>
                   </MenuItem>
+                  {index > 0 ? (
+                    <MenuItem onSelect={() => move(index, -1)}>
+                      <Icon name="chevronUp" size={16} stroke={2} />
+                      <span>Move up</span>
+                    </MenuItem>
+                  ) : null}
+                  {index < list.length - 1 ? (
+                    <MenuItem onSelect={() => move(index, 1)}>
+                      <Icon name="chevronDown" size={16} stroke={2} />
+                      <span>Move down</span>
+                    </MenuItem>
+                  ) : null}
                   <MenuItem onSelect={() => onOpen(sp.id)}>
                     <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90" />
                     <span>Open sphere</span>

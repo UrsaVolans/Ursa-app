@@ -1,57 +1,32 @@
-// All habits list (#461): clean active habits with streak pills and chevrons,
+// All habits list (#461, #593): clean active habits with chevrons (no streaks per study 136),
 // followed by a compact collapsible Archive (N) section with Restore.
 import { useMemo, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { Card } from "~/components/ui/card";
-import { today } from "~/lib/dates";
-import { plural } from "~/lib/format";
 import {
   habitArchivedText,
   habitListGroups,
   habitPlanText,
-  habitStreak,
   type HabitMarkRecord,
   type HabitRecord,
 } from "~/lib/habits";
 
 type ProjectLite = { id: string; title: string; deletedAt?: Date | string | null };
 
-const DAY_FORMS = ["day", "days", "days"] as const;
-
 export function HabitList({
   habits,
-  marks,
   projects,
   onOpen,
   onRestore,
 }: {
   habits: readonly HabitRecord[];
-  marks: readonly HabitMarkRecord[];
+  marks?: readonly HabitMarkRecord[];
   projects: readonly ProjectLite[];
   onOpen: (habit: HabitRecord) => void;
   onRestore: (habit: HabitRecord) => void;
 }) {
   const { active, archived } = useMemo(() => habitListGroups(habits), [habits]);
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const todayDay = today();
-
-  const streaks = useMemo(() => {
-    const marksByHabit = new Map<string, HabitMarkRecord[]>();
-    for (const m of marks) {
-      if (m.deletedAt) continue;
-      let list = marksByHabit.get(m.habitId);
-      if (!list) {
-        list = [];
-        marksByHabit.set(m.habitId, list);
-      }
-      list.push(m);
-    }
-    const map = new Map<string, number>();
-    for (const h of active) {
-      map.set(h.id, habitStreak(h, marksByHabit.get(h.id) ?? [], todayDay).current);
-    }
-    return map;
-  }, [active, marks, todayDay]);
 
   const projectTitle = (id: string | null | undefined) => {
     const p = id ? projects.find((x) => x.id === id && !x.deletedAt) : undefined;
@@ -67,7 +42,6 @@ export function HabitList({
               key={h.id}
               habit={h}
               meta={[habitPlanText(h), projectTitle(h.projectId)]}
-              streak={streaks.get(h.id) ?? 0}
               onOpen={() => onOpen(h)}
             />
           ))}
@@ -113,17 +87,15 @@ export function HabitList({
   );
 }
 
-/** Borderless list row in All habits: colored orb, title & plan, optional streak pill + chevron, or Restore. */
+/** Borderless list row in All habits: colored orb, title & plan, chevron, or Restore. */
 function HabitRow({
   habit,
   meta,
-  streak = 0,
   onOpen,
   onRestore,
 }: {
   habit: HabitRecord;
   meta: string[];
-  streak?: number;
   onOpen: () => void;
   onRestore?: () => void;
 }) {
@@ -168,18 +140,6 @@ function HabitRow({
         </button>
       ) : (
         <span data-slot="habit-trail">
-          {streak > 0 ? (
-            <span
-              data-slot="habit-streak"
-              aria-label={
-                habit.dir === "quit"
-                  ? `${streak} ${plural(streak, DAY_FORMS)} without a slip`
-                  : `${streak}-day streak`
-              }
-            >
-              {streak} {plural(streak, DAY_FORMS)}
-            </span>
-          ) : null}
           <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90 text-ink3" />
         </span>
       )}

@@ -87,10 +87,8 @@ test("tap habit title on Today opens its page", async () => {
   expect(await habitPage().locator("h2").first().textContent()).toBe(TITLE);
 }, 60_000);
 
-test("streak and N of 7 days are visible", async () => {
-  const streak = habitPage().locator('[data-slot="hpstreak"]');
-  expect(await streak.locator("b").textContent()).toBe(copy.habits.page.oneDayStreak);
-  expect(await streak.locator("span").textContent()).toBe(copy.habits.page.bestRecord(1));
+test("week and month counts are visible without streak guilt (#593)", async () => {
+  expect(await habitPage().locator('[data-slot="hpstreak"]').count()).toBe(0);
   // Habit started today: the week counts days from today through Sunday
   expect(await habitPage().locator('[data-slot="hpweek"] b').textContent()).toMatch(
     copy.habits.page.weekPeriodOneOfPattern,
@@ -207,9 +205,7 @@ test("tap past day in month: quit marks slip, count opens manual input", async (
   await page.waitForLoadState("networkidle");
   await habitPage().waitFor();
   await page.locator('[data-slot="hmonths"]').waitFor();
-  expect(await habitPage().locator('[data-slot="hpstreak"] b').textContent()).toMatch(
-    copy.habits.page.noSlipSuffixPattern,
-  );
+  expect(await habitPage().locator('[data-slot="hpstreak"]').count()).toBe(0);
 
   // Last past clean scheduled day
   const day = await page.evaluate(() => {
