@@ -19,10 +19,12 @@ import {
   type AwaitingProject,
   awaitingReasons,
   type DashWindow,
+  type LatestMilestone,
   type NearestDeadline,
   projectsDash,
   yearBeads,
   yearCounts,
+  yearLabel,
   type YearSummary,
 } from "~/lib/projects-dash";
 
@@ -94,19 +96,42 @@ export function ProjectsDash({
         </div>
       </div>
       <div data-slot="pd-signals">
-        <Deadline nearest={model.nearest} />
+        <Deadline nearest={model.nearest} latestMilestone={model.latestMilestone} />
         <Awaiting
           rows={model.awaiting}
           pressed={focusIds != null}
           onClick={() => onFocusAwaiting(focusIds ? [] : model.awaiting.map((p) => p.id))}
         />
       </div>
-      <YearLine year={model.year} />
+      <YearLine year={model.year} currentYear={cy} />
     </section>
   );
 }
 
-function Deadline({ nearest }: { nearest: NearestDeadline | null }) {
+function Deadline({
+  nearest,
+  latestMilestone,
+}: {
+  nearest: NearestDeadline | null;
+  latestMilestone: LatestMilestone | null;
+}) {
+  if (!nearest && latestMilestone) {
+    return (
+      <Link
+        to="/projects/$projectId"
+        params={{ projectId: latestMilestone.projectId }}
+        data-slot="pd-row"
+        data-k="deadline"
+      >
+        <h3>Latest milestone</h3>
+        <b>{latestMilestone.milestoneTitle}</b>
+        <span data-slot="pd-sub">{latestMilestone.projectTitle}</span>
+        <span data-slot="pd-due">
+          <span>{dayMonth(latestMilestone.achieved)}</span>
+        </span>
+      </Link>
+    );
+  }
   if (!nearest) {
     return (
       <div data-slot="pd-row" data-k="deadline">
@@ -183,13 +208,14 @@ function Awaiting({
 }
 
 /** "2026 · 142h · 4 active · 1 frozen · 2 done" with a bead per project. */
-function YearLine({ year }: { year: YearSummary }) {
+function YearLine({ year, currentYear }: { year: YearSummary; currentYear: number }) {
   const beads = yearBeads(year.counts);
   const counts = yearCounts(year.counts);
   return (
     <div data-slot="pd-year">
       <p>
-        <b>{year.year}</b> · {counts ? `${fmtMin(year.minutes)} · ${counts}` : "no projects yet"}
+        <b>{yearLabel(year.year, currentYear)}</b> ·{" "}
+        {counts ? `${fmtMin(year.minutes)} · ${counts}` : "no projects yet"}
       </p>
       {beads.length <= YEAR_BEADS ? (
         <span data-slot="pd-beads" aria-hidden="true">

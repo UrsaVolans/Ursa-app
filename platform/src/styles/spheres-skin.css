@@ -432,6 +432,12 @@
 [data-slot="star-warm"] {
   pointer-events: none;
 }
+[data-slot="star-warm"][data-zero] {
+  fill: none;
+  stroke: var(--star-warm);
+  stroke-width: 1px;
+  opacity: 0.72;
+}
 [data-slot="star-halo"] {
   animation: star-breathe 9s ease-in-out infinite;
 }
