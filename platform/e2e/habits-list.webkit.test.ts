@@ -107,10 +107,6 @@ test("opens list: decluttered active habits, single sky +, Menu highlighted in b
   ).toBe(1);
   expect(await page.locator('[data-slot="habit-list"] [data-slot="add"]').count()).toBe(0);
   expect(await page.locator('[data-slot="habit-list"] [data-slot="parthead"]').count()).toBe(0);
-  // No streak pills (studies 136, 178): clean chevron trailing slot only.
-  expect(
-    await row("active", copy.seed.habits.noSugar).locator('[data-slot="habit-streak"]').count(),
-  ).toBe(0);
   expect(await page.locator('[data-g="archive"]').count()).toBe(0);
 
   const nav = page.getByRole("navigation", { name: copy.nav.label });

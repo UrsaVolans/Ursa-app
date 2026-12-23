@@ -9,6 +9,7 @@ import {
   latestRatingInPeriod,
   periodNoteFor,
   ratingDayForPeriod,
+  ratingsInPeriod,
   spherePeriodKey,
   spherePeriodNoteId,
   sphereRatingId,
@@ -46,7 +47,8 @@ export function SphereDash({ rows, from, to }: { rows: WheelRow[]; from: Day; to
 
   const onRate = (stop: number) => {
     if (pickedRating && pickedRating.value === stop) {
-      ratingRec.remove(pickedRating.id);
+      // Older ratings of the period would otherwise show up instead
+      for (const r of ratingsInPeriod(ratings, picked.id, from, to)) ratingRec.remove(r.id);
       return;
     }
     const day = ratingDayForPeriod(from, to);

@@ -5,6 +5,7 @@ import {
   latestRatingOverall,
   periodNoteFor,
   ratingDayForPeriod,
+  ratingsInPeriod,
   spherePeriodKey,
   spherePeriodNoteId,
   sphereRatingId,
@@ -59,4 +60,25 @@ describe("sphere feeling ratings (#155) and period notes (#545)", () => {
     expect(ten.r).toBeGreaterThan(zero.r);
     expect(ten.opacity).toBeGreaterThan(zero.opacity);
   });
+});
+
+test("clearing a period covers all its live ratings, not only the latest (#620)", () => {
+  const rate = (id: string, day: string, extra = {}) => ({
+    id,
+    sphereId: "s1",
+    day,
+    value: 5,
+    ...extra,
+  });
+  const list = [
+    rate("a", "2026-12-14"),
+    rate("b", "2026-12-16"),
+    rate("before", "2026-12-13"),
+    rate("gone", "2026-12-15", { deletedAt: new Date() }),
+    rate("other", "2026-12-15", { sphereId: "s2" }),
+  ];
+  expect(ratingsInPeriod(list, "s1", "2026-12-14", "2026-12-20").map((r) => r.id)).toEqual([
+    "a",
+    "b",
+  ]);
 });

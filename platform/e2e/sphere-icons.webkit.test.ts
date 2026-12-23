@@ -99,6 +99,21 @@ test("new Lucide icon saves on sphere and appears in list after reload", async (
   expect(await glowPath().getAttribute("d")).toBe(STETHOSCOPE_D);
 }, 45_000);
 
+test("row menu removes a sphere after a confirmation (#620)", async () => {
+  const card = page.locator("[data-sphere-card]").filter({ hasText: NAME });
+  await card.getByRole("button", { name: copy.spheres.list.actionsButton(NAME) }).click();
+  await page.getByRole("menuitem", { name: copy.spheres.list.remove }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: copy.spheres.list.removeConfirm, exact: true })
+    .click();
+  await card.waitFor({ state: "detached" });
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await page.locator("[data-sphere-card]").first().waitFor();
+  expect(await card.count()).toBe(0);
+}, 45_000);
+
 test("no page errors", () => {
   expect(errors).toEqual([]);
 });

@@ -417,29 +417,6 @@ function firstDay(h: HabitRecord, list: readonly HabitMarkRecord[], todayDay: Da
   return first;
 }
 
-export type HabitStreak = { current: number; best: number };
-
-/** Streak: consecutive achieved days (or clean days for quit habits).
- * Unscheduled days neither count nor break streaks. Incomplete today leaves the streak intact —
- * only a break or slip ends it. */
-export function habitStreak(h: HabitRecord, marks: Marks, todayDay: Day = today()): HabitStreak {
-  const { list, map } = marksBoth(marks);
-  const start = firstDay(h, list, todayDay);
-  let run = 0;
-  let best = 0;
-  for (let d = start; d <= todayDay; d = addDays(d, 1)) {
-    const c = cellOf(h, d, list, map, todayDay);
-    if (c.state === "off") continue;
-    if (habitCellDone(c)) {
-      run++;
-      if (run > best) best = run;
-    } else if (!(d === todayDay && c.state !== "slip")) {
-      run = 0;
-    }
-  }
-  return { current: run, best };
-}
-
 export type HabitPeriod = { done: number; total: number };
 
 /** "N of M days" for a range: M = scheduled days within habit bounds (including future days),
@@ -498,14 +475,6 @@ export function habitMonths(h: HabitRecord, marks: Marks, todayDay: Day = today(
 export function heatYearWeeks(todayDay: Day = today(), weeks = 53): Day[] {
   const last = weekStart(todayDay);
   return Array.from({ length: weeks }, (_, i) => addDays(last, (i - weeks + 1) * 7));
-}
-
-const DAYS_FORMS = ["day", "days", "days"] as const;
-
-/** "12 days in a row · best 31"; quit: "12 days without a slip · best 31". */
-export function streakText(s: HabitStreak, dir: HabitDir): string {
-  const what = dir === "quit" ? "without a slip" : "in a row";
-  return `${s.current} ${plural(s.current, DAYS_FORMS)} ${what} · best ${s.best}`;
 }
 
 /** "5 of 7 days", "20 of 31 days". */

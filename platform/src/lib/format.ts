@@ -1,4 +1,4 @@
-// Labels and numeric formatting matching prototype (fmtMin, fmtNum, plural, daysLeft, noteDateText, fmtTime).
+// Labels and numeric formatting matching prototype (fmtMin, fmtNum, plural, noteDateText, fmtTime).
 import { type Day, TIME_ZONE, dayToDate, diffDays } from "./dates";
 
 export const MONTHS = [
@@ -57,15 +57,6 @@ export const fmtNum = (v: number | null | undefined): string =>
 /** English plural: plural(5, ["day", "days", "days"]) → "days". */
 export function plural(n: number, forms: readonly [string, string, string]): string {
   return Math.abs(n) === 1 ? forms[0] : forms[2];
-}
-
-const DAYS: [string, string, string] = ["day", "days", "days"];
-
-/** Project deadline caption: "3 days left", "due today", "1 day overdue". */
-export function daysLeft(deadline: Day, today: Day): string {
-  const n = diffDays(today, deadline);
-  if (n === 0) return "due today";
-  return n > 0 ? `${n} ${plural(n, DAYS)} left` : `${-n} ${plural(-n, DAYS)} overdue`;
 }
 
 function monthDom(day: Day): { dom: number; month: number; year: number } {

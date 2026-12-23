@@ -78,17 +78,6 @@
   gap: var(--sp-4);
   flex: none;
 }
-[data-slot="habit-streak"] {
-  padding: var(--sp-2) var(--sp-5);
-  border-radius: var(--r-pill);
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-  font-size: var(--fs-tiny);
-  font-weight: 600;
-  color: var(--ink2);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 [data-slot="habit-archive"] {
   position: relative;
   margin-top: var(--sp-5);

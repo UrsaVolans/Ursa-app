@@ -126,6 +126,8 @@ export const copy = {
       actionsButton: (title: string) => `Actions for ${title}`,
       moveUp: "Move up",
       moveDown: "Move down",
+      remove: "Remove sphere",
+      removeConfirm: "Remove",
     },
     activity: {
       chartViewGroup: "Chart view",
@@ -346,6 +348,8 @@ export const copy = {
       dateLabel: "Date",
       textLabel: "Note",
       uploadPhoto: "Upload photo",
+      addPhoto: "Add another photo",
+      removeThisPhoto: "Remove this photo",
       removePhoto: "Remove photo",
       photoDialog: "Photo",
       noteActions: "Note actions",

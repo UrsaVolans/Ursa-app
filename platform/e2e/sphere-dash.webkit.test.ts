@@ -106,23 +106,29 @@ test("feeling 0–10 rating adds warm glow and period note persists (#155, #545)
   const feelBtn = dash()
     .locator('[data-slot="star-feel-row"] button')
     .filter({ hasText: new RegExp(`^${stop}$`) });
+  // Saved values appear through the data layer, so wait for them instead of reading at once.
+  const pressed = (on: boolean) =>
+    dash()
+      .locator(`[data-slot="star-feel-row"] button[aria-pressed="${on}"]`)
+      .filter({ hasText: new RegExp(`^${stop}$`) })
+      .waitFor();
   await feelBtn.click();
-  expect(await feelBtn.getAttribute("aria-pressed")).toBe("true");
-  expect(await dash().locator('[data-slot="star-warm"]').count()).toBeGreaterThan(0);
+  await pressed(true);
+  await dash().locator('[data-slot="star-warm"]').first().waitFor({ state: "attached" });
 
   await dash().locator('[data-slot="star-note"]').click();
   const input = dash().locator('[data-slot="star-note-input"]');
   await input.fill(noteText);
   await input.press("Enter");
-  expect(await dash().locator('[data-slot="star-note"]').textContent()).toBe(noteText);
+  await dash().locator('[data-slot="star-note"]').getByText(noteText, { exact: true }).waitFor();
 
   // Clean up: clear feeling and note
   await feelBtn.click();
-  expect(await feelBtn.getAttribute("aria-pressed")).toBe("false");
+  await pressed(false);
   await dash().locator('[data-slot="star-note"]').click();
   await input.fill("");
   await input.press("Enter");
-  expect(await dash().locator('[data-slot="star-note"][data-empty]').count()).toBe(1);
+  await dash().locator('[data-slot="star-note"][data-empty]').waitFor();
 
   await page.getByRole("button", { name: copy.spheres.dash.hideStars }).click();
   expect(errors).toEqual([]);
