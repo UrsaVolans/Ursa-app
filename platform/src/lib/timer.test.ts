@@ -116,3 +116,64 @@ describe("timer", () => {
     });
   });
 });
+
+describe("parallel timers pool (study 152)", () => {
+  test("starts multiple timers simultaneously, preserves last-touched focus, and migrates legacy JSON", async () => {
+    const {
+      EMPTY_POOL,
+      focusedTimer,
+      parallelIntervalMinutes,
+      parseTimerPool,
+      removeFromPool,
+      startTimer,
+      timerKey,
+      toggleInPool,
+    } = await import("./timer");
+
+    const t1 = {
+      kind: "task" as const,
+      id: "t1",
+      title: "Knitting",
+      color: "#5588aa",
+      day: "2026-12-23" as const,
+    };
+    const t2 = {
+      kind: "task" as const,
+      id: "t2",
+      title: "Baking",
+      color: "#cc8855",
+      day: "2026-12-23" as const,
+    };
+
+    // Legacy single-timer payload migrates cleanly
+    const legacy = parseTimerPool(JSON.stringify(startTimer(t1, 1_000)));
+    expect(legacy.sessions).toHaveLength(1);
+    expect(focusedTimer(legacy)?.id).toBe("t1");
+
+    // Starting t2 keeps t1 running in parallel and focuses t2
+    let pool = toggleInPool(EMPTY_POOL, t1, 1_000);
+    pool = toggleInPool(pool, t2, 2_000);
+    expect(pool.sessions).toHaveLength(2);
+    expect(pool.sessions.every((s) => s.runningSince !== null)).toBe(true);
+    expect(focusedTimer(pool)?.id).toBe("t2");
+
+    // Pausing t1 keeps t1 focused (last touched) while t2 keeps running
+    pool = toggleInPool(pool, t1, 3_000);
+    expect(focusedTimer(pool)?.id).toBe("t1");
+    expect(focusedTimer(pool)?.runningSince).toBeNull();
+
+    // Removing t1 focuses remaining running timer t2
+    pool = removeFromPool(pool, timerKey(t1));
+    expect(pool.sessions).toHaveLength(1);
+    expect(focusedTimer(pool)?.id).toBe("t2");
+
+    // Example from study 152: 1h knitting + 40m baking inside that hour => 60m union, 40m parallel
+    const M = 60_000;
+    expect(
+      parallelIntervalMinutes([
+        { startMs: 0, endMs: 60 * M },
+        { startMs: 10 * M, endMs: 50 * M },
+      ]),
+    ).toEqual({ unionMin: 60, overlapMin: 40 });
+  });
+});
