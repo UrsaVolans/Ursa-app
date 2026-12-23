@@ -162,12 +162,24 @@ export function Constellation({
   const { stars, settled } = useConstellationMotion(starPoints(rows, totalDays), reduced);
   const rowOf = new Map(rows.map((row) => [row.id, row]));
   const veil = starVeil(stars);
+  // Expanded +12 px ambient mist membrane (study 222-spheres-rethought.html)
+  const outerVeil = starVeil(stars.map((s) => starAt(s.id, s.a, s.r + 12)));
   const shape = { opacity: Math.min(1, ...stars.map((s) => s.reveal)) };
 
   return (
     <div data-slot="stars" data-settled={settled ? "" : undefined}>
       <svg viewBox={VIEW} role="group" aria-label="Sphere constellation">
         <defs>
+          <filter id={`${uid}-glow`} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.6" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id={`${uid}-blur`} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
           <radialGradient id={`${uid}-disc`}>
             <stop data-slot="disc-stop" offset="0%" />
             <stop data-slot="disc-stop" offset="58%" stopOpacity="0.45" />
@@ -180,11 +192,12 @@ export function Constellation({
           </radialGradient>
           <radialGradient id={`${uid}-halo`}>
             <stop data-slot="halo-stop" offset="0%" />
+            <stop data-slot="halo-stop" data-n="2" offset="55%" />
             <stop data-slot="halo-stop" offset="100%" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`${uid}-warm`}>
             <stop data-slot="warm-stop" offset="0%" />
-            <stop data-slot="warm-stop" offset="52%" stopOpacity="0.45" />
+            <stop data-slot="warm-stop" data-n="2" offset="48%" />
             <stop data-slot="warm-stop" offset="100%" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -224,9 +237,13 @@ export function Constellation({
           })}
           <g style={shape}>
             <path data-slot="star-outline" d={starOutline(stars)} />
-            <path data-slot="star-veil" d={veil} />
-            <path data-slot="star-veil-inner" d={veil} />
-            <path data-slot="star-curve" d={veil} fill={`url(#${uid}-fill)`} />
+            <path data-slot="star-veil" d={outerVeil} filter={`url(#${uid}-blur)`} />
+            <path
+              data-slot="star-curve"
+              d={veil}
+              fill={`url(#${uid}-fill)`}
+              filter={`url(#${uid}-glow)`}
+            />
           </g>
           <circle data-slot="star-pole" cx={STAR_CENTER} cy={STAR_CENTER} r={2.2} />
         </g>
@@ -283,9 +300,21 @@ export function Constellation({
                   animationDelay: `${(index % 4) * 0.4}s`,
                 }}
               />
-              {on ? <circle data-slot="star-sel" cx={star.x} cy={star.y} r={15.5} /> : null}
-              <path data-slot="star-spark" d={sparkPath(star.x, star.y, on ? 8.2 : 6.8)} />
-              <circle data-slot="star-core" cx={star.x} cy={star.y} r={2} />
+              {on ? (
+                <circle
+                  data-slot="star-sel"
+                  cx={star.x}
+                  cy={star.y}
+                  r={15.5}
+                  filter={`url(#${uid}-glow)`}
+                />
+              ) : null}
+              <path
+                data-slot="star-spark"
+                d={sparkPath(star.x, star.y, on ? 7.6 : 5.8)}
+                filter={`url(#${uid}-glow)`}
+              />
+              <circle data-slot="star-core" cx={star.x} cy={star.y} r={2.2} />
               <text data-slot="star-lb" x={label.x} y={label.y} textAnchor="middle">
                 {row.title.split(/[ ,]/)[0]}
               </text>

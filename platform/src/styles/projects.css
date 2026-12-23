@@ -79,10 +79,37 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-5);
   }
+  /* Horizontal swipeable In focus gallery (studies 34, 178) */
+  [data-slot="pfocus"][data-strip] {
+    display: flex;
+    gap: var(--sp-5);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: var(--sp-1);
+  }
+  [data-slot="pfocus"][data-strip]::-webkit-scrollbar {
+    display: none;
+  }
+  [data-slot="pfocus"][data-strip="single"] [data-slot="pfocus-wrap"] {
+    flex: 1 0 100%;
+  }
+  [data-slot="pfocus"][data-strip="multi"] [data-slot="pfocus-wrap"] {
+    flex: 0 0 var(--pfocus-strip-w);
+    scroll-snap-align: start;
+  }
+  [data-slot="pfocus"][data-strip] [data-slot="pfocus-media"] {
+    height: var(--pfocus-strip-h);
+  }
+  [data-slot="pfocus-wrap"] {
+    position: relative;
+    min-width: 0;
+  }
   [data-slot="pfocus-card"] {
     display: flex;
     flex-direction: column;
     width: 100%;
+    height: 100%;
     overflow: hidden;
     border: var(--pfocus-border);
     border-radius: var(--pfocus-r);
@@ -117,6 +144,7 @@
     position: absolute;
     top: var(--sp-3);
     right: var(--sp-3);
+    z-index: 2;
     display: grid;
     place-items: center;
     width: var(--pfocus-badge);
@@ -124,6 +152,12 @@
     border: 1px solid var(--pfocus-badge-line);
     border-radius: var(--r-pill);
     background: var(--pfocus-badge-bg);
+    opacity: 0.56;
+    transition: opacity 0.2s;
+  }
+  [data-slot="pfocus-star"][aria-pressed="true"],
+  span[data-slot="pfocus-star"] {
+    opacity: 1;
   }
   [data-slot="pfocus-star"] i {
     width: var(--pfocus-star-size);
