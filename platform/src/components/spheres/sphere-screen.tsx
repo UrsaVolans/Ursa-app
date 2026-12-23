@@ -1,5 +1,5 @@
-// Sphere screen (#5): header with sphere-colored halo, glowing icon, large title, ‹ › to adjacent
-// spheres in order, muted "includes"; below: vision, activity, and sphere projects by year.
+// Sphere screen (#5, #607): header with sphere-colored halo, glowing icon, large title, ‹ › to adjacent
+// spheres in order, muted "includes"; below: vision and three tabs (Projects | Habits | Activity).
 // Editing a sphere is a sheet opened by "…", as with a project (owner decision of 2026-12-11).
 // Design: see the sphere screen in docs/design-spec.md.
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -9,16 +9,31 @@ import { Glow, Icon } from "~/components/icons/icon";
 import { VisionText } from "~/components/projects/vision-text";
 import { SphereActivity } from "~/components/spheres/sphere-activity";
 import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
+import { SphereHabits } from "~/components/spheres/sphere-habits";
 import { SphereProjects } from "~/components/spheres/sphere-projects";
 import { Round } from "~/components/ui/button";
+import { Segmented } from "~/components/ui/segmented";
 import { useCollection } from "~/data/use-data";
 import { sphereNeighbors } from "~/lib/spheres";
+
+type SphereTab = "projects" | "habits" | "activity";
+
+const SPHERE_TABS: { value: SphereTab; label: string }[] = [
+  { value: "projects", label: "Projects" },
+  { value: "habits", label: "Habits" },
+  { value: "activity", label: "Activity" },
+];
 
 export function SphereScreen({ sphereId }: { sphereId: string }) {
   const { data } = useCollection("spheres");
   const spheres = data ?? [];
   const navigate = useNavigate();
   const [edit, setEdit] = useState<SphereEditTarget>(null);
+  const [tabState, setTabState] = useState<{ sphereId: string; tab: SphereTab }>({
+    sphereId,
+    tab: "projects",
+  });
+  const activeTab: SphereTab = tabState.sphereId === sphereId ? tabState.tab : "projects";
 
   const sphere = spheres.find((s) => s.id === sphereId && !s.deletedAt);
 
@@ -55,7 +70,7 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
       data-sphere-screen
       style={{ "--sc": sphere.color } as CSSProperties}
     >
-      <CloudNotice colls={["spheres", "projects"]} />
+      <CloudNotice colls={["spheres", "projects", "habits"]} />
       {/* sky and panel are theme D hooks (theme-d.css); ordinary blocks in themes A–C */}
       <div data-slot="sky">
         <div data-slot="phead">
@@ -100,9 +115,21 @@ export function SphereScreen({ sphereId }: { sphereId: string }) {
           </button>
         )}
 
-        <SphereActivity sphereId={sphere.id} />
+        <Segmented
+          label="Sphere section"
+          className="mt-sp-6"
+          value={activeTab}
+          onChange={(value) => setTabState({ sphereId: sphere.id, tab: value })}
+          options={SPHERE_TABS}
+        />
 
-        <SphereProjects sphereId={sphere.id} spheres={spheres} />
+        {activeTab === "projects" ? (
+          <SphereProjects sphereId={sphere.id} spheres={spheres} />
+        ) : activeTab === "habits" ? (
+          <SphereHabits sphereId={sphere.id} spheres={spheres} />
+        ) : (
+          <SphereActivity sphereId={sphere.id} />
+        )}
       </div>
 
       <SphereEdit
