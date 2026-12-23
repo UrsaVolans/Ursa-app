@@ -163,8 +163,9 @@ export function DaySummary({
           parts={parts}
           totalMinutes={uniqueTotalMinutes}
           taskDurations={taskDurations}
-          factsText={factsText}
+          hasFacts={Boolean(factsText)}
         />
+        {factsText ? <small data-slot="sum-facts">{factsText}</small> : null}
         <SphereTimes key={`sp-${day}`} parts={parts} />
         {achievedToday.length ? (
           <p data-slot="sum-milestone">

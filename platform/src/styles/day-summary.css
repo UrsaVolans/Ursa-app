@@ -243,6 +243,8 @@
   opacity: 0.78;
 }
 [data-slot="sum-facts"] {
+  grid-column: 1 / -1;
+  margin-bottom: var(--sp-2);
   opacity: 0.9;
 }
 [data-slot="sum-milestone"] {
@@ -337,7 +339,8 @@
 :root:not([data-skin="atlas"]) [data-slot="sum-state"] {
   margin-top: var(--sp-3);
 }
-:root:not([data-skin="atlas"]) :is([data-slot="sum-total"], [data-slot="sphere-times"]) {
+:root:not([data-skin="atlas"])
+  :is([data-slot="sum-total"], [data-slot="sum-facts"], [data-slot="sphere-times"]) {
   grid-column: 1 / -1;
   width: 65%;
 }

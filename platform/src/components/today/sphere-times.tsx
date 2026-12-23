@@ -30,12 +30,12 @@ export function TimeTotal({
   parts,
   totalMinutes,
   taskDurations = [],
-  factsText,
+  hasFacts = false,
 }: {
   parts: DialPart[];
   totalMinutes?: number;
   taskDurations?: TaskDuration[];
-  factsText?: string;
+  hasFacts?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const arcs = dialArcs(parts);
@@ -75,11 +75,7 @@ export function TimeTotal({
           ))}
         </ul>
       ) : null}
-      {factsText ? (
-        <small data-slot="sum-facts">{factsText}</small>
-      ) : !arcs.length ? (
-        <small data-slot="sum-quiet">No time logged yet</small>
-      ) : null}
+      {!arcs.length && !hasFacts ? <small data-slot="sum-quiet">No time logged yet</small> : null}
     </div>
   );
 }
