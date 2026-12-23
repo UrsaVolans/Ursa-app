@@ -1,73 +1,47 @@
-// Time block in task sheet (#330, from task-sheet.tsx): "−15м · spent · +15м" and hour/minute input (#295).
+// Time block in task sheet (#330, study 116 / #615): single "Time spent" chip opening
+// Hours / Minutes inputs (no ±15m chips).
 import { fmtMin } from "~/lib/format";
 import { cn } from "~/lib/utils";
 
-type SetDelta = (update: (d: number) => number) => void;
-
-/** Three time buttons in the top row of the sheet. */
+/** Single time chip in the top row of the sheet; tapping opens Hours / Minutes. */
 export function TimeChips({
   spent,
-  baseSpent,
   ready,
   failed,
   open,
   onToggle,
-  setDelta,
 }: {
   /** Total minutes for the day including current delta. */
   spent: number;
-  /** Minutes already saved for the day. */
-  baseSpent: number;
   /** True once saved time is loaded — prevents edits before load (#335). */
   ready: boolean;
   /** Failed to load saved time. */
   failed: boolean;
   open: boolean;
   onToggle: () => void;
-  setDelta: SetDelta;
 }) {
   return (
-    <>
-      <button
-        type="button"
-        data-slot="chip"
-        className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3"
-        disabled={!ready}
-        onClick={() => setDelta((d) => Math.max(-baseSpent, d - 15))}
-      >
-        −15m
-      </button>
-      <button
-        type="button"
-        data-slot="chip"
-        aria-expanded={open}
-        aria-controls="task-time"
-        aria-label={
-          ready
-            ? `Spent ${fmtMin(spent)}, enter manually`
-            : failed
-              ? "Time failed to load"
-              : "Time loading"
-        }
-        disabled={!ready}
-        className={cn(
-          "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3",
-          open && "bg-sel text-sel-ink",
-        )}
-        onClick={onToggle}
-      >
-        {ready ? fmtMin(spent) : failed ? "—" : "…"}
-      </button>
-      <button
-        type="button"
-        data-slot="chip"
-        className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3"
-        disabled={!ready}
-        onClick={() => setDelta((d) => d + 15)}
-      >
-        +15m
-      </button>
-    </>
+    <button
+      type="button"
+      data-slot="chip"
+      aria-expanded={open}
+      aria-controls="task-time"
+      aria-label={
+        ready
+          ? `Spent ${fmtMin(spent)}, enter manually`
+          : failed
+            ? "Time failed to load"
+            : "Time loading"
+      }
+      disabled={!ready}
+      className={cn(
+        "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3",
+        open && "bg-sel text-sel-ink",
+      )}
+      onClick={onToggle}
+    >
+      {ready ? (spent > 0 ? `Time spent · ${fmtMin(spent)}` : "Time spent") : failed ? "—" : "…"}
+    </button>
   );
 }
 

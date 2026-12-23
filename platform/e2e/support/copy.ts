@@ -271,6 +271,8 @@ export const copy = {
     time: {
       minus15: "−15m",
       plus15: "+15m",
+      hours: "Hours",
+      minutes: "Minutes",
       spentPattern: /Spent/,
       spentButton: (label: string) => `Spent ${label}, enter manually`,
     },

@@ -43,7 +43,7 @@
 
 ### 2.3 First run
 
-Offers the eight classic wheel-of-life spheres (family and friends, partner, career, finances, health, home, leisure and creativity, personal growth), with renaming and custom sphere creation.
+Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing preselected, an inline `Add your own…` input, and `Skip for now`.
 
 ## 3. Today
 
@@ -87,7 +87,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place (experimental layout variants remain switchable in Settings while under evaluation).
 - **Active timer indicator and floating pill:** logged minutes appear before the row timer button; multiple tasks/habits can run in parallel, with each active row pausing or resuming independently. The floating timer pill above the bottom bar shows the last-touched timer with Pause/Resume, Stop & save, and quick-complete (`✓`) directly on the panel (no count badges); when multiple timers are active, tapping the title opens a clean switcher.
 - **"…" menu:** icons for rescheduling to tomorrow and deleting; date controls read in words ("with a date", "tomorrow", "no date").
-- **Spent time:** adjusted via `−15m / +15m` or manual tap when editing an existing task (hidden when creating a new task).
+- **Spent time:** single `Time spent` chip opening Hours / Minutes inputs (no `±15m` buttons) when editing an existing task (hidden when creating a new task).
 - **Task sheet:** unified header (`New task` / `Task`, calm frosted `To Inbox` chip, `Done`, `×`); spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project.
 - **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator, edits apply to future occurrences only. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
 - **No day total under the list:** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
