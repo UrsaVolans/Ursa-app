@@ -3,6 +3,7 @@
 // existing records are not erased.
 // Snapshot parsing for P4 (#174) moved here (#201).
 
+import { cleanSegments, type TimeSegment } from "./parallel-time";
 import { isDay } from "./dates";
 
 export const SCHEMA = 1;
@@ -159,6 +160,8 @@ export type TimeEntryLike = {
   taskId: string;
   day: string;
   minutes: number;
+  /** Running stretches recorded by the timer (#618) */
+  segments?: TimeSegment[] | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -177,6 +180,7 @@ export function timeLogsFromEntries(entries: TimeEntryLike[]): ProtoRec[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([id, list]) => {
       const days: Record<string, Record<string, number>> = {};
+      const segments: Record<string, Record<string, TimeSegment[]>> = {};
       let created = list[0]!.createdAt;
       let updated = list[0]!.updatedAt;
       let allDeleted = true;
@@ -186,6 +190,7 @@ export function timeLogsFromEntries(entries: TimeEntryLike[]): ProtoRec[] {
           allDeleted = false;
           const day = (days[e.day] ??= {});
           day[e.taskId] = e.minutes;
+          if (e.segments?.length) (segments[e.day] ??= {})[e.taskId] = e.segments;
         } else if (!deletedAt || e.deletedAt > deletedAt) {
           deletedAt = e.deletedAt;
         }
@@ -195,6 +200,7 @@ export function timeLogsFromEntries(entries: TimeEntryLike[]): ProtoRec[] {
       return {
         id,
         days,
+        ...(Object.keys(segments).length ? { segments } : {}),
         createdAt: created,
         updatedAt: updated,
         deletedAt: allDeleted ? (deletedAt ?? updated) : null,
@@ -210,6 +216,7 @@ export function entriesFromTimeLog(rec: ProtoRec): TimeEntryLike[] {
   const updatedAt = typeof rec.updatedAt === "string" ? rec.updatedAt : createdAt;
   const deletedAt = typeof rec.deletedAt === "string" ? rec.deletedAt : null;
   const out: TimeEntryLike[] = [];
+  const segments = (rec.segments ?? {}) as Record<string, Record<string, unknown> | undefined>;
   for (const [day, tasks] of Object.entries(days)) {
     // Only valid calendar dates: PostgreSQL date column rejects e.g. "2026-02-31" (#326).
     if (!isDay(day) || !tasks || typeof tasks !== "object") continue;
@@ -220,6 +227,7 @@ export function entriesFromTimeLog(rec: ProtoRec): TimeEntryLike[] {
         taskId,
         day,
         minutes: Math.round(minutes),
+        segments: cleanSegments(segments[day]?.[taskId]),
         createdAt: createdAt || updatedAt,
         updatedAt: updatedAt || createdAt,
         deletedAt,

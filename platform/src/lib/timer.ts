@@ -2,6 +2,7 @@
 // Single global timer. Uses wall clock (Date.now) so it survives route changes, reloads,
 // and closed tabs via device localStorage. Pure logic only; UI pill lives in components/shell/timer.
 import type { Day } from "./dates";
+import { cleanSegments, MAX_SEGMENTS, type TimeSegment } from "./parallel-time";
 import { type RepeatRule, seriesOver, toggleDay } from "./repeat";
 
 export const TIMER_KEY = "lifeapp.timer";
@@ -26,6 +27,8 @@ export type TimerState = TimerItem & {
   runningSince: number | null;
   /** Accumulated duration prior to the current segment, ms */
   accMs: number;
+  /** Finished running stretches, [startMs, endMs] (#618) */
+  segs?: TimeSegment[];
   /** Most recent user interaction timestamp (drives floating panel selection in parallel mode, #603). */
   touchedAt?: number;
 };
@@ -51,7 +54,14 @@ export function elapsedMs(s: TimerState, now: number): number {
 
 export function pauseTimer(s: TimerState, now: number): TimerState {
   if (s.runningSince === null) return s;
-  return { ...s, accMs: elapsedMs(s, now), runningSince: null };
+  return { ...s, accMs: elapsedMs(s, now), segs: timerSegments(s, now), runningSince: null };
+}
+
+/** All running stretches up to `now`, pauses left out. */
+export function timerSegments(s: TimerState, now: number): TimeSegment[] {
+  const segs = s.segs ?? [];
+  if (s.runningSince === null || now <= s.runningSince) return segs;
+  return [...segs, [s.runningSince, now] satisfies TimeSegment].slice(-MAX_SEGMENTS);
 }
 
 export function resumeTimer(s: TimerState, now: number): TimerState {
@@ -111,6 +121,7 @@ export function parseTimer(raw: string | null | undefined): TimerState | null {
       leftMin: typeof o.leftMin === "number" ? o.leftMin : undefined,
       runningSince: o.runningSince,
       accMs: Math.max(0, o.accMs),
+      segs: cleanSegments(o.segs) ?? undefined,
       touchedAt: typeof o.touchedAt === "number" ? o.touchedAt : undefined,
     };
   } catch {
@@ -195,40 +206,6 @@ export function removeFromPool(pool: TimerPool, key: string): TimerPool {
   const running = remaining.filter((s) => s.runningSince !== null).sort(byRecency);
   const next = running[0] ?? [...remaining].sort(byRecency)[0]!;
   return { sessions: remaining, focusedKey: timerKey(next) };
-}
-
-/**
- * Union total and parallel-overlap minutes across `[startMs, endMs]` running intervals (study 152).
- * Each covered minute counts once in `unionMin`; time with >=2 concurrent timers is `overlapMin`.
- */
-export function parallelIntervalMinutes(intervals: readonly { startMs: number; endMs: number }[]): {
-  unionMin: number;
-  overlapMin: number;
-} {
-  const events: { t: number; d: 1 | -1 }[] = [];
-  for (const iv of intervals) {
-    if (iv.endMs <= iv.startMs) continue;
-    events.push({ t: iv.startMs, d: 1 }, { t: iv.endMs, d: -1 });
-  }
-  if (!events.length) return { unionMin: 0, overlapMin: 0 };
-  events.sort((a, b) => a.t - b.t || a.d - b.d);
-  let active = 0;
-  let unionMs = 0;
-  let overlapMs = 0;
-  let prev = events[0]!.t;
-  for (const e of events) {
-    const dt = e.t - prev;
-    if (dt > 0) {
-      if (active >= 1) unionMs += dt;
-      if (active >= 2) overlapMs += dt;
-    }
-    active += e.d;
-    prev = e.t;
-  }
-  return {
-    unionMin: Math.round(unionMs / 60_000),
-    overlapMin: Math.round(overlapMs / 60_000),
-  };
 }
 
 /** Minimal task fields needed to build a completion patch from the floating timer pill. */

@@ -155,6 +155,9 @@ export const taskSpheres = ursa.table(
   (t) => [primaryKey({ columns: [t.taskId, t.sphereId] }), index().on(t.sphereId)],
 );
 
+/** One running stretch of a timer: start and end timestamps in ms. */
+export type TimeSegment = [startMs: number, endMs: number];
+
 /** Task time entries: one row per task and day. Prototype stored monthly aggregates in timeLogs. */
 export const timeEntries = ursa.table(
   "time_entries",
@@ -164,6 +167,8 @@ export const timeEntries = ursa.table(
       .references(() => tasks.id),
     day: day().notNull(),
     minutes: integer().notNull(),
+    // Running stretches recorded by the timer, [startMs, endMs] (#618): parallel tasks count once in the day total.
+    segments: jsonb().$type<TimeSegment[]>(),
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     deletedAt: record.deletedAt,

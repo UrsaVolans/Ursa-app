@@ -460,13 +460,20 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
             taskId: e.taskId,
             day: e.day,
             minutes: e.minutes,
+            segments: e.segments ?? null,
             createdAt,
             updatedAt,
             deletedAt,
           })
           .onConflictDoUpdate({
             target: [t.timeEntries.taskId, t.timeEntries.day],
-            set: { minutes: e.minutes, createdAt, updatedAt, deletedAt },
+            set: {
+              minutes: e.minutes,
+              segments: e.segments ?? null,
+              createdAt,
+              updatedAt,
+              deletedAt,
+            },
           }),
       );
     }

@@ -30,11 +30,14 @@ export function TimeTotal({
   parts,
   totalMinutes,
   taskDurations = [],
+  parallelMinutes = 0,
   hasFacts = false,
 }: {
   parts: DialPart[];
   totalMinutes?: number;
   taskDurations?: TaskDuration[];
+  /** How long two or more tasks were timed together (#618) */
+  parallelMinutes?: number;
   hasFacts?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -73,6 +76,9 @@ export function TimeTotal({
               <b>{fmtMin(t.minutes)}</b>
             </li>
           ))}
+          {parallelMinutes > 0 ? (
+            <li data-slot="sum-parallel">{fmtMin(parallelMinutes)} in parallel</li>
+          ) : null}
         </ul>
       ) : null}
       {!arcs.length && !hasFacts ? <small data-slot="sum-quiet">No time logged yet</small> : null}

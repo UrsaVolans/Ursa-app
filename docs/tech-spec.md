@@ -62,7 +62,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link; many-to-many ordered sphere links |
 | `milestones` | Independent project checkpoints (`reached` date or null); not linked to tasks |
 | `tasks`, `task_spheres` | Flat tasks with day part, status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
-| `time_entries` | One row per task per day (minutes); written by manual `−15m / +15m` / field edits and by the live floating timer |
+| `time_entries` | One row per task per day (minutes); written by manual `−15m / +15m` / field edits and by the live floating timer, which also records its running stretches (`segments`) so parallel tasks count once in the day total |
 | `habits`, `habit_spheres` | Habits (`yesno` / `time` / `count` / `amount`, `build` / `quit`, goal, step, weekdays, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
 | `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag |
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
@@ -104,7 +104,7 @@ Implementation lives in `platform/src/data/` and `platform/src/server/records.ts
 ## 5. Portability and Backups
 
 - **JSON export/import ("Download everything" / "Upload from file"):** handled by `platform/src/lib/snapshot.ts`, `platform/src/server/snapshot.ts`, `snapshot-apply.ts`, and `snapshot-values.ts`.
-  - Exports schema version, timestamp, and all domain boxes (excluding session/OAuth secrets). Time entries remain grouped monthly as `timeLogs` in the JSON format for compatibility and expand back into `time_entries` rows on import.
+  - Exports schema version, timestamp, and all domain boxes (excluding session/OAuth secrets). Time entries remain grouped monthly as `timeLogs` in the JSON format for compatibility and expand back into `time_entries` rows on import; timer stretches travel in an optional `segments` field of the same record.
   - "Upload" previews record counts and performs a safe additive merge by `id` (newer `updated_at` wins). Settings are included in export but never overwritten by Upload or Erase.
   - Invalid `dayLogs` rows (bad time or empty text) are skipped safely during import.
 - **Encrypted off-server backups (live):** when `S3_*` and `BACKUP_PASSPHRASE` are configured, `platform/prod/backup.ts` takes consistent `pg_dump` snapshots of schema `ursa` with exact per-table row counts, encrypts them in-process with AES-256-GCM (scrypt-derived key), uploads opaque `backups/ursa-<stamp>.enc` objects to an S3-compatible bucket (such as Cloudflare R2), and keeps the newest `BACKUP_KEEP` copies (default `14`). An optional read-only macOS local mirror (`platform/prod/backup-mirror.ts`, `backup-mirror-cli.ts`) copies encrypted `.enc` files to a local folder without needing the passphrase and keeps longer daily/monthly history; offline local `.enc` decryption is handled by `backup-cli.ts open`. Setup, CLI commands, and restore verification live in [guides/deploy.md](guides/deploy.md#7-backups).

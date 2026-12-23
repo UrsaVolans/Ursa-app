@@ -112,6 +112,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
     taskId: r.taskId,
     day: r.day,
     minutes: r.minutes,
+    segments: r.segments,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
     deletedAt: iso(r.deletedAt),

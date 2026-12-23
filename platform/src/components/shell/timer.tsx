@@ -33,6 +33,7 @@ import {
   removeFromPool,
   timerKey,
   timerProgress,
+  timerSegments,
   toggleInPool,
 } from "~/lib/timer";
 import { cn } from "~/lib/utils";
@@ -122,6 +123,7 @@ function useRecorder() {
     s: TimerState,
     ms: number,
     quiet = false,
+    at = Date.now(),
   ): Promise<{ ok: boolean; min: number }> => {
     const min = minutesToRecord(ms);
     if (!min) {
@@ -133,7 +135,12 @@ function useRecorder() {
         const entries = await qc.fetchQuery({ ...dayTimeQuery(s.day), staleTime: 0 });
         const cur = entries.find((e) => e.taskId === s.id && !e.deletedAt)?.minutes ?? 0;
         await setTaskSpent({
-          data: { taskId: s.id, day: s.day, minutes: spentAfter(cur, min) },
+          data: {
+            taskId: s.id,
+            day: s.day,
+            minutes: spentAfter(cur, min),
+            segments: timerSegments(s, at),
+          },
         });
         await Promise.all([
           qc.invalidateQueries({ queryKey: dayTimeQuery(s.day).queryKey }),
@@ -170,9 +177,9 @@ export function useTimerControls() {
   const stop = async (target?: TimerState) => {
     const s = target ?? focusedTimer(pool);
     if (!s) return;
-    const ms = elapsedMs(s, Date.now());
+    const at = Date.now();
     setPool(removeFromPool(pool, timerKey(s)));
-    await record(s, ms);
+    await record(s, elapsedMs(s, at), false, at);
   };
 
   return {
@@ -198,9 +205,9 @@ export function useTimerControls() {
     complete: async () => {
       const s = focusedTimer(pool);
       if (!s || s.kind !== "task") return;
-      const ms = elapsedMs(s, Date.now());
+      const at = Date.now();
       setPool(removeFromPool(pool, timerKey(s)));
-      const recorded = await record(s, ms, true);
+      const recorded = await record(s, elapsedMs(s, at), true, at);
       try {
         const list = await qc.fetchQuery(collectionQuery("tasks"));
         const task = list.find((t) => t.id === s.id && !t.deletedAt);

@@ -1,0 +1,1 @@
+ALTER TABLE "ursa"."time_entries" ADD COLUMN "segments" jsonb;

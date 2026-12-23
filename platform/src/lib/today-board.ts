@@ -1,6 +1,7 @@
 // Today screen logic: day parts, groupings, cards, and day total (#192, #194, #200).
 // Based on fillTasks / groupsFor / dropPatch / renderTotal in prototype
 // #118: time on tasks outside Today's list shows as muted rows under total (owner decision of 2026-12-05).
+import type { TimeSegment } from "./parallel-time";
 import { type Day, timeOf, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
@@ -101,6 +102,8 @@ export type TimeEntry = {
   taskId: string;
   day: string;
   minutes: number;
+  /** Running stretches recorded by the timer (#618) */
+  segments?: TimeSegment[] | null;
   deletedAt?: Date | string | null;
 };
 

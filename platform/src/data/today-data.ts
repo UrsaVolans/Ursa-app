@@ -6,6 +6,7 @@ import { z } from "zod";
 import { appDb } from "~/db/client";
 import { projectSpheres, tasks, taskSpheres, timeEntries } from "~/db/schema";
 import { isDay } from "~/lib/dates";
+import { cleanSegments, MAX_SEGMENTS, segmentsAfterEdit } from "~/lib/parallel-time";
 import type { TimeEntry } from "~/lib/today-board";
 import { recordId } from "~/data/collections";
 import { replaceTaskSpheres } from "~/server/task-spheres";
@@ -83,6 +84,7 @@ export const listDayTimeEntries = createServerFn({ method: "GET" })
         taskId: timeEntries.taskId,
         day: timeEntries.day,
         minutes: timeEntries.minutes,
+        segments: timeEntries.segments,
         deletedAt: timeEntries.deletedAt,
       })
       .from(timeEntries)
@@ -90,7 +92,10 @@ export const listDayTimeEntries = createServerFn({ method: "GET" })
     return rows;
   });
 
-/** Save minutes for one task on one day: 0 deletes the entry. */
+/**
+ * Save minutes for one task on one day: 0 deletes the entry. The timer also sends its running
+ * stretches (`segments`), which are added to the recorded ones; manual edits send minutes only.
+ */
 export const setTaskSpent = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(
@@ -103,6 +108,10 @@ export const setTaskSpent = createServerFn({ method: "POST" })
           .int()
           .min(0)
           .max(24 * 60),
+        segments: z
+          .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+          .max(MAX_SEGMENTS)
+          .optional(),
       })
       .strict(),
   )
@@ -113,24 +122,34 @@ export const setTaskSpent = createServerFn({ method: "POST" })
     if (minutes <= 0) {
       await db
         .update(timeEntries)
-        .set({ deletedAt: now, updatedAt: now, minutes: 0 })
+        .set({ deletedAt: now, updatedAt: now, minutes: 0, segments: null })
         .where(and(eq(timeEntries.taskId, data.taskId), eq(timeEntries.day, data.day)));
       return { ok: true as const, minutes: 0 };
     }
-    await db
-      .insert(timeEntries)
-      .values({
-        taskId: data.taskId,
-        day: data.day,
-        minutes,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      })
-      .onConflictDoUpdate({
-        target: [timeEntries.taskId, timeEntries.day],
-        set: { minutes, updatedAt: now, deletedAt: null },
-      });
+    await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ segments: timeEntries.segments })
+        .from(timeEntries)
+        .where(and(eq(timeEntries.taskId, data.taskId), eq(timeEntries.day, data.day)))
+        .for("update");
+      const kept = segmentsAfterEdit(current?.segments, minutes) ?? [];
+      const segments = cleanSegments([...kept, ...(data.segments ?? [])]);
+      await tx
+        .insert(timeEntries)
+        .values({
+          taskId: data.taskId,
+          day: data.day,
+          minutes,
+          segments,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        })
+        .onConflictDoUpdate({
+          target: [timeEntries.taskId, timeEntries.day],
+          set: { minutes, segments, updatedAt: now, deletedAt: null },
+        });
+    });
     return { ok: true as const, minutes };
   });
 

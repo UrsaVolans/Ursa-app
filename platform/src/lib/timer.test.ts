@@ -10,6 +10,7 @@ import {
   resumeTimer,
   startTimer,
   timerProgress,
+  timerSegments,
 } from "./timer";
 
 const task = { kind: "task" as const, id: "t1", title: "Task", color: "#000", day: "2026-12-13" };
@@ -122,11 +123,11 @@ describe("parallel timers pool (study 152)", () => {
     const {
       EMPTY_POOL,
       focusedTimer,
-      parallelIntervalMinutes,
       parseTimerPool,
       removeFromPool,
       startTimer,
       timerKey,
+      timerSegments,
       toggleInPool,
     } = await import("./timer");
 
@@ -166,14 +167,16 @@ describe("parallel timers pool (study 152)", () => {
     pool = removeFromPool(pool, timerKey(t1));
     expect(pool.sessions).toHaveLength(1);
     expect(focusedTimer(pool)?.id).toBe("t2");
+  });
 
-    // Example from study 152: 1h knitting + 40m baking inside that hour => 60m union, 40m parallel
-    const M = 60_000;
-    expect(
-      parallelIntervalMinutes([
-        { startMs: 0, endMs: 60 * M },
-        { startMs: 10 * M, endMs: 50 * M },
-      ]),
-    ).toEqual({ unionMin: 60, overlapMin: 40 });
+  test("records running stretches without pauses (#618)", () => {
+    let s = startTimer({ kind: "task", id: "t", title: "T", color: "", day: "2026-12-20" }, 1_000);
+    s = pauseTimer(s, 5_000);
+    s = resumeTimer(s, 9_000);
+    expect(timerSegments(s, 12_000)).toEqual([
+      [1_000, 5_000],
+      [9_000, 12_000],
+    ]);
+    expect(parseTimer(JSON.stringify(s))?.segs).toEqual([[1_000, 5_000]]);
   });
 });

@@ -6,6 +6,7 @@ import { DayStateSheet } from "./day-state-sheet";
 import { SphereTimes, TimeDial, TimeTotal, type TaskDuration } from "./sphere-times";
 import { useBalanceData } from "~/data/sphere-activity";
 import { useCollection } from "~/data/use-data";
+import { parallelMinutes } from "~/lib/parallel-time";
 import { useDayPhotoId, useDayPhotoSrc } from "~/data/use-day-photos";
 import { addDays, type Day, weekStart } from "~/lib/dates";
 import { formatEnergy } from "~/lib/day-state";
@@ -79,9 +80,15 @@ export function DaySummary({
       .sort((a, b) => b.minutes - a.minutes);
   }, [timeEntries, day, tasks]);
 
-  const uniqueTotalMinutes = useMemo(
-    () => taskDurations.reduce((sum, item) => sum + item.minutes, 0),
-    [taskDurations],
+  // Minutes covered by several timers at once count once in the total (#618).
+  const parallel = useMemo(
+    () =>
+      parallelMinutes(timeEntries.filter((te) => !te.deletedAt && te.day === day && te.minutes)),
+    [timeEntries, day],
+  );
+  const uniqueTotalMinutes = Math.max(
+    0,
+    taskDurations.reduce((sum, item) => sum + item.minutes, 0) - parallel.extraMin,
   );
 
   // Quiet daily facts: completed tasks and habits on this day (studies 144, 146).
@@ -163,6 +170,7 @@ export function DaySummary({
           parts={parts}
           totalMinutes={uniqueTotalMinutes}
           taskDurations={taskDurations}
+          parallelMinutes={parallel.overlapMin}
           hasFacts={Boolean(factsText)}
         />
         {factsText ? <small data-slot="sum-facts">{factsText}</small> : null}
