@@ -372,6 +372,8 @@ export const copy = {
   },
   repeat: {
     sheetTitle: "Repeat task",
+    onlyThisTime: "Only this time",
+    thisAndFuture: "This and future",
     presets: {
       everyDay: "Every day",
       custom: "Custom…",

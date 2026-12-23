@@ -89,7 +89,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 - **"…" menu:** icons for rescheduling to tomorrow and deleting; date controls read in words ("with a date", "tomorrow", "no date").
 - **Spent time:** single `Time spent` chip opening Hours / Minutes inputs (no `±15m` buttons) when editing an existing task (hidden when creating a new task).
 - **Task sheet:** unified header (`New task` / `Task`, calm frosted `To Inbox` chip, `Done`, `×`); spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project.
-- **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator, edits apply to future occurrences only. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
+- **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator. Changing a task’s fields on one of its days asks `Only this time` (that day becomes its own task) or `This and future` (from the opened day on, with its marks and time); Cancel returns to the sheet. Changing the repeat rule applies from today on without asking. Earlier occurrences never change. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
 - **No day total under the list:** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
 
 ### 3.3 Day strip and Calendar (`Week | Month`)

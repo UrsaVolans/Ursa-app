@@ -1,10 +1,11 @@
 // Splitting a recurring task series (#84, #336): the old task is closed, and the future becomes a new task.
 // All in one transaction: if the new record fails to write (network, database), the old one stays intact,
 // and future occurrences are not lost.
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import type { Draft, Row } from "~/data/collections";
 import { appDb } from "~/db/client";
-import { taskSpheres, tasks } from "~/db/schema";
+import { taskSpheres, tasks, timeEntries } from "~/db/schema";
+import type { Day } from "~/lib/dates";
 import { isNewer } from "./records";
 
 export type SplitResult =
@@ -17,6 +18,7 @@ export async function splitTaskSeries(
   oldKnownUpdatedAt: Date | null,
   next: Draft<"tasks">,
   nextSphereIds: readonly string[],
+  moveTime: { from: Day; to: Day | null },
   now = new Date(),
 ): Promise<SplitResult> {
   return appDb().transaction(async (tx) => {
@@ -40,6 +42,17 @@ export async function splitTaskSeries(
         .insert(taskSpheres)
         .values(ids.map((sphereId, position) => ({ taskId: savedNext!.id, sphereId, position })));
     }
+    // Logged minutes follow the occurrences they belong to.
+    await tx
+      .update(timeEntries)
+      .set({ taskId: savedNext!.id, updatedAt: now })
+      .where(
+        and(
+          eq(timeEntries.taskId, old.id),
+          gte(timeEntries.day, moveTime.from),
+          moveTime.to ? lte(timeEntries.day, moveTime.to) : undefined,
+        ),
+      );
     return { ok: true, old: savedOld!, next: savedNext! };
   });
 }

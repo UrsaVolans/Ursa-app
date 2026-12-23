@@ -3,10 +3,12 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { COLL_NAMES, collections, recordId } from "~/data/collections";
+import { isDay } from "~/lib/dates";
 import { listRecords, removeRecord, saveRecord } from "~/server/records";
 import { splitTaskSeries } from "~/server/task-series";
 
 const coll = z.enum(COLL_NAMES);
+const dayInput = z.string().refine(isDay, "Not a day");
 
 // Only short error codes cross the wire (matching prototype: "invalid", "server_error").
 // Full details (DB query errors, etc.) go to server logs only.
@@ -60,9 +62,11 @@ export const splitTaskSeriesFn = createServerFn({ method: "POST" })
         oldKnownUpdatedAt: z.date().nullable(),
         next: collections.tasks.record,
         nextSphereIds: z.array(recordId).max(40),
+        // Days whose logged minutes move to the new task; `to: null` = every later day (#619).
+        moveTime: z.object({ from: dayInput, to: dayInput.nullable() }).strict(),
       })
       .strict(),
   )
   .handler(({ data }) =>
-    splitTaskSeries(data.old, data.oldKnownUpdatedAt, data.next, data.nextSphereIds),
+    splitTaskSeries(data.old, data.oldKnownUpdatedAt, data.next, data.nextSphereIds, data.moveTime),
   );

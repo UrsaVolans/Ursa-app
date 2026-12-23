@@ -357,6 +357,18 @@ export function editFromDay(task: RepeatTask, today: Day, todayTouched: boolean)
   return touched ? addDays(today, 1) : today;
 }
 
+/**
+ * Whether an edit of the occurrence on `day` needs the "Only this time / This and future"
+ * question (#619): the day is a live occurrence and the series has others besides it.
+ */
+export function asksEditScope(task: RepeatSeries, day: Day): boolean {
+  if (!repeatShownOn(task, day)) return false;
+  return (
+    nextOccurrence(task.repeat, task.date, addDays(day, 1)) !== null ||
+    occurrencesBetween(task.repeat, task.date, task.date, addDays(day, -1)).length > 0
+  );
+}
+
 export type RepeatEditPlan =
   /** No past (or no future) occurrences — edit the task directly in place. */
   | { kind: "inPlace" }

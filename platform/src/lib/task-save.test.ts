@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Draft, Row } from "~/data/collections";
 import { planRepeatEdit, type RepeatRule } from "./repeat";
 import {
+  occurrenceEditDrafts,
   occurrenceMoveDrafts,
   seriesEdit,
   seriesInPlaceDraft,
@@ -226,6 +227,7 @@ describe("editing repeating series", () => {
       fields,
       nextId: "n2",
       tasks: others,
+      today: TODAY,
       at: AT,
     });
     expect(old).toMatchObject({
@@ -261,9 +263,51 @@ describe("editing repeating series", () => {
       fields: seriesEdit(t, form({ repeat: plan.next.repeat }), true).fields,
       nextId: "n2",
       tasks: others,
+      today: TODAY,
       at: AT,
     });
     expect(old.doneAt).toBe(doneAt);
+  });
+});
+
+describe("only this time (#619)", () => {
+  const series = {
+    ...task({ repeat: daily, date: "2026-12-01", repeatDone: ["2026-12-02", TODAY] }),
+    repeat: daily,
+  };
+  const edit = (day: string, extra: Partial<TaskSheetFields> = {}) =>
+    occurrenceEditDrafts({
+      base: base(series),
+      task: series,
+      day,
+      today: TODAY,
+      fields: seriesEdit(series, form({ repeat: daily, title: "Once", ...extra }), true).fields,
+      copyId: "c1",
+      tasks: others,
+      at: AT,
+    });
+
+  test("today: one-off copy keeps the mark; the series only skips the day", () => {
+    const { skip, copy } = edit(TODAY);
+    expect(skip).toMatchObject({
+      id: "t1",
+      title: series.title,
+      repeat: daily,
+      repeatDone: ["2026-12-02"],
+      repeatSkip: [TODAY],
+    });
+    expect(copy).toMatchObject({ id: "c1", title: "Once", date: TODAY, repeat: null });
+    expect(copy).toMatchObject({ status: "done", doneAt: AT, repeatDone: [] });
+    expect(edit("2026-12-12").copy).toMatchObject({ status: "open", doneAt: null });
+  });
+
+  test("past missed day: finished series of one occurrence, nothing to carry over", () => {
+    expect(edit("2026-12-05").copy).toMatchObject({
+      date: "2026-12-05",
+      repeat: { unit: "day", every: 1, until: "2026-12-05" },
+      repeatDone: [],
+      status: "done",
+    });
   });
 });
 
