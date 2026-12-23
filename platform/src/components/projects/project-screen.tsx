@@ -9,6 +9,7 @@ import type { PickIconName } from "~/components/icons/paths";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectLinksEditor } from "~/components/projects/project-links";
 import { MilestoneBar } from "~/components/projects/milestone-bar";
+import { MilestoneSheet } from "~/components/projects/milestone-editor";
 import { ProjectNotesPanel } from "~/components/projects/project-notes";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
 import {
@@ -82,7 +83,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const [doneOpen, setDoneOpen] = useState(false);
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
   const [statusOpen, setStatusOpen] = useState(false);
-  const [scrollToMilestones, setScrollToMilestones] = useState(false);
+  const [milestonesOpen, setMilestonesOpen] = useState(false);
   const [tabState, setTabState] = useState<{ projectId: string; tab: ProjectTab }>({
     projectId,
     tab: "project",
@@ -449,10 +450,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
         <MilestoneBar
           projectId={project.id}
           sphereColor={color}
-          onAddMilestones={() => {
-            setScrollToMilestones(true);
-            setEdit({ id: project.id });
-          }}
+          onAddMilestones={() => setMilestonesOpen(true)}
         />
 
         <Segmented
@@ -663,13 +661,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
             ) : null}
 
             <div data-slot="pjfooter">
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setScrollToMilestones(true);
-                  setEdit({ id: project.id });
-                }}
-              >
+              <Button variant="ghost" onClick={() => setMilestonesOpen(true)}>
                 Edit stages
               </Button>
               <Button
@@ -726,18 +718,20 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
         </div>
       </Sheet>
 
+      <MilestoneSheet
+        open={milestonesOpen}
+        onOpenChange={setMilestonesOpen}
+        projectId={project.id}
+      />
+
       <ProjectEdit
         target={edit}
         onOpenChange={(o) => {
-          if (!o) {
-            setEdit(null);
-            setScrollToMilestones(false);
-          }
+          if (!o) setEdit(null);
         }}
         projects={allProjects}
         spheres={spheres}
         defaultYear={project.year || currentYear()}
-        scrollToMilestones={scrollToMilestones}
       />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
       <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />

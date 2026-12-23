@@ -1,10 +1,9 @@
 // Project settings sheet (#projEd) — prototype openProjEd / paintPe.
-// Milestones for an existing project are handled by MilestoneEditor (P5.10 / #198).
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+// Milestones are edited in their dedicated MilestoneSheet on ProjectScreen (study 155 B / #611).
+import { useId, useMemo, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
 import type { PickIconName } from "~/components/icons/paths";
-import { MilestoneEditor } from "~/components/projects/milestone-editor";
 import { ProjectLinksEditor, linksCopy } from "~/components/projects/project-links";
 import { Button } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
@@ -39,7 +38,6 @@ export function ProjectEdit({
   spheres,
   defaultYear,
   onSavedYear,
-  scrollToMilestones = false,
   defaultSphereIds,
 }: {
   target: ProjectEditTarget;
@@ -48,7 +46,6 @@ export function ProjectEdit({
   spheres: Row<"spheres">[];
   defaultYear: number;
   onSavedYear?: (year: number) => void;
-  scrollToMilestones?: boolean;
   /** Initial spheres when creating a project from "+" on the sphere screen (#5). */
   defaultSphereIds?: string[];
 }) {
@@ -62,16 +59,7 @@ export function ProjectEdit({
         : `${target.id}:${editing?.updatedAt?.getTime() ?? 0}`;
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={editing ? "Project" : "New project"}
-      onEscapeKeyDown={(event) => {
-        if (document.activeElement?.matches('[data-slot="milestone-input"]')) {
-          event.preventDefault();
-        }
-      }}
-    >
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Project" : "New project"}>
       {open ? (
         <ProjectEditForm
           key={formKey}
@@ -81,7 +69,6 @@ export function ProjectEdit({
           defaultYear={defaultYear}
           onClose={() => onOpenChange(false)}
           onSavedYear={onSavedYear}
-          scrollToMilestones={scrollToMilestones}
           defaultSphereIds={defaultSphereIds}
         />
       ) : null}
@@ -96,7 +83,6 @@ function ProjectEditForm({
   defaultYear,
   onClose,
   onSavedYear,
-  scrollToMilestones,
   defaultSphereIds,
 }: {
   editing: ProjectRow | null;
@@ -105,7 +91,6 @@ function ProjectEditForm({
   defaultYear: number;
   onClose: () => void;
   onSavedYear?: (year: number) => void;
-  scrollToMilestones: boolean;
   defaultSphereIds?: string[];
 }) {
   const { save, remove } = useRecords("projects");
@@ -138,16 +123,6 @@ function ProjectEditForm({
   const nameId = useId();
   const visionId = useId();
   const noteId = useId();
-  const milestoneSectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!scrollToMilestones || !editing) return;
-    const timer = window.setTimeout(
-      () => milestoneSectionRef.current?.scrollIntoView({ block: "center" }),
-      350,
-    );
-    return () => window.clearTimeout(timer);
-  }, [editing, scrollToMilestones]);
 
   const nameRef = (el: HTMLInputElement | null) => {
     if (el && !editing) window.setTimeout(() => el.focus(), 350);
@@ -451,8 +426,6 @@ function ProjectEditForm({
           ) : null}
         </div>
       ) : null}
-
-      {editing ? <MilestoneEditor projectId={editing.id} sectionRef={milestoneSectionRef} /> : null}
 
       <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={noteId}>
         Note in Obsidian

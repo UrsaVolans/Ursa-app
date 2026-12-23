@@ -58,12 +58,10 @@ test("add milestones: cancel, blank, three rows, and row metrics", async () => {
   section = page.locator("[data-milestone-section]");
   await section.getByRole("button", { name: copy.projects.milestones.addStagesButton }).click();
   editor = page.locator('[data-slot="milestone-editor"]');
-  await page.waitForTimeout(400);
   const drawer = page.locator('[data-slot="sheet"][data-state="open"]');
-  expect(await drawer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  await editor.getByText(copy.projects.milestones.sectionTitle, { exact: true }).waitFor({
-    state: "visible",
-  });
+  await drawer
+    .getByRole("heading", { level: 3, name: copy.projects.milestones.sectionTitle, exact: true })
+    .waitFor({ state: "visible" });
 
   await editor.getByRole("button", { name: copy.projects.milestones.addStageButton }).click();
   const cancelledInput = editor.getByRole("textbox", {
@@ -205,7 +203,12 @@ test("rename milestone and delete with confirmation", async () => {
   expect(rowBox).toBeTruthy();
   expect(menuBox!.width).toBe(220);
   expect(Math.abs(menuBox!.x - (rowBox!.x + rowBox!.width - menuBox!.width))).toBeLessThan(1);
-  expect(Math.abs(menuBox!.y - rowBox!.y - 36)).toBeLessThan(1);
+  // In the compact MilestoneSheet near the bottom of the viewport, Radix may flip the menu above the trigger.
+  const opensBelow = Math.abs(menuBox!.y - rowBox!.y - 36) < 1;
+  const opensAbove =
+    menuBox!.y + menuBox!.height <= rowBox!.y + 8 &&
+    rowBox!.y - (menuBox!.y + menuBox!.height) < 16;
+  expect(opensBelow || opensAbove).toBe(true);
   await page.getByRole("menuitem", { name: copy.projects.milestones.rename }).click();
   const renameInput = editor.getByRole("textbox", {
     name: copy.projects.milestones.stageNameLabel,
@@ -285,8 +288,9 @@ test("timeline card, achievement toggle, and settings persistence", async () => 
   await page.getByRole("heading", { level: 2, name: PROJECT }).click();
   await card.waitFor({ state: "hidden" });
 
-  await page.getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.projects.screen.projectSettings }).click();
+  await page
+    .getByRole("button", { name: copy.projects.milestones.editStagesButton, exact: true })
+    .click();
   await editor.getByText(MILESTONE_DELTA, { exact: true }).waitFor({ state: "visible" });
   await editor.getByText(MILESTONE_GAMMA, { exact: true }).waitFor({ state: "visible" });
 }, 60_000);
