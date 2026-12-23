@@ -143,8 +143,9 @@ const spentChip = (label: string) =>
 /** Zero out task minutes on the selected day and delete the task. */
 async function removeTask(title: string) {
   await openCard(title);
-  const minus = page.getByRole("button", { name: copy.taskSheet.time.minus15 });
-  for (let i = 0; i < 4; i++) await minus.tap();
+  await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).tap();
+  await page.getByRole("spinbutton", { name: copy.taskSheet.time.hours }).fill("0");
+  await page.getByRole("spinbutton", { name: copy.taskSheet.time.minutes }).fill("0");
   await spentChip(fmtMin(0)).waitFor();
   await save();
   await openCard(title);
@@ -187,7 +188,8 @@ test("project: check marks today's occurrence, sheet writes time to today", asyn
   expect(await card.count()).toBe(1);
 
   await openCard(IN_PROJECT);
-  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
+  await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).tap();
+  await page.getByRole("spinbutton", { name: copy.taskSheet.time.minutes }).fill("15");
   await spentChip(fmtMin(15)).waitFor();
   await save();
 
