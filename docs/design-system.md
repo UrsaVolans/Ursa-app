@@ -285,6 +285,95 @@ Stars summary (open):
 | Switch | `--sw-*` | same |
 | Settings row | 60 tall, title 14.5 w500, caption 12 | same |
 
+### Other screens and sheets
+
+These layouts are shared by both themes: the theme supplies color, typeface and panel radius. The approved layouts were drawn before the themes, so the shared rules win over them: side margin 20, the title line, sheet and control sizes come from the tables above. What a screen contains is decided by [design-spec.md](design-spec.md); this table gives the sizes of its parts.
+
+**Task and habit rows (Today and lists)**
+
+| Element | Geometry |
+| --- | --- |
+| Task row with a caption | 60 tall, 66 with the `Note` button; padding 6 vertical; touch areas 44 × 44 |
+| Checkbox | ring 20 in a 44 × 44 touch area; text starts 45 after the area's left edge |
+| Title, caption | 16/21, 13/18; sphere dot 7, 6 to the caption |
+| `Note` button | 30 tall, icon 14, text 13, gap 4 |
+| Spent time, timer button | 12; 44 × 44 with icon 20 |
+| Habit row | 66 tall; habit icon 17 beside the caption |
+| Count stepper | `−` and `+` 42 × 44, value 28 tall, r 10, text 15 |
+| Section heading | 14/19 |
+
+**Task sheet and Inbox**
+
+| Element | Geometry |
+| --- | --- |
+| Header | 61 tall; `Save` 40 tall, r 22, text 15 w600 |
+| Title field, note field | 21/26 w500; 16/23; 10 between them |
+| Time spent | row 44, value 16 w500; Hours and Minutes fields 42 tall, r 12, text 17, gap 10; timer button 40 tall, r 20 |
+| Property group (When, Part of day, Spheres, Project) | 88 tall: heading 13 w500, then buttons 42 tall, r 14, text 14, gap 5; three in a row, four for Part of day; 1 px rule between groups |
+| `…` menu | 254 wide, r 17; rows 49 tall, padding 19, icon 19, gap 12, text 15 |
+| `Only this time` / `This and future` | choices 83 tall, padding 16, r 16, gap 9; title 17, caption 14 |
+| Inbox sheet | starts at y 98; header 55; group heading 44 tall, text 14; row 57 tall, text 16, chevron 19; footer 61 |
+
+**Calendar, day notes, photo of the day**
+
+| Element | Geometry |
+| --- | --- |
+| Calendar header | 48 tall; weekday row 34 tall, text 12 |
+| Month | heading 19, 29 above the first week; week pitch 52; gap 22 between months |
+| Day | circle 36, number 15; plan dot 4, 3 below the circle |
+| Notes list | day heading 19 with the date 14 beside it; time column 48 wide, text 14, gap 10; note 16/23, padding 14 vertical, 1 px rule |
+| Note editor | header 57; text field at least 119 tall, 16/23, padding 12 × 13, r 14 |
+| Photo sheet | photo 354 × 144, r 12; two buttons 40 tall, gap 8; 12 between blocks |
+
+**Habits**
+
+| Element | Geometry |
+| --- | --- |
+| All habits header | round buttons 44; title and the `Part of day / Spheres` switch in one 44 px line, switch text 13, thumb r 10 |
+| Habit in the list | 62 tall; icon tile 38, r 12, glyph 20; 12 to the text; name 15, plan 12; chevron 20 |
+| Empty state | icon tile 72, r 22, glyph 34; title 22; text 15/20; button 44 tall; example chips 44 tall |
+| Habit page header | icon tile 46, r 14, glyph 24; title 27; caption 13 |
+| Year map | cells 5.3, gap 1.5; month initials 11 |
+| Month map | circles 30, week pitch 46, weekday 11, number 12; arrows 44 × 44 |
+| Habit form | icon button 52, r 15; name field 52 tall, text 17, r 14; segmented control 50 tall; day circles 42 × 44; sphere chips 44 tall, gap 6; label 13 w600, 8 above its control; 20 between groups |
+
+**Project sheets, archive, year rollover**
+
+| Element | Geometry |
+| --- | --- |
+| Project settings | cover 92 × 92, r 18; name 21; vision field 89 tall, 16/22; chips 37 tall, gap 7; two selects side by side, 44 tall, gap 10; collapsed row 55 tall with a 14 px value |
+| New project | cover 72 × 72, r 16; fields 45 tall, r 12, gap 16 between groups; vision 68 tall; chips 38 tall, gap 8; `Create` 36 tall |
+| Stage list | row 64 tall, mark 22, gap 12; name 16, state 13 |
+| History | day heading 19; text 16/23; 18 above and below each day; details row 40 tall, text 14 |
+| Project note editor | 258 tall; header 50; text field 136 tall, padding 10, r 12; tools 44 tall |
+| Link row | 67 tall, icon 17, title 16, host 13, `Edit` 42 tall |
+| Project row in a shelf | 72 tall, thumbnail 48 × 48, r 13, gap 12; title 16, caption 13 with a 14 px status icon; `Restore` 42 tall |
+| Status sheet | option 67 tall, icon 19, gap 12; name 15, description 13 |
+| `Continue into YYYY` | sheet; project row 65 tall, checkbox 22, gap 11; title 15, caption 13; main button 46 tall, r 14 |
+
+**Spheres**
+
+| Element | Geometry |
+| --- | --- |
+| Row menu | sheet; title 20; rows 48 tall, text 16 |
+| First run | title 25, text 14/20; chips 42 tall, r 14, icon 17, text 15, gap 8; own-sphere field 44 tall; footer 79 tall with a 44 px button |
+| Sphere screen | header 50; icon seal 42 × 46; title 27, context 13; vision 17/23; tabs 46 tall, text 14; years 44 tall; focus cover 304 × 125, r 13, gap 10; habit row 49 tall |
+
+**Menu, settings, quick add, timer**
+
+| Element | Geometry |
+| --- | --- |
+| Menu tiles | first row at y 88; two columns, gap 10, 96 tall, r 19; icon 26, label 16; no panel |
+| Upcoming group | heading 18, 10 above its block; block padding 16, r 16, text 14 |
+| Settings | sheet from y 104; heading 17; group block r 18, side padding 14; row 54–55 tall, text 16, value 13; two-line row 60 |
+| Menu items | row 48 tall, text 16, switch on the right |
+| Quick add | text field 126 tall, 16/24, padding 14, r 15; switch row 48; two buttons 59 tall, r 12, gap 12; title 16 w600 with the destination 13 below it |
+| Floating timer | 52 tall, r 20, 10 from the screen edges, 6 above the bottom bar; time 15 w500, title 14; buttons 44 × 46 |
+| Agents, Data | back link 13, title 26; card padding 15, r 18, 25 between a heading and its card top; buttons 40 tall, r 12, gap 8; text 13/19 |
+| Agent row | 66 tall, name 15 w500, access pill 11 |
+| Import preview | three tiles 113 × 63, r 12, gap 8; number 20, caption 11.5 |
+| Erase | confirmation field 43 tall, text 16; three stacked buttons 40 tall, gap 8 |
+
 ### Motion timing
 
 | Movement | Value |
