@@ -45,6 +45,115 @@ export function projectYear(p: { year?: number | null }, cy = currentYear()): nu
   return p.year || cy;
 }
 
+/** All years a project belongs to (study 165 A): falls back to [projectYear(p, cy)] when unset. */
+export function projectAssignedYears(
+  p: { year?: number | null; years?: readonly number[] | null },
+  cy = currentYear(),
+): number[] {
+  const base = projectYear(p, cy);
+  const raw = p.years?.length ? p.years : [base];
+  return [...new Set(raw)].sort((a, b) => a - b);
+}
+
+/** Whether a project appears on `year`'s board. */
+export function projectInYear(
+  p: { year?: number | null; years?: readonly number[] | null },
+  year: number,
+  cy = currentYear(),
+): boolean {
+  return projectAssignedYears(p, cy).includes(year);
+}
+
+/** Years in which a project is starred in Focus (falls back to primary year when starred). */
+export function projectFocusYears(
+  p: { year?: number | null; starred?: boolean | null; focusYears?: readonly number[] | null },
+  cy = currentYear(),
+): number[] {
+  if (p.focusYears != null) return [...new Set(p.focusYears)].sort((a, b) => a - b);
+  return p.starred ? [projectYear(p, cy)] : [];
+}
+
+/** Whether a project is starred in Focus on `year`'s board. */
+export function projectInFocus(
+  p: { year?: number | null; starred?: boolean | null; focusYears?: readonly number[] | null },
+  year: number,
+  cy = currentYear(),
+): boolean {
+  return projectFocusYears(p, cy).includes(year);
+}
+
+/** Patch toggling Focus for `year` without altering other years; keeps `starred` in sync. */
+export function toggleProjectFocusPatch(
+  p: { year?: number | null; starred?: boolean | null; focusYears?: readonly number[] | null },
+  year: number,
+  cy = currentYear(),
+): { focusYears: number[]; starred: boolean } {
+  const prev = projectFocusYears(p, cy);
+  const next = prev.includes(year)
+    ? prev.filter((y) => y !== year)
+    : [...prev, year].sort((a, b) => a - b);
+  return { focusYears: next, starred: next.length > 0 };
+}
+
+/** Patch continuing an earlier-year project into `year` without auto-starring Focus (study 165 A). */
+export function continueProjectIntoYearPatch(
+  p: {
+    year?: number | null;
+    years?: readonly number[] | null;
+    starred?: boolean | null;
+    focusYears?: readonly number[] | null;
+  },
+  year: number,
+  cy = currentYear(),
+): { years: number[]; focusYears: number[] } {
+  const years = [...new Set([...projectAssignedYears(p, cy), year])].sort((a, b) => a - b);
+  // Materialise existing focusYears so legacy `starred: true` stays on its original year only.
+  const focusYears = projectFocusYears(p, cy);
+  return { years, focusYears };
+}
+
+export type RolloverGroup<T> = {
+  prevFocus: T[];
+  prevOther: T[];
+  earlier: T[];
+};
+
+/**
+ * Projects eligible to continue into `targetYear` (study 165 A): active or frozen projects
+ * present in an earlier year and not yet in `targetYear`. Previous year's Focus leads.
+ */
+export function rolloverCandidates<
+  T extends {
+    id: string;
+    year?: number | null;
+    years?: readonly number[] | null;
+    status?: ProjectStatus | null;
+    starred?: boolean | null;
+    focusYears?: readonly number[] | null;
+    deletedAt?: Date | string | null;
+  },
+>(projects: readonly T[], targetYear: number, cy = currentYear()): RolloverGroup<T> {
+  const prevYear = targetYear - 1;
+  const prevFocus: T[] = [];
+  const prevOther: T[] = [];
+  const earlier: T[] = [];
+
+  for (const p of projects) {
+    if (p.deletedAt) continue;
+    const st = statusOf(p);
+    if (st !== "active" && st !== "frozen") continue;
+    const ys = projectAssignedYears(p, cy);
+    if (ys.includes(targetYear)) continue;
+    if (ys.includes(prevYear)) {
+      if (projectInFocus(p, prevYear, cy)) prevFocus.push(p);
+      else prevOther.push(p);
+    } else if (ys.some((y) => y < prevYear)) {
+      earlier.push(p);
+    }
+  }
+  return { prevFocus, prevOther, earlier };
+}
+
 export function currentYear(now: Date | number = Date.now()): number {
   return Number(today(now).slice(0, 4));
 }

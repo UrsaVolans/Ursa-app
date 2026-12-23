@@ -12,10 +12,12 @@ import {
   STATUS_SECTIONS,
   currentYear,
   liveProjects,
+  projectInFocus,
+  projectInYear,
   projectRowNotice,
   projectStageCount,
-  projectYear,
   statusOf,
+  toggleProjectFocusPatch,
 } from "~/lib/projects";
 
 export function ProjectList({
@@ -46,10 +48,10 @@ export function ProjectList({
   const entries = timeQ.data ?? [];
 
   const pool = liveProjects(projects).filter((p) => !onlyIds || onlyIds.has(p.id));
-  const inYear = onlyIds ? pool : pool.filter((p) => projectYear(p, cy) === year);
+  const inYear = onlyIds ? pool : pool.filter((p) => projectInYear(p, year, cy));
   const active = inYear.filter((p) => statusOf(p) === "active");
-  const inFocus = onlyIds ? [] : active.filter((p) => p.starred);
-  const restActive = onlyIds ? active : active.filter((p) => !p.starred);
+  const inFocus = onlyIds ? [] : active.filter((p) => projectInFocus(p, year, cy));
+  const restActive = onlyIds ? active : active.filter((p) => !projectInFocus(p, year, cy));
 
   const listRef = useRef<HTMLDivElement>(null);
   const [openSecs, setOpenSecs] = useState<Set<ProjectStatus>>(() => new Set());
@@ -95,7 +97,7 @@ export function ProjectList({
   );
 
   const toggleStar = (p: ProjectRow) => {
-    save({ id: p.id, starred: !p.starred });
+    save({ id: p.id, ...toggleProjectFocusPatch(p, year, cy) });
   };
 
   return (

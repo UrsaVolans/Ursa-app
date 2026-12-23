@@ -162,6 +162,8 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         icon: r.icon,
         cover: r.cover,
         year: r.year,
+        years: r.years,
+        focusYears: r.focusYears,
         deadline: r.deadline,
         status: r.status,
         nextTaskId: r.nextTaskId,

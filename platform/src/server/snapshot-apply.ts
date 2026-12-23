@@ -219,6 +219,12 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       icon: str(record.icon),
       cover: str(record.cover),
       year: intIn(record.year, 1, 9999),
+      years: Array.isArray(record.years)
+        ? record.years.map((y) => intIn(y, 1, 9999)).filter((y): y is number => y !== null)
+        : null,
+      focusYears: Array.isArray(record.focusYears)
+        ? record.focusYears.map((y) => intIn(y, 1, 9999)).filter((y): y is number => y !== null)
+        : null,
       deadline: dayOrNull(record.deadline),
       status: oneOf<ProjectStatus>(record.status, PROJECT_STATUSES, "active"),
       nextTaskId: nextTaskId && have.tasks.has(nextTaskId) ? nextTaskId : null,
