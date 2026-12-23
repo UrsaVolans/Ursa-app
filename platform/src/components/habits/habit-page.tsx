@@ -86,12 +86,20 @@ export function HabitPage({ habitId }: { habitId: string }) {
       </Round>
       <span data-slot="phtitle" />
       {settings ? (
-        <Round
-          aria-label="Habit settings"
-          onClick={() => setSheet({ mode: "edit", habitId, day: nowDay })}
-        >
-          <Icon name="more" size={20} />
-        </Round>
+        <div className="flex items-center gap-sp-2">
+          <Round
+            aria-label="Edit habit"
+            onClick={() => setSheet({ mode: "edit", habitId, day: nowDay })}
+          >
+            <Icon name="edit" size={18} stroke={2} />
+          </Round>
+          <Round
+            aria-label="Habit settings"
+            onClick={() => setSheet({ mode: "edit", habitId, day: nowDay })}
+          >
+            <Icon name="more" size={20} />
+          </Round>
+        </div>
       ) : null}
     </div>
   );

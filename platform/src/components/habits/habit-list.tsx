@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { Card } from "~/components/ui/card";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
 import {
   groupHabitsByPart,
@@ -40,6 +41,7 @@ export function HabitList({
   projects,
   spheres = [],
   onOpen,
+  onEdit,
   onRestore,
 }: {
   habits: readonly HabitRecord[];
@@ -47,6 +49,7 @@ export function HabitList({
   projects: readonly ProjectLite[];
   spheres?: readonly HabitSphereLite[];
   onOpen: (habit: HabitRecord) => void;
+  onEdit?: (habit: HabitRecord) => void;
   onRestore: (habit: HabitRecord) => void;
 }) {
   const { active, archived } = useMemo(() => habitListGroups(habits), [habits]);
@@ -116,6 +119,7 @@ export function HabitList({
                         projectTitle(h.projectId),
                       ]}
                       onOpen={() => onOpen(h)}
+                      onEdit={onEdit ? () => onEdit(h) : undefined}
                     />
                   ))}
                 </div>
@@ -164,11 +168,13 @@ function HabitRow({
   habit,
   meta,
   onOpen,
+  onEdit,
   onRestore,
 }: {
   habit: HabitRecord;
   meta: string[];
   onOpen: () => void;
+  onEdit?: () => void;
   onRestore?: () => void;
 }) {
   const title = habit.title.trim() || "Untitled";
@@ -216,6 +222,31 @@ function HabitRow({
         </button>
       ) : (
         <span data-slot="habit-trail">
+          {onEdit ? (
+            <Menu>
+              <MenuTrigger asChild>
+                <button
+                  type="button"
+                  data-slot="habit-more"
+                  aria-label={`Actions for ${title}`}
+                  className="grid size-btn-m place-items-center rounded-pill text-ink3"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Icon name="moreThin" size={18} stroke={2} />
+                </button>
+              </MenuTrigger>
+              <MenuContent label="Habit actions" size="s" align="end">
+                <MenuItem onSelect={onEdit}>
+                  <Icon name="edit" size={18} stroke={1.9} />
+                  <span>Edit habit</span>
+                </MenuItem>
+                <MenuItem onSelect={onOpen}>
+                  <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90" />
+                  <span>Open habit</span>
+                </MenuItem>
+              </MenuContent>
+            </Menu>
+          ) : null}
           <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90 text-ink3" />
         </span>
       )}

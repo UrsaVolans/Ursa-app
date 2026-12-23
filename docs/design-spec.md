@@ -177,9 +177,9 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 
 - **Types:** `yes/no` · `time` · `count` · `quantity`. **Direction:** `build` / `quit`.
 - **Editor sheet:** `Done` and `…` (Archive/Delete) in header, circular color+icon orb beside title opening a 10-color tray with `Choose icon`, single-row 4-option segmented controls for tracking type and part of day, 2-column Goal & Step grid, live weekdays rhythm summary, collapsed sphere picker, and Project / `"Count toward balance"` beneath a hairline divider.
-- **All Habits screen:** single `+` button in the sky header; device-remembered `Part of day | Spheres` switch (`Spheres` lists shared habits under every linked sphere with `"Also in …"` caption); active habits list with colored icon orb, plan text, and right chevron `›` (no streaks), followed by a collapsible `Archive (N)` section.
+- **All Habits screen:** single `+` button in the sky header; device-remembered `Part of day | Spheres` switch (`Spheres` lists shared habits under every linked sphere with `"Also in …"` caption); active habits list with colored icon orb, plan text, quiet `···` row menu (`Edit habit`, `Open habit`), and right chevron `›` (no streaks), followed by a collapsible `Archive (N)` section.
 - **On Today:** borderless row with colored glowing circular icon (no card border, no streaks), a single weekly progress bar under the row (today highlighted), compact paired `− | +` stepper pill for count/quantity habits, `tabular-nums` counter, and long-tap manual input.
-- **Habit page & unified circular heat maps:** glowing orb header over the sky, compact 2-column metrics strip (Week · Month, no streaks), and **Week / Month / Year** heat maps sharing one circular orb language (7 day orbs with progress rings, circular calendar grid, and starry micro-orb year matrix).
+- **Habit page & unified circular heat maps:** glowing orb header over the sky with a direct `Edit habit` button beside `…`, compact 2-column metrics strip (Week · Month, no streaks), and **Week / Month / Year** heat maps sharing one circular orb language (7 day orbs with progress rings, circular calendar grid, and starry micro-orb year matrix).
 
 ### 6.2 Menu & Life Modules
 

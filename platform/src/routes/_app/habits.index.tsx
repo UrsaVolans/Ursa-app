@@ -88,6 +88,7 @@ function Habits() {
           projects={projectsData ?? []}
           spheres={spheresData ?? []}
           onOpen={open}
+          onEdit={(h) => setSheet({ mode: "edit", habitId: h.id, day: today() })}
           onRestore={restore}
         />
       </div>
