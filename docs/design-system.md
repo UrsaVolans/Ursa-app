@@ -423,7 +423,7 @@ Layers from back to front. Values live in the named tokens; the order and the ro
 | --- | --- | --- | --- |
 | 1 | Sky | `--frost-sky-img`, the landscape picture | fixed; never moves with the panel |
 | 2 | Living layers | `--life-*` | aurora, plants, lights; behind the glass |
-| 3 | Window light | `--wl-pool-bg`, `--wl-beam-bg`, `--wl-shade-bg` | one light source, high on the right: a warm pool, a soft slanted beam blurred by 16 px, and shade on the opposite side |
+| 3 | Window light | `--wl-pool-bg`, `--wl-beam-bg`, `--wl-shade-bg` | one light source, high on the right: a warm pool, a soft slanted beam blurred by 16 px, and shade on the opposite side. The pool and the beam are on Today only: over the other pictures they would grey the sky |
 | 4 | Cloud Shadow | `--wl-cloud-bg`, `--wl-cloud-mask` | drifts over the sky and water, fades out before the list text |
 | 5 | Blur | `--frost-panel-blur` | the only blur of the panel; rows and cards on it never blur again |
 | 6 | Glass body | `--frost-panel-fill` | two gradients: a light diagonal haze from the top left, over smoky blue that thickens from about 45 % at the top to 78 % at the bottom, so text gets a calmer ground |
