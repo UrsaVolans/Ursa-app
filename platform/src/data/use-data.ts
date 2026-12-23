@@ -176,13 +176,26 @@ export function useRecords<C extends CollName>(coll: C) {
     return false;
   }, [cloud]);
 
-  const save = (patch: Partial<Draft<C>> & { id: string }) => {
-    if (!canWrite()) return;
+  const fullRow = (patch: Partial<Draft<C>> & { id: string }) => {
     const current = rows().find((r) => r.id === patch.id);
     // New record: has no updatedAt yet — pass epoch so server replaces it with now.
     const base =
       current ?? ({ createdAt: new Date(0), updatedAt: new Date(0), deletedAt: null } as Row<C>);
-    saveM.mutate({ ...base, ...patch } as Row<C>);
+    return { ...base, ...patch } as Row<C>;
+  };
+
+  const save = (patch: Partial<Draft<C>> & { id: string }) => {
+    if (canWrite()) saveM.mutate(fullRow(patch));
+  };
+
+  /** Same as save, resolving to true once the server has the record (for records that refer to it). */
+  const saveAsync = async (patch: Partial<Draft<C>> & { id: string }): Promise<boolean> => {
+    if (!canWrite()) return false;
+    try {
+      return (await saveM.mutateAsync(fullRow(patch))).ok;
+    } catch {
+      return false; // Rolled back with a toast in onError
+    }
   };
 
   const remove = (id: string) => {
@@ -191,5 +204,5 @@ export function useRecords<C extends CollName>(coll: C) {
     if (current) removeM.mutate(current);
   };
 
-  return { save, remove, cloud };
+  return { save, saveAsync, remove, cloud };
 }

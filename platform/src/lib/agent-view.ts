@@ -190,6 +190,7 @@ function projectSummary(ix: ReturnType<typeof index>, p: ProjectRow) {
     title: p.title,
     status: statusOf(p),
     year: projectYear(p),
+    years: p.years && p.years.length > 1 ? p.years : undefined,
     starred: p.starred || undefined,
     deadline: p.deadline ?? undefined,
     spheres: ix.sphereTitles(p.sphereIds),

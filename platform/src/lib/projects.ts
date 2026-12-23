@@ -118,6 +118,60 @@ export function continueProjectIntoYearPatch(
   return { years, focusYears };
 }
 
+/** Board whose Focus the project screen toggles: this year's when the project is on it, else its latest. */
+export function projectScreenYear(
+  p: { year?: number | null; years?: readonly number[] | null },
+  cy = currentYear(),
+): number {
+  return projectInYear(p, cy, cy) ? cy : projectLatestYear(p, cy);
+}
+
+/** Year edited in project settings: the latest board the project belongs to. */
+export function projectLatestYear(
+  p: { year?: number | null; years?: readonly number[] | null },
+  cy = currentYear(),
+): number {
+  return projectAssignedYears(p, cy).at(-1)!;
+}
+
+/** Patch moving the latest board of a project to `year`; earlier years and their Focus stay. */
+export function moveProjectYearPatch(
+  p: {
+    year?: number | null;
+    years?: readonly number[] | null;
+    starred?: boolean | null;
+    focusYears?: readonly number[] | null;
+  },
+  year: number,
+  cy = currentYear(),
+): { year: number; years: number[]; focusYears: number[]; starred: boolean } | null {
+  const from = projectLatestYear(p, cy);
+  if (from === year) return null;
+  const move = (list: readonly number[]) =>
+    [...new Set(list.map((y) => (y === from ? year : y)))].sort((a, b) => a - b);
+  const years = move(projectAssignedYears(p, cy));
+  const focusYears = move(projectFocusYears(p, cy));
+  return { year: years[0]!, years, focusYears, starred: focusYears.length > 0 };
+}
+
+/**
+ * New `order` values after dragging `ids` (a visible subset of `all`, already in list order): the subset
+ * is rearranged within the places it occupied, so projects outside it keep theirs. Only changes return.
+ */
+export function reorderWithin(
+  all: readonly { id: string; order?: number | null }[],
+  ids: readonly string[],
+): { id: string; order: number }[] {
+  const byId = new Map(all.map((p) => [p.id, p]));
+  const queue = ids.flatMap((id) => byId.get(id) ?? []);
+  const moved = new Set(queue.map((p) => p.id));
+  return all
+    .map((p) => (moved.has(p.id) ? queue.shift()! : p))
+    .map((p, i) => ({ id: p.id, order: i + 1, was: p.order }))
+    .filter((p) => p.order !== p.was)
+    .map(({ id, order }) => ({ id, order }));
+}
+
 export type RolloverGroup<T> = {
   prevFocus: T[];
   prevOther: T[];
@@ -255,7 +309,7 @@ function formatDueDate(deadline: Day): string {
 
 export type FocusContext = {
   lead: string;
-  highlight: { text: string; late: boolean } | null;
+  highlight: { text: string; past: boolean } | null;
 };
 
 /** One line of context for a starred In focus card: stages and/or deadline, falling back to sphere. */
@@ -268,12 +322,12 @@ export function projectFocusContext(opts: {
 }): FocusContext {
   const nowDay = opts.nowDay ?? today();
   const hasDeadline = !!opts.deadline && !isEndedStatus(opts.status);
-  let highlight: { text: string; late: boolean } | null = null;
+  let highlight: { text: string; past: boolean } | null = null;
   if (hasDeadline && opts.deadline) {
     const n = diffDays(nowDay, opts.deadline);
-    if (n < 0) highlight = { text: `${-n} d overdue`, late: true };
-    else if (n === 0) highlight = { text: "Due today", late: false };
-    else highlight = { text: `Due ${formatDueDate(opts.deadline)}`, late: false };
+    const date = formatDueDate(opts.deadline);
+    if (n < 0) highlight = { text: `Was due ${date}`, past: true };
+    else highlight = { text: n === 0 ? "Due today" : `Due ${date}`, past: false };
   }
 
   if (opts.stages.total > 0) {
@@ -303,7 +357,7 @@ export function projectRowSub(
 export type ProjectRowNotice = { text: string; tone: "warn" | "muted" };
 
 /** The one thing worth noticing on the right of an active project row:
- * overdue deadline → No next step → Quiet N d → upcoming deadline → N d ago. */
+ * past deadline → No next step → Quiet N d → upcoming deadline → N d ago. */
 export function projectRowNotice(opts: {
   project: DashProject;
   tasks: readonly DashTask[];
@@ -317,7 +371,7 @@ export function projectRowNotice(opts: {
 
   if (opts.project.deadline) {
     const n = diffDays(nowDay, opts.project.deadline);
-    if (n < 0) return { text: `${-n} d overdue`, tone: "warn" };
+    if (n < 0) return { text: `Was due ${formatDueDate(opts.project.deadline)}`, tone: "muted" };
   }
 
   if (!hasOpenNext(opts.project, opts.tasks)) {
@@ -357,19 +411,18 @@ export function projectRowNotice(opts: {
 
 /**
  * Deadline caption on the project screen:
- * "N days left" / "Due today" / "N days overdue".
+ * "N days left" / "Due today" / "Was due 3 Dec" (no late state or warning color).
  * Hidden for done, closed, and cancelled projects.
  */
 export function projectDeadlineText(
   p: { deadline: Day | null; status?: ProjectStatus | null },
   nowDay: Day = today(),
-): { text: string; late: boolean } | null {
+): { text: string } | null {
   if (!p.deadline || isEndedStatus(p.status)) return null;
   const n = diffDays(nowDay, p.deadline);
-  if (n === 0) return { text: "Due today", late: false };
-  if (n > 0) return { text: `${n} ${n === 1 ? "day" : "days"} left`, late: false };
-  const overdue = -n;
-  return { text: `${overdue} ${overdue === 1 ? "day" : "days"} overdue`, late: true };
+  if (n === 0) return { text: "Due today" };
+  if (n > 0) return { text: `${n} ${n === 1 ? "day" : "days"} left` };
+  return { text: `Was due ${formatDueDate(p.deadline)}` };
 }
 
 /** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in prototype). */

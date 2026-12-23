@@ -320,6 +320,11 @@ export const copy = {
     sheet: {
       newTitle: "New project",
       titlePlaceholder: "Project name",
+      addStages: /Add stages/,
+      stageName: "Stage name",
+      addStage: "Add",
+      yearSelect: "Year",
+      alsoIn: (years: string) => `Also in ${years}`,
     },
     screen: {
       chooseNextStep: "Choose the next step",

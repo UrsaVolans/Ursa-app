@@ -49,6 +49,7 @@ export function ProjectFocusCard({
   return (
     <div
       data-slot="pfocus-wrap"
+      data-id={project.id}
       data-focus-card={starred ? "" : undefined}
       style={{ "--p-c": color } as CSSProperties}
     >
@@ -82,7 +83,7 @@ export function ProjectFocusCard({
               {ctx.lead}
               {ctx.lead && ctx.highlight ? " · " : null}
               {ctx.highlight ? (
-                <em data-late={ctx.highlight.late ? "" : undefined}>{ctx.highlight.text}</em>
+                <em data-past={ctx.highlight.past ? "" : undefined}>{ctx.highlight.text}</em>
               ) : null}
             </span>
           ) : null}

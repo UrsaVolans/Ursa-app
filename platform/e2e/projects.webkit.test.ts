@@ -68,6 +68,9 @@ test("starring a project moves it to In focus and unstarring hides the section (
     .filter({ hasText: copy.seed.projects.garden });
   await card.click();
   await page.waitForURL(/\/projects\/seed-project-garden/);
+  // The address changes before the list with its own star buttons leaves the screen
+  await page.locator("[data-project-screen]").waitFor();
+  await page.locator('[data-slot="pfocus-star"]').first().waitFor({ state: "detached" });
 
   await page.getByRole("button", { name: copy.projects.screen.addToFocus, exact: true }).click();
   await page.waitForTimeout(300);
@@ -83,6 +86,9 @@ test("starring a project moves it to In focus and unstarring hides the section (
   // Unstar it again so seed state stays clean for subsequent tests
   await focusCard.click();
   await page.waitForURL(/\/projects\/seed-project-garden/);
+  // The address changes before the list with its own star buttons leaves the screen
+  await page.locator("[data-project-screen]").waitFor();
+  await page.locator('[data-slot="pfocus-star"]').first().waitFor({ state: "detached" });
   await page
     .getByRole("button", { name: copy.projects.screen.removeFromFocus, exact: true })
     .click();

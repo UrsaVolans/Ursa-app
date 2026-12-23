@@ -128,15 +128,15 @@ export function sheetProjects<
     deletedAt?: unknown;
     status?: string | null;
     year?: number | null;
+    years?: readonly number[] | null;
     order?: number | null;
   },
 >(all: readonly P[], selectedId: string | null, day: Day): P[] {
   const year = Number(day.slice(0, 4));
+  const inYear = (p: P) =>
+    p.years?.length ? p.years.includes(year) : p.year == null || p.year === year;
   const list = all
-    .filter(
-      (p) =>
-        !p.deletedAt && (!p.status || p.status === "active") && (p.year == null || p.year === year),
-    )
+    .filter((p) => !p.deletedAt && (!p.status || p.status === "active") && inYear(p))
     .sort((a, b) => (a.order || 0) - (b.order || 0));
   const selected = selectedId ? all.find((p) => p.id === selectedId) : null;
   if (selected && !selected.deletedAt && !list.some((p) => p.id === selected.id)) {

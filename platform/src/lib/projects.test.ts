@@ -10,15 +10,20 @@ import {
   mute,
   okCover,
   pastelGradient,
+  moveProjectYearPatch,
   projectDeadlineText,
   projectFocusContext,
+  projectInFocus,
+  projectLatestYear,
   projectRowNotice,
   projectRowSub,
+  projectScreenYear,
   projectStageCount,
   projectStats,
   projectTaskBuckets,
   projectYear,
   projectYears,
+  reorderWithin,
   toggleProjectStatus,
 } from "./projects";
 
@@ -74,7 +79,7 @@ describe("projects: deadline and list", () => {
         status: "active",
         nowDay: "2026-12-19",
       }),
-    ).toEqual({ lead: "2 of 4", highlight: { text: "Due Dec 31", late: false } });
+    ).toEqual({ lead: "2 of 4", highlight: { text: "Due Dec 31", past: false } });
 
     expect(
       projectFocusContext({
@@ -94,7 +99,7 @@ describe("projects: deadline and list", () => {
         status: "active",
         nowDay: "2026-12-19",
       }),
-    ).toEqual({ lead: "Home", highlight: { text: "4 d overdue", late: true } });
+    ).toEqual({ lead: "Home", highlight: { text: "Was due Dec 15", past: true } });
   });
 
   test("row subtitle joins sphere and stages", () => {
@@ -104,7 +109,7 @@ describe("projects: deadline and list", () => {
     expect(projectRowSub(null, { achieved: 0, total: 0 })).toBe("");
   });
 
-  test("row notice prioritizes overdue, missing next step, quiet, deadline, then recency", () => {
+  test("row notice prioritizes a past deadline, missing next step, quiet, deadline, then recency", () => {
     const base = {
       id: "p1",
       title: "Garden",
@@ -123,7 +128,7 @@ describe("projects: deadline and list", () => {
         milestones: [],
         nowDay: "2026-12-20",
       }),
-    ).toEqual({ text: "2 d overdue", tone: "warn" });
+    ).toEqual({ text: "Was due Dec 18", tone: "muted" });
 
     expect(
       projectRowNotice({
@@ -189,19 +194,16 @@ describe("projects: deadline and list", () => {
     expect(projectDeadlineText({ deadline: "2026-07-10", status: "active" }, "2026-07-05")).toEqual(
       {
         text: "5 days left",
-        late: false,
       },
     );
     expect(projectDeadlineText({ deadline: "2026-07-05", status: "active" }, "2026-07-05")).toEqual(
       {
         text: "Due today",
-        late: false,
       },
     );
     expect(projectDeadlineText({ deadline: "2026-07-01", status: "active" }, "2026-07-05")).toEqual(
       {
-        text: "4 days overdue",
-        late: true,
+        text: "Was due Jul 1",
       },
     );
     expect(
@@ -443,5 +445,40 @@ describe("year rollover and per-year Focus (study 165 A)", () => {
     const focused2027 = { ...continued, ...toggleProjectFocusPatch(continued, 2027, 2026) };
     expect(projectInFocus(focused2027, 2026, 2026)).toBe(true);
     expect(projectInFocus(focused2027, 2027, 2026)).toBe(true);
+  });
+});
+
+describe("projects: moving between years and ordering (#617)", () => {
+  test("a continued project moves its latest year; earlier boards and Focus stay", () => {
+    const p = { year: 2026, years: [2026, 2027], focusYears: [2026, 2027], starred: true };
+    expect(projectLatestYear(p, 2026)).toBe(2027);
+    expect(moveProjectYearPatch(p, 2028, 2026)).toEqual({
+      year: 2026,
+      years: [2026, 2028],
+      focusYears: [2026, 2028],
+      starred: true,
+    });
+    expect(moveProjectYearPatch(p, 2027, 2026)).toBeNull();
+  });
+
+  test("a starred single-year project keeps its Focus on the new year", () => {
+    const moved = moveProjectYearPatch({ year: 2026, focusYears: [2026] }, 2027, 2026)!;
+    expect(moved.years).toEqual([2027]);
+    expect(projectInFocus(moved, 2027, 2026)).toBe(true);
+  });
+
+  test("the project screen toggles Focus of this year, or of the latest board", () => {
+    expect(projectScreenYear({ years: [2026, 2027] }, 2026)).toBe(2026);
+    expect(projectScreenYear({ years: [2024, 2025] }, 2026)).toBe(2025);
+  });
+
+  test("dragging a subset rearranges only the places it held", () => {
+    const all = ["a", "x", "b", "y", "c"].map((id, i) => ({ id, order: i + 1 }));
+    expect(reorderWithin(all, ["c", "a", "b"])).toEqual([
+      { id: "c", order: 1 },
+      { id: "a", order: 3 },
+      { id: "b", order: 5 },
+    ]);
+    expect(reorderWithin(all, ["a", "b", "c"])).toEqual([]);
   });
 });

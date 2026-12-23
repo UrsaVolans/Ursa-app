@@ -9,8 +9,11 @@ const MOUSE_SLOP = 6;
 type Drag = {
   idx: number;
   to: number;
-  step: number;
+  /** Card positions at the start of the drag: slots the cards move between. */
+  slots: { x: number; y: number }[];
+  x0: number;
   y0: number;
+  dx: number;
   dy: number;
   raf: number;
 };
@@ -20,8 +23,6 @@ export function useLongPressReorder({
   itemSelector,
   enabled,
   onReorder,
-  /** Gap between cards in px (spheres: sp-5=10, projects: sp-6=12) */
-  gapPx = 10,
 }: {
   listRef: RefObject<HTMLElement | null>;
   /** Card selector within the list */
@@ -29,7 +30,6 @@ export function useLongPressReorder({
   enabled: boolean;
   /** New ordered id list on drop; omitted if position did not change */
   onReorder: (ids: string[]) => void;
-  gapPx?: number;
 }) {
   const onReorderRef = useRef(onReorder);
   useEffect(() => {
@@ -60,26 +60,38 @@ export function useLongPressReorder({
     const paint = () => {
       if (!drag || !card) return;
       drag.raf = 0;
-      const { dy, idx, step } = drag;
+      const { dx, dy, idx, slots } = drag;
       const list = cards();
-      card.style.transform = `translate3d(0,${dy}px,0) scale(1.02)`;
-      const to = Math.max(0, Math.min(list.length - 1, idx + Math.round(dy / step)));
+      card.style.transform = `translate3d(${dx}px,${dy}px,0) scale(1.02)`;
+      const from = slots[idx]!;
+      const dist = (s: { x: number; y: number }) =>
+        Math.hypot(from.x + dx - s.x, from.y + dy - s.y);
+      let to = idx;
+      slots.forEach((s, i) => {
+        if (dist(s) < dist(slots[to]!)) to = i;
+      });
       drag.to = to;
       list.forEach((c, i) => {
         if (c === card) return;
-        let shift = 0;
-        if (to > idx && i > idx && i <= to) shift = -step;
-        if (to < idx && i < idx && i >= to) shift = step;
-        c.style.transform = shift ? `translate3d(0,${shift}px,0)` : "";
+        let at = i;
+        if (to > idx && i > idx && i <= to) at = i - 1;
+        if (to < idx && i < idx && i >= to) at = i + 1;
+        const a = slots[i];
+        const b = slots[at];
+        c.style.transform =
+          a && b && at !== i ? `translate3d(${b.x - a.x}px,${b.y - a.y}px,0)` : "";
       });
     };
 
-    const startDrag = (y: number, el: HTMLElement) => {
+    const startDrag = (x: number, y: number, el: HTMLElement) => {
       const list = cards();
       const idx = list.indexOf(el);
       if (idx < 0) return false;
-      const step = el.offsetHeight + gapPx;
-      drag = { idx, to: idx, step, y0: y, dy: 0, raf: 0 };
+      const slots = list.map((c) => {
+        const r = c.getBoundingClientRect();
+        return { x: r.left, y: r.top };
+      });
+      drag = { idx, to: idx, slots, x0: x, y0: y, dx: 0, dy: 0, raf: 0 };
       card = el;
       el.classList.add("is-drag");
       list.forEach((c) => {
@@ -96,8 +108,9 @@ export function useLongPressReorder({
       return true;
     };
 
-    const moveDrag = (y: number) => {
+    const moveDrag = (x: number, y: number) => {
       if (!drag) return;
+      drag.dx = x - drag.x0;
       drag.dy = y - drag.y0;
       if (!drag.raf) drag.raf = requestAnimationFrame(paint);
     };
@@ -126,7 +139,7 @@ export function useLongPressReorder({
       cancelTimer();
       timer = window.setTimeout(() => {
         timer = 0;
-        if (startDrag(sy, el)) {
+        if (startDrag(sx, sy, el)) {
           armed = true;
           suppressClick = true;
           try {
@@ -160,7 +173,7 @@ export function useLongPressReorder({
       const t = e.touches[0]!;
       if (armed) {
         e.preventDefault();
-        moveDrag(t.clientY);
+        moveDrag(t.clientX, t.clientY);
         return;
       }
       if (
@@ -181,7 +194,7 @@ export function useLongPressReorder({
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       if (armed) {
-        moveDrag(e.clientY);
+        moveDrag(e.clientX, e.clientY);
         return;
       }
       if (
@@ -224,5 +237,5 @@ export function useLongPressReorder({
       box.removeEventListener("click", onClickCapture, true);
       box.removeEventListener("contextmenu", onContextMenu);
     };
-  }, [listRef, itemSelector, enabled, gapPx]);
+  }, [listRef, itemSelector, enabled]);
 }
