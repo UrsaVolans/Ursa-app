@@ -59,16 +59,7 @@ export function ProjectEdit({
         : `${target.id}:${editing?.updatedAt?.getTime() ?? 0}`;
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title={editing ? "Project" : "New project"}
-      onEscapeKeyDown={(event) => {
-        if (document.activeElement?.matches('[data-slot="milestone-input"]')) {
-          event.preventDefault();
-        }
-      }}
-    >
+    <Sheet open={open} onOpenChange={onOpenChange} title={editing ? "Project" : "New project"}>
       {open ? (
         <ProjectEditForm
           key={formKey}

@@ -24,7 +24,16 @@ export function MilestoneSheet({
   projectId: string;
 }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Milestones">
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Milestones"
+      onEscapeKeyDown={(event) => {
+        if (document.activeElement?.matches('[data-slot="milestone-input"]')) {
+          event.preventDefault();
+        }
+      }}
+    >
       {open ? <MilestoneEditor projectId={projectId} hideHeading /> : null}
     </Sheet>
   );
