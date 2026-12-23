@@ -103,10 +103,11 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 ### 3.4 Day notes, photo of the day, and day state
 
 - **Day notes & Photo of the day:** strictly separate. Day notes are entered via `+` → `Note` (pure note editor with editable `HH:MM` time, unified header with `Done` and `×`, and Undo on delete) and browsable from **Menu → Notes**. The single **photo of the day** is managed through its own quick slot in the Today pull-down (and on re-tapping the selected day circle), renders inside that day's circle in the strip and calendar, and appears quietly in the "Day notes" block on Today.
-- **Day state (mood & energy, #537, #589):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a clear two-line prompt (`No mood yet` / `Energy —`, matching study `224`).
+- **Day state (mood & energy, #537, #589):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a clear two-line prompt (`No mood yet` / `Energy —`).
 
 ### 3.5 Pull-down dashboards and sheets
 
+- **Panel height:** the list panel starts at its own fixed height on each screen, and a theme does not move it. All positions, sizes and gaps are in [design-system.md → Screen geometry](design-system.md#screen-geometry--wave-1).
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
   - **Frosted Light:** the horizon divides the summary. The photo (`86 px`) and two-line mood/energy sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, quiet daily facts (`tasks done` / `habits`), sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.

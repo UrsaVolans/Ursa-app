@@ -22,7 +22,7 @@ Tasks live in **Issues** (status, priority, and owner involvement are expressed 
 | Task area | Authoritative doc | Scope |
 | --- | --- | --- |
 | Product behavior, modules, scope | [docs/product-spec.md](docs/product-spec.md) | What and why: principles, horizons, life modules, open questions |
-| Visual direction, screens, UX | [docs/design-spec.md](docs/design-spec.md) + [docs/design-system.md](docs/design-system.md) | Wave 1 themes, screen states, interactions, token/component contract |
+| Visual direction, screens, UX | [docs/design-spec.md](docs/design-spec.md) + [docs/design-system.md](docs/design-system.md) | Wave 1 themes, screen states, interactions, token/component contract, and [exact screen geometry](docs/design-system.md#screen-geometry--wave-1) (positions, sizes, gaps) |
 | Architecture, DB, sync, MCP, bridge, backups | [docs/tech-spec.md](docs/tech-spec.md) | Stack, ADRs, schema invariants, data layer, snapshot/backups, MCP, vault bridge |
 | Local setup and deployment | [docs/guides/local-setup.md](docs/guides/local-setup.md) · [docs/guides/deploy.md](docs/guides/deploy.md) | Operational runbooks (macOS dev, Docker deploy, R2 backup CLI) |
 
