@@ -2,7 +2,7 @@
 // and the selected-year summary. Pure functions — the screen passes live records in.
 import type { ProjectStatus } from "~/data/collections";
 import { addDays, type Day, dayOf, diffDays, timeOf } from "./dates";
-import { projectYear, statusOf } from "./projects";
+import { projectInYear, statusOf } from "./projects";
 
 /** Active project with no logged activity for more than this many days is awaiting attention. */
 export const ATTENTION_QUIET_DAYS = 14;
@@ -15,6 +15,7 @@ export type DashProject = {
   id: string;
   title: string;
   year?: number | null;
+  years?: readonly number[] | null;
   deadline?: Day | null;
   status?: ProjectStatus | null;
   nextTaskId?: string | null;
@@ -33,6 +34,7 @@ export type DashTask = {
 export type DashMilestone = {
   id: string;
   projectId: string;
+  title?: string;
   order?: number | null;
   achieved?: Day | null;
   createdAt?: Date | string | null;
@@ -76,6 +78,13 @@ export type NearestDeadline = {
   total: number;
 };
 
+export type LatestMilestone = {
+  projectId: string;
+  projectTitle: string;
+  milestoneTitle: string;
+  achieved: Day;
+};
+
 export type AwaitingProject = {
   id: string;
   title: string;
@@ -94,6 +103,7 @@ export type ProjectsDash = {
   goalsMinutes: number;
   routineMinutes: number;
   nearest: NearestDeadline | null;
+  latestMilestone: LatestMilestone | null;
   awaiting: AwaitingProject[];
   year: YearSummary;
 };
@@ -245,6 +255,26 @@ export function projectsDash(input: DashInput): ProjectsDash {
     };
   }
 
+  const live = liveProjects(input.projects);
+  const projectById = new Map(live.map((p) => [p.id, p]));
+  let latestMilestone: LatestMilestone | null = null;
+  for (const m of input.milestones) {
+    if (m.deletedAt || !m.achieved || m.achieved > input.today) continue;
+    const proj = projectById.get(m.projectId);
+    if (!proj) continue;
+    const tiedEarlier =
+      latestMilestone != null &&
+      m.achieved === latestMilestone.achieved &&
+      proj.title.localeCompare(latestMilestone.projectTitle) >= 0;
+    if (latestMilestone && (m.achieved < latestMilestone.achieved || tiedEarlier)) continue;
+    latestMilestone = {
+      projectId: proj.id,
+      projectTitle: proj.title || "Untitled",
+      milestoneTitle: m.title?.trim() || "Milestone",
+      achieved: m.achieved,
+    };
+  }
+
   const awaiting = active
     .map((p) => {
       const missingNext = !hasOpenNext(p, input.tasks);
@@ -255,9 +285,7 @@ export function projectsDash(input: DashInput): ProjectsDash {
     .sort((a, b) => a.title.localeCompare(b.title))
     .map(({ quiet: _quiet, ...rest }) => rest);
 
-  const inYear = liveProjects(input.projects).filter(
-    (p) => projectYear(p, input.currentYear) === input.selectedYear,
-  );
+  const inYear = live.filter((p) => projectInYear(p, input.selectedYear, input.currentYear));
   const yearIds = new Set(inYear.map((p) => p.id));
   const counts = emptyCounts();
   for (const p of inYear) {
@@ -271,7 +299,7 @@ export function projectsDash(input: DashInput): ProjectsDash {
   }
   const year: YearSummary = { year: input.selectedYear, minutes, counts };
 
-  return { goalsMinutes, routineMinutes, nearest, awaiting, year };
+  return { goalsMinutes, routineMinutes, nearest, latestMilestone, awaiting, year };
 }
 
 /** Share of tracked time that went toward goals, in whole percent; null when nothing was tracked (#540). */
@@ -298,6 +326,13 @@ export function yearCounts(counts: Record<DashStatus, number>): string {
   return STATUSES.filter((status) => counts[status] > 0)
     .map((status) => `${counts[status]} ${status}`)
     .join(" · ");
+}
+
+/** Year strip heading adapted for past and future years (study 174 A). */
+export function yearLabel(selectedYear: number, currentYear: number): string {
+  if (selectedYear < currentYear) return `${selectedYear} in review`;
+  if (selectedYear > currentYear) return `${selectedYear} plan`;
+  return String(selectedYear);
 }
 
 /** One bead per project of the year, in the same order as the counts. */

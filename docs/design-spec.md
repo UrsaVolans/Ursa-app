@@ -128,9 +128,9 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Project settings sheet:** icon picker, title, vision, cover photo (upload/remove icons without pills), year dropdown, deadline toggle + date, spheres, Obsidian note link, web links, delete, and status row (icon + word, no pills). When creating a **New project**, closed statuses (`Completed`, `Closed`, `Cancelled`) are hidden (`In progress` / `Frozen` only) and `Deadline & links` starts collapsed behind a one-tap disclosure.
 - **Projects summary:** the handle ("Projects summary" / "Back to projects") pulls the list down and opens the summary right on the sky and the water, without tiles, answering four calm questions without guilt:
   1. **Where time goes** (`7 d / 30 d`): project time against routine time, both totals and the share on goals;
-  2. **Nearest deadline** with stage dots, days left and the date; opens the project;
+  2. **Nearest deadline** with stage dots, days left and the date (falls back to the **Latest milestone** achieved when no upcoming deadline exists); opens the project;
   3. **Awaiting attention:** active projects missing a Next step or quiet for >14 days, with the reasons; a tap filters the list;
-  4. **Selected year** in one line: time, projects by status and a bead per project.
+  4. **Selected year** in one line: time, projects by status (including multi-year rollover projects) and a bead per project, adapting the label for past (`YYYY in review`) and future (`YYYY plan`) years.
   - **Frosted Light:** the signals on the left, the ice-light halo with both totals on the right.
   - **Celestial Atlas:** the totals beside an engraved sextant, then the signals as a ruled ledger.
 

@@ -8,6 +8,7 @@ import {
   type DashProject,
   yearBeads,
   yearCounts,
+  yearLabel,
 } from "./projects-dash";
 
 const TODAY = "2026-12-16";
@@ -227,5 +228,47 @@ describe("goalsShare (#540)", () => {
     expect(goalsShare(400, 255)).toBe(61);
     expect(goalsShare(30, 0)).toBe(100);
     expect(goalsShare(0, 15)).toBe(0);
+  });
+});
+
+describe("rollover, latest milestone fallback, and year labels (#613)", () => {
+  test("counts multi-year rollover projects in every assigned year", () => {
+    const minutesByTask = new Map([["t1", 90]]);
+    const res = projectsDash(
+      base({
+        selectedYear: 2027,
+        projects: [project({ id: "p1", title: "Carry", year: 2026, years: [2026, 2027] })],
+        tasks: [{ id: "t1", projectId: "p1", status: "open" }],
+        minutesByTask,
+      }),
+    );
+    expect(res.year.counts.active).toBe(1);
+    expect(res.year.minutes).toBe(90);
+  });
+
+  test("falls back to latest achieved milestone when no deadline is ahead", () => {
+    const res = projectsDash(
+      base({
+        projects: [project({ id: "p1", title: "Alpha" }), project({ id: "p2", title: "Beta" })],
+        milestones: [
+          { id: "m1", projectId: "p1", title: "First draft", achieved: "2026-11-20" },
+          { id: "m2", projectId: "p2", title: "Ship v1", achieved: "2026-11-25" },
+          { id: "m3", projectId: "p1", title: "Future", achieved: "2026-12-25" },
+        ],
+      }),
+    );
+    expect(res.nearest).toBeNull();
+    expect(res.latestMilestone).toEqual({
+      projectId: "p2",
+      projectTitle: "Beta",
+      milestoneTitle: "Ship v1",
+      achieved: "2026-11-25",
+    });
+  });
+
+  test("adapts year label for past, current, and future years", () => {
+    expect(yearLabel(2025, 2026)).toBe("2025 in review");
+    expect(yearLabel(2026, 2026)).toBe("2026");
+    expect(yearLabel(2027, 2026)).toBe("2027 plan");
   });
 });

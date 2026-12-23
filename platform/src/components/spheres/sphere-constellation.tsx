@@ -261,6 +261,7 @@ export function Constellation({
               data-on={on ? "" : undefined}
               data-quiet={row.active.length === 0 ? "" : undefined}
               data-rated={feeling != null ? "" : undefined}
+              data-zero={feeling === 0 ? "" : undefined}
               style={{ ["--c" as string]: row.color, ["--reveal" as string]: star.reveal }}
               role="button"
               tabIndex={0}
@@ -279,7 +280,9 @@ export function Constellation({
               }}
             >
               <circle data-slot="star-hit" cx={star.x} cy={star.y} r={hitRadius(star, stars)} />
-              {warm ? (
+              {feeling === 0 ? (
+                <circle data-slot="star-warm" data-zero="" cx={star.x} cy={star.y} r={10.5} />
+              ) : warm ? (
                 <circle
                   data-slot="star-warm"
                   cx={star.x}
