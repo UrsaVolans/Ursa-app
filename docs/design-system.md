@@ -2,7 +2,7 @@
 
 > **About this document**
 > Engineering appendix to [design-spec.md](design-spec.md): token rules, typography/spacing scales, active Wave 1 theme architecture, screen geometry, shared UI components, and icons.
-> **Single source of truth for exact values:** `platform/src/styles/tokens.css` (do not duplicate raw HEX palettes here). **Single source of truth for layout** (where each block sits, its size and gaps): [Screen geometry](#screen-geometry--wave-1). Retired Themes A–C and Night Glass notes live in [archive/retired-specs.md](archive/retired-specs.md).
+> **Single source of truth for exact values:** `platform/src/styles/tokens.css` (do not duplicate raw HEX palettes here). **Single source of truth for layout, motion, the build-up of surfaces and color roles:** [Screen geometry](#screen-geometry--wave-1). Retired Themes A–C and Night Glass notes live in [archive/retired-specs.md](archive/retired-specs.md).
 
 Purpose: nothing drifts from screen to screen, and a change of appearance ("make headings smaller") is made in one place and applies everywhere. `platform/src/styles/tokens.test.ts` checks the sphere palette and token naming rules.
 
@@ -393,12 +393,99 @@ The approved layouts were drawn before the themes, so the shared rules win over 
 
 | Movement | Value |
 | --- | --- |
-| Pull-down panel | opens in 300–320 ms, closes in 320–340 ms; a flick faster than 0.35 px/ms decides the direction |
-| Bottom sheet | 320 ms, `cubic-bezier(.22, 1, .36, 1)`; pulled down more than 110 px it closes |
-| Segmented thumb, switch knob | 260 ms |
-| Press | scale 0.92–0.96, 140 ms |
-| Checkbox | 200 ms |
-| Backdrop | 240 ms |
+| Summary panel, full travel | Today: opens in 360 ms, closes in 330 ms. Projects: 300 / 320. Spheres: 320 / 340. Decelerates: `1 − (1 − t)³` on opening, a slightly softer power on closing |
+| Summary panel, short travel | time shrinks with the distance, never below 120 ms |
+| Summary panel under the finger | follows exactly; can be caught and reversed at any point; a flick faster than 0.35 px/ms decides the direction |
+| Handle caption | crossfades while the panel moves: the old text leaves between 36 and 56 % of the travel, the new one arrives between 44 and 64 %, with a 2 px shift |
+| Bottom sheet | 320 ms, `--spring`; closes when pulled down more than 110 px or flicked faster than 0.35 px/ms; backdrop 240 ms |
+| Segmented thumb | 260 ms, `--spring`; label color 180 ms |
+| Switch knob | 260 ms with a light overshoot, `cubic-bezier(.22, 1.25, .36, 1)`; track 220 ms |
+| Checkbox | 200 ms with an overshoot, `cubic-bezier(.22, 1.4, .36, 1)`; fill 180 ms; the mark appears in 150 ms |
+| Press | scale 0.92–0.96, 140 ms, `cubic-bezier(.2, .8, .2, 1)` |
+| Glint on "+" and on a primary button | one pass along the rim, 440 ms / 420 ms, `cubic-bezier(.2, .7, .2, 1)`; restarts on every tap, never covers the icon |
+| Toast | slides in 260 ms, fades 200 ms, stays 3.2 s |
+| Edge fades of a list | 140 ms |
+| Shelf chevron, activity hairline | 160 ms; 260 ms |
+| Cloud Shadow (Frosted Light) | one pass 34 s, linear; fades in over the first 16 % and out over the last 16 % |
+| Light on the foil (Celestial Atlas) | one pass 29 s, the light moves during the first third, then rests |
+
+- Only `transform` and `opacity` move. The panel keeps its height and slides behind the bottom bar.
+- **Reduce Motion:** ambient movement, glints and transitions stop; the panel still follows the finger and settles at once.
+- Ambient movement stops while the app is hidden or covered.
+
+### Materials: how a surface is assembled
+
+Layers from back to front. Values live in the named tokens; the order and the role of each layer are fixed here.
+
+**Frosted Light: mist glass**
+
+| # | Layer | Token | Rule |
+| --- | --- | --- | --- |
+| 1 | Sky | `--frost-sky-img`, the landscape picture | fixed; never moves with the panel |
+| 2 | Living layers | `--life-*` | aurora, plants, lights; behind the glass |
+| 3 | Window light | `--wl-pool-bg`, `--wl-beam-bg`, `--wl-shade-bg` | one light source, high on the right: a warm pool, a soft slanted beam blurred by 16 px, and shade on the opposite side |
+| 4 | Cloud Shadow | `--wl-cloud-bg`, `--wl-cloud-mask` | drifts over the sky and water, fades out before the list text |
+| 5 | Blur | `--frost-panel-blur` | the only blur of the panel; rows and cards on it never blur again |
+| 6 | Glass body | `--frost-panel-fill` | two gradients: a light diagonal haze from the top left, over smoky blue that thickens from about 45 % at the top to 78 % at the bottom, so text gets a calmer ground |
+| 7 | Sheen | `--wl-surface-sheen` | soft light on the top quarter, on the side of the source |
+| 8 | Pearl edge | `--frost-rim`, `--frost-rim-mask` | 1 px ring: a bright warm arc facing the light, a faint cool reflection opposite, almost nothing between. Never an even glowing outline |
+| 9 | Shadow | `--frost-panel-sh` | two parts, a tight contact shadow and a wide bluish penumbra, both cast away from the light |
+| 10 | Content | `--scroll-mask` | the text fades at the edges of the list; no dark strip is painted |
+| 11 | Bottom bar | `--dock-bg` | opaque, so rows never show through the labels |
+
+- **One light:** `--az` sets the direction for the pool, beam, sheen, edge and every shadow. Do not give a single element its own light.
+- **Elevation:** the shadow grows with height: photo and day circle, then the panel, then "+".
+- **Card on the glass:** `--frost-ctrl-fill` plus a light line on its top edge; no frame, no blur of its own.
+- **"+":** milky fill `--fab-bg`, its own pearl edge `--fab-rim`, shadow `--fab-sh`, dark icon `--fab-ink`.
+
+**Celestial Atlas: engraved chart paper**
+
+| # | Layer | Token | Rule |
+| --- | --- | --- | --- |
+| 1 | Night paper | `--frost-sky-img` | ink navy with a faint glow at the top |
+| 2 | Engraving | `--art-engrave`, `--art-star` | Bear on Today, Swift on Projects, astrolabe on Spheres; lines only, no fill |
+| 3 | Panel paper | `--frost-panel-fill` | opaque diagonal gradient, lighter at the top left |
+| 4 | Grain | `--atlas-grain` | fine still texture on the panel and the bottom bar |
+| 5 | Brass edge | `--frost-rim`, `--frost-panel-top-edge` | 1 px, brightest on top |
+| 6 | Shadow | `--frost-panel-sh` | short and dark, straight up |
+| 7 | Content | `--frost-divider-grad` | full-width rules; pressed cards have an inner shadow, `--frost-tile-sh` |
+| 8 | Bottom bar and "+" | `--dock-bg`, `--fab-bg` | opaque ink; "+" is pressed brass |
+
+- **No blur and no transparency** in the panel. The handle is a brass bar.
+
+**Fallbacks.** With Reduce Transparency or without blur support, layers 2–5 and 7 of the glass are removed and the panel becomes solid (`--frost-fallback-panel`, `--frost-fallback-chrome`). Celestial Atlas needs no fallback.
+
+### Color roles
+
+`tokens.css` holds the values. The roles are fixed:
+
+| Role | Token | Frosted Light | Celestial Atlas |
+| --- | --- | --- | --- |
+| Main text | `--ink` | near-white ice | warm ivory |
+| Secondary text, captions | `--ink2`, `--ink3` | pale blue, two steps | blue-grey, two steps |
+| Active tab, "+" , selected day | `--dock-on`, `--fab-bg`, `--strip-today-*` | white ice with a cool glow | brass |
+| Progress toward goals, done marks | `--accent`, `--gauge-arc`, `--st-done` | glacier teal | brass |
+| The "Now" moment | `--now-ink` | warm dawn | brass |
+| Needs attention | `--warn` | soft peach, never red | soft terracotta, never red |
+| Delete, erase | `--danger` | the only red | the only red |
+| Personal feeling | `--star-warm` | warm glow | brass glow |
+
+- A sphere, project or habit brings its own color; it appears on icons, dots, arcs and bars, never as a large fill.
+- One warm accent at a time: on Frosted Light warmth means light, "Now" or feeling; it is not used for buttons.
+
+### Other phone sizes
+
+- Text, rows, buttons and gaps keep their size on every phone. Only widths stretch: content fills the column minus the 20 px margins, up to `--app-width`.
+- The artwork scales with the width (`--art-unit`, 1/390 of the column) and hangs on its waterline.
+- A taller screen shows more of the list; the panel starts at the same height.
+- Narrow phones shrink these parts only:
+
+| Width | Changes |
+| --- | --- |
+| up to 375 | photo in the day summary one step smaller; dial 124; Timeline thread at x 30.5, text at x 49 |
+| up to 345 | title 36 on Today, 32 on Projects, 30 on Spheres; dial 114; sextant 134 × 76, halo 88; feeling stops 23; Timeline thread at x 25.5, text at x 42; bottom bar labels 13 |
+
+- On a screen lower than 640 px the panel starts higher: Today F 166, A 188; Projects 92; Spheres 76; bottom bar 52–54.
 
 When the owner approves a new layout, change the row here in the same pull request as the code.
 
