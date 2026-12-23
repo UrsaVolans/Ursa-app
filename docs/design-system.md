@@ -135,7 +135,7 @@ The approved geometry of every Wave 1 screen. Build and review against these num
 
 ### Where the panel starts
 
-The panel (the sheet with the list) starts at a **different height on each screen, by design**: each header holds different content. A new theme restyles the edge; it does not move it.
+The panel (the sheet with the list) starts at a **different height on each screen, by design**: each header holds different content. A new theme restyles the edge and uses the numbers of Frosted Light, unless the owner approves its own, as for Today in Celestial Atlas.
 
 | Screen | Panel top, closed | Last element above it | Gap to the panel | Panel top, summary open |
 | --- | --- | --- | --- | --- |
