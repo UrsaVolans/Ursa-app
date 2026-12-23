@@ -350,6 +350,8 @@ describe("projects: deadline and list", () => {
         icon: null,
         cover: null,
         year: 2026,
+        years: null,
+        focusYears: null,
         deadline: null,
         status: "active",
         nextTaskId: null,
@@ -370,6 +372,8 @@ describe("projects: deadline and list", () => {
         icon: null,
         cover: null,
         year: 2026,
+        years: null,
+        focusYears: null,
         deadline: null,
         status: "active",
         nextTaskId: null,
@@ -390,6 +394,8 @@ describe("projects: deadline and list", () => {
         icon: null,
         cover: null,
         year: 2026,
+        years: null,
+        focusYears: null,
         deadline: null,
         status: "active",
         nextTaskId: null,
@@ -401,5 +407,41 @@ describe("projects: deadline and list", () => {
       },
     ]);
     expect(list.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("year rollover and per-year Focus (study 165 A)", () => {
+  test("rolloverCandidates orders previous year Focus first, then other prev year, then earlier", async () => {
+    const {
+      continueProjectIntoYearPatch,
+      projectInFocus,
+      projectInYear,
+      rolloverCandidates,
+      toggleProjectFocusPatch,
+    } = await import("./projects");
+
+    const list = [
+      { id: "p-focus", year: 2026, status: "active" as const, starred: true, deletedAt: null },
+      { id: "p-other", year: 2026, status: "active" as const, starred: false, deletedAt: null },
+      { id: "p-old", year: 2025, status: "frozen" as const, starred: false, deletedAt: null },
+      { id: "p-done", year: 2026, status: "done" as const, starred: false, deletedAt: null },
+      { id: "p-next", year: 2027, status: "active" as const, starred: false, deletedAt: null },
+    ];
+    const groups = rolloverCandidates(list, 2027, 2026);
+    expect(groups.prevFocus.map((p) => p.id)).toEqual(["p-focus"]);
+    expect(groups.prevOther.map((p) => p.id)).toEqual(["p-other"]);
+    expect(groups.earlier.map((p) => p.id)).toEqual(["p-old"]);
+
+    // Continuing into 2027 keeps 2026 Focus intact and does NOT auto-star 2027
+    const continued = { ...list[0]!, ...continueProjectIntoYearPatch(list[0]!, 2027, 2026) };
+    expect(projectInYear(continued, 2026, 2026)).toBe(true);
+    expect(projectInYear(continued, 2027, 2026)).toBe(true);
+    expect(projectInFocus(continued, 2026, 2026)).toBe(true);
+    expect(projectInFocus(continued, 2027, 2026)).toBe(false);
+
+    // Toggling Focus on 2027 only affects 2027
+    const focused2027 = { ...continued, ...toggleProjectFocusPatch(continued, 2027, 2026) };
+    expect(projectInFocus(focused2027, 2026, 2026)).toBe(true);
+    expect(projectInFocus(focused2027, 2027, 2026)).toBe(true);
   });
 });

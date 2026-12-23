@@ -69,6 +69,9 @@ export const projects = ursa.table(
     // Compressed image (data URL) or external URL, matching prototype.
     cover: text(),
     year: integer(),
+    // Multi-year membership and per-year Focus (study 165 A, #599); null falls back to [year] / starred.
+    years: integer().array(),
+    focusYears: integer().array(),
     deadline: day(),
     status: text().$type<ProjectStatus>().notNull().default("active"),
     nextTaskId: text().references((): AnyPgColumn => tasks.id, { onDelete: "set null" }),

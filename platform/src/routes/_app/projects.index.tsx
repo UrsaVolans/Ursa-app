@@ -4,13 +4,21 @@ import { CloudNotice } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectList } from "~/components/projects/project-list";
+import { ProjectRolloverSheet } from "~/components/projects/project-rollover-sheet";
 import { ProjectYears } from "~/components/projects/project-years";
 import { ProjectsDash } from "~/components/projects/projects-dash";
 import { ProjectsPulldown } from "~/components/projects/projects-pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { AddButton } from "~/components/ui/add-button";
+import { Button } from "~/components/ui/button";
 import { collectionQuery, useCollection } from "~/data/use-data";
-import { currentYear, liveProjects, projectYear, projectYears } from "~/lib/projects";
+import {
+  currentYear,
+  liveProjects,
+  projectAssignedYears,
+  projectYears,
+  rolloverCandidates,
+} from "~/lib/projects";
 
 // Projects: years, summary, quiet Wave 1 list, settings sheet (#565, #567).
 export const Route = createFileRoute("/_app/projects/")({
@@ -35,13 +43,17 @@ function Projects() {
 
   const [year, setYear] = useState(cy);
   const [edit, setEdit] = useState<ProjectEditTarget>(null);
+  const [rolloverOpen, setRolloverOpen] = useState(false);
   const [focusIds, setFocusIds] = useState<readonly string[] | null>(null);
 
   const years = projectYears(
-    liveProjects(projects).map((p) => projectYear(p, cy)),
+    liveProjects(projects).flatMap((p) => projectAssignedYears(p, cy)),
     year,
     cy,
   );
+  const rollover = rolloverCandidates(projects, year, cy);
+  const hasRollover =
+    rollover.prevFocus.length + rollover.prevOther.length + rollover.earlier.length > 0;
 
   const selectYear = (y: number) => {
     setYear(y);
@@ -81,16 +93,34 @@ function Projects() {
           year={year}
           onlyIds={focusIds ? new Set(focusIds) : null}
           afterActive={
-            <AddButton
-              className="mt-sp-4"
-              icon={<Icon name="plus" size={19} stroke={2.2} />}
-              onClick={() => setEdit("new")}
-            >
-              Add project
-            </AddButton>
+            <div className="mt-sp-4 flex flex-col gap-sp-4">
+              <AddButton
+                icon={<Icon name="plus" size={19} stroke={2.2} />}
+                onClick={() => setEdit("new")}
+              >
+                Add project
+              </AddButton>
+              {hasRollover ? (
+                <Button
+                  variant="ghost"
+                  data-slot="continue-year-btn"
+                  onClick={() => setRolloverOpen(true)}
+                >
+                  Continue into {year}
+                </Button>
+              ) : null}
+            </div>
           }
         />
       </ProjectsPulldown>
+
+      <ProjectRolloverSheet
+        open={rolloverOpen}
+        onOpenChange={setRolloverOpen}
+        year={year}
+        projects={projects}
+        spheres={spheres}
+      />
 
       <ProjectEdit
         target={edit}

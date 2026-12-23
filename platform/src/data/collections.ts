@@ -118,6 +118,8 @@ const projectRecord = createInsertSchema(projects, {
   icon: z.string().max(100).nullable().optional(),
   cover: z.string().max(COVER_MAX).nullable().optional(),
   year: z.number().int().nullable().optional(),
+  years: z.array(z.number().int().min(1).max(9999)).nullable().optional(),
+  focusYears: z.array(z.number().int().min(1).max(9999)).nullable().optional(),
   deadline: dayStr,
   status: z.enum(["active", "frozen", "done", "closed", "cancelled"]).optional(),
   nextTaskId: recordId.nullable().optional(),
