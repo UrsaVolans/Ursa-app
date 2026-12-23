@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  asksEditScope,
   cleanRule,
   currentOccurrence,
   editFromDay,
@@ -406,4 +407,13 @@ describe("date change after selecting repeat (#336)", () => {
     const rule = presetRule("week", "2026-12-14");
     expect(retargetRule(rule, "2026-12-14", null)).toBe(rule);
   });
+});
+
+test("edit scope is asked only on a live occurrence of a series with other occurrences (#619)", () => {
+  const series = { repeat: { unit: "day" as const, every: 2 }, date: "2026-12-01" };
+  expect(asksEditScope(series, "2026-12-01")).toBe(true);
+  expect(asksEditScope(series, "2026-12-02")).toBe(false);
+  expect(asksEditScope({ ...series, repeatSkip: ["2026-12-03"] }, "2026-12-03")).toBe(false);
+  const single = { ...series, repeat: { ...series.repeat, until: "2026-12-01" } };
+  expect(asksEditScope(single, "2026-12-01")).toBe(false);
 });

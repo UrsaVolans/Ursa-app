@@ -8,6 +8,7 @@ import {
   type RepeatEditPlan,
   type RepeatRule,
   sameRule,
+  seriesOver,
   toggleDay,
 } from "./repeat";
 import { nextOrderInPart } from "./task-sheet";
@@ -156,6 +157,7 @@ export function seriesSplitDrafts({
   fields,
   nextId,
   tasks,
+  today,
   at,
 }: {
   base: TaskDraft;
@@ -164,9 +166,12 @@ export function seriesSplitDrafts({
   fields: SeriesFields;
   nextId: string;
   tasks: OrderTasks;
+  today: Day;
   /** Completion timestamp on old task, preserved if already set. */
   at: Date;
 }): { old: TaskDraft; next: TaskDraft } {
+  // Split at a past occurrence of a finished series: the new part is finished as well.
+  const nextOver = seriesOver(plan.next, today);
   return {
     old: {
       ...base,
@@ -184,13 +189,68 @@ export function seriesSplitDrafts({
       repeat: plan.next.repeat,
       repeatDone: plan.next.repeatDone,
       repeatSkip: plan.next.repeatSkip,
-      status: "open",
-      doneAt: null,
+      status: nextOver ? "done" : "open",
+      doneAt: nextOver ? at : null,
       rating: null,
       nowDay: null,
       firstPlannedDate: plan.next.date,
       carriedCount: 0,
       order: nextOrderInPart(tasks, plan.next.date, fields.dayPart as PartKey, nextId),
+    },
+  };
+}
+
+/**
+ * "Only this time" (#619): the series skips `day`, and an edited copy takes its place there.
+ * Today and later the copy is a one-off task. In the past it is a finished series of one
+ * occurrence, so a missed day stays missed instead of being carried over to today.
+ */
+export function occurrenceEditDrafts({
+  base,
+  task,
+  day,
+  today,
+  fields,
+  copyId,
+  tasks,
+  at,
+}: {
+  base: TaskDraft;
+  task: Row<"tasks"> & { repeat: RepeatRule };
+  /** Day of the edited occurrence. */
+  day: Day;
+  today: Day;
+  fields: SeriesFields;
+  copyId: string;
+  tasks: OrderTasks;
+  at: Date;
+}): { skip: TaskDraft; copy: TaskDraft } {
+  const done = !!task.repeatDone?.includes(day);
+  const past = day < today;
+  return {
+    skip: {
+      ...base,
+      repeatDone: (task.repeatDone ?? []).filter((d) => d !== day),
+      repeatSkip: toggleDay(task.repeatSkip, day),
+    },
+    copy: {
+      ...base,
+      ...fields,
+      id: copyId,
+      date: day,
+      repeat: past ? cleanRule({ ...task.repeat, until: day, count: null }) : null,
+      repeatDone: past && done ? [day] : [],
+      repeatSkip: [],
+      status: past || done ? "done" : "open",
+      doneAt: past || done ? at : null,
+      rating: null,
+      nowDay: task.nowDay === day ? day : null,
+      firstPlannedDate: day,
+      carriedCount: 0,
+      order:
+        fields.dayPart === task.dayPart
+          ? task.order
+          : nextOrderInPart(tasks, day, fields.dayPart as PartKey, copyId),
     },
   };
 }

@@ -11,6 +11,8 @@ const STAMP = Date.now().toString(36);
 const TITLE = `Dummy vitamins ${STAMP}`;
 const RENAMED = `Dummy vitamins morning ${STAMP}`;
 
+const ONCE = `Dummy vitamins once ${STAMP}`;
+
 const T = today();
 const D2 = addDays(T, -2);
 const D1 = addDays(T, -1);
@@ -42,7 +44,8 @@ afterAll(async () => {
 });
 
 async function sheetClosed() {
-  await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
+  // The task sheet and the question above it may animate out together.
+  await page.waitForFunction(() => !document.querySelector('[data-slot="sheet"]'));
 }
 
 async function selectDay(day: string) {
@@ -79,8 +82,9 @@ const classes = (wrap: Locator) => wrap.evaluate((el) => [...el.classList]);
 
 /** Screenshot for PR: only when E2E_SHOTS=<folder> is set. */
 async function shot(name: string) {
-  if (process.env.E2E_SHOTS)
-    await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
+  if (!process.env.E2E_SHOTS) return;
+  await page.waitForTimeout(600); // let the sheet settle
+  await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
 }
 
 test("task becomes recurring: … → Repeat → Every day", async () => {
@@ -173,6 +177,15 @@ test("edit changes future occurrences only: past and done ones stay intact", asy
   expect(await page.locator('[data-slot="date-input"]').isVisible()).toBe(false);
   await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(RENAMED);
   await page.getByRole("button", { name: copy.common.done }).tap();
+  const ask = page.getByRole("alertdialog");
+  await ask.waitFor();
+  await shot("repeat-scope");
+  // Cancel returns to the sheet with the edit intact.
+  await ask.getByRole("button", { name: copy.common.cancel }).tap();
+  await ask.waitFor({ state: "detached" });
+  expect(await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).inputValue()).toBe(RENAMED);
+  await page.getByRole("button", { name: copy.common.done }).tap();
+  await ask.getByRole("button", { name: copy.repeat.thisAndFuture }).tap();
   await sheetClosed();
   await cards(RENAMED).first().waitFor();
 
@@ -189,6 +202,23 @@ test("edit changes future occurrences only: past and done ones stay intact", asy
   expect(await classes(cards(TITLE))).toContain("missed");
 }, 60_000);
 
+test("only this time: the opened day changes, the series stays intact (#619)", async () => {
+  await selectDay(TOM);
+  await openCard(RENAMED);
+  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(ONCE);
+  await page.getByRole("button", { name: copy.common.done }).tap();
+  await page.getByRole("button", { name: copy.repeat.onlyThisTime }).tap();
+  await sheetClosed();
+  await cards(ONCE).first().waitFor();
+  expect(await cards(RENAMED).count()).toBe(0);
+  expect(await cards(ONCE).locator('[data-slot="trep"]').count()).toBe(0);
+  for (const day of [T, addDays(T, 2)]) {
+    await selectDay(day);
+    expect(await cards(RENAMED).count()).toBe(1);
+    expect(await cards(ONCE).count()).toBe(0);
+  }
+}, 60_000);
+
 test("single occurrence can move to tomorrow: leaves today, becomes one-off tomorrow", async () => {
   await selectDay(T);
   await openCard(RENAMED);
@@ -198,8 +228,8 @@ test("single occurrence can move to tomorrow: leaves today, becomes one-off tomo
   expect(await cards(RENAMED).count()).toBe(0);
 
   await selectDay(TOM);
-  // Series occurrence and moved one-off task; recurrence icon appears only on the series.
-  expect(await cards(RENAMED).count()).toBe(2);
-  expect(await cards(RENAMED).locator('[data-slot="trep"]').count()).toBe(1);
+  // Only the moved one-off task: tomorrow's own occurrence was edited separately above.
+  expect(await cards(RENAMED).count()).toBe(1);
+  expect(await cards(RENAMED).locator('[data-slot="trep"]').count()).toBe(0);
   expect(errors).toEqual([]);
 }, 60_000);

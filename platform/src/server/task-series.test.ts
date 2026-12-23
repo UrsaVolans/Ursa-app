@@ -1,15 +1,17 @@
 // Splitting a series in a single transaction (#336). Requires Postgres and DATABASE_URL.
 // Fictitious records only, with test-336-… IDs; deleted after the test.
 import { afterAll, describe, expect, test } from "bun:test";
-import { like } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import type { Draft } from "~/data/collections";
 import { appDb } from "~/db/client";
-import { spheres, taskSpheres, tasks } from "~/db/schema";
+import { spheres, taskSpheres, tasks, timeEntries } from "~/db/schema";
 import { listRecords, saveRecord } from "./records";
 import { splitTaskSeries } from "./task-series";
 
 const hasDb = !!process.env.DATABASE_URL;
 const P = `test-336-${Date.now().toString(36)}`;
+/** Every logged minute from the split day on moves to the new task. */
+const ALL = { from: "2026-12-13", to: null };
 const rule = { unit: "day" as const, every: 1 };
 
 function series(id: string): Draft<"tasks"> {
@@ -51,6 +53,9 @@ describe.skipIf(!hasDb)("splitting a series (#336)", () => {
       .delete(taskSpheres)
       .where(like(taskSpheres.taskId, `${P}%`));
     await appDb()
+      .delete(timeEntries)
+      .where(like(timeEntries.taskId, `${P}%`));
+    await appDb()
       .delete(tasks)
       .where(like(tasks.id, `${P}%`));
     await appDb()
@@ -71,7 +76,13 @@ describe.skipIf(!hasDb)("splitting a series (#336)", () => {
     );
     expect(sphere.ok).toBe(true);
     const old = await makeSeries(`${P}-a`);
-    const res = await splitTaskSeries(closed(old.id), old.updatedAt, future(`${P}-a2`), [`${P}-s`]);
+    const res = await splitTaskSeries(
+      closed(old.id),
+      old.updatedAt,
+      future(`${P}-a2`),
+      [`${P}-s`],
+      ALL,
+    );
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.old.status).toBe("done");
@@ -84,11 +95,27 @@ describe.skipIf(!hasDb)("splitting a series (#336)", () => {
     const old = await makeSeries(`${P}-b`);
     // Sphere does not exist — database rejects the link and the entire edit rolls back.
     await expect(
-      splitTaskSeries(closed(old.id), old.updatedAt, future(`${P}-b2`), [`${P}-нет`]),
+      splitTaskSeries(closed(old.id), old.updatedAt, future(`${P}-b2`), [`${P}-нет`], ALL),
     ).rejects.toThrow();
     const all = await listRecords("tasks");
     expect(all.find((t) => t.id === old.id)).toMatchObject({ status: "open", repeat: rule });
     expect(all.find((t) => t.id === `${P}-b2`)).toBeUndefined();
+  });
+
+  test("logged minutes follow the moved days (#619)", async () => {
+    const days = ["2026-12-12", "2026-12-13", "2026-12-14"];
+    const splitWith = async (key: string, moveTime: { from: string; to: string | null }) => {
+      const old = await makeSeries(`${P}-${key}`);
+      await appDb()
+        .insert(timeEntries)
+        .values(days.map((day) => ({ taskId: old.id, day, minutes: 15 })));
+      const next = `${P}-${key}2`;
+      await splitTaskSeries(closed(old.id), old.updatedAt, future(next), [], moveTime);
+      const rows = await appDb().select().from(timeEntries).where(eq(timeEntries.taskId, next));
+      return rows.map((r) => r.day).sort();
+    };
+    expect(await splitWith("t", ALL)).toEqual(days.slice(1));
+    expect(await splitWith("u", { from: days[1]!, to: days[1]! })).toEqual([days[1]!]);
   });
 
   test("series modified on another device returns conflict without writing", async () => {
@@ -98,6 +125,7 @@ describe.skipIf(!hasDb)("splitting a series (#336)", () => {
       new Date("2026-12-01T00:00:00.000Z"),
       future(`${P}-c2`),
       [],
+      ALL,
     );
     expect(res.ok).toBe(false);
     if (res.ok) return;

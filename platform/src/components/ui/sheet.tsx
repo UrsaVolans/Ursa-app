@@ -70,6 +70,7 @@ export function SheetFrame({
   describedBy,
   onEscapeKeyDown,
   scrim = true,
+  onTop = false,
   onPointerDownOutside,
 }: {
   open: boolean;
@@ -82,6 +83,8 @@ export function SheetFrame({
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
   /** false when stacked atop another sheet that already renders the backdrop scrim */
   scrim?: boolean;
+  /** The scrim also covers a sheet that is already open underneath */
+  onTop?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
@@ -92,7 +95,12 @@ export function SheetFrame({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         {scrim ? (
-          <Dialog.Overlay className="fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] z-8 bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in" />
+          <Dialog.Overlay
+            className={cn(
+              "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in",
+              onTop ? "z-9" : "z-8",
+            )}
+          />
         ) : null}
         <Dialog.Content
           ref={setEl}
