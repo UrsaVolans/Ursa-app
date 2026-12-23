@@ -1,7 +1,7 @@
 // Wave 1 project list items (#567): starred In focus card and quiet project row.
 import { useNavigate } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
-import { PickIcon } from "~/components/icons/icon";
+import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
 import type { ProjectRow, Row } from "~/data/collections";
@@ -115,11 +115,19 @@ export function ProjectListRow({
   spheres,
   stages,
   notice,
+  showStatus = false,
+  onRestore,
+  restoreLabel,
 }: {
   project: ProjectRow;
   spheres: Row<"spheres">[];
   stages: ProjectStages;
   notice: ProjectRowNotice | null;
+  /** Shows the status icon and label in the subtitle (used inside Archive for Closed vs Cancelled). */
+  showStatus?: boolean;
+  /** Optional 1-tap Resume/Restore handler for folded shelf rows (study 164 B). */
+  onRestore?: () => void;
+  restoreLabel?: string;
 }) {
   const navigate = useNavigate();
   const st = PROJECT_STATUSES[statusOf(project)];
@@ -128,7 +136,7 @@ export function ProjectListRow({
   const sub = projectRowSub(sp?.title, stages);
   const inactive = statusOf(project) !== "active";
 
-  return (
+  const row = (
     <button
       type="button"
       data-slot="prow"
@@ -136,7 +144,7 @@ export function ProjectListRow({
       data-id={project.id}
       data-inactive={inactive ? "" : undefined}
       aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
-      style={{ "--p-c": color } as CSSProperties}
+      style={onRestore ? undefined : ({ "--p-c": color } as CSSProperties)}
       onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
     >
       <span data-slot="prow-icon" aria-hidden="true">
@@ -144,13 +152,41 @@ export function ProjectListRow({
       </span>
       <span data-slot="prow-mid">
         <b data-slot="prow-title">{project.title || "Untitled"}</b>
-        {sub ? <span data-slot="prow-sub">{sub}</span> : null}
+        {showStatus || sub ? (
+          <span data-slot="prow-sub">
+            {showStatus ? (
+              <span data-slot="prow-status">
+                <Icon name={st.icon} size={12} stroke={2} />
+                {st.t}
+              </span>
+            ) : null}
+            {showStatus && sub ? " · " : null}
+            {sub}
+          </span>
+        ) : null}
       </span>
-      {notice ? (
+      {notice && !onRestore ? (
         <span data-slot="prow-note" data-tone={notice.tone}>
           {notice.text}
         </span>
       ) : null}
     </button>
+  );
+
+  if (!onRestore) return row;
+
+  const actionText = restoreLabel || (statusOf(project) === "frozen" ? "Resume" : "Restore");
+  return (
+    <div data-slot="prow-wrap" style={{ "--p-c": color } as CSSProperties}>
+      {row}
+      <button
+        type="button"
+        data-slot="prow-restore"
+        aria-label={`${actionText} ${project.title || "Project"}`}
+        onClick={onRestore}
+      >
+        {actionText}
+      </button>
+    </div>
   );
 }

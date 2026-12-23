@@ -194,19 +194,18 @@ test("Closed (#76, #585): no deadline, Closed section in list, back to active", 
   const heads = page.locator('[data-slot="psec"] h2');
   await heads.first().waitFor();
   const names = await heads.allTextContents();
-  const closedSection = copy.projects.sections.closed;
-  expect(names).toContain(closedSection);
-  // Closed section sits after Frozen and Completed, before Cancelled.
+  const archiveSection = copy.projects.sections.archive;
+  expect(names).toContain(archiveSection);
+  // Archive (Closed + Cancelled) sits after Frozen and Completed (study 164 B).
   const order: string[] = [
     copy.projects.sections.frozen,
     copy.projects.sections.done,
-    closedSection,
-    copy.projects.sections.cancelled,
+    archiveSection,
   ];
   const seen = names.filter((n) => order.includes(n));
   expect(seen).toEqual(order.filter((n) => seen.includes(n)));
 
-  const sec = page.locator('[data-slot="psec"]').filter({ has: page.getByText(closedSection) });
+  const sec = page.locator('[data-slot="psec"]').filter({ has: page.getByText(archiveSection) });
   await sec.locator('[data-slot="pshelf"]').click();
   const card = sec.locator("[data-project-card]").filter({ hasText: copy.seed.projects.garden });
   await card.waitFor();

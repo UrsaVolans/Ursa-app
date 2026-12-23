@@ -29,11 +29,17 @@ export function isEndedStatus(status: ProjectStatus | null | undefined): boolean
   return status === "done" || status === "closed" || status === "cancelled";
 }
 
-export const STATUS_SECTIONS: readonly { key: ProjectStatus; name: string }[] = [
-  { key: "frozen", name: "Frozen" },
-  { key: "done", name: "Completed" },
-  { key: "closed", name: "Closed" },
-  { key: "cancelled", name: "Cancelled" },
+export type ProjectShelfKey = "frozen" | "done" | "archive";
+
+/** Collapsed shelves beneath active projects (study 164 B): Frozen, warm Completed, and Archive (Closed + Cancelled). */
+export const PROJECT_SHELVES: readonly {
+  key: ProjectShelfKey;
+  name: string;
+  statuses: readonly ProjectStatus[];
+}[] = [
+  { key: "frozen", name: "Frozen", statuses: ["frozen"] },
+  { key: "done", name: "Completed", statuses: ["done"] },
+  { key: "archive", name: "Archive", statuses: ["closed", "cancelled"] },
 ];
 
 /** Live projects: non-deleted, ordered. */
