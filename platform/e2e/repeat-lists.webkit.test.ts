@@ -197,19 +197,21 @@ test("project: check marks today's occurrence, sheet writes time to today", asyn
   await removeTask(IN_PROJECT);
 }, 90_000);
 
-test("project: +15m adds to recorded minutes rather than overwriting", async () => {
+test("project: manual time input updates recorded minutes cleanly (study 116)", async () => {
   await goHome();
   await newTask(TIMED, TOM, true);
   await selectDay(TOM);
   await openCard(TIMED);
-  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
-  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
+  await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).tap();
+  await page.getByRole("spinbutton", { name: copy.taskSheet.time.minutes }).fill("30");
   await save();
 
   await goProject();
   await openCard(TIMED);
-  await spentChip(fmtMin(30)).waitFor();
-  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
+  const chip = spentChip(fmtMin(30));
+  await chip.waitFor();
+  await chip.tap();
+  await page.getByRole("spinbutton", { name: copy.taskSheet.time.minutes }).fill("45");
   await save();
 
   await goHome();

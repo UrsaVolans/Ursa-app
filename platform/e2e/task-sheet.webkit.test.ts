@@ -121,15 +121,14 @@ test("new sheet note: focus does not jump to title (#273)", async () => {
   await sheetClosed();
 }, 45_000);
 
-test("adjust time −15m/+15m in sheet and save", async () => {
+test("adjust time via Hours/Minutes in sheet and save (study 116)", async () => {
   const wrap = await openCard(copy.seed.tasks.waterSeedlings);
-  expect(
-    await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).textContent(),
-  ).toContain(fmtMin(30));
-  await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).tap();
-  expect(
-    await page.getByRole("button", { name: copy.taskSheet.time.spentPattern }).textContent(),
-  ).toContain(fmtMin(45));
+  const spentBtn = page.getByRole("button", { name: copy.taskSheet.time.spentPattern });
+  expect(await spentBtn.textContent()).toContain(fmtMin(30));
+  expect(await page.getByRole("button", { name: copy.taskSheet.time.plus15 }).count()).toBe(0);
+  await spentBtn.tap();
+  await page.getByRole("spinbutton", { name: copy.taskSheet.time.minutes }).fill("45");
+  expect(await spentBtn.textContent()).toContain(fmtMin(45));
   await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
   await page.waitForFunction(

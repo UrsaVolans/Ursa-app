@@ -410,12 +410,10 @@ function TaskSheetForm({
         <div data-slot="tbar" className="relative mb-sp-6 flex flex-wrap items-center gap-sp-3">
           <TimeChips
             spent={spent}
-            baseSpent={baseSpent}
             ready={timeReady}
             failed={timeQ.isError}
             open={timeOpen}
             onToggle={() => setTimeOpen((o) => !o)}
-            setDelta={setDelta}
           />
         </div>
       ) : null}

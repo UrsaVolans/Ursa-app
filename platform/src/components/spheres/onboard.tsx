@@ -1,10 +1,12 @@
-// First run: "С чего начнём" — 8 classic life spheres (#onboard in the prototype).
-// Opens when no spheres exist and spheresSetup is unset; users can uncheck and rename them.
+// First run (study 172 B / #615): nothing preselected; tap-to-pick suggested sphere chips,
+// inline "Add your own", and "Skip for now". Opens when no spheres exist and spheresSetup is unset.
 import { useNavigate } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
 import { Glow, Icon } from "~/components/icons/icon";
+import type { PickIconName } from "~/components/icons/paths";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/field";
 import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import type { Row } from "~/data/collections";
@@ -16,14 +18,14 @@ import { cn } from "~/lib/utils";
 type ObRow = {
   on: boolean;
   title: string;
-  icon: (typeof CLASSIC_SPHERES)[number]["icon"];
+  icon: PickIconName;
   includes: string;
   color: string;
 };
 
 function seedRows(): ObRow[] {
   return CLASSIC_SPHERES.map((x, i) => ({
-    on: true,
+    on: false,
     title: x.title,
     icon: x.icon,
     includes: x.includes,
@@ -52,6 +54,7 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
   const { save: saveSettings } = useRecords("settings");
   const cloud = useCloud(["spheres", "settings"]);
   const [rows, setRows] = useState<ObRow[]>(seedRows);
+  const [customTitle, setCustomTitle] = useState("");
 
   const markSetup = () => saveSettings({ id: "main", spheresSetup: true });
 
@@ -59,6 +62,24 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
     onOpenChange(false);
     if (cloud.ok) markSetup();
   };
+
+  const addCustom = () => {
+    const trimmed = customTitle.trim();
+    if (!trimmed) return;
+    setRows((list) => [
+      ...list,
+      {
+        on: true,
+        title: trimmed,
+        icon: "star",
+        includes: "",
+        color: SPHERE_COLORS[list.length % SPHERE_COLORS.length]!,
+      },
+    ]);
+    setCustomTitle("");
+  };
+
+  const pickedCount = rows.filter((r) => r.on && r.title.trim()).length;
 
   const onGo = () => {
     if (!cloud.ok) {
@@ -81,66 +102,68 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
       });
     });
     markSetup();
-    toast(pick.length ? `Spheres ready: ${pick.length} 🌿` : "Spheres were not saved");
+    toast(pick.length ? `Spheres ready: ${pick.length}` : "Spheres were not saved");
     void navigate({ to: "/spheres" });
   };
 
   return (
     <>
       <Dialog.Title asChild>
-        <h3 data-grab className="m-0 mb-sp-7 flex-1 text-h2 font-bold tracking-[-0.015em]">
-          Where to start
+        <h3 data-grab className="m-0 mb-sp-6 flex-1 text-h2 font-bold tracking-[-0.015em]">
+          Choose your spheres
         </h3>
       </Dialog.Title>
-      <p className="m-0 mb-sp-2 text-small leading-[1.5] text-ink2">
-        Eight spheres of the classic life wheel. Uncheck extras, rename any — tap the name. You can
-        add your own later on the Spheres tab.
+      <p className="m-0 mb-sp-5 text-small leading-[1.5] text-ink2">
+        Tap the areas of life you want to see, or add your own. Nothing is preselected.
       </p>
-      <div className="mt-sp-4 flex flex-col gap-sp-4">
+      <div data-slot="chips" className="flex flex-wrap gap-sp-4">
         {rows.map((r, i) => (
-          <div
-            key={i}
-            {...(!r.on ? { "data-ob-off": "" } : {})}
+          <button
+            key={`${r.title}:${i}`}
+            type="button"
+            data-slot="chip"
+            aria-pressed={r.on}
+            onClick={() =>
+              setRows((list) => list.map((row, j) => (j === i ? { ...row, on: !row.on } : row)))
+            }
             className={cn(
-              "flex items-center gap-sp-6 rounded-md bg-gray-soft px-sp-5 py-sp-4",
-              !r.on && "[&_input]:text-ink3",
+              "flex min-h-btn-l items-center gap-sp-3 rounded-pill bg-gray-soft px-sp-5 text-ui font-medium text-ink",
+              r.on && "bg-sel text-sel-ink",
             )}
           >
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={r.on}
-              aria-label="Include sphere"
-              onClick={() =>
-                setRows((list) => list.map((row, j) => (j === i ? { ...row, on: !row.on } : row)))
-              }
-              className={cn(
-                "grid size-chk flex-none place-items-center rounded-pill border-2 border-line",
-                r.on && "border-sel-strong bg-sel-strong text-sel-ink",
-              )}
-            >
-              {r.on ? <Icon name="check" size={13} stroke={3} /> : null}
-            </button>
-            <Glow color={r.color} icon={r.icon} size="m" />
-            <input
-              type="text"
-              aria-label="Sphere name"
-              maxLength={60}
-              value={r.title}
-              onChange={(e) => {
-                const v = e.target.value;
-                setRows((list) => list.map((row, j) => (j === i ? { ...row, title: v } : row)));
-              }}
-              className="min-w-0 flex-1 rounded-xs border-0 bg-transparent px-sp-2 py-sp-4 text-input text-ink focus:bg-field-focus focus:outline-2 focus:outline-accent"
-            />
-          </div>
+            <Glow color={r.color} icon={r.icon} size="s" />
+            <span>{r.title}</span>
+            {r.on ? <Icon name="check" size={14} stroke={2.5} /> : null}
+          </button>
         ))}
+      </div>
+      <div className="mt-sp-6 flex items-center gap-sp-4">
+        <Input
+          type="text"
+          aria-label="Add your own sphere"
+          placeholder="Add your own…"
+          maxLength={60}
+          className="mb-0 flex-1"
+          value={customTitle}
+          onChange={(e) => setCustomTitle(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addCustom();
+            }
+          }}
+        />
+        <Button variant="ghost" disabled={!customTitle.trim()} onClick={addCustom}>
+          Add
+        </Button>
       </div>
       <div className="mt-sp-8 flex gap-sp-5">
         <Button variant="ghost" onClick={onSkip}>
-          Not yet
+          Skip for now
         </Button>
-        <Button onClick={onGo}>Use these</Button>
+        <Button disabled={pickedCount === 0} onClick={onGo}>
+          {pickedCount ? `Use ${pickedCount}` : "Use selected"}
+        </Button>
       </div>
     </>
   );
