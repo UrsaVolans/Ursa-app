@@ -68,3 +68,18 @@ describe("note photo", () => {
     });
   });
 });
+
+describe("multi-photo project notes (studies 158 B, 159)", () => {
+  test("notePhotoIds falls back to legacy photoId and projectNotePhotosChange computes retired ids", async () => {
+    const { notePhotoIds, projectNotePhotosChange } = await import("./project-notes");
+    expect(notePhotoIds({ photoId: "p1", photoIds: null })).toEqual(["p1"]);
+    expect(notePhotoIds({ photoId: null, photoIds: null })).toEqual([]);
+    expect(notePhotoIds({ photoId: "p1", photoIds: ["p1", "p2"] })).toEqual(["p1", "p2"]);
+
+    expect(projectNotePhotosChange(["p1", "p2"], ["p2", "p3"])).toEqual({
+      photoId: "p2",
+      photoIds: ["p2", "p3"],
+      retiredPhotoIds: ["p1"],
+    });
+  });
+});

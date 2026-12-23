@@ -1,9 +1,10 @@
-// Server operations for project notes. Photos are read separately by id (#129 / #199).
-import { and, desc, eq, isNull } from "drizzle-orm";
+// Server operations for project notes. Photos are read separately by id (#129 / #199 / #601).
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { appDb } from "~/db/client";
 import { photos, projectNotes } from "~/db/schema";
 import {
-  projectNotePhotoChange,
+  notePhotoIds,
+  projectNotePhotosChange,
   type ProjectNote,
   type ProjectNoteDraft,
 } from "~/lib/project-notes";
@@ -25,6 +26,7 @@ export async function listProjectNotes(projectId: string): Promise<ProjectNote[]
       date: projectNotes.date,
       text: projectNotes.text,
       photoId: projectNotes.photoId,
+      photoIds: projectNotes.photoIds,
       createdAt: projectNotes.createdAt,
       updatedAt: projectNotes.updatedAt,
       deletedAt: projectNotes.deletedAt,
@@ -48,6 +50,7 @@ export async function saveProjectNote(
   note: ProjectNoteDraft,
   knownUpdatedAt: Date | null,
   newPhoto: { id: string; data: string } | null,
+  newPhotos: { id: string; data: string }[] = [],
   now = new Date(),
 ): Promise<ProjectNoteSaveResult> {
   return appDb().transaction(async (tx) => {
@@ -61,24 +64,42 @@ export async function saveProjectNote(
       return { ok: false, code: "conflict", record: current };
     }
 
-    const previousPhotoId = current?.photoId ?? null;
-    if (newPhoto) {
-      if (note.photoId !== newPhoto.id) throw new Error("invalid_photo");
+    const previousIds = current ? notePhotoIds(current) : [];
+    const requestedIds = notePhotoIds(note);
+    const uploads = newPhotos.length ? newPhotos : newPhoto ? [newPhoto] : [];
+    const uploadIds = new Set(uploads.map((p) => p.id));
+    const prevSet = new Set(previousIds);
+
+    for (const id of requestedIds) {
+      if (!uploadIds.has(id) && !prevSet.has(id)) {
+        // Do not allow attaching an arbitrary record without its image.
+        throw new Error("invalid_photo");
+      }
+    }
+    for (const upload of uploads) {
+      if (!requestedIds.includes(upload.id)) throw new Error("invalid_photo");
       await tx.insert(photos).values({
-        id: newPhoto.id,
-        data: newPhoto.data,
+        id: upload.id,
+        data: upload.data,
         createdAt: now,
         updatedAt: now,
       });
-    } else if (note.photoId !== null && note.photoId !== previousPhotoId) {
-      // Do not allow attaching an arbitrary record without its image.
-      throw new Error("invalid_photo");
     }
+
+    const { photoId, photoIds, retiredPhotoIds } = projectNotePhotosChange(
+      previousIds,
+      requestedIds,
+    );
 
     const [saved] = await tx
       .insert(projectNotes)
       .values({
-        ...note,
+        id: note.id,
+        projectId: note.projectId,
+        date: note.date,
+        text: note.text,
+        photoId,
+        photoIds: photoIds.length ? photoIds : null,
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
       })
@@ -88,18 +109,18 @@ export async function saveProjectNote(
           projectId: note.projectId,
           date: note.date,
           text: note.text,
-          photoId: note.photoId,
+          photoId,
+          photoIds: photoIds.length ? photoIds : null,
           updatedAt: now,
         },
       })
       .returning();
 
-    const { retiredPhotoId } = projectNotePhotoChange(previousPhotoId, saved!.photoId);
-    if (retiredPhotoId) {
+    if (retiredPhotoIds.length) {
       await tx
         .update(photos)
         .set({ deletedAt: now, updatedAt: now })
-        .where(and(eq(photos.id, retiredPhotoId), isNull(photos.deletedAt)));
+        .where(and(inArray(photos.id, retiredPhotoIds), isNull(photos.deletedAt)));
     }
     return { ok: true, record: saved! };
   });
@@ -126,11 +147,12 @@ export async function deleteProjectNote(
       .set({ deletedAt: now, updatedAt: now })
       .where(eq(projectNotes.id, id))
       .returning();
-    if (current.photoId) {
+    const allPhotoIds = notePhotoIds(current);
+    if (allPhotoIds.length) {
       await tx
         .update(photos)
         .set({ deletedAt: now, updatedAt: now })
-        .where(and(eq(photos.id, current.photoId), isNull(photos.deletedAt)));
+        .where(and(inArray(photos.id, allPhotoIds), isNull(photos.deletedAt)));
     }
     return { ok: true, record: saved! };
   });

@@ -150,6 +150,7 @@ const projectNoteRecord = createInsertSchema(projectNotes, {
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   text: z.string().trim().min(1).max(10_000),
   photoId: recordId.nullable().optional(),
+  photoIds: z.array(recordId).max(10).nullable().optional(),
 })
   .omit(SERVER_FIELDS)
   .strict();

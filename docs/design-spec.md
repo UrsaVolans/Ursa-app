@@ -141,7 +141,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Shared Path strip:** directly below the cover and above the tabs, a thin segmented milestone bar (`N of M stages`) with popover achievement cards on tap (or `+ Add milestones` when empty). Milestones ("Stages") are independent goal checkpoints (not tied to tasks — no sub-tasks).
 - **Three tabs (`Project | History | Links`):**
   - **Project:** calm ended-status strip with 1-tap `Resume` when inactive, Vision text (tap to edit; `+ Add vision` when empty), active linked **Habits**, **Next step** (single top slot filled by long-press drag or `"Make next step"` in `…`; empty hint `"Choose the next step"`), dated and someday tasks, and a two-button footer (`Edit stages` + `+ Add task`).
-  - **History:** quiet logged-time and completed-count summary line, chronological **Project notes** (date, text, optional photo with full-screen lightbox; `obsidian://` links render by note name), and collapsible **Completed** tasks.
+  - **History:** quiet logged-time and completed-count summary line, chronological **Project notes** (date, text, single or multi-photo attachments up to 6 photos per note with 2-column grid for 2+ and full-screen lightbox on tap; `obsidian://` links render by note name), and collapsible **Completed** tasks.
   - **Links** (`Links N` when populated; hides `0` count when empty): inline list of web and `obsidian://` links with `+ Add link`, rename, and delete.
 - **Status sheet:** tapping the status pill (or `… → Project status`) opens a calm bottom sheet for all five statuses (`In progress`, `Completed`, `Frozen`, `Closed`, `Cancelled`) with an Undo toast.
 
