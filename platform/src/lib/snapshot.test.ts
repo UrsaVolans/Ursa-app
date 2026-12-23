@@ -96,6 +96,18 @@ describe("Download everything file", () => {
     ]);
   });
 
+  test("timer stretches survive the monthly log; broken ones are dropped (#618)", () => {
+    const at = "2026-12-08T08:00:00.000Z";
+    const entry = { day: "2026-12-08", minutes: 1, createdAt: at, updatedAt: at, deletedAt: null };
+    const [log] = timeLogsFromEntries([
+      { ...entry, taskId: "t1", segments: [[0, 60_000]] },
+      { ...entry, taskId: "t2" },
+    ]);
+    expect(entriesFromTimeLog(log!).map((e) => e.segments)).toEqual([[[0, 60_000]], null]);
+    const broken = { ...log!, segments: { "2026-12-08": { t1: [[5, 1]] } } };
+    expect(entriesFromTimeLog(broken)[0]!.segments).toBeNull();
+  });
+
   test("filename matches prototype", () => {
     expect(exportFileName(new Date(2026, 11, 8, 15, 4))).toBe("ursa-app-2026-12-08.json");
   });

@@ -96,6 +96,7 @@ export const copy = {
     recordedToast: (title: string, duration: string) => `${title}: logged +${duration}`,
     completedToast: (title: string, duration?: string) =>
       duration ? `${title}: done · +${duration}` : `${title}: done`,
+    inParallel: (duration: string) => `${duration} in parallel`,
     leftToGoal: "left to goal",
     goalReachedToast: (title: string) => `${title}: today's goal reached ✓`,
   },

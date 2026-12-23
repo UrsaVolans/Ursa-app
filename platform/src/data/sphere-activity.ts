@@ -40,6 +40,7 @@ export const listTimeEntriesRange = createServerFn({ method: "GET" })
         taskId: timeEntries.taskId,
         day: timeEntries.day,
         minutes: timeEntries.minutes,
+        segments: timeEntries.segments,
         deletedAt: timeEntries.deletedAt,
       })
       .from(timeEntries)

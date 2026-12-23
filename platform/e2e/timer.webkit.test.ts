@@ -158,6 +158,46 @@ test("quick-complete (✓) on timer pill stops timer, marks task done, and updat
   );
 }, 40_000);
 
+test("two task timers at once: overlapping time counts once in the day total (#618)", async () => {
+  const total = () =>
+    page.locator('[data-slot="sum-total"] > * > b').evaluate((el) => {
+      const [, h = 0, m = 0] = (el.textContent ?? "").match(/^(?:(\d+)h ?)?(?:(\d+)m)?$/) ?? [];
+      return Number(h) * 60 + Number(m);
+    });
+  const before = await total();
+  const titles = [copy.seed.tasks.callFriend, copy.seed.tasks.waterSeedlings];
+  for (const title of titles) {
+    await page.getByRole("button", { name: copy.timer.startButton(title), exact: true }).click();
+    await pill().filter({ hasText: title }).waitFor();
+  }
+  // As if the first ran for 60 minutes and the second for 40 of them; both are paused
+  await page.evaluate((k) => {
+    const pool = JSON.parse(localStorage.getItem(k)!);
+    const start = Date.now() - 5 * 3_600_000;
+    [60, 40].forEach((min, i) => {
+      const from = start + i * 600_000;
+      Object.assign(pool.sessions[i], {
+        accMs: min * 60_000,
+        segs: [[from, from + min * 60_000]],
+        runningSince: null,
+      });
+    });
+    localStorage.setItem(k, JSON.stringify(pool));
+  }, KEY);
+  await page.reload();
+  await pill().waitFor();
+  for (let i = 0; i < 2; i++) {
+    await pill().getByRole("button", { name: copy.timer.stopAndSave }).click();
+    await page.getByText(copy.timer.recordedToast(titles[1 - i]!, fmtMin(i ? 60 : 40))).waitFor();
+  }
+  await pill().waitFor({ state: "detached" });
+  await page.locator('[data-slot="sum-total-btn"]').evaluate((el: HTMLElement) => el.click());
+  const parallel = page.locator('[data-slot="sum-parallel"]');
+  await parallel.waitFor({ state: "attached" });
+  expect(await parallel.textContent()).toBe(copy.timer.inParallel(fmtMin(40)));
+  expect((await total()) - before).toBe(60);
+}, 40_000);
+
 test("time-based habit: reaching goal saves mark and shows toast", async () => {
   const walk = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.habits.walk });
   await walk.getByRole("button", { name: copy.timer.startButton(copy.seed.habits.walk) }).click();
