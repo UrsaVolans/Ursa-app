@@ -173,6 +173,7 @@ const habitRecord = createInsertSchema(habits, {
   weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
   dayPart: z.enum(["morning", "day", "evening", "any"]).optional(),
   color: z.string().max(50),
+  icon: z.string().max(50).nullable().optional(),
   projectId: recordId.nullable().optional(),
   archived: z.boolean().optional(),
   inBalance: z.boolean().nullable().optional(),

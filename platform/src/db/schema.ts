@@ -182,6 +182,7 @@ export const habits = ursa.table("habits", {
   weekdays: smallint().array().notNull().default([0, 1, 2, 3, 4, 5, 6]),
   dayPart: text().$type<DayPart>().notNull().default("any"),
   color: text().notNull(),
+  icon: text(),
   projectId: text().references(() => projects.id),
   archived: boolean().notNull().default(false),
   // "Учитывать в балансе" (Include in balance, #151). Null defaults by direction: yes for build, no for quit.

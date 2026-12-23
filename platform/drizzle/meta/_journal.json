@@ -71,6 +71,13 @@
       "when": 1797961302997,
       "tag": "0009_lonely_norman_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798023332512,
+      "tag": "0010_talented_wasp",
+      "breakpoints": true
     }
   ]
 }

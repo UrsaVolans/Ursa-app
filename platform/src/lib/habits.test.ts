@@ -527,3 +527,34 @@ describe("circular heat-map helpers (#463)", () => {
     );
   });
 });
+
+describe("All habits grouping (studies 133, 135 A)", () => {
+  test("groupHabitsByPart groups active habits into Morning / Day / Evening / Anytime", async () => {
+    const { groupHabitsByPart } = await import("./habits");
+    const list = [
+      H("h1", "Stretch", { dayPart: "morning" }),
+      H("h2", "Walk", { dayPart: "evening" }),
+      H("h3", "Water", { dayPart: "any" }),
+    ];
+    const sections = groupHabitsByPart(list);
+    expect(sections.map((s) => s.key)).toEqual(["morning", "evening", "any"]);
+    expect(sections[0]!.items.map((x) => x.habit.id)).toEqual(["h1"]);
+  });
+
+  test("groupHabitsBySphere lists shared habits under every linked sphere with alsoIn", async () => {
+    const { groupHabitsBySphere } = await import("./habits");
+    const spheres = [
+      { id: "s1", title: "Health", color: "#55aa77", order: 1 },
+      { id: "s2", title: "Family", color: "#ddaa55", order: 2 },
+    ];
+    const list = [
+      H("h1", "Family breakfast", { sphereIds: ["s1", "s2"] }),
+      H("h2", "Water", { sphereIds: [] }),
+    ];
+    const sections = groupHabitsBySphere(list, spheres);
+    expect(sections.map((s) => s.title)).toEqual(["Health", "Family", "No sphere"]);
+    expect(sections[0]!.items[0]!.alsoIn).toEqual(["Family"]);
+    expect(sections[1]!.items[0]!.alsoIn).toEqual(["Health"]);
+    expect(sections[2]!.items[0]!.habit.id).toBe("h2");
+  });
+});

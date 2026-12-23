@@ -4,7 +4,7 @@ import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-rout
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { HeatMonths, HeatWeek, HeatYear } from "~/components/habits/habit-heatmap";
-import { Icon } from "~/components/icons/icon";
+import { Icon, PickIcon } from "~/components/icons/icon";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { Round } from "~/components/ui/button";
@@ -139,7 +139,11 @@ export function HabitPage({ habitId }: { habitId: string }) {
 
         <div data-slot="pjtitle">
           <span data-slot="hpic" aria-hidden="true">
-            <Icon name="repeat" size={22} stroke={2.2} />
+            {habit.icon ? (
+              <PickIcon name={habit.icon} size={22} />
+            ) : (
+              <Icon name="repeat" size={22} stroke={2.2} />
+            )}
           </span>
           <div data-slot="pjmeta">
             <h2>{habit.title.trim() || "Untitled"}</h2>

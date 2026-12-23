@@ -139,6 +139,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
         weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
         dayPart: h.dayPart || "any",
         color: h.color,
+        icon: h.icon ?? null,
         order: h.order ?? null,
         orderS: h.orderS ?? null,
         orderP: h.orderP ?? null,

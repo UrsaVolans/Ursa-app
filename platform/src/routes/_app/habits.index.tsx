@@ -25,6 +25,7 @@ export const Route = createFileRoute("/_app/habits/")({
       context.queryClient.prefetchQuery(collectionQuery("habits")),
       context.queryClient.prefetchQuery(collectionQuery("habitMarks")),
       context.queryClient.prefetchQuery(collectionQuery("projects")),
+      context.queryClient.prefetchQuery(collectionQuery("spheres")),
     ]),
   component: Habits,
 });
@@ -33,6 +34,7 @@ function Habits() {
   const { data: habitsData } = useCollection("habits");
   const { data: marksData } = useCollection("habitMarks");
   const { data: projectsData } = useCollection("projects");
+  const { data: spheresData } = useCollection("spheres");
   const { save, cloud } = useRecords("habits");
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
 
@@ -56,7 +58,7 @@ function Habits() {
 
   return (
     <section aria-label="All habits">
-      <CloudNotice colls={["habits", "habitMarks", "projects"]} />
+      <CloudNotice colls={["habits", "habitMarks", "projects", "spheres"]} />
       {/* sky and panel anchor Theme D (theme-d.css) */}
       <div data-slot="sky">
         <div data-slot="top">
@@ -84,6 +86,7 @@ function Habits() {
           habits={habitsData ?? []}
           marks={marksData ?? []}
           projects={projectsData ?? []}
+          spheres={spheresData ?? []}
           onOpen={open}
           onRestore={restore}
         />
