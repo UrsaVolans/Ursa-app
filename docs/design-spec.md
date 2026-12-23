@@ -124,7 +124,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 - **Shelves:** Frozen, Completed, Closed, and Cancelled live below active projects as folded lines with a count.
 - **Themes:** Frosted Light uses no 1 px frames, sans titles, and dividers fading at the edges; Celestial Atlas uses serif titles, engraved frames, and full-width rules.
 - **Header:** the same large light title as on Today and a quiet left-aligned row of years: this year with its neighbours, stretched to every year that has projects. The selected year is underlined in Frosted Light and a filled cell of an engraved frame in Celestial Atlas.
-- **Project settings sheet:** icon picker, title, vision, cover photo (upload/remove icons without pills), year dropdown, deadline toggle + date, spheres, Obsidian note link, web links, delete, and status row (icon + word, no pills).
+- **Project settings sheet:** icon picker, title, vision, cover photo (upload/remove icons without pills), year dropdown, deadline toggle + date, spheres, Obsidian note link, web links, delete, and status row (icon + word, no pills). When creating a **New project**, closed statuses (`Completed`, `Closed`, `Cancelled`) are hidden (`In progress` / `Frozen` only) and `Deadline & links` starts collapsed behind a one-tap disclosure.
 - **Projects summary:** the handle ("Projects summary" / "Back to projects") pulls the list down and opens the summary right on the sky and the water, without tiles, answering four calm questions without guilt:
   1. **Where time goes** (`7 d / 30 d`): project time against routine time, both totals and the share on goals;
   2. **Nearest deadline** with stage dots, days left and the date; opens the project;
@@ -203,7 +203,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 ### 6.3 Weekly Review, Settings, and Task Rating
 
 - **Weekly Review (planned):** a lightweight 3-step guided sheet tying the three horizons together — (1) triage Inbox and carried-over tasks, (2) review active projects missing a Next step, (3) glance at the upcoming week load and sphere balance/feelings.
-- **Settings sheet:** opens from the round gear in the Menu header; **Personalisation** (theme switcher **Frosted Light** / **Celestial Atlas**, per-device **Cloud shadow** toggle, task note preview preference), **Backup & restore** (JSON download, upload with 3-tile `+New / Updated / Unchanged` preview sheet), **Agents** (connected agents above the 3-step setup guide when ≥1 agent is linked, detail sheet with permissions and two-step disconnect), and a separated **Danger zone** (single erase sheet with inline `Download backup first` and typing `ERASE` to confirm).
+- **Settings sheet:** opens from the round gear in the Menu header; **Personalisation** (theme switcher **Frosted Light** / **Celestial Atlas**, per-device **Cloud shadow** toggle, task note preview preference, and **Menu items** visibility switches with `Show all` restoring hidden modules while preserving data), **Backup & restore** (JSON download, upload with 3-tile `+New / Updated / Unchanged` preview sheet), **Agents** (connected agents above the 3-step setup guide when ≥1 agent is linked, detail sheet with permissions and two-step disconnect), and a separated **Danger zone** (single erase sheet with inline `Download backup first` and typing `ERASE` to confirm).
 - **Task rating (planned):** optional subjective rating shown quietly beside spent time on completed tasks only (exact scale and placement to be validated with the owner).
 
 ## 7. Text and voice

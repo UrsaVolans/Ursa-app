@@ -130,6 +130,11 @@ function ProjectEditForm({
   const [deadline, setDeadline] = useState<string | null>(editing?.deadline ?? null);
   const [status, setStatus] = useState<ProjectStatus>(editing ? statusOf(editing) : "active");
   const [iconPick, setIconPick] = useState(false);
+  const [extrasOpen, setExtrasOpen] = useState(Boolean(editing));
+  const createStatuses: ProjectStatus[] = ["active", "frozen"];
+  const visibleStatuses: ProjectStatus[] = editing
+    ? (Object.keys(PROJECT_STATUSES) as ProjectStatus[])
+    : createStatuses;
   const nameId = useId();
   const visionId = useId();
   const noteId = useId();
@@ -255,8 +260,12 @@ function ProjectEditForm({
         />
       </div>
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Links</p>
-      <ProjectLinksEditor links={links} onChange={setLinks} />
+      {editing ? (
+        <>
+          <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Links</p>
+          <ProjectLinksEditor links={links} onChange={setLinks} />
+        </>
+      ) : null}
 
       <label className="mt-sp-7 mb-sp-5 block text-small text-ink2" htmlFor={visionId}>
         Vision
@@ -327,7 +336,9 @@ function ProjectEditForm({
         ))}
       </div>
 
-      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Year and deadline</p>
+      <p className="mt-sp-7 mb-sp-5 text-small text-ink2">
+        {editing ? "Year and deadline" : "Year"}
+      </p>
       <div data-slot="chips">
         <label data-slot="chip" className="relative overflow-hidden">
           <span>{year}</span> ▾
@@ -344,33 +355,35 @@ function ProjectEditForm({
             ))}
           </select>
         </label>
-        <div data-slot="dlchip" className={cn(deadline && "on")}>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={!!deadline}
-            onClick={() => setDeadline((d) => (d ? null : defaultDeadline()))}
-          >
-            Deadline
-            <i data-slot="sw-sm" aria-hidden="true" />
-          </button>
-          {deadline ? (
-            <label data-slot="dldate">
-              <span>{formatDeadlineChip(deadline)}</span>
-              <input
-                type="date"
-                aria-label="Deadline date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value || null)}
-              />
-            </label>
-          ) : null}
-        </div>
+        {editing ? (
+          <div data-slot="dlchip" className={cn(deadline && "on")}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!!deadline}
+              onClick={() => setDeadline((d) => (d ? null : defaultDeadline()))}
+            >
+              Deadline
+              <i data-slot="sw-sm" aria-hidden="true" />
+            </button>
+            {deadline ? (
+              <label data-slot="dldate">
+                <span>{formatDeadlineChip(deadline)}</span>
+                <input
+                  type="date"
+                  aria-label="Deadline date"
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value || null)}
+                />
+              </label>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <p className="mt-sp-7 mb-sp-5 text-small text-ink2">Status</p>
       <div data-slot="stlist" role="radiogroup" aria-label="Status">
-        {(Object.keys(PROJECT_STATUSES) as ProjectStatus[]).map((k) => {
+        {visibleStatuses.map((k) => {
           const v = PROJECT_STATUSES[k];
           return (
             <button
@@ -387,6 +400,57 @@ function ProjectEditForm({
           );
         })}
       </div>
+
+      {!editing ? (
+        <div className="mt-sp-7">
+          <button
+            type="button"
+            data-slot="toggle"
+            aria-expanded={extrasOpen}
+            onClick={() => setExtrasOpen((o) => !o)}
+          >
+            <span>
+              Deadline & links
+              <small>Optional target date and web links</small>
+            </span>
+            <Icon
+              name={extrasOpen ? "chevronUp" : "chevronDown"}
+              size={16}
+              stroke={2}
+              className="text-ink3"
+            />
+          </button>
+          {extrasOpen ? (
+            <div className="mt-sp-5 flex flex-col gap-sp-5">
+              <div data-slot="chips">
+                <div data-slot="dlchip" className={cn(deadline && "on")}>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!!deadline}
+                    onClick={() => setDeadline((d) => (d ? null : defaultDeadline()))}
+                  >
+                    Deadline
+                    <i data-slot="sw-sm" aria-hidden="true" />
+                  </button>
+                  {deadline ? (
+                    <label data-slot="dldate">
+                      <span>{formatDeadlineChip(deadline)}</span>
+                      <input
+                        type="date"
+                        aria-label="Deadline date"
+                        value={deadline}
+                        onChange={(e) => setDeadline(e.target.value || null)}
+                      />
+                    </label>
+                  ) : null}
+                </div>
+              </div>
+              <ProjectLinksEditor links={links} onChange={setLinks} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {editing ? <MilestoneEditor projectId={editing.id} sectionRef={milestoneSectionRef} /> : null}
 

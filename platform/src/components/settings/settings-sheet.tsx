@@ -21,13 +21,16 @@ import {
   resolveSkin,
 } from "~/lib/skin";
 import { SCHEMA, type ImportPlan, exportFileName, planTotal } from "~/lib/snapshot";
+import { Icon } from "~/components/icons/icon";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/field";
 import { Segmented } from "~/components/ui/segmented";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
+import { MENU_ITEM_CATALOG } from "~/lib/menu-visibility";
 import { VARIANTS, type VariantName } from "~/lib/variants";
 import { AgentsSection } from "./agents-section";
+import { useHiddenMenu } from "./use-menu-visibility";
 import { useVariant } from "./use-variant";
 
 type PendingImport = { dump: unknown; plan: Pick<ImportPlan, "add" | "upd" | "same" | "bad"> };
@@ -58,6 +61,8 @@ export function SettingsSheet({
   const [eraseOpen, setEraseOpen] = useState(false);
   const [eraseText, setEraseText] = useState("");
   const [erasing, setErasing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuVis = useHiddenMenu();
 
   const storedSkin = settingsRows?.find((r) => r.id === "main")?.theme;
   const skin: Skin =
@@ -211,6 +216,22 @@ export function SettingsSheet({
         {(Object.keys(VARIANTS) as VariantName[]).map((name) => (
           <VariantRow key={name} name={name} />
         ))}
+        <button
+          type="button"
+          data-slot="toggle"
+          onClick={() => setMenuOpen(true)}
+          className="mt-sp-3"
+        >
+          <span>
+            Menu items
+            <small>
+              {menuVis.hiddenCount === 0
+                ? "All items visible"
+                : `${menuVis.hiddenCount} hidden · data preserved`}
+            </small>
+          </span>
+          <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90 text-ink3" />
+        </button>
 
         <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Backup & restore</p>
         <div data-slot="datacard">
@@ -321,6 +342,35 @@ export function SettingsSheet({
           >
             {erasing ? "Erasing…" : "Erase everything"}
           </Button>
+        </div>
+      </Sheet>
+
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="Menu items">
+        <div data-slot="menu-vis-sheet" className="flex flex-col gap-sp-4">
+          <p className="m-0 text-small leading-[1.5] text-ink3">
+            Choose which items appear in Menu on this device. Hiding an item keeps its data safe.
+          </p>
+          {menuVis.hiddenCount > 0 ? (
+            <Button variant="ghost" onClick={menuVis.showAll}>
+              Show all
+            </Button>
+          ) : null}
+          {["Active", "Mind & Time", "Money & Stuff", "Care & Calm"].map((group) => (
+            <div key={group} className="mt-sp-3">
+              <p className="m-0 mb-sp-2 text-tiny font-semibold tracking-[0.08em] uppercase text-ink3">
+                {group}
+              </p>
+              {MENU_ITEM_CATALOG.filter((item) => item.group === group).map((item) => (
+                <Toggle
+                  key={item.id}
+                  checked={!menuVis.hidden.has(item.id)}
+                  onClick={() => menuVis.toggle(item.id)}
+                  title={item.label}
+                  hint={item.soon ? "Upcoming module" : "Live module"}
+                />
+              ))}
+            </div>
+          ))}
         </div>
       </Sheet>
     </>
