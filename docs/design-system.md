@@ -287,7 +287,22 @@ Stars summary (open):
 
 ### Other screens and sheets
 
-These layouts are shared by both themes: the theme supplies color, typeface and panel radius. The approved layouts were drawn before the themes, so the shared rules win over them: side margin 20, the title line, sheet and control sizes come from the tables above. What a screen contains is decided by [design-spec.md](design-spec.md); this table gives the sizes of its parts.
+The approved layouts were drawn before the themes, so the shared rules win over them: side margin 20, the title line, sheet and control sizes come from the tables above. What a screen contains is decided by [design-spec.md](design-spec.md); this table gives the sizes of its parts.
+
+**How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they replace the radii and typefaces in the tables that follow.
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Panel and sheet | mist glass, radius `--r-l`, light rim | opaque chart paper, radius `--r-atlas-panel`, 1 px brass rim |
+| Card, settings block, Menu tile | r 18, no frame | r 10, 1 px engraved frame |
+| Button, field, segmented control | r 14, thumb r 12 | r 10, thumb r 8 |
+| Chip, switch | pill | pill |
+| Icon tile | 38–40 px: r 15 | 38–40 px: r 7; a sphere keeps its relief seal |
+| Screen and sheet titles | Manrope w300 | Georgia w400 |
+| Item titles (project, sphere, setting group) | Manrope w500 | Georgia w400 |
+| Large numbers | Manrope, lining figures | Baskerville, lining figures |
+| Divider between rows | 1 px, fades at both ends | 1 px, full width |
+| List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
 
 **Task and habit rows (Today and lists)**
 
