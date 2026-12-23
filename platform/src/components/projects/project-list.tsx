@@ -94,6 +94,10 @@ export function ProjectList({
     />
   );
 
+  const toggleStar = (p: ProjectRow) => {
+    save({ id: p.id, starred: !p.starred });
+  };
+
   return (
     <>
       {inFocus.length ? (
@@ -102,13 +106,15 @@ export function ProjectList({
             <h2>In focus</h2>
             <span>{inFocus.length}</span>
           </div>
-          <div data-slot="pfocus">
+          <div data-slot="pfocus" data-strip={inFocus.length > 1 ? "multi" : "single"}>
             {inFocus.map((p) => (
               <ProjectFocusCard
                 key={p.id}
                 project={p}
                 spheres={spheres}
                 stages={projectStageCount(p.id, milestones, nowDay)}
+                starred
+                onToggleStar={() => toggleStar(p)}
               />
             ))}
           </div>
@@ -135,6 +141,7 @@ export function ProjectList({
                   spheres={spheres}
                   stages={projectStageCount(p.id, milestones, nowDay)}
                   starred={false}
+                  onToggleStar={() => toggleStar(p)}
                 />
               ))}
             </div>

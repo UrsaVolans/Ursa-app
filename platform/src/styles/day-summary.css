@@ -75,15 +75,17 @@
   line-height: 1.15;
   color: var(--frost-on-sky-ink);
 }
+[data-slot="sum-mood"][data-quiet] {
+  font-size: var(--fs-h2);
+  color: var(--frost-on-sky-ink2);
+}
 [data-slot="sum-energy"] {
   font-size: var(--fs-ui);
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--frost-on-sky-ink2);
 }
-[data-slot="sum-state-empty"] {
-  font-size: var(--fs-small);
-  color: var(--frost-on-sky-ink2);
-  opacity: 0.78;
+[data-slot="sum-energy"][data-quiet] {
+  opacity: 0.84;
 }
 
 /* ── Day state check-in sheet ── */
@@ -167,11 +169,18 @@
 }
 
 /* ── Total and the bar of light (Frosted Light) ── */
-[data-slot="sum-total"] p {
+[data-slot="sum-total"] p,
+[data-slot="sum-total-btn"] {
   margin: 0;
   font-size: var(--fs-ui);
   line-height: 1.05;
   color: var(--frost-on-sky-ink2);
+}
+[data-slot="sum-total-btn"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 0;
 }
 [data-slot="sum-total"] b {
   margin-right: var(--sp-2);
@@ -180,6 +189,34 @@
   letter-spacing: -0.02em;
   color: var(--frost-on-sky-ink);
   font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="sum-task-times"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  color: var(--frost-on-sky-ink2);
+}
+[data-slot="sum-task-times"] li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+}
+[data-slot="sum-task-times"] span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="sum-task-times"] b {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--frost-on-sky-ink);
 }
 [data-slot="sum-light"] {
   display: flex;
@@ -198,11 +235,25 @@
   background: var(--dial-track);
   box-shadow: none;
 }
-[data-slot="sum-quiet"] {
+[data-slot="sum-quiet"],
+[data-slot="sum-facts"] {
   display: block;
   font-size: var(--fs-small);
   color: var(--frost-on-sky-ink2);
-  opacity: 0.72;
+  opacity: 0.78;
+}
+[data-slot="sum-facts"] {
+  opacity: 0.9;
+}
+[data-slot="sum-milestone"] {
+  grid-column: 1 / -1;
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--frost-on-sky-ink);
+  opacity: 0.92;
+}
+[data-slot="sum-milestone"] span {
+  color: var(--accent);
 }
 
 /* ── Spheres of the day ── */

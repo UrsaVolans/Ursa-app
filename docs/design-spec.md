@@ -103,13 +103,13 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 ### 3.4 Day notes, photo of the day, and day state
 
 - **Day notes & Photo of the day:** strictly separate. Day notes are entered via `+` → `Note` (pure note editor with editable `HH:MM` time, unified header with `Done` and `×`, and Undo on delete) and browsable from **Menu → Notes**. The single **photo of the day** is managed through its own quick slot in the Today pull-down (and on re-tapping the selected day circle), renders inside that day's circle in the strip and calendar, and appears quietly in the "Day notes" block on Today.
-- **Day state (mood & energy, #537):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a quiet `+ Mood & energy` prompt.
+- **Day state (mood & energy, #537, #589):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a clear two-line prompt (`No mood yet` / `Energy —`, matching study `224`).
 
 ### 3.5 Pull-down dashboards and sheets
 
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
-  - **Frosted Light:** the horizon divides the summary. The photo and mood/energy sit above the shore; the tracked total, one bar of light split by sphere and the list lie on the water, on the left, with the right side open to the lake and plants. When `0m tracked`, a quiet `No time logged yet` line sits beneath the empty bar.
+  - **Frosted Light:** the horizon divides the summary. The photo (`86 px`) and two-line mood/energy sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, quiet daily facts (`tasks done` / `habits`), sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.
   - **Celestial Atlas:** the photo and mood/energy sit beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
 - **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
 - **Bottom bar:** flat and opaque, full column width, down to the screen edge, with a hairline on top; content dissolves into it instead of being cut. Frosted Light: icy active label with a soft glow and a milky "+"; Celestial Atlas: brass active label and "+".
@@ -119,7 +119,7 @@ Offers the eight classic wheel-of-life spheres (family and friends, partner, car
 ### 4.1 List
 
 - Quiet list without large pastel cards or a grid view switch. The years sit above the list.
-- **In focus:** starred active projects (toggled from the project screen header star button or its `…` menu) as two cover cards in a row with a star badge, the title, and one line of context (stages, deadline). Hidden when nothing is starred.
+- **In focus:** starred active projects (toggled via the 1-tap ★ button on any gallery card, the project screen header star, or its `…` menu) render in a horizontal scroll-snap cover gallery (`128 px` covers) above `In progress · year`. Hidden when nothing is starred.
 - **In progress · year:** the remaining active projects in the same 2-column cover-card gallery (cover photo or calm icon plate, title, stages/deadline below, without the star badge). When filtered via `Awaiting attention`, rows show the notice (`No next step`, `Quiet N d`, deadline, or recency).
 - **Shelves:** Frozen, Completed, Closed, and Cancelled live below active projects as folded lines with a count.
 - **Themes:** Frosted Light uses no 1 px frames, sans titles, and dividers fading at the edges; Celestial Atlas uses serif titles, engraved frames, and full-width rules.

@@ -339,10 +339,12 @@
     [data-slot="star-disc"],
     [data-slot="star-halo"],
     [data-slot="star-veil"],
-    [data-slot="star-veil-inner"],
     [data-slot="star-curve"]
   ) {
   display: none;
+}
+[data-skin="atlas"] :is([data-slot="star-sel"], [data-slot="star-spark"]) {
+  filter: none;
 }
 [data-slot="star-ring"] {
   fill: none;
@@ -406,26 +408,26 @@
 [data-slot="veil-stop"][data-n="3"] {
   stop-color: var(--veil-fill-3);
 }
-:is([data-slot="star-veil"], [data-slot="star-veil-inner"], [data-slot="star-curve"]) {
-  stroke: var(--veil-line);
-  stroke-width: 1px;
-  stroke-linejoin: round;
-}
 [data-slot="star-veil"] {
-  fill: none;
-  stroke-width: var(--veil-w);
-  opacity: var(--veil-opacity);
+  fill: var(--veil-outer);
+  stroke: none;
 }
-[data-slot="star-veil-inner"] {
-  fill: none;
-  stroke-width: var(--veil-inner-w);
-  opacity: var(--veil-inner-opacity);
+[data-slot="star-curve"] {
+  stroke: var(--veil-line);
+  stroke-width: var(--veil-stroke);
+  stroke-linejoin: round;
 }
 [data-slot="halo-stop"] {
   stop-color: var(--star-halo);
 }
+[data-slot="halo-stop"][data-n="2"] {
+  stop-color: var(--star-halo-mid);
+}
 [data-slot="warm-stop"] {
   stop-color: var(--star-warm);
+}
+[data-slot="warm-stop"][data-n="2"] {
+  stop-color: var(--star-warm-mid);
 }
 [data-slot="star-warm"] {
   pointer-events: none;
@@ -437,7 +439,10 @@
   fill: var(--white);
 }
 [data-slot="star-core"] {
-  fill: var(--white);
+  fill: color-mix(in srgb, var(--c) 72%, white);
+}
+[data-slot="star"][data-rated] [data-slot="star-core"] {
+  fill: var(--star-warm);
 }
 @keyframes star-breathe {
   0%,
@@ -520,8 +525,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-slot="star-veil"],
-  [data-slot="star-veil-inner"] {
+  [data-slot="star-veil"] {
     display: none;
   }
 }

@@ -24,11 +24,13 @@ export function ProjectFocusCard({
   spheres,
   stages,
   starred = true,
+  onToggleStar,
 }: {
   project: ProjectRow;
   spheres: Row<"spheres">[];
   stages: ProjectStages;
   starred?: boolean;
+  onToggleStar?: () => void;
 }) {
   const navigate = useNavigate();
   const st = PROJECT_STATUSES[statusOf(project)];
@@ -45,48 +47,66 @@ export function ProjectFocusCard({
   });
 
   return (
-    <button
-      type="button"
-      data-slot="pfocus-card"
-      data-project-card
-      data-gallery-card
+    <div
+      data-slot="pfocus-wrap"
       data-focus-card={starred ? "" : undefined}
-      data-id={project.id}
-      aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
       style={{ "--p-c": color } as CSSProperties}
-      onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
     >
-      <span data-slot="pfocus-media" data-has-cover={showCover ? "" : undefined}>
-        {showCover ? (
-          <span
-            data-slot="pfocus-cover"
-            aria-hidden="true"
-            style={{ backgroundImage: `url("${project.cover}")` }}
-          />
-        ) : (
-          <span data-slot="pfocus-plate" aria-hidden="true">
-            <PickIcon name={(project.icon as PickIconName) || "star"} size={24} />
-          </span>
-        )}
-        {starred ? (
-          <span data-slot="pfocus-star" aria-hidden="true">
-            <i />
-          </span>
-        ) : null}
-      </span>
-      <span data-slot="pfocus-body">
-        <b data-slot="pfocus-title">{project.title || "Untitled"}</b>
-        {ctx.lead || ctx.highlight ? (
-          <span data-slot="pfocus-ctx">
-            {ctx.lead}
-            {ctx.lead && ctx.highlight ? " · " : null}
-            {ctx.highlight ? (
-              <em data-late={ctx.highlight.late ? "" : undefined}>{ctx.highlight.text}</em>
-            ) : null}
-          </span>
-        ) : null}
-      </span>
-    </button>
+      <button
+        type="button"
+        data-slot="pfocus-card"
+        data-project-card
+        data-gallery-card
+        data-focus-card={starred ? "" : undefined}
+        data-id={project.id}
+        aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
+        onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
+      >
+        <span data-slot="pfocus-media" data-has-cover={showCover ? "" : undefined}>
+          {showCover ? (
+            <span
+              data-slot="pfocus-cover"
+              aria-hidden="true"
+              style={{ backgroundImage: `url("${project.cover}")` }}
+            />
+          ) : (
+            <span data-slot="pfocus-plate" aria-hidden="true">
+              <PickIcon name={(project.icon as PickIconName) || "star"} size={24} />
+            </span>
+          )}
+        </span>
+        <span data-slot="pfocus-body">
+          <b data-slot="pfocus-title">{project.title || "Untitled"}</b>
+          {ctx.lead || ctx.highlight ? (
+            <span data-slot="pfocus-ctx">
+              {ctx.lead}
+              {ctx.lead && ctx.highlight ? " · " : null}
+              {ctx.highlight ? (
+                <em data-late={ctx.highlight.late ? "" : undefined}>{ctx.highlight.text}</em>
+              ) : null}
+            </span>
+          ) : null}
+        </span>
+      </button>
+      {onToggleStar ? (
+        <button
+          type="button"
+          data-slot="pfocus-star"
+          aria-pressed={starred}
+          aria-label={starred ? "Remove from focus" : "Add to focus"}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleStar();
+          }}
+        >
+          <i aria-hidden="true" />
+        </button>
+      ) : starred ? (
+        <span data-slot="pfocus-star" aria-hidden="true">
+          <i />
+        </span>
+      ) : null}
+    </div>
   );
 }
 

@@ -444,6 +444,8 @@
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
   /* Wave 1 project list (#567): focus cards and quiet rows */
   --pfocus-media-h: 82px;
+  --pfocus-strip-h: 128px;
+  --pfocus-strip-w: 78%;
   --pfocus-badge: 24px;
   --pfocus-star-size: 11px;
   --pfocus-star-shape: polygon(
@@ -570,7 +572,7 @@
   /* Day summary (#537). --sum-sky: from the caption down to the waterline --art-horizon */
   --sum-sky: 118px;
   --sum-caps: #e0f0ff;
-  --sum-photo: 64px;
+  --sum-photo: 86px;
   --sum-photo-r: var(--r-s);
   --sum-photo-sh: 0 4px 14px rgba(12, 24, 44, 0.32), 0 0 0 1px rgba(244, 251, 255, 0.42);
   --sum-photo-dash: rgba(232, 246, 255, 0.58);
@@ -630,13 +632,17 @@
   --veil-inner-w: 2.5px;
   --veil-opacity: 0.08;
   --veil-inner-opacity: 0.12;
-  --veil-line: rgba(244, 251, 255, 0.72);
-  --veil-disc: rgba(216, 238, 255, 0.16);
-  --veil-fill-1: rgba(210, 246, 252, 0.34);
-  --veil-fill-2: rgba(152, 236, 224, 0.28);
-  --veil-fill-3: rgba(176, 214, 246, 0.14);
-  --star-halo: rgba(223, 246, 255, 0.5);
-  --star-warm: rgba(247, 206, 134, 0.8);
+  --veil-stroke: 1.25px;
+  --veil-line: rgba(244, 251, 255, 0.56);
+  --veil-outer: rgba(182, 232, 244, 0.14);
+  --veil-disc: rgba(232, 246, 255, 0.05);
+  --veil-fill-1: rgba(232, 248, 255, 0.28);
+  --veil-fill-2: rgba(156, 238, 226, 0.16);
+  --veil-fill-3: rgba(184, 216, 248, 0.07);
+  --star-halo: rgba(223, 246, 255, 0.55);
+  --star-halo-mid: rgba(156, 238, 226, 0.12);
+  --star-warm: rgba(255, 228, 196, 0.86);
+  --star-warm-mid: rgba(255, 194, 142, 0.34);
   --star-pole: rgba(244, 251, 255, 0.45);
   --star-sel-ring: rgba(255, 255, 255, 0.82);
   --chart-ring: rgba(230, 203, 153, 0.34);
@@ -674,7 +680,7 @@
   --dial-engrave: rgba(199, 173, 122, 0.44);
   --dial-track: rgba(193, 181, 138, 0.17);
   --sum-caps: #e3cda9;
-  --sum-photo: 66px;
+  --sum-photo: 76px;
   --sum-photo-r: var(--r-xs);
   --sum-photo-sh: 0 -1px 2px #050e19, 0 0 0 1px rgba(220, 185, 135, 0.33);
   --sum-photo-dash: rgba(230, 201, 152, 0.46);
