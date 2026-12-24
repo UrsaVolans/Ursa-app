@@ -11,7 +11,7 @@
 
 - **Feel on opening:** airy, calm, minimalist, harmonious.
 - **Visual direction (Wave 1, 2026-12-21):** two paired active themes switched in Settings:
-  - **Frosted Light** ("Quiet Air", default) — light northern mist glass with Window Light, Pearl Edge, and an optional per-device Cloud Shadow drift.
+  - **Frosted Light** ("Quiet Air", default) — light northern mist glass with Window Light, Pearl Edge, and slow moving light that can be switched off per device.
   - **Celestial Atlas** — opaque ink-navy chart paper, brass gold rules, serif display titles, lining numerals, and zero `backdrop-blur`.
   - Stored legacy theme values (A–D) resolve to **Frosted Light**. Daytime appearances are planned for a later wave.
 - **Unwanted:** visual noise, nested card-in-card borders ("Russian-doll" framing), sub-tasks (they hide part of the work), a complex priority system, and stressful gamified percentages or red guilt indicators.
@@ -73,7 +73,7 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 - **Multi-sphere tasks:** in by-sphere mode, shown under the primary sphere with colored dots for additional spheres.
 - **"No sphere" / "No project"** groups remain visible at the bottom even when empty so dragging into a sphere assigns it. Dragging between spheres replaces the sphere; adding a second sphere is done in the sheet.
 - **Empty spheres and projects** remain visible (muted) in groupings.
-- **Landscape (Frosted Light):** Today, Projects and Spheres open onto the same northern lake, each hung on its own waterline: twilight sky with four-point sparks, dawn, a shore, and water below it. Menu and other screens keep a calm gradient without artwork. The day summary, the projects summary and Stars open over the water. The scene stays still while the calendar slides in, and light text on it sits on smoky glass where the dawn is bright.
+- **Landscape (Frosted Light):** Today, Projects and Spheres open onto the same northern lake, each hung on its own waterline: twilight sky with four-point sparks, dawn, a shore, and water below it. Menu shows the same lake behind its tiles; other screens keep a calm gradient without artwork. The day summary, the projects summary and Stars open over the water. The scene stays still while the calendar slides in, and light text on it sits on smoky glass where the dawn is bright.
 - **The world breathes, quietly:** the landscape is built of separate layers, each with its own slow rhythm, so nothing pulls the eye away from a task:
   - **Picture** — sky, dawn, sparks and lake; never moves.
   - **Aurora** — muted sea-green and violet ribbons behind the shore, drifting slowly; no neon and no constellation figures.
@@ -87,7 +87,7 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 - A round checkbox on the left, a title, and a time. Completed tasks fade with a soft check mark and struck-through title while keeping spent time visible. Auto-carried tasks show no carry-over count.
 - **Surface:** borderless rows on the single main panel, without dividers and without nested cards.
 - **Dragging:** long press grabs the row without handle icons (only Now and Later has a grip) or dashed placeholders; the dragged row lifts above the list and glides smoothly on drop.
-- **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place (experimental layout variants remain switchable in Settings while under evaluation).
+- **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place; by a setting the first two lines are shown instead ([Task notes](design-reference.md#task-notes)).
 - **Active timer indicator and floating pill:** logged minutes appear before the row timer button; multiple tasks/habits can run in parallel, with each active row pausing or resuming independently. The [floating timer](design-reference.md#floating-timer) above the bottom bar shows the last-touched timer with Pause/Resume, Stop & save, and quick-complete (`✓`) directly on the panel (no count badges); a tap on the title goes to the task on Today, and with several timers opens the list of them. Time covered by several task timers at once counts once in the day total; the expanded total keeps every task’s full duration and adds an `N min in parallel` line. Pauses never count as parallel, and lowering a task’s minutes by hand below its recorded stretches makes them count as separate time.
 - **Task sheet:** opens by a tap on the title. Header `Cancel`, `···`, `Save`; title and note are edited in place, then time spent, date, part of day, spheres and project. Spheres and projects suggest up to three and narrow each other; the full lists open in place. `Save` applies the changes, `Cancel` drops them. Look and states: [Task sheet](design-reference.md#task-sheet).
 - **`···` menu:** `Make next step` (tasks of a project), `Repeat`, `Move to Inbox` (`Remove date` for a task of a project, which stays there), `Delete` with a confirmation. Moving to tomorrow is one tap on `Tomorrow` in the date row.
@@ -115,7 +115,8 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
   - **Frosted Light:** the horizon divides the summary. The photo, the mood, the energy and the quiet daily facts (`tasks done` / `habits`) sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.
   - **Celestial Atlas:** the photo and mood/energy sit beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
-- **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
+- **Pull-to-refresh:** a pull refreshes the list. On Today, Projects and Spheres the pull opens the summary and data refreshes by itself.
+- **Loading, no connection, failed save:** common for all screens; nothing typed is lost, codes are never shown. States and texts: [Loading, offline and failed save](design-reference.md#loading-offline-and-failed-save).
 - **Bottom bar:** flat and opaque, full column width, down to the screen edge, with a hairline on top; content dissolves into it instead of being cut. Frosted Light: icy active label with a soft glow and a milky "+"; Celestial Atlas: brass active label and "+".
 
 ## 4. Projects
@@ -187,7 +188,7 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 
 ### 6.2 Menu & Life Modules
 
-- **Menu canvas:** tiles float directly over the sky background with **no outer `[data-slot="panel"]` sheet** (avoiding surface-on-surface stacking). Active sections use crisp elevated tiles; upcoming (`soon`) placeholders use quieter recessed tiles with a thin dashed border and no shadow, styled via tokens in [design-system.md](design-system.md).
+- **Menu canvas:** tiles float directly over the sky background with **no outer `[data-slot="panel"]` sheet** (avoiding surface-on-surface stacking). Working parts are tiles; planned ones are only named, in quiet blocks under the line `Coming soon`. Geometry, look and states: [Menu](design-reference.md#menu).
 - **Header:** large light display title `Menu` matching the other main sections, plus the round Settings gear button and a reserved slot for **Global Search** (planned).
 - **Grouped module catalog:**
 
@@ -197,18 +198,20 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 | | **Inbox** | Live | Opens the Inbox sheet |
 | | **Notes** | Live | Opens all day notes grouped by date, newest first; tap to edit |
 | | **Idea or bug** | Live | Opens feedback sheet submitting directly to GitHub Issues |
-| **Mind & Time** | **Idea catcher** | Planned (`soon`) | Captures non-actionable sparks (projects, gifts, ideas, places) separately from task Inbox, with 1-tap **"Promote to Task / Project"** |
-| | **Events & Trips** | Planned (`soon`) | Unified chronological **Upcoming** feed → automatic **Past / Archive** memory folder once passed. Supports one-off items and **yearly recurring** events (one persistent card with per-year history of gifts, places, and notes). Trips add optional modular blocks: **Logistics** (flights/trains/hotels/tickets — AI/MCP-populated), **Packing & Prep** (reusable checklist templates + prep tasks that stop auto-carrying on the event day), **Places & Tips** (external map links), **Notes & Photos**, short-range weather preview, and a quiet **1-line post-trip weather memory** |
-| **Money & Stuff** | **Shopping** | Planned (`soon`) | Two lightweight tabs: **`Buy now`** (fast store-grouped checklist + Markdown list paste) and **`Wishlist`** (categorized slow wants with optional link/price/note and 1-tap **"→ Buy now"**) |
-| | **Subscriptions** | Planned (`soon`) | Recurring service payment monitor: monthly average total, list sorted by next renewal date, `Trial` badge, and gentle pre-renewal reminder surfacing on Today |
-| **Care & Calm** | **Medicine** | Planned (`soon`) | Personal health log (medications, doctor visits, symptoms, measurements) with due items surfacing on Today |
-| | **Pets** | Planned (`soon`) | Pet profiles, vet visits, vaccinations, and recurring care treatments surfacing on Today when due |
-| | **Breathing** | Planned (`soon`) | Instant 1-tap interactive calm breathing utility (e.g. 4-7-8 / box breathing), optionally ticking a linked habit |
+| **Mind & Time** | **Idea catcher** | Planned | Captures non-actionable sparks (projects, gifts, ideas, places) separately from task Inbox, with 1-tap **"Promote to Task / Project"** |
+| | **Events & Trips** | Planned | Unified chronological **Upcoming** feed → automatic **Past / Archive** memory folder once passed. Supports one-off items and **yearly recurring** events (one persistent card with per-year history of gifts, places, and notes). Trips add optional modular blocks: **Logistics** (flights/trains/hotels/tickets — AI/MCP-populated), **Packing & Prep** (reusable checklist templates + prep tasks that stop auto-carrying on the event day), **Places & Tips** (external map links), **Notes & Photos**, short-range weather preview, and a quiet **1-line post-trip weather memory** |
+| **Money & Stuff** | **Shopping** | Planned | Two lightweight tabs: **`Buy now`** (fast store-grouped checklist + Markdown list paste) and **`Wishlist`** (categorized slow wants with optional link/price/note and 1-tap **"→ Buy now"**) |
+| | **Subscriptions** | Planned | Recurring service payment monitor: monthly average total, list sorted by next renewal date, `Trial` badge, and gentle pre-renewal reminder surfacing on Today |
+| **Care & Calm** | **Medicine** | Planned | Personal health log (medications, doctor visits, symptoms, measurements) with due items surfacing on Today |
+| | **Pets** | Planned | Pet profiles, vet visits, vaccinations, and recurring care treatments surfacing on Today when due |
+| | **Breathing** | Planned | Instant 1-tap interactive calm breathing utility (e.g. 4-7-8 / box breathing), optionally ticking a linked habit |
 
 ### 6.3 Weekly Review, Settings, and Task Rating
 
 - **Weekly Review (planned):** a lightweight 3-step guided sheet tying the three horizons together — (1) triage Inbox and carried-over tasks, (2) review active projects missing a Next step, (3) glance at the upcoming week load and sphere balance/feelings.
-- **Settings sheet:** opens from the round gear in the Menu header; **Personalisation** (theme switcher **Frosted Light** / **Celestial Atlas**, per-device **Cloud shadow** toggle, task note preview preference, and **Menu items** visibility switches with `Show all` restoring hidden modules while preserving data), **Backup & restore** (JSON download, upload with 3-tile `+New / Updated / Unchanged` preview sheet), **Agents** (connected agents above the 3-step setup guide when ≥1 agent is linked, detail sheet with permissions and two-step disconnect), and a separated **Danger zone** (single erase sheet with inline `Download backup first` and typing `ERASE` to confirm).
+- **Settings sheet:** opens from the round gear in the Menu header. **Personalisation:** theme, moving light, visibility of **Menu items** (hiding keeps the data), **Task notes**. **Data & access:** [Data and backups](design-reference.md#data-and-backups) with upload preview and erasing, and [Agents](design-reference.md#agents), both as screens of their own. `Sign out` at the end. Rows, texts and states: [Settings](design-reference.md#settings).
+- **Idea or bug:** a short message to GitHub Issues, which are public; the sheet says so before sending. See [Idea or bug](design-reference.md#idea-or-bug).
+- **Sign-in and agent access:** see [Sign in and out](design-reference.md#sign-in-and-out) and [Access of an agent](design-reference.md#access-of-an-agent).
 - **Task rating (planned):** optional subjective rating shown quietly beside spent time on completed tasks only (exact scale and placement to be validated with the owner).
 
 ## 7. Text and voice
