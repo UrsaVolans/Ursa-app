@@ -5,6 +5,8 @@ import {
   milestoneProgress,
   nextMilestoneOrder,
   sortMilestones,
+  stageCaption,
+  stagePath,
 } from "./milestones";
 
 function milestone(id: string, options: Partial<Row<"milestones">> = {}): Row<"milestones"> {
@@ -64,5 +66,26 @@ describe("project milestones", () => {
     expect(milestoneCardLeft(175, 240, 350)).toBe(55);
     expect(milestoneCardLeft(345, 240, 350)).toBe(110);
     expect(milestoneCardLeft(40, 240, 180)).toBe(0);
+  });
+
+  test("path: reached, current and ahead; a finished stage is never current", () => {
+    const rows = [
+      milestone("Yarn", { order: 1, achieved: "2026-12-02" }),
+      milestone("Body", { order: 2 }),
+      milestone("Sleeves", { order: 3 }),
+    ];
+    const states = (currentStageId: string | null) =>
+      stagePath({ id: "demo-project", currentStageId }, rows).map((s) => s.state);
+    expect(states("Body")).toEqual(["reached", "current", "ahead"]);
+    expect(states("Yarn")).toEqual(["reached", "ahead", "ahead"]);
+    expect(states(null)).toEqual(["reached", "ahead", "ahead"]);
+  });
+
+  test("caption: the tapped stage, else the current one, else none", () => {
+    const rows = [milestone("Yarn", { order: 1 }), milestone("Body", { order: 2 })];
+    const path = stagePath({ id: "demo-project", currentStageId: "Body" }, rows);
+    expect(stageCaption(path)).toBe("Body · 2 of 2");
+    expect(stageCaption(path, "Yarn")).toBe("Yarn · 1 of 2");
+    expect(stageCaption(stagePath({ id: "demo-project" }, rows))).toBe("No current stage");
   });
 });

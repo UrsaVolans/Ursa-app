@@ -124,6 +124,8 @@ const projectRecord = createInsertSchema(projects, {
   deadline: dayStr,
   status: z.enum(["active", "frozen", "done", "closed", "cancelled"]).optional(),
   nextTaskId: recordId.nullable().optional(),
+  currentStageId: recordId.nullable().optional(),
+  pinnedNoteId: recordId.nullable().optional(),
   links: z.array(projectLink).optional(),
   obsidianNote: z.string().max(2048).optional(),
   order: z.number().finite().nullable().optional(),

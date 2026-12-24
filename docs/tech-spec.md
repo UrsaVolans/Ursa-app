@@ -59,14 +59,14 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | Table | Role |
 | --- | --- |
 | `spheres` | Life spheres (title, description, vision, color, icon, order, archived) |
-| `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link; many-to-many ordered sphere links |
+| `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link, the current stage and the pinned note (`current_stage_id`, `pinned_note_id`: one of each or none; a deleted record or a finished stage does not count); many-to-many ordered sphere links |
 | `milestones` | Independent project checkpoints (`reached` date or null); not linked to tasks |
 | `tasks`, `task_spheres` | Flat tasks with day part, status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
 | `time_entries` | One row per task per day (minutes); written by the Hours and Minutes fields of the task sheet and by the live floating timer, which also records its running stretches (`segments`) so parallel tasks count once in the day total |
 | `habits`, `habit_spheres` | Habits (`yesno` / `count` / `time`; `dir` `build` is "At least", `quit` is "At most" and exists for `count` and `time` only; goal, free unit, weekdays, `past_plans`, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
 | `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag (the limit of the day was exceeded) |
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
-| `project_notes` | Project note feed entries with date, text, and optional `photo_id` |
+| `project_notes` | Project note feed entries with date, text, and up to six photos (`photo_ids`; `photo_id` holds the first). Undo of a deletion restores the note with its photos |
 | `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
 | `diary` | One row per day (`id = day`); holds **Photo of the day** (`photo_id`), Today **Day state** (`mood_label`, `energy` 1–10), legacy `mood` (1–5), `fav`, and legacy standalone diary text |
 | `sphere_ratings` | Optional `0–10` personal feeling rating per sphere per day (`id = <sphere>_<day>`, #155) |

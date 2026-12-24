@@ -74,6 +74,10 @@ export const projects = ursa.table(
     deadline: day(),
     status: text().$type<ProjectStatus>().notNull().default("active"),
     nextTaskId: text().references((): AnyPgColumn => tasks.id, { onDelete: "set null" }),
+    // The one stage chosen as current, or none (#658). A finished or deleted stage does not count.
+    currentStageId: text().references((): AnyPgColumn => milestones.id, { onDelete: "set null" }),
+    // The one note shown on the Project tab, or none (#658). A deleted note does not count.
+    pinnedNoteId: text().references((): AnyPgColumn => projectNotes.id, { onDelete: "set null" }),
     links: jsonb().$type<ProjectLink[]>().notNull().default([]),
     obsidianNote: text().notNull().default(""),
     order: doublePrecision(),

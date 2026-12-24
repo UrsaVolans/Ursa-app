@@ -29,8 +29,31 @@ const FIXTURE: SnapshotFile = {
         title: "Выдуманный огород",
         status: "active",
         sphereIds: ["fx-sphere-2", "fx-sphere-1"],
+        currentStageId: "fx-stage-2",
+        pinnedNoteId: "fx-note-1",
         ...stamps,
       },
+      // The stage and the note belong to another project: the import leaves both fields empty.
+      {
+        id: "fx-project-2",
+        title: "Выдуманный шарф",
+        currentStageId: "fx-stage-2",
+        pinnedNoteId: "fx-note-1",
+        ...stamps,
+      },
+    ],
+    milestones: [
+      {
+        id: "fx-stage-1",
+        projectId: "fx-project-1",
+        title: "Грядки",
+        achieved: "2026-12-05",
+        ...stamps,
+      },
+      { id: "fx-stage-2", projectId: "fx-project-1", title: "Посев", achieved: null, ...stamps },
+    ],
+    projectNotes: [
+      { id: "fx-note-1", projectId: "fx-project-1", date: "2026-12-05", text: "Взошло", ...stamps },
     ],
     tasks: [
       {
@@ -148,6 +171,12 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
         const garden = after.data.projects?.find((p) => p.id === "fx-project-1");
         expect(garden?.title).toBe("Выдуманный огород");
         expect(garden?.sphereIds).toEqual(["fx-sphere-2", "fx-sphere-1"]);
+        // The current stage and the pinned note (#658) return with their project only.
+        expect(garden).toMatchObject({ currentStageId: "fx-stage-2", pinnedNoteId: "fx-note-1" });
+        expect(after.data.projects?.find((p) => p.id === "fx-project-2")).toMatchObject({
+          currentStageId: null,
+          pinnedNoteId: null,
+        });
         const task = after.data.tasks?.find((t) => t.id === "fx-task-1");
         expect(task?.sphereIds).toEqual(["fx-sphere-1"]);
         expect(task?.projectId).toBe("fx-project-1");
