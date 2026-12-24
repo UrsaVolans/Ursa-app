@@ -3,6 +3,7 @@
 // the tasks of the day, another tap returns them. A stage reached that day has its own last row.
 // CSS shows one of the two instruments. Arcs and folding: lib/day-summary.ts; styles: day-summary.css.
 import { type CSSProperties, type ReactNode, useId, useState } from "react";
+import { Icon } from "~/components/icons/icon";
 import { type DialPart, dialArcs, dialLegend } from "~/lib/day-summary";
 import { fmtHours } from "~/lib/format";
 
@@ -126,7 +127,7 @@ function Spheres({ parts }: { parts: DialPart[] }) {
         </li>
       ))}
       {rest ? (
-        <li data-slot="sphere-more">
+        <li data-slot="sum-more">
           <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>
             {more ? null : (
               <em aria-hidden="true">
@@ -137,7 +138,7 @@ function Spheres({ parts }: { parts: DialPart[] }) {
             )}
             <span>
               {more ? "Show fewer" : `${rest.count} more spheres`}
-              <small aria-hidden="true">{more ? "⌃" : "⌄"}</small>
+              <Icon name={more ? "chevronUp" : "chevronDown"} size={13} stroke={1.8} />
             </span>
             {more ? null : <b>{fmtHours(rest.minutes)}</b>}
           </button>

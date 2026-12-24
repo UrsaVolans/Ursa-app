@@ -24,7 +24,9 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/theme-d.css` | Shared sky, panel, dock, and surface layout rules consumed by both Wave 1 themes |
 | `src/styles/parts.css` | Fills, frames, shadows and movement of the shared parts: buttons, card, field, segmented control, chip, stepper, switch, sheet, small menu, toast, notice. Sits in the `components` layer, so a class passed to a part wins |
 | `src/styles/app.css` | Tailwind `@theme` mappings and shared rules (`body`, fields, buttons) |
-| `src/styles/motion.css`, `sky-art.css`, `today-skin.css`, `day-summary.css`, `projects-skin.css`, `spheres-skin.css` | Shared micro-interactions, per-screen sky artwork behind the panel, and Wave 1 visual layers for Today, Projects, and Spheres |
+| `src/styles/main-screens.css` | Frame of Today, Projects and Spheres: header over the picture, panel with the handle, list that scrolls inside it, place of the summary; header and grouping row of Today |
+| `src/styles/day-summary.css`, `projects-list.css`, `projects-dash.css`, `spheres-skin.css` | Contents of the main screens: the day summary, the list and the summary of Projects, the list and the summary of Spheres |
+| `src/styles/motion.css`, `sky-art.css`, `projects-skin.css` | Shared micro-interactions, the picture behind the screens, themes of the project screen |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
@@ -135,7 +137,7 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | halo 22 / 14 / 10 px | glowing sphere/habit orb; color comes from data via `--glow-c` |
 | — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
 | — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
-| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-inset`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2, inset 2 px; 0.38 s / 0.42 s | day strip active underline and pulse |
+| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip, marks of the calendar |
 | — | `--task-ring`, `--meta-dot` | ring 22 px; sphere dot 8 px | task row geometry |
 | — | `--sw-*` | 46 × 26, knob 20, inset 3, shift 20 px | switch |
 | — | `--hm-w`, `--sphere-chip-dot` | 52 px; 10 px | hour/minute fields, sphere chip dot |
@@ -161,7 +163,8 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 
 - `platform/src/components/shell/sky-art.tsx` (`src/styles/sky-art.css`) renders per-screen artwork from `platform/public/art/` behind the panel:
   - Frosted Light: a still picture per screen (`frosted-landscape.webp`, `frosted-lake-projects.webp`, `frosted-lake-spheres.webp`) and shore masks (`frosted-treeline.svg`, `frosted-shore.svg`). Aurora, plants and lights are never painted into a picture: they are canvases in `sky-life.tsx`, with the motion maths in `src/lib/sky-scene.ts` and colors in the `--life-*` tokens.
-  - Celestial Atlas: `atlas-astrolabe.svg`, `atlas-bear.svg`, `atlas-stars.svg`, `atlas-swift.svg`.
+  - Celestial Atlas: a night sky per screen with an engraved figure (`atlas-today-*.webp`, `atlas-projects-*.webp`, `atlas-spheres-sky.webp`).
+- **Plates of projects without a photo:** `plate-frosted-1.svg` … `-4` and `plate-atlas-1.svg` … `-4`, chosen by `src/lib/project-plate.ts`.
 - All pieces of a screen are placed from its waterline (`--art-horizon`, `--art-projects-horizon`, `--art-spheres-horizon`) in `--art-unit`, 1/390 of the column.
 - **Motion budget of living layers:** aurora about 12 frames per second at a third of the resolution, lights about 20, plants redrawn only while they move; full frame rate only while the nearest stem settles.
 
@@ -179,7 +182,7 @@ Exact values are defined once in `platform/src/styles/tokens.css` (and checked b
 Rows, cards and tiles of every screen are drawn in [design-reference.md](design-reference.md). In code:
 
 - **Tasks, notes, habits, spheres:** borderless rows on the panel separated by hairline dividers, never a framed card per row.
-- **Icons of spheres:** `--glow-*` halo in Frosted Light, engraved relief seal in Celestial Atlas.
+- **Icons of spheres:** a soft circle of light in Frosted Light, an engraved seal in Celestial Atlas (`--sph-icon-*`). Colors of spheres are deep: a glyph on the glass or on a seal takes a lighter tint, `color-mix(in srgb, <color> 55%, var(--ink))`.
 - **Menu tiles:** lie directly over the sky, without an outer panel.
 
 ## Components

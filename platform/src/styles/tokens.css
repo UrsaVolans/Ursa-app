@@ -260,6 +260,7 @@
   --app-pad-bottom: 104px;
   --dock-h: 64px;
   --dock-btn: 42px;
+  --fs-dock: 14px;
   --dock-fade-h: 32px;
   --enter-shift: 4px;
 
@@ -1490,6 +1491,7 @@
     --fs-today: 36px;
     --fs-projects: 32px;
     --fs-spheres: 30px;
+    --fs-dock: 13px;
     --feel-stop: 23px;
     --fs-feel-stop: 11.5px;
     --sum-x: 4.5%;
@@ -1500,9 +1502,15 @@
     --sum-main-w: 65%;
     --sum-quiet-fs: 16.5px;
     --sum-total-fs: 20px;
+    --pd-col: 118px;
+    --pd-gap: 10px;
+    --gauge-w: 88px;
+    --gauge-h: 88px;
   }
   [data-skin="atlas"] {
     --sum-photo: 60px;
+    --gauge-w: 134px;
+    --gauge-h: 76px;
     --sum-main-w: 100%;
     --sum-quiet-fs: 16px;
     --sum-row-fs: 14px;
@@ -1536,7 +1544,7 @@
     --sum-quiet-fs: 15.5px;
     --sum-energy-fs: 12.5px;
     --sum-energy-gap: 3px;
-    --sum-main-y: 74px;
+    --sum-main-y: 84px;
     --sum-total-fs: 18px;
     --sum-light-m: 4px 0;
     --sum-row-h: 21px;
@@ -1582,6 +1590,8 @@
   :root {
     --projects-top: 92px;
     --spheres-top: 76px;
+    --art-projects-horizon: 100px;
+    --art-spheres-horizon: 91px;
     --spheres-grip: 36px;
     --sph-dash-pad: 2px 5.2% 6px;
     --stars-min: 150px;

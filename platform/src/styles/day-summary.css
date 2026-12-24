@@ -248,7 +248,7 @@ button[data-slot="sum-total"]::after {
 [data-slot="sum-parallel"] {
   font-size: var(--sum-more-fs);
 }
-[data-slot="sphere-more"] > button {
+[data-slot="sum-more"] > button {
   position: relative;
   display: flex;
   align-items: center;
@@ -261,26 +261,27 @@ button[data-slot="sum-total"]::after {
   color: var(--sum-more);
 }
 /* The row is low: the touch area reaches past it */
-[data-slot="sphere-more"] > button::after {
+[data-slot="sum-more"] > button::after {
   content: "";
   position: absolute;
   inset: calc(-1 * var(--sp-4)) 0;
 }
-[data-slot="sphere-more"] small {
-  margin-left: var(--sp-3);
-  font-size: var(--fs-small);
+[data-slot="sum-more"] svg {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  vertical-align: middle;
   color: var(--sum-more-sign);
 }
-[data-slot="sphere-more"] b {
+[data-slot="sum-more"] b {
   font-size: var(--sum-more-value-fs);
   color: var(--sum-more-value);
 }
-[data-slot="sphere-more"] em {
+[data-slot="sum-more"] em {
   display: inline-flex;
   flex: none;
   gap: var(--sum-light-gap);
 }
-[data-slot="sphere-more"] em i {
+[data-slot="sum-more"] em i {
   width: var(--sum-mark-s);
   height: var(--sum-mark-s);
 }

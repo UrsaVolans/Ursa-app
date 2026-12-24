@@ -195,6 +195,7 @@
   line-height: 1.43;
   letter-spacing: 0.17em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--accent);
   opacity: 0.94;
 }
