@@ -107,7 +107,7 @@ The panel (the sheet with the list) starts at a **different height on each scree
 
 ## Other screens and sheets
 
-The main screens, the project screen, the common controls, the task sheet, Inbox, Quick add, the floating timer, the calendar, notes, the photo of the day and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
+The main screens, the project screen, the common controls, the task sheet, Inbox, Quick add, the floating timer, the calendar, notes, the photo of the day, all habits, the habit form and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
 
 **How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they take the place of the radii and typefaces in the tables that follow.
 
@@ -123,15 +123,6 @@ The main screens, the project screen, the common controls, the task sheet, Inbox
 | Large numbers | Manrope, lining figures | Baskerville, lining figures |
 | Divider between rows | 1 px, fades at both ends | 1 px, full width |
 | List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
-
-**Habits**
-
-| Element | Geometry |
-| --- | --- |
-| All habits header | round buttons 44; title and the `Part of day / Spheres` switch in one 44 px line, switch text 13, thumb r 10 |
-| Habit in the list | 62 tall; icon tile 38, r 12, glyph 20; 12 to the text; name 15, plan 12; seven week dots 6, gap 3; chevron 20. A habit can be dragged to another part of the day. Editing opens straight from the row (owner, 23 Dec) |
-| Empty state | icon tile 72, r 22, glyph 34; title 22; text 15/20; button 44 tall; example chips 44 tall |
-| Habit form | tracking `Yes / no · Count · Time`, `At least / At most` for the last two; icon button 52, r 15; name field 52 tall, text 17, r 14; segmented control 50 tall; day circles 42 × 44; sphere chips 44 tall, gap 6; label 13 w600, 8 above its control; 20 between groups |
 
 **Project sheets, archive, year rollover**
 
@@ -1228,6 +1219,116 @@ A sheet with the one photo of the selected day, opened from the photo or `+ Phot
 - `Choose photo` and `Replace photo` open the photo picker of the phone. After the choice the sheet shows the new photo and a toast says `Photo saved`.
 - `Remove` closes the sheet; toast `Photo removed` with `Undo`, which brings the same photo back.
 - The outline of the photo is that of the photo in the summary, see [Edges and shadows of parts](#edges-and-shadows-of-parts). On phones up to 345 px wide the texts of the two buttons stay in one line.
+
+### All habits
+
+The list of every habit, opened from Menu: to find one, to set the order for Today, to edit, archive and restore. Habits are marked on Today and on the [habit page](#habit-page), not here. The layout is approved; the theme mockups do not draw this screen, so its look is (proposed).
+
+**Structure, top to bottom:** Back and `+` · title and the switch `Part of day / Spheres` in one line · panel with the groups, a hint and `Archive` · bottom bar with `Menu` active (proposed).
+
+| Element | Geometry |
+| --- | --- |
+| Back, `+` | circles 44 × 44, y 6, x 14 and x 332; sign 20 |
+| Title | x 20, 27/31, in a line 44 tall at y 62 |
+| Switch | common segmented control 40 tall, right edge at x 370; parts as wide as their text, padding 10 |
+| Panel | top 116; the list starts 20 below it |
+| Heading of a group | as a heading on [Today](#today): 11/16 caps, 18 above, 4 below; in `Spheres` with the dot of the sphere |
+| Row | at least 62 tall, 1 px rule between the rows of a group |
+| Icon | tile 38 × 38, r F 15 · A 7, glyph 20, stroke 1.9 |
+| Name, plan | x 70; 15/20 and 12/16, 3 between them; a long text takes more lines and the row grows |
+| Week | seven dots 6, gap 3, right edge at x 334; states as on Today, ring of today 1 px |
+| `···` | touch area 44 × 44, three dots 20 wide, right edge at x 370; takes the place of the chevron (proposed) |
+| Hint | 12/16, caption color, 14 below the last row |
+| `Archive` | row 44 tall under a rule, 22 below the hint; text 15, chevron 16 at the right |
+
+**Labels**
+
+| Place | Text |
+| --- | --- |
+| Plan | days, then the goal: `Every day`, `Mon, Wed, Fri`, `Weekdays · 15 min`, `Every day · 6 glasses`, `Every day · At most 2 cups` |
+| Habit of several spheres | under each of them, with the others in the plan: `Every day · Also in Family`; with three or more `Also in Family, Home` (proposed) |
+| Hint | `Order here is the order in Today. Hold a habit to move it.`; in `Spheres` `Order in Today is set in Part of day.` |
+| Archive | `Archive · 2`; in a row `Ended 5 Dec`, `Ended 14 Oct · At most 2 cups` |
+| Habits without a sphere | a group `No sphere` at the end (proposed) |
+
+**Taps and behavior**
+
+| Action | Result |
+| --- | --- |
+| Row | the habit page |
+| `···` | small menu: `Edit habit` opens the [habit form](#habit-form) over the list (owner, 23 Dec), `Archive` with `Keeps history`, `Delete` with a confirmation, as on the habit page |
+| Hold a row in `Part of day` | the row rises on a panel of a toast and follows the finger, 2 % larger; its place stays open under a dashed frame. It can also be moved to another part of the day, which changes the part of the habit (proposed) |
+| Switch | regroups the list; the choice is kept on the device |
+| `Archive` | opens and closes the list of ended habits; closed on every opening |
+| `Restore` | the habit returns to its part of the day with all its marks (proposed: at the end of the part); toast `Habit restored` (proposed) |
+| `+` | a new habit |
+
+- Groups follow the order of Today: `Morning`, `Day`, `Evening`, `Any time`; spheres follow the order of the Spheres screen. An empty group is hidden.
+- Rows of the archive have the icon and the text at 60 %; `Restore` is a secondary button 36 tall, padding 12, in full strength. There are no dots and no `···`.
+
+**Empty state.** In the middle of the panel, 96 below its top and without the switch: icon tile 72, r F 22 · A 14, glyph 34 · `No habits yet` 22/28, 18 below · `Small things you want to come back to. They appear in Today with a week of dots.` 15/20 · primary button `New habit` 44 tall, 20 below · three chips 40 tall: `Morning walk`, `Water`, `Read 20 min`. A chip opens the form already filled in with the name, the icon and the tracking.
+
+**Look** (proposed). Background, panel and fades are those of the [calendar](#calendar). The tile is filled with the habit color: F 24 % on the glass, A 16 % on `#1c2e40`, pressed in, with an engraved frame. The habit color is lightened as on the habit page. Names are Manrope w400 in both themes.
+
+**Motion.** A row rises in 120 ms, the others make room in 180 ms (proposed); the archive opens in 180 ms (proposed). With Reduce Motion rows change places at once.
+
+**Phones.** On phones up to 345 px wide the padding of the switch is 8; names and plans wrap.
+
+### Habit form
+
+A sheet for a new habit and for an existing one, opened by `+` and by `Edit habit`. Five questions: name and icon, how to mark, on which days, when, for which sphere. There is no type for giving something up: the wanted behavior becomes the name.
+
+**Structure, top to bottom:** handle · `Cancel`, title, `Save` · icon and name · `Track` with the goal · `Days` · `Part of day` · `Spheres` · `Project` · `In Today`.
+
+**Geometry.** Counted from the top of the sheet.
+
+| Element | Geometry |
+| --- | --- |
+| Header | as in the [task sheet](#task-sheet), without `···` (proposed) |
+| Icon button | 52 × 52, x 20, y 92, r F 15 · A 7, glyph 24 |
+| Name | field 288 × 52, 10 to the right of the icon, text 17, padding 14 |
+| Label of a group | 13/17.5 w500, 18 above, 8 below |
+| `Track`, `Part of day` | segmented controls 350 × 40, three and four equal parts |
+| Goal | 10 below `Track`, 44 tall: `At least / At most` 139 wide, number 74 wide in the middle of its field, then the unit field or `min a day` 15; gap 8 |
+| Explanation | 13/17.5, caption color, 8 below its control |
+| Days | seven circles 42, spread over the width; letters 14, chosen w600 |
+| Spheres | chips 34 tall, gap 8; `All 7 ›` on the right of the label, as in the task sheet (proposed) |
+| `Project` | row 48 tall under a rule, 14 below the chips; text 15, value on the right |
+| `In Today` | card of the theme, padding 2 × 12, with the row of the habit as on Today |
+
+**Icon and color.** The icon button opens a card under the name, 10 below it, padding 10; another tap closes it.
+
+| Element | Geometry |
+| --- | --- |
+| Icons | twelve, six in a row, 44 tall, gap 4, glyph 24; the chosen one in the habit color on the same color at 22 % |
+| `All icons ›` | row 40 tall, 14, accent color; opens the full set by groups in place (proposed) |
+| Colors | the ten colors of the palette in one row: circle 24, touch area 33 × 44; the chosen one with a ring 2, 2.5 outside (proposed; the layout has six) |
+
+**Labels**
+
+| Place | Text |
+| --- | --- |
+| Title | `New habit`; an existing one `Habit` |
+| Name | placeholder `Habit name` |
+| `Track` | `Yes / no`, `Count`, `Time` |
+| Under `Yes / no` | `Mark it when it is done. For something to avoid, name what you want instead: “Phone-free breakfast”.` |
+| Goal | `At least`, `At most`; placeholder of the unit `glasses, km, pages`; for time `min a day` |
+| Under `Days` | `Every day`, `Weekdays`, `3 days a week` |
+| `Project` | `None ›` or the name of the project |
+
+**Behavior**
+
+- A new habit starts with the leaf icon, `Yes / no`, every day and `Any time`. Switching to `Count` suggests 3, to `Time` 20 minutes. From a sphere or a project that sphere or project is already chosen.
+- The goal is for one day; the number and the unit are free. `At most` is for a limit. The step of `−` and `+` on Today is always 1, another amount is entered by a tap on the value.
+- One day always stays chosen. Several spheres can be chosen, one project or none; a tap on `Project` opens the list in place (proposed).
+- `In Today` follows every change at once and cannot be tapped. A new habit has empty dots (proposed).
+- `Save` cannot be used while the name or, for `Count` and `Time`, the number is empty (the number: proposed). `Cancel` drops the changes.
+- A changed goal and changed days count from today on; past days keep what they had (proposed).
+- Every habit counts toward the balance of its spheres; the form has no switch for it. Archiving and deleting are in `···` of the list and of the habit page.
+
+**Look.** Sheet, fields, controls, chips and cards as in [Bottom sheet and controls](#bottom-sheet-and-controls). Chosen days are filled with the habit color, letter `#182638`; the others look as a chip. **Motion.** The goal row and the icon card open as the time fields of the task sheet; a new color crossfades in 180 ms (proposed). With Reduce Motion everything changes at once.
+
+**Phones.** The whole form fits on 390 × 844 while the icon card is closed; otherwise it scrolls under the header. On phones up to 345 px wide the day circles are 38 and the unit moves to its own line.
 
 ### Habit page
 
