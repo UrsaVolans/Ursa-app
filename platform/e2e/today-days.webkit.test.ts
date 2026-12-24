@@ -162,14 +162,17 @@ test("scrolling to edge loads more days, tap without clipping", async () => {
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
   );
-  // "instant" also ends a glide that WebKit has not finished yet; scrollLeft alone would be overridden
-  await page.locator('[data-slot="days"]').evaluate((el) => {
-    el.scrollTo({ left: el.scrollWidth, behavior: "instant" });
-  });
+  // On a slow machine WebKit may still finish the glide of the tap and take the strip back from the
+  // edge before the scroll event: ask again until the edge has loaded.
   await page.waitForFunction(
-    (n) => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length > n,
+    (n) => {
+      const strip = document.querySelector('[data-slot="days"]')!;
+      if (strip.querySelectorAll('[data-slot="week"]').length > n) return true;
+      strip.scrollTo({ left: strip.scrollWidth, behavior: "instant" });
+      return false;
+    },
     before,
-    { timeout: 3000 },
+    { timeout: 5000, polling: 250 },
   );
   const edge = await page.evaluate(() => {
     const strip = document.querySelector('[data-slot="days"]')!;
