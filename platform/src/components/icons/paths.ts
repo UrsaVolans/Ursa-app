@@ -27,6 +27,27 @@ export const SPHERE_ICONS = {
     '<path d="M15 4.5 19.5 9 11 17.5 6.5 13z"/><path d="M6.5 13c-2 0-3 1.5-3 3.2 0 1.5-.5 2.6-1 3.3 2.7.2 6.2-.4 7.5-3"/>',
 } as const;
 
+/** The ten pictograms of the spheres (#553): their own keys, so icons of projects keep their drawings. */
+export const SPHERE_PICTOGRAMS = {
+  pulse: '<path d="M3 12h4l2.2-5.5 4.2 11 2.4-5.5H21"/>',
+  house:
+    '<path d="M3.5 11.2 12 4.5l8.5 6.7"/><path d="M6 9.5V19.5h12V9.5"/><path d="M10 19.5v-5h4v5"/>',
+  family:
+    '<circle cx="8.5" cy="7.5" r="2.5"/><path d="M4 18.5c0-2.8 2-4.8 4.5-4.8s4.5 2 4.5 4.8"/><circle cx="16.5" cy="10.2" r="2"/><path d="M13.5 18.5c.2-2.1 1.4-3.5 3-3.5s3 1.4 3 3.5"/>',
+  fourRays:
+    '<path d="M12 3.5c.6 4.8 3.7 7.9 8.5 8.5-4.8.6-7.9 3.7-8.5 8.5-.6-4.8-3.7-7.9-8.5-8.5 4.8-.6 7.9-3.7 8.5-8.5Z"/>',
+  seedling:
+    '<path d="M12 20V10"/><path d="M12 13.5c0-4 2.8-7 7-7 0 4.2-3 7-7 7Z"/><path d="M12 11c0-3.2-2.2-5.5-5.5-5.5 0 3.3 2.3 5.5 5.5 5.5Z"/><path d="M8.5 20h7"/>',
+  briefcase:
+    '<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2"/><path d="M3.5 13h17"/>',
+  crescent: '<path d="M18.8 14.8A7.5 7.5 0 0 1 9.2 5.2a7.5 7.5 0 1 0 9.6 9.6Z"/>',
+  coins:
+    '<ellipse cx="12" cy="6.8" rx="6.5" ry="2.6"/><path d="M5.5 6.8v10.4c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6V6.8"/><path d="M5.5 12c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6"/>',
+  rings: '<circle cx="9.2" cy="12" r="5"/><circle cx="14.8" cy="12" r="5"/>',
+  paperPlane:
+    '<path d="M3.5 11.4 20.5 4.5l-5.2 15.5-3.4-6-8.4-2.6Z"/><path d="M11.9 14 20.5 4.5"/>',
+} as const;
+
 /** Project icons. */
 export const PROJECT_ICONS = {
   bed: '<path d="M3 18v-8m0 4h18v4m0-4v-1.5a2.5 2.5 0 0 0-2.5-2.5H11v4"/><circle cx="7" cy="11.5" r="1.5"/>',
@@ -156,9 +177,10 @@ export const SPINNER_ICON =
   '<line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(0 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(45 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(90 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(135 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(180 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(225 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(270 12 12)"/><line x1="12" y1="3" x2="12" y2="7.5" transform="rotate(315 12 12)"/>';
 
 export type SphereIconName = keyof typeof SPHERE_ICONS;
+export type SpherePictogramName = keyof typeof SPHERE_PICTOGRAMS;
 export type ProjectIconName = keyof typeof PROJECT_ICONS;
 /** Sphere or project icon key stored in the record `icon` field. */
-export type PickIconName = SphereIconName | ProjectIconName | LucideIconName;
+export type PickIconName = SphereIconName | SpherePictogramName | ProjectIconName | LucideIconName;
 export type UiIconName = keyof typeof UI_ICONS;
 
 /** Prototype icon groups — kept verbatim and verified by test. */

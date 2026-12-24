@@ -1,368 +1,315 @@
-// P5.2.1 (#218): mouse click opens sphere screen (#5), long press + drag reorders.
-// Sphere screen (#5): header, ‹ › to adjacent spheres, edit in "…", vision, activity, projects by year.
+// Spheres: the screen of a sphere, the menu with its moves and removal with "Undo", the form,
+// Activity and the first run. All records are fictitious and removed afterwards.
 // Run: bun run test:e2e (e2e/run.ts starts the app on the test database).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import postgres from "postgres";
 import { type Browser, type Page, webkit } from "playwright";
-import { addDays, diffDays, today, weekStart } from "../src/lib/dates";
+import { addDays, today, weekday, weekStart } from "../src/lib/dates";
+import { dayTitle } from "../src/lib/format";
 import { currentYear } from "../src/lib/projects";
-import { activityRange, activityText } from "../src/lib/sphere-activity";
+import { nextSphereColor } from "../src/lib/spheres";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
+const [A, B, C] = ["e2e-sph-a", "e2e-sph-b", "e2e-sph-c"];
+const NAMES = {
+  [A]: "Fictitious sphere A e2e",
+  [B]: "Fictitious sphere B e2e",
+  [C]: "Fictitious sphere C e2e",
+};
 const VISION = "Fictitious sphere vision e2e";
-const SPHERE_ACTIVITY_TITLE = "Fictitious sphere activity e2e";
-const TASK_DONE = "Fictitious activity task e2e";
-const TASK_20MIN = "Fictitious activity minutes e2e";
-const TASK_10MIN = "Fictitious activity ten minutes e2e";
-const SPHERE_A_TITLE = "Fictitious sphere A e2e";
-const SPHERE_B_TITLE = "Fictitious sphere B e2e";
-const BOTH = "Fictitious two-sphere project e2e";
 const OLD = "Fictitious prior-year project e2e";
-const FROM_PLUS = "Fictitious project from plus e2e";
+const NEXT = "Fictitious next-year project e2e";
+const CREATED = "Fictitious project from the sphere e2e";
+const OWN = "Fictitious own area e2e";
+const NEW_SPHERE = "Fictitious new sphere e2e";
+const TASKS = ["e2e-sph-done", "e2e-sph-20", "e2e-sph-10", "e2e-sph-today"];
+const cy = currentYear();
 
 let browser: Browser;
 let page: Page;
+let db: postgres.Sql;
+/** Spheres that were live before this file, and the first-run answer */
+let seeded: string[] = [];
+let setup = false;
+
+const setSetup = (value: boolean) => db`insert into ursa.settings (id, spheres_setup)
+  values ('main', ${value}) on conflict (id) do update set spheres_setup = ${value}`;
 
 beforeAll(async () => {
+  db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+  seeded = (await db`select id from ursa.spheres where deleted_at is null`).map((r) => r.id);
+  setup = !!(await db`select spheres_setup from ursa.settings where id = 'main'`)[0]?.spheres_setup;
+  await db`insert into ursa.spheres (id, title, color, icon, "order")
+    values (${A}, ${NAMES[A]!}, '#2FB8A6', 'leaf', 90),
+           (${B}, ${NAMES[B]!}, '#8B6CF0', 'star', 91),
+           (${C}, ${NAMES[C]!}, '#4CC38A', 'star', 92)`;
+  await db`insert into ursa.projects (id, title, year, status, "order")
+    values ('e2e-sph-old', ${OLD}, ${cy - 1}, 'active', 990),
+           ('e2e-sph-next', ${NEXT}, ${cy + 1}, 'active', 991)`;
+  await db`insert into ursa.project_spheres (project_id, sphere_id, position)
+    values ('e2e-sph-old', ${A}, 0), ('e2e-sph-next', ${A}, 0)`;
+
   browser = await webkit.launch();
   page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await signIn(page);
 });
 
 afterAll(async () => {
+  await page?.goto(BASE + "/menu").catch(() => {});
   await browser?.close();
+  const mine = db`select id from ursa.spheres
+    where id in ${db([A!, B!, C!])} or title in ${db([NEW_SPHERE, OWN])} or id not in ${db(seeded)}`;
+  await db`delete from ursa.time_entries where task_id in ${db(TASKS)}`;
+  await db`delete from ursa.task_spheres where task_id in ${db(TASKS)}`;
+  await db`delete from ursa.tasks where id in ${db(TASKS)}`;
+  await db`delete from ursa.project_spheres where sphere_id in (${mine})`;
+  await db`delete from ursa.projects
+    where id in ('e2e-sph-old', 'e2e-sph-next') or title = ${CREATED}`;
+  // First run creates spheres with the titles of the classic areas: everything new goes
+  await db`delete from ursa.spheres where id not in ${db(seeded)}`;
+  await db`update ursa.spheres set deleted_at = null where id in ${db(seeded)}`;
+  await setSetup(setup);
+  await db.end();
 });
 
-async function loginAndOpenSpheres() {
-  await signIn(page);
-  await page.goto(BASE + "/spheres");
+async function open(path: string) {
+  await page.goto(BASE + path);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.spheres.title, exact: true }).waitFor();
-  await page.locator("[data-sphere-card]").first().waitFor();
 }
-
-test("mouse click on sphere card opens its screen, edit in …", async () => {
-  await loginAndOpenSpheres();
-
-  // Explicitly mouse: short click, without long press
-  const card = page
-    .locator("[data-sphere-card]")
-    .filter({ hasText: copy.seed.spheres.career })
-    .first();
-  const box = await card.boundingBox();
-  expect(box).toBeTruthy();
-  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-
-  // Sphere screen (#5): title, muted "included" text, glowing icon
-  await page.waitForURL(/\/spheres\/[^/]+$/);
-  const screen = page.locator("[data-sphere-screen]");
-  await screen
-    .getByRole("heading", { level: 1, name: copy.seed.spheres.career, exact: true })
-    .waitFor();
-  expect(await screen.locator('[data-slot="sphinc"]').textContent()).toBe(
-    copy.seed.spheres.careerIncludes,
-  );
-  expect(await screen.locator('[data-slot="glow"]').count()).toBe(1);
-
-  // More menu opens the sphere edit sheet with this sphere's title
-  await screen.getByRole("button", { name: copy.spheres.screen.settingsButton }).click();
-  await page
-    .getByRole("heading", { level: 3, name: copy.spheres.sheet.title, exact: true })
-    .waitFor();
-  expect(await page.locator(`input[value="${copy.seed.spheres.career}"]`).count()).toBe(1);
-  await page.getByRole("button", { name: copy.common.close }).click();
-  await page
-    .getByRole("heading", { level: 3, name: copy.spheres.sheet.title, exact: true })
-    .waitFor({
-      state: "hidden",
-    });
-
-  // Back link — back to list
-  await screen.getByRole("link", { name: copy.spheres.back }).click();
-  await page.waitForURL(BASE + "/spheres");
-  await page.getByRole("heading", { level: 1, name: copy.spheres.title, exact: true }).waitFor();
-}, 45_000);
-
-test("row menu Move down reorders spheres and persists (study 166 B, #593)", async () => {
-  await loginAndOpenSpheres();
-
-  const titlesBefore = await page.locator("[data-sphere-card] b").allTextContents();
-  expect(titlesBefore.length).toBeGreaterThanOrEqual(2);
-  expect(titlesBefore[0]).toBe(copy.seed.spheres.family);
-  expect(titlesBefore[1]).toBe(copy.seed.spheres.partner);
-
-  await page
-    .getByRole("button", { name: copy.spheres.list.actionsButton(copy.seed.spheres.family) })
+const openList = async () => {
+  await open("/spheres");
+  await page.locator("[data-sphere-card]").first().waitFor();
+};
+const titles = () => page.locator("[data-sphere-card] b").allTextContents();
+const card = (title: string) => page.locator("[data-sphere-card]").filter({ hasText: title });
+const screen = () => page.locator('[data-sec-page="sphere"]');
+const heading = (name: string) => screen().getByRole("heading", { level: 1, name, exact: true });
+const menuOf = async (title: string) => {
+  await card(title)
+    .getByRole("button", { name: copy.spheres.list.actionsButton(title) })
     .click();
-  await page.getByRole("menuitem", { name: copy.spheres.list.moveDown, exact: true }).click();
-
-  // Order in DOM after menu reorder and optimistic save
-  await page.waitForFunction(
-    ({ partner, family }) => {
-      const titles = [...document.querySelectorAll("[data-sphere-card] b")].map(
-        (el) => el.textContent,
-      );
-      return titles[0] === partner && titles[1] === family;
-    },
-    { partner: copy.seed.spheres.partner, family: copy.seed.spheres.family },
-    { timeout: 8000 },
-  );
-
-  // Queued save across all spheres must reach server before reload
+  await page.getByRole("dialog", { name: title }).waitFor();
+};
+const item = (name: string) => page.getByRole("button", { name, exact: true });
+const saved = async () => {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(1500);
-  await page.reload();
-  await page.waitForLoadState("networkidle");
-  await page.locator("[data-sphere-card]").first().waitFor();
+};
 
-  const titlesAfter = await page.locator("[data-sphere-card] b").allTextContents();
-  expect(titlesAfter[0]).toBe(copy.seed.spheres.partner);
-  expect(titlesAfter[1]).toBe(copy.seed.spheres.family);
-}, 60_000);
-
-test("‹ › on sphere screen step through spheres in order, Back returns straight to list", async () => {
-  await loginAndOpenSpheres();
-  const titles = await page.locator("[data-sphere-card] b").allTextContents();
-  expect(titles.length).toBeGreaterThanOrEqual(3);
-
-  const screen = page.locator("[data-sphere-screen]");
-  const title = () => screen.getByRole("heading", { level: 1 });
-  await page.locator("[data-sphere-card]").nth(1).locator("button").first().click();
-  await page.waitForURL(/\/spheres\/[^/]+$/);
-  await screen.getByRole("heading", { level: 1, name: titles[1], exact: true }).waitFor();
-
-  await screen.getByRole("button", { name: copy.spheres.screen.nextSpherePattern }).click();
-  await screen.getByRole("heading", { level: 1, name: titles[2], exact: true }).waitFor();
-  await screen.getByRole("button", { name: copy.spheres.screen.prevSpherePattern }).click();
-  await screen.getByRole("heading", { level: 1, name: titles[1], exact: true }).waitFor();
-  await screen.getByRole("button", { name: copy.spheres.screen.prevSpherePattern }).click();
-  await screen.getByRole("heading", { level: 1, name: titles[0], exact: true }).waitFor();
-  expect(await title().textContent()).toBe(titles[0]);
-  // First sphere has no "‹": button hidden (its space stays reserved)
-  expect(
-    await screen.getByRole("button", { name: copy.spheres.screen.prevSpherePattern }).count(),
-  ).toBe(0);
-
-  // Stepping does not stack history: back returns straight to list
-  await screen.getByRole("link", { name: copy.spheres.back }).click();
+test("a card opens the sphere screen; its menu has no moves; Back returns to the list", async () => {
+  await openList();
+  await card(NAMES[A]!).locator('[data-slot="sphere-open"]').click();
+  await heading(NAMES[A]!).waitFor();
+  await item(copy.spheres.screen.more).click();
+  const menu = page.getByRole("dialog", { name: NAMES[A]! });
+  await menu.waitFor();
+  expect(await menu.getByRole("button", { name: copy.spheres.list.moveUp }).count()).toBe(0);
+  expect(await menu.getByRole("button", { name: copy.spheres.list.remove }).count()).toBe(1);
+  await menu.getByRole("button", { name: copy.common.close }).click();
+  await menu.waitFor({ state: "detached" });
+  await item(copy.spheres.back).click();
   await page.waitForURL(BASE + "/spheres");
-  await page.locator("[data-sphere-card]").first().waitFor();
 }, 45_000);
 
-test("sphere vision: Add vision → sheet → text on screen", async () => {
-  await loginAndOpenSpheres();
-  await page
-    .locator("[data-sphere-card]")
-    .filter({ hasText: copy.seed.spheres.finance })
-    .locator("button")
-    .first()
-    .click();
-  await page.waitForURL(/\/spheres\/[^/]+$/);
-  const screen = page.locator("[data-sphere-screen]");
-  await screen
-    .getByRole("heading", { level: 1, name: copy.seed.spheres.finance, exact: true })
-    .waitFor();
-
-  await screen.getByRole("button", { name: copy.spheres.screen.addVision }).click();
-  await page
-    .getByRole("heading", { level: 3, name: copy.spheres.sheet.title, exact: true })
-    .waitFor();
-  const vision = page.getByLabel(copy.spheres.sheet.visionLabel, { exact: true });
-  await vision.fill(VISION);
-  expect(
-    await vision.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-  ).toBeGreaterThanOrEqual(16);
-  const saveDone = page.waitForResponse(
-    (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
-  );
-  await page.getByRole("button", { name: copy.forms.save, exact: true }).click();
-  await page
-    .getByRole("heading", { level: 3, name: copy.spheres.sheet.title, exact: true })
-    .waitFor({
-      state: "hidden",
-    });
-  await screen.locator('[data-slot="pjvision"]').getByText(VISION, { exact: true }).waitFor();
-  expect(await screen.getByRole("button", { name: copy.spheres.screen.addVision }).count()).toBe(0);
-
-  // Wait for the save to reach the server so reload does not abort the request
-  await saveDone;
-  await page.waitForLoadState("networkidle");
-
-  // Persists after reload
-  await page.reload();
-  await page.waitForLoadState("networkidle");
-  await screen.locator('[data-slot="pjvision"]').getByText(VISION, { exact: true }).waitFor();
-}, 45_000);
-
-test("sphere activity: day with task and day with 15+ min are active, 10 min without task is not", async () => {
-  // Fictitious sphere and tasks for this week — directly in test DB (e2e/run.ts provides DATABASE_URL),
-  // cleaned up at end of test so other tests are unaffected.
-  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
-  const SPHERE = "e2e-sphere-activity";
-  const tasks = ["e2e-act-done", "e2e-act-20", "e2e-act-10"];
-  const mon = weekStart(today());
-  const [d1, d2, d3] = [mon, addDays(mon, 1), addDays(mon, 2)];
-  const weekSummary = activityText(2, 7);
-  try {
-    await db`insert into ursa.spheres (id, title, color, icon, "order")
-      values (${SPHERE}, ${SPHERE_ACTIVITY_TITLE}, '#2FB8A6', 'star', 99)`;
-    // Completed task on Monday; two canceled tasks have minutes only (20 and 10)
-    await db`insert into ursa.tasks (id, title, status, date)
-      values (${tasks[0]!}, ${TASK_DONE}, 'done', ${d1}),
-             (${tasks[1]!}, ${TASK_20MIN}, 'cancelled', null),
-             (${tasks[2]!}, ${TASK_10MIN}, 'cancelled', null)`;
-    await db`insert into ursa.task_spheres (task_id, sphere_id)
-      values (${tasks[0]!}, ${SPHERE}), (${tasks[1]!}, ${SPHERE}), (${tasks[2]!}, ${SPHERE})`;
-    await db`insert into ursa.time_entries (task_id, day, minutes)
-      values (${tasks[1]!}, ${d2}, 20), (${tasks[2]!}, ${d3}, 10)`;
-
-    await loginAndOpenSpheres();
-    await page.goto(BASE + "/spheres/" + SPHERE);
-    await page.waitForLoadState("networkidle");
-    const screen = page.locator("[data-sphere-screen]");
-    await screen
-      .getByRole("group", { name: copy.spheres.screen.tabs.group })
-      .getByRole("button", { name: copy.spheres.screen.tabs.activity, exact: true })
-      .click();
-    const act = screen.locator('[data-slot="sphact"]');
-    await act.waitFor();
-    const num = act.locator('[data-slot="sphnum"]');
-    await page.waitForFunction(
-      (want) => document.querySelector('[data-slot="sphnum"]')?.getAttribute("aria-label") === want,
-      weekSummary,
-    );
-    expect(await num.textContent()).toBe(weekSummary);
-
-    // Bars: active days are Monday and Tuesday; Tuesday bar is taller than Wednesday
-    const bar = (d: string) => act.locator(`[data-slot="actbars"] [data-day="${d}"]`);
-    expect(await act.locator('[data-slot="actbars"] [data-day]').count()).toBe(7);
-    expect(await bar(d1).getAttribute("data-active")).toBe("");
-    expect(await bar(d2).getAttribute("data-active")).toBe("");
-    expect(await bar(d3).getAttribute("data-active")).toBeNull();
-    const h = (d: string) => bar(d).evaluate((el) => el.getBoundingClientRect().height);
-    expect(await h(d2)).toBeGreaterThan(await h(d3));
-
-    // Temporary view switcher: line and heat map
-    const views = act.getByRole("group", { name: copy.spheres.activity.chartViewGroup });
-    await views
-      .getByRole("button", { name: copy.spheres.activity.views.line, exact: true })
-      .click();
-    await act.locator('[data-slot="actline"] polyline').waitFor({ state: "attached" });
-    expect(await act.locator('[data-slot="actline"] [data-active]').count()).toBe(2);
-    await views.getByRole("button", { name: copy.spheres.activity.views.map, exact: true }).click();
-    await act.locator('[data-slot="actmap"]').waitFor();
-    expect(await act.locator('[data-slot="actmap"] [data-active]').count()).toBe(2);
-
-    // Month and year: active-day count across days in period
-    const periods = act.getByRole("group", { name: copy.spheres.activity.periodGroup });
-    for (const [label, period] of [
-      [copy.spheres.activity.periods.month, "month"],
-      [copy.spheres.activity.periods.year, "year"],
-    ] as const) {
-      await periods.getByRole("button", { name: label, exact: true }).click();
-      const r = activityRange(period, today());
-      const total = diffDays(r.from, r.to) + 1;
-      const active = [d1, d2].filter((d) => d >= r.from && d <= r.to).length;
-      await page.waitForFunction(
-        (want) =>
-          document.querySelector('[data-slot="sphnum"]')?.getAttribute("aria-label") === want,
-        activityText(active, total),
-      );
-    }
-  } finally {
-    await db`delete from ursa.time_entries where task_id in ${db(tasks)}`;
-    await db`delete from ursa.task_spheres where task_id in ${db(tasks)}`;
-    await db`delete from ursa.tasks where id in ${db(tasks)}`;
-    await db`delete from ursa.spheres where id = ${SPHERE}`;
-    await db.end();
-  }
+test("Move up and Move down swap neighbors and stop at the ends", async () => {
+  await openList();
+  const before = await titles();
+  await menuOf(before[0]!);
+  expect(await item(copy.spheres.list.moveUp).isDisabled()).toBe(true);
+  await page.keyboard.press("Escape");
+  await menuOf(before.at(-1)!);
+  expect(await item(copy.spheres.list.moveDown).isDisabled()).toBe(true);
+  await item(copy.spheres.list.moveUp).click();
+  const moved = [...before.slice(0, -2), before.at(-1)!, before.at(-2)!];
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  expect(await titles()).toEqual(moved);
+  await saved();
+  await openList();
+  expect(await titles()).toEqual(moved);
+  await menuOf(before.at(-1)!);
+  await item(copy.spheres.list.moveDown).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  expect(await titles()).toEqual(before);
+  await saved();
 }, 60_000);
 
-test("sphere projects: by year, shared project appears in both, Add project preselects sphere", async () => {
-  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
-  const [A, B] = ["e2e-sphere-proj-a", "e2e-sphere-proj-b"];
-  const cy = currentYear();
-  try {
-    await db`insert into ursa.spheres (id, title, color, icon, "order")
-      values (${A}, ${SPHERE_A_TITLE}, '#2FB8A6', 'star', 97),
-             (${B}, ${SPHERE_B_TITLE}, '#8B6CF0', 'star', 98)`;
-    await db`insert into ursa.projects (id, title, year, status, "order")
-      values ('e2e-proj-both', ${BOTH}, ${cy}, 'active', 990),
-             ('e2e-proj-old', ${OLD}, ${cy - 1}, 'active', 991)`;
-    await db`insert into ursa.project_spheres (project_id, sphere_id, position)
-      values ('e2e-proj-both', ${A}, 0), ('e2e-proj-both', ${B}, 1), ('e2e-proj-old', ${A}, 0)`;
+test("removal asks nothing; Undo returns the sphere to its place with its projects", async () => {
+  await openList();
+  const before = await titles();
+  await menuOf(NAMES[A]!);
+  await item(copy.spheres.list.remove).click();
+  await card(NAMES[A]!).waitFor({ state: "detached" });
+  expect(await page.getByRole("alertdialog").count()).toBe(0);
+  await page.getByText(copy.spheres.list.removed(NAMES[A]!)).waitFor();
+  await item(copy.spheres.list.undo).click();
+  await page.getByText(copy.spheres.list.restored).waitFor();
+  await card(NAMES[A]!).waitFor();
+  expect(await titles()).toEqual(before);
+  await saved();
+  const links = await db`select 1 from ursa.project_spheres where sphere_id = ${A!}`;
+  expect(links.length).toBe(2);
 
-    await loginAndOpenSpheres();
-    const cards = page.locator('[data-sphere-screen] [data-sec="projects"] [data-project-card]');
-    const card = (title: string) => cards.filter({ hasText: title });
+  // From the sphere screen the list opens, and the toast still works there
+  await card(NAMES[B]!).locator('[data-slot="sphere-open"]').click();
+  await heading(NAMES[B]!).waitFor();
+  await item(copy.spheres.screen.more).click();
+  await item(copy.spheres.list.remove).click();
+  await page.waitForURL(BASE + "/spheres");
+  await item(copy.spheres.list.undo).click();
+  await card(NAMES[B]!).waitFor();
+  await saved();
+}, 60_000);
 
-    // Sphere B: shared project is visible here too; last year's (only in A) is absent
-    await page.goto(BASE + "/spheres/" + B);
-    await page.waitForLoadState("networkidle");
-    await card(BOTH).waitFor();
-    expect(await cards.count()).toBe(1);
+test("a new sphere takes the focus once and the first free color", async () => {
+  await openList();
+  const live = await db<{ id: string; color: string }[]>`
+    select id, color, "order" from ursa.spheres where deleted_at is null order by "order"`;
+  const want = nextSphereColor([...live]);
+  await item(copy.spheres.addButton).click();
+  const sheet = page.getByRole("dialog", { name: copy.spheres.sheet.newTitle });
+  const name = sheet.getByLabel(copy.spheres.sheet.titleField, { exact: true });
+  const context = sheet.getByLabel(copy.spheres.sheet.contextField, { exact: true });
+  await name.and(page.locator(":focus")).waitFor();
+  await context.click();
+  await page.waitForTimeout(600);
+  await page.keyboard.type("Fictitious context");
+  expect(await context.inputValue()).toBe("Fictitious context");
+  expect(await name.inputValue()).toBe("");
+  await name.fill(NEW_SPHERE);
+  await item(copy.forms.save).click();
+  await sheet.waitFor({ state: "detached" });
+  await card(NEW_SPHERE).waitFor();
+  await saved();
+  const [row] = await db`select color from ursa.spheres where title = ${NEW_SPHERE}`;
+  expect(row!.color).toBe(want);
+}, 60_000);
 
-    // Sphere A: shared project in this year; last year's on the year strip
-    await page.goto(BASE + "/spheres/" + A);
-    await page.waitForLoadState("networkidle");
-    await card(BOTH).waitFor();
-    expect(await card(OLD).count()).toBe(0);
-    const sec = page.locator('[data-sec="projects"]');
-    await sec.locator(`[data-slot="yrs"] button[data-y="${cy - 1}"]`).click();
-    await card(OLD).waitFor();
-    expect(await card(BOTH).count()).toBe(0);
-    await sec.getByRole("button", { name: copy.projects.currentYearButton }).click();
-    await card(BOTH).waitFor();
+test("opened from the vision, the form stands in Vision", async () => {
+  await openList();
+  await card(NAMES[C]!).locator('[data-slot="sphere-open"]').click();
+  await heading(NAMES[C]!).waitFor();
+  await item(copy.spheres.screen.addVision).click();
+  const vision = page.getByLabel(copy.spheres.sheet.visionLabel, { exact: true });
+  await vision.and(page.locator(":focus")).waitFor();
+  await page.keyboard.type(VISION);
+  await item(copy.forms.save).click();
+  await screen().locator('[data-slot="sph-vision"]').getByText(VISION).waitFor();
+  await saved();
+}, 45_000);
 
-    // Add project: sphere A is preselected in sheet; new project appears on sphere A screen
-    await sec.getByRole("button", { name: copy.projects.addButton }).click();
-    await page
-      .getByRole("heading", { level: 3, name: copy.projects.sheet.newTitle, exact: true })
-      .waitFor();
-    const chipA = page.locator('[data-slot="chip"]', { hasText: SPHERE_A_TITLE });
-    expect(await chipA.getAttribute("aria-pressed")).toBe("true");
-    expect(
-      await page
-        .locator('[data-slot="chip"]', { hasText: SPHERE_B_TITLE })
-        .getAttribute("aria-pressed"),
-    ).toBe("false");
-    await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(FROM_PLUS);
-    const saveDone = page.waitForResponse(
-      (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
-    );
-    await page.getByRole("button", { name: copy.projects.sheet.create }).click();
-    // The new project opens at once
-    await page.getByRole("heading", { level: 1, name: FROM_PLUS, exact: true }).waitFor();
-    await saveDone;
-    await page.waitForLoadState("networkidle");
-    await page.goBack();
-    await card(FROM_PLUS).waitFor();
+test("the chosen year goes to New project; Back from a project returns to the sphere", async () => {
+  await openList();
+  await card(NAMES[A]!).locator('[data-slot="sphere-open"]').click();
+  await heading(NAMES[A]!).waitFor();
+  const year = (y: number) => screen().locator(`[data-slot="years"] button[data-y="${y}"]`);
+  await year(cy - 1).click();
+  await screen().getByText(OLD, { exact: true }).click();
+  await page.getByRole("heading", { level: 1, name: OLD, exact: true }).waitFor();
+  await page.locator('[data-slot="pj-back"]').click();
+  await heading(NAMES[A]!).waitFor();
 
-    const saved = await db<{ sphere_id: string }[]>`select ps.sphere_id from ursa.project_spheres ps
-      join ursa.projects p on p.id = ps.project_id where p.title = ${FROM_PLUS}`;
-    expect(saved.map((r) => r.sphere_id)).toEqual([A]);
+  await year(cy + 1).click();
+  await screen().getByText(NEXT, { exact: true }).waitFor();
+  await item(copy.spheres.screen.newProject).click();
+  await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(CREATED);
+  await item(copy.projects.sheet.create).click();
+  await page.getByRole("heading", { level: 1, name: CREATED, exact: true }).waitFor();
+  await saved();
+  const [row] = await db`select p.year, ps.sphere_id from ursa.projects p
+    join ursa.project_spheres ps on ps.project_id = p.id where p.title = ${CREATED}`;
+  expect([row!.year, row!.sphere_id]).toEqual([cy + 1, A]);
+}, 60_000);
 
-    // New project is absent from sphere B
-    await page.goto(BASE + "/spheres/" + B);
-    await page.waitForLoadState("networkidle");
-    await card(BOTH).waitFor();
-    expect(await card(FROM_PLUS).count()).toBe(0);
-  } finally {
-    // Leave sphere screen: live UI may still be writing project_spheres after save.
-    // Otherwise deleting the sphere hits FK if the link arrived after selecting by project_id (#369).
-    try {
-      await page.goto(BASE + "/spheres");
-      await page.waitForLoadState("networkidle");
-    } catch {
-      // page already closed or server stopped — DB cleanup is still needed
-    }
-    // First links by sphere (catches UI project and late write), then projects and spheres.
-    await db`delete from ursa.project_spheres where sphere_id in ${db([A, B])}`;
-    await db`delete from ursa.projects
-      where id in ('e2e-proj-both', 'e2e-proj-old') or title = ${FROM_PLUS}`;
-    await db`delete from ursa.project_spheres where sphere_id in ${db([A, B])}`;
-    await db`delete from ursa.spheres where id in ${db([A, B])}`;
-    await db.end();
+test("Activity: active days of a week, arrows, a tap on a month and on a day", async () => {
+  const mon = addDays(weekStart(today()), -7);
+  const [d1, d2, d3] = [mon, addDays(mon, 1), addDays(mon, 2)];
+  // One finished task, 20 logged minutes, 10 logged minutes: two active days
+  await db`insert into ursa.tasks (id, title, status, date)
+    values (${TASKS[0]!}, 'Fictitious done e2e', 'done', ${d1}),
+           (${TASKS[1]!}, 'Fictitious minutes e2e', 'cancelled', null),
+           (${TASKS[2]!}, 'Fictitious ten minutes e2e', 'cancelled', null)`;
+  await db`insert into ursa.task_spheres (task_id, sphere_id)
+    values (${TASKS[0]!}, ${C!}), (${TASKS[1]!}, ${C!}), (${TASKS[2]!}, ${C!})`;
+  await db`insert into ursa.time_entries (task_id, day, minutes)
+    values (${TASKS[1]!}, ${d2}, 20), (${TASKS[2]!}, ${d3}, 10)`;
+
+  await openList();
+  await card(NAMES[C]!).locator('[data-slot="sphere-open"]').click();
+  await heading(NAMES[C]!).waitFor();
+  await item(copy.spheres.screen.tabs.activity).click();
+  const act = screen().locator('[data-slot="act"]');
+  const number = act.locator('[data-slot="act-number"]');
+  await act.getByText(copy.spheres.activity.noDays).waitFor();
+  expect(await item(copy.spheres.activity.next).isDisabled()).toBe(true);
+
+  await item(copy.spheres.activity.previous).click();
+  await number.getByText(copy.spheres.activity.passed(7)).waitFor();
+  expect(await number.locator("b").textContent()).toBe("2");
+  expect(await act.locator(`[data-day="${d3}"]`).getAttribute("data-state")).toBe("off");
+
+  await db`insert into ursa.tasks (id, title, status, date)
+    values (${TASKS[3]!}, 'Fictitious today e2e', 'done', ${today()})`;
+  await db`insert into ursa.task_spheres (task_id, sphere_id) values (${TASKS[3]!}, ${C!})`;
+  await openList();
+  await card(NAMES[C]!).locator('[data-slot="sphere-open"]').click();
+  await item(copy.spheres.screen.tabs.activity).click();
+  await number.getByText(copy.spheres.activity.passed(weekday(today()) + 1)).waitFor();
+  expect(await number.locator("b").textContent()).toBe("1");
+
+  const periods = act.getByRole("group", { name: copy.spheres.activity.periodGroup });
+  await periods.getByRole("button", { name: copy.spheres.activity.periods.year }).click();
+  await act.locator(`[data-month="${today().slice(0, 7)}"]`).click();
+  await act.locator('[data-slot="act-month"]').waitFor();
+
+  await periods.getByRole("button", { name: copy.spheres.activity.periods.week }).click();
+  await item(copy.spheres.activity.previous).click();
+  await act.locator(`[data-day="${d1}"]`).click();
+  await page.waitForURL(BASE + "/");
+  await page.getByRole("heading", { level: 1, name: dayTitle(d1, today()) }).waitFor();
+  await page.waitForLoadState("networkidle");
+}, 60_000);
+
+test("first run: spheres are made in the order of the chips, an own area once", async () => {
+  await db`update ursa.spheres set deleted_at = now() where deleted_at is null`;
+  await setSetup(false);
+  await open("/spheres");
+  await page.getByRole("heading", { name: copy.spheres.firstRun.heading }).waitFor();
+  expect(await item(copy.spheres.firstRun.choose).isDisabled()).toBe(true);
+  const chips = page.locator('[data-slot="fr-chips"] button');
+  const picked = [await chips.nth(1).innerText(), await chips.nth(3).innerText()];
+  await chips.nth(3).click();
+  await chips.nth(1).click();
+  const own = page.getByLabel(copy.spheres.firstRun.ownField, { exact: true });
+  for (let i = 0; i < 2; i++) {
+    await own.fill(OWN);
+    await item(copy.spheres.firstRun.add).click();
   }
+  await item(copy.spheres.firstRun.start(3)).click();
+  await card(OWN).waitFor();
+  expect(await titles()).toEqual([...picked, OWN]);
+  await saved();
+}, 60_000);
+
+test("Skip for now and the last removal leave the quiet state", async () => {
+  await db`update ursa.spheres set deleted_at = now() where deleted_at is null`;
+  await setSetup(false);
+  await open("/spheres");
+  await item(copy.spheres.firstRun.skip).click();
+  await page.getByRole("heading", { name: copy.spheres.firstRun.quiet }).waitFor();
+  await saved();
+  await open("/spheres");
+  await page.getByRole("heading", { name: copy.spheres.firstRun.quiet }).waitFor();
+  await item(copy.spheres.firstRun.chooseSpheres).click();
+  await page.getByRole("heading", { name: copy.spheres.firstRun.heading }).waitFor();
+
+  await db`update ursa.spheres set deleted_at = null where id = ${A!}`;
+  await openList();
+  await menuOf(NAMES[A]!);
+  await item(copy.spheres.list.remove).click();
+  await page.getByRole("heading", { name: copy.spheres.firstRun.quiet }).waitFor();
+  await item(copy.spheres.list.undo).click();
+  await card(NAMES[A]!).waitFor();
+  await saved();
 }, 60_000);

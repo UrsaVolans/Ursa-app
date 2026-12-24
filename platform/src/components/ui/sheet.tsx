@@ -284,7 +284,7 @@ const FLICK_MIN = 40;
  * Vertical drag dismissal via touch (or mouse via handle/header). A pull that starts in the body
  * scrolls it first; a pull that starts on the handle or the header always moves the sheet.
  */
-function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
+export function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
   // Latest onClose callback without re-binding listeners mid-gesture
   const closeRef = useRef(onClose);
   useEffect(() => {

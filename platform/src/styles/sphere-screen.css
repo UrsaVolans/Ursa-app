@@ -1,211 +1,390 @@
-/* Sphere screen (#5): sphere-colored halo at the top, large glowing icon, title with ‹ ›, activity,
-   "included" list in muted grey. "Back / …" header and vision are shared with the project screen (projects.css).
-   Sizes via tokens only; sphere color comes from data (--sc, set by the screen). */
-@layer components {
-  [data-sphere-screen] {
-    --sph-halo-h: calc(var(--btn-xl) * 5);
-    position: relative;
-    isolation: isolate;
-  }
+/* Sphere screen with its tabs Projects, Habits and Activity. Frame of a secondary screen:
+   secondary.css; header: project-screen.css. Target: docs/design-reference.md, "Sphere screen",
+   "Activity of a sphere". No @layer: these rules win over the utilities. */
 
-  /* Halo: sphere color softly fills the top of the screen and fades toward the edges */
-  [data-sphere-screen]::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    height: var(--sph-halo-h);
-    background: radial-gradient(
-      ellipse at 50% 0%,
-      color-mix(in srgb, var(--sc) 30%, transparent),
-      transparent 70%
-    );
-    pointer-events: none;
-  }
+/* ── Head ───────────────────────────────────────────────────────────────── */
+[data-sec-page="sphere"] [data-slot="sec-scroll"] {
+  padding-top: var(--sphs-pad);
+}
+[data-slot="sph-head"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sphs-head-gap);
+  min-height: var(--sphs-icon);
+}
+[data-slot="sph-head"] [data-slot="sphere-icon"] {
+  width: var(--sphs-icon);
+  height: var(--sphs-icon);
+  border-radius: var(--sphs-icon-r);
+}
+[data-slot="sph-head"] > div {
+  min-width: 0;
+}
+[data-slot="sph-head"] h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* Room for the descenders of the second line */
+  margin: 0 0 -2px;
+  padding-bottom: 2px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--fs-sphs-name);
+  font-weight: var(--hero-weight);
+  letter-spacing: var(--sphs-name-ls);
+  line-height: var(--sphs-name-lh);
+}
+[data-slot="sph-context"] {
+  margin: var(--sp-2) 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-ui);
+  line-height: 1.346;
+  color: var(--ink2);
+}
+[data-slot="sph-vision"] {
+  display: block;
+  width: 100%;
+  margin-top: var(--sphs-head-gap);
+  text-align: left;
+  color: var(--ink);
+}
+[data-slot="sph-vision"] > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--fs-sphs-vision);
+  font-style: var(--sphs-vision-style);
+  line-height: var(--sphs-vision-lh);
+}
+[data-slot="sph-vision"][data-empty] > span {
+  font-family: var(--font);
+  font-size: var(--fs-act);
+  font-style: normal;
+  color: var(--ink3);
+}
+[data-slot="sph-tabs"] {
+  margin: var(--sp-7) 0 var(--sp-4);
+}
 
-  [data-slot="sphhead"] {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sp-5);
-    margin-bottom: var(--sp-7);
-    text-align: center;
-  }
+/* ── Lines shared by the tabs ───────────────────────────────────────────── */
+[data-slot="sph-line"],
+[data-slot="act-line"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  height: var(--btn-l);
+}
+[data-slot="sph-line"] > [data-slot="pj-label"] {
+  flex: none;
+  margin: 0;
+}
+[data-slot="sph-line"] > span {
+  font-size: var(--fs-small);
+  color: var(--ink3);
+}
+[data-slot="sph-line"] > [data-slot="years"] {
+  min-width: 0;
+}
+[data-slot="sph-new"] {
+  display: block;
+  width: 100%;
+  height: var(--btn-l);
+  border-top: 1px solid transparent;
+  border-image: var(--plist-rule) 1;
+  text-align: left;
+  font-size: var(--fs-body);
+  color: var(--accent);
+}
+[data-slot="sph-empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--sphs-empty-y);
+  text-align: center;
+}
+[data-slot="sph-empty"] h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-input);
+  font-weight: 500;
+  line-height: 1.31;
+}
+[data-slot="sph-empty"] p,
+[data-slot="sph-hint"],
+[data-slot="act-hint"] {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--sphs-text-lh);
+  color: var(--ink2);
+}
+[data-slot="sph-empty"] button {
+  width: auto;
+  min-height: var(--btn-l);
+  margin-top: var(--sphs-pad);
+  padding-inline: var(--sp-8);
+}
 
-  [data-slot="sphname"] {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    width: 100%;
-    margin-top: var(--sp-4);
-  }
-  [data-slot="sphname"] h1 {
-    flex: 1;
-    margin: 0;
-    font-size: var(--fs-title);
-    font-weight: 700;
-    letter-spacing: var(--tracking-title);
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-  }
-  /* Edge spheres have no arrow, but the space remains so the title does not shift */
-  [data-slot="sphname"] [data-slot="round"]:disabled {
-    visibility: hidden;
-  }
-  /* › uses the same icon as ‹, mirrored */
-  [data-slot="sphnext"] svg {
-    transform: scaleX(-1);
-  }
+/* ── Projects ───────────────────────────────────────────────────────────── */
+[data-slot="sph-hint"] {
+  margin-block: 0 var(--sp-3);
+}
+[data-slot="sph-label"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: var(--sphs-pad) 0 var(--sp-3);
+  font-size: var(--fs-small);
+  color: var(--ink3);
+}
+[data-slot="sph-label"] > [data-slot="pj-label"] {
+  margin: 0;
+}
+[data-slot="sph-row"] {
+  border-top: 1px solid transparent;
+  border-image: var(--plist-rule) 1;
+}
+[data-slot="sph-label"] + [data-slot="sph-row"] {
+  border-top-width: 0;
+}
+[data-slot="sph-row"] [data-slot="prow-wrap"] {
+  min-height: var(--sphs-hab-row);
+  margin: 0;
+  border: 0;
+}
+[data-slot="sph-row"] [data-slot="prow-wrap"]::before {
+  display: none;
+}
+[data-slot="sph-row"][data-ended] [data-slot="prow"] > * {
+  opacity: 0.72;
+}
 
-  [data-slot="sphinc"] {
-    margin: 0;
-    color: var(--ink2);
-    font-size: var(--fs-ui);
-  }
+/* ── Habits ─────────────────────────────────────────────────────────────── */
+[data-slot="sph-week"] > [data-slot="pj-habit"] {
+  gap: var(--sp-6);
+  height: var(--sphs-hab-h);
+}
+[data-slot="sph-week"] > [data-slot="pj-habit"] + [data-slot="pj-habit"] {
+  border-top: 1px solid transparent;
+  border-image: var(--plist-rule) 1;
+}
+[data-slot="sph-week"] :is([data-slot="habit-box"], [data-slot="pj-habit-amount"]) {
+  justify-content: center;
+  width: var(--sp-9);
+}
+[data-slot="pj-habit-value"] {
+  flex: none;
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+}
+[data-slot="sph-week"] + [data-slot="sph-new"] {
+  margin-top: 0;
+}
 
-  /* ── Activity (#5): "N of M days", daily chart. Color is --sc, solid ── */
-  [data-sphere-screen] {
-    --act-h: calc(var(--btn-xl) * 2);
-  }
-  [data-slot="sphnum"] {
-    margin: 0 0 var(--sp-6);
-    color: var(--ink2);
-    font-size: var(--fs-body);
-  }
-  [data-slot="sphnum"] b {
-    margin-right: var(--sp-3);
-    color: var(--ink);
-    font-size: var(--fs-display);
-    font-weight: 300;
-    line-height: 1;
-  }
+/* ── Activity ───────────────────────────────────────────────────────────── */
+[data-slot="act-line"] [data-slot="years"] {
+  font-size: var(--fs-act);
+}
+[data-slot="act-arrows"] {
+  display: flex;
+  margin-right: calc(-1 * var(--sp-6));
+}
+[data-slot="act-arrows"] > button {
+  display: grid;
+  place-items: center;
+  width: var(--btn-l);
+  height: var(--btn-l);
+  color: var(--ink);
+}
+[data-slot="act-arrows"] > button:last-child svg {
+  rotate: 180deg;
+}
+[data-slot="act-arrows"] > button:disabled {
+  opacity: 0.28;
+}
+[data-slot="act-label"] {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: var(--act-label-lh);
+  color: var(--accent);
+}
+[data-slot="act-number"],
+[data-slot="act-none"] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  height: var(--act-number-lh);
+  margin: var(--sp-1) 0 var(--sp-6);
+  font-size: var(--fs-act);
+  color: var(--ink2);
+}
+[data-slot="act-number"] b {
+  font-family: var(--font-num);
+  font-size: var(--fs-act-number);
+  font-weight: var(--hero-weight);
+  line-height: var(--act-number-lh);
+  color: var(--ink);
+}
+[data-slot="act-none"] {
+  align-items: center;
+  font-size: var(--fs-input);
+  color: var(--ink);
+}
+[data-slot="act-map"][data-step] {
+  animation: hmonth-in 0.22s var(--spring) both;
+}
+[data-slot="act-map"][data-step="next"] {
+  --hmonth-x: var(--sp-6);
+}
+[data-slot="act-map"][data-step="back"] {
+  --hmonth-x: calc(-1 * var(--sp-6));
+}
+[data-slot="act-initials"],
+[data-slot="act-days"] {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  margin-inline: calc(-1 * var(--sp-2));
+}
+[data-slot="act-initials"] {
+  font-size: var(--fs-tiny);
+  line-height: 1.364;
+  color: var(--ink3);
+}
+[data-slot="act-week"] [data-slot="act-days"] {
+  --act-d: var(--act-week-d);
+  margin-top: var(--sp-4);
+  font-size: var(--fs-ui);
+}
+[data-slot="act-month"] [data-slot="act-days"] {
+  --act-d: var(--act-month-d);
+  row-gap: var(--hp-week-gap);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-small);
+}
+[data-slot="act-days"] > button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--act-d);
+}
+[data-slot="act-month"] [data-slot="act-days"] > button {
+  height: var(--hp-day-h);
+}
+[data-slot="act-days"] i {
+  display: grid;
+  place-items: center;
+  width: var(--act-d);
+  height: var(--act-d);
+  border-radius: 50%;
+  background: var(--hp-off);
+  box-shadow: var(--hp-off-sh);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink);
+}
+[data-slot="act-days"] > [data-state="on"] i {
+  background: var(--hc);
+  font-weight: 600;
+  color: var(--habit-on);
+}
+[data-slot="act-days"] > [data-state="ahead"] i {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hp-ahead);
+  color: var(--ink3);
+}
+[data-slot="act-days"] > [data-today] i {
+  outline: 2px solid var(--hp-today);
+  outline-offset: 2px;
+}
+[data-slot="act-year"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--act-year-y) var(--act-year-x);
+}
+[data-slot="act-year"] > button {
+  min-width: 0;
+  align-self: start;
+  text-align: left;
+}
+[data-slot="act-year"] > button > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-small);
+  line-height: var(--sp-7);
+  color: var(--ink2);
+}
+[data-slot="act-year"] b {
+  font-weight: 400;
+}
+[data-slot="act-year"] em {
+  font-style: normal;
+}
+[data-slot="act-year"] > [data-state="now"] b {
+  font-weight: 500;
+  color: var(--ink);
+}
+[data-slot="act-year"] > [data-state="ahead"] b {
+  color: var(--ink3);
+}
+[data-slot="act-dots"] {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--act-year-gap);
+}
+[data-slot="act-dots"] i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--hp-off);
+}
+[data-slot="act-dots"] i[data-state="on"] {
+  background: var(--hc);
+}
+[data-slot="act-dots"] i[data-state="ahead"] {
+  background: none;
+  box-shadow: inset 0 0 0 var(--act-year-line) var(--hp-ahead);
+}
+[data-slot="act-dots"] i[data-today] {
+  outline: 1px solid var(--hp-today);
+  outline-offset: 1px;
+}
+[data-slot="act-habits"] > [data-slot="pj-label"] {
+  margin: var(--sphs-pad) 0 var(--sp-3);
+}
+[data-slot="act-habits"] > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  height: var(--act-habit-h);
+  font-size: var(--fs-act);
+}
+[data-slot="act-habits"] > div + div {
+  border-top: 1px solid transparent;
+  border-image: var(--plist-rule) 1;
+}
+[data-slot="act-habits"] > div > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="act-habits"] > div > span:last-child {
+  flex: none;
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+}
 
-  [data-slot="actchart"] {
-    margin-top: var(--sp-7);
-  }
-
-  /* Bars: height is share of the largest day; active day with zero minutes shows a tick */
-  [data-slot="actbars"] {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--sp-4);
-    height: var(--act-h);
-    border-bottom: 1px solid var(--soft);
-  }
-  [data-period="month"] [data-slot="actbars"] {
-    gap: var(--sp-1);
-  }
-  [data-period="year"] [data-slot="actbars"] {
-    gap: 0;
-  }
-  [data-slot="actbars"] span {
-    flex: 1;
-    height: calc(var(--h) * 100%);
-    border-radius: var(--daybar-r) var(--daybar-r) 0 0;
-    background: var(--sc);
-  }
-  [data-slot="actbars"] span[data-active] {
-    min-height: var(--sp-2);
-  }
-
-  /* Line: points are day minutes; active day uses a filled dot */
-  [data-slot="actline"] {
-    position: relative;
-    height: var(--act-h);
-    border-bottom: 1px solid var(--soft);
-  }
-  [data-slot="actline"] svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-  [data-slot="actline"] polyline {
-    fill: none;
-    stroke: var(--sc);
-    stroke-width: 2px;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-  [data-slot="actline"] span {
-    position: absolute;
-    left: calc(var(--x) * 100%);
-    bottom: calc(var(--y) * 100%);
-    width: var(--sp-4);
-    height: var(--sp-4);
-    border: 2px solid var(--sc);
-    border-radius: 50%;
-    background: var(--card);
-    transform: translate(-50%, 50%);
-  }
-  [data-slot="actline"] span[data-active] {
-    background: var(--sc);
-  }
-
-  [data-slot="actlabels"] {
-    display: flex;
-    gap: var(--sp-4);
-    margin-top: var(--sp-3);
-    color: var(--ink3);
-    font-size: var(--fs-tiny);
-  }
-  [data-slot="actlabels"] span {
-    flex: 1;
-    text-align: center;
-  }
-
-  /* Unified circular orb heat map (#463): active orbs glow in sphere color, future days outlined */
-  [data-slot="actmap-wrap"] {
-    margin-top: var(--sp-7);
-  }
-  [data-slot="actmap-wrap"] [data-slot="actlabels"] {
-    margin-top: 0;
-    margin-bottom: var(--sp-3);
-  }
-  [data-slot="actmap"] {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--sp-3);
-    padding: var(--sp-1);
-  }
-  [data-slot="actmap"][data-period="year"] {
-    grid-template-columns: none;
-    grid-template-rows: repeat(7, auto);
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: var(--act-gap);
-  }
-  [data-slot="actmap"] span {
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--soft);
-  }
-  [data-slot="actmap"] span[data-active] {
-    background: radial-gradient(
-      circle at 40% 32%,
-      color-mix(in srgb, var(--sc) 76%, white),
-      var(--sc) 72%
-    );
-    box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--sc) 55%, transparent);
-  }
-  [data-slot="actmap"][data-period="year"] span[data-active] {
-    background: var(--sc);
-    box-shadow: 0 0 var(--sp-2) color-mix(in srgb, var(--sc) 55%, transparent);
-  }
-  [data-slot="actmap"] span[data-future] {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--soft);
-  }
-  [data-slot="actmap"] span[data-today] {
-    box-shadow: 0 0 0 2px var(--sel-strong);
-  }
-  [data-slot="actmap"][data-period="year"] span[data-today] {
-    box-shadow: 0 0 0 1px var(--sel-strong);
-  }
-  [data-slot="actmap"] span[data-active][data-today] {
-    box-shadow:
-      0 0 0 2px var(--sel-strong),
-      0 0 var(--glow-s) color-mix(in srgb, var(--sc) 55%, transparent);
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="act-map"][data-step] {
+    animation: none;
   }
 }

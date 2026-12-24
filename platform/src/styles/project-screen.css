@@ -4,17 +4,19 @@
    No @layer: these rules win over the utilities. */
 
 /* ── Frame ──────────────────────────────────────────────────────────────── */
-[data-sec-page="project"] {
+:is([data-sec-page="project"], [data-sec-page="sphere"]) {
   --sec-panel-y: var(--pj-panel-y);
   --sec-bottom: var(--pj-bottom);
   /* Where the tabs of History stay, from the top of the panel */
   --pj-stick: var(--sp-5);
 }
-[data-sec-page="project"] > [data-slot="sec-head"] {
+:is([data-sec-page="project"], [data-sec-page="sphere"]) > [data-slot="sec-head"] {
   top: var(--pj-head-y);
   height: var(--btn-l);
 }
-[data-sec-page="project"] > [data-slot="sec-head"] [data-slot="round"] {
+:is([data-sec-page="project"], [data-sec-page="sphere"])
+  > [data-slot="sec-head"]
+  [data-slot="round"] {
   border: 0;
   background: none;
   color: var(--ink2);

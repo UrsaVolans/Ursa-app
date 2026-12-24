@@ -1,0 +1,331 @@
+/* Menu of a sphere, sphere form and first run. Target: docs/design-reference.md, those sections.
+   No @layer: these rules win over the utilities. */
+
+/* ── Menu of a sphere ───────────────────────────────────────────────────── */
+[data-slot="smenu-scrim"] {
+  position: fixed;
+  z-index: 8;
+  inset: 0 0 calc(-1 * var(--screen-gap));
+  background: var(--smenu-scrim);
+}
+[data-slot="smenu-scrim"][data-state="open"] {
+  animation: var(--animate-scrim-in);
+}
+[data-slot="smenu-scrim"][data-state="closed"] {
+  animation: var(--animate-scrim-out);
+}
+[data-slot="smenu"] {
+  position: fixed;
+  z-index: 9;
+  inset-inline: 0;
+  bottom: var(--smenu-b);
+  width: calc(min(var(--app-width), 100%) - 2 * var(--sp-6));
+  margin-inline: auto;
+  padding: var(--smenu-pad);
+  border: 1px solid var(--smenu-edge);
+  border-radius: var(--smenu-r);
+  outline: none;
+  background: var(--smenu-bg);
+  box-shadow: var(--smenu-sh);
+  color: var(--ink);
+  transition: transform 0.32s var(--spring);
+}
+[data-slot="smenu"][data-state="open"] {
+  animation: var(--animate-sheet-in);
+}
+[data-slot="smenu"][data-state="closed"] {
+  animation: var(--animate-sheet-out);
+}
+[data-slot="smenu-head"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--smenu-head-h);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--smenu-rule);
+}
+[data-slot="smenu-title"] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--fs-input);
+  font-weight: var(--smenu-name-w);
+  line-height: 1.35;
+}
+[data-slot="smenu-close"] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--smenu-close);
+  height: var(--smenu-close);
+  margin-right: var(--sp-2);
+  color: var(--ink2);
+}
+[data-slot="smenu-rows"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-top: var(--sp-1);
+}
+[data-slot="smenu-rows"] > button {
+  height: var(--smenu-row-h);
+  padding: 0 var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-act);
+}
+[data-slot="smenu-rows"] > button:disabled {
+  opacity: 0.34;
+}
+[data-slot="smenu-rows"] > button[data-danger] {
+  color: var(--danger);
+}
+
+/* ── Sphere form ────────────────────────────────────────────────────────── */
+[data-slot="sf-label"] {
+  display: block;
+  margin: var(--sphs-head-gap) 0 var(--sp-3);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  line-height: 1.346;
+}
+[data-slot="sheet-body"][data-sphere-form] > [data-slot="sf-label"]:first-child {
+  margin-top: 0;
+}
+[data-slot="sf-preview"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sphs-head-gap);
+  height: var(--sf-preview-h);
+  padding: 0 var(--sphs-head-gap);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-card);
+  background: var(--card-fill);
+  box-shadow: var(--card-sh);
+}
+[data-slot="sf-preview"] > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+[data-slot="sf-preview"] :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="sf-preview"] b {
+  font-family: var(--font-display);
+  font-size: var(--fs-sph-name);
+  font-weight: 400;
+}
+[data-slot="sf-preview"] small {
+  margin-top: var(--sph-name-gap);
+  font-size: var(--fs-ui);
+  line-height: 1.346;
+  color: var(--ink2);
+}
+[data-slot="sf-name"] {
+  display: flex;
+  gap: var(--sp-5);
+  margin-top: var(--sphs-head-gap);
+}
+[data-slot="sf-name"] > input,
+[data-slot="sf-name"] ~ input {
+  margin: 0;
+}
+[data-slot="sf-name"] > input {
+  flex: 1;
+  min-width: 0;
+  height: var(--sf-icon);
+}
+[data-slot="sf-icon"] {
+  flex: none;
+  width: var(--sf-icon);
+  height: var(--sf-icon);
+}
+[data-slot="sf-icon"] [data-slot="sphere-icon"] {
+  width: var(--sf-icon);
+  height: var(--sf-icon);
+  border-radius: var(--sf-icon-r);
+}
+[data-sphere-form] [data-slot="hf-look"] {
+  margin-top: var(--sp-5);
+}
+[data-slot="sf-hint"] {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.417;
+  color: var(--ink3);
+}
+[data-sphere-form] textarea[data-sf-vision] {
+  min-height: var(--sf-vision-h);
+  margin: 0;
+  line-height: var(--sphs-vision-lh);
+  field-sizing: content;
+}
+[data-slot="sf-remove"] {
+  display: block;
+  width: 100%;
+  height: var(--btn-l);
+  margin-top: var(--sphs-head-gap);
+  border-top: 1px solid transparent;
+  border-image: var(--plist-rule) 1;
+  text-align: left;
+  font-size: var(--fs-body);
+  color: var(--danger);
+}
+
+/* ── First run ──────────────────────────────────────────────────────────── */
+[data-main="spheres"] [data-slot="panel-scroll"]:has(> [data-slot="first-run"]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* The footer stands at the end of the panel: the fade of a scrolling list does not lie on it */
+[data-main="spheres"]:has([data-slot="first-run"]) > [data-slot="panel-end"] {
+  display: none;
+}
+[data-slot="first-run"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+[data-slot="fr-body"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--fr-top) var(--sp-8) var(--sp-8);
+  scrollbar-width: none;
+}
+[data-slot="first-run"] h2,
+[data-slot="no-spheres"] h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--hero-weight);
+}
+[data-slot="first-run"] h2 {
+  font-size: var(--fs-fr-title);
+  letter-spacing: var(--fr-title-ls);
+  line-height: var(--fr-title-lh);
+}
+[data-slot="fr-text"],
+[data-slot="no-spheres"] p {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--sphs-text-lh);
+  color: var(--ink2);
+}
+[data-slot="fr-chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-top: var(--fr-chips-y);
+}
+[data-slot="fr-chips"] > button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: 100%;
+  height: var(--fr-chip-h);
+  padding: 0 var(--fr-chip-pr) 0 var(--fr-chip-pl);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--fr-chip-r);
+  background: var(--card-fill);
+  box-shadow: var(--card-sh);
+  font-size: var(--fs-act);
+}
+[data-slot="fr-chips"] > button > svg {
+  color: color-mix(in srgb, var(--c) 55%, var(--ink));
+}
+[data-slot="fr-chips"] > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="fr-chips"] > button[aria-pressed="true"] {
+  border-color: var(--goal);
+  background: var(--seg-on);
+  color: var(--chip-on-ink);
+}
+[data-slot="fr-own"] {
+  display: flex;
+  gap: var(--sp-4);
+  margin: var(--sp-7) 0 0;
+}
+[data-slot="fr-own"] input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+[data-slot="fr-own"] button {
+  flex: none;
+  width: auto;
+  min-width: var(--fr-add-w);
+  min-height: var(--btn-l);
+}
+[data-slot="fr-line"] {
+  margin: var(--sp-6) 0 0;
+  font-size: var(--fs-ui);
+  line-height: var(--fr-line-lh);
+  color: var(--ink2);
+}
+[data-slot="fr-foot"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  height: var(--fr-foot-h);
+  padding: 0 var(--sp-8);
+  border-top: 1px solid transparent;
+  border-image: var(--plist-rule) 1;
+}
+[data-slot="fr-skip"] {
+  height: var(--btn-l);
+  font-size: var(--fs-body);
+  color: var(--ink2);
+}
+[data-slot="fr-foot"] > button:last-child {
+  width: auto;
+  min-height: var(--btn-l);
+  padding-inline: var(--sp-8);
+}
+[data-slot="no-spheres"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--fr-quiet-y);
+  text-align: center;
+}
+[data-slot="no-spheres"] [data-slot="sphere-icon"] {
+  width: var(--fr-quiet-icon);
+  height: var(--fr-quiet-icon);
+  margin-bottom: var(--sphs-pad);
+  border-radius: var(--fr-quiet-icon-r);
+}
+[data-slot="no-spheres"] h2 {
+  font-size: var(--fs-fr-quiet);
+  line-height: var(--fr-quiet-lh);
+}
+[data-slot="no-spheres"] button {
+  width: auto;
+  min-height: var(--btn-l);
+  margin-top: var(--sphs-pad);
+  padding-inline: var(--sp-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="smenu"],
+  [data-slot="smenu-scrim"] {
+    animation: none !important;
+    transition: none;
+  }
+}

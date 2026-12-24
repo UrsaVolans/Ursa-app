@@ -21,3 +21,17 @@ export function takeWantedRow(): string | null {
   wanted = null;
   return id;
 }
+
+let wantedDay: string | null = null;
+
+/** The next time Today opens, it opens on this day (a day of the activity of a sphere). */
+export function wantDay(day: string) {
+  wantedDay = day;
+}
+
+/** Read while Today is created; `forgetWantedDay` clears it once it is there. */
+export const peekWantedDay = (): string | null => wantedDay;
+
+export function forgetWantedDay() {
+  wantedDay = null;
+}

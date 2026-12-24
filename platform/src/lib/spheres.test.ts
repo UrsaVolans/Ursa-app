@@ -2,19 +2,41 @@ import { describe, expect, test } from "bun:test";
 import {
   CLASSIC_SPHERES,
   SPHERE_COLORS,
+  addOwnArea,
+  firstRunAreas,
+  lastSphereOrder,
+  movedOrder,
   liveSpheres,
   nextSphereColor,
   sphereContextLine,
-  sphereNeighbors,
   sphereProjects,
 } from "./spheres";
 
-describe("classic life spheres preset", () => {
-  test("eight spheres and ten colors matching prototype", () => {
-    expect(CLASSIC_SPHERES).toHaveLength(8);
-    expect(SPHERE_COLORS).toHaveLength(10);
-    expect(CLASSIC_SPHERES[0]?.title).toBe("Family & friends");
-    expect(CLASSIC_SPHERES[7]?.icon).toBe("sprout");
+describe("areas of the first run", () => {
+  test("eight areas in the order of the chips, each in its own color, none chosen", () => {
+    expect(CLASSIC_SPHERES.map((a) => a.title)).toEqual([
+      "Health",
+      "Home",
+      "Family & friends",
+      "Partner",
+      "Career",
+      "Finance",
+      "Creativity & rest",
+      "Personal growth",
+    ]);
+    expect(new Set(CLASSIC_SPHERES.map((a) => a.color)).size).toBe(8);
+    expect(CLASSIC_SPHERES.every((a) => SPHERE_COLORS.includes(a.color))).toBe(true);
+    expect(firstRunAreas().some((a) => a.on)).toBe(false);
+  });
+
+  test("an own area joins as chosen with a free color; a name is not added twice", () => {
+    const areas = addOwnArea(firstRunAreas(), "  Pets ");
+    expect(areas.at(-1)).toMatchObject({ title: "Pets", on: true, color: "#F0605A" });
+    expect(addOwnArea(areas, "pets")).toHaveLength(9);
+    const home = addOwnArea(firstRunAreas(), "home");
+    expect(home).toHaveLength(8);
+    expect(home[1]?.on).toBe(true);
+    expect(addOwnArea(areas, "  ")).toHaveLength(9);
   });
 });
 
@@ -40,27 +62,33 @@ describe("liveSpheres and nextSphereColor", () => {
   });
 });
 
-describe("sphereNeighbors (#5)", () => {
+describe("the order of spheres", () => {
   const list = [
-    { id: "b", color: "#000000", order: 2 },
-    { id: "a", color: "#000000", order: 1 },
-    { id: "gone", color: "#000000", order: 1.5, deletedAt: new Date() },
-    { id: "old", color: "#000000", order: 2.5, archived: true },
-    { id: "c", color: "#000000", order: 3 },
+    { id: "a", color: "#F08A3C", order: 1 },
+    { id: "b", color: "#F08A3C", order: 1 },
+    { id: "gone", color: "#F08A3C", order: 2, deletedAt: new Date() },
+    { id: "c", color: "#F08A3C", order: null },
   ];
+  const ids = (moved: { id: string; order: number }[]) =>
+    liveSpheres(
+      list.map((s) => ({ ...s, order: moved.find((m) => m.id === s.id)?.order ?? s.order })),
+    ).map((s) => s.id);
 
-  test("adjacent neighbors in order, skipping deleted and archived", () => {
-    expect(sphereNeighbors(list, "b")).toMatchObject({ prev: { id: "a" }, next: { id: "c" } });
+  test("a sphere trades places with its live neighbor, with equal or missing order", () => {
+    expect(liveSpheres(list).map((s) => s.id)).toEqual(["c", "a", "b"]);
+    expect(ids(movedOrder(list, "a", 1))).toEqual(["c", "b", "a"]);
+    expect(ids(movedOrder(list, "a", -1))).toEqual(["a", "c", "b"]);
   });
 
-  test("no wrap-around at edges", () => {
-    expect(sphereNeighbors(list, "a").prev).toBeNull();
-    expect(sphereNeighbors(list, "c").next).toBeNull();
+  test("the first cannot go up, the last cannot go down", () => {
+    expect(movedOrder(list, "c", -1)).toEqual([]);
+    expect(movedOrder(list, "b", 1)).toEqual([]);
+    expect(movedOrder(list, "gone", 1)).toEqual([]);
   });
 
-  test("missing sphere has no neighbors", () => {
-    expect(sphereNeighbors(list, "old")).toEqual({ prev: null, next: null });
-    expect(sphereNeighbors(undefined, "a")).toEqual({ prev: null, next: null });
+  test("a new sphere takes the last place", () => {
+    expect(lastSphereOrder(list)).toBe(2);
+    expect(lastSphereOrder([])).toBe(1);
   });
 });
 
