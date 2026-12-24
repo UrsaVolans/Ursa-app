@@ -106,15 +106,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: var(--sphs-empty-y);
+  padding: var(--sphs-empty-y) var(--sp-9) 0;
   text-align: center;
 }
 [data-slot="sph-empty"] h2 {
   margin: 0;
-  font-family: var(--font-display);
   font-size: var(--fs-input);
-  font-weight: 500;
-  line-height: 1.31;
+  font-weight: 400;
+  line-height: 1.3125;
 }
 [data-slot="sph-empty"] p,
 [data-slot="sph-hint"],
@@ -133,7 +132,10 @@
 
 /* ── Projects ───────────────────────────────────────────────────────────── */
 [data-slot="sph-hint"] {
-  margin-block: 0 var(--sp-3);
+  margin-block: 2px var(--sp-3);
+}
+[data-slot="act-hint"] {
+  margin-top: var(--sphs-pad);
 }
 [data-slot="sph-label"] {
   display: flex;
@@ -174,7 +176,9 @@
   border-top: 1px solid transparent;
   border-image: var(--plist-rule) 1;
 }
-[data-slot="sph-week"] :is([data-slot="habit-box"], [data-slot="pj-habit-amount"]) {
+[data-slot="sph-week"]
+  > [data-slot="pj-habit"]
+  > :is([data-slot="habit-box"], [data-slot="pj-habit-amount"]) {
   justify-content: center;
   width: var(--sp-9);
 }

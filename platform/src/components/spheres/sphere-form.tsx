@@ -169,8 +169,10 @@ function Form({
         <div data-slot="sf-preview">
           <SphereMark icon={icon} color={color} />
           <span>
-            <b>{title.trim() || "Untitled sphere"}</b>
-            <small>{context || "Shown with name alone"}</small>
+            <b data-empty={title.trim() ? undefined : ""}>{title.trim() || "Untitled sphere"}</b>
+            <small data-empty={context ? undefined : ""}>
+              {context || "Shown with name alone"}
+            </small>
           </span>
         </div>
         <div data-slot="sf-name">

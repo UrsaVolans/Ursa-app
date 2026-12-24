@@ -91,9 +91,7 @@
   font-size: var(--fs-ui);
   font-weight: 500;
   line-height: 1.346;
-}
-[data-slot="sheet-body"][data-sphere-form] > [data-slot="sf-label"]:first-child {
-  margin-top: 0;
+  color: var(--ink2);
 }
 [data-slot="sf-preview"] {
   display: flex;
@@ -126,6 +124,9 @@
   font-size: var(--fs-ui);
   line-height: 1.346;
   color: var(--ink2);
+}
+[data-slot="sf-preview"] [data-empty] {
+  color: var(--ink3);
 }
 [data-slot="sf-name"] {
   display: flex;
@@ -173,7 +174,7 @@
   margin-top: var(--sphs-head-gap);
   border-top: 1px solid transparent;
   border-image: var(--plist-rule) 1;
-  text-align: left;
+  text-align: center;
   font-size: var(--fs-body);
   color: var(--danger);
 }
