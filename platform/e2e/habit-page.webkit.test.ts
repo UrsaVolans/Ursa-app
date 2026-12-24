@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { openNew, sheetSettled, signIn } from "./support/session";
+import { newHabit, sheetSettled, showToday, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.E2E_SHOTS ?? "";
@@ -52,10 +52,11 @@ afterAll(async () => {
 });
 
 test("tap habit title on Today opens its page", async () => {
-  const ed = await openNew(page, "habit");
+  const ed = await newHabit(page);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(TITLE);
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
+  await showToday(page);
 
   const card = page.locator('[data-slot="twrap"][data-habit]').filter({ hasText: TITLE });
   await card.waitFor();

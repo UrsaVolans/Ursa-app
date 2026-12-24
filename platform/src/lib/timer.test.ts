@@ -125,7 +125,6 @@ describe("parallel timers pool (study 152)", () => {
       removeFromPool,
       startTimer,
       timerKey,
-      timerSegments,
       toggleInPool,
     } = await import("./timer");
 

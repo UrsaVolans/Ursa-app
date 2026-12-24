@@ -1,6 +1,6 @@
-// Confirmation bottom sheet replacing window.confirm, matching askConfirm():
-//   if (await confirm({ title: "Удалить дело?", text: "…", yes: "Удалить", danger: true })) …
-// Cancel triggers on "Отмена", backdrop tap, Escape, or swipe down.
+// Confirmation bottom sheet replacing window.confirm, like:
+//   if (await confirm({ title: "Delete note?", text: "…", yes: "Delete", danger: true })) …
+// "Cancel", a tap outside, Escape and a pull down all answer no.
 // It may open above a sheet: Cancel returns to it.
 import { Dialog } from "radix-ui";
 import { useId, useSyncExternalStore } from "react";
@@ -10,9 +10,9 @@ import { SheetFrame } from "./sheet";
 type Ask = {
   title: string;
   text: string;
-  /** Confirm button label; defaults to "Да" (Yes) */
+  /** Confirm button label; defaults to "Yes" */
   yes?: string;
-  /** Cancel button label; defaults to "Отмена" (Cancel) */
+  /** Cancel button label; defaults to "Cancel" */
   no?: string;
   /** Confirm button in the attention color, for an action that cannot be undone */
   danger?: boolean;

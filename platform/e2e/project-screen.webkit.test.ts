@@ -5,7 +5,7 @@ import { type Browser, type Page, webkit } from "playwright";
 import { today } from "../src/lib/dates";
 import { dayLabelShort } from "../src/lib/format";
 import { copy } from "./support/copy";
-import { signIn, tokenColor } from "./support/session";
+import { saveTask, signIn, tokenColor } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const HOLD_MS = 500;
@@ -245,6 +245,7 @@ test("clear next step via … menu", async () => {
   await page.locator('[data-slot="sheet"][data-state="open"]').waitFor();
   await (await sheetMore()).click();
   await page.getByRole("menuitem", { name: copy.taskSheet.menu.removeFromNextStep }).click();
+  await saveTask(page);
   await page.locator('[data-slot="sheet"][data-state="open"]').waitFor({ state: "hidden" });
   await page.waitForFunction(
     (emptyText) => {
@@ -259,11 +260,9 @@ test("clear next step via … menu", async () => {
 
 test("add task to project without date → Someday", async () => {
   await page.getByRole("button", { name: copy.projects.screen.addTask }).click();
-  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).waitFor();
-  // Task / Habit switcher is only from "+" on Today (#80): here Habit has nowhere to open.
-  expect(await page.locator('[data-slot="task-ed"] [data-slot="kindsw"]').count()).toBe(0);
-  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(DUMMY_TASK);
-  await page.getByRole("button", { name: copy.common.done }).click();
+  await page.getByLabel(copy.taskSheet.titleField, { exact: true }).waitFor();
+  await page.getByLabel(copy.taskSheet.titleField, { exact: true }).fill(DUMMY_TASK);
+  await saveTask(page);
   await page
     .locator('[data-sec="some"] [data-slot="twrap"]')
     .filter({ hasText: DUMMY_TASK })
@@ -320,6 +319,7 @@ test("drag task into next step slot with mouse", async () => {
     await page.locator('[data-slot="sheet"][data-state="open"]').waitFor();
     await (await sheetMore()).click();
     await page.getByRole("menuitem", { name: copy.taskSheet.menu.removeFromNextStep }).click();
+    await saveTask(page);
     await page.waitForTimeout(400);
   }
 

@@ -1,17 +1,15 @@
-// #48: day notes — Note in "+" beside Task / Habit, Day notes block below day total.
+// #48: day notes — "+ Note" and the Day notes block below the tasks of the day.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { addDays, clockTime, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { E2E_URL, openNew, sheetSettled, showToday, signIn } from "./support/session";
+import { E2E_URL, newNote, sheetSettled, showToday, signIn } from "./support/session";
 
 // Distinct wording so it does not collide with other test files (which use "note" for task notes).
 const TEXT = "Dummy day log e2e";
 const EDITED = "Dummy day log e2e, edited";
 const TOMORROW_TEXT = "Dummy tomorrow day log e2e";
-const DRAFT_TITLE = "Dummy draft e2e";
-const TASK_BESIDE_NOTES = "Dummy task beside notes e2e";
 const WITH_PHOTO_TEXT = "Dummy note with photo e2e";
 const SHOTS = process.env.E2E_SHOTS;
 
@@ -34,18 +32,13 @@ async function sheetClosed() {
   await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 }
 
-const kind = (name: string) =>
-  page.getByRole("group", { name: copy.taskSheet.createKindGroup }).getByRole("button", {
-    name,
-    exact: true,
-  });
 const block = () => page.locator('[data-slot="daylogs"]');
 const row = (text: string) =>
   page.locator('[data-slot="daylog"]').filter({
     has: page.locator("span").getByText(text, { exact: true }),
   });
 
-const openNewNote = () => openNew(page, "note");
+const openNewNote = () => newNote(page);
 
 async function addNote(text: string) {
   const ed = await openNewNote();
@@ -72,48 +65,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
 });
-
-test("the sheet of a new note, task or habit has the same three options", async () => {
-  const taskEd = await openNew(page, "task");
-  const labels = await page
-    .getByRole("group", { name: copy.taskSheet.createKindGroup })
-    .getByRole("button")
-    .allTextContents();
-  expect(labels).toEqual([
-    copy.taskSheet.kinds.task,
-    copy.taskSheet.kinds.habit,
-    copy.taskSheet.kinds.note,
-  ]);
-  // Task title carries over into note text, and Task returns to the task sheet.
-  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(DRAFT_TITLE);
-  await kind(copy.taskSheet.kinds.note).tap();
-  const ed = page.locator('[data-slot="daylog-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
-  expect(await ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).inputValue()).toBe(
-    DRAFT_TITLE,
-  );
-  await kind(copy.taskSheet.kinds.task).tap();
-  await taskEd.waitFor();
-  await sheetSettled(taskEd);
-  expect(await kind(copy.taskSheet.kinds.task).getAttribute("aria-pressed")).toBe("true");
-  // Note text carries back into task title instead of disappearing (#338).
-  expect(await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).inputValue()).toBe(
-    DRAFT_TITLE,
-  );
-  // From habit sheet — also switches to note.
-  await kind(copy.taskSheet.kinds.habit).tap();
-  const habitEd = page.locator('[data-slot="habit-ed"]');
-  await habitEd.waitFor();
-  await sheetSettled(habitEd);
-  await kind(copy.taskSheet.kinds.note).tap();
-  await ed.waitFor();
-  await sheetSettled(ed);
-  await page.keyboard.press("Escape");
-  await sheetClosed();
-  // Nothing saved: block is not shown.
-  expect(await block().locator('[data-slot="daylog"]').count()).toBe(0);
-}, 60_000);
 
 test("note saves to selected day with current time and stays out of tasks", async () => {
   const before = clockTime();
@@ -148,8 +99,6 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  // Edit mode has no Task / Habit / Note switch.
-  expect(await page.getByRole("group", { name: copy.taskSheet.createKindGroup }).count()).toBe(0);
   const box = ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel });
   expect(await box.inputValue()).toBe(TEXT);
   await box.fill(EDITED);
@@ -176,15 +125,6 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   await row(EDITED).waitFor({ state: "detached" });
   // No notes left today — the block stays and says so.
   await block().getByText(copy.dayLogs.noneToday).waitFor();
-}, 60_000);
-
-test("a task from the same sheet is created normally", async () => {
-  await openNew(page, "task");
-  await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(TASK_BESIDE_NOTES);
-  await page.getByRole("button", { name: copy.common.done }).tap();
-  await sheetClosed();
-  await page.locator('[data-slot="parts"]').getByText(TASK_BESIDE_NOTES).first().waitFor();
-  expect(await block().locator('[data-slot="daylog"]').count()).toBe(0);
 }, 60_000);
 
 test("photo of the day: separate from Note sheet (169 A), attach/replace/remove via Today quick slot, circle in strip & calendar", async () => {

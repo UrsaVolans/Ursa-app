@@ -12,7 +12,6 @@ import { setTaskSpent } from "~/data/today-data";
 import { dayTimeQuery } from "~/data/use-today-board";
 import { collectionQuery, useRecords } from "~/data/use-data";
 import { today } from "~/lib/dates";
-import { fmtMin } from "~/lib/format";
 import { habitMarkId, markPatch } from "~/lib/habits";
 import { showToday } from "~/lib/show-today";
 import { spentAfter } from "~/lib/task-save";
@@ -181,7 +180,7 @@ export function useTimerControls() {
   };
 
   return {
-    /** Row ▶ action: pause/resume this item, or start it in parallel without stopping others (study 152). */
+    /** Row ▶ action: pause/resume this item, or start it in parallel without stopping others. */
     toggle: async (item: TimerItem) => {
       const now = Date.now();
       const key = timerKey(item);

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { openNew, sheetSettled, signIn } from "./support/session";
+import { newHabit, sheetSettled, showToday, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const WATER_HABIT = "Dummy water e2e";
@@ -44,10 +44,11 @@ const habitRow = (title: string) =>
   page.locator('[data-slot="twrap"][data-habit]').filter({ hasText: title });
 
 test("create a habit and see its row with the week of dots", async () => {
-  const ed = await openNew(page, "habit");
+  const ed = await newHabit(page);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(WATER_HABIT);
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
+  await showToday(page);
   const row = habitRow(WATER_HABIT);
   await row.waitFor();
   expect(await row.getAttribute("data-habit")).toBe("yesno");
@@ -70,12 +71,13 @@ test("yes/no: the square marks the day and clears it", async () => {
 }, 45_000);
 
 test("time: the value opens the exact amount; the timer leaves when the goal is reached", async () => {
-  const ed = await openNew(page, "habit");
+  const ed = await newHabit(page);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(ZEN_HABIT);
   await kindBtn(ed, copy.habits.kinds.time).click();
   await ed.locator('[data-slot="hbnum"]').first().fill("30");
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
+  await showToday(page);
 
   const row = habitRow(ZEN_HABIT);
   await row.waitFor();
@@ -96,7 +98,7 @@ test("time: the value opens the exact amount; the timer leaves when the goal is 
 }, 60_000);
 
 test("Count toward balance (#151): defaults by type, disabled stays disabled after reload", async () => {
-  const ed = await openNew(page, "habit");
+  const ed = await newHabit(page);
   const sw = ed.getByRole("switch", { name: copy.habits.sheet.includeInBalancePattern });
   const dirBtn = (name: string) =>
     ed
@@ -112,6 +114,7 @@ test("Count toward balance (#151): defaults by type, disabled stays disabled aft
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(BALANCE_NAME);
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
+  await showToday(page);
 
   await page.reload();
   await page.waitForLoadState("networkidle");
@@ -146,11 +149,7 @@ test("habits block on project screen", async () => {
 }, 45_000);
 
 test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors", async () => {
-  const nav = page.getByRole("navigation", { name: copy.nav.label });
-  await nav.getByRole("link", { name: copy.nav.today }).click();
-  await page.waitForURL(BASE + "/");
-  await page.locator('[data-slot="parts"]').waitFor();
-  const ed = await openNew(page, "habit");
+  const ed = await newHabit(page);
 
   // Header Done action is present at the top; no bottom Save/Delete button bar.
   expect(
@@ -226,11 +225,12 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
 }, 45_000);
 
 test("count: − and + by one, the dot of today follows, the goal takes the habit color", async () => {
-  const ed = await openNew(page, "habit");
+  const ed = await newHabit(page);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(STEPS_HABIT);
   await kindBtn(ed, copy.habits.kinds.count).click();
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
+  await showToday(page);
 
   const row = habitRow(STEPS_HABIT);
   await row.waitFor();

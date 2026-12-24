@@ -1,8 +1,8 @@
-// Variant 2: timer on tasks and time-based habits, floating pill on any screen.
+// Timer of tasks and time-based habits (#521, #603, #655): the panel above the bottom bar on any screen.
 // WebKit, iPhone 390×844. Time is fast-forwarded via localStorage — no need to wait minutes in a test.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
-import { fmtHours, fmtMin } from "../src/lib/format";
+import { fmtHours } from "../src/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
@@ -35,7 +35,6 @@ test("▶ on task starts timer: compact row badge + floating pill across screens
     .click();
   await pill().waitFor();
   expect(await pill().textContent()).toContain(copy.seed.tasks.callFriend);
-  expect(await pill().locator('[data-slot="timer-ring"]').count()).toBe(1);
   expect(await pill().getByRole("button", { name: copy.timer.completeTask }).count()).toBe(1);
 
   // Active row renders a compact badge (pause icon + clock); tapping it pauses and resumes (#521)
@@ -69,6 +68,24 @@ test("▶ on task starts timer: compact row badge + floating pill across screens
   await page.locator('[data-slot="parts"]').waitFor();
 }, 40_000);
 
+test("a tap on the name shows the task on Today from another screen", async () => {
+  await page.getByRole("link", { name: copy.nav.projects }).click();
+  await page.waitForURL(/\/projects/);
+  await pill()
+    .getByRole("button", { name: copy.timer.showOnToday(copy.seed.tasks.callFriend) })
+    .click();
+  await callRow().waitFor();
+  await page.waitForFunction((title) => {
+    const row = [...document.querySelectorAll('[data-slot="twrap"]')].find((w) =>
+      w.textContent?.includes(title),
+    );
+    const panel = document.querySelector('[data-slot="timer-pill"]');
+    if (!row || !panel) return false;
+    const r = row.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= panel.getBoundingClientRect().top;
+  }, copy.seed.tasks.callFriend);
+}, 30_000);
+
 test("pause and stop; under 5 seconds is not recorded", async () => {
   await pill().getByRole("button", { name: copy.timer.pause }).click();
   expect(await pill().getAttribute("data-state")).toBe("paused");
@@ -97,7 +114,7 @@ test("stop records minutes to task (time for the day)", async () => {
   await pill().waitFor();
   expect(await pill().locator('[data-slot="timer-clock"]').textContent()).toBe("2:00");
   await pill().getByRole("button", { name: copy.timer.stopAndSave }).click();
-  await page.getByText(copy.timer.recordedToast(copy.seed.tasks.callFriend, fmtMin(2))).waitFor();
+  await page.getByText(copy.timer.savedTaskToast).waitFor();
   await page.waitForFunction(
     ([b, title]) => {
       const el = [...document.querySelectorAll('[data-slot="twrap"]')].find((w) =>
@@ -130,7 +147,7 @@ test("quick-complete (✓) on timer pill stops timer, marks task done, and updat
 
   await pill().getByRole("button", { name: copy.timer.completeTask }).click();
   await pill().waitFor({ state: "detached" });
-  await page.getByText(copy.timer.completedToast(copy.seed.tasks.callFriend, fmtMin(3))).waitFor();
+  await page.getByText(copy.timer.completedToast).waitFor();
 
   // Task is marked done and the time spent in the day summary grew by 3 minutes
   await page.waitForFunction(
@@ -186,9 +203,19 @@ test("two task timers at once: overlapping time counts once in the day total (#6
   }, KEY);
   await page.reload();
   await pill().waitFor();
-  for (let i = 0; i < 2; i++) {
+  // With several timers the name opens their list; the chosen one goes on the panel
+  await pill()
+    .getByRole("button", { name: copy.timer.chooseTimer(titles[1]!) })
+    .click();
+  const list = page.getByRole("dialog", { name: copy.timer.listTitle });
+  await list.waitFor();
+  expect(await list.getByRole("radio").count()).toBe(2);
+  await list.getByRole("radio", { name: titles[0]! }).click();
+  await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
+  for (const title of titles) {
+    await pill().filter({ hasText: title }).waitFor();
     await pill().getByRole("button", { name: copy.timer.stopAndSave }).click();
-    await page.getByText(copy.timer.recordedToast(titles[1 - i]!, fmtMin(i ? 60 : 40))).waitFor();
+    await page.getByText(copy.timer.savedTaskToast).waitFor();
   }
   await pill().waitFor({ state: "detached" });
   await page.locator('button[data-slot="sum-total"]').evaluate((el: HTMLElement) => el.click());
@@ -202,7 +229,6 @@ test("time-based habit: reaching goal saves mark and shows toast", async () => {
   const walk = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.habits.walk });
   await walk.getByRole("button", { name: copy.timer.startButton(copy.seed.habits.walk) }).click();
   await pill().waitFor();
-  expect(await pill().textContent()).toContain(copy.timer.leftToGoal);
   // Habits do not show task quick-complete button
   expect(await pill().getByRole("button", { name: copy.timer.completeTask }).count()).toBe(0);
   // As if the full time to goal has elapsed
