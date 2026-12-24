@@ -1,12 +1,13 @@
 // #110: month calendar on Today. WebKit, iPhone 390×844. Data from db:seed (fictitious).
-// Tap month — screen slides right, calendar slides in from left; tap day — switches to that day;
-// calendar icon — switches to today; dot above future day with a task; Monday-first week;
+// Tap the date — screen slides right, calendar slides in from left; tap day — switches to that day;
+// "Today" keeps the calendar open, "Close" changes nothing; plan dots, past days too; Monday first;
 // month feed: opens on the selected day's month without a jump, days render while scrolling.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import postgres from "postgres";
 import { addMonths, monthGrid } from "../src/lib/calendar";
 import { addDays, monthOf, today, weekday } from "../src/lib/dates";
-import { dayTitle } from "~/lib/format";
+import { dayTitle } from "../src/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
@@ -159,8 +160,15 @@ test("tap month: screen slides right, calendar opens on today's month without a 
   // Opened on selected day's month (today), month at top, and feed did not jump
   expect(Math.abs(await monthOffset(thisMonth))).toBeLessThan(1);
   expect(await scrollTopNow()).toBe(first.scrollTop);
-  // Year is in the calendar header
-  expect(await page.locator('[data-slot="cal"] h1').textContent()).toBe(now.slice(0, 4));
+  expect(await page.locator('[data-slot="cal"] h1').textContent()).toBe(copy.calendar.dialogLabel);
+  // No bottom bar: the calendar lies over it
+  expect(
+    await page.evaluate(() => {
+      const bar = document.querySelector('[data-slot="navdock"]')!.getBoundingClientRect();
+      const top = document.elementFromPoint(bar.left + 30, bar.top + bar.height / 2);
+      return Boolean(top?.closest('[data-slot="cal"]'));
+    }),
+  ).toBe(true);
   // Off-screen Today does not widen the page: cannot pan horizontally (#339)
   expect(await overflowReport()).toBe("");
   // The app wrapper holds the width by itself, without the clip on html / body (#554)
@@ -177,17 +185,15 @@ test("tap month: screen slides right, calendar opens on today's month without a 
   expect(await overflowReport()).toBe("");
   await rootClip("");
 
-  // Today is highlighted like in the day strip: dark circle and selected underline
+  // Today is selected on opening
   const todayCircle = calDay(now);
   expect(await todayCircle.evaluate((el) => el.classList.contains("today"))).toBe(true);
   expect(await todayCircle.getAttribute("aria-pressed")).toBe("true");
-  const bar = await todayCircle.evaluate((el) => getComputedStyle(el, "::after").content);
-  expect(bar).not.toBe("none");
 }, 30_000);
 
 test("week starts on Monday: labels and day columns", async () => {
   const labels = await page.locator('[data-slot="cal-wd"] span').allTextContents();
-  expect(labels).toEqual([...copy.dates.weekdaysShort]);
+  expect(labels).toEqual(copy.dates.weekdaysShort.map((w) => w[0]!));
 
   const month = monthOf(today());
   const { days } = monthGrid(month);
@@ -213,16 +219,18 @@ test("week starts on Monday: labels and day columns", async () => {
   for (const d of days) expect(cols[d]).toBe(weekday(d));
 }, 30_000);
 
-test("dot above future day with task (seed: tomorrow); none on today or past days", async () => {
+test("plan dot: tomorrow and today have one (seed), a day to come without tasks has none", async () => {
   const now = today();
   const tomorrow = addDays(now, 1);
   await monthBlock(monthOf(tomorrow)).scrollIntoViewIfNeeded();
   await calDay(tomorrow).waitFor();
-  expect(await calDay(tomorrow).evaluate((el) => el.classList.contains("planned"))).toBe(true);
-  const dot = await calDay(tomorrow).evaluate((el) => getComputedStyle(el, "::before").content);
-  expect(dot).not.toBe("none");
-  expect(await page.locator('[data-slot="cal"] .day.planned.today').count()).toBe(0);
-  expect(await page.locator('[data-slot="cal"] .day.planned.past').count()).toBe(0);
+  const dot = (d: string) =>
+    calDay(d)
+      .locator('[data-slot="cal-dot"]')
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+  expect(await dot(tomorrow)).toBeGreaterThan(0);
+  expect(await dot(now)).toBe(1);
+  expect(await dot(addDays(now, 40))).toBe(0);
   if (SHOTS) {
     await scrollToMonth(monthOf(now));
     await page.waitForTimeout(100);
@@ -230,9 +238,49 @@ test("dot above future day with task (seed: tomorrow); none on today or past day
   }
 }, 30_000);
 
+test("a day in the past with a done task keeps its dot and gives the range its first month", async () => {
+  const past = addDays(today(), -40);
+  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+  await db`insert into ursa.tasks (id, title, date, status, done_at)
+    values ('cal-past-done', 'Calendar e2e past task', ${past}, 'done', now())`;
+  try {
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await dateBtn().tap();
+    await waitOpened();
+    await scrollToMonth(monthOf(past));
+    await calDay(past).waitFor();
+    expect(await calDay(past).evaluate((el) => el.classList.contains("planned"))).toBe(true);
+    expect(await page.locator('[data-slot="cal-month"]').first().getAttribute("data-month")).toBe(
+      monthOf(past),
+    );
+  } finally {
+    await db`delete from ursa.tasks where id = 'cal-past-done'`;
+    await db.end();
+  }
+}, 30_000);
+
+test("Today selects today and scrolls to it, the calendar stays; Close changes nothing", async () => {
+  const now = today();
+  const cal = page.getByRole("dialog", { name: copy.calendar.dialogLabel });
+  await cal.getByRole("button", { name: copy.today.calendarTodayButton }).tap();
+  await page.waitForFunction((m) => {
+    const box = document.querySelector('[data-slot="cal-scroll"]')!;
+    const el = box.querySelector(`[data-month="${m}"]`)!;
+    return Math.abs(el.getBoundingClientRect().top - box.getBoundingClientRect().top) < 1;
+  }, monthOf(now));
+  expect(await page.locator('[data-slot="cal"][data-state="open"]').count()).toBe(1);
+  expect(await calDay(now).getAttribute("aria-pressed")).toBe("true");
+  await cal.getByRole("button", { name: copy.calendar.closeButton }).tap();
+  await waitClosed();
+  await page.locator('[data-slot="days"] [data-slot="day"].today.sel').waitFor();
+}, 30_000);
+
 test("feed: from earliest task month to +12, distant months render on scroll without a jump", async () => {
   const now = today();
   const last = addMonths(monthOf(now), 12);
+  await dateBtn().tap();
+  await waitOpened();
   const months = await page
     .locator('[data-slot="cal-month"]')
     .evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.month!));
@@ -246,7 +294,7 @@ test("feed: from earliest task month to +12, distant months render on scroll wit
   const heightBefore = await far.evaluate((el) => el.getBoundingClientRect().height);
 
   // Scroll to the month before it: distant month's days finish rendering, nothing jumps
-  const before = addMonths(last, -1);
+  const before = addMonths(last, -2);
   await scrollToMonth(before);
   await page.locator(`[data-slot="cal-month"][data-month="${last}"][data-drawn]`).waitFor();
   expect(await far.locator('[data-slot="day"]').count()).toBe(monthGrid(last).days.length);
@@ -254,11 +302,6 @@ test("feed: from earliest task month to +12, distant months render on scroll wit
   const heightAfter = await far.evaluate((el) => el.getBoundingClientRect().height);
   expect(Math.abs(heightAfter - heightBefore)).toBeLessThan(0.5);
   expect(Math.abs(await monthOffset(before))).toBeLessThan(1);
-  // Header year follows the month near the top edge
-  await page.waitForFunction(
-    (y) => document.querySelector('[data-slot="cal"] h1')?.textContent === y,
-    before.slice(0, 4),
-  );
 }, 30_000);
 
 test("tap day returns to that day", async () => {
@@ -277,7 +320,7 @@ test("tap day returns to that day", async () => {
   }
 }, 30_000);
 
-test("calendar opens on selected day's month; calendar icon switches to today", async () => {
+test("calendar opens on the selected day's month; Today in it goes to today", async () => {
   const now = today();
   const pick = `${addMonths(monthOf(now), 1)}-15`;
   await watchFirstFrame();
@@ -292,6 +335,8 @@ test("calendar opens on selected day's month; calendar icon switches to today", 
 
   const cal = page.getByRole("dialog", { name: copy.calendar.dialogLabel });
   await cal.getByRole("button", { name: copy.today.calendarTodayButton }).tap();
+  await page.locator(`[data-slot="cal"] [data-d="${now}"][aria-pressed="true"]`).waitFor();
+  await cal.getByRole("button", { name: copy.calendar.closeButton }).tap();
   await waitClosed();
   await page.locator('[data-slot="days"] [data-slot="day"].today.sel').waitFor();
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.today.title);
@@ -305,7 +350,7 @@ test("with reduced motion, calendar opens and closes immediately", async () => {
     expect(await page.locator('[data-slot="cal"][data-state="enter"]').count()).toBe(0);
     await page
       .getByRole("dialog", { name: copy.calendar.dialogLabel })
-      .getByRole("button", { name: copy.today.calendarTodayButton })
+      .getByRole("button", { name: copy.calendar.closeButton })
       .tap();
     await waitClosed();
   } finally {

@@ -7,7 +7,7 @@
    5-tier elevation ladder:
    1. Sky & sky controls ([data-slot="sky"]) — directly over the calmed night aurora sky;
    2. Sky tiles (active [data-menu-tile]) — pure white-frost crystal tiles;
-   3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
+   3. Main panel ([data-slot="panel"], [data-panel]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
    4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
       button;
@@ -205,50 +205,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 /* Bottom spacing of sky header so panel starts cleanly below it */
 [data-slot="sky"] > :last-child {
   margin-bottom: var(--sp-7);
-}
-
-/* Calendar slides over Today: calmed sky layer + glass month scroll */
-[data-slot="cal"] {
-  background: var(--frost-sky-tint);
-  isolation: isolate;
-}
-[data-slot="cal"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
-  filter: var(--frost-sky-filter);
-  pointer-events: none;
-}
-[data-slot="sky"] [data-slot="cal-wd"] {
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="cal"] [data-slot="cal-scroll"] {
-  border-radius: var(--panel-radius);
-  margin-bottom: var(--panel-margin-bottom);
-  background: var(--frost-panel-fill);
-  border-style: solid;
-  border-color: var(--frost-panel-edge);
-  border-top-color: var(--frost-panel-top-edge);
-  border-width: 1px var(--panel-side-border) var(--panel-bottom-border);
-  box-shadow: var(--frost-panel-sh);
-  -webkit-backdrop-filter: var(--frost-panel-blur);
-  backdrop-filter: var(--frost-panel-blur);
-}
-[data-slot="cal"] .day.past {
-  background: var(--frost-ctrl-fill);
-  color: var(--ink2);
-}
-[data-slot="cal"] .day.has-photo {
-  background: transparent;
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="cal"] .day.has-photo b {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="cal"] .day.today.has-photo {
-  box-shadow: var(--day-photo-ring);
 }
 
 /* ── Tier 2: Menu tiles over the sky (no outer panel) ──────────────────── */
@@ -464,7 +420,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
 /* ── Fallbacks: solid dark-slate when blur or transparency is unavailable ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :is([data-slot="panel"], [data-panel]),
-  [data-slot="cal"] [data-slot="cal-scroll"],
   [data-menu-tile]:not([data-soon]) {
     background: var(--frost-fallback-panel);
   }
@@ -489,7 +444,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
     display: none;
   }
   :is([data-slot="panel"], [data-panel]),
-  [data-slot="cal"] [data-slot="cal-scroll"],
   [data-menu-tile]:not([data-soon]) {
     background: var(--frost-fallback-panel);
     -webkit-backdrop-filter: none;

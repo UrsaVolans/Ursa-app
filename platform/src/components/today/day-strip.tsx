@@ -32,13 +32,10 @@ export function DayStrip({
   /** Increments on a tap and on the way back to today: the strip glides to the week of the day */
   motionNonce,
   onSelect,
-  onOpenPhoto,
 }: {
   selected: Day;
   motionNonce: number;
   onSelect: (day: Day, opts?: { pop?: boolean }) => void;
-  /** Re-tapping the already-selected day circle when it has a photo opens the photo sheet (#467). */
-  onOpenPhoto?: (day: Day) => void;
 }) {
   const today = ursaToday();
   const mon = weekStart(selected);
@@ -93,10 +90,7 @@ export function DayStrip({
                 planned={planned.has(day)}
                 photoId={photoId}
                 ref={isSel ? selRef : undefined}
-                onSelect={() => {
-                  if (isSel && photoId && onOpenPhoto) onOpenPhoto(day);
-                  else onSelect(day, { pop: true });
-                }}
+                onSelect={() => onSelect(day, { pop: true })}
               />
             );
           })}

@@ -1,0 +1,209 @@
+/* Secondary screens (#656): the calendar and Notes. Their sky, the light of the window and the
+   panel; no landscape and no engraving. Target: docs/design-reference.md, "Materials".
+   No @layer: these rules win over the utilities. */
+[data-slot="sec-sky"] {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 calc(-1 * var(--screen-gap));
+  overflow: hidden;
+  background: var(--sec-pool), var(--sec-sky);
+  pointer-events: none;
+}
+[data-slot="sec-beam"] {
+  position: absolute;
+  top: -14%;
+  left: calc(var(--wl-source) - 34%);
+  width: 68%;
+  height: 88%;
+  transform: rotate(var(--wl-beam-angle));
+  transform-origin: 50% 0;
+  background: var(--sec-beam);
+  filter: var(--wl-beam-blur);
+  opacity: 0.85;
+}
+[data-slot="sec-panel"] {
+  overflow: hidden;
+  border-radius: var(--main-r) var(--main-r) 0 0;
+  background: var(--grain), var(--sec-panel);
+  box-shadow: var(--sec-panel-sh);
+}
+/* Pearl edge and sheen of the window (Frosted Light) */
+[data-slot="sec-panel"]::before,
+[data-slot="sec-panel"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-slot="sec-panel"]::before {
+  z-index: 1;
+  padding: var(--pearl-w) var(--pearl-w) 0;
+  background: var(--sec-pearl);
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+}
+[data-slot="sec-panel"]::after {
+  background: var(--sec-sheen);
+}
+[data-skin="atlas"] [data-slot="sec-beam"],
+[data-skin="atlas"] [data-slot="sec-panel"]::before {
+  display: none;
+}
+
+/* ── Notes: the page does not scroll, the list scrolls inside the panel ──── */
+[data-slot="app"]:has([data-notes]) {
+  height: calc(100dvh + var(--screen-gap));
+  min-height: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: clip;
+}
+[data-slot="app"]:has([data-notes]) > [data-slot="view"],
+[data-notes] {
+  position: relative;
+  height: 100%;
+}
+[data-slot="app"]:has([data-notes]) > [data-slot="view"][data-enter] {
+  animation: none;
+}
+[data-slot="app"]:has([data-notes])
+  > [data-slot="view"][data-enter]
+  :is([data-slot="notes-head"], [data-slot="sec-panel"]) {
+  animation: view-enter 0.25s ease;
+}
+[data-slot="app"]:has([data-notes]) :is([data-slot="window-light"], [data-slot="cloud-shadow"]) {
+  display: none;
+}
+html:has([data-notes]) [data-slot="navdock"]::before {
+  display: none;
+}
+[data-slot="notes-head"] {
+  position: absolute;
+  top: var(--sec-head-y);
+  left: var(--cal-side);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+}
+[data-slot="notes-head"] [data-slot="round"] {
+  background: var(--sec-round-bg);
+  border: var(--sec-round-border);
+  box-shadow: none;
+  color: var(--ink);
+}
+[data-slot="notes-head"] h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-notes);
+  font-weight: var(--hero-weight);
+  letter-spacing: -0.013em;
+  line-height: var(--notes-title-line);
+}
+[data-notes] > [data-slot="sec-panel"] {
+  position: absolute;
+  inset: var(--notes-panel-y) 0 calc(var(--under-dock, var(--dock-h) + env(safe-area-inset-bottom)))
+    0;
+}
+[data-slot="notes-list"] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--notes-list-top) var(--sp-8) var(--sp-9);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: var(--sec-fade);
+  mask-image: var(--sec-fade);
+}
+[data-slot="notes-list"]::-webkit-scrollbar {
+  display: none;
+}
+html[data-timing] [data-slot="notes-list"] {
+  padding-bottom: calc(var(--sp-9) + var(--timer-room));
+}
+[data-slot="notes-list"] > * {
+  flex: none;
+}
+[data-slot="notes-day"] h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--notes-date-gap);
+  margin: var(--sp-9) 0 var(--sp-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-form);
+  font-weight: var(--hero-weight);
+  line-height: var(--sp-9);
+  color: var(--accent);
+}
+[data-slot="notes-day"]:first-of-type h2 {
+  margin-top: 0;
+}
+[data-slot="notes-day"] h2 time {
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--sp-8);
+  color: var(--ink2);
+}
+[data-slot="note-row"] {
+  position: relative;
+  display: flex;
+  gap: var(--sp-5);
+  width: 100%;
+  padding: var(--note-row-pad) 0;
+  text-align: left;
+  color: var(--ink);
+}
+[data-slot="note-row"] + [data-slot="note-row"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--frost-divider-grad);
+}
+[data-slot="note-row"] time {
+  flex: none;
+  width: var(--note-time-col);
+  font-size: var(--fs-body);
+  line-height: var(--note-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink2);
+}
+[data-slot="note-row"] span {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-input);
+  line-height: var(--note-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-slot="notes-empty"] {
+  display: grid;
+  align-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+[data-slot="notes-empty"] p {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-input);
+}
+[data-slot="notes-empty"] small {
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="sec-beam"],
+  [data-slot="sec-panel"]::before,
+  [data-slot="sec-panel"]::after {
+    display: none;
+  }
+  [data-slot="sec-sky"] {
+    background: var(--sec-sky);
+  }
+  [data-slot="sec-panel"] {
+    background: var(--sec-panel-solid);
+  }
+}

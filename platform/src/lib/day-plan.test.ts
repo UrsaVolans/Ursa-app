@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   dayHasPlan,
   isInactiveTask,
+  calendarPlanDays,
   plannedDays,
   type PlanProject,
   type PlanTask,
@@ -59,5 +60,40 @@ describe("future day indicator dots (#67)", () => {
     expect([
       ...plannedDays([task({ date: "2026-12-10", projectId: "p-active" })], projects, today),
     ]).toEqual(["2026-12-10"]);
+  });
+});
+
+describe("calendarPlanDays", () => {
+  const of = (patch: Record<string, unknown>) => ({
+    deletedAt: null,
+    status: "open",
+    date: "2026-12-10",
+    ...patch,
+  });
+  const days = (tasks: ReturnType<typeof of>[]) =>
+    [...calendarPlanDays(tasks, [], "2026-12-12")].sort();
+
+  test("past days and today keep the dot of done tasks", () => {
+    expect(days([of({ status: "done" }), of({ status: "done", date: "2026-12-12" })])).toEqual([
+      "2026-12-10",
+      "2026-12-12",
+    ]);
+  });
+
+  test("a day to come counts open tasks only", () => {
+    expect(days([of({ date: "2026-12-20" }), of({ status: "done", date: "2026-12-21" })])).toEqual([
+      "2026-12-20",
+    ]);
+  });
+
+  test("cancelled, deleted, repeating and undated tasks give no dot", () => {
+    expect(
+      days([
+        of({ status: "cancelled" }),
+        of({ deletedAt: new Date() }),
+        of({ repeat: { freq: "day" } }),
+        of({ date: null }),
+      ]),
+    ).toEqual([]);
   });
 });

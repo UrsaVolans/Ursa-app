@@ -60,7 +60,7 @@ function Today() {
     if (opts?.pop) setMotionNonce((n) => n + 1);
   }, []);
 
-  // Calendar: tapping a day jumps to that day, today icon jumps to today; sheet returns.
+  // Calendar: tapping a day shows that day on Today and closes the calendar.
   const closeCalendar = calendar.close;
   const pickCalendarDay = useCallback(
     (day: Day) => {
@@ -70,7 +70,7 @@ function Today() {
     [selectDay, closeCalendar],
   );
 
-  // "Today" in the bottom bar, also over the open calendar; the floating timer names a row to show
+  // "Today" in the bottom bar; the floating timer names a row to show
   const [asked, setAsked] = useState(0);
   useEffect(
     () =>
@@ -140,12 +140,7 @@ function Today() {
             onOpenCalendar={calendar.open}
             onOpenInbox={() => setInboxOpen(true)}
           />
-          <DayStrip
-            selected={selected}
-            motionNonce={motionNonce}
-            onSelect={selectDay}
-            onOpenPhoto={setPhotoSheetDay}
-          />
+          <DayStrip selected={selected} motionNonce={motionNonce} onSelect={selectDay} />
         </div>
         <Pulldown
           screen="today"
@@ -234,7 +229,7 @@ function Today() {
           selected={selected}
           today={now}
           onPick={pickCalendarDay}
-          onToday={() => pickCalendarDay(now)}
+          onToday={() => selectDay(now, { pop: true })}
         />
       </section>
     </>

@@ -275,12 +275,10 @@
   --daybar-r: 2px;
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
-  /* Photo of the day (#467): circle veil, ring, sheet preview */
-  --day-photo-veil: rgba(12, 24, 44, 0.42);
+  /* Photo of the day (#467): how far the day strip dims it, its height in the sheet */
   /* The same veil on the small circle of the day strip */
   --day-photo-dim: 0.62;
-  --day-photo-ring: 0 0 0 2px var(--sel-strong);
-  --day-photo-sheet-h: 52vh;
+  --day-photo-sheet-h: 45dvh;
 
   /* ── Window Light, Fresnel Pearl Edge & Cloud Shadow (Frosted Light) ── */
   --az: 0.68;
@@ -1094,6 +1092,93 @@
   --strip-dot: 3.5px;
   --strip-dot-bg: #e4f4ff;
   --strip-dot-sh: 0 0 6px rgba(190, 232, 255, 0.7);
+  /* ── Secondary screens (calendar, notes) ── */
+  --sec-sky: linear-gradient(
+    180deg,
+    #2b4366 0,
+    #486990 118px,
+    #7898b7 219px,
+    #446385 464px,
+    #2a4262 844px
+  );
+  --sec-pool: radial-gradient(
+    ellipse 72% 40% at var(--wl-source) 10%,
+    rgba(255, 232, 202, 0.3),
+    rgba(212, 238, 255, 0.1) 48%,
+    transparent 76%
+  );
+  --sec-beam: linear-gradient(180deg, rgba(255, 240, 218, 0.15), transparent 74%);
+  --sec-panel:
+    linear-gradient(135deg, rgba(244, 251, 255, 0.14), rgba(232, 246, 255, 0.03) 40%, transparent),
+    linear-gradient(
+      180deg,
+      rgba(48, 70, 100, 0.48),
+      rgba(42, 62, 92, 0.72) 70%,
+      rgba(40, 58, 86, 0.82)
+    );
+  --sec-panel-solid: #385174;
+  --sec-panel-sh:
+    inset 0 1px rgba(246, 252, 255, 0.18), -3.3px -3px 16px rgba(12, 26, 48, 0.2),
+    -7.1px -8px 13.8px rgba(10, 22, 42, 0.18);
+  --sec-pearl: conic-gradient(
+    from var(--wl-edge-light) at 50% 18%,
+    rgba(255, 250, 240, 0.92) 0deg,
+    rgba(244, 250, 255, 0.5) 36deg,
+    rgba(220, 240, 255, 0.06) 84deg,
+    rgba(182, 222, 252, 0.22) 178deg,
+    rgba(182, 222, 252, 0.04) 232deg,
+    rgba(244, 250, 255, 0.44) 322deg,
+    rgba(255, 250, 240, 0.92) 360deg
+  );
+  --sec-sheen: radial-gradient(
+    ellipse 68% 22% at var(--wl-source) 0%,
+    rgba(255, 244, 228, 0.16),
+    rgba(212, 238, 255, 0.05) 55%,
+    transparent 76%
+  );
+  --sec-fade: linear-gradient(transparent, #000 14px, #000 calc(100% - 18px), transparent);
+  --sec-head-y: 6px;
+  --sec-round-bg: rgba(238, 248, 255, 0.12);
+  --sec-round-border: 0;
+  /* Month calendar */
+  --cal-word-px: 8px;
+  --cal-title-line: 24px;
+  --cal-wd-y: 54px;
+  --cal-wd-line: 17.5px;
+  --cal-panel-y: 82px;
+  --cal-side: 14px;
+  --cal-month-line: 21px;
+  --cal-now-weight: 500;
+  --cal-cell-h: 46px;
+  --cal-day: 36px;
+  --cal-num-line: 22px;
+  --cal-dot: 4px;
+  --cal-dot-gap: 3px;
+  --cal-today-sh: inset 0 0 0 1.5px var(--goal);
+  --cal-today-photo-sh: inset 0 0 0 2px var(--goal);
+  --cal-sel-sh:
+    inset 0 0 0 1.2px rgba(255, 255, 255, 0.88), -1.7px 2px 6px rgba(12, 26, 48, 0.34),
+    inset 1.3px 1px 4px rgba(255, 250, 240, 0.46);
+  --cal-sel-photo-sh: 0 0 0 2px rgba(255, 255, 255, 0.92), -1.7px 3px 8px rgba(12, 26, 48, 0.4);
+  --cal-veil: rgba(12, 22, 36, 0.47);
+  --cal-veil-sel: rgba(12, 22, 36, 0.32);
+  --cal-photo-num-sh: 0 1px 3px rgba(0, 0, 0, 0.66);
+  /* Notes */
+  --fs-notes: 32px;
+  --notes-title-line: 38px;
+  --notes-panel-y: 68px;
+  --notes-list-top: 22px;
+  --notes-date-gap: 9px;
+  --note-row-pad: 14px;
+  --note-time-col: 48px;
+  --note-line: 23px;
+  /* Note editor */
+  --note-field-h: 119px;
+  --note-field-top: 14px;
+  --note-pad-x: 13px;
+  --note-pad-y: 12px;
+  --note-time-w: 76px;
+  --note-arrow-gap: 5px;
   /* Grouping row */
   --modes-h: 40px;
   --modes-ink: #e2ebf6;
@@ -1516,6 +1601,20 @@
   --strip-dot: 3px;
   --strip-dot-bg: #ffdfab;
   --strip-dot-sh: none;
+  --sec-sky: linear-gradient(160deg, #0e1929, #192d40 50%, #101b2b);
+  --sec-pool: linear-gradient(transparent, transparent);
+  --sec-panel: linear-gradient(118deg, #213344, #142231 78%);
+  --sec-panel-solid: #192a3a;
+  --sec-panel-sh:
+    inset 0 1px rgba(240, 214, 162, 0.58), 0 -2px 4px rgba(1, 14, 28, 0.6),
+    0 -8px 18px rgba(2, 12, 24, 0.25);
+  --sec-pearl: none;
+  --sec-sheen: none;
+  --sec-round-bg: #1c2e40;
+  --sec-round-border: 1px solid #e6cb9938;
+  --cal-now-weight: 400;
+  --cal-sel-sh: 0 0 0 1px #ffdf9f, inset 0 0 0 3px #162134;
+  --cal-sel-photo-sh: 0 0 0 2px #162134, 0 0 0 3.5px #ffdf9f;
   --modes-ink: var(--ink);
   --modes-on: #ffedc9;
   --modes-hairline: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.14));
