@@ -46,9 +46,7 @@
       "uniqueConstraints": {
         "agent_keys_tokenHash_unique": {
           "name": "agent_keys_tokenHash_unique",
-          "columns": [
-            "token_hash"
-          ],
+          "columns": ["token_hash"],
           "nullsNotDistinct": false
         }
       },
@@ -209,14 +207,10 @@
         "diary_photo_id_photos_id_fk": {
           "name": "diary_photo_id_photos_id_fk",
           "tableFrom": "diary",
-          "columnsFrom": [
-            "photo_id"
-          ],
+          "columnsFrom": ["photo_id"],
           "tableTo": "photos",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -326,14 +320,10 @@
         "habit_marks_habit_id_habits_id_fk": {
           "name": "habit_marks_habit_id_habits_id_fk",
           "tableFrom": "habit_marks",
-          "columnsFrom": [
-            "habit_id"
-          ],
+          "columnsFrom": ["habit_id"],
           "tableTo": "habits",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -389,28 +379,20 @@
         "habit_spheres_habit_id_habits_id_fk": {
           "name": "habit_spheres_habit_id_habits_id_fk",
           "tableFrom": "habit_spheres",
-          "columnsFrom": [
-            "habit_id"
-          ],
+          "columnsFrom": ["habit_id"],
           "tableTo": "habits",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "habit_spheres_sphere_id_spheres_id_fk": {
           "name": "habit_spheres_sphere_id_spheres_id_fk",
           "tableFrom": "habit_spheres",
-          "columnsFrom": [
-            "sphere_id"
-          ],
+          "columnsFrom": ["sphere_id"],
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -418,10 +400,7 @@
       "compositePrimaryKeys": {
         "habit_spheres_habit_id_sphere_id_pk": {
           "name": "habit_spheres_habit_id_sphere_id_pk",
-          "columns": [
-            "habit_id",
-            "sphere_id"
-          ]
+          "columns": ["habit_id", "sphere_id"]
         }
       },
       "uniqueConstraints": {},
@@ -597,14 +576,10 @@
         "habits_project_id_projects_id_fk": {
           "name": "habits_project_id_projects_id_fk",
           "tableFrom": "habits",
-          "columnsFrom": [
-            "project_id"
-          ],
+          "columnsFrom": ["project_id"],
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -650,10 +625,7 @@
       "compositePrimaryKeys": {
         "leftovers_collection_id_pk": {
           "name": "leftovers_collection_id_pk",
-          "columns": [
-            "collection",
-            "id"
-          ]
+          "columns": ["collection", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -737,14 +709,10 @@
         "milestones_project_id_projects_id_fk": {
           "name": "milestones_project_id_projects_id_fk",
           "tableFrom": "milestones",
-          "columnsFrom": [
-            "project_id"
-          ],
+          "columnsFrom": ["project_id"],
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -932,56 +900,40 @@
         "oauth_access_token_client_id_oauth_client_client_id_fk": {
           "name": "oauth_access_token_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_access_token",
-          "columnsFrom": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsTo": ["client_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "oauth_access_token_session_id_oauth_session_id_fk": {
           "name": "oauth_access_token_session_id_oauth_session_id_fk",
           "tableFrom": "oauth_access_token",
-          "columnsFrom": [
-            "session_id"
-          ],
+          "columnsFrom": ["session_id"],
           "tableTo": "oauth_session",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         },
         "oauth_access_token_user_id_oauth_user_id_fk": {
           "name": "oauth_access_token_user_id_oauth_user_id_fk",
           "tableFrom": "oauth_access_token",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "oauth_access_token_refresh_id_oauth_refresh_token_id_fk": {
           "name": "oauth_access_token_refresh_id_oauth_refresh_token_id_fk",
           "tableFrom": "oauth_access_token",
-          "columnsFrom": [
-            "refresh_id"
-          ],
+          "columnsFrom": ["refresh_id"],
           "tableTo": "oauth_refresh_token",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -990,9 +942,7 @@
       "uniqueConstraints": {
         "oauth_access_token_token_unique": {
           "name": "oauth_access_token_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "nullsNotDistinct": false
         }
       },
@@ -1106,14 +1056,10 @@
         "oauth_account_user_id_oauth_user_id_fk": {
           "name": "oauth_account_user_id_oauth_user_id_fk",
           "tableFrom": "oauth_account",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1227,28 +1173,20 @@
         "oauth_client_resource_client_id_oauth_client_client_id_fk": {
           "name": "oauth_client_resource_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_client_resource",
-          "columnsFrom": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsTo": ["client_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "oauth_client_resource_resource_id_oauth_resource_identifier_fk": {
           "name": "oauth_client_resource_resource_id_oauth_resource_identifier_fk",
           "tableFrom": "oauth_client_resource",
-          "columnsFrom": [
-            "resource_id"
-          ],
+          "columnsFrom": ["resource_id"],
           "tableTo": "oauth_resource",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "identifier"
-          ],
+          "columnsTo": ["identifier"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1505,14 +1443,10 @@
         "oauth_client_user_id_oauth_user_id_fk": {
           "name": "oauth_client_user_id_oauth_user_id_fk",
           "tableFrom": "oauth_client",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1521,9 +1455,7 @@
       "uniqueConstraints": {
         "oauth_client_clientId_unique": {
           "name": "oauth_client_clientId_unique",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "nullsNotDistinct": false
         }
       },
@@ -1634,28 +1566,20 @@
         "oauth_consent_client_id_oauth_client_client_id_fk": {
           "name": "oauth_consent_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_consent",
-          "columnsFrom": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsTo": ["client_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "oauth_consent_user_id_oauth_user_id_fk": {
           "name": "oauth_consent_user_id_oauth_user_id_fk",
           "tableFrom": "oauth_consent",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1902,42 +1826,30 @@
         "oauth_refresh_token_client_id_oauth_client_client_id_fk": {
           "name": "oauth_refresh_token_client_id_oauth_client_client_id_fk",
           "tableFrom": "oauth_refresh_token",
-          "columnsFrom": [
-            "client_id"
-          ],
+          "columnsFrom": ["client_id"],
           "tableTo": "oauth_client",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "client_id"
-          ],
+          "columnsTo": ["client_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "oauth_refresh_token_session_id_oauth_session_id_fk": {
           "name": "oauth_refresh_token_session_id_oauth_session_id_fk",
           "tableFrom": "oauth_refresh_token",
-          "columnsFrom": [
-            "session_id"
-          ],
+          "columnsFrom": ["session_id"],
           "tableTo": "oauth_session",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         },
         "oauth_refresh_token_user_id_oauth_user_id_fk": {
           "name": "oauth_refresh_token_user_id_oauth_user_id_fk",
           "tableFrom": "oauth_refresh_token",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -1946,9 +1858,7 @@
       "uniqueConstraints": {
         "oauth_refresh_token_token_unique": {
           "name": "oauth_refresh_token_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "nullsNotDistinct": false
         }
       },
@@ -2062,9 +1972,7 @@
       "uniqueConstraints": {
         "oauth_resource_identifier_unique": {
           "name": "oauth_resource_identifier_unique",
-          "columns": [
-            "identifier"
-          ],
+          "columns": ["identifier"],
           "nullsNotDistinct": false
         }
       },
@@ -2148,14 +2056,10 @@
         "oauth_session_user_id_oauth_user_id_fk": {
           "name": "oauth_session_user_id_oauth_user_id_fk",
           "tableFrom": "oauth_session",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "oauth_user",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -2164,9 +2068,7 @@
       "uniqueConstraints": {
         "oauth_session_token_unique": {
           "name": "oauth_session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "nullsNotDistinct": false
         }
       },
@@ -2230,9 +2132,7 @@
       "uniqueConstraints": {
         "oauth_user_email_unique": {
           "name": "oauth_user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "nullsNotDistinct": false
         }
       },
@@ -2395,14 +2295,10 @@
         "outbox_project_id_projects_id_fk": {
           "name": "outbox_project_id_projects_id_fk",
           "tableFrom": "outbox",
-          "columnsFrom": [
-            "project_id"
-          ],
+          "columnsFrom": ["project_id"],
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -2546,28 +2442,20 @@
         "project_notes_project_id_projects_id_fk": {
           "name": "project_notes_project_id_projects_id_fk",
           "tableFrom": "project_notes",
-          "columnsFrom": [
-            "project_id"
-          ],
+          "columnsFrom": ["project_id"],
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "project_notes_photo_id_photos_id_fk": {
           "name": "project_notes_photo_id_photos_id_fk",
           "tableFrom": "project_notes",
-          "columnsFrom": [
-            "photo_id"
-          ],
+          "columnsFrom": ["photo_id"],
           "tableTo": "photos",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -2623,28 +2511,20 @@
         "project_spheres_project_id_projects_id_fk": {
           "name": "project_spheres_project_id_projects_id_fk",
           "tableFrom": "project_spheres",
-          "columnsFrom": [
-            "project_id"
-          ],
+          "columnsFrom": ["project_id"],
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "project_spheres_sphere_id_spheres_id_fk": {
           "name": "project_spheres_sphere_id_spheres_id_fk",
           "tableFrom": "project_spheres",
-          "columnsFrom": [
-            "sphere_id"
-          ],
+          "columnsFrom": ["sphere_id"],
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -2652,10 +2532,7 @@
       "compositePrimaryKeys": {
         "project_spheres_project_id_sphere_id_pk": {
           "name": "project_spheres_project_id_sphere_id_pk",
-          "columns": [
-            "project_id",
-            "sphere_id"
-          ]
+          "columns": ["project_id", "sphere_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2810,14 +2687,10 @@
         "projects_next_task_id_tasks_id_fk": {
           "name": "projects_next_task_id_tasks_id_fk",
           "tableFrom": "projects",
-          "columnsFrom": [
-            "next_task_id"
-          ],
+          "columnsFrom": ["next_task_id"],
           "tableTo": "tasks",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -3038,14 +2911,10 @@
         "sphere_period_notes_sphere_id_spheres_id_fk": {
           "name": "sphere_period_notes_sphere_id_spheres_id_fk",
           "tableFrom": "sphere_period_notes",
-          "columnsFrom": [
-            "sphere_id"
-          ],
+          "columnsFrom": ["sphere_id"],
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -3147,14 +3016,10 @@
         "sphere_ratings_sphere_id_spheres_id_fk": {
           "name": "sphere_ratings_sphere_id_spheres_id_fk",
           "tableFrom": "sphere_ratings",
-          "columnsFrom": [
-            "sphere_id"
-          ],
+          "columnsFrom": ["sphere_id"],
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -3294,28 +3159,20 @@
         "task_spheres_task_id_tasks_id_fk": {
           "name": "task_spheres_task_id_tasks_id_fk",
           "tableFrom": "task_spheres",
-          "columnsFrom": [
-            "task_id"
-          ],
+          "columnsFrom": ["task_id"],
           "tableTo": "tasks",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "task_spheres_sphere_id_spheres_id_fk": {
           "name": "task_spheres_sphere_id_spheres_id_fk",
           "tableFrom": "task_spheres",
-          "columnsFrom": [
-            "sphere_id"
-          ],
+          "columnsFrom": ["sphere_id"],
           "tableTo": "spheres",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -3323,10 +3180,7 @@
       "compositePrimaryKeys": {
         "task_spheres_task_id_sphere_id_pk": {
           "name": "task_spheres_task_id_sphere_id_pk",
-          "columns": [
-            "task_id",
-            "sphere_id"
-          ]
+          "columns": ["task_id", "sphere_id"]
         }
       },
       "uniqueConstraints": {},
@@ -3515,14 +3369,10 @@
         "tasks_project_id_projects_id_fk": {
           "name": "tasks_project_id_projects_id_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "project_id"
-          ],
+          "columnsFrom": ["project_id"],
           "tableTo": "projects",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -3603,14 +3453,10 @@
         "time_entries_task_id_tasks_id_fk": {
           "name": "time_entries_task_id_tasks_id_fk",
           "tableFrom": "time_entries",
-          "columnsFrom": [
-            "task_id"
-          ],
+          "columnsFrom": ["task_id"],
           "tableTo": "tasks",
           "schemaTo": "ursa",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -3618,10 +3464,7 @@
       "compositePrimaryKeys": {
         "time_entries_task_id_day_pk": {
           "name": "time_entries_task_id_day_pk",
-          "columns": [
-            "task_id",
-            "day"
-          ]
+          "columns": ["task_id", "day"]
         }
       },
       "uniqueConstraints": {},

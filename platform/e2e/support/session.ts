@@ -157,7 +157,7 @@ export async function newNote(page: Page): Promise<Locator> {
   return form;
 }
 
-/** Opens the sheet of a new habit from All habits; after "Done" go back with `showToday`. */
+/** Opens the form of a new habit from All habits; after "Save" go back with `showToday`. */
 export async function newHabit(page: Page): Promise<Locator> {
   // Through the Menu, not by address: a new page load would abort requests that are still running
   await page
@@ -166,14 +166,20 @@ export async function newHabit(page: Page): Promise<Locator> {
     .click();
   await page.getByRole("link", { name: copy.menu.habits }).click();
   await page.waitForURL(E2E_URL + "/habits");
-  await page
-    .locator('[data-slot="sky"]')
-    .getByRole("button", { name: copy.habits.addButton })
-    .click();
-  const form = page.locator('[data-slot="habit-ed"]');
+  await page.getByRole("button", { name: copy.habits.newButton, exact: true }).first().click();
+  const form = habitForm(page);
   await form.waitFor();
   await sheetSettled(form);
   return form;
+}
+
+/** Form of a habit: the open one. */
+export const habitForm = (page: Page): Locator => page.locator('[data-slot="habit-form"]');
+
+/** "Save" of the habit form; waits until the sheet is gone. */
+export async function saveHabit(form: Locator): Promise<void> {
+  await form.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await form.waitFor({ state: "detached", timeout: 15_000 });
 }
 
 /** Task sheet: the open one. */

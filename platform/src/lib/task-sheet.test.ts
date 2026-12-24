@@ -5,7 +5,6 @@ import {
   chipRow,
   dateHeading,
   nextOrderInPart,
-  orderSheetSpheres,
   rankProjects,
   rankSpheres,
   recentProjectIds,
@@ -13,7 +12,6 @@ import {
   sameSphereSet,
   sheetProjects,
   spentOf,
-  visibleSheetSpheres,
   whenKeyOf,
 } from "./task-sheet";
 
@@ -92,22 +90,6 @@ test("a draft keeps only the changed fields (#655)", () => {
   expect(changedFields(base, { ...base, note: "Bring water", ids: [] })).toEqual({
     note: "Bring water",
     ids: [],
-  });
-});
-
-describe("spheres in the habit sheet", () => {
-  test("shows selected spheres and up to 3 recent", () => {
-    const live = ["a", "b", "c", "d", "e", "f"];
-    const { shown, order } = orderSheetSpheres(live, new Set(["c"]), ["f", "e", "d", "a"]);
-    expect([...shown]).toEqual(["c", "f", "e", "d"]);
-    expect(order.slice(0, 4)).toEqual(["c", "f", "e", "d"]);
-    expect(visibleSheetSpheres(live, new Set(["c"]), shown, false, order)).toEqual([
-      "c",
-      "f",
-      "e",
-      "d",
-    ]);
-    expect(visibleSheetSpheres(live, new Set(["c"]), shown, true, order)).toHaveLength(6);
   });
 });
 

@@ -99,9 +99,7 @@ function Habits() {
               spheres={spheres ?? []}
               mode={mode}
               canMove={cloud.ok}
-              onOpen={(h) =>
-                void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })
-              }
+              onOpen={(h) => void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })}
               onEdit={(h) => setSheet({ mode: "edit", habitId: h.id, day: today() })}
               onNew={create}
               onMove={(moves) => moves.forEach((m) => save(m))}

@@ -112,8 +112,7 @@ html:has([data-sec-page]) [data-slot="navdock"]::before {
 }
 [data-sec-page] > [data-slot="sec-panel"] {
   position: absolute;
-  inset: var(--sec-panel-y) 0 calc(var(--under-dock, var(--dock-h) + env(safe-area-inset-bottom)))
-    0;
+  inset: var(--sec-panel-y) 0 calc(var(--under-dock, var(--dock-h) + env(safe-area-inset-bottom))) 0;
 }
 [data-slot="sec-scroll"] {
   position: relative;

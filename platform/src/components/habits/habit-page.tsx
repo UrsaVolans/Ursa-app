@@ -68,7 +68,11 @@ export function HabitPage({ habitId }: { habitId: string }) {
           <Icon name="back" size={20} stroke={1.9} />
         </Round>
         {habit ? (
-          <HabitMenu className="mr-sp-3" habit={habit} onEdit={() => setSheet({ mode: "edit", habitId, day: now })}>
+          <HabitMenu
+            className="mr-sp-3"
+            habit={habit}
+            onEdit={() => setSheet({ mode: "edit", habitId, day: now })}
+          >
             <Round aria-label="More">
               <Icon name="more" size={20} />
             </Round>

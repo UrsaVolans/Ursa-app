@@ -153,7 +153,12 @@ function useRecorder() {
         if (!h) return { ok: false, min: 0 };
         const id = habitMarkId(s.id, s.day);
         const cur = list.find((m) => m.id === id && !m.deletedAt)?.value ?? 0;
-        marks.save({ id, habitId: s.id, day: s.day, ...markPatch(habitPlanOn(h, s.day), cur + min) });
+        marks.save({
+          id,
+          habitId: s.id,
+          day: s.day,
+          ...markPatch(habitPlanOn(h, s.day), cur + min),
+        });
       }
       if (!quiet) toast(s.kind === "task" ? "Time saved · Task still open" : "Time saved");
       return { ok: true, min };

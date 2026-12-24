@@ -122,47 +122,6 @@ export function changedFields<T extends Record<string, unknown>>(base: T, form: 
   return out;
 }
 
-// ---------- Compact sphere row of the habit sheet ----------
-
-/** 3 most recent spheres + selected spheres + remaining in order. */
-export function orderSheetSpheres(
-  liveIds: readonly string[],
-  selected: ReadonlySet<string>,
-  recentFromTasks: readonly string[],
-): { shown: Set<string>; order: string[] } {
-  const recent = new Set<string>();
-  for (const id of recentFromTasks) {
-    if (recent.size >= 3) break;
-    if (!liveIds.includes(id) || selected.has(id)) continue;
-    recent.add(id);
-  }
-  for (const id of liveIds) {
-    if (recent.size >= 3) break;
-    if (selected.has(id) || recent.has(id)) continue;
-    recent.add(id);
-  }
-  const shown = new Set([...selected, ...recent]);
-  const order = [...shown, ...liveIds.filter((id) => !shown.has(id))];
-  return { shown, order };
-}
-
-/** Spheres for compact row: selected + shown, or all when expanded. */
-export function visibleSheetSpheres(
-  liveIds: readonly string[],
-  selected: ReadonlySet<string>,
-  shown: ReadonlySet<string>,
-  allOpen: boolean,
-  order: readonly string[],
-): string[] {
-  const place = (id: string) => {
-    const i = order.indexOf(id);
-    return i < 0 ? order.length : i;
-  };
-  const sorted = [...liveIds].sort((a, b) => place(a) - place(b));
-  if (allOpen) return sorted;
-  return sorted.filter((id) => shown.has(id) || selected.has(id));
-}
-
 export function nextOrderInPart(
   tasks: readonly {
     id: string;

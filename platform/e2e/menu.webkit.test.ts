@@ -73,7 +73,7 @@ test("Menu tab: grouped tiles over sky, recessed soon tiles, and navigation to h
   );
 
   // Back returns where we came from
-  await page.getByRole("link", { name: copy.habits.back }).click();
+  await page.getByRole("button", { name: copy.common.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/menu");
 }, 45_000);
 

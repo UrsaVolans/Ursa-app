@@ -166,9 +166,7 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
       ? (habits.find((h) => h.id === target.habitId && !h.deletedAt) ?? null)
       : null,
   );
-  const [form, setForm] = useState<Form>(() =>
-    savedForm(target, editing, nextHabitColor(habits)),
-  );
+  const [form, setForm] = useState<Form>(() => savedForm(target, editing, nextHabitColor(habits)));
   const set = (patch: Partial<Form>) => setForm((was) => ({ ...was, ...patch }));
   const [id] = useState(() => editing?.id ?? newId());
 
@@ -456,7 +454,10 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
         <FormGroup title="In Today" name="In Today">
           <div data-slot="hf-today" inert>
             <HabitDayRow
-              habit={toBoardHabit({ ...editing, ...draft, title: draft.title || "Habit name" }, now)}
+              habit={toBoardHabit(
+                { ...editing, ...draft, title: draft.title || "Habit name" },
+                now,
+              )}
               day={now}
               marks={ownMarks}
               onOpen={() => {}}

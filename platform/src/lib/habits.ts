@@ -78,20 +78,6 @@ export const liveHabits = (habits: readonly HabitRecord[]): HabitRecord[] =>
     .slice()
     .sort((a, b) => (a.order || 0) - (b.order || 0) || timeOf(a.createdAt) - timeOf(b.createdAt));
 
-export const habitOf = (
-  habits: ReadonlyMap<string, HabitRecord> | readonly HabitRecord[],
-  id: string | null | undefined,
-): HabitRecord | null => {
-  if (!id) return null;
-  const h =
-    habits instanceof Map
-      ? habits.get(id)
-      : Array.isArray(habits)
-        ? habits.find((x) => x.id === id)
-        : null;
-  return h && !h.deletedAt ? h : null;
-};
-
 export const habitMarkId = (habitId: string, day: Day): string => `${habitId}_${day}`;
 
 export const habitMarkOf = (
@@ -110,7 +96,7 @@ export const habitMarkOf = (
 };
 
 /** Ursa day from ISO timestamp (matches habitDayOf in prototype). */
-export function habitDayOf(iso: string | Date | null | undefined): Day | "" {
+function habitDayOf(iso: string | Date | null | undefined): Day | "" {
   if (!iso) return "";
   try {
     return dayOf(iso);
@@ -245,8 +231,6 @@ export const habitSlip = (
   const m = habitMarkOf(marks, id, day);
   return !!(m && m.slip);
 };
-
-export const habitCounted = (h: Pick<HabitRecord, "kind">): boolean => h.kind !== "yesno";
 
 export const markPatch = (
   h: Pick<HabitRecord, "dir" | "goal">,
@@ -489,7 +473,7 @@ export const habitWeekPeriod = (h: HabitRecord, marks: Marks, todayDay: Day = to
   habitPeriod(h, weekStart(todayDay), addDays(weekStart(todayDay), 6), marks, todayDay);
 
 /** Next month: "2026-12" → "2027-01". */
-export const nextMonth = (month: string): string => addDays(`${month}-28`, 4).slice(0, 7);
+const nextMonth = (month: string): string => addDays(`${month}-28`, 4).slice(0, 7);
 
 /** All days in month "2026-12" in order. */
 export function monthDays(month: string): Day[] {

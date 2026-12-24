@@ -63,8 +63,8 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | `milestones` | Independent project checkpoints (`reached` date or null); not linked to tasks |
 | `tasks`, `task_spheres` | Flat tasks with day part, status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
 | `time_entries` | One row per task per day (minutes); written by the Hours and Minutes fields of the task sheet and by the live floating timer, which also records its running stretches (`segments`) so parallel tasks count once in the day total |
-| `habits`, `habit_spheres` | Habits (`yesno` / `time` / `count` / `amount`, `build` / `quit`, goal, step, weekdays, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
-| `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag |
+| `habits`, `habit_spheres` | Habits (`yesno` / `count` / `time`; `dir` `build` is "At least", `quit` is "At most" and exists for `count` and `time` only; goal, free unit, weekdays, `past_plans`, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
+| `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag (the limit of the day was exceeded) |
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
 | `project_notes` | Project note feed entries with date, text, and optional `photo_id` |
 | `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
@@ -83,7 +83,9 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 - **Computed views (never duplicated as tables):** **Inbox** = open tasks with no spheres and no project; **Someday** = tasks with no date. A task may appear in both; adding a sphere/project leaves Inbox, adding a date leaves Someday. The Inbox sheet lists open tasks without a project that have no date or no sphere (`src/lib/inbox.ts`).
 - **Auto-carry-over (client-side on first open of a new day, `src/lib/autoshift.ts` / `src/data/use-autoshift.ts`):** open non-repeating past-dated tasks move to today, increment carry-over count, and move from "Now" to "Any time". Seven or more days after the first planned date, the date is cleared and the task moves to Someday. Setting a date manually resets the first planned date.
 - **Repeating tasks (`src/lib/repeat.ts`):** future occurrences are computed from `date` and `repeat` (`unit`, `every`, `weekdays`, `monthDay`, `until` or `count`), not materialized as copies. `repeatDone` and `repeatSkip` store completed/moved days. Missed occurrences stay on their own day and skip auto-carry-over; repeating tasks do not light future-day dots. Editing a series with past history closes the old task the day before (`until`, status `done`) and creates a new task: from the opened day for "This and future", and for a changed rule from today (or tomorrow if today already has a mark, skip, or time entry).
-- **Habit balance rule:** `in_balance = null` follows direction (`build` counts, `quit` does not). For `quit` habits with a counter, `slip` is set when `value` exceeds `goal`.
+- **Habit plans (`src/lib/habits.ts`):** kind, direction, goal, unit and weekdays of a habit are its plan of today. When they change, the plan used until then goes to `past_plans` with the last day it was used (`until`), so past days keep what they had. Everything that reads a day of a habit goes through `habitPlanOn(habit, day)`.
+- **Habit limits (`At most`):** `slip` is set when `value` exceeds `goal`. A past planned day without a record is kept; today stays open until the day ends.
+- **Habit balance rule:** every habit counts toward the balance of its spheres unless `in_balance = false`. The form has no switch for it; the value `false` only remains on habits that were kept out earlier.
 - **Project links (`src/lib/links.ts`):** `http(s)` titles derive locally from the domain without network calls (e.g. `github.com` → `GitHub`); `obsidian://` links display the note name without `.md`.
 - **Day notes vs. diary:** `day_logs` never enter `diary`. Photo of the day attaches via `diary.photo_id` without exposing standalone Diary in navigation.
 
@@ -105,6 +107,7 @@ Implementation lives in `platform/src/data/` and `platform/src/server/records.ts
 
 - **JSON export/import ("Download everything" / "Upload from file"):** handled by `platform/src/lib/snapshot.ts`, `platform/src/server/snapshot.ts`, `snapshot-apply.ts`, and `snapshot-values.ts`.
   - Exports schema version, timestamp, and all domain boxes (excluding session/OAuth secrets). Time entries remain grouped monthly as `timeLogs` in the JSON format for compatibility and expand back into `time_entries` rows on import; timer stretches travel in an optional `segments` field of the same record.
+  - Files are version 2. A file of version 1 is converted while it is read: habits for giving something up become yes/no with a mark on every kept day, `amount` becomes `count` (`src/lib/habit-convert.ts`, the same rules as the migration `0015_convert_habits.sql`).
   - "Upload" previews record counts and performs a safe additive merge by `id` (newer `updated_at` wins). Settings are included in export but never overwritten by Upload or Erase.
   - Invalid `dayLogs` rows (bad time or empty text) are skipped safely during import.
 - **Encrypted off-server backups (live):** when `S3_*` and `BACKUP_PASSPHRASE` are configured, `platform/prod/backup.ts` takes consistent `pg_dump` snapshots of schema `ursa` with exact per-table row counts, encrypts them in-process with AES-256-GCM (scrypt-derived key), uploads opaque `backups/ursa-<stamp>.enc` objects to an S3-compatible bucket (such as Cloudflare R2), and keeps the newest `BACKUP_KEEP` copies (default `14`). An optional read-only macOS local mirror (`platform/prod/backup-mirror.ts`, `backup-mirror-cli.ts`) copies encrypted `.enc` files to a local folder without needing the passphrase and keeps longer daily/monthly history; offline local `.enc` decryption is handled by `backup-cli.ts open`. Setup, CLI commands, and restore verification live in [guides/deploy.md](guides/deploy.md#7-backups).
@@ -130,7 +133,7 @@ Ursa exposes a single OAuth-protected MCP endpoint at `https://<your-domain>/mcp
 
 | Tool | Mode | Purpose |
 | --- | --- | --- |
-| `get_day` | read / write | Tasks and habits for a day |
+| `get_day` | read / write | Tasks and habits for a day; a habit has `done`, its progress and goal, and `atMost` for a limit |
 | `get_inbox` | read / write | Inbox and Someday |
 | `search_tasks` | read / write | Search by words, period, and status (up to 100); `archived: true` queries archived tasks |
 | `list_projects`, `get_project` | read / write | All projects, or one project in full |

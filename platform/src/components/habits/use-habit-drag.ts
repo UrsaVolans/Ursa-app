@@ -11,7 +11,11 @@ const HEAD = '[data-slot="part-name"]';
 const SETTLE_MS = 180;
 const WAIT_MS = 600;
 
-export type HabitDrop = { id: string; part: HabitPart; /** Without the row itself */ index: number };
+export type HabitDrop = {
+  id: string;
+  part: HabitPart;
+  /** Without the row itself */ index: number;
+};
 
 /** A place for the row: after this block, at this height, as the `index`-th row of a part. */
 type Slot = { after: number; y: number; part: HabitPart; index: number };

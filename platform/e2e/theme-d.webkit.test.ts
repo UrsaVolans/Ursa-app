@@ -135,8 +135,8 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");
 });
 
-test("Night Glass: Projects, Spheres, All habits, and Diary have sky and full-width glass panel", async () => {
-  for (const path of ["/projects", "/spheres", "/habits", "/diary"]) {
+test("Night Glass: Projects, Spheres, and Diary have sky and full-width glass panel", async () => {
+  for (const path of ["/projects", "/spheres", "/diary"]) {
     await page.goto(E2E_URL + path);
     const panel = page.locator('[data-slot="panel"]');
     await panel.waitFor();
@@ -191,7 +191,7 @@ test("Night Glass: section enters smoothly without opacity cutting off sky from 
 
 test("Night Glass: desktop (> 440 px) floats the glass panel with rounded corners on all sides", async () => {
   // The main screens end at the bottom bar instead, as on the phone
-  await page.goto(E2E_URL + "/habits");
+  await page.goto(E2E_URL + "/diary");
   await page.setViewportSize({ width: 900, height: 800 });
   const panel = page.locator('[data-slot="panel"]');
   const style = await panel.evaluate((el) => {
