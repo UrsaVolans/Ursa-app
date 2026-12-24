@@ -2,7 +2,8 @@
 // and the selected-year summary. Pure functions — the screen passes live records in.
 import type { ProjectStatus } from "~/data/collections";
 import { addDays, type Day, dayOf, diffDays, timeOf } from "./dates";
-import { projectInYear, statusOf } from "./projects";
+import { fmtHours, plural } from "./format";
+import { projectAssignedYears, projectInYear, statusOf } from "./projects";
 
 /** Active project with no logged activity for more than this many days is awaiting attention. */
 export const ATTENTION_QUIET_DAYS = 14;
@@ -97,6 +98,8 @@ export type YearSummary = {
   year: number;
   minutes: number;
   counts: Record<DashStatus, number>;
+  /** Projects in progress that came to this board from an earlier year. */
+  continued: number;
 };
 
 export type ProjectsDash = {
@@ -155,6 +158,24 @@ function milestonesOf(projectId: string, rows: readonly DashMilestone[]): DashMi
     );
 }
 
+/** Days with real activity: a finished task, logged time, a note or a reached stage. May repeat. */
+export function activityDays(
+  project: DashProject,
+  tasks: readonly DashTask[],
+  entries: readonly DashEntry[],
+  notes: readonly DashNote[],
+  milestones: readonly DashMilestone[],
+): Day[] {
+  const own = tasksOf(project.id, tasks);
+  const ids = new Set(own.map((t) => t.id));
+  return [
+    ...own.map((t) => (t.status === "done" ? dayOrNull(t.doneAt) : null)),
+    ...entries.map((e) => (!e.deletedAt && e.minutes > 0 && ids.has(e.taskId) ? e.day : null)),
+    ...notes.map((n) => (!n.deletedAt && n.projectId === project.id ? n.date : null)),
+    ...milestonesOf(project.id, milestones).map((m) => m.achieved ?? null),
+  ].filter((d) => d != null);
+}
+
 /** Latest day of real activity, not after today. Creation counts, so a new project is not quiet. */
 export function lastActivity(
   project: DashProject,
@@ -164,23 +185,10 @@ export function lastActivity(
   milestones: readonly DashMilestone[],
   today: Day,
 ): Day | null {
-  const own = tasksOf(project.id, tasks);
-  const ids = new Set(own.map((t) => t.id));
-  const days: (Day | null)[] = [dayOrNull(project.createdAt)];
-  for (const t of own) {
-    if (t.status === "done") days.push(dayOrNull(t.doneAt));
-  }
-  for (const e of entries) {
-    if (!e.deletedAt && e.minutes > 0 && ids.has(e.taskId)) days.push(e.day);
-  }
-  for (const n of notes) {
-    if (!n.deletedAt && n.projectId === project.id) days.push(n.date);
-  }
-  for (const m of milestonesOf(project.id, milestones)) days.push(m.achieved ?? null);
   let best: Day | null = null;
-  for (const d of days) {
-    if (!d || d > today) continue;
-    if (!best || d > best) best = d;
+  const born = dayOrNull(project.createdAt);
+  for (const d of [born, ...activityDays(project, tasks, entries, notes, milestones)]) {
+    if (d && d <= today && (!best || d > best)) best = d;
   }
   return best;
 }
@@ -275,7 +283,11 @@ export function projectsDash(input: DashInput): ProjectsDash {
     };
   }
 
+  // A project planned for a year ahead waits for its year, not for attention
+  const started = (p: DashProject) =>
+    projectAssignedYears(p, input.currentYear)[0]! <= input.currentYear;
   const awaiting = active
+    .filter(started)
     .map((p) => {
       const missingNext = !hasOpenNext(p, input.tasks);
       const since = quietFor(p, input);
@@ -297,7 +309,11 @@ export function projectsDash(input: DashInput): ProjectsDash {
     if (t.deletedAt || !t.projectId || !yearIds.has(t.projectId)) continue;
     minutes += input.minutesByTask.get(t.id) ?? 0;
   }
-  const year: YearSummary = { year: input.selectedYear, minutes, counts };
+  const continued = inYear.filter(
+    (p) =>
+      isActive(p) && projectAssignedYears(p, input.currentYear).some((y) => y < input.selectedYear),
+  ).length;
+  const year: YearSummary = { year: input.selectedYear, minutes, counts, continued };
 
   return { goalsMinutes, routineMinutes, nearest, latestMilestone, awaiting, year };
 }
@@ -321,21 +337,69 @@ export function awaitingReasons(rows: readonly AwaitingProject[]): string {
     .join(" · ");
 }
 
-/** "4 active · 1 frozen · 2 done": statuses present in the year, in list order. */
-export function yearCounts(counts: Record<DashStatus, number>): string {
-  return STATUSES.filter((status) => counts[status] > 0)
-    .map((status) => `${counts[status]} ${status}`)
-    .join(" · ");
+/** Hours of a whole year: from ten hours on minutes say nothing, "142 h". */
+const yearHours = (minutes: number) =>
+  minutes >= 600 ? `${Math.round(minutes / 60)} h` : fmtHours(minutes);
+
+export type YearBead = "active" | "frozen" | "done";
+
+/**
+ * The year in one line with a bead per project: "142 h · 4 active · 1 frozen · 2 done". A past year starts
+ * with what was completed, a year ahead tells what is planned. Archived projects are left out.
+ */
+export function yearLine(y: YearSummary, currentYear: number): { text: string; beads: YearBead[] } {
+  const { active, frozen, done } = y.counts;
+  if (y.year > currentYear) {
+    const planned = active + frozen - y.continued;
+    return {
+      text: `${planned} planned · ${y.continued ? `${y.continued} continued` : "0 active yet"}`,
+      beads: [
+        ...Array<YearBead>(y.continued).fill("active"),
+        ...Array<YearBead>(planned).fill("frozen"),
+      ],
+    };
+  }
+  const past = y.year < currentYear;
+  const parts: [YearBead, number, string][] = past
+    ? [
+        ["done", done, "completed"],
+        ["frozen", frozen, "frozen"],
+        ["active", active, "active"],
+      ]
+    : [
+        ["active", active, "active"],
+        ["frozen", frozen, "frozen"],
+        ["done", done, "done"],
+      ];
+  const shown = parts.filter(([, n]) => n);
+  if (!shown.length) return { text: "no projects yet", beads: [] };
+  return {
+    text: [yearHours(y.minutes), ...shown.map(([, n, word]) => `${n} ${word}`)].join(" · "),
+    beads: shown.flatMap(([bead, n]) => Array<YearBead>(n).fill(bead)),
+  };
 }
 
-/** Year strip heading adapted for past and future years (study 174 A). */
-export function yearLabel(selectedYear: number, currentYear: number): string {
-  if (selectedYear < currentYear) return `${selectedYear} in review`;
-  if (selectedYear > currentYear) return `${selectedYear} plan`;
-  return String(selectedYear);
-}
-
-/** One bead per project of the year, in the same order as the counts. */
-export function yearBeads(counts: Record<DashStatus, number>): DashStatus[] {
-  return STATUSES.flatMap((status) => Array.from({ length: counts[status] }, () => status));
+/** Words of the summary on a past year or a year ahead; null on this year. */
+export function yearReview(
+  y: YearSummary,
+  currentYear: number,
+): { title: string; lead: string; sub: string } | null {
+  if (y.year === currentYear) return null;
+  if (y.year < currentYear) {
+    const n = y.counts.done;
+    const count = n ? `${n} ${plural(n, ["project", "projects", "projects"])}` : "No projects";
+    return {
+      title: `Year summary · ${y.year}`,
+      lead: `${count} completed · ${yearHours(y.minutes)} total`,
+      sub: n ? "Completed shelf is expanded below for review." : "",
+    };
+  }
+  const all = y.counts.active + y.counts.frozen;
+  const ideas = all - y.continued;
+  const count = ideas ? `${ideas} ${plural(ideas, ["idea", "ideas", "ideas"])}` : "Nothing";
+  return {
+    title: `Planned horizon · ${y.year}`,
+    lead: `${count} sketched for ${y.year} · ${y.continued ? `${y.continued} continued` : "nothing active yet"}`,
+    sub: all ? "Open any planned project below to set its first step." : "",
+  };
 }

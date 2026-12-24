@@ -96,7 +96,6 @@
   --sel: rgba(246, 251, 255, 0.94);
   --sel-strong: rgba(246, 251, 255, 0.94);
   --sel-ink: #223854;
-  --sel-ink-muted: rgba(34, 56, 84, 0.68);
   /* Segmented control and chips share the track and the chosen fill */
   --seg-h: 38px;
   --seg-pad: 3px;
@@ -268,7 +267,6 @@
   --daybar-w: 18px;
   --daybar-h: 4px;
   --daybar-r: 2px;
-  --daybar-inset: 2px;
   --daybar-ms: 0.38s;
   --daypop-ms: 0.42s;
   /* Photo of the day (#467): circle veil, ring, sheet preview */
@@ -423,7 +421,6 @@
   --frost-ctrl-fill: rgba(238, 248, 255, 0.11);
   --frost-ctrl-edge: rgba(246, 252, 255, 0.16);
   --frost-drag-fill: rgba(44, 66, 96, 0.88);
-  --frost-bar-muted: rgba(238, 248, 255, 0.26);
 
   /* Responsive panel geometry: edge-to-edge on phone viewports (<= 440 px) */
   --panel-radius: var(--r-sheet) var(--r-sheet) 0 0;
@@ -483,16 +480,9 @@
   /* Sky height on the Today, Projects and Spheres tabs: the glass panel starts at the same line on
      all three (title row + Projects year and month strips, the tallest of the three). */
   --sky-tab-h: 154px;
-  --pcard-h: 152px;
-  --pcard-h-sm: 150px;
   --pcard-side-top: 12px;
   --pcard-side-end: 14px;
   --pcard-sh: var(--sh), 0 6px 14px -6px rgba(10, 22, 42, 0.32);
-  --pcard-drag-sh: 0 16px 36px rgba(8, 18, 36, 0.45);
-  /* Pastel project cards without a cover photo keep dark ink for contrast on pastel gradients */
-  --pcard-ink: #2c323b;
-  --pcard-ink2: rgba(44, 50, 59, 0.72);
-  --pcard-ink3: rgba(44, 50, 59, 0.56);
   --pcard-shade: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.28),
@@ -500,49 +490,11 @@
     transparent 50%,
     rgba(0, 0, 0, 0.55)
   );
-  --pcard-shade-light: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.45),
-    transparent 40%,
-    transparent 45%,
-    rgba(255, 255, 255, 0.7)
-  );
   --pcard-blur: 10px;
-  --pcard-glass: rgba(255, 255, 255, 0.22);
-  --pcard-glass-light: rgba(255, 255, 255, 0.55);
   --pcard-glass-dark: rgba(40, 46, 56, 0.32);
-  --pcard-lightcover-ink: rgba(40, 46, 56, 0.5);
-  --pcard-ring-track: rgba(255, 255, 255, 0.35);
-  --pcard-ring-track-light: rgba(62, 68, 77, 0.14);
-  --pcard-ring-late: #ffb4a8;
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
-  /* Wave 1 project list (#567): focus cards and quiet rows */
-  --pfocus-media-h: 82px;
-  --pfocus-strip-h: 128px;
-  --pfocus-strip-w: 78%;
-  --pfocus-badge: 24px;
-  --pfocus-star-size: 11px;
-  --pfocus-star-shape: polygon(
-    50% 0,
-    63% 36%,
-    100% 50%,
-    63% 64%,
-    50% 100%,
-    37% 64%,
-    0 50%,
-    37% 36%
-  );
-  --pfocus-r: var(--r-s);
-  --pfocus-bg: rgba(238, 248, 255, 0.11);
-  --pfocus-border: none;
-  --pfocus-plate-bg: rgba(210, 232, 250, 0.18);
-  --pfocus-badge-bg: rgba(16, 30, 50, 0.48);
-  --pfocus-badge-line: transparent;
-  --pfocus-badge-ink: var(--white);
-  --prow-icon: 38px;
-  --prow-icon-r: var(--r-pill);
   --pjcover-frosted-bg: linear-gradient(
     150deg,
     rgba(226, 242, 255, 0.2),
@@ -550,8 +502,6 @@
     rgba(44, 68, 102, 0.28)
   );
   --milestone-h: var(--sp-3);
-  --pring-fs: 8px;
-  --pring-stroke: 4.5;
   --pcover-h: 120px;
   --pjcover-h: 180px;
   --pic-badge: 22px;
@@ -673,6 +623,7 @@
   --sum-value-ink: #dce8f4;
   --sum-mark: 7px;
   --sum-mark-s: 5.5px;
+  --star-shape: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
   --sum-mark-shape: circle(50%);
   --sum-more: #d4e3f2;
   --sum-more-fs: 13.5px;
@@ -686,23 +637,115 @@
     transparent
   );
 
-  /* Projects goals gauge (#540): Ice-Light Halo with a spark at the arc tip */
-  --gauge-size: 102px;
-  --gauge-track: rgba(226, 242, 255, 0.16);
-  --gauge-arc: #9ceee2;
-  --gauge-spark: #f7fbff;
-  --gauge-arc-shadow: 0 0 3px rgba(156, 238, 226, 0.6);
-  --gauge-glow: 0 0 6px rgba(156, 238, 226, 0.5);
-  --gauge-engrave: rgba(226, 242, 255, 0.5);
-  --gauge-routine: rgba(226, 242, 255, 0.34);
-  --pd-done: #b8ecc8;
+  /* Projects: years, summary, halo (styles/projects-dash.css) and the list (styles/projects-list.css) */
+  --years-y: 60px;
+  --years-ink: rgba(230, 242, 254, 0.8);
+  --years-sh: 0 1px 8px rgba(10, 22, 42, 0.42);
+  --fs-years: 15px;
+  --quiet-line-w: 1.5px;
+  --pd-window-ink: rgba(222, 238, 252, 0.78);
+  --fs-pd-window: 11.5px;
+  --fs-pd-lead: 15.5px;
+  --fs-pd-caps: 10.5px;
+  --pd-sh: 0 1px 5px rgba(7, 16, 32, 0.42);
+  --pd-col: 142px;
+  --pd-review-gap: 18px;
+  --pd-gap: 14px;
+  --strip-gap-y: 5px;
+  --pd-veil: linear-gradient(
+    180deg,
+    rgba(32, 50, 76, 0.32),
+    rgba(32, 50, 76, 0.48) 55%,
+    rgba(28, 46, 72, 0.42)
+  );
+  --pd-veil-mask: linear-gradient(transparent, #000 22px);
+  --pd-rule: linear-gradient(
+    90deg,
+    rgba(232, 245, 255, 0.26),
+    rgba(232, 245, 255, 0.08) 78%,
+    transparent
+  );
+  --pd-year-rule: linear-gradient(
+    90deg,
+    transparent,
+    rgba(232, 245, 255, 0.24) 14%,
+    rgba(232, 245, 255, 0.24) 86%,
+    transparent
+  );
   --pd-split: linear-gradient(
     transparent,
     rgba(236, 248, 255, 0.26) 22%,
     rgba(236, 248, 255, 0.26) 78%,
     transparent
   );
-  --ledger-filter: rgba(255, 208, 171, 0.24);
+  --pd-on: radial-gradient(
+    ellipse 140px 44px at 35% 50%,
+    rgba(255, 208, 171, 0.24),
+    transparent 80%
+  );
+  --pd-dot: 5.5px;
+  --pd-dot-off: rgba(220, 236, 252, 0.28);
+  --pd-bead-frozen: #9eb4cb;
+  --pd-bead-done: #b8ecc8;
+  --gauge-sh: none;
+  --gauge-w: 102px;
+  --gauge-h: 102px;
+  --gauge-pool-1: rgba(156, 238, 226, 0.16);
+  --gauge-pool-2: rgba(216, 240, 255, 0.07);
+  --gauge-track: rgba(232, 246, 255, 0.18);
+  --gauge-rest: rgba(234, 246, 255, 0.52);
+  --gauge-arc-1: #e0fffb;
+  --gauge-arc-2: #9ceee2;
+  --gauge-arc-3: #78d4da;
+  --gauge-ink: #ffffff;
+  --gauge-caption: #cfe4f7;
+  --focus-card-w: 328px;
+  --focus-cover: 119px;
+  --card-cover: 105px;
+  --plist-card: rgba(238, 248, 255, 0.13);
+  --plist-card-line: 0px;
+  --plist-card-edge: transparent;
+  --plist-card-top: transparent;
+  --plist-card-sh: inset 0 1px rgba(246, 252, 255, 0.28);
+  --plist-star: 22px;
+  --plist-star-mark: 9px;
+  --plist-star-bg: rgba(16, 30, 52, 0.54);
+  --plist-star-sh: inset 0 1px rgba(240, 250, 255, 0.24);
+  --plist-tile: 40px;
+  --plist-tile-r: 15px;
+  --plist-tile-bg: rgba(238, 248, 255, 0.15);
+  --plist-tile-sh: inset 0 1px rgba(242, 250, 255, 0.2);
+  --plist-title-ls: -0.15px;
+  --plist-rule: linear-gradient(
+    90deg,
+    transparent,
+    rgba(228, 244, 255, 0.2) 14%,
+    rgba(228, 244, 255, 0.2) 86%,
+    transparent
+  );
+  --plist-act-bg: rgba(238, 248, 255, 0.12);
+  --plist-title-weight: 500;
+  --plist-card-solid: #425e84;
+  --psec-gap: 9px;
+  --card-end: 9px;
+  --row-gap-s: 3px;
+  --row-pad: 11px;
+  --row-pad-s: 7px;
+  --notice-pad: 7px;
+  --actions-gap: 18px;
+  --empty-year-y: 26px;
+  --fs-empty-year: 23px;
+  --fs-row-sub: 12.5px;
+  --shelf-h: 42px;
+  --shelf-gap: 9px;
+  --shelf-inset: 21px;
+  --plate-1: url("/art/plate-frosted-1.svg");
+  --plate-2: url("/art/plate-frosted-2.svg");
+  --plate-3: url("/art/plate-frosted-3.svg");
+  --plate-4: url("/art/plate-frosted-4.svg");
+  --plate-ink: #ffffff;
+  --plate-ink-sh: drop-shadow(0 1px 5px rgba(14, 28, 50, 0.5));
+  --gauge-glow: 0 0 6px rgba(156, 238, 226, 0.5);
 
   /* Spheres (#543, #568) */
   --sph-hairline-h: 2px;
@@ -715,10 +758,6 @@
   --star-rule: 2.5px;
   --star-mark-off: rgba(232, 246, 255, 0.2);
   /* Light veil along a smooth curve, neutral selection ring (study 222) */
-  --veil-w: 6px;
-  --veil-inner-w: 2.5px;
-  --veil-opacity: 0.08;
-  --veil-inner-opacity: 0.12;
   --veil-stroke: 1.25px;
   --veil-line: rgba(244, 251, 255, 0.56);
   --veil-outer: rgba(182, 232, 244, 0.14);
@@ -906,7 +945,7 @@
   --sum-value-ink: #eef2f5;
   --sum-mark: 11px;
   --sum-mark-s: 7px;
-  --sum-mark-shape: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+  --sum-mark-shape: var(--star-shape);
   --sum-more: #dfd0b4;
   --sum-more-fs: 14px;
   --sum-more-sign: #e8c99a;
@@ -929,18 +968,66 @@
   --dial-ink: #fae2b4;
   --dial-star-empty: rgba(203, 185, 148, 0.53);
   --dial-total-empty: #dce4ec;
-  --gauge-size: 158px;
-  --gauge-spark: #faf0e0;
+  /* Projects: years, summary, sextant and the list */
+  --years-y: 62px;
+  --years-ink: #aebcc9;
+  --fs-years: 13px;
+  --pd-window-ink: #aebcc9;
+  --fs-pd-window: 12px;
+  --pd-veil: linear-gradient(
+    180deg,
+    rgba(16, 27, 43, 0.32),
+    rgba(16, 27, 43, 0.62) 40%,
+    rgba(16, 27, 43, 0.8)
+  );
+  --pd-rule: linear-gradient(rgba(236, 215, 180, 0.19), rgba(236, 215, 180, 0.19));
+  --pd-year-rule: none;
+  --pd-on: linear-gradient(90deg, rgba(240, 169, 132, 0.14), transparent);
+  --pd-bead-frozen: #7e93a8;
+  --pd-bead-done: #f2cd8c;
+  --fs-pd-goal: 23px;
+  --fs-pd-routine: 19px;
+  --pd-routine: #7a90a4;
+  --pd-review-gap: 14px;
+  --pd-dot-on: 7px;
+  --fs-pd-due: 11.5px;
+  --fs-pd-key: 10px;
+  --quiet-pad: 9px;
+  --line-soft: rgba(236, 215, 180, 0.19);
+  --gauge-w: 158px;
+  --gauge-h: 88px;
+  --gauge-sh: drop-shadow(0 1px 0.5px #020c18);
+  --gauge-line: #e6cb99;
+  --gauge-rest: rgba(125, 149, 171, 0.58);
+  --gauge-arc-1: #c69859;
+  --gauge-arc-2: #ffe7b6;
+  --gauge-arc-3: #d5a664;
+  --gauge-needle: rgba(255, 239, 200, 0.55);
+  --gauge-knob: #fff2d2;
+  --gauge-knob-line: #162436;
+  --gauge-ink: #faf0e0;
+  --gauge-caption: #9fb2c4;
+  --plist-card: linear-gradient(165deg, #1d3042, #142434);
+  --plist-card-line: 1px;
+  --plist-card-edge: rgba(230, 203, 153, 0.22);
+  --plist-card-top: rgba(240, 212, 158, 0.38);
+  --plist-card-sh: inset 0 2px 5px rgba(5, 12, 22, 0.45), 0 1px 0 rgba(255, 240, 210, 0.08);
+  --plist-tile-r: 7px;
+  --plist-tile-bg: #162637;
+  --plist-title-ls: 0;
+  --plist-title-weight: 400;
+  --plist-rule: linear-gradient(rgba(236, 215, 180, 0.19), rgba(236, 215, 180, 0.19));
+  --plist-act-bg: rgba(20, 34, 50, 0.83);
+  --plate-1: url("/art/plate-atlas-1.svg");
+  --plate-2: url("/art/plate-atlas-2.svg");
+  --plate-3: url("/art/plate-atlas-3.svg");
+  --plate-4: url("/art/plate-atlas-4.svg");
+  --plate-ink: #f2cd8c;
   /* Quiet choice (years, time window): engraved frame with a filled cell */
   --quiet-bg: rgba(20, 34, 50, 0.83);
   --quiet-on: #263b50;
   --quiet-line: rgba(230, 204, 157, 0.26);
-  --gauge-track: rgba(231, 193, 133, 0.18);
-  --gauge-arc: #f2cd8c;
-  --gauge-arc-shadow: 0 0 0 transparent;
   --gauge-glow: none;
-  --gauge-engrave: rgba(231, 193, 133, 0.6);
-  --gauge-routine: rgba(176, 190, 203, 0.5);
   --star-sel-ring: rgba(250, 240, 224, 0.85);
   --star-warm: rgba(242, 205, 140, 0.86);
   --star-pole: rgba(230, 203, 153, 0.45);
@@ -950,7 +1037,6 @@
     rgba(16, 27, 43, 0.58) 50%,
     rgba(16, 27, 43, 0.84)
   );
-  --ledger-filter: rgba(240, 169, 132, 0.14);
   --r-sheet: 16px;
   --r-card: 10px;
   --r-ctl: 10px;
@@ -988,7 +1074,6 @@
   --sel: #f2cd8c;
   --sel-strong: #f2cd8c;
   --sel-ink: #162235;
-  --sel-ink-muted: rgba(22, 34, 53, 0.72);
   --seg-h: 40px;
   --seg-track: rgba(20, 34, 50, 0.83);
   --seg-edge: rgba(230, 204, 157, 0.26);
@@ -1025,14 +1110,6 @@
   --st-done-bg: rgba(242, 205, 140, 0.16);
   --st-done-line: rgba(242, 205, 140, 0.42);
   --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
-  --pfocus-r: var(--r-xs);
-  --pfocus-bg: var(--quiet-bg);
-  --pfocus-border: 1px solid var(--quiet-line);
-  --pfocus-plate-bg: #142436;
-  --pfocus-badge-bg: rgba(16, 29, 44, 0.72);
-  --pfocus-badge-line: var(--quiet-line);
-  --pfocus-badge-ink: var(--accent);
-  --prow-icon-r: var(--r-xs);
   --pjcover-atlas-bg: linear-gradient(148deg, #1d3146, #122131 76%);
   --part-box-edge: var(--frost-ctrl-edge);
   --stat-card-edge: var(--edge);
@@ -1083,7 +1160,6 @@
   --frost-ctrl-fill: rgba(20, 34, 50, 0.84);
   --frost-ctrl-edge: rgba(230, 203, 153, 0.26);
   --frost-drag-fill: #1c2e40;
-  --frost-bar-muted: rgba(236, 215, 180, 0.24);
 
   /* Tier 4 — Bottom bar, brass quick-add button & timer pill */
   --dock-bg: #101d2d;
