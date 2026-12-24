@@ -1,7 +1,7 @@
 // All habits (#657): opened from Menu; Back returns to the screen that opened it.
 // Target: docs/design-reference.md, "All habits".
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { type HabitIdea, HabitList } from "~/components/habits/habit-list";
 import { useHabitActions } from "~/components/habits/habit-menu";
@@ -29,12 +29,32 @@ export const Route = createFileRoute("/_app/habits/")({
 
 const GROUP_KEY = "ursa.habits-group";
 
+const groupWatchers = new Set<() => void>();
+/** Private browsing: the choice lives until the page is reloaded */
+let unsavedGroup: HabitListGroupMode | null = null;
+
+function watchGroup(changed: () => void) {
+  groupWatchers.add(changed);
+  return () => void groupWatchers.delete(changed);
+}
+
 function readGroup(): HabitListGroupMode {
+  if (unsavedGroup) return unsavedGroup;
   try {
     return localStorage.getItem(GROUP_KEY) === "spheres" ? "spheres" : "part";
   } catch {
     return "part";
   }
+}
+
+function changeGroup(next: HabitListGroupMode) {
+  try {
+    localStorage.setItem(GROUP_KEY, next);
+    unsavedGroup = null;
+  } catch {
+    unsavedGroup = next;
+  }
+  for (const changed of groupWatchers) changed();
 }
 
 function Habits() {
@@ -44,23 +64,12 @@ function Habits() {
   const { save, cloud } = useRecords("habits");
   const { restore } = useHabitActions();
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
-  const [mode, setMode] = useState<HabitListGroupMode>("part");
+  // The list opens in the kept grouping at once; the server and hydration draw the parts of the day
+  const mode = useSyncExternalStore(watchGroup, readGroup, () => "part" as const);
   const navigate = useNavigate();
   const goBack = useGoBack("/menu");
   const marks = useMemo(() => new Map((marksQ.data ?? []).map((m) => [m.id, m])), [marksQ.data]);
   const habits = habitsQ.data ?? [];
-
-  useEffect(() => {
-    startTransition(() => setMode(readGroup()));
-  }, []);
-  const changeMode = (next: HabitListGroupMode) => {
-    setMode(next);
-    try {
-      localStorage.setItem(GROUP_KEY, next);
-    } catch {
-      // Private browsing: the choice lives until the screen is closed
-    }
-  };
 
   const create = (idea?: HabitIdea) => setSheet({ mode: "new", day: today(), idea });
 
@@ -85,7 +94,7 @@ function Habits() {
               { value: "spheres", label: "Spheres" },
             ]}
             value={mode}
-            onChange={changeMode}
+            onChange={changeGroup}
           />
         ) : null}
       </div>
