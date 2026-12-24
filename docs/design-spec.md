@@ -163,7 +163,7 @@ Three separate layers never collapsed into a single score:
 2. **Is it enough?** Weekly/monthly rhythm: active days against an optional target ("N days a week").
 3. **How do I feel in it?** Optional 0–10 personal feeling rating tied to date (`sphere_ratings`) and a short period note (`sphere_period_notes`) inside Stars.
 
-Rules: computed from task/habit `sphereIds`; habits include a `"Count toward balance"` toggle (default yes for build, no for quit); multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).
+Rules: computed from task/habit `sphereIds`; every habit counts toward the balance of its spheres; multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).
 
 - **Header:** the same large light title as on Today and Projects with the period beside it (`‹ 14–20 Dec ›`; plain in Frosted Light, an engraved frame in Celestial Atlas). Tapping the range switches between the week and its month. Under it, a thin multi-color hairline: one segment per sphere, as long as its active days. Both stay in place while the summary is open.
 - **Stars summary:** the handle ("Light & balance" in Frosted Light, "✦ Stars & reflection" in Celestial Atlas / "Back to spheres") pulls the list down until only the handle is left above the bottom bar. The summary fills the screen, lies right on the water or the chart, and has no tiles:
@@ -177,10 +177,10 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 
 ### 6.1 Habits
 
-- **Types:** `yes/no` · `time` · `count` · `quantity`. **Direction:** `build` / `quit`.
-- **Editor sheet:** `Done` and `…` (Archive/Delete) in header, circular color+icon orb beside title opening a 10-color tray with `Choose icon`, single-row 4-option segmented controls for tracking type and part of day, 2-column Goal & Step grid, live weekdays rhythm summary, collapsed sphere picker, and Project / `"Count toward balance"` beneath a hairline divider.
-- **All Habits screen:** single `+` button in the sky header; device-remembered `Part of day | Spheres` switch (`Spheres` lists shared habits under every linked sphere with `"Also in …"` caption); active habits list with colored icon orb, plan text, quiet `···` row menu (`Edit habit`, `Open habit`), and right chevron `›` (no streaks), followed by a collapsible `Archive (N)` section.
-- **On Today:** borderless row with seven day dots under the name (no card border, no streaks). Yes/no is checked on the left; count and quantity have a compact paired `− | +` stepper on the right, `tabular-nums` counter, and long-tap manual input; time starts its timer on the right.
+- **Tracking:** `Yes / no`, `Count` with a free unit, `Time`; the last two with `At least` or `At most`. There is no separate type for giving something up: the wanted behavior becomes the name (`Phone-free breakfast`) and is marked when it is kept.
+- **Habit form:** one sheet for a new and an existing habit: icon and name, tracking and goal, days, part of day, spheres, project, and a live `In Today` row. Look and behavior: [Habit form](design-reference.md#habit-form).
+- **All habits:** `Part of day` sets the order of Today, `Spheres` lists a shared habit under each of its spheres with `Also in …`; the choice is kept on the device. A habit is edited straight from the list; the archive is collapsed at the end and offers `Restore`. No streaks. Look and states: [All habits](design-reference.md#all-habits).
+- **On Today:** borderless row with seven day dots under the name (no card border, no streaks). Yes/no is checked on the left; count has a compact paired `− | +` stepper on the right with a step of 1, and a tap on the value enters an exact amount; time starts its timer on the right.
 - **Habit page:** a year map for looking only, a month calendar for past days, and one line about the current week; no streaks, no percentages. Everything about the page is in [Habit page](design-reference.md#habit-page).
 
 ### 6.2 Menu & Life Modules
