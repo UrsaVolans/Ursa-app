@@ -89,7 +89,7 @@ Live progress and priorities are tracked in [GitHub Issues](../../../issues) and
 - **Planned (tracked in Issues):**
   - **Today & Planning:** Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, project lifetime mode and retrospective, expanded sphere/habit color palette.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
-  - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, "Toward goals vs routine" deeper analysis, Harada goal-setting method, health-habit correlations, limited family access, daytime themes, and desktop multi-column layout.
+  - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, "Toward goals vs routine" deeper analysis, Harada goal-setting method, health-habit correlations, limited family access, daytime themes, and a large-screen layout for iPad and desktop.
 
 ## 5. Data and Portability
 
