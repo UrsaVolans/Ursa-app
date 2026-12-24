@@ -1,7 +1,8 @@
 // Long press / mouse drag: "Next step" slot on the project screen (startPjDrag in prototype).
 // Pointer capture is taken only once dragging starts (#221).
-// Applies to task cards, not notes (#46) or the completion ring.
+// Applies to the rows of tasks, not to their notes (#46) and controls.
 import { type RefObject, useEffect, useRef } from "react";
+import { NOT_A_HANDLE } from "~/components/today/use-task-drag";
 
 const HOLD_MS = 420;
 const TOUCH_SLOP = 8;
@@ -174,11 +175,11 @@ export function useProjectTaskDrag({
       onDropRef.current({ kind: "cancel" });
     };
 
-    const arm = (x: number, y: number, wrap: HTMLElement, card: HTMLElement) => {
+    const arm = (x: number, y: number, wrap: HTMLElement) => {
       sx = x;
       sy = y;
       armed = false;
-      captureEl = card;
+      captureEl = wrap;
       cancelTimer();
       timer = window.setTimeout(() => {
         timer = 0;
@@ -207,25 +208,18 @@ export function useProjectTaskDrag({
       }
     };
 
-    const wrapFromEvent = (
-      target: EventTarget | null,
-    ): { wrap: HTMLElement; card: HTMLElement } | null => {
-      const el = target as Element | null;
-      if (!el?.closest) return null;
-      if (el.closest('[data-slot="tnote"]')) return null;
-      if (el.closest('[data-slot="ring"]')) return null;
-      const card = el.closest<HTMLElement>('[data-slot="card"]');
-      if (!card || !box.contains(card)) return null;
-      const wrap = card.closest<HTMLElement>('[data-slot="twrap"]');
+    const wrapFromEvent = (target: EventTarget | null): HTMLElement | null => {
+      if (!(target instanceof Element)) return null;
+      const wrap = target.closest<HTMLElement>('[data-slot="twrap"]');
       if (!wrap || !box.contains(wrap) || wrap.dataset.open !== "1") return null;
-      return { wrap, card };
+      return target.closest(NOT_A_HANDLE) ? null : wrap;
     };
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
-      const hit = wrapFromEvent(e.target);
-      if (!hit) return;
-      arm(e.touches[0]!.clientX, e.touches[0]!.clientY, hit.wrap, hit.card);
+      const wrap = wrapFromEvent(e.target);
+      if (!wrap) return;
+      arm(e.touches[0]!.clientX, e.touches[0]!.clientY, wrap);
     };
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0]!;
@@ -244,10 +238,10 @@ export function useProjectTaskDrag({
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
-      const hit = wrapFromEvent(e.target);
-      if (!hit) return;
+      const wrap = wrapFromEvent(e.target);
+      if (!wrap) return;
       mousePointerId = e.pointerId;
-      arm(e.clientX, e.clientY, hit.wrap, hit.card);
+      arm(e.clientX, e.clientY, wrap);
     };
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -272,7 +266,7 @@ export function useProjectTaskDrag({
       e.preventDefault();
     };
     const onContextMenu = (e: Event) => {
-      if ((e.target as Element)?.closest?.('[data-slot="card"]')) e.preventDefault();
+      if (wrapFromEvent(e.target)) e.preventDefault();
     };
 
     box.addEventListener("touchstart", onTouchStart, { passive: true });

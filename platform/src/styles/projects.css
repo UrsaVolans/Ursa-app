@@ -252,13 +252,6 @@
     color: var(--ink2);
   }
 
-  [data-slot="nowhint"] {
-    margin: var(--sp-1) 0 var(--sp-2);
-    padding: var(--sp-4) var(--sp-7);
-    color: var(--ink3);
-    font-size: var(--fs-ui);
-  }
-
   /* Project screen (P5.9) — .pjcover / .pjtitle / .pjstats / … from the prototype */
   [data-slot="phead"] {
     display: flex;
@@ -795,14 +788,6 @@
     font-size: var(--fs-small);
     color: var(--ink3);
     margin: calc(-1 * var(--sp-2)) var(--sp-1) var(--sp-2);
-  }
-
-  [data-slot="pjbody"] [data-slot="twrap"].is-drag {
-    z-index: 3;
-    transition: none;
-  }
-  [data-slot="pjbody"] [data-slot="twrap"].is-drag [data-slot="card"] {
-    box-shadow: var(--drag-sh);
   }
 
   @media (prefers-reduced-motion: reduce) {

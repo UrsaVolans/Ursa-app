@@ -328,7 +328,7 @@ test("drag task into next step slot with mouse", async () => {
     .filter({ hasText: copy.seed.tasks.waterSeedlings })
     .first();
   await card.waitFor({ timeout: 5000 });
-  const box = await card.locator('[data-slot="card"]').boundingBox();
+  const box = await card.boundingBox();
   const slot = await page.locator('[data-slot="pjslot"]').boundingBox();
   expect(box && slot).toBeTruthy();
 

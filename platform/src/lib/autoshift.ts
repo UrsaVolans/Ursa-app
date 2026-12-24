@@ -22,7 +22,7 @@ export type AutoshiftTask = {
   nowDay: Day | null;
   doneAt: Date | string | null;
   rating: number | null;
-  /** Repeat (#84): skipped by autoshift — missed occurrences dim on their own day. */
+  /** Repeat (#84): skipped by autoshift — missed occurrences stay on their own day. */
   repeat?: unknown;
 };
 

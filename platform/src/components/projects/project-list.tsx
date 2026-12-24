@@ -34,7 +34,7 @@ import {
   statusOf,
   toggleProjectFocusPatch,
 } from "~/lib/projects";
-import { SPHERE_COLORS } from "~/lib/spheres";
+import { FALLBACK_COLOR } from "~/lib/spheres";
 
 export function ProjectList({
   projects,
@@ -148,7 +148,7 @@ export function ProjectList({
       onToggleStar={focus ? () => toggleStar(p) : undefined}
     />
   );
-  const color = (p: ProjectRow) => sphereOf(p)?.color || SPHERE_COLORS[3]!;
+  const color = (p: ProjectRow) => sphereOf(p)?.color || FALLBACK_COLOR;
 
   if (waiting) {
     const rows = live.filter((p) => waiting.has(p.id));

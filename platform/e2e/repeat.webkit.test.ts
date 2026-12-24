@@ -1,11 +1,11 @@
-// #84: task recurrence. "…" -> Repeat -> Every day; skipped occurrence dims without carrying over;
+// #84: task recurrence. "…" -> Repeat -> Every day; a missed occurrence stays on its day;
 // backdated mark; editing changes future occurrences only; a single occurrence can be moved to tomorrow.
 // WebKit, 390 px, fictitious data. Days are relative to actual today (day starts at 4:00).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { signIn as sessionSignIn } from "./support/session";
+import { openNew, signIn as sessionSignIn } from "./support/session";
 
 const STAMP = Date.now().toString(36);
 const TITLE = `Dummy vitamins ${STAMP}`;
@@ -88,9 +88,7 @@ async function shot(name: string) {
 }
 
 test("task becomes recurring: … → Repeat → Every day", async () => {
-  const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="part-new"]').first().tap();
-  await page.locator('[data-slot="task-ed"]').waitFor();
+  await openNew(page, "task");
   await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(TITLE);
   await page.locator('[data-slot="date-input"]').fill(D2);
   await page.getByRole("button", { name: copy.common.done }).tap();
@@ -122,33 +120,26 @@ test("task becomes recurring: … → Repeat → Every day", async () => {
   await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
 
-  await cards(TITLE).first().locator('[data-slot="trep"]').waitFor();
+  await cards(TITLE).first().waitFor();
 }, 60_000);
 
-test("skipped occurrence dims without strikethrough and does not carry over; both today and tomorrow exist", async () => {
+test("a missed occurrence stays open on its own day and does not carry over; today and tomorrow exist too", async () => {
   // New tab — autoshift runs again: it leaves recurring tasks untouched.
   await signIn();
   for (const day of [D2, D1]) {
     await selectDay(day);
     const wrap = cards(TITLE);
     expect(await wrap.count()).toBe(1);
-    expect(await classes(wrap)).toContain("missed");
     expect(await classes(wrap)).not.toContain("done");
-    const line = await wrap
-      .locator('[data-slot="tt"]')
-      .evaluate((el) => getComputedStyle(el).textDecorationLine);
-    expect(line).toBe("none");
     if (day === D1) await shot("missed");
   }
   for (const day of [T, TOM]) {
     await selectDay(day);
-    const wrap = cards(TITLE);
-    expect(await wrap.count()).toBe(1);
-    expect(await classes(wrap)).not.toContain("missed");
+    expect(await cards(TITLE).count()).toBe(1);
   }
 }, 60_000);
 
-test("backdated mark: tap dimmed occurrence circle marks it done while others stay open", async () => {
+test("backdated mark: a tap on the circle marks that day while the others stay open", async () => {
   await selectDay(D1);
   await cards(TITLE).locator('[data-slot="ring"]').tap();
   await page.waitForFunction(
@@ -165,7 +156,7 @@ test("backdated mark: tap dimmed occurrence circle marks it done while others st
   expect(await classes(cards(TITLE))).toContain("done");
   await shot("done-back-dated");
   await selectDay(D2);
-  expect(await classes(cards(TITLE))).toContain("missed");
+  expect(await classes(cards(TITLE))).not.toContain("done");
   await selectDay(T);
   expect(await classes(cards(TITLE))).not.toContain("done");
 }, 60_000);
@@ -199,7 +190,7 @@ test("edit changes future occurrences only: past and done ones stay intact", asy
   expect(await classes(cards(TITLE))).toContain("done");
   expect(await cards(RENAMED).count()).toBe(0);
   await selectDay(D2);
-  expect(await classes(cards(TITLE))).toContain("missed");
+  expect(await classes(cards(TITLE))).not.toContain("done");
 }, 60_000);
 
 test("only this time: the opened day changes, the series stays intact (#619)", async () => {
@@ -211,7 +202,6 @@ test("only this time: the opened day changes, the series stays intact (#619)", a
   await sheetClosed();
   await cards(ONCE).first().waitFor();
   expect(await cards(RENAMED).count()).toBe(0);
-  expect(await cards(ONCE).locator('[data-slot="trep"]').count()).toBe(0);
   for (const day of [T, addDays(T, 2)]) {
     await selectDay(day);
     expect(await cards(RENAMED).count()).toBe(1);
@@ -230,6 +220,5 @@ test("single occurrence can move to tomorrow: leaves today, becomes one-off tomo
   await selectDay(TOM);
   // Only the moved one-off task: tomorrow's own occurrence was edited separately above.
   expect(await cards(RENAMED).count()).toBe(1);
-  expect(await cards(RENAMED).locator('[data-slot="trep"]').count()).toBe(0);
   expect(errors).toEqual([]);
 }, 60_000);

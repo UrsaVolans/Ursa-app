@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import postgres from "postgres";
 import { currentYear } from "../src/lib/projects";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp } from "./support/session";
+import { type AppSession, E2E_URL, openApp, openNew } from "./support/session";
 
 const CY = currentYear();
 const STAMP = Date.now().toString(36);
@@ -52,9 +52,7 @@ afterAll(async () => {
 });
 
 test("a continued project is offered in the task sheet of its later year", async () => {
-  await app.page.getByRole("button", { name: copy.today.addToGroup(copy.parts.day) }).click();
-  const sheet = app.page.locator('[data-slot="sheet"]');
-  await sheet.waitFor();
+  const sheet = await openNew(app.page, "task");
   await sheet.getByRole("button", { name: copy.today.noProject }).click();
   await app.page.getByRole("menuitemradio", { name: CONTINUED.title }).waitFor();
   // The day carry-over may still be saving: leave the page only after it

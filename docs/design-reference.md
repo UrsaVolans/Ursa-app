@@ -88,6 +88,8 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A failed save keeps the sheet open with its text; without a connection records can be read and not changed; no error codes on the screen |
 | 24 Dec | The small values that the mockups do not show are accepted as written in this document |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
+| 24 Dec | Stars: a period without a note offers `+ Add a note`, and without active days says that there are no records yet; a month of another year is written with its year |
+| 24 Dec | `N active days` on a focus card counts the last 7 days |
 
 ## How to read the tables
 
@@ -354,7 +356,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Thread | 1 px, centred at x 34.5; `rgba(232,246,255,.32)` | `#a9c2cf66` |
 | Node, small node | 7 × 7 `#eef6fc`, 4 × 4 `#95afc4` | `#e5e8e7`, `#96aebb` |
 | `Now` | star 19 `#fff5e4`; text 15/20 w500 `#ffebd2`; line `rgba(255,232,202,.52)`, fades to the right | star 18 `#ffe9b5`; `#ffe4ac`; line `#ffdfa987` |
-| Time | 13/20 at x 55, `#dbe8f5` | same, secondary text |
+| Time | 13/20 at x 55, `#dbe8f5` | same, `#dbe3e9` |
 | Note | 18.5/25 w400 ls −0.15, `#ffffff` | Georgia 19/25.5, `#f7f0e5` |
 | Task | 40 tall; checkbox 19 at x 55, text 16/21 at x 84 | same |
 | Completed line | 34 tall, 15/20, `#cde0f0`; time `#cfe0ef`; `✓` 13 `#bdd4e8` | `#b0bec9`, `#b8c5cf`, `#a6bbc9` |
@@ -540,7 +542,7 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | Handle | `Projects summary`, open: `Back to projects` |
 | Headings | `In focus`, `In progress · 2026`, `Awaiting attention`, `Planned for 2027` |
 | Shelves | `Frozen`, `Completed`, `Archive` |
-| Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days` |
+| Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days`, counted over the last 7 days (owner, 24 Dec) |
 | Order of signals | deadline, no next step, quiet for more than 14 days, last activity; one only (owner, 24 Dec) |
 | Caption of a row | `Family · 1 of 3 stages`; note `No next step`, `Quiet 16 d` |
 | Filter | notice `Showing 2 awaiting attention`, button `Show all` |
@@ -677,7 +679,8 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Context of a row | the words of the owner; without them up to two active projects; with neither the line is absent and the name stands in the middle |
 | Legend | `Distance · active days`, `Warm glow · your feeling` |
 | Active days | `5 active days`, `1 active day`, `No days logged` |
-| Quiet week without a note | `No records yet this week.` |
+| Period without a note | `+ Add a note`; without active days `No records yet this week.`, `No records yet this month.` (owner, 24 Dec) |
+| Month of another year | with its year: `December 2025` (owner, 24 Dec) |
 | Feeling, not rated | `How did it feel? ⌄` and `Optional · never carried forward`; unfolded `Optional · this week only` |
 | Feeling, rated | `Felt 9/10 ⌃` and `Tap 9 again to clear` |
 | Ends of the scale | `Rough`, `Great` |

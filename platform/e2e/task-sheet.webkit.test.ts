@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { fmtMin } from "../src/lib/format";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { openNew, signIn } from "./support/session";
 
 const NEW_TASK = "Dummy weeding task";
 const NOTE_DRAFT = "dummy note";
@@ -44,10 +44,8 @@ async function openCard(title: string) {
   return wrap;
 }
 
-test("create task from Add task", async () => {
-  const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="part-new"]').first().tap();
-  await page.locator('[data-slot="task-ed"]').waitFor();
+test("create a task for the day", async () => {
+  await openNew(page, "task");
   expect(
     await page.getByRole("button", { name: copy.taskSheet.kinds.task, pressed: true }).count(),
   ).toBe(1);
@@ -58,9 +56,7 @@ test("create task from Add task", async () => {
 }, 45_000);
 
 test("When: selected chip has same padding as others, title is not bold (#294)", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
-  const ed = page.locator('[data-slot="task-ed"]');
-  await ed.waitFor();
+  const ed = await openNew(page, "task");
   const m = await ed.evaluate((root, placeholder) => {
     const css = getComputedStyle(document.documentElement);
     const chips = root.querySelector('[data-slot="whenrow"]')!.children;
@@ -85,7 +81,7 @@ test("When: selected chip has same padding as others, title is not bold (#294)",
   await sheetClosed();
 }, 45_000);
 
-test("tap Add task while previous sheet is closing: new sheet stays open (#277)", async () => {
+test("tap another task while the sheet is closing: the new sheet stays open (#277)", async () => {
   await openCard(copy.seed.tasks.waterSeedlings);
   // Gap when backdrop is gone while sheet is still sliding out is 0.07 s, and heavy rendering
   // either opens or coalesces it. Freeze the sheet near the end of closing (0.3 s of 0.32):
@@ -96,8 +92,12 @@ test("tap Add task while previous sheet is closing: new sheet stays open (#277)"
   });
   await page.getByRole("button", { name: copy.common.done }).tap();
   await page.locator('[data-slot="task-ed"]').waitFor({ state: "detached" });
-  const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="part-new"]').first().tap();
+  // Not by role: the page behind a closing sheet is still hidden from the accessibility tree
+  await page
+    .locator('[data-slot="twrap"]')
+    .filter({ hasText: copy.seed.tasks.callFriend })
+    .locator('[data-slot="tt"]')
+    .tap();
   await page.waitForTimeout(600); // longer than sheet close animation
   const opened = await page.locator('[data-slot="task-ed"]').count();
   await freeze.evaluate((el) => (el as HTMLStyleElement).remove());
@@ -107,9 +107,7 @@ test("tap Add task while previous sheet is closing: new sheet stays open (#277)"
 }, 45_000);
 
 test("new sheet note: focus does not jump to title (#273)", async () => {
-  const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="part-new"]').first().tap();
-  await page.locator('[data-slot="task-ed"]').waitFor();
+  await openNew(page, "task");
   const note = page.getByPlaceholder(copy.taskSheet.notePlaceholder);
   await page.waitForTimeout(500); // initial focus in title already occurred
   await note.tap();

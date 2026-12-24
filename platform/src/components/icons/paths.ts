@@ -121,10 +121,12 @@ export const UI_ICONS = {
     '<path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/>',
   // Timer (Variant 2): start, pause, and stop
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
-  pause: '<path d="M9 5.5v13M15 5.5v13"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
-  // Task note icon (Variant 2, option B) — sticky-note from Lucide (ISC, see lucide.ts)
-  note: '<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/>',
+  // Note of a task
+  note: '<path d="M5 4h14v10l-5 6H5ZM14 20v-6h5M8.5 8.5h7M8.5 12h3"/>',
+  // Six dots: a row that can be dragged
+  grip: '<circle cx="8" cy="5" r="1.7"/><circle cx="16" cy="5" r="1.7"/><circle cx="8" cy="12" r="1.7"/><circle cx="16" cy="12" r="1.7"/><circle cx="8" cy="19" r="1.7"/><circle cx="16" cy="19" r="1.7"/>',
   timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.5M10 3h4"/>',
   checks: '<path d="m3 13 4 4 8-9M11 16l1 1 8-9"/>',
   repeat: '<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>',
@@ -150,7 +152,7 @@ export const UI_ICONS = {
 } as const;
 
 /** Icons rendered with solid fill instead of stroke. */
-export const FILLED: ReadonlySet<string> = new Set(["more"]);
+export const FILLED: ReadonlySet<string> = new Set(["more", "grip"]);
 
 /** Pull-to-refresh spinner (#ptr): eight rays. */
 export const SPINNER_ICON =

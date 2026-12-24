@@ -144,7 +144,7 @@
   width: var(--pd-dot);
   height: var(--pd-dot);
   border-radius: var(--r-pill);
-  background: var(--pd-dot-off);
+  background: var(--dot-off);
 }
 [data-slot="pd-beads"] i {
   width: var(--sp-3);

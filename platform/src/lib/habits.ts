@@ -237,20 +237,14 @@ export function habitWeek(day: Day): Day[] {
   return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
 }
 
-/** Day progress for the week strip: null when day is unscheduled. */
-export function habitDayPercent(
-  h: HabitRecord,
-  d: Day,
+/** Progress of the day as numbers: "3/6", for time "12 / 20" (minutes). */
+export function habitAmount(
+  h: Pick<HabitRecord, "id" | "kind" | "goal">,
+  day: Day,
   marks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[],
-  todayDay: Day = today(),
-): number | null {
-  if (!habitOnDay(h, d, Array.isArray(marks) ? marks : [...marks.values()])) return null;
-  if (h.dir === "quit") {
-    if (habitSlip(marks, h.id, d)) return 100;
-    return d < todayDay ? 100 : 0;
-  }
-  if (d > todayDay) return 0;
-  return Math.min(100, Math.round((habitValue(marks, h.id, d) / (h.goal || 1)) * 100));
+): string {
+  const parts = [habitValue(marks, h.id, day), h.goal || 0].map(fmtNum);
+  return parts.join(h.kind === "time" ? " / " : "/");
 }
 
 export function nextHabitColor(habits: readonly HabitRecord[]): string {
@@ -395,6 +389,22 @@ export function habitCellMap(
 ): Map<Day, HabitCell> {
   const { list, map } = marksBoth(marks);
   return new Map(days.map((d) => [d, cellOf(h, d, list, map, todayDay)]));
+}
+
+/** One dot of the week: done, part of the goal, nothing (also on a day off), or still ahead. */
+export type HabitDot = "done" | "part" | "none" | "ahead";
+
+/** Seven dots of the week that holds the day, Monday first. A limit is kept when its day is over. */
+export function habitWeekDots(
+  h: HabitRecord,
+  day: Day,
+  marks: Marks,
+  todayDay: Day = today(),
+): { day: Day; dot: HabitDot }[] {
+  return [...habitCellMap(h, habitWeek(day), marks, todayDay)].map(([d, c]) => ({
+    day: d,
+    dot: d > todayDay ? "ahead" : c.share >= 1 ? "done" : c.share > 0 ? "part" : "none",
+  }));
 }
 
 /** Whether a day counts as achieved: goal reached (or clean day for quit habits). */
@@ -550,7 +560,7 @@ const PART_SECTIONS: readonly { key: string; title: string }[] = [
   { key: "morning", title: "Morning" },
   { key: "day", title: "Day" },
   { key: "evening", title: "Evening" },
-  { key: "any", title: "Anytime" },
+  { key: "any", title: "Any time" },
 ];
 
 /** Group active habits by part of day (studies 133, 136). */

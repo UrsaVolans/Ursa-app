@@ -17,7 +17,7 @@ import {
   repeatLabel,
   seriesOver,
   repeatShownOn,
-  repeatStateOn,
+  repeatDoneOn,
   type RepeatRule,
   type RepeatSeries,
   toggleDay,
@@ -172,12 +172,9 @@ describe("on-screen occurrences", () => {
     expect(repeatShownOn({ date: MON, repeat: null }, MON)).toBe(false);
   });
 
-  test("done / skipped (past undone) / upcoming", () => {
-    const today = "2026-12-10";
-    expect(repeatStateOn(task, "2026-12-08", today)).toBe("done");
-    expect(repeatStateOn(task, MON, today)).toBe("missed");
-    expect(repeatStateOn(task, today, today)).toBe("open");
-    expect(repeatStateOn(task, "2026-12-11", today)).toBe("open");
+  test("only the marked occurrence is done", () => {
+    expect(repeatDoneOn(task, "2026-12-08")).toBe(true);
+    expect(repeatDoneOn(task, MON)).toBe(false);
   });
 
   test("retroactive completion and undo keep sorted order", () => {

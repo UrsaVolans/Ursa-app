@@ -1,10 +1,10 @@
 // #48: day notes — Note in "+" beside Task / Habit, Day notes block below day total.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Locator, type Page, webkit } from "playwright";
+import { type Browser, type Page, webkit } from "playwright";
 import { addDays, clockTime, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { E2E_URL, showToday, signIn } from "./support/session";
+import { E2E_URL, openNew, sheetSettled, showToday, signIn } from "./support/session";
 
 // Distinct wording so it does not collide with other test files (which use "note" for task notes).
 const TEXT = "Dummy day log e2e";
@@ -30,12 +30,6 @@ let page: Page;
 const errors: string[] = [];
 
 /** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
-async function sheetSettled(ed: Locator) {
-  await ed.evaluate((el) =>
-    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
-  );
-}
-
 async function sheetClosed() {
   await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 }
@@ -48,21 +42,10 @@ const kind = (name: string) =>
 const block = () => page.locator('[data-slot="daylogs"]');
 const row = (text: string) =>
   page.locator('[data-slot="daylog"]').filter({
-    has: page.locator('[data-slot="daylog-text"]').getByText(text, { exact: true }),
+    has: page.locator("span").getByText(text, { exact: true }),
   });
 
-/** "+" in morning -> task sheet -> Note. */
-async function openNewNote() {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
-  const taskEd = page.locator('[data-slot="task-ed"]');
-  await taskEd.waitFor();
-  await sheetSettled(taskEd);
-  await kind(copy.taskSheet.kinds.note).tap();
-  const ed = page.locator('[data-slot="daylog-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
-  return ed;
-}
+const openNewNote = () => openNew(page, "note");
 
 async function addNote(text: string) {
   const ed = await openNewNote();
@@ -90,11 +73,8 @@ afterAll(async () => {
   await browser?.close();
 });
 
-test("+ has three options: Task / Habit / Note; same in habit sheet", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
-  const taskEd = page.locator('[data-slot="task-ed"]');
-  await taskEd.waitFor();
-  await sheetSettled(taskEd);
+test("the sheet of a new note, task or habit has the same three options", async () => {
+  const taskEd = await openNew(page, "task");
   const labels = await page
     .getByRole("group", { name: copy.taskSheet.createKindGroup })
     .getByRole("button")
@@ -132,16 +112,16 @@ test("+ has three options: Task / Habit / Note; same in habit sheet", async () =
   await page.keyboard.press("Escape");
   await sheetClosed();
   // Nothing saved: block is not shown.
-  expect(await block().count()).toBe(0);
+  expect(await block().locator('[data-slot="daylog"]').count()).toBe(0);
 }, 60_000);
 
 test("note saves to selected day with current time and stays out of tasks", async () => {
   const before = clockTime();
   await addNote(TEXT);
   const after = clockTime();
-  const time = await row(TEXT).locator('[data-slot="daylog-time"]').textContent();
+  const time = await row(TEXT).locator("time").textContent();
   expect([before, after]).toContain(time!);
-  expect(await block().locator('[data-slot="daylogs-title"]').textContent()).toBe(
+  expect(await block().locator('[data-slot="part-name"]').textContent()).toBe(
     copy.dayLogs.sectionTitle,
   );
   // Not in Today groupings: only tasks and habits belong there.
@@ -194,20 +174,17 @@ test("tap edits in same sheet, … deletes, Undo in toast restores", async () =>
   await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
   await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
   await row(EDITED).waitFor({ state: "detached" });
-  // No notes left today — block disappears.
-  await block().waitFor({ state: "detached" });
+  // No notes left today — the block stays and says so.
+  await block().getByText(copy.dayLogs.noneToday).waitFor();
 }, 60_000);
 
-test("task from + still creates normally", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
-  const taskEd = page.locator('[data-slot="task-ed"]');
-  await taskEd.waitFor();
-  await sheetSettled(taskEd);
+test("a task from the same sheet is created normally", async () => {
+  await openNew(page, "task");
   await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(TASK_BESIDE_NOTES);
   await page.getByRole("button", { name: copy.common.done }).tap();
   await sheetClosed();
   await page.locator('[data-slot="parts"]').getByText(TASK_BESIDE_NOTES).first().waitFor();
-  expect(await block().count()).toBe(0);
+  expect(await block().locator('[data-slot="daylog"]').count()).toBe(0);
 }, 60_000);
 
 test("photo of the day: separate from Note sheet (169 A), attach/replace/remove via Today quick slot, circle in strip & calendar", async () => {
@@ -249,8 +226,8 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   expect(circleGeometry.numColor).toBe("rgb(255, 255, 255)");
   expect(circleGeometry.hasBadge).toBe(false);
 
-  // Day notes block shows the quiet photo thumbnail even with zero text notes.
-  await block().locator('[data-slot="daylog-photo"] img').waitFor();
+  // The photo is shown only in the strip, the calendar and the summary, not among the notes.
+  expect(await block().locator("img").count()).toBe(0);
   if (SHOTS) {
     await page.screenshot({ path: `${SHOTS}/today-photo-circle.png` });
   }
@@ -329,7 +306,6 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   await editSheet.getByRole("button", { name: copy.common.more, exact: true }).tap();
   await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
   await row(WITH_PHOTO_TEXT).waitFor({ state: "detached" });
-  await block().waitFor({ state: "detached" });
 }, 90_000);
 
 test("note input is at least 16 px; no page errors", async () => {

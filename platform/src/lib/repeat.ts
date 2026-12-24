@@ -1,7 +1,7 @@
 // Task recurrence (#84). Future occurrences are not stored as copies: tasks store a rule (`repeat`),
 // keyed per day. Series starts on `date`; done days live in `repeatDone`, moved days in `repeatSkip`.
 // Simple repeats plus "Настроить…" (every N, weekdays, month day, end: never / until date / N times);
-// missed occurrences dim without shifting; editing updates future occurrences while keeping past history.
+// missed occurrences stay on their day; editing updates future occurrences while keeping past history.
 import { addDays, type Day, diffDays, weekday, weekStart } from "./dates";
 
 export type RepeatUnit = "day" | "week" | "month" | "year";
@@ -181,13 +181,9 @@ export function repeatShownOn(task: RepeatTask, day: Day): boolean {
   return occursOn(task.repeat, task.date, day);
 }
 
-export type RepeatState = "done" | "missed" | "open";
-
-/** Occurrence state on day: done, skipped (past undone — dimmed), or upcoming. */
-export function repeatStateOn(task: RepeatTask, day: Day, today: Day): RepeatState {
-  if (task.repeatDone?.includes(day)) return "done";
-  return day < today ? "missed" : "open";
-}
+/** Whether the occurrence of the day is marked. */
+export const repeatDoneOn = (task: RepeatTask, day: Day): boolean =>
+  task.repeatDone?.includes(day) ?? false;
 
 /** Mark or unmark an occurrence; keeps list sorted without duplicates. */
 export function toggleDay(days: readonly Day[] | null | undefined, day: Day): Day[] {

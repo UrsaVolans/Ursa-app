@@ -12,7 +12,7 @@ import {
   habitGoalText,
   habitListGroups,
   habitPlanText,
-  habitDayPercent,
+  habitAmount,
   habitDone,
   habitMarkId,
   habitMonthPeriod,
@@ -25,6 +25,7 @@ import {
   habitValue,
   habitWeek,
   habitWeekDays,
+  habitWeekDots,
   habitWeekdaysSummary,
   habitWeekPeriod,
   habitWeekSummary,
@@ -139,12 +140,38 @@ describe("habits: counter and progress", () => {
     const m = marks([{ id: habitMarkId("c", day), habitId: "c", day, value: 3 }]);
     expect(habitDone(h, day, m)).toBe(true);
     expect(habitValue(m, "c", day)).toBe(3);
-    expect(habitDayPercent(h, day, m, day)).toBe(100);
+    expect(habitAmount(h, day, m)).toBe("3/3");
+    expect(habitAmount({ ...h, kind: "time", goal: 20 }, day, m)).toBe("3 / 20");
     const quit = H("q", "Q", { dir: "quit", kind: "count", goal: 2 });
     const slipM = marks([{ id: habitMarkId("q", day), habitId: "q", day, value: 3, slip: true }]);
     expect(habitSlip(slipM, "q", day)).toBe(true);
     expect(habitDone(quit, day, slipM)).toBe(false);
-    expect(habitDayPercent(quit, day, slipM, day)).toBe(100);
+  });
+});
+
+describe("habits: seven dots of the week", () => {
+  // 2026-12-10 is a Thursday, its week begins on 2026-12-07
+  const dots = (h: HabitRecord, m: HabitMarkRecord[], day = "2026-12-10") =>
+    habitWeekDots(h, day, m, "2026-12-10").map((x) => x.dot);
+  const mark = (id: string, d: string, value: number, slip = false): HabitMarkRecord => ({
+    id: habitMarkId(id, d),
+    habitId: id,
+    day: d,
+    value,
+    slip,
+  });
+
+  test("done, part, nothing and ahead; a day off is nothing, the future is always ahead", () => {
+    const h = H("w", "W", { kind: "count", goal: 4, weekdays: [0, 1, 3], startDate: "2026-12-01" });
+    const m = [mark("w", "2026-12-07", 4), mark("w", "2026-12-08", 1)];
+    expect(dots(h, m)).toEqual(["done", "part", "none", "none", "ahead", "ahead", "ahead"]);
+    expect(habitWeekDots(h, "2026-12-10", m, "2026-12-10")[0]!.day).toBe("2026-12-07");
+  });
+
+  test("a limit: past days without a record are kept, a day above it is not, today stays open", () => {
+    const h = H("q", "Q", { dir: "quit", kind: "count", goal: 2, startDate: "2026-12-01" });
+    const m = [mark("q", "2026-12-08", 3, true)];
+    expect(dots(h, m).slice(0, 4)).toEqual(["done", "none", "done", "none"]);
   });
 });
 
@@ -467,7 +494,7 @@ describe("circular heat-map helpers (#463)", () => {
 });
 
 describe("All habits grouping (studies 133, 135 A)", () => {
-  test("groupHabitsByPart groups active habits into Morning / Day / Evening / Anytime", async () => {
+  test("groupHabitsByPart groups active habits into Morning / Day / Evening / Any time", async () => {
     const { groupHabitsByPart } = await import("./habits");
     const list = [
       H("h1", "Stretch", { dayPart: "morning" }),

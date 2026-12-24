@@ -356,8 +356,6 @@
     rgba(248, 253, 255, 0.96),
     rgba(205, 228, 248, 0.44)
   );
-  --frost-done-fill: rgba(238, 248, 255, 0.24);
-  --frost-done-edge: rgba(246, 252, 255, 0.42);
   --frost-rim: conic-gradient(
     from var(--wl-edge-light) at 50% 18%,
     rgba(255, 250, 240, 0.92) 0deg,
@@ -410,7 +408,6 @@
       rgba(40, 58, 86, 0.78) 100%
     );
   --frost-panel-blur: blur(20px) saturate(1.12);
-  --part-box-edge: transparent;
   --stat-card-edge: transparent;
   --frost-panel-top-edge: rgba(246, 252, 255, 0.24);
   --frost-panel-edge: rgba(246, 252, 255, 0.16);
@@ -512,11 +509,81 @@
   --sw-sm-shift: 14px;
   --dl-divider: var(--frost-divider);
 
-  /* Task card on Today */
-  --task-ring: var(--chk);
-  --meta-dot: var(--sp-4);
-  --tnote-sh: none;
-  --task-note-sh: none;
+  /* ── Rows of tasks and habits ── */
+  --fs-row: 16px;
+  --trow-h: 58px;
+  --trow-pad: 7px;
+  /* Column of the checkbox: the titles stand 32 from the margin */
+  --row-mark: 32px;
+  --row-end: 20px;
+  --task-ring: 19px;
+  --task-ring-edge: #e4f1fa;
+  --task-ring-in: #324c6e;
+  --task-ring-in-w: 4px;
+  --task-done: #9ceee2;
+  --row-done: #c4d8ea;
+  --meta-dot: 7px;
+  --meta-gap: 3px;
+  --habit-box: 21px;
+  --habit-box-r: 7px;
+  --habit-box-w: 1.5px;
+  --habit-tick: #182638;
+  --week-h: 17px;
+  --week-dot: 7px;
+  --week-dot-gap: 5px;
+  /* Nothing or still ahead: dots, line of an unfolded note */
+  --dot-off: rgba(220, 236, 252, 0.28);
+  --step-h: 38px;
+  --step-pad: 5px;
+  --grip-dots-w: 16px;
+  --part-gap: 18px;
+  --now-max: 160px;
+  --caps-ls: 1.6px;
+  --day-empty-y: 96px;
+  --daylogs-y: 22px;
+  --daylog-time-w: 46px;
+  --daylog-pad: 11px;
+
+  /* ── Timeline of a day ── */
+  --tl-rail: 34.5px;
+  --tl-text: 55px;
+  --tl-line: rgba(232, 246, 255, 0.32);
+  --tl-line-end: 16px;
+  --tl-node: 7px;
+  --tl-node-bg: #eef6fc;
+  --tl-node-s: 4px;
+  --tl-node-s-bg: #95afc4;
+  --tl-time: #dbe8f5;
+  --tl-label-m: 10px 0 2px;
+  --tl-now-m: 13px 0;
+  --tl-now-ink: #ffebd2;
+  --tl-now-line: rgba(255, 232, 202, 0.52);
+  --tl-star: 19px;
+  --tl-star-bg: #fff5e4;
+  --tl-star-glow: drop-shadow(0 0 7px rgba(255, 214, 166, 0.88));
+  --tl-note: 400 18.5px / 25px var(--font);
+  --tl-note-ls: -0.15px;
+  --tl-note-ink: #ffffff;
+  --tl-note-m: 4px 0 3px;
+  --tl-done-pad: 7px;
+  --tl-done-ink: #cde0f0;
+  --tl-done-time: #cfe0ef;
+  --tl-done-tick: #bdd4e8;
+  --tl-open-h: 40px;
+  --tl-fs: var(--fs-row);
+  --tl-dots: #9ceee2;
+  --tl-dot: 9px;
+  --tl-dot-gap: 4px;
+  --tl-pill-bg: rgba(48, 72, 104, 0.94);
+  --tl-pill-edge: rgba(240, 249, 255, 0.36);
+  --tl-pill-sh: 0 4px 14px rgba(12, 24, 44, 0.32);
+  --tl-pill-ink: #f4faff;
+  --tl-pill-pad: 8px 16px;
+  --tl-pill-r: 22px;
+  --tl-pill-up: 10px;
+  /* Painted fade under the pill */
+  --tl-end-h: 76px;
+  --tl-end: linear-gradient(transparent, rgba(45, 69, 103, 0.9) 38%, rgba(45, 69, 103, 0.99) 68%);
 
   /* Settings toggle geometry */
   --sw-w: 46px;
@@ -561,8 +628,6 @@
   --life-firefly: #fff4cd;
   --life-firefly-glow: rgba(255, 225, 150, 0.52);
   --life-mote: #ffefd2;
-  /* Today Timeline "Now" and the day-summary time dial (#538) */
-  --now-ink: #ffdcae;
   /* Day summary: caption, photo and mood, then the total and the rows on the water */
   --sum-x: 22px;
   --sum-ink: #ffffff;
@@ -684,7 +749,6 @@
     transparent 80%
   );
   --pd-dot: 5.5px;
-  --pd-dot-off: rgba(220, 236, 252, 0.28);
   --pd-bead-frozen: #9eb4cb;
   --pd-bead-done: #b8ecc8;
   --gauge-sh: none;
@@ -905,13 +969,11 @@
   /* Free space under the last row, edge fades of the list, painted fade above the bottom bar */
   --list-end-today: 84px;
   --list-end: 48px;
-  --list-mask-today: linear-gradient(
-    transparent 0px,
-    transparent 6px,
-    #000 32px,
-    #000 calc(100% - 22px),
-    transparent
-  );
+  --list-top-today: 14px;
+  /* Today: the top fades only while something is scrolled away */
+  --list-fade-from: 6px;
+  --list-fade-to: 32px;
+  --list-fade-out: 22px;
   --list-mask: var(--edge-mask);
   --list-fade: none;
   --list-fade-h: 0px;
@@ -1004,7 +1066,6 @@
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
 [data-skin="atlas"] {
-  --now-ink: #f2cd8c;
   --sum-paper: linear-gradient(123deg, #21384b, #172b3c 57%, #112332);
   --sum-paper-line: rgba(225, 190, 121, 0.37);
   --sum-ink: var(--ink);
@@ -1255,7 +1316,6 @@
   --st-done-line: rgba(242, 205, 140, 0.42);
   --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
   --pjcover-atlas-bg: linear-gradient(148deg, #1d3146, #122131 76%);
-  --part-box-edge: var(--frost-ctrl-edge);
   --stat-card-edge: var(--edge);
 
   /* Deep ink-navy sky (no photo sky, zero backdrop-blur cost) */
@@ -1270,8 +1330,6 @@
   --frost-divider-grad: rgba(236, 215, 180, 0.2);
   --frost-track: rgba(236, 215, 180, 0.18);
   --frost-grab: linear-gradient(105deg, #a37846, #ffefc2, #c9985c);
-  --frost-done-fill: rgba(242, 205, 140, 0.24);
-  --frost-done-edge: rgba(242, 205, 140, 0.5);
   --frost-rim: linear-gradient(
     180deg,
     rgba(240, 214, 162, 0.58),
@@ -1335,6 +1393,38 @@
   --frost-fallback-panel: #18293b;
   --frost-fallback-chrome: #101d2d;
 
+  /* ── Rows of tasks and habits ── */
+  --task-ring-edge: #dfeaf1;
+  --task-ring-in: #23374b;
+  --task-done: #ffdb99;
+  --row-done: #b5c3cf;
+
+  /* ── Timeline of a day ── */
+  --tl-line: rgba(169, 194, 207, 0.4);
+  --tl-node-bg: #e5e8e7;
+  --tl-node-s-bg: #96aebb;
+  --tl-time: #dbe3e9;
+  --tl-now-ink: #ffe4ac;
+  --tl-now-line: rgba(255, 223, 169, 0.53);
+  --tl-star: 18px;
+  --tl-star-bg: #ffe9b5;
+  --tl-star-glow: drop-shadow(0 0 5px rgba(250, 190, 102, 0.68));
+  --tl-note: 19px / 25.5px var(--font-display);
+  --tl-note-ls: 0;
+  --tl-note-ink: #f7f0e5;
+  --tl-note-m: 5px 0 2px;
+  --tl-done-ink: #b0bec9;
+  --tl-done-time: #b8c5cf;
+  --tl-done-tick: #a6bbc9;
+  --tl-dots: #ade1d0;
+  --tl-pill-bg: #283d51;
+  --tl-pill-edge: rgba(255, 223, 176, 0.38);
+  --tl-pill-sh: 0 2px 10px rgba(3, 14, 30, 0.53);
+  --tl-pill-ink: #ffeac4;
+  --tl-pill-pad: 9px 16px;
+  --tl-end-h: 78px;
+  --tl-end: linear-gradient(transparent, rgba(21, 35, 51, 0.9) 38%, #142232 68%);
+
   /* ── Main screens ── */
   --today-top: 224px;
   --grip-w: 44px;
@@ -1343,7 +1433,6 @@
     0 1px 2px rgba(7, 16, 27, 0.77), 0 -1px 1px #0d1621, inset 0 1px rgba(255, 255, 255, 0.33);
   --grip-ink: #ebdec3;
   --spark: linear-gradient(90deg, transparent, rgba(255, 240, 199, 0.47) 50%, transparent);
-  --list-mask-today: none;
   --list-mask: none;
   --list-fade: linear-gradient(#1f3142 10%, rgba(28, 45, 62, 0.8) 45%, transparent);
   --list-fade-h: 24px;
@@ -1476,6 +1565,9 @@
 @media (max-width: 375px) {
   :root {
     --sum-main-w: 62%;
+    --tl-rail: 30.5px;
+    --tl-text: 49px;
+    --tl-dot-gap: 3px;
   }
   [data-skin="atlas"] {
     --sum-photo: 78px;
@@ -1500,6 +1592,9 @@
     --sum-mood-fs: 19px;
   }
   :root {
+    --tl-rail: 25.5px;
+    --tl-text: 42px;
+    --tl-fs: 15px;
     --sum-photo: 78px;
     --sum-main-w: 65%;
     --sum-quiet-fs: 16.5px;
@@ -1535,6 +1630,10 @@
     --inbox-y: 14px;
     --today-grip: 34px;
     --modes-h: 34px;
+    --tl-label-m: 7px 0 0;
+    --tl-now-m: 8px 0;
+    --tl-pill-pad: 6px 12px;
+    --tl-pill-up: 6px;
   }
   :root {
     --today-top: 166px;

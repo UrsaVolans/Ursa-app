@@ -1,9 +1,7 @@
-// Day notes (#48, #169 A): subtle "Day notes" section below the list (with quiet Photo of the day
-// thumbnail when set) and a pure Note sheet (+ -> Note) with editable time and Undo on delete.
+// Notes of a day: the block under the list on Today and the sheet of one note with its time.
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { AddButton } from "~/components/ui/add-button";
 import { Button, Round } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
@@ -11,8 +9,7 @@ import { Segmented } from "~/components/ui/segmented";
 import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
-import { useDayPhotoId, useDayPhotoSrc } from "~/data/use-day-photos";
-import { clockTime, type Day } from "~/lib/dates";
+import { clockTime, type Day, today } from "~/lib/dates";
 import { dayLogsOf } from "~/lib/day-logs";
 import { newId } from "~/lib/id";
 
@@ -38,67 +35,36 @@ export type DayLogTarget =
   | ({ mode: "new"; day: Day } & Partial<CreatePreset>)
   | { mode: "edit"; id: string };
 
-/** Quiet thumbnail card for the day's photo inside Day notes blocks. */
-function DayPhotoThumb({ day, onOpenPhoto }: { day: Day; onOpenPhoto?: () => void }) {
-  const photoId = useDayPhotoId(day);
-  const photoSrc = useDayPhotoSrc(photoId);
-  if (!photoId) return null;
-  return (
-    <button
-      type="button"
-      data-slot="daylog-photo"
-      data-photo-id={photoId}
-      aria-label="Open photo of the day"
-      onClick={onOpenPhoto}
-    >
-      {photoSrc ? (
-        <img src={photoSrc} alt="Photo of the day" />
-      ) : (
-        <span data-slot="daylog-photo-loading">
-          <Icon name="camera" size={20} />
-        </span>
-      )}
-    </button>
-  );
-}
-
-/** Section below the list (or full-screen Notes filter view when `full` is set). */
+/** The last block of the list: every note of the day in full, the newest first. */
 export function DayLogs({
   day,
-  hidden,
-  full,
   onOpen,
-  onOpenPhoto,
-  onNewNote,
+  onNew,
 }: {
   day: Day;
-  hidden?: boolean;
-  full?: boolean;
   onOpen: (id: string) => void;
-  onOpenPhoto?: () => void;
-  onNewNote?: () => void;
+  onNew: () => void;
 }) {
-  const logs = dayLogsOf(useCollection("dayLogs").data ?? [], day);
-  const photoId = useDayPhotoId(day);
-  if (hidden) return null;
-  if (!full && !logs.length && !photoId) return null;
+  const { data, isLoading } = useCollection("dayLogs");
+  const logs = dayLogsOf(data ?? [], day).reverse();
   return (
-    <section data-slot="daylogs" data-full={full ? "" : undefined} aria-label="Day notes">
-      <p data-slot="daylogs-title">Day notes</p>
-      {photoId ? <DayPhotoThumb day={day} onOpenPhoto={onOpenPhoto} /> : null}
+    <section data-slot="daylogs" aria-label="Day notes">
+      <div data-slot="daylogs-head">
+        <h2 data-slot="part-name">Day notes</h2>
+        <button type="button" data-slot="daylog-new" aria-label="Add note" onClick={onNew}>
+          + Note
+        </button>
+      </div>
       {logs.map((l) => (
         <button key={l.id} type="button" data-slot="daylog" onClick={() => onOpen(l.id)}>
-          <span data-slot="daylog-time">{l.time}</span>
-          <span data-slot="daylog-text">{l.text}</span>
+          <time>{l.time}</time>
+          <span>{l.text}</span>
         </button>
       ))}
-      {full && !logs.length && !photoId ? (
-        <p className="m-0 py-sp-5 text-small text-ink3">No notes for this day yet.</p>
-      ) : null}
-      {full && onNewNote ? (
-        <div className="mt-sp-4">
-          <AddButton onClick={onNewNote}>Add note</AddButton>
-        </div>
+      {!logs.length && !isLoading ? (
+        <p data-slot="daylogs-none">
+          {day === today() ? "No notes for today yet." : "No notes for this day."}
+        </p>
       ) : null}
     </section>
   );

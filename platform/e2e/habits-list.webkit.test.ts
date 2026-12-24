@@ -2,10 +2,10 @@
 // compact collapsible Archive (N), archive via sheet "…" menu, and Restore.
 // WebKit, iPhone 390×844. Data from db:seed (fictitious). E2E_SHOTS=<folder> — screenshots.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Locator, type Page, webkit } from "playwright";
+import { type Browser, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { sheetSettled, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.E2E_SHOTS ?? "";
@@ -16,12 +16,6 @@ let page: Page;
 const errors: string[] = [];
 
 /** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
-async function sheetSettled(ed: Locator) {
-  await ed.evaluate((el) =>
-    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
-  );
-}
-
 beforeAll(async () => {
   browser = await webkit.launch();
   page = await browser.newPage({
@@ -54,7 +48,7 @@ const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name,
 const row = (list: "active" | "archive", name: string) =>
   page.locator(`[data-list="${list}"] [data-habit-row]`).filter({ has: title(name) });
 const todayCard = (name: string) =>
-  page.locator('[data-slot="card"].habit-card').filter({ has: title(name) });
+  page.locator('[data-slot="twrap"][data-habit]').filter({ has: title(name) });
 
 async function openList() {
   await page.goto(BASE + "/menu");
