@@ -26,7 +26,7 @@
 - **Top bar of Today:** the day title with the date line and Inbox, then the day strip; the grouping row sits under the panel handle (§3.1). Settings opens from the gear in the Menu header.
 - **Global Search (planned):** a quiet search entry point in the Menu (or Today) header searching across tasks, projects, project notes, day notes, habits, and Menu modules.
 - **Project:** a switch between "data" mode and "notes only" mode. A "lifetime" mode is deferred.
-- **Large screens** (a desktop browser): for now a centered phone-width column floating over the full-viewport sky. A dedicated multi-column layout comes later.
+- **Large screens** (iPad, desktop browser): a layout of their own, see [Large screens](#24-large-screens-planned). Until it is built, a centered phone-width column floats over the full-viewport sky.
 
 ### 2.1 Inbox
 
@@ -47,6 +47,24 @@
 Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing preselected, an inline `Add your own…` input, and `Skip for now`.
 
 Look, labels and the screen after skipping: [First run](design-reference.md#first-run).
+
+### 2.4 Large screens (planned)
+
+The same application and the same data on an iPad and in a desktop browser. The phone layout does not change. Decided by the owner on 24 December 2026 (70/30, and "columns stay in place"):
+
+- **Priorities:** tasks and projects come first and take about 80 % of the screen; spheres and the imprint of the day (photo, time, mood, energy, note) take the remaining 20 %.
+- **Landscape:** two columns, 30 / 70. The left one is a constant list: Today, then the projects. The right one is the only working surface and shows what is chosen in the list: the day or a project. **Columns never change their width or place**; only the content of the right one changes.
+- **Portrait:** one wide working surface, and under it a constant shelf of cards: Today first, then the projects.
+
+Details shown in the mockup, to be confirmed in its section of the design reference before building:
+
+- Today in the list shows how many tasks are left and which one is next `(proposed)`.
+- On the wide surface one menu beside the panel title replaces the row of mode icons; all five modes of [§3.1](#31-parts-of-the-day-and-view-modes) stay available `(proposed)`.
+- A task of a project has `→ Today` and a choice of another day; both answer with an `Undo` toast. `Next step` stands above the tasks; stages, notes and links stand beside them `(proposed)`.
+- The imprint of the day and the time by sphere lie on the water below the columns, without a panel. Every sphere has its name and minutes in text, so color is never the only sign `(proposed)`.
+- Reduce Motion replaces the content of the working surface without a transition `(proposed)`.
+
+Open: habits, `History`, Now and Later, Timeline, Spheres and Menu on a large screen, Celestial Atlas, and the width at which the layout begins.
 
 ## 3. Today
 

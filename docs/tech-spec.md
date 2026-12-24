@@ -17,7 +17,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 - **Tailwind + shadcn/ui:** strict token-only design system ([design-system.md](design-system.md)), enforced by automated CI tests (`no-raw-values.test.ts`, `tokens.test.ts`, `blur-order.test.ts`).
 - **Local vs. production:** local development runs natively on macOS without Docker (Bun + DBngin PostgreSQL, [guides/local-setup.md](guides/local-setup.md)); Docker is used for production deployment ([guides/deploy.md](guides/deploy.md)).
 - **Shared PostgreSQL server for future apps/modules:** dedicated `ursa` schema with a schema-limited role; upcoming Menu modules follow the **Core + Light Modules** pattern, adding only domain-specific tables that join cleanly to core records (`tasks`, `habits`, `projects`, `spheres`, calendar days) instead of duplicating task or habit engines.
-- **Viewports:** centered phone-width column (`440 px`) floating over the full-viewport sky; wide-screen multi-column layout is planned for later.
+- **Viewports:** centered phone-width column (`440 px`) floating over the full-viewport sky; a two-column layout for iPad and desktop is planned ([design-spec.md](design-spec.md#24-large-screens-planned)).
 
 ## 2. Key Architectural Decisions
 
