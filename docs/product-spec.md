@@ -114,15 +114,16 @@ Two weeks of living without the previous task tool, with no desire to go back.
 ## 8. Decisions
 
 - No paid-tier limitations.
-- Icons are ready-made or generated (Lucide / matched SVG paths); none are drawn by hand.
+- Icons are ready-made or generated (Lucide / matched SVG paths); none are drawn by hand, except the ten pictograms of the spheres (2026-12-24).
 - Visual design direction and active themes are governed solely by [design-spec.md](design-spec.md).
 - Standalone Diary is retired (2026-12-15); Photo of the day and Day mood/energy live in Today, while event/trip memories live in Events & Trips.
 - Unfinished tasks move to tomorrow automatically after 04:00; after 7 carry-overs the date is cleared and the task waits in Inbox, or in its project.
+- A removed sphere leaves its tasks, projects and habits in place, only without the sphere; `Undo` returns it (2026-12-24).
 - Penpot is discontinued (2026-12-16); specifications in `docs/`, `/design`, and 390 px screenshots are the authoritative design reference.
 
 ## 9. Open questions
 
 - Balance wheel / constellation: baseline satisfaction and deficit per sector alongside activity statistics.
 - What counts as a "good day": volume completed vs evenness across spheres.
-- What happens when a sphere is removed or archived: its tasks, projects, habits, and history.
+- What happens to the ratings and period notes of a removed sphere.
 - Progress ring on projects: how to compute completion percentage cleanly when tasks are added mid-project.

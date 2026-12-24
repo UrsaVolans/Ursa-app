@@ -75,6 +75,11 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A project leaves the board of this year through its `···`, the board of a coming year by `×` |
 | 24 Dec | Stages and links leave the project settings; `+ New project` stands under the active projects, above the shelves |
 | 24 Dec | A stage is `finished`, a project and its shelf are `Completed` |
+| 24 Dec | The look of the menu, screen, activity and form of a sphere and of the first run in both themes |
+| 24 Dec | On the screen of a sphere the projects in focus are cards and the others are rows below them, without repeats |
+| 24 Dec | A full circle in the activity of a sphere means an active day: a completed task, a marked habit or 15 minutes. It does not show how much was done. The year is twelve small months; a tap on a day opens it on Today |
+| 24 Dec | A sphere is removed without a question and with `Undo`; its tasks, projects and habits stay |
+| 24 Dec | The spheres use their ten own pictograms everywhere; an existing sphere with an icon of the same meaning gets the new drawing |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
@@ -757,13 +762,13 @@ A floating card at the bottom, opened by `···` of a row in the list. The scre
 | Backdrop | `rgba(6,14,26,.54)` | same |
 | Head | 41 tall: name of the sphere 16/21.6 w500, `✕` 28 × 28 at x 331; rule 1 px `rgba(230,242,255,.14)`, 4 below it to the first row | name Georgia 16 w400 |
 | Row | 42 tall, gap 2, text 15, padding 6, no icons | same |
-| `Remove sphere` | attention color (proposed; drawn as `#f4a498` in both) | same |
+| `Remove sphere` | attention color of the theme (owner, 24 Dec; drawn as `#f4a498` in both) | same |
 
 | Row | Result |
 | --- | --- |
 | `Edit sphere` | the [sphere form](#sphere-form) |
 | `Move up`, `Move down` | the row changes its place at once and the card closes; the first sphere cannot move up, the last one cannot move down |
-| `Remove sphere` | the sphere leaves the list at once, without a question; its tasks, projects and habits stay without it |
+| `Remove sphere` | the sphere leaves the list at once, without a question; its tasks, projects and habits stay without it (owner, 24 Dec) |
 
 - Toast after a removal: `Home removed (tasks & projects kept)` with `Undo`; then `Restored`. `Undo` returns the sphere to its place and to everything it was linked to.
 - On the [sphere screen](#sphere-screen) the same card has two rows, `Edit sphere` and `Remove sphere` (proposed). After a removal the list opens.
@@ -771,7 +776,7 @@ A floating card at the bottom, opened by `···` of a row in the list. The scre
 
 ### Sphere screen
 
-One sphere: what belongs to it, how it should feel, its projects, habits and activity. Contents and labels come from the layout. No theme mockup draws this screen, so its look is taken from the [project screen](#project-screen) and the list of [Spheres](#spheres) (proposed).
+One sphere: what belongs to it, how it should feel, its projects, habits and activity. Contents and labels come from the layout. No theme mockup draws this screen, so its look is taken from the [project screen](#project-screen) and the list of [Spheres](#spheres) (owner, 24 Dec).
 
 **Structure, top to bottom:** Back and `···` · icon, name, personal context · vision · tabs · the content of the tab · bottom bar with `Spheres` active. There are no arrows to the neighboring spheres; the tabs start on `Projects`.
 
@@ -797,7 +802,7 @@ One sphere: what belongs to it, how it should feel, its projects, habits and act
 | `+ New project` | row 44 tall under a rule, 14, accent color |
 
 - The years are those that have projects of this sphere, and always this year; next year appears with its first project (proposed). The year changes the projects only.
-- Second line of a row as on the card in [Projects](#projects); in a coming year `Continued from 2026` or `New for 2027`; a frozen or ended project shows its status, `Frozen · 2 Nov`, `Completed · 3 Oct`, stands after the active ones at 72 % and has no star (proposed).
+- Second line of a row as on the card in [Projects](#projects); in a coming year `Continued from 2026` or `New for 2027`; a frozen or ended project shows its status, `Frozen · 2 Nov`, `Completed · 3 Oct`, stands after the active ones at 72 % and has no star (owner, 24 Dec).
 - Star: in or out of focus of this year, with `Undo`; the project moves between the two groups.
 
 **Habits**
@@ -818,7 +823,7 @@ Only active habits, in the order of [All habits](#all-habits). The week is alway
 | State | Look |
 | --- | --- |
 | No vision | `+ Add vision` 15/23, caption color |
-| No projects at all | no line of the years; 48 below it `No projects yet` 16/21, `Start one here, or choose this sphere in the settings of a project.` 14/20, secondary button `+ New project` 44 tall, 18 below (proposed) |
+| No projects at all | no line of the years; 48 below it `No projects yet` 16/21, `Start one here, or choose this sphere in the settings of a project.` 14/20, secondary button `+ New project` 44 tall, 18 below (owner, 24 Dec) |
 | Nothing in focus this year | `Choose a project from this year to keep it here.` 14/20 under the line of the years; the label below reads `All projects` |
 | No projects in the chosen year | `No projects in 2025.` 14/20 (proposed) |
 | No habits | the same form: `No habits yet`, `Habits of this sphere appear here with their week.`, `+ New habit` (proposed) |
@@ -840,7 +845,7 @@ Each tab keeps its scroll position. **Motion.** Opens like every secondary scree
 
 ### Activity of a sphere
 
-The third tab of the [sphere screen](#sphere-screen): on how many days the sphere was alive. The owner decided that it is shown as circles; no mockup exists, so every value here is proposed.
+The third tab of the [sphere screen](#sphere-screen): on how many days the sphere was alive. No mockup was drawn for it: the look, the meaning of a circle and the tap on a day are accepted by the owner (24 Dec); what the pictures did not show is marked.
 
 A day is active when a task of the sphere was completed, a habit of the sphere was marked, or at least 15 minutes were logged in it. This is the count of [Spheres](#spheres). The circle does not show how much was done. The feeling from 0 to 10 stays in the Stars summary and is not repeated here.
 
@@ -876,11 +881,11 @@ A day is active when a task of the sphere was completed, a habit of the sphere w
 | Habits | `5 days`, `1 day`, `0 days`: on how many days of the period the habit was kept |
 
 - The second number is the days that have passed. Today joins both numbers only when it is active, as on the habit page.
-- The tab opens on the current week and remembers `Week`, `Month` or `Year` on this device.
-- `›` cannot be used in the current period; `‹` stops at the period of the first active day.
-- A tap on a past day or today opens that day on Today; in the year a tap on a month opens this month. A future day does nothing.
+- The tab opens on the current week and remembers `Week`, `Month` or `Year` on this device (proposed).
+- `›` cannot be used in the current period; `‹` stops at the period of the first active day (proposed).
+- A tap on a past day or today opens that day on Today; in the year a tap on a month opens this month (the month: proposed). A future day does nothing.
 - A sphere without habits has no `Habit check-ins`.
-- **Motion.** The map of another period appears as another month on the habit page: 220 ms with a 12 px shift from the side of the arrow. `Week`, `Month` and `Year` change at once. With Reduce Motion everything changes at once.
+- **Motion.** The map of another period appears as another month on the habit page: 220 ms with a 12 px shift from the side of the arrow. `Week`, `Month` and `Year` change at once (proposed). With Reduce Motion everything changes at once.
 - On phones up to 345 px wide the week circles are 34; the circles of the year become smaller with the width, 6.4 at 320.
 
 ### Sphere form
@@ -895,7 +900,7 @@ A sheet for a new sphere and for an existing one, opened by `+ New sphere`, by `
 | `Card preview` | card of the theme 66 tall, padding 14, with the icon, name and context of the list; it follows every change |
 | Icon button | 52 × 52, 14 below the preview; F the circle with a halo, A the seal; glyph 27 |
 | Name | field 288 × 52, text 16, 10 to the right of the icon |
-| Icon and color | the card of the [habit form](#habit-form), 10 below the name: twelve icons, `All icons ›`, ten colors (proposed; the layout has six icons and eight colors). The ten pictograms of the spheres come first |
+| Icon and color | the card of the [habit form](#habit-form), 10 below the name: twelve icons, `All icons ›`, ten colors (owner, 24 Dec; the layout has six icons and eight colors). The ten pictograms of the spheres come first |
 | `Personal context` | field 44 tall, up to 120 characters; hint 12/17 in caption color, 6 below |
 | `Vision (optional)` | field at least 92 tall, 16/23 |
 | `Remove sphere` | 44 tall under a rule, 14, attention color; only for an existing sphere |
@@ -920,7 +925,7 @@ A sheet for a new sphere and for an existing one, opened by `+ New sphere`, by `
 
 The Spheres screen while there are no spheres: choosing the first ones. Nothing is chosen in advance.
 
-**Structure, top to bottom:** title of [Spheres](#spheres), without period and hairline · panel at its usual place, y 98, without a handle: heading, explanation, areas, own area, a line about the choice · footer · bottom bar. The landscape and the chart behind it are those of Spheres (proposed).
+**Structure, top to bottom:** title of [Spheres](#spheres), without period and hairline · panel at its usual place, y 98, without a handle: heading, explanation, areas, own area, a line about the choice · footer · bottom bar. The landscape and the chart behind it are those of Spheres (owner, 24 Dec).
 
 | Element | Geometry |
 | --- | --- |
@@ -946,9 +951,9 @@ The Spheres screen while there are no spheres: choosing the first ones. Nothing 
 - The areas use the pictograms of the spheres: pulse, house, two figures, two rings, briefcase, coins, spark, sprout.
 - Content that does not fit scrolls between the edge of the panel and the footer.
 
-**After `Skip for now`, or when the last sphere is removed:** in the middle of the panel the icon 72, `No spheres yet` 22/28, `You can start using Today and Inbox right away, and add spheres whenever you like.` 14/20 and a primary button `Choose spheres` 44 tall, which returns to the choice (position and button proposed).
+**After `Skip for now`, or when the last sphere is removed:** in the middle of the panel the icon 72, `No spheres yet` 22/28, `You can start using Today and Inbox right away, and add spheres whenever you like.` 14/20 and a primary button `Choose spheres` 44 tall, which returns to the choice (owner, 24 Dec).
 
-**Pictograms of the spheres.** Ten drawings on a field of 24, line 1.75 with round ends, no fill: Health, a pulse; Growth, a sprout; Home, a house; Work, a briefcase; Family, a tall and a small figure; Friends, two linked rings; Creativity, a spark of four rays; Rest, a crescent; Finance, coins; Travel, a paper plane. The list of Spheres is drawn with them in both themes. A sphere that has the usual icon of the same meaning gets the new drawing (proposed).
+**Pictograms of the spheres.** Ten drawings on a field of 24, line 1.75 with round ends, no fill: Health, a pulse; Growth, a sprout; Home, a house; Work, a briefcase; Family, a tall and a small figure; Friends, two linked rings; Creativity, a spark of four rays; Rest, a crescent; Finance, coins; Travel, a paper plane. The list of Spheres is drawn with them in both themes. A sphere that has the usual icon of the same meaning gets the new drawing (owner, 24 Dec).
 
 ### Project screen
 
