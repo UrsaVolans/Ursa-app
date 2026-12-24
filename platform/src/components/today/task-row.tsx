@@ -56,7 +56,7 @@ export function TaskRow({
       <Ring done={done} onToggle={onToggleDone} />
       <div data-slot="tbody" onClick={onOpen}>
         <button type="button" data-slot="tt">
-          {title}
+          <span>{title}</span>
         </button>
         {words || (note && noteMode === "icon") ? (
           <span data-slot="meta">

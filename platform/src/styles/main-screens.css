@@ -270,16 +270,31 @@ html:has([data-main]) {
 [data-slot="panel-scroll"]::-webkit-scrollbar {
   display: none;
 }
-[data-main="today"] [data-slot="panel-scroll"] {
-  -webkit-mask-image: var(--list-mask-today);
-  mask-image: var(--list-mask-today);
+/* Today: the first heading stands clear under the grouping row, and the top of the list fades only
+   while something is scrolled away */
+@property --edge-k {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
-/* Rows of Today carry their own side padding; everything else in the list stands on the margin */
 [data-main="today"] [data-slot="panel-scroll"] {
-  padding-inline: var(--sp-4);
+  --mask: linear-gradient(
+    transparent calc(var(--edge-k) * var(--list-fade-from)),
+    black calc(var(--edge-k) * var(--list-fade-to)),
+    black calc(100% - var(--list-fade-out)),
+    transparent
+  );
+  padding-top: var(--list-top-today);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  transition: --edge-k 0.14s;
 }
-[data-main="today"] [data-slot="panel-scroll"] > :not([data-slot="parts"]) {
-  margin-inline: var(--sp-6);
+[data-main="today"] > [data-slot="panel"][data-scrolled] > [data-slot="panel-scroll"] {
+  --edge-k: 1;
+}
+[data-skin="atlas"] [data-main="today"] [data-slot="panel-scroll"] {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 /* The floating timer stands over the end of the list */
 html[data-timing] [data-main] {
@@ -297,6 +312,12 @@ html[data-timing] [data-main] {
   pointer-events: none;
 }
 [data-main][data-more] > [data-slot="panel-end"] {
+  opacity: 1;
+}
+/* "↓ Now" lies over a deeper fade */
+[data-main]:has(> [data-slot="tl-now-pill"]) > [data-slot="panel-end"] {
+  height: var(--tl-end-h);
+  background: var(--tl-end);
   opacity: 1;
 }
 html:has([data-main]) [data-slot="navdock"]::before {

@@ -348,10 +348,8 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
 [data-sphere-screen]::before {
   display: none;
 }
-/* Inside panel: filter, part headings, etc. — 12 px side inset (text edge 20 px from screen) */
-:is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
-:is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
-:is([data-slot="panel"], [data-panel]) > :not([data-slot="parts"], [data-slot="habit-list"]) {
+/* Blocks inside the panel stand 12 px further in (text edge 20 px from the screen) */
+:is([data-slot="panel"], [data-panel]) > :not([data-slot="habit-list"]) {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
@@ -360,137 +358,21 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
   width: calc(100% - 2 * var(--sp-6));
 }
 
-/* Framed frosted container (no blur — panel is beneath): the "Now" group in Now / Later mode
-   and every group in the other modes, so neighbouring groups stay apart (#501) */
-[data-slot="part"][data-boxed] {
-  margin-left: var(--sp-3);
-  margin-right: var(--sp-3);
-  padding: var(--sp-5) var(--sp-2) var(--sp-3);
-  border-radius: var(--r-card);
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--part-box-edge);
-  box-shadow: var(--frost-specular-inset);
-}
-[data-slot="part"][data-boxed] [data-slot="parthead"] {
-  margin-left: var(--sp-4);
-  margin-right: var(--sp-4);
-}
-[data-slot="part"][data-boxed] [data-slot="tasks"]:empty {
-  margin-bottom: 0;
-}
-[data-slot="part"][data-boxed] [data-slot="nowhint"] {
-  margin: 0 var(--sp-4) var(--sp-2);
-  padding: var(--sp-2) 0;
-}
-[data-slot="part"][data-boxed] [data-slot="twrap"] [data-slot="card"] {
-  padding-left: var(--sp-4);
-  padding-right: var(--sp-4);
-}
-[data-slot="part"][data-boxed] [data-slot="twrap"]::after {
-  left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
-  right: var(--sp-4);
-}
-[data-slot="part"][data-boxed] [data-slot="tnote"] {
-  margin-left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
-  margin-right: var(--sp-4);
-}
-
-/* Controls on panel: Inbox, "+", pills, habit stepper. Segmented controls: parts.css.
+/* Controls on panel: Inbox, "+", pills. Segmented controls: parts.css.
    No blur of their own — the main panel already blurs the sky underneath. */
 .glass,
-[data-slot="panel"]
-  [data-slot="parthead"]
-  :is([data-slot="part-new"], [data-slot="part-ic"].bg-soft),
 :is([data-slot="panel"], [data-panel]) [data-slot="pill"] {
   background: var(--frost-ctrl-fill);
   border: 1px solid var(--frost-ctrl-edge);
   box-shadow: none;
 }
-:is([data-slot="panel"], [data-panel]) [data-slot="hminus"] i {
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-}
-
-/* ── Borderless rows inside panel: tasks, habits, spheres ──────────────── */
-:is([data-slot="panel"], [data-panel]) [data-slot="tasks"] {
-  gap: 0;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"] [data-slot="card"] {
-  padding: var(--sp-5) var(--sp-6);
-  gap: var(--sp-6);
-  border-radius: var(--r-m);
-  border: 1px solid transparent;
-  background: transparent;
-  box-shadow: none;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].hasnote [data-slot="card"],
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag [data-slot="card"] {
-  box-shadow: none;
-}
-/* Hairline divider aligned with row text (22 px circle + gaps); omitted on last row */
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"]::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--sp-6) + var(--chk) + var(--sp-6));
-  right: var(--sp-6);
-  bottom: 0;
-  height: 1px;
-  background: var(--frost-divider-grad);
-  pointer-events: none;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag::after {
-  display: none;
-}
-/* Dragged row lifts into denser frosted glass without per-row backdrop-filter */
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag {
-  border-radius: var(--r-m);
-  background: var(--frost-drag-fill);
-  box-shadow:
-    var(--pop-sh),
-    inset 0 0 0 1px var(--frost-on-sky-edge);
-}
-/* Inline task note directly beneath the row title */
-:is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
-  margin: calc(-1 * var(--sp-4)) var(--sp-6) 0 calc(var(--sp-6) + var(--chk) + var(--sp-6));
-  padding: 0 0 var(--sp-5);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--ink3);
-}
-
-/* Habits on Today: colored circular icon with glow, no card border, hairline progress track */
-:is([data-slot="panel"], [data-panel]) [data-slot="card"].habit-card {
-  border-color: transparent !important; /* habit-colored border comes from style={…} */
-}
+/* All habits: small icon in a circle of the habit color with a glow */
 :is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
   width: var(--chk);
   height: var(--chk);
   background: var(--hc);
   color: var(--white);
   box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--hc) 55%, transparent);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hweek"] {
-  margin-top: calc(-1 * var(--sp-4));
-  flex-basis: calc(100% - var(--chk) - var(--sp-6));
-  margin-left: calc(var(--chk) + var(--sp-6));
-  gap: var(--sp-2);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hday"] {
-  height: var(--sp-2);
-  background: var(--frost-track);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hday"].is-today {
-  height: var(--sp-4);
-  outline: 1px solid var(--ink2);
-  outline-offset: 1px;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hday"].is-sel {
-  height: var(--sp-4);
-  outline: 2px solid var(--hc);
-  outline-offset: 1px;
-  background: color-mix(in srgb, var(--hc) 32%, var(--frost-track));
 }
 
 /* Habit list rows: borderless rows with hairline dividers aligned to text */

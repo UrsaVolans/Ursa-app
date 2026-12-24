@@ -142,7 +142,7 @@ export function TodayTimeline({
       <div key={item.id} data-slot="tl-open" data-id={item.id} className={cn(done && "done")}>
         <Ring done={done} label={markLabel(item)} onToggle={() => mark(item)} />
         <button type="button" data-slot="tt" onClick={() => open(item)}>
-          {name(item)}
+          <span>{name(item)}</span>
         </button>
         {dots(item)}
       </div>
@@ -186,7 +186,7 @@ export function TodayTimeline({
           ✓
         </button>
         <button type="button" data-slot="tt" onClick={() => open(r.item)}>
-          {name(r.item)}
+          <span>{name(r.item)}</span>
         </button>
         {dots(r.item)}
       </div>

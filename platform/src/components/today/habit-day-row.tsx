@@ -69,7 +69,7 @@ export function HabitDayRow({
       )}
       <div data-slot="tbody" onClick={onOpen}>
         <button type="button" data-slot="tt">
-          {title}
+          <span>{title}</span>
         </button>
         <span data-slot="habit-week">
           {kind === "yesno" ? icon(17) : null}

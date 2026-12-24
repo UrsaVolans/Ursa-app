@@ -2,11 +2,11 @@
    buttons. The movement of thumbs, switches, menus and the toast is with their look in parts.css.
    Only transform and opacity animate. Reduced motion makes every change instant. */
 
-/* ── Task check: short pop on the mark just made (data-pop set by task-card) ───────────────────────── */
-[data-slot="ring"][data-pop] {
+/* ── Mark of a task or habit: short pop when it is just made (data-pop set by task-row) ────────────── */
+[data-pop] > i {
   animation: check-pop 0.2s var(--spring-check);
 }
-[data-slot="ring"][data-pop] svg {
+[data-pop] > i svg {
   animation: check-draw 0.15s var(--spring) both;
 }
 @keyframes check-pop {
@@ -78,8 +78,8 @@
   :is([data-slot="round"], [data-slot="pill"], [data-slot="button"], [data-slot="quick-launch"]) {
     transition: none;
   }
-  [data-slot="ring"][data-pop],
-  [data-slot="ring"][data-pop] svg,
+  [data-pop] > i,
+  [data-pop] > i svg,
   [data-slot="button"][data-variant="primary"][data-glint]::after {
     animation: none;
   }

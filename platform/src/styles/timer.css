@@ -1,48 +1,34 @@
-/* Timer: idle row trigger, compact active row badge (pause/play icon + elapsed time,
-   tap to pause or resume), and floating pill above the bottom bar (Pause/Resume, Stop & save, Quick-complete). */
+/* Timer: triangle in a row, which turns into a pill with the time that has passed, and the floating
+   pill above the bottom bar (Pause/Resume, Stop & save, Quick-complete). */
 @layer components {
   [data-slot="row-timer"] {
+    position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    gap: var(--sp-2);
-    min-width: var(--btn-m);
-    height: var(--btn-m);
-    padding: 0 var(--sp-3);
-    border-radius: var(--r-pill);
-    color: var(--ink3);
-    font-size: var(--fs-small);
-    font-variant-numeric: tabular-nums;
+    width: var(--row-end);
+    height: var(--btn-l);
+    padding: 0;
+    color: var(--ink2);
   }
-  /* Compact active indicator on the task/habit row — no full playback controls */
-  [data-slot="row-timer"]:is([data-state="running"], [data-state="paused"]) {
-    min-width: 0;
-    height: auto;
-    gap: var(--sp-3);
-    padding: var(--sp-2) var(--sp-4);
-    background: var(--frost-ctrl-fill);
-    border: 1px solid var(--frost-divider);
-    color: var(--ink);
-    font-weight: 600;
-    line-height: 1.2;
+  [data-slot="row-timer"]:not([data-state="idle"]) {
+    --c: var(--tc, var(--goal));
+    gap: var(--trow-pad);
+    width: auto;
+    height: var(--btn-s);
+    padding: 0 var(--sp-6);
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--c) 17%, transparent);
+    font-size: var(--fs-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--c);
   }
   [data-slot="row-timer"][data-state="paused"] {
-    color: var(--ink3);
+    color: var(--ink2);
   }
-  /* Pause / play icon in the timer color: tapping the badge pauses or resumes (#521) */
-  [data-slot="row-timer-icon"] {
-    display: grid;
-    flex: none;
-    place-items: center;
-    color: var(--tc, var(--goal));
-    filter: drop-shadow(0 0 var(--glow-s) var(--tc, var(--goal)));
-  }
-  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
-    animation: timer-dot-pulse 2.2s ease-in-out infinite;
-  }
-  [data-slot="row-timer"][data-state="paused"] [data-slot="row-timer-icon"] {
-    filter: none;
+  [data-slot="row-timer"]:not([data-state="idle"])::after {
+    inset: calc(-1 * var(--sp-3)) 0;
   }
 
   [data-slot="timer-pill"] {
@@ -145,22 +131,4 @@
 /* Toast above the pill. Outside layer: overrides toast Tailwind utility. */
 html[data-timing] [data-slot="toast"] {
   bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift) + var(--btn-l) + var(--sp-4));
-}
-
-@keyframes timer-dot-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    transform: scale(0.82);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
-    animation: none;
-  }
 }
