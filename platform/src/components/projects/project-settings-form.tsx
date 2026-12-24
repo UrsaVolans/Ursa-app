@@ -7,11 +7,11 @@ import type { PickIconName } from "~/components/icons/paths";
 import { habitTint } from "~/components/habits/habit-tile";
 import {
   CoverSquare,
+  FormCalendar,
   FormLabel,
   PhotoPick,
   SphereChips,
 } from "~/components/projects/project-form-parts";
-import { MonthPicker } from "~/components/today/month-picker";
 import { confirm } from "~/components/ui/confirm";
 import { GrowText, Input } from "~/components/ui/field";
 import { LookCard } from "~/components/ui/look-card";
@@ -58,10 +58,13 @@ export function ProjectSettingsForm({
   project,
   spheres,
   onClose,
+  onDeleted,
 }: {
   project: ProjectRow;
   spheres: Row<"spheres">[];
   onClose: () => void;
+  /** Its screen has nothing to show any more */
+  onDeleted?: () => void;
 }) {
   const { save, remove } = useRecords("projects");
   const cy = currentYear();
@@ -142,6 +145,7 @@ export function ProjectSettingsForm({
     close();
     remove(project.id);
     toast("Project deleted");
+    onDeleted?.();
   };
 
   const select = (
@@ -301,7 +305,7 @@ export function ProjectSettingsForm({
           </button>
           {calendar ? (
             <>
-              <MonthPicker
+              <FormCalendar
                 value={form.deadline}
                 start={today()}
                 onPick={(deadline) => {

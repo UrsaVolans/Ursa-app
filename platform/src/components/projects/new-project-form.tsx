@@ -7,12 +7,12 @@ import { Icon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import {
   CoverSquare,
+  FormCalendar,
   FormLabel,
   PhotoPick,
   SphereChips,
 } from "~/components/projects/project-form-parts";
 import { StagePath } from "~/components/projects/project-head";
-import { MonthPicker } from "~/components/today/month-picker";
 import { Button } from "~/components/ui/button";
 import { GrowText, Input } from "~/components/ui/field";
 import { LookCard } from "~/components/ui/look-card";
@@ -423,7 +423,7 @@ export function NewProjectForm({
                 ) : null}
               </div>
               {calendar ? (
-                <MonthPicker
+                <FormCalendar
                   value={form.deadline}
                   start={today()}
                   onPick={(deadline) => {

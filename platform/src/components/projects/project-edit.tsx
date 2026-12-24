@@ -15,6 +15,7 @@ export function ProjectEdit({
   spheres,
   defaultYear,
   defaultSphereIds,
+  onDeleted,
 }: {
   target: ProjectEditTarget;
   onOpenChange: (open: boolean) => void;
@@ -24,6 +25,8 @@ export function ProjectEdit({
   defaultYear: number;
   /** Initial spheres when creating a project from "+" on the sphere screen (#5). */
   defaultSphereIds?: string[];
+  /** After "Delete project" in the settings */
+  onDeleted?: () => void;
 }) {
   // The content stays while the sheet slides away; every opening starts anew
   const [shown, setShown] = useState<{ target: ProjectEditTarget; n: number }>({
@@ -55,7 +58,13 @@ export function ProjectEdit({
           onClose={close}
         />
       ) : editing ? (
-        <ProjectSettingsForm key={shown.n} project={editing} spheres={spheres} onClose={close} />
+        <ProjectSettingsForm
+          key={shown.n}
+          project={editing}
+          spheres={spheres}
+          onClose={close}
+          onDeleted={onDeleted}
+        />
       ) : null}
     </SheetFrame>
   );

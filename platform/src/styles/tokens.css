@@ -811,6 +811,7 @@
   --plist-star-mark: 9px;
   --plist-star-bg: rgba(16, 30, 52, 0.54);
   --plist-star-sh: inset 0 1px rgba(240, 250, 255, 0.24);
+  --form-title-end: 0px;
   --plist-tile: 40px;
   --plist-tile-r: 15px;
   --plist-tile-bg: rgba(238, 248, 255, 0.15);
@@ -1828,6 +1829,7 @@
 @media (max-width: 345px) {
   :root,
   [data-skin="atlas"] {
+    --form-title-end: 24px; /* The title keeps clear of the button that saves */
     --hab-seg-px: 8px;
     --hf-day: 38px;
     --fs-today: 36px;

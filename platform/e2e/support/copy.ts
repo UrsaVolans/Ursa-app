@@ -356,6 +356,7 @@ export const copy = {
     },
     sheet: {
       newTitle: "New project",
+      deleteProject: "Delete project",
       titlePlaceholder: "Project name",
       addStages: /Add stages/,
       stageName: "Add a stage",

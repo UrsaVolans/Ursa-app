@@ -140,3 +140,20 @@ test("continue into: what is on the board cannot be chosen; Undo takes it back",
   );
   expect(back?.years).toEqual([CY]);
 }, 30_000);
+
+test("a deleted project leaves its screen for the list", async () => {
+  const { page } = app;
+  await page.locator(`[data-project-card][data-id="${THERE.id}"]`).click();
+  await page.waitForURL(`${E2E_URL}/projects/${THERE.id}`);
+  await menu(copy.projects.screen.projectSettings);
+  const remove = page.getByRole("button", { name: copy.projects.sheet.deleteProject, exact: true });
+  await remove.click();
+  await page.locator('[data-slot="sheet"]').nth(1).waitFor();
+  await remove.last().click();
+  await page.waitForURL(E2E_URL + "/projects");
+  const left = await until(
+    async () => (await db`select deleted_at from ursa.projects where id = ${THERE.id}`)[0],
+    (r) => r?.deleted_at !== null,
+  );
+  expect(left?.deleted_at).not.toBeNull();
+}, 30_000);

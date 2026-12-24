@@ -1,8 +1,9 @@
 // Parts shared by "New project" and "Project settings": the cover square, the photo picker, the
 // sphere chips and the small label of a field. Look: styles/project-sheets.css.
-import type { ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
+import { MonthPicker } from "~/components/today/month-picker";
 import { Chip } from "~/components/ui/chip";
 import { toast } from "~/components/ui/toast";
 import type { Row } from "~/data/collections";
@@ -69,6 +70,24 @@ export function PhotoPick({
         }}
       />
     </label>
+  );
+}
+
+/** The calendar opens under its field; what is below the edge of the sheet is scrolled into view. */
+export function FormCalendar(props: ComponentProps<typeof MonthPicker>) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    const body = el?.closest<HTMLElement>('[data-slot="sheet-body"]');
+    if (!el || !body) return;
+    const hidden = el.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (hidden > 0) body.scrollBy({ top: hidden, behavior: calm ? "auto" : "smooth" });
+  }, []);
+  return (
+    <div ref={box}>
+      <MonthPicker {...props} />
+    </div>
   );
 }
 

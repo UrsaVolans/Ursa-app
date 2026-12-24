@@ -204,7 +204,7 @@
   /* The title of a form is centred on the sheet, not between the buttons */
   [data-slot="form-head"] > [data-slot="sheet-title"] {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0 var(--form-title-end) auto 0;
     line-height: var(--btn-l);
     text-align: center;
     pointer-events: none;

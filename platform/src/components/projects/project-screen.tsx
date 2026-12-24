@@ -355,6 +355,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
       <ProjectEdit
         target={edit}
         onOpenChange={(o) => !o && setEdit(null)}
+        onDeleted={onBack}
         projects={projectsQ.data ?? []}
         spheres={spheresQ.data ?? []}
         defaultYear={year}
