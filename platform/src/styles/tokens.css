@@ -510,22 +510,7 @@
   /* Sky height on the Today, Projects and Spheres tabs: the glass panel starts at the same line on
      all three (title row + Projects year and month strips, the tallest of the three). */
   --sky-tab-h: 154px;
-  --pcard-side-top: 12px;
-  --pcard-side-end: 14px;
-  --pcard-sh: var(--sh), 0 6px 14px -6px rgba(10, 22, 42, 0.32);
-  --pcard-shade: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.28),
-    transparent 38%,
-    transparent 50%,
-    rgba(0, 0, 0, 0.55)
-  );
-  --pcard-blur: 10px;
-  --pcard-glass-dark: rgba(40, 46, 56, 0.32);
-  --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
-  --milestone-h: var(--sp-3);
   --pcover-h: 120px;
   --pic-badge: 22px;
   --sw-sm-w: 34px;

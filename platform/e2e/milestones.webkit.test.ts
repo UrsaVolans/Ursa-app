@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn, tokenColor } from "./support/session";
+import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PROJECT = "Fictitious milestones project";
@@ -16,7 +16,6 @@ const HOLD_MS = 500;
 let browser: Browser;
 let page: Page;
 let editor: import("playwright").Locator;
-let section: import("playwright").Locator;
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -53,10 +52,9 @@ test("add milestones: cancel, blank, three rows, and row metrics", async () => {
   const projectCard = page.locator("[data-project-card]").filter({ hasText: PROJECT });
   await projectCard.waitFor();
   await projectCard.click();
-  await page.getByRole("heading", { level: 2, name: PROJECT, exact: true }).waitFor();
+  await page.getByRole("heading", { level: 1, name: PROJECT, exact: true }).waitFor();
 
-  section = page.locator("[data-milestone-section]");
-  await section.getByRole("button", { name: copy.projects.milestones.addStagesButton }).click();
+  await page.getByRole("button", { name: copy.projects.milestones.addStagesButton }).click();
   editor = page.locator('[data-slot="milestone-editor"]');
   const drawer = page.locator('[data-slot="sheet"][data-state="open"]');
   await drawer
@@ -240,68 +238,38 @@ test("rename milestone and delete with confirmation", async () => {
   await editor.getByText(MILESTONE_ALPHA, { exact: true }).waitFor({ state: "hidden" });
 }, 60_000);
 
-test("timeline card, achievement toggle, and settings persistence", async () => {
+test("path of stages: a reached one opens its day; many stages leave only marks", async () => {
   await page.getByRole("button", { name: copy.common.close }).click();
   await page.locator('[data-slot="sheet"][data-state="open"]').waitFor({ state: "hidden" });
-  const ticks = section.locator('[data-slot="milestone-tick"]');
-  expect(await ticks.count()).toBe(2);
-  expect(await section.locator(".count").textContent()).toBe(
-    copy.projects.milestones.progressCount(1, 2),
-  );
+  const marks = page.locator('[data-slot="pj-marks"] button');
+  expect(await marks.count()).toBe(2);
+  const reached = page.locator('[data-slot="pj-marks"] button[data-state="reached"]');
+  expect(await reached.count()).toBe(1);
 
-  const completedTick = section.getByRole("button", { name: new RegExp(MILESTONE_DELTA) });
-  await completedTick.click();
-  const card = section.locator('[data-slot="milestone-card"]');
-  await card.waitFor({ state: "visible" });
-  expect(await card.textContent()).toContain(MILESTONE_DELTA);
-  const cardBox = await card.boundingBox();
-  const barBox = await section.locator('[data-slot="milestone-bar-wrap"]').boundingBox();
-  expect(cardBox && barBox).toBeTruthy();
-  expect(cardBox!.width).toBe(240);
-  expect(cardBox!.x).toBeGreaterThanOrEqual(barBox!.x - 0.5);
-  expect(cardBox!.x + cardBox!.width).toBeLessThanOrEqual(barBox!.x + barBox!.width + 0.5);
-
-  const tickMetrics = await completedTick.boundingBox();
-  expect(tickMetrics).toBeTruthy();
-  expect(tickMetrics!.height).toBe(6);
-  expect(await card.textContent()).toMatch(copy.projects.milestones.longMonthPattern);
-  const completedColor = await completedTick.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(completedColor).toBe(await tokenColor(page, "--goal"));
-
-  await card.getByRole("button", { name: copy.projects.milestones.unmarkAchieved }).click();
-  await section
-    .locator(".count")
-    .filter({ hasText: copy.projects.milestones.progressCount(0, 2) })
+  await reached.click();
+  await page
+    .locator('[data-slot="ph-stage"]')
+    .getByText(copy.projects.history.stageFinished(MILESTONE_DELTA))
     .waitFor();
-  await expectTickPressed(completedTick, "false");
-  expect(await card.textContent()).not.toMatch(copy.projects.milestones.longMonthPattern);
-  await card.getByRole("button", { name: copy.projects.milestones.markAchieved }).click();
-  await expectTickPressed(completedTick, "true");
-  expect(await card.textContent()).toMatch(copy.projects.milestones.longMonthPattern);
-  await card.getByRole("button", { name: copy.projects.milestones.unmarkAchieved }).click();
-  await section
-    .locator(".count")
-    .filter({ hasText: copy.projects.milestones.progressCount(0, 2) })
-    .waitFor();
-  await completedTick.click();
-  await card.waitFor({ state: "hidden" });
-  await completedTick.click();
-  await card.waitFor({ state: "visible" });
-  await page.getByRole("heading", { level: 2, name: PROJECT }).click();
-  await card.waitFor({ state: "hidden" });
 
+  await page
+    .getByRole("group", { name: copy.projects.screen.showGroup })
+    .getByRole("button", { name: copy.projects.tabs.project, exact: true })
+    .click();
   await page
     .getByRole("button", { name: copy.projects.milestones.editStagesButton, exact: true })
     .click();
-  await editor.getByText(MILESTONE_DELTA, { exact: true }).waitFor({ state: "visible" });
-  await editor.getByText(MILESTONE_GAMMA, { exact: true }).waitFor({ state: "visible" });
-}, 60_000);
+  await editor.getByText(MILESTONE_GAMMA, { exact: true }).waitFor();
+  for (let i = 1; i <= 4; i += 1) await addMilestone(`Extra fictitious stage ${i}`);
+  await page.getByRole("button", { name: copy.common.close }).click();
+  await page.locator('[data-slot="sheet"][data-state="open"]').waitFor({ state: "hidden" });
 
-async function expectTickPressed(tick: import("playwright").Locator, value: string) {
-  const until = Date.now() + 5000;
-  while (Date.now() < until) {
-    if ((await tick.getAttribute("aria-pressed")) === value) return;
-    await page.waitForTimeout(20);
-  }
-  expect(await tick.getAttribute("aria-pressed")).toBe(value);
-}
+  const caption = page.locator('[data-slot="pj-caption"]');
+  await page.locator('[data-slot="pj-path"][data-compact]').waitFor();
+  // With marks only the first tap names the stage, the second opens its day
+  await reached.click();
+  await caption.getByText(MILESTONE_DELTA).waitFor();
+  expect(await page.locator('[data-slot="ph-stage"]').count()).toBe(0);
+  await reached.click();
+  await page.locator('[data-slot="ph-stage"]').waitFor();
+}, 60_000);
