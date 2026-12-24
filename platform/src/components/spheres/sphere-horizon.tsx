@@ -1,5 +1,5 @@
-// Head of Spheres (#444, #568): the period beside the title and the multi-color activity hairline
-// under it. Both stay visible while the Stars summary is open.
+// Head of Spheres: the period beside the title and the activity hairline under it. Both stay in
+// place while the summary is open.
 import { useMemo, useState } from "react";
 import type { Row } from "~/data/collections";
 import { useBalanceData } from "~/data/sphere-activity";
@@ -9,7 +9,6 @@ import {
   periodContaining,
   periodLabel,
   shiftPeriod,
-  sphereListLines,
   activityBands,
   wheelRows,
   type PeriodKind,
@@ -37,16 +36,6 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
     [live, range.from, range.to, data],
   );
   const bands = useMemo(() => activityBands(rows), [rows]);
-  const lines = useMemo(
-    () =>
-      sphereListLines(
-        live.map((sphere) => sphere.id),
-        range.from,
-        range.to,
-        data,
-      ),
-    [live, range.from, range.to, data],
-  );
 
   const setKind = (next: PeriodKind) => {
     setKindState(next);
@@ -66,11 +55,10 @@ export function useSphereSky(spheres: Row<"spheres">[]) {
     kind,
     setKind,
     range,
-    label: periodLabel(range.from, range.to),
+    label: periodLabel(kind, range.from, range.to, now),
     canNext,
     shift,
     rows,
-    lines,
     bands,
   };
 }
@@ -127,7 +115,7 @@ export function SphereHairline({ bands }: { bands: ActivityBand[] }) {
   return (
     <div data-slot="sphere-hairline" role="img" aria-label={label}>
       {bands.map((band) => (
-        <i key={band.id} style={{ flexGrow: band.weight, background: band.color }} />
+        <i key={band.id} style={{ flexGrow: band.weight, color: band.color }} />
       ))}
     </div>
   );

@@ -390,7 +390,6 @@
     calc(var(--wl-cast) * 0.55) 10px var(--wl-penumbra) rgba(10, 22, 42, 0.18),
     var(--frost-specular-inset);
   /* Day-summary tiles over the dawn (#555): smoky twilight glass keeps light text readable */
-  --frost-tile-fill-today: linear-gradient(160deg, rgba(48, 72, 106, 0.62), rgba(42, 64, 96, 0.72));
   --frost-tile-rim: linear-gradient(
     155deg,
     rgba(246, 252, 255, 0.3),
@@ -542,7 +541,6 @@
   --art-horizon: 329px;
   --art-unit: calc(min(var(--app-width), 100vw) / 390);
   --art-lake: #2e486a;
-  --art-text-sh: 0 1px 6px rgba(20, 36, 60, 0.6);
   --art-projects-horizon: 128px;
   --art-spheres-horizon: 113px;
   --art-treeline: rgba(46, 66, 94, 0.86);
@@ -747,41 +745,138 @@
   --plate-ink-sh: drop-shadow(0 1px 5px rgba(14, 28, 50, 0.5));
   --gauge-glow: 0 0 6px rgba(156, 238, 226, 0.5);
 
-  /* Spheres (#543, #568) */
-  --sph-hairline-h: 2px;
+  /* Spheres: header, list and the Stars summary (styles/spheres-skin.css) */
+  --sph-pad: 5.2%;
+  --sph-period-y: 20px;
+  --sph-period-h: 24px;
+  --sph-period-pad: 0px;
+  --sph-period-r: 0px;
+  --sph-period-bg: none;
+  --sph-period-line: transparent;
+  --sph-arrow: 24px;
+  --fs-sph-period: 13.5px;
+  --fs-sph-arrow: 17px;
+  --sph-text-sh: 0 1px 6px rgba(10, 22, 42, 0.42);
+  --sph-hairline-h: 3px;
+  --sph-hairline-gap: 3px;
+  --sph-hairline-pad: 0.5px;
+  --sph-hairline-glow: 0 0 8px currentColor;
+  --sph-hairline-bg: rgba(24, 42, 68, 0.38);
+  --sph-hairline-sh: 0 1px 6px rgba(16, 30, 52, 0.28);
+  --sph-hairline-none: rgba(220, 236, 252, 0.18);
+  --sph-row-pad: 14px;
+  --sph-row-gap: 14px;
+  --sph-icon: 38px;
+  --sph-icon-r: 50%;
+  --sph-icon-bg: radial-gradient(
+    circle,
+    rgba(238, 248, 255, 0.18),
+    rgba(238, 248, 255, 0.03) 68%,
+    transparent
+  );
+  --sph-icon-line: transparent;
+  --sph-icon-w: 0px;
+  --sph-icon-sh: none;
+  --sph-icon-glow: drop-shadow(0 0 6px rgba(200, 236, 255, 0.35));
+  --sph-rule-x: 48px;
+  --sph-rule: linear-gradient(
+    90deg,
+    rgba(232, 246, 255, 0.2),
+    rgba(232, 246, 255, 0.06) 84%,
+    transparent
+  );
+  --fs-sph-name: 16.5px;
+  --sph-name-ls: -0.17px;
+  --sph-name-gap: 3px;
+  --sph-more-w: 34px;
+  --sph-more-h: 38px;
+  /* Color of feeling and its glow */
+  --feel: #ffd4ab;
+  --feel-halo: rgba(255, 204, 158, 0.56);
+  --feel-ink: #152438;
+  --sph-dash-pad: 4px 5.2% 10px;
+  --sph-dash-sh: 0 1px 5px rgba(7, 16, 32, 0.4);
+  --sph-over: 14px;
   --sph-veil: linear-gradient(
     rgba(32, 50, 76, 0.18),
     rgba(32, 50, 76, 0.46) 58%,
     rgba(28, 46, 72, 0.58)
   );
-  --star-mark: 6.5px;
-  --star-rule: 2.5px;
+  --sph-veil-mask: linear-gradient(transparent, #000 22px);
+  --stars-min: 220px;
+  --stars-max: 316px;
+  --fs-star: 12px;
+  --fs-legend: 11.5px;
+  --legend-m: 2px 0 10px;
+  --star-box-pad: 12px 2px 6px;
+  --star-box-r: 0px;
+  --star-box-line: transparent;
+  --star-box-w: 0px;
+  --star-box-bg: none;
+  --star-box-sh: none;
+  --star-box-rule: linear-gradient(
+    90deg,
+    transparent,
+    rgba(236, 248, 255, 0.32) 14%,
+    rgba(236, 248, 255, 0.32) 86%,
+    transparent
+  );
+  --star-title: #ffffff;
+  --star-title-w: 500;
+  --fs-star-title: 21px;
+  --fs-star-days: 12.5px;
+  --star-head-gap: 10px;
+  --star-mark-w: 6.5px;
+  --star-mark-h: 6.5px;
+  --star-mark-r: 50%;
+  --star-mark-gap: 5px;
+  --star-mark-sh: 0 0 8px var(--c);
   --star-mark-off: rgba(232, 246, 255, 0.2);
-  /* Light veil along a smooth curve, neutral selection ring (study 222) */
-  --veil-stroke: 1.25px;
-  --veil-line: rgba(244, 251, 255, 0.56);
-  --veil-outer: rgba(182, 232, 244, 0.14);
-  --veil-disc: rgba(232, 246, 255, 0.05);
-  --veil-fill-1: rgba(232, 248, 255, 0.28);
-  --veil-fill-2: rgba(156, 238, 226, 0.16);
-  --veil-fill-3: rgba(184, 216, 248, 0.07);
-  --star-halo: rgba(223, 246, 255, 0.55);
-  --star-halo-mid: rgba(156, 238, 226, 0.12);
-  --star-warm: rgba(255, 228, 196, 0.86);
-  --star-warm-mid: rgba(255, 194, 142, 0.34);
-  --star-pole: rgba(244, 251, 255, 0.45);
+  --star-marks-gap: 11px;
+  --star-note: normal 400 14px/1.42 var(--font);
+  --star-note-ink: #dceaf7;
+  --feel-rule: linear-gradient(
+    90deg,
+    transparent,
+    rgba(236, 248, 255, 0.2) 14%,
+    rgba(236, 248, 255, 0.2) 86%,
+    transparent
+  );
+  --feel-stop: 27px;
+  --fs-feel-stop: 12.5px;
+  --fs-feel-ends: 10.5px;
+  --feel-gap: 7px;
+  --feel-ends-gap: 3px;
+  --feel-zero-w: 1.5px;
+  --star-lb-on: #ffffff;
+  --star-lb-w: 500;
   --star-sel-ring: rgba(255, 255, 255, 0.82);
-  --chart-ring: rgba(230, 203, 153, 0.34);
-  --chart-ring-faint: rgba(230, 203, 153, 0.18);
-  --chart-tick: rgba(230, 203, 153, 0.5);
-  --chart-tick-faint: rgba(230, 203, 153, 0.22);
-  --chart-guide: rgba(230, 203, 153, 0.18);
-  --chart-line: rgba(230, 203, 153, 0.5);
+  --star-warm-1: rgba(255, 228, 196, 0.86);
+  --star-warm-2: rgba(255, 194, 142, 0.34);
+  --star-warm-3: rgba(255, 194, 142, 0);
+  --star-zero-bg: rgba(42, 64, 94, 0.55);
+  --star-pole: rgba(244, 251, 255, 0.45);
+  --star-core-warm: #ffe0be;
+  --star-cool-1: rgba(223, 246, 255, 0.55);
+  --star-cool-2: #9ceee2;
+  --star-spark: rgba(255, 255, 255, 0.96);
+  --veil-disc: rgba(232, 246, 255, 0.03);
+  --veil-line: rgba(244, 251, 255, 0.52);
+  --veil-outer: rgba(182, 232, 244, 0.12);
+  --veil-fill-1: rgba(232, 248, 255, 0.28);
+  --veil-fill-2: rgba(156, 238, 226, 0.14);
+  --veil-fill-3: rgba(184, 216, 248, 0.06);
+  --chart-ring: rgba(230, 203, 153, 0.24);
+  --chart-ring-faint: rgba(230, 203, 153, 0.13);
+  --chart-tick: rgba(230, 203, 153, 0.36);
+  --chart-tick-faint: rgba(230, 203, 153, 0.14);
+  --chart-guide: rgba(230, 203, 153, 0.14);
+  --chart-line: rgba(230, 203, 153, 0.42);
   --chart-fill: rgba(242, 205, 140, 0.06);
   --chart-star: #dbe9f8;
-  --seal-r: 10px 10px 10px 3px;
-  --seal-paper: #1a2a3c;
-  --seal-relief: inset 0 1px 0 rgba(255, 236, 200, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  --chart-star-warm: #ffe4b0;
+  --chart-star-edge: #101b2b;
+  --chart-star-core: #fffdf6;
 
   /* ── Main screens: Today, Projects, Spheres (styles/main-screens.css) ──────────
      Heights count from the end of the status bar; the values of Celestial Atlas, of single screens
@@ -1028,15 +1123,61 @@
   --quiet-on: #263b50;
   --quiet-line: rgba(230, 204, 157, 0.26);
   --gauge-glow: none;
-  --star-sel-ring: rgba(250, 240, 224, 0.85);
-  --star-warm: rgba(242, 205, 140, 0.86);
-  --star-pole: rgba(230, 203, 153, 0.45);
-  --star-mark-off: rgba(236, 215, 180, 0.14);
+  --sph-period-y: 18px;
+  --sph-period-h: 28px;
+  --sph-period-pad: 7px;
+  --sph-period-r: 10px;
+  --sph-period-bg: rgba(20, 34, 50, 0.83);
+  --sph-period-line: rgba(230, 204, 157, 0.26);
+  --sph-arrow: 20px;
+  --sph-hairline-gap: 2px;
+  --sph-hairline-pad: 0px;
+  --sph-hairline-glow: none;
+  --sph-hairline-bg: rgba(220, 236, 252, 0.14);
+  --sph-hairline-sh: none;
+  --sph-icon: 40px;
+  --sph-icon-r: 10px 10px 10px 3px;
+  --sph-icon-bg: #162637;
+  --sph-icon-line: rgba(230, 203, 153, 0.27);
+  --sph-icon-w: 1px;
+  --sph-icon-sh: inset 0 2px 4px rgba(5, 12, 22, 0.45);
+  --sph-icon-glow: none;
+  --sph-rule-x: 0px;
+  --sph-rule: linear-gradient(rgba(236, 215, 180, 0.19), rgba(236, 215, 180, 0.19));
+  --fs-sph-name: 17px;
+  --sph-name-ls: 0;
+  --feel: #f2cd8c;
+  --feel-halo: rgba(242, 205, 140, 0.46);
   --sph-veil: linear-gradient(
     rgba(16, 27, 43, 0.2),
     rgba(16, 27, 43, 0.58) 50%,
     rgba(16, 27, 43, 0.84)
   );
+  --fs-star: 12.5px;
+  --star-box-pad: 14px 15px 13px;
+  --star-box-r: 12px;
+  --star-box-line: rgba(230, 203, 153, 0.22);
+  --star-box-w: 1px;
+  --star-box-bg: linear-gradient(160deg, rgba(24, 41, 58, 0.92), rgba(16, 30, 44, 0.94));
+  --star-box-sh: inset 0 2px 5px rgba(5, 12, 22, 0.45);
+  --star-box-rule: none;
+  --star-title: #faf0e0;
+  --star-title-w: 400;
+  --star-mark-w: 100%;
+  --star-mark-h: 2.5px;
+  --star-mark-r: 2px;
+  --star-mark-sh: none;
+  --star-mark-off: rgba(236, 215, 180, 0.14);
+  --star-note: italic 400 14.5px/1.4 Georgia, "Times New Roman", serif;
+  --star-note-ink: rgba(250, 240, 224, 0.94);
+  --feel-rule: linear-gradient(rgba(236, 215, 180, 0.19), rgba(236, 215, 180, 0.19));
+  --star-lb-on: #f2cd8c;
+  --star-sel-ring: rgba(250, 240, 224, 0.85);
+  --star-warm-1: rgba(245, 207, 139, 0.76);
+  --star-warm-2: rgba(232, 184, 106, 0.26);
+  --star-warm-3: rgba(232, 184, 106, 0);
+  --star-zero-bg: #101b2b;
+  --star-pole: rgba(230, 203, 153, 0.45);
   --r-sheet: 16px;
   --r-card: 10px;
   --r-ctl: 10px;
@@ -1349,6 +1490,8 @@
     --fs-today: 36px;
     --fs-projects: 32px;
     --fs-spheres: 30px;
+    --feel-stop: 23px;
+    --fs-feel-stop: 11.5px;
     --sum-x: 4.5%;
     --sum-mood-fs: 19px;
   }
@@ -1440,6 +1583,17 @@
     --projects-top: 92px;
     --spheres-top: 76px;
     --spheres-grip: 36px;
+    --sph-dash-pad: 2px 5.2% 6px;
+    --stars-min: 150px;
+    --stars-max: 186px;
+    --fs-legend: 10px;
+    --legend-m: 0 0 5px;
+    --star-head-gap: 5px;
+    --fs-star-title: 17px;
+    --star-marks-gap: 6px;
+    --feel-stop: 22px;
+    --fs-feel-stop: 11px;
+    --feel-gap: 3px;
   }
   :root:has([data-main="projects"], [data-main="spheres"]) {
     --dock-h: 52px;

@@ -351,8 +351,7 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
 /* Inside panel: filter, part headings, etc. — 12 px side inset (text edge 20 px from screen) */
 :is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
 :is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
-:is([data-slot="panel"], [data-panel])
-  > :not([data-slot="parts"], [data-slot="habit-list"], :has([data-sphere-card])) {
+:is([data-slot="panel"], [data-panel]) > :not([data-slot="parts"], [data-slot="habit-list"]) {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
@@ -494,8 +493,8 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
   background: color-mix(in srgb, var(--hc) 32%, var(--frost-track));
 }
 
-/* Sphere and habit list rows: borderless rows with hairline dividers aligned to text */
-:is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
+/* Habit list rows: borderless rows with hairline dividers aligned to text */
+:is([data-slot="panel"], [data-panel]) [data-habit-row] {
   position: relative;
   padding: var(--sp-5) var(--sp-6);
   border-radius: var(--r-m);
@@ -504,12 +503,7 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
   box-shadow: none;
   --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
 }
-:is([data-slot="panel"], [data-panel]) [data-sphere-card] {
-  /* 48 px sphere orb with 4 px padding and 16 px gap to text */
-  --row-text: calc(var(--sp-6) + var(--sp-2) + var(--btn-l) + var(--sp-2) + var(--sp-7));
-}
-:is([data-slot="panel"], [data-panel])
-  :is([data-sphere-card], [data-habit-row]):not(:last-child)::after {
+:is([data-slot="panel"], [data-panel]) [data-habit-row]:not(:last-child)::after {
   content: "";
   position: absolute;
   left: var(--row-text);
@@ -518,15 +512,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
   height: 1px;
   background: var(--frost-divider-grad);
   pointer-events: none;
-}
-:is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
-  gap: 0;
-}
-:is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
-  background: var(--frost-drag-fill);
-  box-shadow:
-    var(--pop-sh),
-    inset 0 0 0 1px var(--frost-on-sky-edge);
 }
 
 /* ── Tier 4: Quick-add rim and glint, timer pill (the bar itself: shell.css) ── */

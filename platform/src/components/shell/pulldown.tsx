@@ -137,11 +137,11 @@ export function Pulldown({
     const room = Math.max(0, panel.offsetHeight - scroll.offsetTop);
     const box = boxRef.current;
     const inner = innerRef.current;
+    above.current = box ? panel.offsetTop - box.offsetTop : 0;
     if (whole || !box || !inner) {
       span.current = room;
       return;
     }
-    above.current = panel.offsetTop - box.offsetTop;
     box.style.maxHeight = `${above.current + room}px`;
     span.current = clamp(inner.offsetHeight - above.current, 0, room);
   }, [whole]);

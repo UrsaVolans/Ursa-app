@@ -1,13 +1,20 @@
-// Stars constellation (#444, #568): a fixed direction per sphere, distance = active days, and one
-// animation frame for morphs. Both Wave 1 themes get every layer; CSS (styles/spheres-skin.css) shows
-// the engraved chart (rings, ticks, straight outline) in Celestial Atlas and the light veil (smooth
-// curve) in Frosted Light.
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+// The map of Spheres (docs/design-reference.md, "Stars summary"): every sphere keeps its own direction,
+// the distance from the centre is the number of active days, the warm glow is the feeling. Both themes
+// lie in one drawing with the same stars: a light veil in Frosted Light, a star chart in Celestial
+// Atlas; the other one is hidden by [data-theme-name]. Colors: styles/spheres-skin.css.
+import {
+  type CSSProperties,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { warmGlow } from "~/lib/sphere-feeling";
 import {
   activeDaysLabel,
   chartUnit,
-  QUIET_RADIUS_RATIO,
   STAR_CENTER,
   STAR_RADIUS,
   starAt,
@@ -18,34 +25,28 @@ import {
   type WheelRow,
 } from "~/lib/sphere-wheel";
 
-const ENTRANCE_MS = 1550;
-const MORPH_MS = 1200;
+const GLIDE_MS = 320;
 const VIEW = "-75 -46 350 292";
 const LABEL_R = STAR_RADIUS + 26;
-const HIT_MAX = 22;
+const HIT_MAX = 24;
+const C = STAR_CENTER;
 
-type DrawnStar = StarPoint & { reveal: number };
-
-/** 36 ornamental ticks on the outer ring of the Atlas chart: every third one is longer. */
+/** 36 ticks on the outer ring of the chart, every third one longer. */
 function ticks(major: boolean): string {
   return Array.from({ length: 36 }, (_, i) => {
     if ((i % 3 === 0) !== major) return "";
     const p = starAt("", (i * Math.PI) / 18, STAR_RADIUS - 2);
     const q = starAt("", (i * Math.PI) / 18, STAR_RADIUS + (major ? 5 : 2.5));
-    return `M${p.x.toFixed(2)} ${p.y.toFixed(2)}L${q.x.toFixed(2)} ${q.y.toFixed(2)}`;
+    return `M${p.x} ${p.y}L${q.x} ${q.y}`;
   }).join("");
 }
 const TICKS_MAJOR = ticks(true);
 const TICKS_MINOR = ticks(false);
 
-/** Four-point spark with concave sides. */
+/** Star of four rays with concave sides. */
 function sparkPath(x: number, y: number, r: number): string {
   const q = `Q${x} ${y}`;
   return `M${x} ${y - r}${q} ${x + r} ${y}${q} ${x} ${y + r}${q} ${x - r} ${y}${q} ${x} ${y - r}Z`;
-}
-
-function easeOutQuint(t: number): number {
-  return 1 - (1 - t) ** 5;
 }
 
 function subscribeReduced(onChange: () => void): () => void {
@@ -62,18 +63,13 @@ function useReducedMotion(): boolean {
   );
 }
 
-const atQuiet = (p: StarPoint) => starAt(p.id, p.a, STAR_RADIUS * QUIET_RADIUS_RATIO);
-
-/** Stars drift out from the quiet centre on opening and glide when the period changes. */
-function useConstellationMotion(targets: readonly StarPoint[], reduced: boolean) {
+/** Stars glide to their new places when the period changes. */
+function useGlide(targets: readonly StarPoint[], reduced: boolean) {
   const key = targets.map((p) => `${p.id}:${p.a.toFixed(3)}:${p.r.toFixed(2)}`).join("|");
-  const [stars, setStars] = useState<DrawnStar[]>(() =>
-    targets.map((p) => ({ ...atQuiet(p), reveal: 0 })),
-  );
+  const [stars, setStars] = useState(targets);
   const [settled, setSettled] = useState(false);
   const targetsRef = useRef(targets);
-  const drawn = useRef(stars);
-  const seen = useRef(false);
+  const drawn = useRef(targets);
 
   useLayoutEffect(() => {
     targetsRef.current = targets;
@@ -81,44 +77,31 @@ function useConstellationMotion(targets: readonly StarPoint[], reduced: boolean)
 
   useEffect(() => {
     const to = targetsRef.current;
-    const show = (next: DrawnStar[]) => {
+    const from = drawn.current;
+    const show = (next: readonly StarPoint[]) => {
       drawn.current = next;
       setStars(next);
     };
-    const finish = () => {
-      show(to.map((p) => ({ ...p, reveal: 1 })));
+    const still = to.every((p) => from.some((s) => s.id === p.id && Math.abs(s.r - p.r) < 0.01));
+    if (reduced || still) {
+      show(to);
       setSettled(true);
-    };
-    const entrance = !seen.current;
-    if (reduced || to.length === 0) {
-      seen.current = true;
-      finish();
       return;
     }
     setSettled(false);
-    const from = drawn.current;
-    const dur = entrance ? ENTRANCE_MS : MORPH_MS;
-    const t0 = performance.now();
+    const start = performance.now();
     let raf = 0;
     const step = (now: number) => {
-      seen.current = true;
-      const t = Math.min(1, (now - t0) / dur);
-      if (t >= 1) {
-        finish();
-        return;
-      }
+      const u = Math.min(1, Math.max(0, now - start) / GLIDE_MS);
+      const e = 1 - (1 - u) ** 3;
       show(
-        to.map((p, i) => {
-          const delay = entrance ? Math.min(0.34, i * 0.055) : 0;
-          const e = easeOutQuint(Math.min(1, Math.max(0, (t - delay) / (entrance ? 0.66 : 1))));
-          const start = from.find((s) => s.id === p.id) ?? { ...atQuiet(p), reveal: 0 };
-          return {
-            ...starAt(p.id, p.a, start.r + (p.r - start.r) * e),
-            reveal: start.reveal + (1 - start.reveal) * e,
-          };
+        to.map((p) => {
+          const was = from.find((s) => s.id === p.id)?.r ?? p.r;
+          return starAt(p.id, p.a, was + (p.r - was) * e);
         }),
       );
-      raf = requestAnimationFrame(step);
+      if (u < 1) raf = requestAnimationFrame(step);
+      else setSettled(true);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
@@ -139,8 +122,8 @@ function labelAt(a: number): { x: number; y: number } {
   const c = Math.cos(a);
   const s = Math.sin(a);
   return {
-    x: chartUnit(STAR_CENTER + c * (LABEL_R + (Math.abs(c) > 0.5 ? 14 : 0))),
-    y: chartUnit(STAR_CENTER + s * LABEL_R + (s > 0.5 ? 5 : s < -0.5 ? -2 : 4)),
+    x: chartUnit(C + c * (LABEL_R + (Math.abs(c) > 0.5 ? 14 : 0))),
+    y: chartUnit(C + s * LABEL_R + (s > 0.5 ? 5 : s < -0.5 ? -2 : 4)),
   };
 }
 
@@ -154,17 +137,13 @@ export function Constellation({
   rows: readonly WheelRow[];
   totalDays: number;
   sel: string;
-  feelings?: ReadonlyMap<string, number>;
+  feelings: ReadonlyMap<string, number>;
   onPick: (id: string) => void;
 }) {
   const reduced = useReducedMotion();
   const uid = useId().replace(/:/g, "");
-  const { stars, settled } = useConstellationMotion(starPoints(rows, totalDays), reduced);
+  const { stars, settled } = useGlide(starPoints(rows, totalDays), reduced);
   const rowOf = new Map(rows.map((row) => [row.id, row]));
-  const veil = starVeil(stars);
-  // Expanded +12 px ambient mist membrane (study 222-spheres-rethought.html)
-  const outerVeil = starVeil(stars.map((s) => starAt(s.id, s.a, s.r + 12)));
-  const shape = { opacity: Math.min(1, ...stars.map((s) => s.reveal)) };
 
   return (
     <div data-slot="stars" data-settled={settled ? "" : undefined}>
@@ -180,96 +159,112 @@ export function Constellation({
           <filter id={`${uid}-blur`} x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="9" />
           </filter>
-          <radialGradient id={`${uid}-disc`}>
-            <stop data-slot="disc-stop" offset="0%" />
-            <stop data-slot="disc-stop" offset="58%" stopOpacity="0.45" />
-            <stop data-slot="disc-stop" offset="100%" stopOpacity="0" />
-          </radialGradient>
           <radialGradient id={`${uid}-fill`} cx="44%" cy="38%" r="68%">
             <stop data-slot="veil-stop" data-n="1" offset="0%" />
             <stop data-slot="veil-stop" data-n="2" offset="56%" />
             <stop data-slot="veil-stop" data-n="3" offset="100%" />
           </radialGradient>
-          <radialGradient id={`${uid}-halo`}>
-            <stop data-slot="halo-stop" offset="0%" />
-            <stop data-slot="halo-stop" data-n="2" offset="55%" />
-            <stop data-slot="halo-stop" offset="100%" stopOpacity="0" />
+          <radialGradient id={`${uid}-cool`}>
+            <stop data-slot="cool-stop" offset="0%" />
+            <stop data-slot="cool-stop" offset="100%" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id={`${uid}-warm`}>
-            <stop data-slot="warm-stop" offset="0%" />
-            <stop data-slot="warm-stop" data-n="2" offset="48%" />
-            <stop data-slot="warm-stop" offset="100%" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <g aria-hidden="true">
-          <circle
-            data-slot="star-disc"
-            cx={STAR_CENTER}
-            cy={STAR_CENTER}
-            r={STAR_RADIUS + 18}
-            fill={`url(#${uid}-disc)`}
-          />
-          {[34, 66, STAR_RADIUS].map((r) => (
-            <circle
-              key={r}
-              data-slot="star-ring"
-              data-outer={r === STAR_RADIUS ? "" : undefined}
-              data-mid={r === 66 ? "" : undefined}
-              cx={STAR_CENTER}
-              cy={STAR_CENTER}
-              r={r}
-            />
+          {(["frosted", "atlas"] as const).map((theme) => (
+            <radialGradient key={theme} id={`${uid}-warm-${theme}`}>
+              <stop data-slot="warm-stop" offset="0%" />
+              <stop data-slot="warm-stop" data-n="2" offset={theme === "atlas" ? "52%" : "48%"} />
+              <stop data-slot="warm-stop" data-n="3" offset="100%" />
+            </radialGradient>
           ))}
-          <path data-slot="star-ticks" d={TICKS_MINOR} />
-          <path data-slot="star-ticks" data-major="" d={TICKS_MAJOR} />
+        </defs>
+
+        <g aria-hidden="true" data-theme-name="frosted">
+          <circle data-slot="star-disc" cx={C} cy={C} r={STAR_RADIUS + 6} />
+          <path
+            data-slot="star-veil"
+            d={starVeil(stars.map((s) => starAt(s.id, s.a, s.r + 12)))}
+            filter={`url(#${uid}-blur)`}
+          />
+          <path
+            data-slot="star-curve"
+            d={starVeil(stars)}
+            fill={`url(#${uid}-fill)`}
+            strokeWidth={1.25}
+            filter={`url(#${uid}-glow)`}
+          />
+        </g>
+        <g aria-hidden="true" data-theme-name="atlas">
+          <circle data-slot="star-ring" cx={C} cy={C} r={34} strokeWidth={0.7} />
+          <circle
+            data-slot="star-ring"
+            cx={C}
+            cy={C}
+            r={66}
+            strokeWidth={0.7}
+            strokeDasharray="2 4"
+          />
+          <circle
+            data-slot="star-ring"
+            data-outer=""
+            cx={C}
+            cy={C}
+            r={STAR_RADIUS}
+            strokeWidth={0.9}
+          />
+          <path data-slot="star-ticks" d={TICKS_MINOR} strokeWidth={0.55} />
+          <path data-slot="star-ticks" data-major="" d={TICKS_MAJOR} strokeWidth={0.9} />
           {stars.map((star) => {
             const end = starAt(star.id, star.a, STAR_RADIUS);
             return (
               <line
                 key={star.id}
                 data-slot="star-guide"
-                x1={STAR_CENTER}
-                y1={STAR_CENTER}
+                x1={C}
+                y1={C}
                 x2={end.x}
                 y2={end.y}
+                strokeWidth={0.7}
               />
             );
           })}
-          <g style={shape}>
-            <path data-slot="star-outline" d={starOutline(stars)} />
-            <path data-slot="star-veil" d={outerVeil} filter={`url(#${uid}-blur)`} />
-            <path
-              data-slot="star-curve"
-              d={veil}
-              fill={`url(#${uid}-fill)`}
-              filter={`url(#${uid}-glow)`}
-            />
-          </g>
-          <circle data-slot="star-pole" cx={STAR_CENTER} cy={STAR_CENTER} r={2.2} />
+          <path data-slot="star-outline" d={starOutline(stars)} strokeWidth={1.05} />
         </g>
-        {stars.map((star, index) => {
+        <circle aria-hidden="true" data-slot="star-pole" cx={C} cy={C} r={2.2} />
+
+        {stars.map((star) => {
           const row = rowOf.get(star.id);
           if (!row) return null;
           const on = star.id === sel;
           const label = labelAt(star.a);
-          const feeling = feelings?.get(star.id);
-          const warm = feeling != null ? warmGlow(feeling) : null;
+          const feeling = feelings.get(star.id);
+          const days = activeDaysLabel(row.active.length);
+          const at = { cx: star.x, cy: star.y };
+          const glow = (theme: "frosted" | "atlas") => {
+            const warm = feeling == null ? null : warmGlow(feeling, theme);
+            return warm ? (
+              <circle
+                data-slot="star-warm"
+                {...at}
+                r={warm.r}
+                fill={`url(#${uid}-warm-${theme})`}
+                opacity={warm.opacity}
+              />
+            ) : null;
+          };
+          const zero =
+            feeling === 0 ? (
+              <circle data-slot="star-zero" {...at} r={10.5} strokeWidth={1.5} />
+            ) : null;
           return (
             <g
               key={star.id}
               data-slot="star"
               data-on={on ? "" : undefined}
               data-quiet={row.active.length === 0 ? "" : undefined}
-              data-rated={feeling != null ? "" : undefined}
-              data-zero={feeling === 0 ? "" : undefined}
-              style={{ ["--c" as string]: row.color, ["--reveal" as string]: star.reveal }}
+              data-rated={feeling ? "" : undefined}
+              style={{ "--c": row.color } as CSSProperties}
               role="button"
               tabIndex={0}
-              aria-label={
-                feeling != null
-                  ? `${row.title}: ${activeDaysLabel(row.active.length)}, felt ${feeling} of 10`
-                  : `${row.title}: ${activeDaysLabel(row.active.length)}`
-              }
+              aria-label={`${row.title}: ${days}${feeling == null ? "" : `, felt ${feeling} of 10`}`}
               aria-pressed={on}
               onClick={() => onPick(star.id)}
               onKeyDown={(event) => {
@@ -279,45 +274,47 @@ export function Constellation({
                 }
               }}
             >
-              <circle data-slot="star-hit" cx={star.x} cy={star.y} r={hitRadius(star, stars)} />
-              {feeling === 0 ? (
-                <circle data-slot="star-warm" data-zero="" cx={star.x} cy={star.y} r={10.5} />
-              ) : warm ? (
-                <circle
-                  data-slot="star-warm"
-                  cx={star.x}
-                  cy={star.y}
-                  r={warm.r}
-                  fill={`url(#${uid}-warm)`}
-                  style={{ opacity: warm.opacity }}
-                />
-              ) : null}
-              <circle
-                data-slot="star-halo"
-                cx={star.x}
-                cy={star.y}
-                r={15}
-                fill={`url(#${uid}-halo)`}
-                style={{
-                  animationDuration: `${7 + (index % 5)}s`,
-                  animationDelay: `${(index % 4) * 0.4}s`,
-                }}
-              />
-              {on ? (
-                <circle
-                  data-slot="star-sel"
-                  cx={star.x}
-                  cy={star.y}
-                  r={15.5}
+              <circle data-slot="star-hit" {...at} r={hitRadius(star, stars)} />
+              <circle data-slot="star-hit" cx={label.x} cy={label.y - 4} r={HIT_MAX - 2} />
+              <g data-theme-name="frosted">
+                {glow("frosted")}
+                {feeling == null ? (
+                  <circle
+                    data-slot="star-cool"
+                    {...at}
+                    r={15}
+                    fill={`url(#${uid}-cool)`}
+                    opacity={0.75}
+                  />
+                ) : null}
+                {zero}
+                {on ? (
+                  <circle
+                    data-slot="star-sel"
+                    {...at}
+                    r={16}
+                    strokeWidth={1.15}
+                    filter={`url(#${uid}-glow)`}
+                  />
+                ) : null}
+                <path
+                  data-slot="star-spark"
+                  d={sparkPath(star.x, star.y, on ? 7.4 : 5.6)}
                   filter={`url(#${uid}-glow)`}
                 />
-              ) : null}
-              <path
-                data-slot="star-spark"
-                d={sparkPath(star.x, star.y, on ? 7.6 : 5.8)}
-                filter={`url(#${uid}-glow)`}
-              />
-              <circle data-slot="star-core" cx={star.x} cy={star.y} r={2.2} />
+                <circle data-slot="star-core" {...at} r={2.2} />
+              </g>
+              <g data-theme-name="atlas">
+                {glow("atlas")}
+                {zero}
+                {on ? <circle data-slot="star-sel" {...at} r={15.5} strokeWidth={1.1} /> : null}
+                <path
+                  data-slot="star-spark"
+                  d={sparkPath(star.x, star.y, on ? 8.2 : 6.8)}
+                  strokeWidth={0.45}
+                />
+                <circle data-slot="star-core" {...at} r={1.8} />
+              </g>
               <text data-slot="star-lb" x={label.x} y={label.y} textAnchor="middle">
                 {row.title.split(/[ ,]/)[0]}
               </text>

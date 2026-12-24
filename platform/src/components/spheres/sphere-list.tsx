@@ -1,6 +1,7 @@
-// Sphere list (#546, #593): glow/seal icon, title, personal context (includes or up to two active
-// projects), and quiet "…" row menu with Move up / Move down reorder and Remove (study 166 B, 178).
-import { Glow, Icon } from "~/components/icons/icon";
+// List of spheres: icon, name, the words of the owner about it (or up to two active projects) and the
+// "···" menu with the order, editing and removal. Look: styles/spheres-skin.css.
+import type { CSSProperties } from "react";
+import { Icon, PickIcon } from "~/components/icons/icon";
 import { confirmRemoveSphere } from "~/components/spheres/remove-sphere";
 import { AddButton } from "~/components/ui/add-button";
 import { Button } from "~/components/ui/button";
@@ -62,83 +63,74 @@ export function SphereList({
   }
 
   return (
-    <div className="mt-sp-4 flex flex-col gap-sp-5">
+    <div data-slot="slist">
       <div data-slot="slist-meta">
         <span>
           {list.length} active {list.length === 1 ? "sphere" : "spheres"}
         </span>
         <span>Personal context</span>
       </div>
-      <div className="flex flex-col gap-sp-5">
-        {list.map((sp, index) => {
-          const context = sphereContextLine(sp, projects);
-          return (
-            <Card
-              key={sp.id}
-              kind="task"
-              data-sphere-card
-              data-id={sp.id}
-              className="relative flex items-center gap-sp-3 px-sp-7 py-sp-5"
-            >
-              <button
-                type="button"
-                className="flex min-w-0 flex-1 items-center gap-sp-7 rounded-md py-sp-2 text-left"
-                onClick={() => onOpen(sp.id)}
-              >
-                <Glow color={sp.color} icon={sp.icon} className="m-sp-2" />
-                <span className="flex min-w-0 flex-1 flex-col gap-sp-1">
-                  <b className="truncate text-body font-medium">{sp.title || "Untitled"}</b>
-                  {context ? (
-                    <small data-slot="sphere-context" className="truncate text-small text-ink2">
-                      {context}
-                    </small>
-                  ) : null}
-                </span>
-              </button>
-              <Menu>
-                <MenuTrigger asChild>
-                  <button
-                    type="button"
-                    data-slot="sphere-more"
-                    aria-label={`Actions for ${sp.title || "sphere"}`}
-                  >
-                    <Icon name="moreThin" size={18} stroke={2} />
-                  </button>
-                </MenuTrigger>
-                <MenuContent label="Sphere actions">
-                  <MenuItem onSelect={() => onEdit(sp.id)}>
-                    <Icon name="edit" size={18} stroke={1.9} />
-                    <span>Edit sphere</span>
+      {list.map((sp, index) => {
+        const context = sphereContextLine(sp, projects);
+        return (
+          <div
+            key={sp.id}
+            data-sphere-card
+            data-id={sp.id}
+            style={{ "--c": sp.color } as CSSProperties}
+          >
+            <button type="button" data-slot="sphere-open" onClick={() => onOpen(sp.id)}>
+              <span data-slot="sphere-icon">
+                <PickIcon name={sp.icon} size={20} stroke={1.75} />
+              </span>
+              <span data-slot="sphere-mid">
+                <b>{sp.title || "Untitled"}</b>
+                {context ? <small data-slot="sphere-context">{context}</small> : null}
+              </span>
+            </button>
+            <Menu>
+              <MenuTrigger asChild>
+                <button
+                  type="button"
+                  data-slot="sphere-more"
+                  aria-label={`Actions for ${sp.title || "sphere"}`}
+                >
+                  <Icon name="moreThin" size={18} stroke={0.6} />
+                </button>
+              </MenuTrigger>
+              <MenuContent label="Sphere actions">
+                <MenuItem onSelect={() => onEdit(sp.id)}>
+                  <Icon name="edit" size={18} stroke={1.9} />
+                  <span>Edit sphere</span>
+                </MenuItem>
+                {index > 0 ? (
+                  <MenuItem onSelect={() => move(index, -1)}>
+                    <Icon name="chevronUp" size={16} stroke={2} />
+                    <span>Move up</span>
                   </MenuItem>
-                  {index > 0 ? (
-                    <MenuItem onSelect={() => move(index, -1)}>
-                      <Icon name="chevronUp" size={16} stroke={2} />
-                      <span>Move up</span>
-                    </MenuItem>
-                  ) : null}
-                  {index < list.length - 1 ? (
-                    <MenuItem onSelect={() => move(index, 1)}>
-                      <Icon name="chevronDown" size={16} stroke={2} />
-                      <span>Move down</span>
-                    </MenuItem>
-                  ) : null}
-                  <MenuItem onSelect={() => onOpen(sp.id)}>
-                    <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90" />
-                    <span>Open sphere</span>
+                ) : null}
+                {index < list.length - 1 ? (
+                  <MenuItem onSelect={() => move(index, 1)}>
+                    <Icon name="chevronDown" size={16} stroke={2} />
+                    <span>Move down</span>
                   </MenuItem>
-                  <MenuItem danger onSelect={() => void onRemove(sp)}>
-                    <Icon name="trash" size={18} stroke={1.9} />
-                    <span>Remove sphere</span>
-                  </MenuItem>
-                </MenuContent>
-              </Menu>
-            </Card>
-          );
-        })}
-      </div>
-      <AddButton className="mt-sp-3" onClick={onNew}>
-        Add sphere
-      </AddButton>
+                ) : null}
+                <MenuItem onSelect={() => onOpen(sp.id)}>
+                  <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90" />
+                  <span>Open sphere</span>
+                </MenuItem>
+                <MenuItem danger onSelect={() => void onRemove(sp)}>
+                  <Icon name="trash" size={18} stroke={1.9} />
+                  <span>Remove sphere</span>
+                </MenuItem>
+              </MenuContent>
+            </Menu>
+          </div>
+        );
+      })}
+      <button type="button" data-slot="sphere-new" onClick={onNew}>
+        + New sphere
+      </button>
     </div>
   );
 }
