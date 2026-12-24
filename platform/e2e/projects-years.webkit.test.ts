@@ -78,9 +78,11 @@ test("settings move only the latest year; the project screen toggles this year's
   await page.getByRole("button", { name: copy.common.more, exact: true }).click();
   await page.getByRole("menuitem", { name: copy.projects.screen.projectSettings }).click();
   await page.getByText(copy.projects.sheet.alsoIn(String(CY - 1))).waitFor();
+  await page.getByRole("button", { name: copy.projects.settings.year(CY), exact: true }).click();
   await page
-    .getByLabel(copy.projects.sheet.yearSelect, { exact: true })
-    .selectOption(String(CY + 1));
+    .getByRole("group", { name: copy.projects.settings.yearList })
+    .getByRole("button", { name: String(CY + 1), exact: true })
+    .click();
   await page.getByRole("button", { name: copy.common.save, exact: true }).click();
   const moved = await until(
     () => row(CONTINUED.title),
@@ -109,13 +111,21 @@ test("New project: stages typed under + Add stages become the Path", async () =>
   expect(await name.inputValue()).toBe(CREATED);
   await stage.press("Enter");
   await stage.fill("Dummy glass"); // Not added explicitly: saved all the same
-  await page.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await page.getByRole("button", { name: copy.projects.sheet.create, exact: true }).click();
+  await page.getByRole("heading", { level: 1, name: CREATED, exact: true }).waitFor();
   const stages = await until(
     () => db`select m.title from ursa.milestones m join ursa.projects p on p.id = m.project_id
       where p.title = ${CREATED} order by m."order"`,
     (rows) => rows.length === 2,
   );
   expect(stages.map((s) => s.title)).toEqual(["Dummy frame", "Dummy glass"]);
+  // The new project opens with its first stage as current
+  const current = await until(
+    () => db`select m.title from ursa.projects p join ursa.milestones m on m.id = p.current_stage_id
+      where p.title = ${CREATED}`,
+    (rows) => rows.length === 1,
+  );
+  expect(current[0]?.title).toBe("Dummy frame");
 }, 30_000);
 
 test("long press drags a gallery card to another place, and the order is saved", async () => {

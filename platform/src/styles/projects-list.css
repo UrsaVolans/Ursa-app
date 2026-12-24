@@ -224,6 +224,14 @@ section + section > [data-slot="psec-head"] {
 [data-skin="atlas"] [data-slot="prow-icon"] {
   color: var(--accent);
 }
+/* On the board of a year ahead the tile has the color of the sphere, like the tile of a habit */
+[data-slot="prow-wrap"] [data-slot="prow-icon"][data-tint] {
+  --hc: color-mix(in srgb, var(--p-c) var(--habit-mix), var(--habit-mix-with));
+  border: 1px solid var(--tile-edge);
+  background: color-mix(in srgb, var(--hc) var(--tile-mix), var(--tile-bg));
+  box-shadow: var(--tile-sh);
+  color: var(--hc);
+}
 [data-slot="prow-mid"] {
   flex: 1;
   min-width: 0;

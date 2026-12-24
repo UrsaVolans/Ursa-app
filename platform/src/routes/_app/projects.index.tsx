@@ -10,6 +10,7 @@ import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { collectionQuery, useCollection } from "~/data/use-data";
 import {
+  canContinue,
   currentYear,
   liveProjects,
   projectAssignedYears,
@@ -48,9 +49,7 @@ function Projects() {
     year,
     cy,
   );
-  const rollover = rolloverCandidates(projects, year, cy);
-  const hasRollover =
-    rollover.prevFocus.length + rollover.prevOther.length + rollover.earlier.length > 0;
+  const hasRollover = canContinue(rolloverCandidates(projects, year, cy), year, cy);
 
   const selectYear = (y: number) => {
     setYear(y);
@@ -110,7 +109,6 @@ function Projects() {
         projects={projects}
         spheres={spheres}
         defaultYear={year}
-        onSavedYear={(y) => selectYear(y)}
       />
     </section>
   );

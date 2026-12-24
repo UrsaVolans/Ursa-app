@@ -127,7 +127,7 @@ export function ProjectListRow({
         aria-label={labelOf(project)}
         onClick={open}
       >
-        <span data-slot="prow-icon" aria-hidden="true">
+        <span data-slot="prow-icon" data-tint={onToggleStar ? "" : undefined} aria-hidden="true">
           <PickIcon name={(project.icon as PickIconName) || "star"} size={19} stroke={1.5} />
         </span>
         <span data-slot="prow-mid">
@@ -142,7 +142,7 @@ export function ProjectListRow({
       </button>
       {onToggleStar ? (
         <button type="button" data-slot="prow-act" aria-label="Add to focus" onClick={onToggleStar}>
-          <PickIcon name="star" size={18} stroke={1.5} />
+          <Icon name="spark" size={18} stroke={1.55} />
         </button>
       ) : null}
       {onRemove ? (

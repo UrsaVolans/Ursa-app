@@ -169,7 +169,10 @@ test("add project opens New project sheet", async () => {
     .getByRole("heading", { level: 3, name: copy.projects.sheet.newTitle, exact: true })
     .waitFor();
   expect(await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).count()).toBe(1);
-  await page.getByRole("button", { name: copy.common.close }).click();
+  expect(await page.getByRole("button", { name: copy.projects.sheet.create }).isDisabled()).toBe(
+    true,
+  );
+  await page.getByRole("button", { name: copy.common.cancel }).click();
   await page
     .getByRole("heading", { level: 3, name: copy.projects.sheet.newTitle, exact: true })
     .waitFor({

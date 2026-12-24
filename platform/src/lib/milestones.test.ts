@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Row } from "~/data/collections";
-import { nextMilestoneOrder, sortMilestones, stageCaption, stagePath } from "./milestones";
+import { sortMilestones, stageCaption, stagePath, stageSave } from "./milestones";
 
 function milestone(id: string, options: Partial<Row<"milestones">> = {}): Row<"milestones"> {
   return {
@@ -33,17 +33,6 @@ describe("project milestones", () => {
     ]);
   });
 
-  test("new milestone gets max order plus one", () => {
-    const rows = [
-      milestone("first", { order: 1 }),
-      milestone("last", { order: 5 }),
-      milestone("deleted", { order: 90, deletedAt: new Date() }),
-    ];
-
-    expect(nextMilestoneOrder(rows, "demo-project")).toBe(6);
-    expect(nextMilestoneOrder([], "demo-project")).toBe(1);
-  });
-
   test("path: reached, current and ahead; a finished stage is never current", () => {
     const rows = [
       milestone("Yarn", { order: 1, achieved: "2026-12-02" }),
@@ -63,5 +52,57 @@ describe("project milestones", () => {
     expect(stageCaption(path)).toEqual({ name: "Body", rest: "2 of 2" });
     expect(stageCaption(path, "Yarn")).toEqual({ name: "Yarn", rest: "1 of 2" });
     expect(stageCaption(stagePath({ id: "demo-project" }, rows)).name).toBe("No current stage");
+  });
+});
+
+describe("saving one stage", () => {
+  const rows = [
+    milestone("Yarn", { order: 1 }),
+    milestone("Body", { order: 2 }),
+    milestone("Sleeves", { order: 3 }),
+  ];
+  const project = { id: "demo-project", currentStageId: "Body" };
+  const draft = { title: " Body ", achieved: null, current: true, index: 1 };
+
+  test("finishing the current stage leaves none current", () => {
+    const write = stageSave(rows, project, "Body", {
+      ...draft,
+      achieved: "2026-12-05",
+      current: false,
+    });
+    expect(write.currentStageId).toBeNull();
+    expect(write.stage).toEqual({ id: "Body", title: "Body", achieved: "2026-12-05", order: 2 });
+    expect(write.others).toEqual([]);
+  });
+
+  test("a finished stage is never stored as current", () => {
+    const write = stageSave(rows, project, "Sleeves", {
+      title: "Sleeves",
+      achieved: "2026-12-05",
+      current: true,
+      index: 2,
+    });
+    expect(write.currentStageId).toBeUndefined();
+  });
+
+  test("a stage made current takes over, and a finished one opens again", () => {
+    const finished = rows.map((m) => (m.id === "Yarn" ? { ...m, achieved: "2026-12-01" } : m));
+    const write = stageSave(finished, project, "Yarn", {
+      title: "Yarn",
+      achieved: null,
+      current: true,
+      index: 0,
+    });
+    expect(write.stage.achieved).toBeNull();
+    expect(write.currentStageId).toBe("Yarn");
+  });
+
+  test("the arrows move the stage by places; a new one can stand anywhere", () => {
+    expect(stageSave(rows, project, "Body", { ...draft, index: 0 }).others).toEqual([
+      { id: "Yarn", order: 2 },
+    ]);
+    const added = stageSave(rows, project, "new", { ...draft, current: false, index: 3 });
+    expect(added.stage.order).toBe(4);
+    expect(added.others).toEqual([]);
   });
 });

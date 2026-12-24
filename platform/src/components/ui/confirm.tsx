@@ -75,7 +75,10 @@ export function ConfirmHost() {
           {ask?.title}
         </h3>
       </Dialog.Title>
-      <Dialog.Description id={textId} className="m-0 text-act leading-[1.4] text-ink2">
+      <Dialog.Description
+        id={textId}
+        className="m-0 text-act leading-[1.4] whitespace-pre-line text-ink2"
+      >
         {ask?.text}
       </Dialog.Description>
       <div className="mt-sp-8 flex gap-sp-5">

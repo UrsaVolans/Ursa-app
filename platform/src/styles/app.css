@@ -31,6 +31,7 @@
 @import "./main-screens.css";
 @import "./projects-list.css";
 @import "./projects-dash.css";
+@import "./project-sheets.css";
 @import "./day-summary.css";
 @import "./spheres-skin.css";
 
@@ -114,11 +115,7 @@
   --spacing-step-min: var(--step-min);
   --spacing-toast-px: var(--toast-px);
   --spacing-toast-py: var(--toast-py);
-  --spacing-ms-more: var(--ms-more);
-  --spacing-mspop-offset-x: var(--mspop-offset-x);
-  --spacing-mspop-offset-y: var(--mspop-offset-y);
   --spacing-add-dot: var(--add-dot);
-  --spacing-chk: var(--chk);
   --radius-grab: var(--grab-r);
 
   /* Easing: ease-soft of the prototype; ease-spring of sheets and thumbs */
