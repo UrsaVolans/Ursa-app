@@ -65,7 +65,7 @@ export function GroupModes({
               {filtered ? <i data-slot="modes-filter-dot" aria-hidden="true" /> : null}
             </button>
           </MenuTrigger>
-          <MenuContent label="Show on Today" size="s" align="end">
+          <MenuContent label="Show on Today" align="end">
             {DAY_FILTERS.map((opt) => (
               <MenuItem
                 key={opt.value}

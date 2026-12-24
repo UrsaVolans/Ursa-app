@@ -20,6 +20,12 @@
   --fs-ui: 13px;
   --fs-small: 12px;
   --fs-tiny: 11px;
+  /* Shared parts: sheet title, form header title, header actions, small menu, button, toast */
+  --fs-sheet: 22px;
+  --fs-form: 19px;
+  --fs-act: 15px;
+  --fs-btn: 14.5px;
+  --fs-toast: 13.5px;
   --tracking-title: -0.015em;
   --font: "Manrope Variable", Manrope, system-ui, -apple-system, sans-serif;
   --font-display: var(--font);
@@ -31,10 +37,13 @@
   --r-xs: 10px;
   --r-s: 14px;
   --r-m: 18px;
-  --r: 24px;
-  --r-l: 28px;
-  --r-atlas-panel: 16px;
   --r-pill: 999px;
+  /* Radii of shared parts; Celestial Atlas has its own set below */
+  --r-sheet: 26px;
+  --r-card: 18px;
+  --r-ctl: 14px;
+  --r-thumb: 12px;
+  --r-menu: 17px;
 
   /* Spacing */
   --sp-1: 2px;
@@ -49,18 +58,21 @@
   --sp-10: 32px;
 
   /* Round buttons and standalone sizes */
+  --btn-s: 32px;
   --btn-m: 40px;
-  --btn-l: 48px;
+  --btn-l: 44px;
   --btn-xl: 60px;
   --app-width: 440px;
 
   /* Frosted Light · Quiet Air ink scale (high-legibility white on northern blue-hour mist) */
   --ink: #f7fbff;
-  --ink2: rgba(220, 234, 247, 0.86);
-  --ink3: rgba(188, 208, 228, 0.72);
+  --ink2: #dceaf7;
+  --ink3: #bcd0e4;
   --ink4: rgba(188, 208, 228, 0.48);
   --line: rgba(232, 246, 255, 0.24);
-  --accent: #9ceee2;
+  /* Accent: links, headings, actions. Goal: progress, chosen chip, switch, running timer */
+  --accent: #e2f2ff;
+  --goal: #9ceee2;
   --warn: #ffd0ab;
   --white: #ffffff;
 
@@ -68,25 +80,36 @@
   --bg: var(--frost-sky-tint);
   --card: rgba(238, 248, 255, 0.11);
   --edge: rgba(246, 252, 255, 0.18);
+  /* Card on the panel, and the dark card: on the sky or under small text */
+  --card-fill: var(--card);
+  --card-edge: transparent;
+  --card-sh: inset 0 1px rgba(246, 252, 255, 0.26);
+  --dark-card:
+    linear-gradient(135deg, rgba(244, 251, 255, 0.16), rgba(232, 246, 255, 0.05) 60%),
+    rgba(46, 68, 98, 0.72);
   --note: rgba(238, 248, 255, 0.11);
   --soft: rgba(238, 248, 255, 0.14);
   --chip: rgba(238, 248, 255, 0.16);
   --gray-soft: rgba(28, 44, 68, 0.42);
-  --field-edge: rgba(240, 249, 255, 0.18);
+  --field-edge: transparent;
   --field-focus: rgba(238, 248, 255, 0.16);
   --sel: rgba(246, 251, 255, 0.94);
   --sel-strong: rgba(246, 251, 255, 0.94);
   --sel-ink: #223854;
   --sel-ink-muted: rgba(34, 56, 84, 0.68);
-  --seg-on: rgba(238, 248, 255, 0.24);
-  --seg-ink: var(--ink);
-  --seg-sh: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 8px rgba(10, 22, 42, 0.18);
-  --seg-r: var(--r-pill);
-  --seg-thumb-r: var(--r-pill);
-  --chip-on-bg: rgba(156, 238, 226, 0.16);
-  --chip-on-edge: rgba(156, 238, 226, 0.58);
-  --chip-on-ink: var(--ink);
-  --sw-on: var(--accent);
+  /* Segmented control and chips share the track and the chosen fill */
+  --seg-h: 38px;
+  --seg-pad: 3px;
+  --seg-track: rgba(238, 248, 255, 0.1);
+  --seg-edge: transparent;
+  --seg-on: rgba(242, 250, 255, 0.22);
+  --seg-ink: #ffffff;
+  --seg-sh: inset 0 1px rgba(255, 255, 255, 0.24), 0 2px 6px rgba(6, 16, 30, 0.22);
+  --chip-h: 31.5px;
+  --chip-dot: 7px;
+  --chip-on-bg: var(--seg-on);
+  --chip-on-edge: var(--goal);
+  --chip-on-ink: #ffffff;
   --sh: 0 8px 24px rgba(10, 22, 42, 0.24);
   --sh-lift: 0 4px 12px rgba(10, 22, 42, 0.2);
   --pop-sh: 0 16px 40px rgba(8, 18, 36, 0.42);
@@ -98,9 +121,9 @@
   --sheet-task-sh: none;
 
   /* Semantic accents: delete, overdue, project statuses */
-  --danger: #ff9494;
-  --danger-soft: rgba(255, 148, 148, 0.16);
-  --danger-fill: #d94646;
+  --danger: var(--late);
+  --danger-soft: rgba(255, 208, 171, 0.12);
+  --danger-edge: rgba(255, 208, 171, 0.34);
   --late: #ffd0ab;
   --st-done: #9ceee2;
   --st-done-bg: rgba(156, 238, 226, 0.16);
@@ -128,9 +151,8 @@
   --sphere-10: #9bcb3c;
 
   /* Standalone tokens */
-  --notice-bg: rgba(255, 208, 171, 0.18);
-  --notice-ink: #ffebd2;
-  --toast-lift: 76px;
+  /* Toast stands 12 px above the bottom bar */
+  --toast-lift: calc(var(--dock-h) + var(--sp-6));
   --login-font: Manrope, system-ui, -apple-system, sans-serif;
   --login-width: 340px;
   --login-pad: 28px;
@@ -143,11 +165,16 @@
 
   /* Components */
   --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
-  /* Micro-interactions (#534): settle without overshoot, and a small overshoot for the check pop */
+  /* Movement of shared parts: settle, press, glint; light overshoot of the switch knob and the check */
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glide: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring-knob: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --spring-check: cubic-bezier(0.22, 1.4, 0.36, 1);
   --press-scale: 0.96;
-  --scrim: rgba(8, 18, 34, 0.56);
+  /* Keyboard focus: a thin line 2 px outside */
+  --focus-w: 1.5px;
+  --scrim: rgba(6, 14, 28, 0.54);
   --photo-scrim: rgba(8, 16, 30, 0.9);
   --sheet-max-h: 88vh;
   /* How much shorter the app window is than the viewport: usually 0, on iPhone home-screen — see end of file */
@@ -155,15 +182,66 @@
   /* Inbox sheet — taller than standard */
   --sheet-inbox-max-h: 94vh;
   --sheet-inbox-min-h: min(92vh, 880px);
-  --grab-w: 40px;
-  --grab-h: 5px;
-  --grab-r: 3px;
-  --menu-w: 270px;
-  --menu-w-s: 250px;
+  /* Sheet: 26 px drag zone with a 42 x 4 handle, 44 px title row, 52 px form header */
+  --grab-zone: 26px;
+  --grab-w: 42px;
+  --grab-h: 4px;
+  --grab-r: 4px;
+  --grab-ink: rgba(232, 244, 255, 0.48);
+  --form-head-h: 52px;
+  --save-px: 18px;
+  /* Scrolled text fades over this distance under a fixed header */
+  --edge-mask: linear-gradient(transparent, #000 14px);
+  --menu-w: 254px;
+  --menu-row-h: 49px;
+  --menu-row-px: 19px;
+  --menu-ic: 19px;
+  /* Field: 44 px tall, padding 10 x 13 */
+  --field-px: 13px;
+  --field-bg: rgba(28, 44, 68, 0.42);
+  --field-sh: inset 0 1px rgba(246, 252, 255, 0.16);
+  /* Buttons */
+  --btn-pri: radial-gradient(
+    circle at 68% 20%,
+    rgba(255, 252, 246, 0.98),
+    rgba(224, 240, 252, 0.88)
+  );
+  --btn-pri-ink: #223854;
+  --btn-pri-sh:
+    -1.7px 2px 4px rgba(12, 24, 46, 0.32), -6.2px 7px 13.8px rgba(8, 18, 36, 0.4),
+    inset 0 1px #ffffff;
+  --btn-glint: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.72) 50%,
+    transparent 65%
+  );
+  --btn-sec: rgba(238, 248, 255, 0.12);
+  --btn-sec-edge: transparent;
+  --btn-sec-ink: #e6f4ff;
+  --btn-sec-sh: inset 0 1px rgba(246, 252, 255, 0.18);
+  /* Stepper */
+  --step-btn: 30px;
+  --step-min: 34px;
+  /* Notice: icon 20, height 62 in Frosted Light, 64 in Celestial Atlas */
+  --notice-h: 62px;
+  /* Toast */
+  --toast-px: 14px;
+  --toast-py: 11px;
+  --toast-edge: rgba(240, 249, 255, 0.28);
+  --toast-sh: 0 12px 30px rgba(4, 12, 24, 0.45), inset 0 1px rgba(246, 252, 255, 0.22);
+  /* Sheet and small menu: edges and shadows */
+  --sheet-edge: transparent;
+  --sheet-sh: 0 -14px 44px rgba(4, 12, 24, 0.48), inset 0 1px rgba(246, 252, 255, 0.18);
+  --menu-bg: rgba(56, 80, 114, 0.97);
+  --menu-edge: transparent;
+  --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.5), inset 0 1px rgba(246, 252, 255, 0.16);
+  --menu-veil: rgba(5, 14, 25, 0.5);
+  /* Still grain: black and white specks of 1 px, 0-3.5 %, 1.8 % on average */
+  --grain: url("/art/grain.png");
   --add-dot: 19px;
   /* Project milestones (P5.10 / #198): utility button, menu, and card */
   --ms-more: 30px;
-  --mspop-w: 220px;
   --mscard-w: 240px;
   --mspop-offset-x: 2px;
   --mspop-offset-y: 1px;
@@ -355,7 +433,7 @@
   --frost-bar-muted: rgba(238, 248, 255, 0.26);
 
   /* Responsive panel geometry: edge-to-edge on phone viewports (<= 440 px) */
-  --panel-radius: var(--r-l) var(--r-l) 0 0;
+  --panel-radius: var(--r-sheet) var(--r-sheet) 0 0;
   --panel-side-border: 0px;
   --panel-bottom-border: 0px;
   --panel-margin-x: calc(-1 * var(--sp-8));
@@ -393,8 +471,7 @@
     linear-gradient(180deg, rgba(244, 251, 255, 0.16), transparent 65%), rgba(42, 62, 92, 0.88);
 
   /* Tier 5 — Frosted sheets, pop-over menus, toast */
-  --frost-sheet-fill: linear-gradient(155deg, rgba(56, 80, 114, 0.92), rgba(40, 58, 86, 0.96));
-  --frost-sheet-blur: blur(28px) saturate(1.15);
+  --frost-sheet-fill: linear-gradient(155deg, rgba(56, 80, 114, 0.94), rgba(42, 62, 92, 0.97));
   --frost-toast-fill: rgba(46, 68, 98, 0.94);
 
   /* Opaque fallbacks (@supports not backdrop-filter & prefers-reduced-transparency) */
@@ -493,11 +570,15 @@
 
   /* Settings toggle geometry */
   --sw-w: 46px;
-  --sw-h: 28px;
-  --sw-knob: 22px;
+  --sw-h: 26px;
+  --sw-knob: 20px;
   --sw-inset: 3px;
-  --sw-shift: 18px;
-  --sw-knob-sh: 0 1px 3px rgba(8, 18, 36, 0.34);
+  --sw-shift: 20px;
+  --sw-off: rgba(232, 246, 255, 0.18);
+  --sw-sh: inset 0 1px 3px rgba(6, 14, 26, 0.34);
+  --sw-knob-off: #ffffff;
+  --sw-knob-on: #1d354c;
+  --sw-knob-sh: 0 2px 5px rgba(6, 14, 26, 0.35);
 
   /* Task sheet & sphere screen */
   --hm-w: 52px;
@@ -663,8 +744,6 @@
   /* Today sky artwork (#538, #575): brighter brass engraving and warm star points */
   --art-engrave: rgba(242, 218, 168, 0.62);
   --art-star: rgba(255, 240, 208, 0.92);
-  /* Subtle chart-paper grain for Atlas panels and bottom bar (#575) */
-  --atlas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   /* Today day strip (#538): brass medallion on today */
   --strip-num-weight: 400;
   --strip-today-fill: #f2cd8c;
@@ -712,6 +791,11 @@
     rgba(16, 27, 43, 0.84)
   );
   --ledger-filter: rgba(240, 169, 132, 0.14);
+  --r-sheet: 16px;
+  --r-card: 10px;
+  --r-ctl: 10px;
+  --r-thumb: 8px;
+  --r-menu: 10px;
   --font-display: Georgia, "Times New Roman", serif;
   --font-num: Baskerville, "Times New Roman", Georgia, serif;
   --title-weight: 400;
@@ -724,30 +808,49 @@
   --ink4: rgba(139, 156, 174, 0.62);
   --line: rgba(236, 215, 180, 0.24);
   --accent: #f2cd8c;
+  --goal: #f2cd8c;
   --warn: #f0a984;
 
   /* Opaque chart surfaces, engraved gold hairlines, warm gold selection */
   --card: rgba(26, 44, 61, 0.92);
   --edge: rgba(230, 203, 153, 0.24);
+  --card-fill: linear-gradient(155deg, rgba(26, 44, 61, 0.92), rgba(18, 33, 48, 0.94));
+  --card-edge: rgba(230, 203, 153, 0.22);
+  --card-sh: inset 0 2px 5px rgba(5, 12, 22, 0.45);
+  --dark-card: var(--card-fill);
   --note: rgba(26, 44, 61, 0.9);
   --soft: rgba(236, 215, 180, 0.14);
   --chip: rgba(20, 34, 50, 0.9);
   --gray-soft: #122030;
   --field-edge: rgba(230, 203, 153, 0.28);
+  --field-bg: #122030;
   --field-focus: #1a2d40;
   --sel: #f2cd8c;
   --sel-strong: #f2cd8c;
   --sel-ink: #162235;
   --sel-ink-muted: rgba(22, 34, 53, 0.72);
+  --seg-h: 40px;
+  --seg-track: rgba(20, 34, 50, 0.83);
+  --seg-edge: rgba(230, 204, 157, 0.26);
   --seg-on: #263b50;
-  --seg-ink: #faf0e0;
-  --seg-sh: inset 0 0 0 1px rgba(230, 203, 153, 0.42), 0 2px 6px rgba(2, 10, 20, 0.36);
-  --seg-r: var(--r-xs);
-  --seg-thumb-r: var(--sp-4);
-  --chip-on-bg: #1e3248;
-  --chip-on-edge: #f2cd8c;
-  --chip-on-ink: #faf0e0;
-  --sw-on: #f2cd8c;
+  --chip-h: 33.5px;
+  --notice-h: 64px;
+  --btn-pri: #f2cd8c;
+  --btn-pri-ink: #162235;
+  --btn-pri-sh: 0 3px 10px rgba(5, 12, 22, 0.42);
+  --btn-sec: #1c2e40;
+  --btn-sec-edge: rgba(230, 203, 153, 0.22);
+  --btn-sec-ink: #ffedc9;
+  --danger-soft: rgba(240, 169, 132, 0.1);
+  --danger-edge: rgba(240, 169, 132, 0.33);
+  --sw-off: #24384c;
+  --sw-knob-off: #faf0e0;
+  --sw-knob-on: #162235;
+  --sheet-edge: rgba(240, 214, 162, 0.4);
+  --menu-bg: #1e3042;
+  --menu-edge: rgba(240, 214, 162, 0.4);
+  --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.6), inset 0 1px rgba(246, 252, 255, 0.16);
+  --toast-edge: rgba(240, 214, 162, 0.33);
   --sh: 0 4px 14px rgba(2, 10, 20, 0.42);
   --sh-lift: 0 3px 10px rgba(2, 10, 20, 0.36);
   --pop-sh: 0 14px 36px rgba(1, 8, 16, 0.62);
@@ -761,8 +864,6 @@
   --st-done: #f2cd8c;
   --st-done-bg: rgba(242, 205, 140, 0.16);
   --st-done-line: rgba(242, 205, 140, 0.42);
-  --notice-bg: rgba(242, 205, 140, 0.16);
-  --notice-ink: #faf0e0;
   --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
   --pfocus-r: var(--r-xs);
   --pfocus-bg: var(--quiet-bg);
@@ -830,7 +931,6 @@
   --frost-ctrl-edge: rgba(230, 203, 153, 0.26);
   --frost-drag-fill: #1c2e40;
   --frost-bar-muted: rgba(236, 215, 180, 0.24);
-  --panel-radius: var(--r-atlas-panel) var(--r-atlas-panel) 0 0;
 
   /* Tier 4 — Bottom bar, brass quick-add button & timer pill */
   --dock-bg: #101d2d;
@@ -858,7 +958,6 @@
 
   /* Tier 5 — Engraved bottom sheets, menus, toast */
   --frost-sheet-fill: linear-gradient(155deg, #1e3042, #132130 82%);
-  --frost-sheet-blur: none;
   --frost-toast-fill: #22364a;
   --frost-fallback-panel: #18293b;
   --frost-fallback-chrome: #101d2d;
@@ -868,14 +967,11 @@
    corners on all sides and subtle breathing room. */
 @media (min-width: 441px) {
   :root {
-    --panel-radius: var(--r-l);
+    --panel-radius: var(--r-sheet);
     --panel-side-border: 1px;
     --panel-bottom-border: 1px;
     --panel-margin-x: 0px;
     --panel-margin-bottom: var(--sp-7);
-  }
-  [data-skin="atlas"] {
-    --panel-radius: var(--r-atlas-panel);
   }
 }
 

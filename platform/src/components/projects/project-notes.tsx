@@ -221,8 +221,7 @@ function ProjectNoteCard({
           </MenuTrigger>
           <MenuContent
             label="Note actions"
-            size="s"
-            className="w-mspop-w -mt-sp-1 translate-x-sp-2"
+            className="-mt-sp-1 translate-x-sp-2"
             onClick={(event) => event.stopPropagation()}
           >
             <MenuItem onSelect={onOpen}>

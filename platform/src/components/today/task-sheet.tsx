@@ -350,7 +350,7 @@ function TaskSheetForm({
                 <Icon name="more" size={20} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="More" size="s" align="end">
+            <MenuContent label="More" align="end">
               {canSetNext ? (
                 <MenuItem onSelect={() => onNextStep()}>
                   <Icon name="flag" size={20} />
@@ -376,7 +376,7 @@ function TaskSheetForm({
         ) : null}
         <Button
           type="button"
-          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
+          className="min-h-btn-m w-auto px-sp-7"
           disabled={busy}
           onClick={() => void onSave()}
         >

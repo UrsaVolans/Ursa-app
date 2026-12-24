@@ -1,9 +1,9 @@
-// Popover dropdown menu for task "…" actions, grouping, and sorting (.modepop / .pop in prototype).
+// Small menu: "···" actions, grouping, and sorting.
 // Built on Radix DropdownMenu like shadcn/ui; closes on outside tap or Escape while keeping
 // the underlying page interactive (modal={false}), matching the prototype:
 //   <Menu>
-//     <MenuTrigger asChild><Round aria-label="Группировка">…</Round></MenuTrigger>
-//     <MenuContent label="Группировка дел">
+//     <MenuTrigger asChild><Round aria-label="Grouping">…</Round></MenuTrigger>
+//     <MenuContent label="Task grouping">
 //       <MenuItem onSelect={…}>…</MenuItem>
 //     </MenuContent>
 //   </Menu>
@@ -19,17 +19,15 @@ export function Menu(props: ComponentProps<typeof DropdownMenu.Root>) {
 export const MenuTrigger = DropdownMenu.Trigger;
 
 /**
- * size="m" — menu triggered from screen/sheet header (grouping, sorting), 270 px;
- * size="s" — menu inside a sheet (task "…" actions), 250 px.
- * Offset from trigger is sp-5 matching the prototype.
+ * 254 px wide, sp-1 below its button. Opened inside a sheet it darkens the sheet under it
+ * (parts.css); on a page nothing is darkened.
  */
 export function MenuContent({
   className,
   label,
-  size = "m",
   align = "end",
   ...props
-}: ComponentProps<typeof DropdownMenu.Content> & { label?: string; size?: "m" | "s" }) {
+}: ComponentProps<typeof DropdownMenu.Content> & { label?: string }) {
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.Content
@@ -39,10 +37,7 @@ export function MenuContent({
         data-slot="menu"
         className={cn(
           // Renders above the entire page: higher z-index than sheets (9), lower than toasts (11)
-          "z-10 mt-sp-5 overflow-hidden rounded-md bg-card shadow-pop outline-none",
-          size === "m"
-            ? "w-[min(var(--menu-w),calc(100vw-var(--sp-8)*2))] animate-pop-in"
-            : "w-menu-w-s",
+          "z-10 mt-sp-1 w-menu-w animate-menu-in overflow-hidden rounded-menu py-sp-2 outline-none",
           className,
         )}
         {...props}
@@ -52,9 +47,9 @@ export function MenuContent({
 }
 
 const row =
-  "flex min-h-btn-l w-full cursor-pointer items-center gap-sp-5 border-t border-soft px-sp-7 text-left text-ui outline-none select-none first:border-t-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>span]:flex-1 [&>svg]:flex-none [&_small]:text-ink3";
+  "flex min-h-menu-row-h w-full cursor-pointer items-center gap-sp-6 px-menu-row-px py-sp-3 text-left text-act outline-none select-none data-disabled:opacity-[0.34] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>span]:flex-1 [&>svg]:size-menu-ic [&>svg]:flex-none [&_small]:text-small [&_small]:text-ink3 [&>span>small]:block";
 
-/** Menu item; danger renders in red. */
+/** Menu item; a caption goes into <small> inside the text. danger: attention color, a rule above. */
 export function MenuItem({
   className,
   danger,
@@ -63,6 +58,7 @@ export function MenuItem({
   return (
     <DropdownMenu.Item
       data-slot="menu-item"
+      {...(danger ? { "data-danger": "" } : {})}
       className={cn(
         row,
         danger ? "text-danger [&>svg]:text-danger" : "[&>svg]:text-ink2",
@@ -73,7 +69,7 @@ export function MenuItem({
   );
 }
 
-/** Single-select option group (grouping, sorting): active item is bold with a trailing checkmark. */
+/** Single-select option group (grouping, sorting): the active one has a trailing checkmark. */
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
 
 export function MenuRadioItem({
@@ -84,7 +80,7 @@ export function MenuRadioItem({
   return (
     <DropdownMenu.RadioItem
       data-slot="menu-item"
-      className={cn(row, "aria-checked:font-bold [&>svg]:text-ink2", className)}
+      className={cn(row, "aria-checked:font-medium [&>svg]:text-ink2", className)}
       {...props}
     >
       {children}

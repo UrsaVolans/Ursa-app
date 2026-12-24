@@ -126,10 +126,6 @@ function OnboardBody({ onOpenChange }: { onOpenChange: (open: boolean) => void }
             onClick={() =>
               setRows((list) => list.map((row, j) => (j === i ? { ...row, on: !row.on } : row)))
             }
-            className={cn(
-              "flex min-h-btn-l items-center gap-sp-3 rounded-pill bg-gray-soft px-sp-5 text-ui font-medium text-ink",
-              r.on && "bg-sel text-sel-ink",
-            )}
           >
             <Glow color={r.color} icon={r.icon} size="s" />
             <span>{r.title}</span>

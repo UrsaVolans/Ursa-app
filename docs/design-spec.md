@@ -226,5 +226,5 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 - **Screen consistency:** all active screens — Today, Projects, Spheres, Menu, Habits, Notes, detail views, and Sign-in — share one cohesive sky-and-panel framing appropriate to the active theme (mist glass over sky artwork in Frosted Light; opaque engraved chart paper over navy artwork in Celestial Atlas). On wide desktop viewports (`> 440 px`), the panel floats cleanly with rounded corners on all sides.
 - **Sphere & habit colors:** color lives in glowing orbs, dots, progress segments, and accents rather than heavy card backgrounds. Palette values live in `platform/src/styles/tokens.css`.
 - **Icons:** Lucide and matched SVG icons (`paths.ts`, `lucide.ts`), never hand-drawn.
-- **Motion:** calm, weightless animations (`ease-out-quint`, zero bounce) shared across both themes (segmented thumb, switches, check pop, toast, press feedback, primary-button glint), always disabled under `prefers-reduced-motion: reduce`.
+- **Motion:** calm and short, the same in both themes; the values are in [design-reference.md](design-reference.md#motion). Always disabled under `prefers-reduced-motion: reduce`.
 - **Week and calendar label:** the month label has no star.

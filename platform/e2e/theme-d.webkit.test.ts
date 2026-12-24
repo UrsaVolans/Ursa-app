@@ -62,7 +62,7 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
     };
   });
   expect(look.blur).toContain("blur");
-  expect(look.radius).toBe("28px");
+  expect(look.radius).toBe("26px");
   expect(look.borderLeft).toBe("0px");
   expect(look.borderRight).toBe("0px");
   expect(look.cardBg).toBe("rgba(0, 0, 0, 0)");
@@ -143,7 +143,7 @@ test("Night Glass: Projects, Spheres, All habits, and Diary have sky and full-wi
   await page.waitForLoadState("networkidle");
 });
 
-test("Night Glass: Sign-in uses calmed sky and frosted glass card", async () => {
+test("Night Glass: Sign-in uses calmed sky and the fill of a sheet for the card", async () => {
   const anon = await session.browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const loginPage = await anon.newPage();
@@ -158,13 +158,11 @@ test("Night Glass: Sign-in uses calmed sky and frosted glass card", async () => 
         "::before",
       );
       return {
-        blur:
-          s.backdropFilter ||
-          (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
+        fill: s.backgroundImage,
         sky: sky.backgroundImage,
       };
     });
-    expect(look.blur).toContain("blur");
+    expect(look.fill).toContain("linear-gradient");
     expect(look.sky).toContain("linear-gradient");
     expect(look.sky).not.toContain("url(");
   } finally {
@@ -197,7 +195,7 @@ test("Night Glass: desktop (> 440 px) floats the glass panel with rounded corner
       borderBottom: s.borderBottomWidth,
     };
   });
-  expect(style.bottomRadius).toBe("28px");
+  expect(style.bottomRadius).toBe("26px");
   expect(style.borderLeft).toBe("1px");
   expect(style.borderBottom).toBe("1px");
   await page.setViewportSize({ width: 390, height: 844 });

@@ -169,9 +169,7 @@ function IconChip({
       aria-pressed={pressed}
       aria-label={label}
       className={cn(
-        "flex min-h-btn-m flex-none items-center justify-center gap-0 rounded-pill border border-transparent bg-gray-soft px-sp-5 text-ui font-semibold",
-        // Keep selected padding at px-sp-5: in prototype, .chips .chip.icchip overrides .icchip[aria-pressed] (#294).
-        pressed && "border-chip-on-edge bg-chip-on-bg text-chip-on-ink",
+        "min-h-btn-m flex-none justify-center gap-0 px-sp-5",
         grow && pressed && "data-grow",
         className,
       )}

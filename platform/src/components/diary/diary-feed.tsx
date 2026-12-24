@@ -145,7 +145,7 @@ function DiaryCard({
                 <Icon name="moreThin" size={20} stroke={2} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="Entry actions" size="s" className="w-mspop-w">
+            <MenuContent label="Entry actions">
               <MenuItem onSelect={onOpen}>
                 <Icon name="edit" size={20} />
                 <span>Edit</span>

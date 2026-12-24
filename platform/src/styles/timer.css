@@ -35,8 +35,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    color: var(--tc, var(--accent));
-    filter: drop-shadow(0 0 var(--glow-s) var(--tc, var(--accent)));
+    color: var(--tc, var(--goal));
+    filter: drop-shadow(0 0 var(--glow-s) var(--tc, var(--goal)));
   }
   [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
     animation: timer-dot-pulse 2.2s ease-in-out infinite;

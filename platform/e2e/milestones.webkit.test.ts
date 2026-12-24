@@ -127,7 +127,7 @@ test("add milestones: cancel, blank, three rows, and row metrics", async () => {
         fontSize: style.fontSize,
       };
     });
-  expect(addStyle.height).toBe(48);
+  expect(addStyle.height).toBe(44);
   expect(addStyle.fontWeight).toBe("400");
   expect(addStyle.fontSize).toBe("14px");
 }, 60_000);
@@ -197,11 +197,13 @@ test("rename milestone and delete with confirmation", async () => {
   let rows = editor.locator("[data-milestone-id]");
   const betaAfterDrag = rows.filter({ hasText: MILESTONE_BETA });
   await betaAfterDrag.getByRole("button", { name: copy.projects.milestones.stageActions }).click();
-  const menuBox = await page.locator('[data-slot="menu"]').boundingBox();
+  const menu = page.locator('[data-slot="menu"]');
+  await menu.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const menuBox = await menu.boundingBox();
   const rowBox = await betaAfterDrag.boundingBox();
   expect(menuBox).toBeTruthy();
   expect(rowBox).toBeTruthy();
-  expect(menuBox!.width).toBe(220);
+  expect(menuBox!.width).toBe(254);
   expect(Math.abs(menuBox!.x - (rowBox!.x + rowBox!.width - menuBox!.width))).toBeLessThan(1);
   // In the compact MilestoneSheet near the bottom of the viewport, Radix may flip the menu above the trigger.
   const opensBelow = Math.abs(menuBox!.y - rowBox!.y - 36) < 1;
@@ -231,9 +233,9 @@ test("rename milestone and delete with confirmation", async () => {
   const confirmBox = await page.locator('[data-slot="sheet"][role="alertdialog"]').boundingBox();
   expect(confirmBox).toBeTruthy();
   expect(confirmBox!.width).toBe(390);
-  // Night Glass typography scale (18 px h2, 13 px ui)
-  expect(confirmBox!.height).toBeGreaterThan(220);
-  expect(confirmBox!.height).toBeLessThan(245);
+  // Drag zone 26, title 22, text 15, buttons 44
+  expect(confirmBox!.height).toBeGreaterThan(200);
+  expect(confirmBox!.height).toBeLessThan(235);
   await confirm.getByRole("button", { name: copy.forms.delete }).click();
   await editor.getByText(MILESTONE_ALPHA, { exact: true }).waitFor({ state: "hidden" });
 }, 60_000);
@@ -264,7 +266,7 @@ test("timeline card, achievement toggle, and settings persistence", async () => 
   expect(tickMetrics!.height).toBe(6);
   expect(await card.textContent()).toMatch(copy.projects.milestones.longMonthPattern);
   const completedColor = await completedTick.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(completedColor).toBe(await tokenColor(page, "--accent"));
+  expect(completedColor).toBe(await tokenColor(page, "--goal"));
 
   await card.getByRole("button", { name: copy.projects.milestones.unmarkAchieved }).click();
   await section

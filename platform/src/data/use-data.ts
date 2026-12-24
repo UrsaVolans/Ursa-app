@@ -76,7 +76,8 @@ export function useCloud(colls: CollName[]) {
   const failed = results.findIndex((r) => r.isError && r.data === undefined);
   if (failed < 0) return { ok: true as const };
   const reason = `could not load "${colls[failed]}" (code: ${errorCode(results[failed]?.error)})`;
-  return { ok: false as const, reason };
+  const retry = () => results.forEach((r) => r.isError && void r.refetch());
+  return { ok: false as const, reason, retry };
 }
 
 /** Per-collection, per-QueryClient rollback state (mutation queue stays shared). */

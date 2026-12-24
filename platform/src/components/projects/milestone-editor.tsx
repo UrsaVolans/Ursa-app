@@ -162,8 +162,7 @@ export function MilestoneEditor({
                 </MenuTrigger>
                 <MenuContent
                   label="Milestone actions"
-                  size="s"
-                  className="mt-mspop-offset-y translate-x-mspop-offset-x w-mspop-w"
+                  className="mt-mspop-offset-y translate-x-mspop-offset-x"
                 >
                   <MenuItem onSelect={() => setRenameId(milestone.id)}>Rename</MenuItem>
                   <MenuItem

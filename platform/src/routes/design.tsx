@@ -26,9 +26,9 @@ const COLORS: [string, string][] = [
   ["sel", "bg-sel"],
   ["sel-strong", "bg-sel-strong"],
   ["accent", "bg-accent"],
+  ["goal", "bg-goal"],
   ["danger", "bg-danger"],
   ["danger-soft", "bg-danger-soft"],
-  ["danger-fill", "bg-danger-fill"],
   ["late", "bg-late"],
   ["st-done", "bg-st-done"],
   ["st-done-bg", "bg-st-done-bg"],
@@ -41,7 +41,6 @@ const COLORS: [string, string][] = [
   ["st-closed", "bg-st-closed"],
   ["st-closed-bg", "bg-st-closed-bg"],
   ["st-closed-line", "bg-st-closed-line"],
-  ["notice-bg", "bg-notice-bg"],
 ];
 
 const SPHERES = [
@@ -81,8 +80,11 @@ const RADII: [string, string, string][] = [
   ["xs", "10", "rounded-xs"],
   ["sm", "14", "rounded-sm"],
   ["md", "18", "rounded-md"],
-  ["card", "24", "rounded-card"],
-  ["sheet", "28", "rounded-sheet"],
+  ["card", "18 / 10", "rounded-card"],
+  ["ctl", "14 / 10", "rounded-ctl"],
+  ["thumb", "12 / 8", "rounded-thumb"],
+  ["menu", "17 / 10", "rounded-menu"],
+  ["sheet", "26 / 16", "rounded-sheet"],
   ["pill", "999", "rounded-pill"],
 ];
 
@@ -100,8 +102,9 @@ const SPACES: [string, string, string][] = [
 ];
 
 const BUTTONS: [string, string, string][] = [
+  ["btn-s", "32", "size-btn-s"],
   ["btn-m", "40", "size-btn-m"],
-  ["btn-l", "48", "size-btn-l"],
+  ["btn-l", "44", "size-btn-l"],
   ["btn-xl", "60", "size-btn-xl"],
 ];
 

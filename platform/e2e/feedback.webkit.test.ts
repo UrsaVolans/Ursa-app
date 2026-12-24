@@ -64,11 +64,10 @@ test("Idea or bug tile in Menu opens sheet; inputs and toggle match prototype", 
       send: box(sheet.querySelector('[type="submit"]')),
     };
   });
-  // Refined Night Glass typography scale (18 px h2, 12 px small, 1 px field border)
-  expect(layout.sheet.top).toBeGreaterThan(350);
-  expect(layout.sheet.top).toBeLessThan(390);
-  expect(layout.sheet.height).toBeGreaterThan(455);
-  expect(layout.sheet.height).toBeLessThan(490);
+  // As tall as its content: header 52, control 38, fields 44, button 44
+  expect(layout.sheet.height).toBeGreaterThan(400);
+  expect(layout.sheet.height).toBeLessThan(435);
+  expect(Math.abs(layout.sheet.top + layout.sheet.height - 844)).toBeLessThan(1);
   expect(layout.segment.top).toBeLessThan(layout.titleLabel.top);
   expect(layout.titleLabel.top).toBeLessThan(layout.title.top);
   expect(layout.title.top).toBeLessThan(layout.textLabel.top);

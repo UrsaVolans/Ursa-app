@@ -105,7 +105,7 @@ export function SphereList({
                     <Icon name="moreThin" size={18} stroke={2} />
                   </button>
                 </MenuTrigger>
-                <MenuContent label="Sphere actions" size="s">
+                <MenuContent label="Sphere actions">
                   <MenuItem onSelect={() => onEdit(sp.id)}>
                     <Icon name="edit" size={18} stroke={1.9} />
                     <span>Edit sphere</span>

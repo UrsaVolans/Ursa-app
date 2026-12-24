@@ -1,47 +1,13 @@
-/* Micro-interactions for both Wave 1 themes (#534): sliding segmented thumb, spring switches,
-   check pop, toast lift, press feedback and the Living Glass glint on primary buttons.
+/* Micro-interactions for both Wave 1 themes: check pop, press feedback and the glint of primary
+   buttons. The movement of thumbs, switches, menus and the toast is with their look in parts.css.
    Only transform and opacity animate. Reduced motion makes every change instant. */
-
-/* ── Segmented control: thumb slides under the selected option ─────────── */
-[data-slot="seg-thumb"] {
-  position: absolute;
-  top: var(--sp-2);
-  bottom: var(--sp-2);
-  left: 0;
-  border-radius: var(--seg-thumb-r);
-  background: var(--seg-on);
-  box-shadow: var(--seg-sh);
-  transition:
-    transform 0.34s var(--spring),
-    width 0.34s var(--spring);
-  pointer-events: none;
-}
-/* Once the thumb is measured it carries the fill; the pressed button keeps only its ink */
-[data-slot="segmented"][data-thumb] > button[aria-pressed="true"] {
-  background: transparent;
-  box-shadow: none;
-}
-[data-slot="segmented"] > button {
-  transition: color 0.2s;
-}
-
-/* ── Switches: knob springs across ─────────────────────────────────────── */
-[data-slot="sw"] {
-  transition: background 0.24s var(--spring);
-}
-[data-slot="sw"]::after {
-  transition: transform 0.36s var(--spring-pop);
-}
-[data-slot="toggle"]:active [data-slot="sw"]::after {
-  scale: 1.08 1;
-}
 
 /* ── Task check: short pop on the mark just made (data-pop set by task-card) ───────────────────────── */
 [data-slot="ring"][data-pop] {
-  animation: check-pop 0.32s var(--spring-pop);
+  animation: check-pop 0.2s var(--spring-check);
 }
 [data-slot="ring"][data-pop] svg {
-  animation: check-draw 0.28s var(--spring) both;
+  animation: check-draw 0.15s var(--spring) both;
 }
 @keyframes check-pop {
   0% {
@@ -58,17 +24,10 @@
   }
 }
 
-/* ── Toast: lifts in on a spring, fades out quietly ────────────────────── */
-[data-slot="toast"] {
-  transition:
-    transform 0.36s var(--spring),
-    opacity 0.24s ease;
-}
-
 /* ── Press feedback for round, pill and full-width buttons ─────────────── */
 :is([data-slot="round"], [data-slot="pill"], [data-slot="button"], [data-slot="quick-launch"]) {
   transition:
-    scale 0.18s var(--spring),
+    scale 0.14s var(--press),
     background-color 0.2s,
     color 0.2s;
 }
@@ -81,47 +40,41 @@
   scale: var(--press-scale);
 }
 
-/* ── Living Glass: one glint sweeps the rim of a pressed primary button ── */
-[data-slot="button"][data-variant="primary"] {
-  position: relative;
-}
+/* ── Glint: one band of light crosses a pressed primary button ──────────── */
 [data-slot="button"][data-variant="primary"]::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  padding: 1px;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(100deg, transparent 35%, var(--white) 50%, transparent 65%) 100% 0 /
-    250% 100% no-repeat;
-  -webkit-mask: var(--frost-rim-mask);
-  -webkit-mask-composite: xor;
-  mask: var(--frost-rim-mask);
-  mask-composite: exclude;
+  background: var(--btn-glint);
 }
 [data-slot="button"][data-variant="primary"][data-glint]::after {
-  animation: button-glint 0.5s var(--ease) forwards;
+  animation: button-glint 0.42s var(--glide) forwards;
 }
 @keyframes button-glint {
   0% {
     opacity: 0;
-    background-position: 100% 0;
+    transform: translateX(-60%);
   }
   30% {
-    opacity: 0.9;
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    background-position: 0% 0;
+    transform: translateX(60%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-slot="seg-thumb"],
+  [data-slot="chip"],
+  [data-slot="stepper"] > button,
   [data-slot="sw"],
   [data-slot="sw"]::after,
   [data-slot="toast"],
+  [data-slot="toast"][data-on],
+  [data-slot="sheet"]::after,
   :is([data-slot="round"], [data-slot="pill"], [data-slot="button"], [data-slot="quick-launch"]) {
     transition: none;
   }
@@ -131,11 +84,13 @@
     animation: none;
   }
   :is(
-    [data-slot="round"],
-    [data-slot="pill"],
-    [data-slot="button"],
-    [data-slot="quick-launch"]
-  ):active {
+      [data-slot="round"],
+      [data-slot="pill"],
+      [data-slot="button"],
+      [data-slot="chip"],
+      [data-slot="quick-launch"]
+    ):active:not(:disabled),
+  [data-slot="stepper"] > button:active:not(:disabled) {
     scale: none;
   }
 }

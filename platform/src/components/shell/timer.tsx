@@ -283,7 +283,7 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
         data-state={running ? "running" : "paused"}
         aria-label={running ? `Pause timer: ${clock}` : `Resume timer: ${clock}`}
         className={className}
-        style={{ ["--tc" as string]: s.color || "var(--accent)" }}
+        style={{ ["--tc" as string]: s.color || "var(--goal)" }}
         onClick={(e) => {
           e.stopPropagation();
           void toggle(item);
@@ -385,12 +385,12 @@ export function TimerPill() {
       role="region"
       aria-label="Timer"
       className="glass-pop"
-      style={{ ["--tc" as string]: s.color || "var(--accent)" }}
+      style={{ ["--tc" as string]: s.color || "var(--goal)" }}
     >
       {multi ? (
         <Menu>
           <MenuTrigger asChild>{titleButton}</MenuTrigger>
-          <MenuContent label="Active timers" size="s" align="start">
+          <MenuContent label="Active timers" align="start">
             {timerPool.sessions.map((item) => {
               const k = timerKey(item);
               const itemLeft = leftMs(item, now);
