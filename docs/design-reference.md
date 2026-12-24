@@ -276,9 +276,6 @@ One approved layout per screen, drawn before the themes with side margins of 16�
 | All habits header | round buttons 44; title and the `Part of day / Spheres` switch in one 44 px line, switch text 13, thumb r 10 |
 | Habit in the list | 62 tall; icon tile 38, r 12, glyph 20; 12 to the text; name 15, plan 12; seven week dots 6, gap 3; chevron 20. A habit can be dragged to another part of the day. Editing opens straight from the row (owner, 23 Dec) |
 | Empty state | icon tile 72, r 22, glyph 34; title 22; text 15/20; button 44 tall; example chips 44 tall |
-| Habit page header | icon tile 46, r 14, glyph 24; title 27; caption 13 |
-| Year map | cells 5.3, gap 1.5; month initials 11 |
-| Month map | circles 30, week pitch 46, weekday 11, number 12; arrows 44 × 44 |
 | Habit form | tracking `Yes / no · Count · Time`, `At least / At most` for the last two; icon button 52, r 15; name field 52 tall, text 17, r 14; segmented control 50 tall; day circles 42 × 44; sphere chips 44 tall, gap 6; label 13 w600, 8 above its control; 20 between groups |
 
 **Project sheets, archive, year rollover**
@@ -425,3 +422,113 @@ No blur and no transparency in the Atlas panel. With Reduce Transparency the Fro
 ## Complete screens
 
 Screens measured element by element: every state, both themes, motion and behavior. New screens are added here one by one; when a screen gets its section, its rows in [Other screens and sheets](#other-screens-and-sheets) are removed.
+
+### Habit page
+
+Opened from a habit in `All habits`, on Today, or on a sphere. Shows how the habit is kept over the year and the month. No streaks, no percentages, no red.
+
+**Structure, top to bottom:** Back and `···` · icon, name, caption · year map (for looking only) · month calendar with arrows · one line about the current week.
+
+**Geometry.** Drawn with side margins of 16; the margin is 20 as on every screen, and the numbers below include it.
+
+| Element | Geometry |
+| --- | --- |
+| Back, `···` | 44 × 44 circles, y 6, at x 14 and x 332; chevron 20, three dots 20 wide |
+| Icon | tile 46 × 46, x 20, y 79, glyph 24, stroke 1.9; radius F 15 · A 7 (proposed: as other icon tiles) |
+| Name | x 78, y 76; 27/30, F Manrope w300 ls −0.4 · A Georgia w400 ls −0.5; two lines at most, then an ellipsis (proposed) |
+| Caption | x 78, y 111, 13/17.5; dot 7, then text 6 after it |
+| Panel | top 142, 14 below the caption; grows with a second line of the name or the caption (proposed). Content starts 24 below its top |
+| Year, "N of M days" | y 166, 13/17.5; year w600 on the left, count w400 on the right |
+| Year map | y 192, 350 × 45; one column per week, seven rows from Monday; 53 columns, gap 1.5, cell 5.1, r 1.5 |
+| Month initials | y 241, 11/15, at the column of the first day of the month |
+| Month, "N of M days" | block 44 tall at y 279; name 13 w600, count 13 w400, 2 between them |
+| Month arrows | 44 × 44 each, at x 294 and x 338; chevron 20 |
+| Weekday initials | y 327, 11/15, Monday first |
+| Days | circle 30 in a cell 46.6 × 40, column pitch 50.6, week pitch 46; first week at y 347; number 12, w500, on a reached goal w600 |
+| Today | ring 2 px, 2 px outside the circle |
+| Week line | 13/17.5, 10 below the last week |
+| Bottom bar | as on the main screens, `Menu` active (proposed: the layout was drawn without it) |
+
+On other widths the year cells and the day columns stretch; circles, text and gaps keep their size. Year cell: 3.8 at 320, 4.6 at 360, 5.4 at 402. The panel scrolls when the content is taller.
+
+**Labels**
+
+| Place | Text |
+| --- | --- |
+| Caption | sphere, days, then the goal or the part of day: `Health · Every day · 6 glasses`, `Health · Mon, Wed, Fri · 20 min`, `Health · Every day · At most 2 cups`. Several spheres are joined with a comma (proposed) |
+| Counts | `201 of 352 days`, `8 of 18 days` |
+| Week line | `This week 3 of 5 days so far`; only under the current month |
+| Day sheet | title `Tue 15 December`; below it `Changing a past day` or `Today` |
+| First day of a new habit | `Starts today` instead of the month count; no year count, no week line (proposed) |
+| Month before the plan began or without planned days | `No planned days` (proposed) |
+
+**What counts**
+
+- M is the number of planned days from the start of the habit up to today; days of the future are not included. Today joins N and M only when its goal is reached.
+- A yes/no day without a mark is neutral: it looks the same as `Not done`.
+- `At most`: a day within the limit is kept, a day above it looks like a day that is not done. A past day without a record counts as kept (proposed). Today stays open until the day ends (proposed).
+
+**States of a day**
+
+| State | Month | Year map |
+| --- | --- | --- |
+| Goal reached | full circle of the habit color, dark number | full color |
+| Part of the goal | neutral circle filled from below to the share of the goal at 50 % of the color | mix of the color and the neutral cell, always the same strength, 35 % of the color |
+| Nothing done | neutral circle | neutral cell |
+| Today | as above plus the ring | cell with a 1 px outline |
+| Future | empty circle with a 1 px line | nothing |
+| Not planned, or before the start | number without a circle, caption color, no tap (proposed) | neutral cell at 38 % (proposed) |
+| `At most`, today | filled from below by the used part of the limit (proposed) | neutral cell |
+
+**Colors.** Everything not listed follows [Colors](#colors) and the project screen in [Materials](#materials): header text, captions, panel, bottom bar, sheet, buttons.
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Header background | sky and window light of the project screen | night paper of the project screen, no engraving |
+| Habit color on this page | the stored color with 30 % white (proposed) | the stored color with 22 % `#faf0e0` (proposed) |
+| Year, month name | `#e2f2ff` | `#f2cd8c` |
+| Counts, caption, week line, arrows | `#dceaf7` | `#b0becb` |
+| Weekday and month initials | `#bcd0e4` | `#8b9cae` |
+| Neutral circle and cell | `rgba(232,246,255,.18)`, light line on top (proposed) | `#24384c`, pressed in (proposed) |
+| Future circle | 1 px `rgba(232,246,255,.30)` (proposed) | 1 px `#e6cb9948` (proposed) |
+| Ring of today | `#f7fbff` | `#f2cd8c` (proposed) |
+| Number on a full circle | `#223854` (proposed) | `#162235` (proposed) |
+| Round buttons | `rgba(238,248,255,.12)`, no frame | `#1c2e40`, frame `#e6cb9938` |
+| Icon tile | habit color at 24 % (proposed) | habit color at 16 % over `#1c2e40`, frame `#e6cb9938`, pressed in (proposed) |
+| Arrow that cannot be used | 28 % | 28 % |
+
+The softened color keeps the number readable: at least 4.9 : 1 on each of the ten habit colors. The stored colors alone go down to 3.1 : 1.
+
+**Taps**
+
+| Tap | Result |
+| --- | --- |
+| Past day or today | opens the day sheet |
+| Future day, day outside the plan, year map | nothing |
+| `‹` `›` | the previous or next month. The year map and its count follow the year of the month (proposed). `›` stops at the current month, `‹` at the month the habit began (proposed) |
+| `···` | menu: `Edit habit` (opens the habit form), `Archive` with `keeps history`, `Delete` (menu geometry as in the task sheet; order and look proposed) |
+| Back | the previous screen, at the same place |
+
+**Day sheet.** The common bottom sheet with a title.
+
+| Element | Geometry |
+| --- | --- |
+| Sheet | F 241, A 242 tall for a count; 218 for yes/no; handle, title 22/26 at 29 below its top, caption 13/17.5 |
+| Stepper (count, time) | two circles 48 × 48 with signs 20, 18 to the value; value and goal `4 / 6`, F Manrope 30 w300, A Baskerville 30; block centred, 14 below the caption |
+| Unit | 12, 2 below the stepper: `glasses`; for a limit `at most 2 cups` (proposed) |
+| `Done`, `Not done` (yes/no) | two buttons in a row, 171 × 44, gap 8, text 15; the chosen one is filled with the habit color, w600 |
+| `Done` that closes the sheet | primary button, full width, 44 tall, 16 below |
+
+- Every tap is saved at once and the page behind changes with it. `Done`, the backdrop and a pull down only close the sheet.
+- One tap on `−` or `+` changes a count by 1 and a time by 5 minutes (proposed); a value never goes below 0 and may exceed the goal. When the goal is reached the value takes the habit color.
+- A tap on the value opens the number keyboard for an exact amount (proposed).
+
+**Motion.** The layout has no motion of its own; the common rules of [Motion](#motion) apply to the sheet, presses and buttons. The rest is proposed.
+
+| Movement | Value |
+| --- | --- |
+| Another month | the new month appears in 220 ms, `cubic-bezier(.22, 1, .36, 1)`, with a 12 px shift from the side of the arrow; header, year map and weekday row stand still unless the year changes (proposed) |
+| Level in a day | 260 ms, same curve; reaching the goal changes the color in 180 ms (proposed) |
+| `···` menu | 180 ms, from 96 % of its size at the button; fades in 140 ms (proposed) |
+| Page itself | opens like every secondary screen; the year map and the calendar do not animate on opening (proposed) |
+| Reduce Motion | everything changes at once |
