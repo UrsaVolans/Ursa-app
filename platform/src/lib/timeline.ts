@@ -1,57 +1,53 @@
-// Timeline mode for Today: a compressed chronological story of a day.
+// Timeline on Today: the day as one thread. Today the past stands above "Now" at its own time and the
+// open tasks and habits below it, under their parts of the day; "Any time" ends the thread.
 import { clockTime, dayOf, timeOf, type Day, today } from "./dates";
 import { dayLogsOf, type DayLog } from "./day-logs";
+import { habitDone, habitMarkId, habitSlip, type HabitMarkRecord } from "./habits";
 import {
+  byOrder,
   cardDone,
+  isBoardHabit,
+  PART_KEYS,
+  partOf,
+  PARTS,
   tasksForDay,
   type BoardHabit,
   type BoardItem,
   type BoardProject,
   type BoardTask,
+  type PartKey,
 } from "./today-board";
-import { habitDone, habitMarkId, type HabitMarkRecord } from "./habits";
 
-export type TimelinePeriod = "morning" | "day" | "evening";
-type Anchor = {
-  kind: "anchor";
-  id: string;
-  period: TimelinePeriod;
-  label: "Morning" | "Day" | "Evening";
-};
-export type TimelineNode =
-  | Anchor
-  | { kind: "now"; id: "now"; timeLabel: string }
-  | { kind: "done-task"; id: string; task: BoardTask; timeLabel: string | null; sortMin: number }
-  | { kind: "note"; id: string; log: DayLog; timeLabel: string; sortMin: number }
-  | {
-      kind: "done-habit";
-      id: string;
-      habit: BoardHabit;
-      mark: HabitMarkRecord | undefined;
-      timeLabel: string | null;
-      sortMin: number;
-      completed: boolean;
-    }
-  | { kind: "open-task"; id: string; task: BoardTask; period: TimelinePeriod }
-  | { kind: "open-habit"; id: string; habit: BoardHabit; period: TimelinePeriod };
-export type TimelineData = {
-  nodes: TimelineNode[];
+export type TimelineRow =
+  | { kind: "label"; id: string; text: string }
+  | { kind: "now"; id: "now"; time: string }
+  | { kind: "note"; id: string; time: string; log: DayLog }
+  /** Completed task or habit; without a time when it was marked on another day */
+  | { kind: "done"; id: string; time: string | null; item: BoardItem }
+  | { kind: "open"; id: string; item: BoardItem };
+
+export type Timeline = {
+  /** Rows on the thread */
+  rows: TimelineRow[];
+  /** "Any time": stands below the thread */
   anytime: BoardItem[];
-  isToday: boolean;
-  isPast: boolean;
-  isFuture: boolean;
 };
+
+/** Minutes since the start of the day at 04:00. */
 export function ursaMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
   return ((h! - 4 + 24) % 24) * 60 + (m || 0);
 }
-export function periodOfMinutes(n: number): TimelinePeriod {
+
+/** Part of the day by the clock: Morning until 12:00, Day until 18:00, then Evening. */
+export function partOfMinutes(n: number): Exclude<PartKey, "any"> {
   return n < 480 ? "morning" : n < 840 ? "day" : "evening";
 }
-const labels = { morning: "Morning", day: "Day", evening: "Evening" } as const;
-const fallback = (part: string) =>
-  part === "morning" ? 300 : part === "day" ? 600 : part === "evening" ? 960 : 480;
-const timestamp = (v: Date | string | null | undefined, day: Day) => {
+
+/** Where a completed item without its own time stands, in minutes since 04:00. */
+const MIDDLE: Record<PartKey, number> = { morning: 300, day: 600, evening: 960, any: 480 };
+
+const stamp = (v: Date | string | null | undefined, day: Day): string | null => {
   if (!v) return null;
   try {
     return dayOf(v) === day ? clockTime(v instanceof Date ? v : Date.parse(v)) : null;
@@ -59,8 +55,7 @@ const timestamp = (v: Date | string | null | undefined, day: Day) => {
     return null;
   }
 };
-const orderItems = <T extends BoardItem>(a: T, b: T) =>
-  (a.order ?? Infinity) - (b.order ?? Infinity) || timeOf(a.createdAt) - timeOf(b.createdAt);
+
 export function buildTimeline(input: {
   day: Day;
   todayDay?: Day;
@@ -70,117 +65,77 @@ export function buildTimeline(input: {
   habitMarks: ReadonlyMap<string, HabitMarkRecord>;
   dayLogs: readonly DayLog[];
   projects: ReadonlyMap<string, BoardProject>;
-}): TimelineData {
-  const { day, habitMarks } = input,
-    todayDay = input.todayDay ?? today(input.nowMs ?? Date.now()),
-    isToday = day === todayDay,
-    isPast = day < todayDay,
-    isFuture = day > todayDay;
-  const nowLabel = clockTime(input.nowMs ?? Date.now()),
-    nowMin = isToday ? ursaMinutes(nowLabel) : null;
-  const tasks = tasksForDay(input.tasks, input.projects, day, todayDay),
-    habits = input.habits;
-  const story: Array<{
-    node: Extract<TimelineNode, { kind: "done-task" | "note" | "done-habit" }>;
-    tie: number;
-    period: TimelinePeriod;
-  }> = [];
-  const opens: Record<
-    TimelinePeriod,
-    Array<Extract<TimelineNode, { kind: "open-task" | "open-habit" }>>
-  > = { morning: [], day: [], evening: [] };
-  const anytime: BoardItem[] = [];
-  const pushOpen = (item: BoardItem) => {
-    const p = item.dayPart;
-    if (p === "morning" || p === "day" || p === "evening")
-      opens[p].push(
-        item.itemKind === "habit"
-          ? { kind: "open-habit", id: item.id, habit: item, period: p }
-          : { kind: "open-task", id: item.id, task: item, period: p },
-      );
-    else anytime.push(item);
+  /** Marked in this very view: these rows stay where they are */
+  kept?: ReadonlySet<string>;
+}): Timeline {
+  const { day, habitMarks, kept } = input;
+  const nowMs = input.nowMs ?? Date.now();
+  const todayDay = input.todayDay ?? today(nowMs);
+  const isToday = day === todayDay;
+  const nowTime = clockTime(nowMs);
+
+  const past: { row: TimelineRow; part: PartKey; min: number; tie: number }[] = [];
+  const open: BoardItem[] = [];
+
+  const addDone = (item: BoardItem, at: Date | string | null | undefined) => {
+    const time = stamp(at, day);
+    const min = time ? ursaMinutes(time) : MIDDLE[partOf(item)];
+    // A mark without a time never stands ahead of the present
+    const place = isToday ? Math.min(min, ursaMinutes(nowTime)) : min;
+    past.push({
+      row: { kind: "done", id: item.id, time, item },
+      part: partOfMinutes(place),
+      min: place,
+      tie: timeOf(at) || timeOf(item.createdAt),
+    });
   };
-  for (const t of tasks)
-    if (cardDone(t)) {
-      const stamp = timestamp(t.doneAt, day),
-        min = stamp ? ursaMinutes(stamp) : fallback(t.dayPart),
-        sortMin = isToday ? Math.min(min, nowMin!) : min;
-      story.push({
-        node: { kind: "done-task", id: t.id, task: t, timeLabel: stamp, sortMin },
-        tie: timeOf(t.doneAt) || timeOf(t.createdAt),
-        period: periodOfMinutes(sortMin),
-      });
-    } else pushOpen(t);
+
+  for (const t of tasksForDay(input.tasks, input.projects, day, todayDay)) {
+    if (cardDone(t) && !kept?.has(t.id)) addDone(t, t.doneAt);
+    else open.push(t);
+  }
+  for (const h of input.habits) {
+    const mark = habitMarks.get(habitMarkId(h.id, day));
+    // A limit is kept only when the day is over
+    const done =
+      h.dir === "quit"
+        ? day < todayDay && !habitSlip(habitMarks, h.id, day)
+        : habitDone({ id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal }, day, habitMarks);
+    if (done && !kept?.has(h.id)) addDone(h, mark?.updatedAt ?? mark?.createdAt);
+    else open.push(h);
+  }
   for (const log of dayLogsOf(input.dayLogs, day)) {
-    const sortMin = ursaMinutes(log.time);
-    story.push({
-      node: { kind: "note", id: log.id, log, timeLabel: log.time, sortMin },
+    const min = ursaMinutes(log.time);
+    past.push({
+      row: { kind: "note", id: log.id, time: log.time, log },
+      part: partOfMinutes(min),
+      min,
       tie: timeOf(log.createdAt),
-      period: periodOfMinutes(sortMin),
     });
   }
-  for (const h of habits) {
-    const done = habitDone(
-        { id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal },
-        day,
-        habitMarks,
-      ),
-      mark = habitMarks.get(habitMarkId(h.id, day));
-    const stamp = timestamp(mark?.updatedAt ?? mark?.createdAt, day);
-    if (done || (isPast && !!mark && (mark.value > 0 || mark.slip))) {
-      const min = stamp ? ursaMinutes(stamp) : fallback(h.dayPart),
-        sortMin = isToday ? Math.min(min, nowMin!) : min;
-      story.push({
-        node: {
-          kind: "done-habit",
-          id: h.id,
-          habit: h,
-          mark,
-          timeLabel: stamp,
-          sortMin,
-          completed: done,
-        },
-        tie: timeOf(mark?.updatedAt ?? mark?.createdAt) || timeOf(h.createdAt),
-        period: periodOfMinutes(sortMin),
-      });
-    } else pushOpen(h);
-  }
-  story.sort(
-    (a, b) =>
-      a.node.sortMin - b.node.sortMin || a.tie - b.tie || a.node.id.localeCompare(b.node.id),
-  );
-  anytime.sort(orderItems);
-  const nodes: TimelineNode[] = [],
-    anchored = new Set<TimelinePeriod>();
-  const anchor = (p: TimelinePeriod) => {
-    if (!anchored.has(p)) {
-      nodes.push({ kind: "anchor", id: p, period: p, label: labels[p] });
-      anchored.add(p);
-    }
+  past.sort((a, b) => a.min - b.min || a.tie - b.tie || a.row.id.localeCompare(b.row.id));
+  open.sort(byOrder("order"));
+
+  const rows: TimelineRow[] = [];
+  const section = (key: PartKey, list: TimelineRow[], where: string) => {
+    if (list.length)
+      rows.push({ kind: "label", id: `${where}-${key}`, text: PARTS[PART_KEYS.indexOf(key)]! });
+    rows.push(...list);
   };
-  for (const x of story) {
-    anchor(x.period);
-    nodes.push(x.node);
-  }
-  if (isToday) nodes.push({ kind: "now", id: "now", timeLabel: nowLabel });
-  const current = nowMin === null ? null : periodOfMinutes(nowMin);
-  for (const p of ["morning", "day", "evening"] as const) {
-    const list = opens[p];
-    if (!list.length) continue;
-    if (
-      !anchored.has(p) ||
-      (isToday &&
-        current !== null &&
-        ["morning", "day", "evening"].indexOf(p) > ["morning", "day", "evening"].indexOf(current))
-    )
-      anchor(p);
-    list.sort((a, b) =>
-      orderItems(
-        a.kind === "open-task" ? a.task : a.habit,
-        b.kind === "open-task" ? b.task : b.habit,
-      ),
-    );
-    nodes.push(...list);
-  }
-  return { nodes, anytime, isToday, isPast, isFuture };
+  const pastOf = (key: PartKey) => past.filter((x) => x.part === key).map((x) => x.row);
+  const openOf = (key: PartKey) =>
+    open
+      .filter((x) => partOf(x) === key)
+      .map((item): TimelineRow => ({ kind: "open", id: item.id, item }));
+  const parts = ["morning", "day", "evening"] as const;
+  if (isToday) {
+    for (const p of parts) section(p, pastOf(p), "past");
+    rows.push({ kind: "now", id: "now", time: nowTime });
+    for (const p of parts) section(p, openOf(p), "ahead");
+  } else for (const p of parts) section(p, [...pastOf(p), ...openOf(p)], "day");
+
+  return { rows, anytime: open.filter((x) => partOf(x) === "any") };
 }
+
+/** Whether the row is a habit that is marked with one tap. */
+export const isYesNo = (x: BoardItem): boolean => isBoardHabit(x) && x.habitKind === "yesno";

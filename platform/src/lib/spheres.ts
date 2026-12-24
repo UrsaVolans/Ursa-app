@@ -18,6 +18,9 @@ export const SPHERE_COLORS = [
 
 export type SphereColor = (typeof SPHERE_COLORS)[number];
 
+/** Color of a project that belongs to no sphere */
+export const FALLBACK_COLOR: SphereColor = SPHERE_COLORS[3];
+
 export const CLASSIC_SPHERES = [
   { title: "Family & friends", icon: "people", includes: "close ties, friends, staying in touch" },
   { title: "Partner", icon: "heart", includes: "relationship, time together" },

@@ -36,7 +36,6 @@ import {
   timerSegments,
   toggleInPool,
 } from "~/lib/timer";
-import { cn } from "~/lib/utils";
 
 // ── Shared state: parallel timer pool per browser, synced across tabs via storage ──
 
@@ -264,48 +263,34 @@ function notifyGoal(s: TimerState) {
 
 // ── Row button ──
 
-/** ▶ trigger on open tasks and timed habits; when active, a compact glowing badge whose tap pauses or resumes (#521, #603). */
-export function RowTimerButton({ item, className }: { item: TimerItem; className?: string }) {
+/** Whole minutes on the clock of a task or habit; null when it has no timer. */
+export function useTimedMinutes(kind: TimerItem["kind"], id: string): number | null {
+  const s = useTimerPool().sessions.find((x) => x.kind === kind && x.id === id);
+  const now = useNow(!!s && s.runningSince !== null);
+  return s ? Math.floor(elapsedMs(s, now) / 60_000) : null;
+}
+
+/** Triangle in the row of a task or a timed habit. With a timer it becomes a pill with the time
+    that has passed; a tap pauses and resumes it (#521, #603). */
+export function RowTimerButton({ item }: { item: TimerItem }) {
   const timerPool = useTimerPool();
   const { toggle } = useTimerControls();
   const key = timerKey(item);
-  const s = timerPool.sessions.find((x) => timerKey(x) === key) ?? null;
+  const s = timerPool.sessions.find((x) => timerKey(x) === key);
   const running = !!s && s.runningSince !== null;
   const now = useNow(running);
+  const clock = s ? clockText(elapsedMs(s, now)) : "";
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
-
-  if (s) {
-    const clock = clockText(s.kind === "habit" ? (leftMs(s, now) ?? 0) : elapsedMs(s, now));
-    return (
-      <button
-        type="button"
-        data-slot="row-timer"
-        data-state={running ? "running" : "paused"}
-        aria-label={running ? `Pause timer: ${clock}` : `Resume timer: ${clock}`}
-        className={className}
-        style={{ ["--tc" as string]: s.color || "var(--goal)" }}
-        onClick={(e) => {
-          e.stopPropagation();
-          void toggle(item);
-        }}
-        onPointerDown={stop}
-        onKeyDown={stop}
-      >
-        <span data-slot="row-timer-icon" aria-hidden="true">
-          <Icon name={running ? "pause" : "play"} size={14} stroke={2.4} />
-        </span>
-        <span data-slot="row-timer-clock">{clock}</span>
-      </button>
-    );
-  }
 
   return (
     <button
       type="button"
       data-slot="row-timer"
-      data-state="idle"
-      aria-label={`Timer: ${item.title || "Untitled"}`}
-      className={cn("glass", className)}
+      data-state={s ? (running ? "running" : "paused") : "idle"}
+      aria-label={
+        s ? `${running ? "Pause" : "Resume"} timer: ${clock}` : `Timer: ${item.title || "Untitled"}`
+      }
+      style={item.kind === "habit" ? { ["--tc" as string]: item.color } : undefined}
       onClick={(e) => {
         e.stopPropagation();
         void toggle(item);
@@ -313,7 +298,14 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
       onPointerDown={stop}
       onKeyDown={stop}
     >
-      <Icon name="play" size={16} stroke={2.2} />
+      {s ? (
+        <>
+          <Icon name={running ? "pause" : "play"} size={12} stroke={2.4} />
+          <span data-slot="row-timer-clock">{clock}</span>
+        </>
+      ) : (
+        <Icon name="play" size={20} stroke={1.55} />
+      )}
     </button>
   );
 }

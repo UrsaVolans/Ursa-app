@@ -277,11 +277,14 @@ export function Pulldown({
     const start = (e: TouchEvent) => {
       if (g) finish();
       const el = e.target instanceof Element ? e.target : null;
-      // The handle has its own pointer events
+      // The handle and the grip of a row have their own gestures
       if (e.touches.length !== 1 || !el || gripRef.current?.contains(el)) return;
+      if (el.closest('[data-slot="grip"]')) return;
+      // A block that scrolls inside the list goes to its own top first
+      const inner = el.closest("[data-inner-scroll]");
       const s = {
         open: at.current > 0,
-        atTop: scroll.scrollTop <= 0,
+        atTop: scroll.scrollTop <= 0 && !(inner && inner.scrollTop > 0),
         zone: !scroll.contains(el),
       };
       if (!s.open && !s.atTop && !s.zone) return;

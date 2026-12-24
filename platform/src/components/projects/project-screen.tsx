@@ -17,10 +17,10 @@ import {
   useProjectTaskDrag,
 } from "~/components/projects/use-project-task-drag";
 import { VisionText } from "~/components/projects/vision-text";
-import { HabitCard } from "~/components/today/habit-card";
+import { HabitDayRow } from "~/components/today/habit-day-row";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
-import { TaskCard } from "~/components/today/task-card";
+import { TaskRow } from "~/components/today/task-row";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { AddButton } from "~/components/ui/add-button";
 import { Button, Round } from "~/components/ui/button";
@@ -54,11 +54,9 @@ import {
   toggleProjectFocusPatch,
   toggleProjectStatus,
 } from "~/lib/projects";
-import { SPHERE_COLORS } from "~/lib/spheres";
-import { type BoardProject, type BoardSphere, type BoardTask, listCard } from "~/lib/today-board";
+import { FALLBACK_COLOR } from "~/lib/spheres";
+import { type BoardSphere, type BoardTask, listCard, rowCaption } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
-
-const FALLBACK_COLOR = SPHERE_COLORS[3]!;
 
 type ProjectStatus = keyof typeof PROJECT_STATUSES;
 type ProjectTab = "project" | "history" | "links";
@@ -254,6 +252,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
       dayPart: h.dayPart || "any",
       color: h.color,
+      icon: h.icon ?? null,
       order: h.order ?? null,
       orderS: h.orderS ?? null,
       orderP: h.orderP ?? null,
@@ -319,14 +318,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   const color = sp?.color || FALLBACK_COLOR;
   const usePastel = !hasCover || tone.failed;
   const bg = usePastel ? pastelGradient(color) : `url("${project.cover}")`;
-  const boardProject: BoardProject = {
-    id: project.id,
-    title: project.title,
-    status: project.status,
-    deletedAt: project.deletedAt,
-    icon: project.icon,
-    order: project.order,
-  };
   const doneMin = doneMinutes(
     buckets.done.map((t) => t.id),
     minutesByTask,
@@ -337,12 +328,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     setSheet({ mode: "edit", taskId: task.id, day: (task.date as Day | null) || now });
 
   const card = (task: BoardTask & { doneAt?: Date | string | null }, withDate: boolean) => (
-    <TaskCard
+    <TaskRow
       key={task.id}
       task={task}
       minutes={minutesByTask.get(task.id) ?? 0}
-      spheres={boardSpheres.filter((s) => task.sphereIds.includes(s.id))}
-      project={boardProject}
+      caption={{ ...rowCaption(task, "projects", boardSpheres, new Map()), part: "" }}
       dateLabel={withDate && task.date ? dayLabelShort(task.date as Day) : undefined}
       dragOpen={task.status === "open"}
       dragHasDate={!!task.date}
@@ -591,20 +581,16 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               {habitsOnToday.length ? (
                 <div data-slot="tasks" className="tasks">
                   {habitsOnToday.map((h) => (
-                    <HabitCard
+                    <HabitDayRow
                       key={h.id}
                       habit={h}
                       day={nowDay}
                       marks={habitMarksById}
-                      project={boardProject}
                       onOpen={() =>
                         void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })
                       }
-                      onTap={() => {
-                        const res = actions.tapHabit(h, habitMarksById);
-                        if (res.openMark) setHabitMark({ habit: h, day: nowDay });
-                      }}
-                      onMinus={(step) => actions.minusHabit(h, step, habitMarksById)}
+                      onTap={() => actions.tapHabit(h, habitMarksById)}
+                      onStep={(delta) => actions.stepHabit(h, delta, habitMarksById)}
                       onOpenMark={() => setHabitMark({ habit: h, day: nowDay })}
                     />
                   ))}

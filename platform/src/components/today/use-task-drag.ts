@@ -1,5 +1,5 @@
-// Long press / mouse drag: reorder tasks across blocks (startTaskDrag in prototype).
-// Grab starts on card ([data-slot=card]), never on a note — long press on a note selects text (#46).
+// Dragging a row to another part of the list: hold a row, or move the grip of Now / Later at once.
+// A hold on a control or on a note is not a drag: the note can be selected (#46).
 // Today list scrolls inside its own container ([data-slot="panel-scroll"], summary sheet stage 2):
 // near its edges it auto-scrolls while keeping the task under the finger. If the summary sheet
 // already claimed the gesture (touchmove defaultPrevented), long press does not activate.
@@ -9,6 +9,21 @@ import { edgeSpeed } from "~/lib/day-summary";
 const HOLD_MS = 420;
 const TOUCH_SLOP = 8;
 const MOUSE_SLOP = 6;
+/** The grip drags without waiting; less than this is still a tap */
+const GRIP_SLOP = 4;
+/** Parts of a row that keep a hold for themselves */
+export const NOT_A_HANDLE = [
+  "ring",
+  "habit-box",
+  "habit-step",
+  "habit-value",
+  "row-timer",
+  "now-btn",
+  "tnote",
+  "tnote-btn",
+]
+  .map((s) => `[data-slot="${s}"]`)
+  .join();
 /** Edge zone where list auto-scrolls and maximum scroll speed (px/s) */
 const EDGE_PX = 64;
 const EDGE_SPEED = 900;
@@ -63,6 +78,8 @@ export function useTaskDrag({
     let sx = 0;
     let sy = 0;
     let armed = false;
+    /** Row whose grip is held and has not moved yet */
+    let grip: HTMLElement | null = null;
     let suppressClick = false;
     let mousePointerId: number | null = null;
     let captureEl: HTMLElement | null = null;
@@ -138,9 +155,13 @@ export function useTaskDrag({
     const startDrag = (y: number, wrap: HTMLElement) => {
       const fromPart = wrap.closest<HTMLElement>('[data-slot="part"]');
       const scroller = wrap.closest<HTMLElement>('[data-slot="panel-scroll"]');
+      // Parts without rows appear now; the row itself stays under the finger
+      const top = wrap.getBoundingClientRect().top;
+      box.setAttribute("data-dragging", "");
+      const shift = wrap.getBoundingClientRect().top - top;
       drag = {
         wrap,
-        y0: y,
+        y0: y + shift,
         y,
         dy: 0,
         raf: 0,
@@ -161,7 +182,8 @@ export function useTaskDrag({
           /* ignore */
         }
       }
-      return true;
+      follow(drag);
+      paint();
     };
 
     const moveDrag = (y: number) => {
@@ -182,6 +204,7 @@ export function useTaskDrag({
       if (drag.auto) cancelAnimationFrame(drag.auto);
       const { wrap, target, index, others, from } = drag;
       drag = null;
+      box.removeAttribute("data-dragging");
       wrap.classList.remove("is-drag");
       wrap.style.transform = "";
       box.querySelectorAll('[data-slot="part"]').forEach((p) => p.classList.remove("is-dropon"));
@@ -193,28 +216,41 @@ export function useTaskDrag({
       onDropRef.current({ taskId, fromKey: from, toKey, orderedIds: ids });
     };
 
-    const arm = (x: number, y: number, wrap: HTMLElement, card: HTMLElement) => {
+    const lift = (wrap: HTMLElement) => {
+      startDrag(sy, wrap);
+      armed = true;
+      suppressClick = true;
+      try {
+        navigator.vibrate?.(12);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const arm = (x: number, y: number, hit: { wrap: HTMLElement; grip: boolean }) => {
       sx = x;
       sy = y;
       armed = false;
-      captureEl = card;
+      captureEl = hit.wrap;
       cancelTimer();
+      grip = hit.grip ? hit.wrap : null;
+      if (hit.grip) return;
       timer = window.setTimeout(() => {
         timer = 0;
-        if (startDrag(sy, wrap)) {
-          armed = true;
-          suppressClick = true;
-          try {
-            navigator.vibrate?.(12);
-          } catch {
-            /* ignore */
-          }
-        }
+        lift(hit.wrap);
       }, HOLD_MS);
+    };
+    /** The grip moved: the row goes with it at once. */
+    const pullGrip = (y: number) => {
+      if (!grip || armed || Math.abs(y - sy) < GRIP_SLOP) return;
+      const wrap = grip;
+      grip = null;
+      lift(wrap);
     };
 
     const fin = () => {
       cancelTimer();
+      grip = null;
       mousePointerId = null;
       captureEl = null;
       if (armed) {
@@ -226,29 +262,22 @@ export function useTaskDrag({
       }
     };
 
-    /** Task card only, not a note or completion ring. */
-    const wrapFromEvent = (
-      target: EventTarget | null,
-    ): { wrap: HTMLElement; card: HTMLElement } | null => {
-      const el = target as Element | null;
-      if (!el?.closest) return null;
-      if (el.closest('[data-slot="tnote"]')) return null;
-      if (el.closest('[data-slot="ring"]')) return null;
-      const card = el.closest<HTMLElement>('[data-slot="card"]');
-      if (!card || !box.contains(card)) return null;
-      const wrap = card.closest<HTMLElement>('[data-slot="twrap"]');
-      if (!wrap || !box.contains(wrap)) return null;
-      return { wrap, card };
+    /** The row under the pointer, unless the pointer is on one of its controls. */
+    const rowOf = (target: EventTarget | null): { wrap: HTMLElement; grip: boolean } | null => {
+      if (!(target instanceof Element)) return null;
+      const wrap = target.closest<HTMLElement>('[data-slot="twrap"]');
+      if (!wrap || !box.contains(wrap) || target.closest(NOT_A_HANDLE)) return null;
+      return { wrap, grip: !!target.closest('[data-slot="grip"]') };
     };
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
-      const hit = wrapFromEvent(e.target);
-      if (!hit) return;
-      arm(e.touches[0]!.clientX, e.touches[0]!.clientY, hit.wrap, hit.card);
+      const hit = rowOf(e.target);
+      if (hit) arm(e.touches[0]!.clientX, e.touches[0]!.clientY, hit);
     };
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0]!;
+      pullGrip(t.clientY);
       if (armed) {
         e.preventDefault();
         moveDrag(t.clientY);
@@ -266,13 +295,14 @@ export function useTaskDrag({
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
-      const hit = wrapFromEvent(e.target);
+      const hit = rowOf(e.target);
       if (!hit) return;
       mousePointerId = e.pointerId;
-      arm(e.clientX, e.clientY, hit.wrap, hit.card);
+      arm(e.clientX, e.clientY, hit);
     };
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      pullGrip(e.clientY);
       if (armed) {
         moveDrag(e.clientY);
         return;
@@ -294,7 +324,7 @@ export function useTaskDrag({
       e.preventDefault();
     };
     const onContextMenu = (e: Event) => {
-      if ((e.target as Element)?.closest?.('[data-slot="card"]')) e.preventDefault();
+      if (rowOf(e.target)) e.preventDefault();
     };
 
     box.addEventListener("touchstart", onTouchStart, { passive: true });

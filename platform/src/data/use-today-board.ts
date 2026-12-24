@@ -20,7 +20,16 @@ import { toast } from "~/components/ui/toast";
 import { type Day, today } from "~/lib/dates";
 import { reopenedSeries, seriesOver, toggleDay } from "~/lib/repeat";
 import { ORDER_KEY, type GroupMode } from "~/lib/group-mode";
-import { habitMarkId, habitOnDay, liveHabits, markPatch, type HabitMarkRecord } from "~/lib/habits";
+import {
+  addStep,
+  habitMarkId,
+  habitOnDay,
+  liveHabits,
+  markPatch,
+  type HabitMarkRecord,
+} from "~/lib/habits";
+import { mainSphere } from "~/lib/projects";
+import { FALLBACK_COLOR } from "~/lib/spheres";
 import {
   dropPatch,
   isBoardHabit,
@@ -165,6 +174,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
           deletedAt: p.deletedAt,
           icon: p.icon,
           order: p.order,
+          color: mainSphere(p, spheresQ.data ?? [])?.color ?? FALLBACK_COLOR,
         },
       ]),
     );
@@ -407,62 +417,38 @@ export function useTodayActions(day: Day) {
     return true;
   };
 
-  /** Quick tap on habit mark. `markDay` overrides target day (e.g. habit page month cell, 11.4). */
+  /** One tap on a yes/no habit. `markDay` is another day on the page of the habit (11.4). */
   const tapHabit = (
     habit: BoardHabit,
     marks: ReadonlyMap<string, HabitMarkRecord>,
     markDay: Day = day,
   ) => {
-    if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
-      return { openMark: false };
-    }
-    const h = {
-      id: habit.id,
-      kind: habit.habitKind,
-      dir: habit.dir,
-      goal: habit.goal,
-      step: habit.step,
-    };
-    if (habit.dir === "quit" && habit.habitKind === "yesno") {
-      const slip = !!marks.get(habitMarkId(habit.id, markDay))?.slip;
-      setMark(habit.id, markDay, { value: slip ? 0 : 1, slip: !slip });
-      return { openMark: false };
-    }
-    if (habit.habitKind === "yesno") {
-      const v = marks.get(habitMarkId(habit.id, markDay))?.value ?? 0;
-      setMark(habit.id, markDay, { value: v ? 0 : habit.goal || 1, slip: false });
-      return { openMark: false };
-    }
-    const step =
-      habit.step && habit.step > 0
-        ? habit.step
-        : habit.habitKind === "time"
-          ? 15
-          : habit.habitKind === "count"
-            ? 1
-            : 0;
-    if (!step) return { openMark: true };
-    const cur = marks.get(habitMarkId(habit.id, markDay))?.value ?? 0;
-    setMark(habit.id, markDay, markPatch(h, Math.max(0, Math.round((cur + step) * 1000) / 1000)));
-    return { openMark: false };
+    const mark = marks.get(habitMarkId(habit.id, markDay));
+    if (habit.dir === "quit") {
+      setMark(habit.id, markDay, { value: mark?.slip ? 0 : 1, slip: !mark?.slip });
+    } else setMark(habit.id, markDay, { value: mark?.value ? 0 : habit.goal || 1, slip: false });
   };
 
-  const minusHabit = (
+  /** "−" and "+" of a counted habit: always one unit, another amount is entered by hand. */
+  const stepHabit = (
     habit: BoardHabit,
-    step: number,
+    delta: 1 | -1,
     marks: ReadonlyMap<string, HabitMarkRecord>,
   ) => {
-    const cur = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
-    setMark(
-      habit.id,
-      day,
-      markPatch(
-        { dir: habit.dir, goal: habit.goal },
-        Math.max(0, Math.round((cur - step) * 1000) / 1000),
-      ),
-    );
+    const value = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
+    setMark(habit.id, day, markPatch(habit, addStep(value, delta)));
   };
 
-  return { toggleDone, adjustSpent, applyDrop, setMark, tapHabit, minusHabit, cloud };
+  /** Puts a task or a habit into "Now" of the day or takes it out. */
+  const setNow = (item: BoardItem, on: boolean) => {
+    if (!cloud.ok) {
+      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      return;
+    }
+    const patch = { id: item.id, nowDay: on ? (isBoardHabit(item) ? day : item.date) : null };
+    if (isBoardHabit(item)) habits.save(patch);
+    else tasks.save(patch);
+  };
+
+  return { toggleDone, adjustSpent, applyDrop, setMark, setNow, tapHabit, stepHabit, cloud };
 }

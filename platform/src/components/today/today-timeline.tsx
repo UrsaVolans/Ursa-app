@@ -1,35 +1,81 @@
-// Today — Timeline mode (#473): a chronological story of the day along a luminous rail.
-// Layout and styles: styles/timeline.css. Logic: lib/timeline.ts (buildTimeline).
-import { useEffect, useRef, useState } from "react";
-import { Icon } from "~/components/icons/icon";
-import { AddButton } from "~/components/ui/add-button";
-import { Round } from "~/components/ui/button";
-import { HabitCard } from "~/components/today/habit-card";
-import { TaskCard } from "~/components/today/task-card";
-import { useCollection } from "~/data/use-data";
-import { today, type Day } from "~/lib/dates";
-import { firstLine, hasMore } from "~/lib/day-logs";
-import { habitCount, type HabitMarkRecord } from "~/lib/habits";
+// Timeline of a day: one thread with what has happened above "Now" and what is open below it
+// (docs/design-reference.md, Today). The order of the rows is made in lib/timeline.ts.
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { type DayRowActions, EmptyDay } from "~/components/today/today-groups";
+import { Ring } from "~/components/today/task-row";
+import { showNow } from "~/components/today/use-list-place";
+import { WeekDots } from "~/components/today/week-dots";
+import { type Day, today } from "~/lib/dates";
+import type { DayLog } from "~/lib/day-logs";
+import { habitDone, type HabitMarkRecord, habitSlip } from "~/lib/habits";
+import { buildTimeline, isYesNo, type TimelineRow } from "~/lib/timeline";
 import {
-  isBoardHabit,
-  type BoardGroupAdd,
   type BoardHabit,
   type BoardItem,
   type BoardProject,
-  type BoardSphere,
   type BoardTask,
+  cardDone,
+  habitRecord,
+  isBoardHabit,
 } from "~/lib/today-board";
-import { buildTimeline, type TimelineNode } from "~/lib/timeline";
+import { cn } from "~/lib/utils";
 
-/** Four-point star; drawn with a unitless viewBox so CSS sizes it (no raw px in TSX). */
-function Star({ slot }: { slot: string }) {
-  return (
-    <span data-slot={slot} aria-hidden="true">
-      <svg viewBox="0 0 16 16" focusable="false">
-        <path d="M8 0 L9.4 6.6 L16 8 L9.4 9.4 L8 16 L6.6 9.4 L0 8 L6.6 6.6 Z" fill="currentColor" />
-      </svg>
-    </span>
-  );
+/** The time of day, moving on every minute while the day is today. */
+function useMinute(live: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live) return;
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 60_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [live]);
+  return now;
+}
+
+/** Where "Now" went when it is not in view: above the list or below it, under the bottom bar. */
+function useNowOut(nowRef: RefObject<HTMLElement | null>, live: boolean) {
+  const [out, setOut] = useState<null | "above" | "below">(null);
+  useEffect(() => {
+    const now = nowRef.current;
+    const scroll = now?.closest('[data-slot="panel-scroll"]');
+    if (!live || !now || !scroll) return;
+    let watch: IntersectionObserver | null = null;
+    const start = () => {
+      watch?.disconnect();
+      // A pulled panel hangs below the bar: only the part above the bar is in view
+      const dock = document.querySelector('[data-slot="navdock"]')?.getBoundingClientRect();
+      const under = dock ? Math.max(0, scroll.getBoundingClientRect().bottom - dock.top) : 0;
+      watch = new IntersectionObserver(
+        ([e]) => {
+          if (!e) return;
+          const top = e.rootBounds?.top ?? 0;
+          setOut(
+            e.intersectionRatio >= 0.95 ? null : e.boundingClientRect.top < top ? "above" : "below",
+          );
+        },
+        { root: scroll, rootMargin: `1px 0px ${1 - Math.round(under)}px`, threshold: [0, 0.95, 1] },
+      );
+      watch.observe(now);
+    };
+    start();
+    // The panel settled in its other place
+    const panel = scroll.closest("[data-main]");
+    const moved = new MutationObserver(start);
+    if (panel) moved.observe(panel, { attributeFilter: ["data-moving", "data-pulled"] });
+    return () => {
+      watch?.disconnect();
+      moved.disconnect();
+      setOut(null);
+    };
+  }, [nowRef, live]);
+  return out;
 }
 
 export function TodayTimeline({
@@ -38,79 +84,26 @@ export function TodayTimeline({
   habits,
   habitMarks,
   projects,
-  spheres,
-  minutesByTask,
-  onToggleDone,
-  onOpenTask,
-  onOpenHabit,
-  onHabitTap,
-  onHabitMinus,
-  onHabitMark,
-  onNewTask,
+  dayLogs,
   onOpenNote,
-  onNewNote,
-}: {
+  ...on
+}: DayRowActions & {
   day: Day;
   tasks: BoardTask[];
   habits: BoardHabit[];
   habitMarks: ReadonlyMap<string, HabitMarkRecord>;
   projects: Map<string, BoardProject>;
-  spheres: BoardSphere[];
-  minutesByTask: Map<string, number>;
-  onToggleDone: (task: BoardTask) => void;
-  onOpenTask: (task: BoardTask) => void;
-  onOpenHabit: (habit: BoardHabit) => void;
-  onHabitTap: (habit: BoardHabit) => void;
-  onHabitMinus: (habit: BoardHabit, step: number) => void;
-  onHabitMark: (habit: BoardHabit) => void;
-  onNewTask: (add: BoardGroupAdd) => void;
+  dayLogs: readonly DayLog[];
   onOpenNote: (id: string) => void;
-  onNewNote: () => void;
 }) {
-  const dayLogs = useCollection("dayLogs").data ?? [];
   const isToday = day === today();
+  const nowMs = useMinute(isToday);
   const nowRef = useRef<HTMLDivElement>(null);
-  const [nowOff, setNowOff] = useState<null | "above" | "below">(null);
+  const out = useNowOut(nowRef, isToday);
+  // A row that was marked here stays where it stood until the day is opened again
+  const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
 
-  // Live "now": refreshed every minute, only while the screen shows today.
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    if (!isToday) return;
-    // Refresh at once when switching back to today, so "Now" is not stale from an earlier visit.
-    // oxlint-disable-next-line react/set-state-in-effect -- intentional sync with the wall clock
-    setNowMs(Date.now());
-    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
-    return () => window.clearInterval(id);
-  }, [isToday]);
-
-  // Anchor to Now on entry (170 A) and track when the user scrolls away to show "↑/↓ Now".
-  useEffect(() => {
-    if (!isToday) {
-      // oxlint-disable-next-line react/set-state-in-effect -- clear pill when leaving today
-      setNowOff(null);
-      return;
-    }
-    const el = nowRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const root = el.closest('[data-slot="panel-scroll"]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          setNowOff(null);
-          return;
-        }
-        const rootTop = entry.rootBounds?.top ?? 0;
-        setNowOff(entry.boundingClientRect.top < rootTop ? "above" : "below");
-      },
-      { root: root ?? null, threshold: 0 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isToday, day]);
-
-  const timeline = buildTimeline({
+  const { rows, anytime } = buildTimeline({
     day,
     nowMs,
     tasks,
@@ -118,196 +111,123 @@ export function TodayTimeline({
     habitMarks,
     dayLogs,
     projects,
+    kept,
   });
 
-  const sphereOf = (id: string) => spheres.find((s) => s.id === id && !s.deletedAt && !s.archived);
-  const liveProject = (projectId: string | null) => {
-    const p = projectId ? projects.get(projectId) : undefined;
-    return p && !p.deletedAt ? p : undefined;
+  const mark = (item: BoardItem) => {
+    setKept((ids) => new Set(ids).add(item.id));
+    if (!isBoardHabit(item)) on.onToggleDone(item);
+    else if (isYesNo(item)) on.onHabitTap(item);
+    else on.onHabitMark(item);
+  };
+  const open = (item: BoardItem) =>
+    isBoardHabit(item) ? on.onOpenHabit(item) : on.onOpenTask(item);
+  const dots = (item: BoardItem) =>
+    isBoardHabit(item) ? <WeekDots habit={item} day={day} marks={habitMarks} /> : null;
+
+  const limit = (item: BoardItem) => isBoardHabit(item) && item.dir === "quit";
+  /** What a tap on the mark does, where it is not simply "done" */
+  const markLabel = (item: BoardItem) => {
+    if (!isBoardHabit(item)) return undefined;
+    if (!isYesNo(item)) return "Enter the amount";
+    if (!limit(item)) return undefined;
+    return habitSlip(habitMarks, item.id, day) ? "Clear slip" : "Mark slip";
   };
 
-  const renderItem = (item: BoardItem) => {
-    if (isBoardHabit(item)) {
-      return (
-        <HabitCard
-          key={item.id}
-          habit={item}
-          day={day}
-          marks={habitMarks}
-          project={liveProject(item.projectId)}
-          onOpen={() => onOpenHabit(item)}
-          onTap={() => onHabitTap(item)}
-          onMinus={(step) => onHabitMinus(item, step)}
-          onOpenMark={() => onHabitMark(item)}
-        />
-      );
-    }
+  const openRow = (item: BoardItem) => {
+    const done = isBoardHabit(item)
+      ? !limit(item) && habitDone(habitRecord(item), day, habitMarks)
+      : cardDone(item);
     return (
-      <TaskCard
-        key={item.id}
-        task={item}
-        minutes={minutesByTask.get(item.id) ?? 0}
-        spheres={item.sphereIds.map(sphereOf).filter((s): s is BoardSphere => !!s)}
-        project={liveProject(item.projectId)}
-        groupMode="timeline"
-        groupKey="timeline"
-        onToggleDone={() => onToggleDone(item)}
-        onOpen={() => onOpenTask(item)}
-      />
+      <div key={item.id} data-slot="tl-open" data-id={item.id} className={cn(done && "done")}>
+        <Ring done={done} label={markLabel(item)} onToggle={() => mark(item)} />
+        <button type="button" data-slot="tt" onClick={() => open(item)}>
+          {name(item)}
+        </button>
+        {dots(item)}
+      </div>
     );
   };
 
-  const addLabel = (title: string) => `Add to “${title}”`;
-  const contentNodes = timeline.nodes.filter((n) => n.kind !== "now");
-  const isEmpty = contentNodes.length === 0 && timeline.anytime.length === 0;
-
-  const renderNode = (node: TimelineNode) => {
-    switch (node.kind) {
-      case "anchor":
-        return (
-          <div key={`anchor-${node.id}`} data-slot="tl-anchor">
-            <Star slot="tl-star" />
-            <span data-slot="tl-anchor-label">{node.label}</span>
-            {/* "+" on an anchor adds to that part of the day */}
-            <Round
-              size="m"
-              data-slot="tl-anchor-new"
-              aria-label={addLabel(node.label)}
-              onClick={() => onNewTask({ part: node.period })}
-            >
-              <Icon name="plus" size={18} stroke={2} />
-            </Round>
-          </div>
-        );
-
-      case "now":
-        return (
-          <div key="now" ref={nowRef} data-slot="tl-now">
-            <Star slot="tl-now-star" />
-            <span data-slot="tl-now-label">{`Now · ${node.timeLabel}`}</span>
-            <span data-slot="tl-now-line" aria-hidden="true" />
-          </div>
-        );
-
-      case "done-task":
-        return (
-          <div key={`task-${node.id}`} data-slot="tl-row">
-            <div data-slot="tl-rail">
-              <span data-slot="tl-dot" aria-hidden="true" />
-            </div>
-            <div data-slot="tl-body">
-              {node.timeLabel ? <span data-slot="tl-time">{node.timeLabel}</span> : null}
-              <div data-slot="tl-card">{renderItem(node.task)}</div>
-            </div>
-          </div>
-        );
-
-      case "note":
-        return (
-          <div key={`note-${node.id}`} data-slot="tl-row">
-            <div data-slot="tl-rail">
-              <span data-slot="tl-dot" aria-hidden="true" />
-            </div>
-            <div data-slot="tl-body">
-              <button type="button" data-slot="tl-note" onClick={() => onOpenNote(node.log.id)}>
-                <span data-slot="tl-time">{node.timeLabel}</span>
-                <span data-slot="tl-note-text">
-                  {firstLine(node.log.text)}
-                  {hasMore(node.log.text) ? "…" : null}
-                </span>
-              </button>
-            </div>
-          </div>
-        );
-
-      case "done-habit": {
-        const h = node.habit;
-        const caption =
-          h.habitKind === "yesno"
-            ? "Done"
-            : habitCount(
-                { id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal, unit: h.unit },
-                day,
-                habitMarks,
-              );
-        return (
-          <div key={`habit-${node.id}`} data-slot="tl-row">
-            <div data-slot="tl-rail">
-              <span
-                data-slot="tl-habit-orb"
-                style={{ backgroundColor: h.color }}
-                aria-hidden="true"
-              />
-            </div>
-            <div data-slot="tl-body">
-              <button type="button" data-slot="tl-habit-done" onClick={() => onOpenHabit(h)}>
-                {node.timeLabel ? <span data-slot="tl-time">{node.timeLabel}</span> : null}
-                <span data-slot="tl-habit-title">{h.title}</span>
-                <span data-slot="tl-habit-meta">{caption}</span>
-              </button>
-            </div>
-          </div>
-        );
-      }
-
-      case "open-task":
-      case "open-habit":
-        return (
-          <div key={`open-${node.id}`} data-slot="tl-row">
-            <div data-slot="tl-rail">
-              <span data-slot="tl-dot" aria-hidden="true" />
-            </div>
-            <div data-slot="tl-body">
-              <div data-slot="tl-card">
-                {renderItem(node.kind === "open-task" ? node.task : node.habit)}
-              </div>
-            </div>
-          </div>
-        );
-    }
-  };
-
-  return (
-    <div data-slot="timeline">
-      {isEmpty ? (
-        <div data-slot="tl-empty">
-          <p className="m-0">Nothing on the timeline yet</p>
-          <AddButton onClick={() => onNewTask({ part: "any" })}>Add task</AddButton>
-          <AddButton onClick={onNewNote}>Add note</AddButton>
+  const row = (r: TimelineRow) => {
+    if (r.kind === "open") return openRow(r.item);
+    if (r.kind === "label")
+      return (
+        <h2 key={r.id} data-slot="tl-label">
+          {r.text}
+        </h2>
+      );
+    if (r.kind === "now")
+      return (
+        <div key="now" ref={nowRef} data-slot="tl-now">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 1.5Q12.9 11.1 22.5 12Q12.9 12.9 12 22.5Q11.1 12.9 1.5 12Q11.1 11.1 12 1.5Z" />
+          </svg>
+          <span>Now</span>
+          <time>{r.time}</time>
         </div>
-      ) : (
-        <div data-slot="tl-thread">{timeline.nodes.map(renderNode)}</div>
-      )}
-
-      {timeline.anytime.length > 0 ? (
-        <section data-slot="tl-any" aria-label="Anytime">
-          <div data-slot="tl-any-head">
-            <h2 data-slot="tl-any-title">
-              ANYTIME
-              <span data-slot="tl-any-count">{timeline.anytime.length}</span>
-            </h2>
-            <Round
-              size="m"
-              data-slot="tl-any-new"
-              aria-label={addLabel("Anytime")}
-              onClick={() => onNewTask({ part: "any" })}
-            >
-              <Icon name="plus" size={18} stroke={2} />
-            </Round>
-          </div>
-          <div data-slot="tl-any-list">{timeline.anytime.map(renderItem)}</div>
-        </section>
-      ) : null}
-      {isToday && nowOff ? (
+      );
+    if (r.kind === "note")
+      return (
+        <button key={r.id} type="button" data-slot="tl-note" onClick={() => onOpenNote(r.id)}>
+          <time>{r.time}</time>
+          <span>{r.log.text}</span>
+        </button>
+      );
+    return (
+      <div key={r.id} data-slot="tl-done" data-id={r.id}>
+        {r.time ? <time>{r.time}</time> : null}
         <button
           type="button"
-          data-slot="tl-now-pill"
-          aria-label="Return to Now"
-          onClick={() => nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          data-slot="tl-check"
+          aria-label={markLabel(r.item) ?? "Clear mark"}
+          onClick={() => mark(r.item)}
         >
-          {nowOff === "above" ? "↑ Now" : "↓ Now"}
+          ✓
         </button>
+        <button type="button" data-slot="tt" onClick={() => open(r.item)}>
+          {name(r.item)}
+        </button>
+        {dots(r.item)}
+      </div>
+    );
+  };
+
+  if (!anytime.length && !rows.some((r) => r.kind !== "now")) return <EmptyDay />;
+  const label = `${out === "above" ? "↑" : "↓"} Now · ${rows.find((r) => r.kind === "now")?.time}`;
+  const screen =
+    out && typeof document !== "undefined" && document.querySelector('[data-main="today"]');
+  return (
+    <div data-slot="timeline">
+      {rows.length ? (
+        <div data-slot="tl-thread" data-on={anytime.length ? "" : undefined}>
+          {rows.map(row)}
+        </div>
       ) : null}
+      {anytime.length ? (
+        <section data-slot="tl-any" aria-label="Any time">
+          <h2 data-slot="tl-label">Any time</h2>
+          {anytime.map(openRow)}
+        </section>
+      ) : null}
+      {screen
+        ? createPortal(
+            <button
+              type="button"
+              data-slot="tl-now-pill"
+              onClick={() => {
+                const scroll = nowRef.current?.closest<HTMLElement>('[data-slot="panel-scroll"]');
+                const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                if (scroll) showNow(scroll, still ? "instant" : "smooth");
+              }}
+            >
+              {label}
+            </button>,
+            screen,
+          )
+        : null}
     </div>
   );
 }
+
+const name = (item: BoardItem) => item.title.trim() || "Untitled";

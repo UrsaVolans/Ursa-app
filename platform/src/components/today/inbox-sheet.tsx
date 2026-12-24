@@ -1,7 +1,7 @@
 // "Входящие" (Inbox) sheet (#195). Based on #inbox and fillInbox in the prototype.
 import { useMemo, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { TaskCard } from "~/components/today/task-card";
+import { TaskRow } from "~/components/today/task-row";
 import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
 import {
@@ -24,7 +24,7 @@ import {
   readIbSort,
   type IbSort,
 } from "~/lib/inbox";
-import { type BoardTask, listCard } from "~/lib/today-board";
+import { type BoardTask, listCard, rowCaption } from "~/lib/today-board";
 
 function readSort(): IbSort {
   try {
@@ -154,23 +154,18 @@ export function InboxSheet({
                 {g.title}
               </p>
             ) : null}
-            <div className="flex flex-col gap-sp-4">
-              {g.items.map((task) => {
-                const spheres = board.spheres.filter((s) => task.sphereIds.includes(s.id));
-                const project = task.projectId ? board.projects.get(task.projectId) : undefined;
-                return (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    minutes={board.minutesByTask.get(task.id) ?? 0}
-                    spheres={spheres}
-                    project={project}
-                    dateLabel={task.date ? dayLabelShort(task.date as Day) : undefined}
-                    onToggleDone={() => actions.toggleDone(task)}
-                    onOpen={() => onOpenTask(task)}
-                  />
-                );
-              })}
+            <div>
+              {g.items.map((task) => (
+                <TaskRow
+                  key={task.id}
+                  task={task}
+                  minutes={board.minutesByTask.get(task.id) ?? 0}
+                  caption={rowCaption(task, "parts", board.spheres, board.projects)}
+                  dateLabel={task.date ? dayLabelShort(task.date as Day) : undefined}
+                  onToggleDone={() => actions.toggleDone(task)}
+                  onOpen={() => onOpenTask(task)}
+                />
+              ))}
             </div>
           </div>
         ))}
