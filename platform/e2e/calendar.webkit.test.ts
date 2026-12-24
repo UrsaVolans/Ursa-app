@@ -254,6 +254,15 @@ test("a day in the past with a done task keeps its dot and gives the range its f
     expect(await page.locator('[data-slot="cal-month"]').first().getAttribute("data-month")).toBe(
       monthOf(past),
     );
+    // The strip on Today follows the same rule
+    await calDay(past).tap();
+    const stripDay = page.locator(`[data-slot="days"] [data-d="${past}"].sel`);
+    await stripDay.waitFor();
+    expect(await stripDay.evaluate((el) => el.classList.contains("planned"))).toBe(true);
+    // The next test starts from the open calendar
+    await waitClosed();
+    await dateBtn().tap();
+    await waitOpened();
   } finally {
     await db`delete from ursa.tasks where id = 'cal-past-done'`;
     await db.end();

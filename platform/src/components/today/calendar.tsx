@@ -6,11 +6,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SecondarySky } from "~/components/shell/secondary-sky";
+import { usePlanDays } from "~/data/planned-days";
 import { useCollection } from "~/data/use-data";
 import { useDayPhotoMap } from "~/data/use-day-photos";
 import { type Month, calendarMonths, earliestDay, monthGrid } from "~/lib/calendar";
 import { type Day, monthOf } from "~/lib/dates";
-import { calendarPlanDays } from "~/lib/day-plan";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
 import { DayCircle } from "./day-circle";
 
@@ -105,7 +105,6 @@ function CalendarPanel({
   onDone: () => void;
 }) {
   const tasksQ = useCollection("tasks");
-  const projectsQ = useCollection("projects");
   const logsQ = useCollection("dayLogs");
   const diaryQ = useCollection("diary");
   const marksQ = useCollection("habitMarks");
@@ -124,10 +123,7 @@ function CalendarPanel({
     () => calendarMonths({ earliest, today, selected }),
     [earliest, today, selected],
   );
-  const planned = useMemo(
-    () => calendarPlanDays(tasksQ.data ?? [], projectsQ.data ?? [], today),
-    [tasksQ.data, projectsQ.data, today],
-  );
+  const planned = usePlanDays(today);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);

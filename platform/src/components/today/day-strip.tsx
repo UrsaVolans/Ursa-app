@@ -1,9 +1,8 @@
 // Today day strip (P5.3): whole weeks from Monday to Sunday, a swipe moves by a week, the selected day
 // keeps its place in the week. Edge load-more and centring are shared with the year strip
 // (use-strip-motion.ts, #330). Styles: main-screens.css.
-import { useQuery } from "@tanstack/react-query";
 import { type Ref, useState } from "react";
-import { plannedDaysQuery } from "~/data/planned-days";
+import { usePlanDays } from "~/data/planned-days";
 import { useDayPhotoMap, useDayPhotoSrc } from "~/data/use-day-photos";
 import { type Day, addDays, today as ursaToday, weekStart, weekday } from "~/lib/dates";
 import { WEEKDAYS_SHORT } from "~/lib/format";
@@ -49,8 +48,7 @@ export function DayStrip({
     setRange({ from: addDays(mon, -14), to: addDays(mon, 14) });
   }
 
-  const plannedQ = useQuery(plannedDaysQuery);
-  const planned = new Set(plannedQ.data ?? []);
+  const planned = usePlanDays(today);
   const photoMap = useDayPhotoMap();
 
   const { boxRef, selRef, onScroll } = useStripMotion({
@@ -87,7 +85,7 @@ export function DayStrip({
                 day={day}
                 today={today}
                 selected={isSel}
-                planned={planned.has(day)}
+                planned={day !== today && planned.has(day)}
                 photoId={photoId}
                 ref={isSel ? selRef : undefined}
                 onSelect={() => onSelect(day, { pop: true })}
@@ -113,7 +111,7 @@ function StripDay({
   day: Day;
   today: Day;
   selected: boolean;
-  /** Future day with open tasks: a dot under the circle (#67) */
+  /** The day has plans: a dot under the circle. Today never shows one here */
   planned: boolean;
   photoId: string | null;
   ref?: Ref<HTMLButtonElement>;
