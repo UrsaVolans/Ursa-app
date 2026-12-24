@@ -53,6 +53,11 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | The day sheet of a yes/no habit has two buttons only: a tap on `Done` or `Not done` saves and closes it, and a chosen `Not done` looks neutral |
 | 24 Dec | `At most` habits: a past day without a record counts as kept |
 | 24 Dec | The look of the habit page in both themes, with the values that the layout did not show |
+| 24 Dec | The photo of the day is 88 × 88 |
+| 24 Dec | In the day summary the line of facts stands under the energy, a stage reached that day has its own row, and a tap on the total shows the time by task |
+| 24 Dec | The look of the lists on Today and of the cards on Projects in both themes |
+| 24 Dec | A project with a photo opens with a large cover; a project without one has a plate with its icon, with several backgrounds for each theme given at random |
+| 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
 
@@ -344,7 +349,7 @@ Screens measured element by element. A section is complete when it answers all o
 
 ### Today
 
-One day: what is planned, what is done, and a summary behind the list. The header, the day strip, Timeline and the summary come from the theme mockups. The other four groupings come from the layouts; the theme mockups do not draw them, so their look is proposed.
+One day: what is planned, what is done, and a summary behind the list. The header, the day strip, Timeline and the summary come from the theme mockups. The other four groupings come from the layouts; the theme mockups do not draw them, so their look was drawn anew and accepted (owner, 24 Dec).
 
 **Structure, top to bottom:** title and Inbox, date · day strip · panel with the handle, the grouping row and the list · bottom bar. When the panel is pulled down, the day summary appears between the strip and the panel.
 
@@ -396,7 +401,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 - Past above `Now`: completed tasks at the time they were completed, notes at their time. Ahead: appointments at their time, then open tasks under `Day` and `Evening`; `Any time` stands below the thread.
 - Opens with `Now` and the next appointment in view. The pill appears when `Now` leaves the screen.
 
-**Rows of the other groupings** (proposed: sizes of the layout, type and colors of the theme)
+**Rows of the other groupings** (owner, 24 Dec: sizes of the layout, type and colors of the theme)
 
 | Element | Geometry |
 | --- | --- |
@@ -437,20 +442,20 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | --- | --- | --- |
 | Lies on | the landscape; shade on the left `rgba(28,46,72,.54)`, `.38` at 48 %, `.14` at 68 %, gone at 82 % | paper `#21384b`, `#172b3c` at 57 %, `#112332`; top line `#e1be795e` |
 | Caption `Day summary` | x 22, y 200, 10.5 w500 ls 1.8 caps, `#e0f0ff` | y 199, 11 ls 2 caps, `#e3cda9` |
-| Photo of the day | x 22, y 222, r 14, 12 to the text; drawn 64, larger by decision (owner, 23 Dec): 88 × 88 (proposed) | y 235, r 10; drawn 66, 88 × 88 (proposed) |
+| Photo of the day | x 22, y 222, r 14, 12 to the text; 88 × 88 (owner, 24 Dec); drawn 64 | y 235, r 10; 88 × 88 (owner, 24 Dec); drawn 66 |
 | Mood | x 122, 22/24 ls −0.2 | Georgia 22 |
 | Energy `7 / 10` | 13.5/18 `#dceaf7` | 14/19 `#d4dce0` |
-| Facts `4 tasks · 2 habits` (owner, 23 Dec) | third line, 3 below the energy, 13/18, caption color (proposed) | same (proposed) |
+| Facts `4 tasks · 2 habits` (owner, 23 Dec) | third line, 3 below the energy, 13/18, caption color (owner, 24 Dec) | same |
 | Waterline | y 329, between the photo and the total | — |
 | Total | y 332, 24 w300 ls −0.4; `tracked` 13 `#cce0f2` beside it | in the dial |
 | Time by sphere | bar of light, y 366, 230 × 4 | dial 134 × 134, x 239, y 201 |
 | Sphere rows | from y 378, 28 tall, x 22–252; dot 7, 8 to the name 14 `#eef5fc`, value 13.5 `#dce8f4` | from y 342, 31 tall, full width; star 11, 8 to the name 15, value 15 `#eef2f5` |
 | Rule between rows | `rgba(232,246,255,.24)`, `.06` at 82 %, then gone | `#ecd7b432` |
 | `N more spheres ⌄` | 13.5 `#d4e3f2`, dots 5.5, gap 3; sum 13 `#c6d8e8` | 14 `#dfd0b4`, stars 7, gap 3; sum `#cfd8e0` |
-| Stage reached that day | one more row: `Sleeves finished` and the project on the right (proposed) | same (proposed) |
+| Stage reached that day | one more row: `Sleeves finished` and the project on the right (owner, 24 Dec) | same |
 
 - Up to three spheres are listed. From four: the two largest and `N more spheres`; a tap unfolds all of them and shows `Show fewer ⌃`.
-- A tap on the total replaces the spheres with the tasks of the day and their time, in the same rows without dots; the last row reads `5 min in parallel` when timers overlapped (look proposed). Another tap returns the spheres.
+- A tap on the total replaces the spheres with the tasks of the day and their time, in the same rows without dots; the last row reads `5 min in parallel` when timers overlapped (owner, 24 Dec). Another tap returns the spheres.
 - The panel moves down by one row for every added row: F 28, A 31.
 
 **Empty summary**
@@ -506,6 +511,7 @@ The summary has no frame, no card and no blur of its own. Light, grain, glass, p
 | `−`, `+` | one unit; the value opens the exact amount |
 | `+ Now` / `In Now`, grip | adds to `Now` or takes out of it; the grip also drags |
 | Hold a row | drags it to another part, project or sphere |
+| `Today` in the bottom bar | from another day returns to today (owner, 24 Dec); the header has no button for it. The calendar has its own `Today` |
 
 **Motion.** Panel, caption, bear and presses follow [Motion](#motion). Only here:
 
@@ -517,14 +523,12 @@ The summary has no frame, no card and no blur of its own. Light, grain, glass, p
 
 **Phones.** General rules are in [Other phone sizes](#other-phone-sizes).
 
-| Width | Photo of the day |
+| Width | Photo of the day (owner, 24 Dec) |
 | --- | --- |
-| 376 and more | 88 (proposed) |
-| 346–375 | F 88 · A 78 (proposed); drawn 58 and 60 |
-| up to 345 | F 78 · A 60 (proposed); drawn 54 |
+| 376 and more | 88 |
+| 346–375 | F 88 · A 78; drawn 58 and 60 |
+| up to 345 | F 78 · A 60; drawn 54 |
 | low screen, below 712 px | F 46 · A 53, as drawn |
-
-Not found in the mockups: the way back to today from another day in the header. The calendar has a `Today` button. Proposed: a tap on `Today` in the bottom bar returns to today (proposed).
 
 ### Projects
 
@@ -544,11 +548,11 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | --- | --- |
 | Section heading | 11/16 w500 ls 1.6 caps, accent color at 92 %; the first at y 164. Count 12 at the right edge, caption color |
 | In focus | gallery at y 190; cards 328 × 174, gap 10, one card per swipe; the next one looks in from the right edge |
-| Cover of a focus card | 119 tall; body 55 (proposed split of the drawn 174) |
+| Cover of a focus card | 119 tall; body 55 (owner, 24 Dec) |
 | In progress | heading 16 below the gallery, cards 25 below the top of the heading; two columns, gap 10, card 170.5 × 160, cover 105 |
 | Card | r F 18 · A 10; body padding 8 / 10 / 9; title 15/19, F w500 ls −0.15 · A Georgia w400; caption 12/16, 3 below. Both are one line with an ellipsis |
 | Star | 22 × 22, 8 from the corner of the cover, `✦` 11, accent color on `rgba(16,30,52,.54)`; focus cards only |
-| Cover without a photo | plate F `rgba(238,248,255,.15)` · A `#162637`; icon 30, stroke 1.45, 92 %; F in the color of the project, A brass `#f2cd8c` |
+| Cover without a photo | a [plate](#plate-of-a-project-without-a-photo) |
 | Shelves | 14 below the cards, 42 tall each, 1 px rules; arrow 13 in a 12 wide column, gap 9, name 14, count 13 at the right edge |
 | Open shelf | content 21 from the left; row 49 tall: name 13.5/18, caption 12/16 1 below; `Restore` 12.5, padding 4 × 8, r 10, progress color |
 | Row (filter, future year) | 61 tall, padding 11, 1 px rule on top; icon tile 40 × 40, r F 15 · A 7, glyph 19; name 15 w500, 12 from the tile; caption 12.5/17, 2 below; note 12 at the right |
@@ -635,6 +639,34 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | `Awaiting attention` | filters the list; a second tap or `Show all` removes the filter |
 
 **Motion.** The panel follows [Motion](#motion). Shelf arrow turns by 90° in 160 ms. The gauge does not animate on its own. With Reduce Motion the panel settles at once.
+
+#### Plate of a project without a photo
+
+Takes the place of the photo everywhere: on a card and at the head of the project (owner, 24 Dec). The drawings, the place of the icon and the choice below are proposed.
+
+| Element | Geometry (proposed) |
+| --- | --- |
+| Size, radius, frame | those of the photo it replaces |
+| Icon | the icon of the project, stroke 1.45, F `#ffffff` · A `#f2cd8c`, shadow `0 1 5 rgba(14,28,50,.5)`; on a card 24 at 10 / 10, at the head 30 at 14 / 14 |
+| Darkening | at the head only: from 34 % of the height down to `rgba(16,30,52,.58)` |
+| Crop | drawn on a field 351 × 132; a card shows the right part of it |
+| Choice | one of the four of the theme, taken from the identity of the project: looks random, never changes, the same on every device |
+| Drawing | code, not pictures; it does not move |
+
+| Frosted Light (proposed) | Drawn as |
+| --- | --- |
+| Dawn over the lake | `#567aa1`, `#8fafc8`, dawn `#ecd0ba` at 60 %, water `#7f9dba` to `#4a6b90`; far shore `#38557b`; path of light under a warm pool at the right |
+| Umbels | `#7d9dbb` to `#3f5f86`, warm pool at the top right; four stems `#1d3454`, sharp in front and blurred by 0.9 and 2.6 behind |
+| Aurora | `#2b4366` to `#55789c`; two ribbons blurred by 9, `#9ceee2` at 62 % and `#c9b8f2` at 50 %; stars and three sparks |
+| Light on the water | `#86a5c0` to `#38567c`, warm pool at the top right; short strokes `#fff3e0`, longer and paler towards the viewer |
+
+| Celestial Atlas (proposed) | Drawn as |
+| --- | --- |
+| Paper of all four | `#1b3145`, `#1f364a` at 55 %, `#132335`; lines in brass `#b88950`, `#f7ddb0`, `#c0935a`, 0.6–1 px; stars `#ffe9bd` |
+| Astrolabe | rings around one centre at the lower right, a scale of 120 ticks, two hands, an ellipse |
+| Constellation | eight stars on a thin line over a faint grid |
+| Chart lines | seventeen waves that rise to a hill under one star and fade to the left |
+| Moon | a crescent with engraved shade, a dotted ring, a path with two stars |
 
 ### Spheres
 
@@ -739,7 +771,7 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 
 One project: what it is for, where it stands, what comes next. Contents, order and labels come from the layout, the look from the theme mockup, which draws the cover, the tabs, the cards and the controls.
 
-**Structure, top to bottom:** Back, focus star and `···` · cover or icon with the title · path of the stages · tabs with one action beside them · the content of the tab · bottom bar with `Projects` active.
+**Structure, top to bottom:** Back, focus star and `···` · cover with the title · path of the stages · tabs with one action beside them · the content of the tab · bottom bar with `Projects` active.
 
 The `Project` tab holds, in this order: vision, pinned note, next step, tasks, habits, two buttons. An ended project shows a quiet line with its status and `Resume` above the vision. `History` and `Links` are in [Other screens and sheets](#other-screens-and-sheets).
 
@@ -749,11 +781,9 @@ The `Project` tab holds, in this order: vision, pinned note, next step, tasks, h
 | --- | --- |
 | Header | 62 tall, the panel starts at y 62; `‹ Projects` 14 at x 14; star 18 and `···` in 44 × 44 areas at x 288 and x 332 |
 | Panel padding | 16 / 20 / 40 |
-| With a photo | cover 351 × 132 at y 78, r F 18 · A 10, the lower 70 % darkened; inset 14, title 24/26 on the left, `12 d left · 31 Dec` 12 on the right, attention color (cover: theme mockup) |
-| Without a photo | tile 68 × 68 at x 20, y 78, r F 14 · A 10, plate of a cover without a photo, icon 30; title 24/26 at x 102 and `Home · In progress` 13/17.5, 5 below (layout) |
-| Title | F Manrope w300 · A Georgia w400; on the cover white. On the cover one line, on the tile two lines, then an ellipsis (proposed) |
-
-The layout shows a photo of 68 px beside the title, the theme mockup a cover of 132 px. Proposed: a project with a photo gets the cover, a project without one gets the tile (proposed).
+| Cover | the photo, 351 × 132 at y 78, r F 18 · A 10, the lower 70 % darkened; inset 14, title 24/26 on the left, `12 d left · 31 Dec` 12 on the right, attention color (owner, 24 Dec) |
+| Without a photo | a [plate](#plate-of-a-project-without-a-photo) of the same size with the icon, same title and date (owner, 24 Dec) |
+| Title | F Manrope w300 · A Georgia w400; white; one line, then an ellipsis (proposed) |
 
 **Path of the stages**
 
@@ -793,7 +823,7 @@ The layout shows a photo of 68 px beside the title, the theme mockup a cover of 
 | No vision | `+ Add vision` 15 in caption color |
 | No next step | card with `Choose the next step` in caption color |
 | No pinned note, no tasks, no habits | the section is absent |
-| No deadline | the caption is only the sphere, on the cover nothing on the right |
+| No deadline | nothing on the right of the title |
 | Overdue | `Was due 3 Dec` in secondary text |
 | In focus | star filled with the accent color; otherwise outline |
 | Task done | as on [Today](#today); it moves to `History` (proposed) |
@@ -806,7 +836,7 @@ The layout shows a photo of 68 px beside the title, the theme mockup a cover of 
 | Back | the previous screen, at the same place |
 | Star | in or out of focus, with `Undo` |
 | `···` | `Project settings`, `Project status`, `Add to focus` or `Remove from focus` |
-| Cover or tile | the photo of the project; without one the project settings (proposed) |
+| Cover | opens the photo; a plate opens the project settings (proposed) |
 | Stage | its name, state and date under the path |
 | Tab | switches in place, each tab keeps its scroll position |
 | Vision, `+ Add vision` | edits the text in place |

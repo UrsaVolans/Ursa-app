@@ -51,7 +51,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 ### 3.1 Parts of the day and view modes
 
 - Default grouping: **Morning / Day / Evening / Any time** under plain headings. New tasks come from the common `+` of the bottom bar.
-- **Header:** a large light day title (Georgia in Celestial Atlas), the date line `Sat, 19 Dec ⌄` under it, which opens the month calendar, and Inbox on the right. On another day the title reads Yesterday, Tomorrow or the weekday, and a compact `↶` returns to today.
+- **Header:** a large light day title (Georgia in Celestial Atlas), the date line `Sat, 19 Dec ⌄` under it, which opens the month calendar, and Inbox on the right. On another day the title reads Yesterday, Tomorrow or the weekday, and a tap on `Today` in the bottom bar returns to today.
 - **Grouping row:** directly under the panel handle, five icons switch the mode in one tap; the current one shows its label. A compact filter icon on the right opens `All / Tasks / Habits / Notes` (hidden in Timeline, which always shows the complete day story). The handle is captioned `Day summary`, and `Back to timeline` or `Back to the day` while the summary is open.
 - **Five modes:**
   1. **Parts of the day** (default every morning)
@@ -95,7 +95,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 
 ### 3.3 Day strip and Calendar (`Week | Month`)
 
-- **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse; `↶` in the header returns to today.
+- **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse.
 - **Photo of the day & dots:** circles display the photo of the day (under a subtle dark veil) and a dot for future days with tasks/events. Any photo badge sits cleanly at the outer bottom-right corner without overlapping the day number. Mood is not drawn on strip circles ("too many dots").
 - **Calendar (`Week | Month`):** opens from the date line in the header (main screen slides right, calendar slides in). A quiet segmented switch at the top will toggle between:
   - **Month view (live):** vertical feed of Monday-first months sharing the same `DayCircle` component as the strip.
@@ -139,7 +139,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 ### 4.2 Project screen
 
 - Opens as a detail page with Back, a 1-tap Focus star toggle, and `…` (`Add/Remove from focus`, `Project status`, `Project settings`).
-- **Head:** the project photo as a cover with the title and the days left on it; without a photo an icon tile beside the title, sphere and status. The status is changed from `…`. Look and sizes: [Project screen](design-reference.md#project-screen).
+- **Head:** the project photo as a cover with the title and the days left on it; without a photo a plate with the project icon, on one of the backgrounds of the theme. The status is changed from `…`. Look and sizes: [Project screen](design-reference.md#project-screen).
 - **Shared Path:** directly below the head and above the tabs, the stages of the project as named marks on one line: reached, current, ahead. With more than five stages only the marks stay, with the name and the place of the current one under them; without stages the path is absent. A tap on a stage shows its name, state and date. Milestones ("Stages") are independent goal checkpoints (not tied to tasks — no sub-tasks) and are edited in a dedicated **Milestones** bottom sheet opened from `+ Add stages` or `Edit stages` (preserving scroll position; not duplicated inside Project settings).
 - **Three tabs (`Project | History | Links`):**
   - **Project:** calm ended-status strip with 1-tap `Resume` when inactive, Vision text (tap to edit; `+ Add vision` when empty), the **pinned note** when one is pinned (`Edit`, `Open in history ›`), **Next step** (single top slot filled by long-press drag or `"Make next step"` in `…`; empty hint `"Choose the next step"`), dated and someday tasks, active linked **Habits** with their seven days, and a two-button footer (`Edit stages` + `+ Add task`).
