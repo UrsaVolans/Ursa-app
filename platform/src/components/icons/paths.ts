@@ -97,8 +97,6 @@ export const UI_ICONS = {
   calendar: '<path d="M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5"/>',
   archive: '<path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/>',
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
-  upload:
-    '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   camera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   navToday:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/>',
@@ -137,14 +135,17 @@ export const UI_ICONS = {
   // Timeline (#473): a vertical thread with three entries
   modeTimeline: '<path d="M5 3v18M10 6h10M10 12h7M10 18h10"/>',
   statusActive:
-    '<circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>',
-  statusFrozen:
-    '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
-  statusDone: '<path d="m5 12 5 5 9-10"/>',
-  // "Закрыт" (Closed, #76): half-filled circle indicating work started but not completed.
+    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+  statusFrozen: '<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>',
+  statusDone: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+  // Half-filled ring: ended with the work started but not completed (#76)
   statusClosed:
-    '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
-  statusCancelled: '<circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  statusCancelled: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  photo:
+    '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 18 5-5 3 3 2.5-2.5L20 17"/>',
 } as const;
 
 /** Icons rendered with solid fill instead of stroke. */

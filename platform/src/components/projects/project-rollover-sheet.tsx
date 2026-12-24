@@ -1,19 +1,22 @@
-// "Continue into YYYY" year rollover chooser sheet (study 165 A, #599):
-// Nothing preselected; previous year's Focus leads, followed by other previous-year projects
-// and earlier skipped years. Continues projects into `year` without auto-starring Focus.
+// "Continue into YYYY": projects of earlier years to carry into a board. Nothing is preselected and
+// nothing gets a star. Target: docs/design-reference.md, "Boards of the years".
 import { useState } from "react";
-import { Icon, PickIcon } from "~/components/icons/icon";
+import { Icon } from "~/components/icons/icon";
 import { Button } from "~/components/ui/button";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
-import { useRecords } from "~/data/use-data";
+import { useCollection, useRecords } from "~/data/use-data";
+import { stagePath } from "~/lib/milestones";
 import {
   continueProjectIntoYearPatch,
   currentYear,
   mainSphere,
   projectAssignedYears,
+  projectInYear,
   rolloverCandidates,
+  rolloverCaption,
+  statusOf,
 } from "~/lib/projects";
 
 export function ProjectRolloverSheet({
@@ -30,121 +33,101 @@ export function ProjectRolloverSheet({
   spheres: Row<"spheres">[];
 }) {
   const { save } = useRecords("projects");
+  const milestones = useCollection("milestones").data ?? [];
   const cy = currentYear();
-  const [picked, setPicked] = useState<Set<string>>(() => new Set());
-  const groups = rolloverCandidates(projects, year, cy);
-  const total = groups.prevFocus.length + groups.prevOther.length + groups.earlier.length;
+  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
+  const { prevFocus, prevOther, earlier } = rolloverCandidates(projects, year, cy);
+  const earlierYears = [
+    ...new Set(
+      earlier.map((p) => Math.max(...projectAssignedYears(p, cy).filter((y) => y < year - 1))),
+    ),
+  ].sort((a, b) => b - a);
+  const groups = [
+    { label: `${year - 1} focus`, items: prevFocus },
+    { label: `Other ${year - 1} projects`, items: prevOther },
+    { label: `Earlier years · ${earlierYears.join(", ")}`, items: earlier },
+  ].filter((g) => g.items.length);
+  // Only what can still be chosen counts, whatever happened while the sheet was open
+  const chosen = projects.filter((p) => picked.has(p.id) && !projectInYear(p, year, cy));
+  const count = `${chosen.length} ${chosen.length === 1 ? "project" : "projects"}`;
 
-  const toggle = (id: string) => {
-    setPicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const close = (next: boolean) => {
+    if (!next) setPicked(new Set());
+    onOpenChange(next);
   };
 
+  const toggle = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
   const apply = () => {
-    const selected = projects.filter((p) => picked.has(p.id));
-    if (!selected.length) return;
-    const prevState = selected.map((p) => ({
+    if (!chosen.length) return;
+    const was = chosen.map((p) => ({
       id: p.id,
       years: p.years ?? null,
       focusYears: p.focusYears ?? null,
     }));
-    for (const p of selected) {
-      save({ id: p.id, ...continueProjectIntoYearPatch(p, year, cy) });
-    }
-    setPicked(new Set());
-    onOpenChange(false);
-    toast(
-      selected.length === 1
-        ? `Continued into ${year}`
-        : `Continued ${selected.length} projects into ${year}`,
-      {
-        action: {
-          label: "Undo",
-          run: () => {
-            for (const prev of prevState) {
-              save({ id: prev.id, years: prev.years, focusYears: prev.focusYears });
-            }
-          },
-        },
-      },
-    );
-  };
-
-  const renderGroup = (label: string, items: ProjectRow[]) => {
-    if (!items.length) return null;
-    return (
-      <div className="flex flex-col gap-sp-3">
-        <p className="m-0 text-tiny font-semibold tracking-[0.08em] uppercase text-ink3">{label}</p>
-        {items.map((p) => {
-          const on = picked.has(p.id);
-          const sp = mainSphere(p, spheres);
-          const yrs = projectAssignedYears(p, cy);
-          return (
-            <button
-              key={p.id}
-              type="button"
-              role="checkbox"
-              aria-checked={on}
-              data-slot="rollover-row"
-              onClick={() => toggle(p.id)}
-              className="flex items-center gap-sp-5 rounded-card border border-edge bg-card px-sp-6 py-sp-5 text-left"
-            >
-              <span
-                className="grid size-btn-s flex-none place-items-center rounded-pill border border-edge"
-                style={on ? { background: "var(--sel)", color: "var(--sel-ink)" } : undefined}
-                aria-hidden="true"
-              >
-                {on ? <Icon name="check" size={14} stroke={2.6} /> : null}
-              </span>
-              <PickIcon name={p.icon} size={18} />
-              <span className="min-w-0 flex-1">
-                <b className="block truncate text-body font-medium text-ink">
-                  {p.title.trim() || "Untitled"}
-                </b>
-                <small className="block truncate text-small text-ink3">
-                  {[sp?.title, yrs.join(" · ")].filter(Boolean).join(" · ")}
-                </small>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    );
+    for (const p of chosen) save({ id: p.id, ...continueProjectIntoYearPatch(p, year, cy) });
+    close(false);
+    toast(`Added ${count} to ${year}`, {
+      action: { label: "Undo", run: () => was.forEach((patch) => save(patch)) },
+    });
   };
 
   return (
     <Sheet
       open={open}
-      onOpenChange={(o) => {
-        if (!o) setPicked(new Set());
-        onOpenChange(o);
-      }}
+      onOpenChange={close}
       title={`Continue into ${year}`}
+      bodyClassName="roll-body"
+      foot={
+        <div data-slot="roll-foot">
+          <Button disabled={!chosen.length} onClick={apply}>
+            {chosen.length ? `Continue ${count} into ${year}` : "Select projects to continue"}
+          </Button>
+        </div>
+      }
     >
-      <div data-slot="rollover-sheet" className="flex flex-col gap-sp-6">
-        <p className="m-0 text-small leading-[1.5] text-ink2">
-          Choose projects to carry into {year}. Past years stay untouched, and Focus is chosen
-          separately on the {year} board.
-        </p>
-        {total === 0 ? (
-          <p className="m-0 text-small text-ink3">No earlier projects to continue.</p>
-        ) : (
-          <>
-            {renderGroup(`${year - 1} in focus`, groups.prevFocus)}
-            {renderGroup(`Other ${year - 1} projects`, groups.prevOther)}
-            {renderGroup("Earlier years", groups.earlier)}
-            <Button disabled={picked.size === 0} onClick={apply}>
-              {picked.size > 0
-                ? `Continue ${picked.size} into ${year}`
-                : `Choose projects for ${year}`}
-            </Button>
-          </>
-        )}
-      </div>
+      <p data-slot="roll-hint">
+        Nothing is chosen for you. Pick projects for {year}, then set the focus on the {year} board.
+      </p>
+      {groups.map(({ label, items }) => (
+        <div key={label} data-slot="roll-group" role="group" aria-label={label}>
+          <h4>{label}</h4>
+          {items.map((p) => {
+            const already = projectInYear(p, year, cy);
+            const on = !already && picked.has(p.id);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                disabled={already}
+                data-slot="roll-row"
+                onClick={() => toggle(p.id)}
+              >
+                <i aria-hidden="true">{on ? <Icon name="check" size={12} stroke={2.6} /> : null}</i>
+                <span>
+                  <b>{p.title.trim() || "Untitled"}</b>
+                  <small>
+                    {already
+                      ? `Already in ${year}`
+                      : rolloverCaption({
+                          status: statusOf(p),
+                          sphereTitle: mainSphere(p, spheres)?.title,
+                          path: stagePath(p, milestones),
+                        })}
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </Sheet>
   );
 }

@@ -1,47 +1,41 @@
-// Sheet "Project status" and the change of a status with "Undo".
+// Sheet "Project status": a tap saves and closes. Also the change of a status with "Undo", shared by
+// the project screen and the shelves. Target: docs/design-reference.md, "Project status".
 import { Icon } from "~/components/icons/icon";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
-import type { ProjectRow } from "~/data/collections";
+import type { ProjectRow, ProjectStatus } from "~/data/collections";
 import { requestAutoshiftAgain } from "~/data/use-autoshift";
 import { useCloud, useRecords } from "~/data/use-data";
-import { PROJECT_STATUSES, closedAtForStatus, statusOf, toggleProjectStatus } from "~/lib/projects";
+import { PROJECT_STATUSES, closedAtForStatus, projectScreenYear, statusOf } from "~/lib/projects";
 
-type ProjectStatus = keyof typeof PROJECT_STATUSES;
-
-const STATUS_OPTIONS: { key: ProjectStatus; desc: string }[] = [
-  { key: "active", desc: "Active work on this year's board" },
-  { key: "done", desc: "Finished and kept on the Completed shelf" },
-  { key: "frozen", desc: "Paused for now — easy to resume anytime" },
-  { key: "closed", desc: "Wrapped up without finishing — no failure" },
-  { key: "cancelled", desc: "Decided not to pursue" },
+const OPTIONS: { key: ProjectStatus; text: (year: number) => string }[] = [
+  { key: "active", text: (year) => `Active project on your ${year} list` },
+  { key: "frozen", text: () => "Paused for now, easy to resume later" },
+  { key: "done", text: (year) => `Finished, stays in your ${year} record` },
+  { key: "closed", text: () => "Ended unfinished, without calling it failed" },
+  { key: "cancelled", text: () => "Dropped, history and notes stay in the archive" },
 ];
 
-export function useProjectStatus(project: ProjectRow | undefined) {
+export function useProjectStatus() {
   const projects = useRecords("projects");
   const cloud = useCloud(["projects"]);
   /** true: done, or nothing to change */
-  return (pressed: ProjectStatus): boolean => {
-    if (!project || !cloud.ok) {
-      if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+  return (project: ProjectRow, next: ProjectStatus): boolean => {
+    if (!cloud.ok) {
+      toast(`Cloud offline (${cloud.reason}) — nothing saved`);
       return false;
     }
-    const prevStatus = statusOf(project);
-    const prevClosedAt = project.closedAt ?? null;
-    const next = pressed === "active" ? "active" : toggleProjectStatus(prevStatus, pressed);
-    if (next === prevStatus) return true;
-    projects.save({
-      id: project.id,
-      status: next,
-      closedAt: closedAtForStatus(next, project),
-    });
+    const was = { status: statusOf(project), closedAt: project.closedAt ?? null };
+    if (next === was.status) return true;
+    projects.save({ id: project.id, status: next, closedAt: closedAtForStatus(next, project) });
     if (next === "active") requestAutoshiftAgain();
-    toast(`Status: ${PROJECT_STATUSES[next].t}`, {
+    const word = PROJECT_STATUSES[next].t.toLowerCase();
+    toast(`${project.title.trim() || "Project"}: Marked ${word}`, {
       action: {
         label: "Undo",
         run: () => {
-          projects.save({ id: project.id, status: prevStatus, closedAt: prevClosedAt });
-          if (prevStatus === "active") requestAutoshiftAgain();
+          projects.save({ id: project.id, ...was });
+          if (was.status === "active") requestAutoshiftAgain();
         },
       },
     });
@@ -58,38 +52,34 @@ export function ProjectStatusSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const setStatus = useProjectStatus(project);
-  const cur = statusOf(project);
+  const setStatus = useProjectStatus();
+  const current = statusOf(project);
+  const year = projectScreenYear(project);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Project status">
-      <div data-slot="pstatus-list">
-        {STATUS_OPTIONS.map(({ key, desc }) => {
-          const meta = PROJECT_STATUSES[key];
-          const active = cur === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              data-slot="pstatus-opt"
-              data-pjbtn={key}
-              className={`st-${key}`}
-              aria-pressed={active}
-              onClick={() => {
-                if (setStatus(key)) onOpenChange(false);
-              }}
-            >
-              <span data-slot="pstatus-ic" aria-hidden="true">
-                <Icon name={meta.icon} size={18} stroke={2} />
-              </span>
-              <span data-slot="pstatus-body">
-                <b>{meta.t}</b>
-                <small>{desc}</small>
-              </span>
-              {active ? <Icon name="check" size={18} stroke={2.4} /> : null}
-            </button>
-          );
-        })}
+    <Sheet open={open} onOpenChange={onOpenChange} title={project.title.trim() || "Untitled"}>
+      <p data-slot="pst-hint">
+        History, notes and tasks are always kept. Ending a project hides its deadline.
+      </p>
+      <div data-slot="pst-list">
+        {OPTIONS.map(({ key, text }) => (
+          <button
+            key={key}
+            type="button"
+            data-status={key}
+            aria-pressed={current === key}
+            onClick={() => {
+              if (setStatus(project, key)) onOpenChange(false);
+            }}
+          >
+            <Icon name={PROJECT_STATUSES[key].icon} size={19} stroke={1.9} />
+            <span>
+              <b>{PROJECT_STATUSES[key].t}</b>
+              <small>{text(year)}</small>
+            </span>
+            {current === key ? <Icon name="check" size={17} stroke={2.2} data-tick="" /> : null}
+          </button>
+        ))}
       </div>
     </Sheet>
   );

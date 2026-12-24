@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
-import { MilestoneSheet } from "~/components/projects/milestone-editor";
 import { PhotoViewer } from "~/components/projects/note-photo";
 import { useProjectActions } from "~/components/projects/project-actions";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
@@ -17,6 +16,7 @@ import {
 } from "~/components/projects/project-links-tab";
 import { type NoteSheetTarget, ProjectNoteSheet } from "~/components/projects/project-note-sheet";
 import { ProjectStatusSheet, useProjectStatus } from "~/components/projects/project-status-sheet";
+import { StagesSheet } from "~/components/projects/stages-sheet";
 import { ProjectTab } from "~/components/projects/project-tab";
 import { type ProjectTabName, useKeptPlaces } from "~/components/projects/use-kept-places";
 import { useProjectTaskDrag } from "~/components/projects/use-project-task-drag";
@@ -102,7 +102,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
   const projects = useRecords("projects");
   const cloud = useCloud(["projects", "tasks", "habits", "habitMarks", "spheres", "milestones"]);
   const { toggleFocus, removeFromYear } = useProjectActions();
-  const setStatus = useProjectStatus(project);
+  const setStatus = useProjectStatus();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const places = useKeptPlaces(scrollRef, !notes.isPending);
@@ -323,7 +323,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
               next={ended ? null : list.next}
               tasks={list.rows}
               hasStages={path.length > 0}
-              onRestore={() => setStatus("active")}
+              onRestore={() => setStatus(project, "active")}
               onVision={(vision) => {
                 if (online()) projects.save({ id: projectId, vision });
               }}
@@ -351,7 +351,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
       </div>
 
       <ProjectStatusSheet project={project} open={statusOpen} onOpenChange={setStatusOpen} />
-      <MilestoneSheet open={stagesOpen} onOpenChange={setStagesOpen} projectId={projectId} />
+      <StagesSheet open={stagesOpen} onOpenChange={setStagesOpen} project={project} />
       <ProjectEdit
         target={edit}
         onOpenChange={(o) => !o && setEdit(null)}

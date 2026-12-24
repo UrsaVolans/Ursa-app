@@ -52,7 +52,7 @@ async function pickStatus(key: "active" | "done" | "frozen") {
   await menu(screen.projectStatus);
   const sheet = page.locator('[data-slot="sheet"][data-state="open"]');
   await sheet.waitFor();
-  await sheet.locator(`[data-pjbtn="${key}"]`).click();
+  await sheet.locator(`[data-status="${key}"]`).click();
   // Gone, not only closed: until then the page behind it is hidden from role locators
   await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 }

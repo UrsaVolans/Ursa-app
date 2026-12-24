@@ -180,8 +180,8 @@ export type RolloverGroup<T> = {
 };
 
 /**
- * Projects eligible to continue into `targetYear` (study 165 A): active or frozen projects
- * present in an earlier year and not yet in `targetYear`. Previous year's Focus leads.
+ * Projects of earlier years that are in progress or frozen, for the chooser of `targetYear`. Those
+ * already on that board stay listed (`projectInYear` tells). Previous year's Focus leads.
  */
 export function rolloverCandidates<
   T extends {
@@ -204,7 +204,6 @@ export function rolloverCandidates<
     const st = statusOf(p);
     if (st !== "active" && st !== "frozen") continue;
     const ys = projectAssignedYears(p, cy);
-    if (ys.includes(targetYear)) continue;
     if (ys.includes(prevYear)) {
       if (projectInFocus(p, prevYear, cy)) prevFocus.push(p);
       else prevOther.push(p);
@@ -213,6 +212,36 @@ export function rolloverCandidates<
     }
   }
   return { prevFocus, prevOther, earlier };
+}
+
+/** Whether anything in the chooser of `year` can still be picked. */
+export function canContinue<T extends Parameters<typeof projectInYear>[0]>(
+  groups: RolloverGroup<T>,
+  year: number,
+  cy = currentYear(),
+): boolean {
+  return [...groups.prevFocus, ...groups.prevOther, ...groups.earlier].some(
+    (p) => !projectInYear(p, year, cy),
+  );
+}
+
+/** "Creativity · Sleeves · 2 of 4", "Health · In progress", "Creativity · Frozen". */
+export function rolloverCaption(o: {
+  status: ProjectStatus;
+  sphereTitle?: string | null;
+  path: readonly { title: string; state: "reached" | "current" | "ahead" }[];
+}): string {
+  const current = o.path.find((s) => s.state === "current")?.title;
+  const count = o.path.length
+    ? `${o.path.filter((s) => s.state === "reached").length} of ${o.path.length}`
+    : "";
+  const rest =
+    o.status === "frozen"
+      ? [PROJECT_STATUSES.frozen.t]
+      : count
+        ? [current, count]
+        : [PROJECT_STATUSES[o.status].t];
+  return [o.sphereTitle, ...rest].filter(Boolean).join(" · ");
 }
 
 export function currentYear(now: Date | number = Date.now()): number {
@@ -522,14 +551,6 @@ export function projectTaskBuckets<T extends ProjectTaskLike>(
     .slice()
     .sort((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt));
   return { next, dated, someday, done };
-}
-
-/** Tapping the active status button reverts status to open ("В процессе"). */
-export function toggleProjectStatus(
-  current: ProjectStatus,
-  pressed: "done" | "frozen" | "closed" | "cancelled",
-): ProjectStatus {
-  return current === pressed ? "active" : pressed;
 }
 
 /** closedAt: the day a project was ended or frozen, cleared when it is active again. Switching among

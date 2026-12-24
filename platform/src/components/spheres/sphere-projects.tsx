@@ -73,7 +73,6 @@ export function SphereProjects({
         projects={all}
         spheres={spheres}
         defaultYear={year}
-        onSavedYear={(y) => selectYear(y)}
         defaultSphereIds={[sphereId]}
       />
     </div>

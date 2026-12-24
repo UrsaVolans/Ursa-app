@@ -12,6 +12,7 @@ export function MonthPicker({
   start,
   onPick,
   onRows,
+  max,
 }: {
   value: Day | null;
   /** Its month is shown first */
@@ -19,6 +20,8 @@ export function MonthPicker({
   onPick: (day: Day) => void;
   /** Weeks in the shown month: the sheet grows with them */
   onRows: (rows: number) => void;
+  /** Later days cannot be chosen */
+  max?: Day;
 }) {
   const [month, setMonth] = useState<Month>(() => monthOf(value ?? start));
   const { lead, days } = monthGrid(month);
@@ -54,6 +57,7 @@ export function MonthPicker({
             data-day={d}
             aria-label={dayLabelLong(d)}
             aria-pressed={d === value}
+            disabled={max !== undefined && d > max}
             style={i === 0 ? { gridColumnStart: lead + 1 } : undefined}
             onClick={() => onPick(d)}
           >

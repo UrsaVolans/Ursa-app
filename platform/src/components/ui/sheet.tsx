@@ -50,26 +50,33 @@ export function Sheet({
       onPointerDownOutside={onPointerDownOutside}
       split
     >
-      <div
-        data-grab
-        data-slot="sheet-head"
-        className="flex h-btn-l flex-none items-center gap-sp-5 px-sp-8"
-      >
-        <Dialog.Title asChild>
-          <h3 data-slot="sheet-title" className="m-0 flex-1 truncate text-sheet">
-            {title}
-          </h3>
-        </Dialog.Title>
-        {actions}
-        <Dialog.Close asChild>
-          <Round size="s" aria-label="Close">
-            <Icon name="close" size={16} stroke={2} />
-          </Round>
-        </Dialog.Close>
-      </div>
+      <SheetHead title={title} actions={actions} />
       <SheetBody className={bodyClassName}>{children}</SheetBody>
       {foot}
     </SheetFrame>
+  );
+}
+
+/** Title of a sheet that is not a form, with the close button at the right edge. */
+export function SheetHead({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
+  return (
+    <div
+      data-grab
+      data-slot="sheet-head"
+      className="flex h-btn-l flex-none items-center gap-sp-5 px-sp-8"
+    >
+      <Dialog.Title asChild>
+        <h3 data-slot="sheet-title" className="m-0 flex-1 truncate text-sheet">
+          {title}
+        </h3>
+      </Dialog.Title>
+      {actions}
+      <Dialog.Close asChild>
+        <Round size="s" aria-label="Close">
+          <Icon name="close" size={16} stroke={2} />
+        </Round>
+      </Dialog.Close>
+    </div>
   );
 }
 

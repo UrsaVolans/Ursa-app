@@ -13,6 +13,7 @@ import {
   moveProjectYearPatch,
   projectCaption,
   projectDeadlineText,
+  rolloverCaption,
   projectInFocus,
   projectLatestYear,
   projectRowSub,
@@ -27,7 +28,6 @@ import {
   removeFromYearPatch,
   reorderWithin,
   shelfCaption,
-  toggleProjectStatus,
 } from "./projects";
 
 describe("projects: cover and color", () => {
@@ -184,13 +184,6 @@ describe("projects: deadline and list", () => {
     expect(projectDeadlineText({ deadline: null, status: "active" }, "2026-07-05")).toBeNull();
   });
 
-  test("status: tapping active status reverts to open", () => {
-    expect(toggleProjectStatus("active", "done")).toBe("done");
-    expect(toggleProjectStatus("done", "done")).toBe("active");
-    expect(toggleProjectStatus("frozen", "cancelled")).toBe("cancelled");
-    expect(toggleProjectStatus("frozen", "frozen")).toBe("active");
-  });
-
   test("closedAt on status changes", () => {
     expect(closedAtForStatus("active")).toBeNull();
     expect(closedAtForStatus("done")).toBeInstanceOf(Date);
@@ -209,8 +202,6 @@ describe("projects: deadline and list", () => {
     expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).not.toEqual(kept);
     expect(closedAtForStatus("frozen", { status: "frozen", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("frozen", { status: "frozen", closedAt: null })).toBeNull();
-    expect(toggleProjectStatus("active", "closed")).toBe("closed");
-    expect(toggleProjectStatus("closed", "closed")).toBe("active");
   });
 
   test("closed (#76) without deadline hides deadline text", () => {
@@ -389,6 +380,7 @@ describe("projects: deadline and list", () => {
 describe("year rollover and per-year Focus (study 165 A)", () => {
   test("rolloverCandidates orders previous year Focus first, then other prev year, then earlier", async () => {
     const {
+      canContinue,
       continueProjectIntoYearPatch,
       projectInFocus,
       projectInYear,
@@ -402,11 +394,16 @@ describe("year rollover and per-year Focus (study 165 A)", () => {
       { id: "p-old", year: 2025, status: "frozen" as const, starred: false, deletedAt: null },
       { id: "p-done", year: 2026, status: "done" as const, starred: false, deletedAt: null },
       { id: "p-next", year: 2027, status: "active" as const, starred: false, deletedAt: null },
+      { id: "p-there", years: [2025, 2027], status: "active" as const, deletedAt: null },
     ];
     const groups = rolloverCandidates(list, 2027, 2026);
     expect(groups.prevFocus.map((p) => p.id)).toEqual(["p-focus"]);
     expect(groups.prevOther.map((p) => p.id)).toEqual(["p-other"]);
-    expect(groups.earlier.map((p) => p.id)).toEqual(["p-old"]);
+    // One that is on the board already stays listed, not choosable
+    expect(groups.earlier.map((p) => p.id)).toEqual(["p-old", "p-there"]);
+    expect(canContinue(groups, 2027, 2026)).toBe(true);
+    const there = { prevFocus: [], prevOther: [], earlier: [list.at(-1)!] };
+    expect(canContinue(there, 2027, 2026)).toBe(false);
 
     // Continuing into 2027 keeps 2026 Focus intact and does NOT auto-star 2027
     const continued = { ...list[0]!, ...continueProjectIntoYearPatch(list[0]!, 2027, 2026) };
@@ -419,6 +416,21 @@ describe("year rollover and per-year Focus (study 165 A)", () => {
     const focused2027 = { ...continued, ...toggleProjectFocusPatch(continued, 2027, 2026) };
     expect(projectInFocus(focused2027, 2026, 2026)).toBe(true);
     expect(projectInFocus(focused2027, 2027, 2026)).toBe(true);
+  });
+});
+
+describe("caption of a project in the chooser", () => {
+  test("stages with the current one, else the status; frozen says so", () => {
+    const path = [
+      { title: "Yarn", state: "reached" as const },
+      { title: "Sleeves", state: "current" as const },
+    ];
+    const text = (status: "active" | "frozen", stages = path) =>
+      rolloverCaption({ status, sphereTitle: "Creativity", path: stages });
+    expect(text("active")).toBe("Creativity · Sleeves · 1 of 2");
+    expect(text("active", [path[0]!])).toBe("Creativity · 1 of 1");
+    expect(text("active", [])).toBe("Creativity · In progress");
+    expect(text("frozen")).toBe("Creativity · Frozen");
   });
 });
 

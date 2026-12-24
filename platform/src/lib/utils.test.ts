@@ -14,11 +14,11 @@ test("cn: last class wins within the same group", () => {
   expect(cn("rounded-card", "rounded-pill")).toBe("rounded-pill");
   expect(cn("bg-card", "bg-soft")).toBe("bg-soft");
   expect(cn("size-btn-m", "size-btn-l")).toBe("size-btn-l");
-  expect(cn("size-btn-l", "size-ms-more")).toBe("size-ms-more");
+  expect(cn("size-btn-l", "size-toast-lift")).toBe("size-toast-lift");
   expect(cn("shadow-card", "shadow-lift")).toBe("shadow-lift");
   expect(cn("w-menu-w", "w-login-width")).toBe("w-login-width");
   expect(cn("rounded-ctl", "rounded-xs")).toBe("rounded-xs");
-  expect(cn("mt-sp-5", "mt-mspop-offset-y")).toBe("mt-mspop-offset-y");
+  expect(cn("mt-sp-5", "mt-toast-lift")).toBe("mt-toast-lift");
 });
 
 test("cn recognizes all custom token classes in app.css", () => {

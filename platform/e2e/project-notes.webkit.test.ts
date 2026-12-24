@@ -38,8 +38,7 @@ beforeAll(async () => {
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: copy.projects.addButton }).click();
   await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(PROJECT);
-  await page.getByRole("button", { name: copy.forms.save }).click();
-  await page.locator("[data-project-card]").filter({ hasText: PROJECT }).click();
+  await page.getByRole("button", { name: copy.projects.sheet.create }).click();
   await page.getByRole("heading", { level: 1, name: PROJECT, exact: true }).waitFor();
 }, 60_000);
 

@@ -4,9 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { useProjectActions } from "~/components/projects/project-actions";
 import { ProjectCard, ProjectListRow, ProjectShelfRow } from "~/components/projects/project-card";
+import { useProjectStatus } from "~/components/projects/project-status-sheet";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
 import { Button } from "~/components/ui/button";
-import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection, useRecords } from "~/data/use-data";
@@ -56,6 +56,7 @@ export function ProjectList({
 }) {
   const { save } = useRecords("projects");
   const { toggleFocus, removeFromYear } = useProjectActions();
+  const setStatus = useProjectStatus();
   const tasks = useCollection("tasks").data ?? [];
   const milestones = useCollection("milestones").data ?? [];
   const notes = useCollection("projectNotes").data ?? [];
@@ -99,14 +100,6 @@ export function ProjectList({
     nowDay,
   });
   const stagesOf = (p: ProjectRow) => projectStageCount(p.id, milestones, nowDay);
-
-  const restore = (p: ProjectRow) => {
-    const was = { status: statusOf(p), closedAt: p.closedAt ?? null };
-    save({ id: p.id, status: "active", closedAt: null });
-    toast(`${p.title.trim() || "Project"} — ${was.status === "frozen" ? "resumed" : "restored"}`, {
-      action: { label: "Undo", run: () => save({ id: p.id, ...was }) },
-    });
-  };
 
   const card = (p: ProjectRow, focus: boolean) => (
     <ProjectCard
@@ -256,7 +249,7 @@ export function ProjectList({
                     year,
                   })}
                   action={key === "frozen" ? "Resume" : "Restore"}
-                  onAction={() => restore(p)}
+                  onAction={() => setStatus(p, "active")}
                 />
               ))}
             </Shelf>

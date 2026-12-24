@@ -331,10 +331,13 @@ test("sphere projects: by year, shared project appears in both, Add project pres
     const saveDone = page.waitForResponse(
       (r) => r.url().includes("_serverFn") && r.request().method() === "POST" && r.ok(),
     );
-    await page.getByRole("button", { name: copy.forms.save }).click();
-    await card(FROM_PLUS).waitFor();
+    await page.getByRole("button", { name: copy.projects.sheet.create }).click();
+    // The new project opens at once
+    await page.getByRole("heading", { level: 1, name: FROM_PLUS, exact: true }).waitFor();
     await saveDone;
     await page.waitForLoadState("networkidle");
+    await page.goBack();
+    await card(FROM_PLUS).waitFor();
 
     const saved = await db<{ sphere_id: string }[]>`select ps.sphere_id from ursa.project_spheres ps
       join ursa.projects p on p.id = ps.project_id where p.title = ${FROM_PLUS}`;

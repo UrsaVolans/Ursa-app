@@ -277,10 +277,6 @@
   --pj-fade-end: linear-gradient(#000 calc(100% - 18px), transparent);
 
   /* Project milestones (P5.10 / #198): utility button, menu, and card */
-  --ms-more: 30px;
-  --mspop-offset-x: 2px;
-  --mspop-offset-y: 1px;
-  --chk: 22px;
   /* Ring around selected sphere color */
   --swatch-ring: 0 0 0 2px rgba(34, 52, 78, 0.92), 0 0 0 4px var(--white);
 
@@ -511,13 +507,7 @@
      all three (title row + Projects year and month strips, the tallest of the three). */
   --sky-tab-h: 154px;
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --pcover-h: 120px;
   --pic-badge: 22px;
-  --sw-sm-w: 34px;
-  --sw-sm-h: 20px;
-  --sw-sm-knob: 16px;
-  --sw-sm-shift: 14px;
-  --dl-divider: var(--frost-divider);
 
   /* ── Rows of tasks and habits ── */
   --fs-row: 16px;
@@ -844,6 +834,24 @@
   --notice-pad: 7px;
   --actions-gap: 18px;
   --empty-year-y: 26px;
+
+  /* Sheets of a project: stages, status, forms, "Continue into" */
+  --stage-row-h: 64px;
+  --status-row-h: 67px;
+  --roll-row-h: 65px;
+  --roll-gap: 11px;
+  --roll-btn-h: 46px;
+  --roll-fade-both: linear-gradient(transparent, #000 14px, #000 calc(100% - 18px), transparent);
+  --pf-row-h: 48px;
+  --pf-gap: 14px;
+  --pf-cover: 72px;
+  --pf-cover-l: 92px;
+  --pf-cover-r: 16px;
+  --pf-head-line-h: 34px;
+  --pf-photo-h: 42px;
+  --pf-vision: 68px;
+  --pf-vision-l: 89px;
+  --pf-deadline-h: 55px;
   --fs-empty-year: 23px;
   --fs-row-sub: 12.5px;
   --shelf-h: 42px;
@@ -1505,6 +1513,7 @@
   --sh-lift: 0 3px 10px rgba(2, 10, 20, 0.36);
   --pop-sh: 0 14px 36px rgba(1, 8, 16, 0.62);
   --drag-sh: 0 16px 40px rgba(1, 8, 16, 0.68);
+  --pf-cover-r: 10px;
   --sheet-task-bg: rgba(26, 44, 61, 0.92);
   --sheet-task-edge: rgba(230, 203, 153, 0.24);
   --sheet-task-sh: inset 0 2px 5px rgba(5, 12, 22, 0.42);
