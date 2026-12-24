@@ -83,20 +83,20 @@ test("new Lucide icon saves on sphere and appears in list after reload", async (
   await sheet.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await sheet.waitFor({ state: "detached", timeout: 15_000 });
 
-  const glowPath = () =>
+  const iconPath = () =>
     page
       .locator("[data-sphere-card]")
       .filter({ hasText: NAME })
-      .locator('[data-slot="glow"] svg path')
+      .locator('[data-slot="sphere-icon"] svg path')
       .first();
-  await glowPath().waitFor({ state: "attached" });
-  expect(await glowPath().getAttribute("d")).toBe(STETHOSCOPE_D);
+  await iconPath().waitFor({ state: "attached" });
+  expect(await iconPath().getAttribute("d")).toBe(STETHOSCOPE_D);
 
   await page.waitForLoadState("networkidle");
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await glowPath().waitFor({ state: "attached" });
-  expect(await glowPath().getAttribute("d")).toBe(STETHOSCOPE_D);
+  await iconPath().waitFor({ state: "attached" });
+  expect(await iconPath().getAttribute("d")).toBe(STETHOSCOPE_D);
 }, 45_000);
 
 test("row menu removes a sphere after a confirmation (#620)", async () => {

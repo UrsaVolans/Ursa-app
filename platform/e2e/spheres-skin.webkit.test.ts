@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
+import { waitPanel } from "./support/pulldown";
 import { type AppSession, E2E_URL, openApp, pickTheme } from "./support/session";
 
 let session: AppSession;
@@ -25,21 +26,21 @@ afterAll(async () => {
   }
 });
 
-/** How many elements of a constellation layer are displayed. */
+/** How many elements of a constellation layer are displayed; the layers of the other theme are not. */
 async function shownCount(slot: string) {
   return page.evaluate(
     (s) =>
-      [...document.querySelectorAll(`[data-slot="stars"] [data-slot="${s}"]`)].filter(
-        (el) => getComputedStyle(el).display !== "none",
-      ).length,
+      [...document.querySelectorAll(`[data-slot="stars"] [data-slot="${s}"]`)].filter((el) => {
+        const theme = el.closest("[data-theme-name]");
+        return !theme || getComputedStyle(theme).display !== "none";
+      }).length,
     slot,
   );
 }
 
 async function openStars() {
   await page.getByRole("button", { name: copy.spheres.dash.showStars }).click();
-  await page.getByRole("region", { name: copy.spheres.dash.regionLabel }).waitFor();
-  // Stars take taps once the entrance has settled
+  await waitPanel(page, true);
   await page.locator('[data-slot="stars"][data-settled]').waitFor();
 }
 
@@ -55,7 +56,7 @@ test("Frosted Light draws the light veil: one curve, no rings, rays or ticks", a
 
 test("Frosted list icons have no box", async () => {
   const shadow = await page
-    .locator('[data-sphere-card] [data-slot="glow"]')
+    .locator('[data-sphere-card] [data-slot="sphere-icon"]')
     .first()
     .evaluate((el) => getComputedStyle(el).boxShadow);
   expect(shadow).toBe("none");
@@ -66,11 +67,11 @@ test("Celestial Atlas draws the engraved chart and seals in the list", async () 
   await page.goto(E2E_URL + "/spheres");
   await page.waitForLoadState("networkidle");
   const radius = await page
-    .locator('[data-sphere-card] [data-slot="glow"]')
+    .locator('[data-sphere-card] [data-slot="sphere-icon"]')
     .first()
     .evaluate((el) => getComputedStyle(el).borderBottomLeftRadius);
   const other = await page
-    .locator('[data-sphere-card] [data-slot="glow"]')
+    .locator('[data-sphere-card] [data-slot="sphere-icon"]')
     .first()
     .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
   expect(radius).not.toBe(other);
@@ -78,6 +79,6 @@ test("Celestial Atlas draws the engraved chart and seals in the list", async () 
   expect(await shownCount("star-ticks")).toBe(2);
   expect(await shownCount("star-ring")).toBe(3);
   expect(await shownCount("star-outline")).toBe(1);
-  for (const slot of ["star-curve", "star-veil", "star-halo"])
+  for (const slot of ["star-curve", "star-veil", "star-cool"])
     expect(await shownCount(slot)).toBe(0);
 });

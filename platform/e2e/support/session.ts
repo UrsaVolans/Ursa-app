@@ -140,6 +140,15 @@ export async function openSettings(page: Page): Promise<void> {
   }
 }
 
+/** From another day the "Today" tab of the bottom bar returns to today. */
+export async function showToday(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.today })
+    .click();
+  await page.locator('[data-slot="days"] [data-slot="day"].today.sel').waitFor();
+}
+
 /** Switches the Today grouping with one tap in the row under the panel handle. */
 export async function setMode(page: Page, name: string): Promise<void> {
   const button = page

@@ -1,11 +1,11 @@
-// P5.3 / #191: header and day strip on Today. WebKit, iPhone 390×844.
-// Dots (#67), centering, and no edge clipping (#89). Data from db:seed (fictitious).
+// Header and day strip on Today: whole weeks, dots of planned days (#67), no edge clipping (#89).
+// WebKit, iPhone 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { dayDateLine } from "~/lib/format";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { showToday, signIn } from "./support/session";
 
 let browser: Browser;
 let page: Page;
@@ -24,8 +24,8 @@ beforeAll(async () => {
 
   await signIn(page);
   await page.locator('[data-slot="days"] [data-slot="day"].today').waitFor();
-  // Day circles arrive from the server immediately, while the strip centers only after hydration:
-  // without waiting, the first test could look for an adjacent day in an uncentered strip (#308).
+  // Day circles arrive from the server immediately, while the strip takes its place only after hydration:
+  // without waiting, the first test could look for an adjacent day in another week (#308).
   await stripSettled();
 }, 60_000);
 
@@ -35,18 +35,16 @@ afterAll(async () => {
 
 const dayBtn = (d: string) => page.locator(`[data-slot="days"] [data-slot="day"][data-d="${d}"]`);
 
-async function checkCentered(day: string) {
+/** The week of the day fills the strip from edge to edge. */
+async function checkWeek(day: string) {
   await page.waitForFunction(
     (d) => {
       const strip = document.querySelector('[data-slot="days"]');
-      const el = document.querySelector(`[data-slot="days"] [data-d="${d}"]`);
-      if (!strip || !el) return false;
+      const week = strip?.querySelector(`[data-d="${d}"]`)?.closest('[data-slot="week"]');
+      if (!strip || !week) return false;
       const br = strip.getBoundingClientRect();
-      const er = el.getBoundingClientRect();
-      const want = strip.scrollLeft + (er.left + er.right) / 2 - (br.left + br.right) / 2;
-      const max = Math.max(0, strip.scrollWidth - strip.clientWidth);
-      const clamped = Math.min(max, Math.max(0, want));
-      return Math.abs(strip.scrollLeft - clamped) < 1.5;
+      const wr = week.getBoundingClientRect();
+      return Math.abs(wr.left - br.left) < 1.5 && Math.abs(wr.right - br.right) < 1.5;
     },
     day,
     { timeout: 3000 },
@@ -61,7 +59,7 @@ async function waitEdgesInside() {
       const br = strip.getBoundingClientRect();
       const days = [...strip.querySelectorAll('[data-slot="day"]')].filter((el) => {
         const r = el.getBoundingClientRect();
-        // Exclude pulse scale: take only days that actually intersect the strip
+        // Take only days that actually intersect the strip
         return r.width > 0 && r.right > br.left + 0.5 && r.left < br.right - 0.5;
       });
       if (days.length === 0) return false;
@@ -75,8 +73,8 @@ async function waitEdgesInside() {
   );
 }
 
-/** Strip has settled: day pulse and indicator move finished, selected day is centered,
- *  outermost days are unclipped. Replaces fixed wait (#270): 500 ms could be too short on slow CI. */
+/** Strip has settled: no motion, the week of the selected day is in view, its days are unclipped.
+ *  Replaces fixed wait (#270): 500 ms could be too short on slow CI. */
 async function stripSettled() {
   await page.waitForFunction(
     () => {
@@ -90,11 +88,11 @@ async function stripSettled() {
     { timeout: 5000 },
   );
   const sel = await page.locator('[data-slot="days"] [data-slot="day"].sel').getAttribute("data-d");
-  await checkCentered(sel!);
+  await checkWeek(sel!);
   await waitEdgesInside();
 }
 
-test("header: title, date line, Inbox and one-tap groupings; ↶ hidden on today", async () => {
+test("header: title, date line, Inbox and one-tap groupings", async () => {
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.today.title);
   expect(await page.locator('[data-slot="date-btn"]').textContent()).toBe(dayDateLine(today()));
   expect(await page.locator('[data-slot="inbox-btn"]').count()).toBe(1);
@@ -102,10 +100,9 @@ test("header: title, date line, Inbox and one-tap groupings; ↶ hidden on today
   expect(await modes.count()).toBe(5);
   // Settings live in the Menu header (#536)
   expect(await page.getByRole("button", { name: copy.settings.openButton }).count()).toBe(0);
-  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
 }, 30_000);
 
-test("tap day: pulse, underline, center, ↶; no clipping at 390 px", async () => {
+test("tap a day of the week: it is chosen in place, Today in the bottom bar brings today back", async () => {
   const neighbor = await page.evaluate(() => {
     const strip = document.querySelector('[data-slot="days"]')!;
     const br = strip.getBoundingClientRect();
@@ -124,32 +121,13 @@ test("tap day: pulse, underline, center, ↶; no clipping at 390 px", async () =
   });
   expect(neighbor).toBeTruthy();
 
-  const beforeBar = await page
-    .locator('[data-slot="daybar"]')
-    .evaluate((el) => getComputedStyle(el).transform);
-
   await dayBtn(neighbor!).tap();
   await page.waitForSelector(`[data-slot="days"] [data-d="${neighbor}"].sel`);
-  expect(await dayBtn(neighbor!).evaluate((el) => el.classList.contains("dpulse"))).toBe(true);
-  // The indicator starts inside requestAnimationFrame (useStripMotion): on slow WebKit, a fixed
-  // 150 ms pause may not be enough before the first transition frame (#386)
-  await page.waitForFunction(
-    (prev) => {
-      const bar = document.querySelector('[data-slot="daybar"]');
-      return !!bar && getComputedStyle(bar).transform !== prev;
-    },
-    beforeBar,
-    { timeout: 3000 },
-  );
-  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(1);
-
-  await checkCentered(neighbor!);
+  await checkWeek(neighbor!);
   await waitEdgesInside();
 
-  await page.getByRole("button", { name: copy.today.backToToday }).tap();
-  await page.waitForSelector('[data-slot="days"] [data-slot="day"].today.sel');
-  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
-  await checkCentered(today());
+  await showToday(page);
+  await checkWeek(today());
   await waitEdgesInside();
 }, 30_000);
 
@@ -160,14 +138,13 @@ test("dot above tomorrow from seed (#67); no dot on today", async () => {
   expect(await dayBtn(tomorrow).evaluate((el) => el.classList.contains("planned"))).toBe(true);
   expect(await page.locator('[data-slot="days"] [data-slot="day"].today.planned').count()).toBe(0);
   const dot = await dayBtn(tomorrow).evaluate((el) => {
-    const cs = getComputedStyle(el, "::before");
+    const cs = getComputedStyle(el.querySelector("b")!, "::after");
     return { content: cs.content, w: cs.width, bg: cs.backgroundColor };
   });
   expect(dot.content).not.toBe("none");
   const vars = await page.evaluate(() => {
     const probe = document.createElement("i");
-    probe.style.cssText =
-      "position:absolute;width:var(--sp-3);height:var(--sp-3);background:var(--strip-dot)";
+    probe.style.cssText = "position:absolute;width:var(--strip-dot);background:var(--strip-dot-bg)";
     document.body.append(probe);
     const cs = getComputedStyle(probe);
     const out = { size: cs.width, color: cs.backgroundColor };
@@ -205,7 +182,7 @@ test("scrolling to edge loads more days, tap without clipping", async () => {
   expect(edge).toBeTruthy();
   await dayBtn(edge!).tap();
   await page.waitForSelector(`[data-slot="days"] [data-d="${edge}"].sel`);
-  await checkCentered(edge!);
+  await checkWeek(edge!);
   await waitEdgesInside();
   expect(errors).toEqual([]);
 }, 30_000);
@@ -279,7 +256,7 @@ test("keeps scrolling into the future without jumping back to the selected day (
     };
   });
   expect(state.selVisible).toBe(false);
-  expect(state.fromEnd).toBeLessThan(await page.evaluate(() => innerWidth));
+  expect(state.fromEnd).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await waitEdgesInside();
   expect(errors).toEqual([]);
 }, 30_000);

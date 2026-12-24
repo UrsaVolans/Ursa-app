@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp, openSettings } from "./support/session";
+import { type AppSession, E2E_URL, openApp, openSettings, pickTheme } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -15,7 +15,12 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  await session?.close();
+  // The theme is stored in the database: restore Frosted Light for the test files that follow
+  try {
+    await pickTheme(page, copy.settings.themeFrosted);
+  } finally {
+    await session?.close();
+  }
 });
 
 test("Frosted Light is the default theme with blue-hour status-bar chrome", async () => {
@@ -39,7 +44,7 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
     const title = el.querySelector('[data-slot="twrap"] [data-slot="tt"]');
     const sky = getComputedStyle(document.querySelector('[data-slot="app"]')!, "::before");
     const h1 = document.querySelector('[data-slot="sky"] h1');
-    const scroll = document.querySelector('[data-slot="today-scroll"]');
+    const scroll = document.querySelector('[data-slot="panel-scroll"]');
     const wl = document.querySelector('[data-slot="window-light"]');
     return {
       blur:
@@ -117,10 +122,10 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
       };
     });
   expect(atlasLook.blur).toBe("none");
-  expect(atlasLook.radius).toBe("16px");
+  expect(atlasLook.radius).toBe("17px");
   expect(atlasLook.h1Font.toLowerCase()).toContain("georgia");
   expect(atlasLook.h1Weight).toBe("400");
-  expect(atlasLook.page).toBe("rgb(16, 27, 43)");
+  expect(atlasLook.page).toBe("rgb(18, 29, 46)");
   expect(atlasLook.windowLightDisplay).toBe("none");
 
   // Restore Frosted Light so subsequent tests see the default skin
@@ -185,8 +190,10 @@ test("Night Glass: section enters smoothly without opacity cutting off sky from 
 });
 
 test("Night Glass: desktop (> 440 px) floats the glass panel with rounded corners on all sides", async () => {
+  // The main screens end at the bottom bar instead, as on the phone
+  await page.goto(E2E_URL + "/habits");
   await page.setViewportSize({ width: 900, height: 800 });
-  const panel = page.locator('[data-slot="today-screen"] [data-slot="panel"]');
+  const panel = page.locator('[data-slot="panel"]');
   const style = await panel.evaluate((el) => {
     const s = getComputedStyle(el);
     return {

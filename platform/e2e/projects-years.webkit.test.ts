@@ -39,7 +39,6 @@ beforeAll(async () => {
   await db`insert into ursa.projects (id, title, year, years, focus_years, starred, "order")
     values (${CONTINUED.id}, ${CONTINUED.title}, ${CY - 1}, ${[CY - 1, CY]}, ${[CY - 1]}, true, 98)`;
   app = await openApp();
-  await app.page.evaluate(() => localStorage.setItem("lifeapp.projectsHint", "1"));
 }, 60_000);
 
 afterAll(async () => {

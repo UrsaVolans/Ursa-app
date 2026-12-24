@@ -23,7 +23,6 @@ beforeAll(async () => {
   });
 
   await signIn(page);
-  await page.evaluate(() => localStorage.setItem("lifeapp.projectsHint", "1"));
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { level: 1, name: copy.projects.title, exact: true }).waitFor();
@@ -78,7 +77,7 @@ test("starring a project moves it to In focus and unstarring hides the section (
   await page.goto(BASE + "/projects");
   await page.waitForLoadState("networkidle");
   const focusCard = page
-    .locator('[data-slot="pfocus-sec"] [data-slot="pfocus-card"][data-focus-card]')
+    .locator('[data-slot="pfocus-sec"] [data-slot="pfocus-card"]')
     .filter({ hasText: copy.seed.projects.garden });
   await focusCard.waitFor();
   expect(await page.locator('[data-slot="pfocus-sec"] h2').textContent()).toBe("In focus");
@@ -147,8 +146,9 @@ test("summary: awaiting attention filters the list and lets it go", async () => 
     expect(await unplannedRow.locator('[data-slot="prow-note"]').textContent()).toBe(
       "No next step",
     );
-    await page.locator('[data-slot="pd-focus"]').click();
+    await page.locator('[data-slot="pnotice"] button').click();
     expect(await awaiting.getAttribute("aria-pressed")).toBe("false");
+    await unplannedRow.waitFor({ state: "detached" });
     // The open summary does not make the page pan sideways
     expect(
       await page.evaluate(

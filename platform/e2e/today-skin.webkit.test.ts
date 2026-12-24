@@ -20,7 +20,7 @@ afterAll(async () => {
 /** Which artwork layers are displayed in the current theme. */
 async function shownArt() {
   return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('[data-slot="sky-art"] > i')]
+    [...document.querySelectorAll<HTMLElement>('[data-slot="sky-art"] > [data-art]')]
       .filter((el) => getComputedStyle(el).display !== "none")
       .map((el) => el.dataset.art),
   );
@@ -134,11 +134,13 @@ test("day summary: a bar of light in Frosted Light, one row per sphere", async (
   expect(await sum.locator('[data-ring="arc"]').count()).toBe(parts);
 });
 
-test("Celestial Atlas shows the Bear and its stars instead", async () => {
+test("Celestial Atlas shows the Bear over the night coast instead", async () => {
   await pickTheme(page, copy.settings.themeAtlas);
   await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
-  expect(await shownArt()).toEqual(["bear", "stars"]);
+  expect(await shownArt()).toEqual(["chart"]);
+  for (const art of ["bear", "coast"])
+    expect(await page.locator(`[data-slot="sky-art"] [data-art="${art}"]`).isVisible()).toBe(true);
   for (const slot of ["landscape", "sky-plants", "sky-lights"])
     expect(await page.locator(`[data-slot="${slot}"]`).isVisible()).toBe(false);
   await pickTheme(page, copy.settings.themeFrosted);

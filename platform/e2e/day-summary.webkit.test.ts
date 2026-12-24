@@ -1,11 +1,12 @@
-// Variant 2: day-summary pull-down on Today. Stage 1 — by handle; Stage 2 — header fixed,
-// list scrolls inside panel, pull-down drags by filter and list at top, open summary
-// is remembered, no pull-to-refresh on Today. WebKit, iPhone 390×844.
+// Day summary behind the panel of Today: opened by the handle, by the grouping row and by a list at its
+// top; the header stays fixed, the list scrolls inside the panel, an open summary is remembered,
+// no pull-to-refresh on Today. WebKit, iPhone 390×844.
 // Touch gestures use synthetic touch events (in WebKit without iOS, new Touch() is unavailable):
 // tests verify gesture routing (sheet vs. scroll); browser-native touch scrolling is not exercised here.
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
+import { pulledBy, waitPanel } from "./support/pulldown";
 import { signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
@@ -14,16 +15,12 @@ const HOLD_MS = 500;
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
-let firstTest = true;
 
 /** Reset screen to a clean state so one failed test does not break subsequent ones (#386). */
 async function resetToday() {
   await page.mouse.up().catch(() => {});
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => {
-    localStorage.setItem("lifeapp.summaryHint", "1");
-    localStorage.removeItem("lifeapp.summaryOpen");
-  });
+  await page.evaluate(() => localStorage.removeItem("lifeapp.summaryOpen"));
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
@@ -38,47 +35,27 @@ beforeAll(async () => {
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
 
-beforeEach(async () => {
-  // First test checks the first-run hint before summaryHint is written to localStorage
-  if (firstTest) {
-    firstTest = false;
-    return;
-  }
-  await resetToday();
-});
+beforeEach(resetToday);
 
 afterAll(async () => {
   await browser?.close();
 });
 
 const grip = () => page.locator('[data-slot="summary-grip"]');
-const box = () => page.locator('[data-slot="summary-box"]');
-const scroller = () => page.locator('[data-slot="today-scroll"]');
-const height = async () => (await box().boundingBox())?.height ?? 0;
+const scroller = () => page.locator('[data-slot="panel-scroll"]');
+const pulled = () => pulledBy(page);
 
-/** Summary is fully open: panel is shifted by the summary height and spring settled. */
-const waitOpen = () =>
-  page.waitForFunction(() => {
-    const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
-    const inner = document.querySelector('[data-slot="summary-inner"]') as HTMLElement;
-    const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
-    return (
-      b.offsetHeight > 0 &&
-      Math.abs(b.offsetHeight - inner.offsetHeight) < 1 &&
-      Math.abs(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom) < 1 &&
-      !panel.hasAttribute("data-pulling")
-    );
+/** Summary is fully open: the panel stands right below it. */
+async function waitOpen() {
+  await waitPanel(page, true);
+  await page.waitForFunction(() => {
+    const inner = document.querySelector('[data-slot="summary-inner"]')!;
+    const panel = document.querySelector('[data-slot="panel"]')!;
+    const gap = panel.getBoundingClientRect().top - inner.getBoundingClientRect().bottom;
+    return Math.abs(gap) < 1;
   });
-/** Summary is closed: no gap, panel in place, spring settled. */
-const waitClosed = () =>
-  page.waitForFunction(() => {
-    const b = document.querySelector('[data-slot="summary-box"]') as HTMLElement;
-    const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
-    // Without waiting for the spring to finish, it still oscillates near zero and briefly returns subpixels
-    return (
-      b.offsetHeight === 0 && panel.style.transform === "" && !panel.hasAttribute("data-pulling")
-    );
-  });
+}
+const waitClosed = () => waitPanel(page, false);
 
 /** Touch drag from (x, y) by dy downward (negative = upward) in steps, like on a phone. */
 async function swipe(x: number, y: number, dy: number, steps = 10) {
@@ -101,13 +78,6 @@ async function swipe(x: number, y: number, dy: number, steps = 10) {
   );
 }
 
-test("first run: hint, pull-down closed", async () => {
-  await page.getByText(copy.summary.hint).waitFor();
-  // Hint peeks and closes the pull-down
-  await waitClosed();
-  expect(await grip().getAttribute("aria-expanded")).toBe("false");
-}, 30_000);
-
 test("tap handle opens summary with real data; Escape closes", async () => {
   await page.getByRole("button", { name: copy.summary.showButton }).click();
   const sum = page.getByRole("region", { name: copy.summary.regionLabel });
@@ -127,7 +97,7 @@ test("tap handle opens summary with real data; Escape closes", async () => {
     };
   });
   expect(at.photo).toBeLessThan(at.water);
-  expect(Math.abs(at.total - at.water)).toBeLessThanOrEqual(2);
+  expect(at.total).toBeGreaterThan(at.water);
 
   await grip().focus();
   await page.keyboard.press("Escape");
@@ -144,8 +114,8 @@ test("drag handle down opens, up closes", async () => {
     await page.mouse.move(x, y + i * 30);
     await page.waitForTimeout(16);
   }
-  expect(await height()).toBeGreaterThan(100);
-  // Glass must stay put while the sheet is moving: no fractional opacity, no will-change on the panel.
+  expect(await pulled()).toBeGreaterThan(100);
+  // The glass itself does not change while the panel moves
   const moving = await page.evaluate(() => {
     const inner = document.querySelector('[data-slot="summary-inner"]') as HTMLElement;
     const panel = document.querySelector('[data-slot="panel"]') as HTMLElement;
@@ -175,7 +145,7 @@ test("drag handle down opens, up closes", async () => {
     await page.mouse.move(x, g2.y - i * 40);
     await page.waitForTimeout(16);
   }
-  expect(await height()).toBeLessThan(100);
+  expect(await pulled()).toBeLessThan(100);
   await page.mouse.up();
   await waitClosed();
 }, 30_000);
@@ -217,7 +187,7 @@ test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet
   await swipe(x, mid.y + mid.height / 2, 200);
   await page.waitForTimeout(300);
   expect(await grip().getAttribute("aria-expanded")).toBe("false");
-  expect(await height()).toBe(0);
+  expect(await pulled()).toBe(0);
 
   // By the grouping row: drags pull-down even when list is scrolled
   const f = (await page.locator('[data-slot="modes"]').boundingBox())!;
@@ -250,7 +220,7 @@ test("open summary state persists across visits", async () => {
   await page.locator('[data-slot="parts"]').waitFor();
   await page.waitForTimeout(300);
   expect(await grip().getAttribute("aria-expanded")).toBe("false");
-  expect(await height()).toBe(0);
+  expect(await pulled()).toBe(0);
 }, 30_000);
 
 test("dragging a task auto-scrolls the list near edges", async () => {
@@ -272,7 +242,7 @@ test("dragging a task auto-scrolls the list near edges", async () => {
   // Near bottom edge (above bottom bar) — list scrolls down, task stays under the pointer
   await page.mouse.move(x, dock.y - 8, { steps: 8 });
   await page.waitForFunction(() => {
-    const s = document.querySelector('[data-slot="today-scroll"]') as HTMLElement;
+    const s = document.querySelector('[data-slot="panel-scroll"]') as HTMLElement;
     return s.scrollTop + s.clientHeight >= s.scrollHeight - 1;
   });
   const dragged = (await page.locator('[data-slot="twrap"].is-drag').boundingBox())!;
@@ -281,7 +251,7 @@ test("dragging a task auto-scrolls the list near edges", async () => {
   // Near top edge — back up, then drop where picked up: nothing changes
   await page.mouse.move(x, list.y + 8, { steps: 8 });
   await page.waitForFunction(
-    () => (document.querySelector('[data-slot="today-scroll"]') as HTMLElement).scrollTop === 0,
+    () => (document.querySelector('[data-slot="panel-scroll"]') as HTMLElement).scrollTop === 0,
   );
   await page.mouse.move(x, y0, { steps: 4 });
   await page.mouse.up();
