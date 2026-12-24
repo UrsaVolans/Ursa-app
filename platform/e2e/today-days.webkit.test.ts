@@ -162,8 +162,9 @@ test("scrolling to edge loads more days, tap without clipping", async () => {
   const before = await page.evaluate(
     () => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length,
   );
+  // "instant" also ends a glide that WebKit has not finished yet; scrollLeft alone would be overridden
   await page.locator('[data-slot="days"]').evaluate((el) => {
-    el.scrollLeft = el.scrollWidth;
+    el.scrollTo({ left: el.scrollWidth, behavior: "instant" });
   });
   await page.waitForFunction(
     (n) => document.querySelectorAll('[data-slot="days"] [data-slot="week"]').length > n,
