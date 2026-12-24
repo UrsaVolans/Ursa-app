@@ -48,6 +48,9 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | The application returns to the reference everywhere, except for the decisions in this table |
 | 24 Dec | The habit page is the approved layout with the year on top and the month below; the circular maps leave that page |
 | 24 Dec | The day strip shows a week from Monday to Sunday |
+| 24 Dec | The day sheet of a yes/no habit has two buttons only: a tap on `Done` or `Not done` saves and closes it, and a chosen `Not done` looks neutral |
+| 24 Dec | `At most` habits: a past day without a record counts as kept |
+| 24 Dec | The look of the habit page in both themes, with the values that the layout did not show |
 
 ## How to read the tables
 
@@ -356,7 +359,7 @@ One approved layout per screen, drawn before the themes with side margins of 16�
 | Personal feeling | `#ffd4ab` | `#f2cd8c` |
 | Active tab | `#f4f9ff` with a cool glow | `#f2cd8c`, no glow; Today `#ffe7bd` |
 | Bottom bar | `#2d4567` | `#101d2d`; Today `#111e2e` |
-| "+" fill, icon | main screens: even `rgba(246,251,255,.94)`, icon `#273e5c`; other screens: milky white to `rgba(196,220,242,.82)`, icon `#223854` | `#f2cd8c`, icon `#162235`; Today `#e8c99a` |
+| "+" fill, icon | Projects and Spheres: even `rgba(246,251,255,.94)`, icon `#273e5c`; Today and secondary screens: `rgba(255,252,246,.98)` at the light, `rgba(226,240,252,.86)`, `rgba(196,220,242,.82)` at the edge, icon `#273e5c` on Today, `#223854` on the others | `#f2cd8c`, icon `#162235`; Today `#e8c99a` |
 | Primary button | milky white to `rgba(224,240,252,.88)`, text `#223854` | `#f2cd8c`, text `#162235` |
 | Card on the panel | `rgba(238,248,255,.11)`, light line on top | `rgba(26,44,61,.92)` to `rgba(18,33,48,.94)`, frame `#e6cb9938` |
 | Field | `rgba(28,44,68,.42)` | `#122030`, frame `#e6cb9948` |
@@ -369,41 +372,95 @@ One approved layout per screen, drawn before the themes with side margins of 16�
 
 ## Materials
 
-Layers from back to front.
+Layers from back to front. One light and one grain run through a whole theme. Shadows are written as `x y blur`.
 
-**Frosted Light: mist glass**
+### Light
+
+Frosted Light has one source, high on the right. Every glow, rim and shadow follows from its direction, .68 on a scale from −1 (left) to 1 (right). Celestial Atlas has no window light: its relief is lit from straight above, and a slow light runs over the foil ([Motion](#motion)).
+
+| Part of the light | Today | Project screen and other secondary screens |
+| --- | --- | --- |
+| Source | x 80.6 % of the width | same |
+| Warm pool | ellipse 72 × 44 % at y 14 %: `rgba(255,232,202,.32)`, `rgba(212,238,255,.12)` at 48 %, gone at 76 %. A second one 52 × 38 % at y 46 %: `rgba(255,222,184,.24)`, gone at 70 % | ellipse 72 × 40 % at y 10 %: `rgba(255,232,202,.30)`, `rgba(212,238,255,.10)` at 48 %, gone at 76 % |
+| Beam | 68 % wide, 96 % tall, begins 16 % above the screen, turned −22.4° around its top; `rgba(255,240,218,.18)`, `rgba(214,238,255,.07)` at 44 %, gone at 78 %; blur 16, opacity .85 | same width, turn and blur; 88 % tall, begins 14 % above; `rgba(255,240,218,.15)`, gone at 74 % |
+| Shade on the far side | ellipse 68 × 72 % at x 18.7 %, y 54 %: `rgba(16,30,54,.26)`, gone at 72 % | none |
+| Cloud Shadow | two lobes `rgba(14,28,50,.36)` and `rgba(18,34,58,.28)`; strength by height: .92 at the top, .85 at 48 %, .18 at 68 %, gone at 88 % | none |
+| Shadows | fall 9.5 px to the left at full strength; softness 3.55 % of the width, at least 12: 13.8 at 390 | same |
+
+Projects and Spheres have no beam. Their light is the warm glow inside the glass.
+
+### Grain
+
+A still texture of equal numbers of black and white specks. It never moves with the content and is not animated.
+
+| Theme | Today | Other screens |
+| --- | --- | --- |
+| Frosted Light | over the whole screen; speck .67 px, opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck 1 px, opacity 0–3.5 %, 1.8 % on average; tile 180 × 180 |
+| Celestial Atlas | on the sky, summary, panel and bottom bar; speck 1 px, opacity up to 6.3 %, 1.8 % on average; tile 260 × 260 | on the panel, bottom sheet and bottom bar; as in Frosted Light |
+
+### Frosted Light: mist glass
 
 | # | Layer | Drawn as |
 | --- | --- | --- |
-| 1 | Sky on Today | vertical gradient `#294164`, `#45658c`, `#7899b8`, dawn `#edd0ba` at 47 %, `#6b8aa9`, `#476688`, `#2e486a` |
+| 1 | Sky, Today | vertical, by `y`: 0 `#294164`, 119 `#45658c`, 232 `#7899b8`, dawn 310 `#edd0ba`, 328 `#6b8aa9`, 437 `#476688`, 662 `#2e486a` |
+| 1 | Sky, Projects | 0 `#2b4366`, 70 `#486990`, 108 `#7fa0be`, dawn 124 `#ecd0b9`, 136 `#7b9ab8`, 240 `#4f7092`, 390 `#3a577a`, 500 `#2c4566` |
+| 1 | Sky, Spheres | 0 `#2b4366`, 62 `#486990`, 98 `#7fa0be`, dawn 111 `#ecd0b9`, 131 `#6c8cab`, 328 `#466688`, 593 `#345072`, 780 `#283f5e` |
+| 1 | Sky, secondary screens | 0 `#2b4366`, 118 `#486990`, 219 `#7898b7`, 464 `#446385`, 844 `#2a4262`; no dawn, no landscape |
 | 2 | Landscape | the same lake on all three screens: shore at y 329 on Today, 128 on Projects, 113 on Spheres; treeline on the waterline, umbel stems at the right edge (blur .48, 1.65 and .86 px from far to near), aurora, faint stars. Aurora, stems and lights move slowly on Today and, by decision (owner, 22 Dec), on Projects and Spheres |
-| 3 | Window light (Today, project screen) | one source high on the right: warm pool `rgba(255,232,202,.32)`, slanted beam blurred by 16 px, shade `rgba(16,30,54,.26)` on the opposite side |
-| 4 | Cloud Shadow (Today) | `rgba(14,28,50,.36)`, drifts over sky and water, fades out before the list |
-| 5 | Blur | the picture behind the panel blurred by 11 px once; stems pass from sharp above the edge to blurred under it. The project screen has no blur layer |
-| 6 | Glass body, Today | haze `rgba(244,251,255,.15)` from the top left over smoky blue: `rgba(46,68,98,.44)` on top, `.56`, `.68`, `rgba(42,62,92,.78)` at the bottom |
-| 6 | Glass body, project screen | haze `rgba(244,251,255,.14)` over `rgba(48,70,100,.48)`, `rgba(42,62,92,.72)` at 70 %, `rgba(40,58,86,.82)` at the bottom; shadows `.20` and `.18`; window light weaker: pool `.30`, beam `.15` |
-| 6 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)` with a warm glow `rgba(255,222,192,.22)` at the top right |
-| 7 | Sheen | `rgba(255,244,228,.16)` on the top quarter, on the side of the light |
-| 8 | Pearl edge | 1 px ring: warm arc `rgba(255,250,240,.92)` facing the light, cool reflection `rgba(182,222,252,.22)` opposite, almost nothing between. Projects and Spheres: an even top line `rgba(246,252,255,.46)` |
-| 9 | Shadow | tight `rgba(12,26,48,.22)` 16 px plus wide `rgba(10,22,42,.20)` 14–28 px, both cast to the left, away from the light |
-| 10 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar (76 while the panel is moved) |
-| 11 | Bottom bar | opaque |
+| 3 | Light, Cloud Shadow | see [Light](#light) |
+| 4 | Blur | the picture behind the panel blurred by 11 px once; stems pass from sharp above the edge to blurred under it. Secondary screens have no blur layer |
+| 5 | Glass body, Today | haze `rgba(244,251,255,.15)` from the top left, `rgba(232,246,255,.03)` at 40 %, over smoky blue: `rgba(46,68,98,.44)`, `rgba(44,66,96,.56)` at 28 %, `rgba(42,62,92,.68)` at 72 %, `rgba(42,62,92,.78)` |
+| 5 | Glass body, secondary screens | haze `rgba(244,251,255,.14)`, `rgba(232,246,255,.03)` at 40 %, over `rgba(48,70,100,.48)`, `rgba(42,62,92,.72)` at 70 %, `rgba(40,58,86,.82)` |
+| 5 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)`; haze from the top `rgba(244,251,255,.20)`, `.04` at 44 %; warm glow `rgba(255,222,192,.22)` at x 78 %, y 10 %, radius 210 (Spheres 220), gone at 74 % |
+| 6 | Sheen | under the top edge at the source: Today ellipse 68 × 24 %, `rgba(255,244,228,.16)`, `rgba(212,238,255,.05)` at 55 %, gone at 78 %; secondary screens 68 × 22 %, gone at 76 %. None on Projects and Spheres |
+| 7 | Pearl edge, Today and secondary screens | ring 1.25 px, brightness runs around the panel from 44.9°: warm `rgba(255,250,240,.92)` facing the light, `rgba(244,250,255,.54)` 36° further, `rgba(220,240,255,.06)` at 84°, cool reflection `rgba(182,222,252,.22)` at 178°, `.04` at 232°, `rgba(244,250,255,.46)` at 322°. On secondary screens .50 and .44 instead of .54 and .46 |
+| 7 | Edge, Projects and Spheres | even top line 1 px `rgba(246,252,255,.46)`, no ring |
+| 8 | Panel shadow | Today `−3.3 −3 16 rgba(12,26,48,.22)` and `−7.1 −8 13.8 rgba(10,22,42,.20)`; secondary screens .20 and .18; Projects and Spheres even, `0 −4 18 rgba(18,32,54,.16)` |
+| 9 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar (76 while the panel is moved) |
+| 10 | Bottom bar | opaque, top line `rgba(255,255,255,.15)`, Today `.16` |
 
-**Celestial Atlas: engraved chart paper**
+### Celestial Atlas: engraved chart paper
 
 | # | Layer | Drawn as |
 | --- | --- | --- |
-| 1 | Night paper | `#101b2c`, `#1c3244`, `#14263c`, `#101a2d` on Today; `#0e1929`, `#192d40`, `#101b2b` on Projects |
-| 2 | Engraving | Bear on Today, about 189 × 107 at x 130–319, y 35–142; Swift on Projects at x 195–372, y 20–120; star chart on Spheres; gold strokes from `#b88950` to `#f7ddb0`; faint astrolabe arcs |
+| 1 | Night paper | diagonal gradient. Today `#101b2c`, `#1c3244`, `#14263c`, `#101a2d`; other screens `#0e1929`, `#192d40` (45 % on Projects, 42 % on Spheres, 50 % on secondary screens), `#101b2b` |
+| 2 | Engraving | Bear on Today, about 189 × 107 at x 130–319, y 35–142; Swift on Projects at x 195–372, y 20–120; star chart on Spheres; gold strokes from `#b88950` to `#f7ddb0`; faint astrolabe arcs; gold dust. Secondary screens have none |
 | 3 | Panel paper | opaque diagonal gradient `#213344` to `#142231`; Today `#26394a` to `#162535` |
-| 4 | Grain | fine still paper texture |
-| 5 | Brass edge | 1 px on top, `#f0d6a294`; Today `#eedbb297` |
-| 6 | Shadow | `0 −2 4 #010e1c99`, `0 −8 18 #020c1840`; Today `0 −2 3 #010f1d88`, `0 −7 16 #020c1833` |
-| 7 | Handle | brass bar `#a37846`, `#ffefc2`, `#c9985c` |
-| 8 | Cards | pressed in: inner shadow `0 2 5 rgba(5,12,22,.45)` |
-| 9 | Bottom bar and "+" | opaque ink; pressed brass |
+| 4 | Brass edge | 1 px on top, `#f0d6a294`; Today `#eedbb297` |
+| 5 | Panel shadow | `0 −2 4 #010e1c99`, `0 −8 18 #020c1840`; Today `0 −2 3 #010f1d88`, `0 −7 16 #020c1833` |
+| 6 | Bottom bar | opaque ink, top line `rgba(255,255,255,.15)`, Today `.14` |
 
-No blur and no transparency in the Atlas panel. With Reduce Transparency the Frosted panel is solid `#385174`.
+No blur and no transparency in the Atlas panel.
+
+### Edges and shadows of parts
+
+Fills are in [Colors](#colors). A top line is 1 px inside the upper edge.
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Handle of the panel | `rgba(205,228,248,.44)`, `rgba(248,253,255,.96)` in the middle | brass `#a37846`, `#ffefc2`, `#c9985c`; Today: raised by `0 1 2 #07101bc4`, top line `#ffffff55` |
+| Spark on the panel edge | 1 px, 44 % of the width, `rgba(235,248,255,.65)` in the middle; runs to the right while the panel is pulled | same, `#fff0c778` |
+| "+" | Today and secondary screens: shadows `−1.9 2 4 rgba(12,24,46,.34)` and `−8.1 8 13.8 rgba(8,18,36,.48)`, rim 1.4 px lit from the source. Projects and Spheres: glow `0 4 16 rgba(176,214,248,.34)`, top line white | secondary screens `0 3 12 rgba(5,12,22,.45)`; Today, Projects and Spheres none |
+| Primary button | `−1.7 2 4 rgba(12,24,46,.32)` and `−6.2 7 13.8 rgba(8,18,36,.40)`, top line white; brightest at x 68 %, y 20 % | `0 3 10 rgba(5,12,22,.42)` |
+| Secondary button | top line `rgba(246,252,255,.18)` | same, with a frame |
+| Card | top line `rgba(246,252,255,.26)`, Projects .28 | pressed in: inner `0 2 5 rgba(5,12,22,.45)`; on Projects also a light upper frame `#f0d49e62` |
+| Field | top line `rgba(246,252,255,.16)` | same, with a frame |
+| Segmented thumb | top line `rgba(255,255,255,.24)`, shadow `0 2 6 rgba(6,16,30,.22)` | same |
+| Chosen chip | ring 1 px of the progress color | same |
+| Switch | track pressed in `0 1 3 rgba(6,14,26,.34)`; knob `0 2 5 rgba(6,14,26,.35)` | same |
+| Selected day of the strip | frame `rgba(255,255,255,.88)`, `−1.7 2 6 rgba(12,26,48,.34)`, inner warm light `1.3 1 4 rgba(255,250,240,.46)` | brass coin with a dark ring 3 px `#162134` inside a frame `#ffdf9f` |
+| Photo of the day | outline 1 px `rgba(244,251,255,.42)`; `−1.7 2 4 rgba(10,22,42,.34)` and `−5.5 7 10.8 rgba(10,22,42,.42)` | set into the paper: outline `#dcb98755`, `0 −1 2 #050e19`, light below `#ffffff22` |
+| Project cover | `−3.3 6 18 rgba(10,22,42,.36)`; the lower 70 % darkens to `rgba(12,24,42,.82)` | same |
+| `↓ Now` | `rgba(48,72,104,.94)`, frame `rgba(240,249,255,.36)`, `0 4 14 rgba(12,24,44,.32)` | `#283d51`, frame `#ffdfb062`, `0 2 10 #030e1e88` |
+| Star of "Now" | glow 7 px `rgba(255,214,166,.88)` | glow 5 px `#fabe66ad` |
+| Bottom sheet | `0 −14 44 rgba(4,12,24,.48)`; screen behind `rgba(6,14,28,.54)` | same |
+| Toast | `0 12 30 rgba(4,12,24,.45)`, top line `rgba(246,252,255,.22)` | same |
+| Active tab | glow 12 px `rgba(176,220,252,.55)` | none |
+| Text over the picture | Today header `0 2 10 rgba(20,36,60,.36)`, list `0 1 4 rgba(18,34,56,.34)`; titles of Projects and Spheres `0 2 12 rgba(24,40,66,.26)` | titles of Projects and Spheres `0 1 8 rgba(8,18,34,.45)` |
+
+**Reduce Transparency:** light, Cloud Shadow, blur, sheen and pearl edge go; the Frosted panel is solid `#385174`, cards on Projects `#425e84`, "+" `#eaf4fc`. **Reduce Motion:** light, glass and grain stay, Cloud Shadow stops.
+
+Materials of the instruments in the summaries (dial, bar of light, sextant, halo, star chart, light veil) are measured with their screens.
 
 ## Other phone sizes
 
@@ -421,7 +478,7 @@ No blur and no transparency in the Atlas panel. With Reduce Transparency the Fro
 
 ## Complete screens
 
-Screens measured element by element: every state, both themes, motion and behavior. New screens are added here one by one; when a screen gets its section, its rows in [Other screens and sheets](#other-screens-and-sheets) are removed.
+Screens measured element by element. A section is complete when it answers all of these for both themes: geometry, type, labels, colors, materials (light, grain, edges, shadows), every state including the empty one, taps, motion, Reduce Motion, narrow and wide phones. New screens are added here one by one; when a screen gets its section, its rows in [Other screens and sheets](#other-screens-and-sheets) are removed.
 
 ### Habit page
 
@@ -434,10 +491,10 @@ Opened from a habit in `All habits`, on Today, or on a sphere. Shows how the hab
 | Element | Geometry |
 | --- | --- |
 | Back, `···` | 44 × 44 circles, y 6, at x 14 and x 332; chevron 20, three dots 20 wide |
-| Icon | tile 46 × 46, x 20, y 79, glyph 24, stroke 1.9; radius F 15 · A 7 (proposed: as other icon tiles) |
-| Name | x 78, y 76; 27/30, F Manrope w300 ls −0.4 · A Georgia w400 ls −0.5; two lines at most, then an ellipsis (proposed) |
+| Icon | tile 46 × 46, x 20, y 79, glyph 24, stroke 1.9; radius F 15 · A 7 (owner, 24 Dec) |
+| Name | x 78, y 76; 27/30, F Manrope w300 ls −0.4 · A Georgia w400 ls −0.5; two lines at most, then an ellipsis (owner, 24 Dec) |
 | Caption | x 78, y 111, 13/17.5; dot 7, then text 6 after it |
-| Panel | top 142, 14 below the caption; grows with a second line of the name or the caption (proposed). Content starts 24 below its top |
+| Panel | top 142, 14 below the caption; grows with a second line of the name or the caption (owner, 24 Dec). Content starts 24 below its top |
 | Year, "N of M days" | y 166, 13/17.5; year w600 on the left, count w400 on the right |
 | Year map | y 192, 350 × 45; one column per week, seven rows from Monday; 53 columns, gap 1.5, cell 5.1, r 1.5 |
 | Month initials | y 241, 11/15, at the column of the first day of the month |
@@ -447,7 +504,7 @@ Opened from a habit in `All habits`, on Today, or on a sphere. Shows how the hab
 | Days | circle 30 in a cell 46.6 × 40, column pitch 50.6, week pitch 46; first week at y 347; number 12, w500, on a reached goal w600 |
 | Today | ring 2 px, 2 px outside the circle |
 | Week line | 13/17.5, 10 below the last week |
-| Bottom bar | as on the main screens, `Menu` active (proposed: the layout was drawn without it) |
+| Bottom bar | as on the main screens, `Menu` active (owner, 24 Dec) |
 
 On other widths the year cells and the day columns stretch; circles, text and gaps keep their size. Year cell: 3.8 at 320, 4.6 at 360, 5.4 at 402. The panel scrolls when the content is taller.
 
@@ -455,18 +512,18 @@ On other widths the year cells and the day columns stretch; circles, text and ga
 
 | Place | Text |
 | --- | --- |
-| Caption | sphere, days, then the goal or the part of day: `Health · Every day · 6 glasses`, `Health · Mon, Wed, Fri · 20 min`, `Health · Every day · At most 2 cups`. Several spheres are joined with a comma (proposed) |
+| Caption | sphere, days, then the goal or the part of day: `Health · Every day · 6 glasses`, `Health · Mon, Wed, Fri · 20 min`, `Health · Every day · At most 2 cups`. Several spheres are joined with a comma (owner, 24 Dec) |
 | Counts | `201 of 352 days`, `8 of 18 days` |
 | Week line | `This week 3 of 5 days so far`; only under the current month |
 | Day sheet | title `Tue 15 December`; below it `Changing a past day` or `Today` |
-| First day of a new habit | `Starts today` instead of the month count; no year count, no week line (proposed) |
-| Month before the plan began or without planned days | `No planned days` (proposed) |
+| First day of a new habit | `Starts today` instead of the month count; no year count, no week line (owner, 24 Dec) |
+| Month before the plan began or without planned days | `No planned days` (owner, 24 Dec) |
 
 **What counts**
 
 - M is the number of planned days from the start of the habit up to today; days of the future are not included. Today joins N and M only when its goal is reached.
 - A yes/no day without a mark is neutral: it looks the same as `Not done`.
-- `At most`: a day within the limit is kept, a day above it looks like a day that is not done. A past day without a record counts as kept (proposed). Today stays open until the day ends (proposed).
+- `At most`: a day within the limit is kept, a day above it looks like a day that is not done. A past day without a record counts as kept (owner, 24 Dec). Today stays open until the day ends (owner, 24 Dec).
 
 **States of a day**
 
@@ -477,27 +534,38 @@ On other widths the year cells and the day columns stretch; circles, text and ga
 | Nothing done | neutral circle | neutral cell |
 | Today | as above plus the ring | cell with a 1 px outline |
 | Future | empty circle with a 1 px line | nothing |
-| Not planned, or before the start | number without a circle, caption color, no tap (proposed) | neutral cell at 38 % (proposed) |
-| `At most`, today | filled from below by the used part of the limit (proposed) | neutral cell |
+| Not planned, or before the start | number without a circle, caption color, no tap (owner, 24 Dec) | neutral cell at 38 % (owner, 24 Dec) |
+| `At most`, today | filled from below by the used part of the limit (owner, 24 Dec) | neutral cell |
 
 **Colors.** Everything not listed follows [Colors](#colors) and the project screen in [Materials](#materials): header text, captions, panel, bottom bar, sheet, buttons.
 
 | Part | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
 | Header background | sky and window light of the project screen | night paper of the project screen, no engraving |
-| Habit color on this page | the stored color with 30 % white (proposed) | the stored color with 22 % `#faf0e0` (proposed) |
+| Habit color on this page | the stored color with 30 % white (owner, 24 Dec) | the stored color with 22 % `#faf0e0` (owner, 24 Dec) |
 | Year, month name | `#e2f2ff` | `#f2cd8c` |
 | Counts, caption, week line, arrows | `#dceaf7` | `#b0becb` |
 | Weekday and month initials | `#bcd0e4` | `#8b9cae` |
-| Neutral circle and cell | `rgba(232,246,255,.18)`, light line on top (proposed) | `#24384c`, pressed in (proposed) |
-| Future circle | 1 px `rgba(232,246,255,.30)` (proposed) | 1 px `#e6cb9948` (proposed) |
-| Ring of today | `#f7fbff` | `#f2cd8c` (proposed) |
-| Number on a full circle | `#223854` (proposed) | `#162235` (proposed) |
+| Neutral circle and cell | `rgba(232,246,255,.18)`, light line on top (owner, 24 Dec) | `#24384c`, pressed in (owner, 24 Dec) |
+| Future circle | 1 px `rgba(232,246,255,.30)` (owner, 24 Dec) | 1 px `#e6cb9948` (owner, 24 Dec) |
+| Ring of today | `#f7fbff` | `#f2cd8c` (owner, 24 Dec) |
+| Number on a full circle | `#223854` (owner, 24 Dec) | `#162235` (owner, 24 Dec) |
 | Round buttons | `rgba(238,248,255,.12)`, no frame | `#1c2e40`, frame `#e6cb9938` |
-| Icon tile | habit color at 24 % (proposed) | habit color at 16 % over `#1c2e40`, frame `#e6cb9938`, pressed in (proposed) |
+| Icon tile | habit color at 24 % (owner, 24 Dec) | habit color at 16 % over `#1c2e40`, frame `#e6cb9938`, pressed in (owner, 24 Dec) |
 | Arrow that cannot be used | 28 % | 28 % |
 
 The softened color keeps the number readable: at least 4.9 : 1 on each of the ten habit colors. The stored colors alone go down to 3.1 : 1.
+
+**Materials.** Shared values are in [Materials](#materials), column of secondary screens.
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Behind the header | sky, warm pool and beam; no landscape, no Cloud Shadow | night paper; no engraving, no grain |
+| Panel | glass body, grain, sheen, pearl edge, two shadows to the left | paper, grain, brass edge, shadow |
+| Day circles | flat, top line `rgba(246,252,255,.22)` | pressed in: inner `0 1 2 rgba(5,12,22,.38)` |
+| Year cells, level inside a day | flat, no edge | same |
+| Icon tile | flat, no frame | pressed in: inner `0 2 5 rgba(5,12,22,.45)`, frame |
+| `···` menu | `rgba(56,80,114,.97)`, `0 14 34 rgba(4,12,24,.50)`, top line `rgba(246,252,255,.16)` | `#1e3042`, frame `#f0d6a266`, `0 14 34 rgba(4,12,24,.60)` |
 
 **Taps**
 
@@ -505,30 +573,31 @@ The softened color keeps the number readable: at least 4.9 : 1 on each of the te
 | --- | --- |
 | Past day or today | opens the day sheet |
 | Future day, day outside the plan, year map | nothing |
-| `‹` `›` | the previous or next month. The year map and its count follow the year of the month (proposed). `›` stops at the current month, `‹` at the month the habit began (proposed) |
-| `···` | menu: `Edit habit` (opens the habit form), `Archive` with `keeps history`, `Delete` (menu geometry as in the task sheet; order and look proposed) |
+| `‹` `›` | the previous or next month. The year map and its count follow the year of the month (owner, 24 Dec). `›` stops at the current month, `‹` at the month the habit began (owner, 24 Dec) |
+| `···` | menu: `Edit habit` (opens the habit form), `Archive` with `keeps history`, `Delete` (menu geometry as in the task sheet; order and look: owner, 24 Dec) |
 | Back | the previous screen, at the same place |
 
 **Day sheet.** The common bottom sheet with a title.
 
 | Element | Geometry |
 | --- | --- |
-| Sheet | F 241, A 242 tall for a count; 218 for yes/no; handle, title 22/26 at 29 below its top, caption 13/17.5 |
+| Sheet | F 241, A 242 tall for a count or a time; 158.5 for yes/no (owner, 24 Dec); handle, title 22/26 at 29 below its top, caption 13/17.5 |
 | Stepper (count, time) | two circles 48 × 48 with signs 20, 18 to the value; value and goal `4 / 6`, F Manrope 30 w300, A Baskerville 30; block centred, 14 below the caption |
-| Unit | 12, 2 below the stepper: `glasses`; for a limit `at most 2 cups` (proposed) |
-| `Done`, `Not done` (yes/no) | two buttons in a row, 171 × 44, gap 8, text 15; the chosen one is filled with the habit color, w600 |
-| `Done` that closes the sheet | primary button, full width, 44 tall, 16 below |
+| Unit | 12, 2 below the stepper: `glasses`; for a limit `at most 2 cups` (owner, 24 Dec) |
+| `Done`, `Not done` (yes/no) | two buttons in a row, 171 × 44, gap 8, text 15; w600 when chosen. `Done` takes the habit color; `Not done` takes the neutral fill of a chosen segment: F `rgba(242,250,255,.22)`, A `#263b50` with frame `#e6cc9d42` (owner, 24 Dec) |
+| `Done` that closes the sheet (count, time only) | primary button, full width, 44 tall, 16 below |
 
-- Every tap is saved at once and the page behind changes with it. `Done`, the backdrop and a pull down only close the sheet.
-- One tap on `−` or `+` changes a count by 1 and a time by 5 minutes (proposed); a value never goes below 0 and may exceed the goal. When the goal is reached the value takes the habit color.
-- A tap on the value opens the number keyboard for an exact amount (proposed).
+- Every tap is saved at once and the page behind changes with it.
+- Yes/no: a tap on `Done` or `Not done` also closes the sheet (owner, 24 Dec). Count and time: `Done` closes it. The backdrop and a pull down close every sheet without a change.
+- One tap on `−` or `+` changes a count by 1 and a time by 5 minutes (owner, 24 Dec); a value never goes below 0 and may exceed the goal. When the goal is reached the value takes the habit color.
+- A tap on the value opens the number keyboard for an exact amount (owner, 24 Dec).
 
-**Motion.** The layout has no motion of its own; the common rules of [Motion](#motion) apply to the sheet, presses and buttons. The rest is proposed.
+**Motion.** The layout has no motion of its own; the common rules of [Motion](#motion) apply to the sheet, presses and buttons. The rest is accepted by the owner with the page.
 
 | Movement | Value |
 | --- | --- |
-| Another month | the new month appears in 220 ms, `cubic-bezier(.22, 1, .36, 1)`, with a 12 px shift from the side of the arrow; header, year map and weekday row stand still unless the year changes (proposed) |
-| Level in a day | 260 ms, same curve; reaching the goal changes the color in 180 ms (proposed) |
-| `···` menu | 180 ms, from 96 % of its size at the button; fades in 140 ms (proposed) |
-| Page itself | opens like every secondary screen; the year map and the calendar do not animate on opening (proposed) |
+| Another month | the new month appears in 220 ms, `cubic-bezier(.22, 1, .36, 1)`, with a 12 px shift from the side of the arrow; header, year map and weekday row stand still unless the year changes (owner, 24 Dec) |
+| Level in a day | 260 ms, same curve; reaching the goal changes the color in 180 ms (owner, 24 Dec) |
+| `···` menu | 180 ms, from 96 % of its size at the button; fades in 140 ms (owner, 24 Dec) |
+| Page itself | opens like every secondary screen; the year map and the calendar do not animate on opening (owner, 24 Dec) |
 | Reduce Motion | everything changes at once |
