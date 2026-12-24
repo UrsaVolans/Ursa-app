@@ -34,7 +34,7 @@
 - **Calm, airy atmosphere:** quiet daily focus paired with optional richer overviews (visual direction and themes live in [design-spec.md](design-spec.md)).
 - **Clear three-horizon core plus modular Menu:** **Today → Projects → Spheres** plus **Menu**.
 - **Core + Light Modules architecture:** specialized life modules store their own structured data in Menu without duplicating the task/habit engine; when something is due (a trip prep task, a subscription renewal, a pet treatment, a medication), it surfaces gently on Today.
-- **ADHD-friendly daily execution:** "Now and Later" focus mode, single "Next step" per project, automatic carry-over to tomorrow and to "Someday" after 7 days, and a 04:00 day boundary.
+- **ADHD-friendly daily execution:** "Now and Later" focus mode, single "Next step" per project, automatic carry-over to tomorrow, with the date cleared after 7 days, and a 04:00 day boundary.
 - **Low maintenance and inexpensive return:** Ursa should free more attention than it takes to maintain. Returning after a break must never require clearing a backlog first; old commitments remain retrievable without being silently discarded, rescheduled, or declared obsolete.
 - **Preserving experience across projects:** projects preserve three views of work — **intent** (what and why, references), **process** (intermediate photos, decisions, obstacles, solutions, and where to resume), and **outcome** (what was made or learned, including paused or unfinished work).
 - **Voluntary observation:** state logging and reflection are always optional. Gaps, quiet spheres, or uneven constellations carry no judgment or automatic interpretation; any AI-assisted reflection stays on demand, cites dates and entries, and leaves decisions with the person.
@@ -48,10 +48,10 @@
 1. **Today** — daily execution and daily pulse:
    - Tasks, habits, and day notes in one calm list.
    - Five view/grouping modes: **Parts of day**, **Projects**, **Spheres**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
-   - **Quick add:** round button in the bottom bar for fast capture of a task (to Inbox) or a note (for today), alongside in-block adding inside Today.
+   - **Quick add:** round button in the bottom bar for fast capture of a task (to Inbox) or a note (for today); `+ Add task` on a project for a task of that project.
    - **Day state:** **Photo of the day**, timestamped **Day notes**, and a lightweight **Mood & energy** check-in (calm word + `1–10` energy) are live inside Today (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.
-   - **Inbox & Someday:** quick triage sheet for unsorted tasks (no sphere/project) and undated tasks (Someday).
+   - **Inbox:** quick triage sheet for tasks without a project that have no date or no sphere. Undated tasks of a project wait in the project.
    - **Timer** on tasks with a floating pill (progress ring, elapsed time, pause/resume, quick-complete).
 2. **Projects** — goal execution across years:
    - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
@@ -117,7 +117,7 @@ Two weeks of living without the previous task tool, with no desire to go back.
 - Icons are ready-made or generated (Lucide / matched SVG paths); none are drawn by hand.
 - Visual design direction and active themes are governed solely by [design-spec.md](design-spec.md).
 - Standalone Diary is retired (2026-12-15); Photo of the day and Day mood/energy live in Today, while event/trip memories live in Events & Trips.
-- Unfinished tasks move to tomorrow automatically after 04:00; after 7 carry-overs they move to "Someday" automatically.
+- Unfinished tasks move to tomorrow automatically after 04:00; after 7 carry-overs the date is cleared and the task waits in Inbox, or in its project.
 - Penpot is discontinued (2026-12-16); specifications in `docs/`, `/design`, and 390 px screenshots are the authoritative design reference.
 
 ## 9. Open questions
