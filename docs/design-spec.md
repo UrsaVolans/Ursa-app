@@ -28,19 +28,19 @@
 - **Project:** a switch between "data" mode and "notes only" mode. A "lifetime" mode is deferred.
 - **Large screens** (a desktop browser): for now a centered phone-width column floating over the full-viewport sky. A dedicated multi-column layout comes later.
 
-### 2.1 Inbox and Someday
+### 2.1 Inbox
 
-- **Inbox:** actionable tasks without a sphere and without a project. **Someday:** tasks without a date. Both are shown as **one list** with a sort button (by date, sphere, project, latest added first [default], first added; remembered). "Add" here creates an undated task.
+- **Inbox:** open tasks without a project that have no date or no sphere. **Someday** is not a separate view: a task without a date waits in Inbox, or in its project when it has one. Opening and closing Inbox never changes the list.
 - Non-actionable sparks (future project ideas, gift ideas, places to try) belong in **Idea catcher** (Menu) rather than Inbox, keeping Inbox strictly actionable.
-- A task with neither project nor date appears in both views; adding a date leaves Someday, adding a sphere or project leaves Inbox. A dated task with no sphere appears in both Inbox and Today.
-- "Add task" sits at the top of the Inbox sheet. The Inbox icon has no counter badge: paler when empty, brighter when non-empty. Two round buttons (box and calendar) switch modes inside the sheet.
+- Adding a project moves a task out of Inbox. A task with a date but without a sphere stays in Inbox with the label of its day and is also shown on that day.
+- Tasks are grouped by the day of capture: `Added <day>` for today, `Earlier` for the rest, newest first; there is no sorting. A tap on a row opens `+ Today`, `✓ Done` and `Edit`. The sheet has no field for adding. The Inbox icon has no counter badge: paler when empty, brighter when non-empty. Look and states: [Inbox](design-reference.md#inbox).
 - Deleting a task opened from Inbox returns to the Inbox sheet without closing it.
 - The file-import confirmation button reads "Upload", not "Merge".
 
 ### 2.2 Quick entry
 
-- **Inside Today:** adding happens inside a part-of-day block (defaulting to that part of the day) through the `Task / Habit / Note` switch. The task creation header includes an Inbox button to send a task straight to Inbox without assigning a sphere or project.
-- **Quick add button:** a round button at the right end of the bottom bar opens the **Quick add** sheet with one input field and a `Task / Note` switcher — a task goes to Inbox, a note goes to today's day notes. Entering two or more non-empty lines in Task mode reveals a `One task per line` switch (off by default).
+- **On Today:** new tasks and notes come from `+`; the headings of the parts of the day have no buttons of their own. A task of a project is added with `+ Add task` on that project, which chooses the project and its spheres.
+- **Quick add:** the round button at the right end of the bottom bar opens one input field with two buttons: `Save task` sends it to Inbox, `Save note` adds it to today’s day notes. With two or more non-empty lines a `One task per line` switch appears (off by default): off, the first line is the title and the rest the note of the task. After saving, the screen stays where it was. Look and states: [Quick add](design-reference.md#quick-add).
 
 ### 2.3 First run
 
@@ -86,10 +86,10 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 - **Surface:** borderless rows on the single main panel, without dividers and without nested cards.
 - **Dragging:** long press grabs the row without handle icons (only Now and Later has a grip) or dashed placeholders; the dragged row lifts above the list and glides smoothly on drop.
 - **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place (experimental layout variants remain switchable in Settings while under evaluation).
-- **Active timer indicator and floating pill:** logged minutes appear before the row timer button; multiple tasks/habits can run in parallel, with each active row pausing or resuming independently. The floating timer pill above the bottom bar shows the last-touched timer with Pause/Resume, Stop & save, and quick-complete (`✓`) directly on the panel (no count badges); when multiple timers are active, tapping the title opens a clean switcher. Time covered by several task timers at once counts once in the day total; the expanded total keeps every task’s full duration and adds an `N min in parallel` line. Pauses never count as parallel, and lowering a task’s minutes by hand below its recorded stretches makes them count as separate time.
-- **"…" menu:** icons for rescheduling to tomorrow and deleting; date controls read in words ("with a date", "tomorrow", "no date").
-- **Spent time:** single `Time spent` chip opening Hours / Minutes inputs (no `±15m` buttons) when editing an existing task (hidden when creating a new task).
-- **Task sheet:** unified header (`New task` / `Task`, calm frosted `To Inbox` chip, `Done`, `×`); spheres collapse to selected + 3 most recent + `more…`; "When" uses one row of icons with the selected label; a "Project" pill assigns a project.
+- **Active timer indicator and floating pill:** logged minutes appear before the row timer button; multiple tasks/habits can run in parallel, with each active row pausing or resuming independently. The [floating timer](design-reference.md#floating-timer) above the bottom bar shows the last-touched timer with Pause/Resume, Stop & save, and quick-complete (`✓`) directly on the panel (no count badges); a tap on the title goes to the task on Today, and with several timers opens the list of them. Time covered by several task timers at once counts once in the day total; the expanded total keeps every task’s full duration and adds an `N min in parallel` line. Pauses never count as parallel, and lowering a task’s minutes by hand below its recorded stretches makes them count as separate time.
+- **Task sheet:** opens by a tap on the title. Header `Cancel`, `···`, `Save`; title and note are edited in place, then time spent, date, part of day, spheres and project. Spheres and projects suggest up to three and narrow each other; the full lists open in place. `Save` applies the changes, `Cancel` drops them. Look and states: [Task sheet](design-reference.md#task-sheet).
+- **`···` menu:** `Make next step` (tasks of a project), `Repeat`, `Move to Inbox`, `Delete` with a confirmation. Moving to tomorrow is one tap on `Tomorrow` in the date row.
+- **Spent time:** one row with the total of the day and the timer button; a tap on the total opens Hours and Minutes (no `±15m` buttons). `Stop` records the time at once, whatever happens to the other changes. A new task has no such row.
 - **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator. Changing a task’s fields on one of its days asks `Only this time` (that day becomes its own task) or `This and future` (from the opened day on, with its marks and time); Cancel returns to the sheet. Changing the repeat rule applies from today on without asking. Earlier occurrences never change. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
 - **No day total under the list:** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
 
@@ -192,7 +192,7 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 | Group | Module | Status | Core behavior |
 | --- | --- | --- | --- |
 | **Active** | **Habits** | Live | Opens All Habits (`/habits`) |
-| | **Inbox** | Live | Opens Inbox & Someday triage sheet |
+| | **Inbox** | Live | Opens the Inbox sheet |
 | | **Notes** | Live | Opens all day notes grouped by date, newest first; tap to edit |
 | | **Idea or bug** | Live | Opens feedback sheet submitting directly to GitHub Issues |
 | **Mind & Time** | **Idea catcher** | Planned (`soon`) | Captures non-actionable sparks (projects, gifts, ideas, places) separately from task Inbox, with 1-tap **"Promote to Task / Project"** |

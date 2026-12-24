@@ -19,7 +19,7 @@ Every value has one of three marks:
 | Mark | Meaning |
 | --- | --- |
 | no mark | read from the approved mockup |
-| `(owner, 23 Dec)` | the owner's decision after the approval, with its date in 2026 |
+| `(owner, 23 Dec)` | the owner's decision outside the mockups, with its date in 2026 |
 | `(proposed)` | absent from the mockups and derived from the general rules; waits for the owner |
 
 A mark in a heading covers everything under that heading.
@@ -99,7 +99,7 @@ The panel (the sheet with the list) starts at a **different height on each scree
 
 ## Other screens and sheets
 
-The main screens, the project screen, the common controls and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
+The main screens, the project screen, the common controls, the task sheet, Inbox, Quick add, the floating timer and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
 
 **How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they take the place of the radii and typefaces in the tables that follow.
 
@@ -115,18 +115,6 @@ The main screens, the project screen, the common controls and the habit page are
 | Large numbers | Manrope, lining figures | Baskerville, lining figures |
 | Divider between rows | 1 px, fades at both ends | 1 px, full width |
 | List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
-
-**Task sheet and Inbox**
-
-| Element | Geometry |
-| --- | --- |
-| Header | 61 tall; `Save` 40 tall, r 22, text 15 w600 |
-| Title field, note field | 21/26 w500; 16/23; 10 between them |
-| Time spent | row 44, value 16 w500; Hours and Minutes fields 42 tall, r 12, text 17, gap 10; timer button 40 tall, r 20 |
-| Property group (When, Part of day, Spheres, Project) | 88 tall: heading 13 w500, then buttons 42 tall, r 14, text 14, gap 5; three in a row, four for Part of day; 1 px rule between groups |
-| `…` menu | `Make next step`, `Repeat`, `Move to Inbox`, `Delete`; 254 wide, r 17; rows 49 tall, padding 19, icon 19, gap 12, text 15. `Move to Inbox` keeps the project and the spheres |
-| `Only this time` / `This and future` | choices 83 tall, padding 16, r 16, gap 9; title 17, caption 14 |
-| Inbox sheet | tasks grouped by the day of capture; starts at y 98; header 55; group heading 44 tall, text 14; row 57 tall, text 16, chevron 19; footer 61 |
 
 **Calendar, day notes, photo of the day**
 
@@ -169,7 +157,7 @@ The main screens, the project screen, the common controls and the habit page are
 | First run | title 25, text 14/20; chips 42 tall, r 14, icon 17, text 15, gap 8; own-sphere field 44 tall; footer 79 tall with a 44 px button |
 | Sphere screen | header 50; icon seal 42 × 46; title 27, context 13; vision 17/23; tabs 46 tall, text 14; years 44 tall; focus cover 304 × 125, r 13, gap 10; habit row 49 tall |
 
-**Menu, settings, quick add, timer**
+**Menu, settings**
 
 | Element | Geometry |
 | --- | --- |
@@ -177,8 +165,6 @@ The main screens, the project screen, the common controls and the habit page are
 | Upcoming group | heading 18, 10 above its block; block padding 16, r 16, text 14 |
 | Settings | sheet from y 104; heading 17; group block r 18, side padding 14; row 54–55 tall, text 16, value 13; two-line row 60 |
 | Menu items | row 48 tall, text 16, switch on the right |
-| Quick add | one field and two buttons, `Save task` and `Save note`; text field 126 tall, 16/24, padding 14, r 15; switch row 48; two buttons 59 tall, r 12, gap 12; title 16 w600 with the destination 13 below it |
-| Floating timer | 52 tall, r 20, 10 from the screen edges, 6 above the bottom bar; time 15 w500, title 14; buttons 44 × 46 |
 | Agents, Data | back link 13, title 26; card padding 15, r 18, 25 between a heading and its card top; buttons 40 tall, r 12, gap 8; text 13/19 |
 | Agent row | 66 tall, name 15 w500, access pill 11 |
 | Import preview | three tiles 113 × 63, r 12, gap 8; number 20, caption 11.5 |
@@ -877,6 +863,19 @@ Closes with the close button, a tap on the backdrop, a pull down or a flick. Uns
 | Switch | 46 × 26, knob 20, 3 from the edge | same |
 | Settings row | 60 tall, title 14.5 w500, caption 12, 1 px rule between rows | same |
 
+**Small menu.** Opened by `···`; inside a sheet the sheet under it is darkened by `rgba(5,14,25,.50)`, on a page nothing is darkened.
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Size | 254 wide, r 17 | r 10 |
+| Row | at least 49 tall, padding 19; icon 19, gap 12, text 15; a second line 12/16 in caption color | same |
+| Fill | `rgba(56,80,114,.97)`, top line `rgba(246,252,255,.16)` | `#1e3042`, frame `#f0d6a266` |
+| Shadow | `0 14 34 rgba(4,12,24,.50)` | `0 14 34 rgba(4,12,24,.60)` |
+| `Delete` | last, under a 1 px rule, icon and text in the attention color | same |
+| Movement | 180 ms, from 96 % of its size at the button; fades in 140 ms (owner, 24 Dec) | same |
+
+Closes with a choice or a tap outside.
+
 **States**
 
 | State | Look |
@@ -889,6 +888,218 @@ Closes with the close button, a tap on the backdrop, a pull down or a flick. Uns
 | Checkbox | ring; done: filled with the progress color and marked |
 | Chip chosen | fill of a chosen segment, ring 1 px of the progress color, text `#ffffff` |
 | Toast with an action | stays 3.2 s; `Undo` returns the change and closes it |
+
+### Task sheet
+
+Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ Add task` on a project. The common [bottom sheet](#bottom-sheet-and-controls) with its own header. Everything is edited in place; there is no separate reading view.
+
+**Structure, top to bottom:** handle · `Cancel`, title, `···`, `Save` · task title and note · time spent · date and repeat rule · part of day · spheres · project. A 1 px rule separates the groups. When the sheet is taller than the screen, the header stays and the rest scrolls under it.
+
+**Geometry.** Counted from the top of the sheet. The sheet grows upwards with its content, at most to 30 below the top of the screen.
+
+| Element | Geometry |
+| --- | --- |
+| Header | 52 tall under the 26 px handle zone; `Cancel` 15 at x 20, 44 tall; title 19 centred; `···` 44 × 44 at x 251; `Save` 71 × 40, right edge at x 370, r as a primary button, text 15 w600 |
+| Task title | y 78, 21/26.5 w500, padding 17 above and 4 below; grows by lines |
+| Note | 16/22.7, padding 6 above and 14 below; grows by lines |
+| Time spent | row 54 tall: label 14, value 16 w500, chevron, then the timer button 40 tall with icon 15 and text 14 |
+| Time spent, open | two fields under the row, 170 × 44, gap 10; number 17, unit 14 on the right; 12 below them |
+| Timer running | value in the progress color, pause 44 × 44, `Stop` 81 × 40; line 13/17.5 below, the block is 81 tall |
+| Group | heading 13/17.5 w500 in a line 22 tall, 6 above its control; 9 above the heading, 12 below the control: 89 tall |
+| Date, part of day | segmented control 350 × 40; three and four equal parts (proposed: the layout draws separate buttons 42 tall, gap 5) |
+| Repeat rule | row 40 tall under the date: icon 16, text 14, chevron at the right edge |
+| Spheres, project | chips 34 tall, gap 8, wrapping (proposed: the layout draws three buttons in a row, 42 tall); `All 7 ›` 13 w500 on the right of the heading |
+| Calendar | opens under the date, 250 tall: month 15 w500 and two arrows 44 × 44; weekdays 12; day circle 32, week pitch 36, number 14 |
+
+**Labels**
+
+| Place | Text |
+| --- | --- |
+| Header | `Task`; a new one `New task` |
+| Empty title, empty note | `What needs doing?`, `Add a note` |
+| Time | `Time spent`, `18m`, `Start`; open: `Hours`, `Minutes` |
+| Timer running | `Running`, `00:42`, `Stop`; below `18m before this session · Stop saves the timer` |
+| Date heading | the date itself: `Today · 19 Dec`, `Tomorrow · 20 Dec`, `Fri · 25 Dec`, with the year when it is another one; `No date` |
+| Date | `Today`, `Tomorrow`, `Date` with a calendar icon 15 |
+| Repeat | `Every Saturday`; shown only when the task repeats |
+| Part of day | `Morning`, `Day`, `Evening`, `Any time` |
+| Spheres | `Spheres`, `All 7 ›`, `Less ⌃` |
+| Project | `Project`, `Project · None`, `Project · Next step`; `All 15 ›`, `Less ⌃` |
+
+**Behavior**
+
+- `Save` applies everything and closes, `Cancel` drops the changes. `Save` cannot be used while the title is empty. A pull down or a tap on the backdrop closes the sheet and keeps the changes as a draft until it is opened again (proposed).
+- Time spent is closed on opening. A tap on it opens the two fields with the total of the day. There are no `±15` buttons.
+- `Stop` records the running time at once, and `Cancel` does not take it back. The fields are edited only while the timer does not run.
+- `Date` opens the calendar in place; the week begins on Monday. A chosen day closes the calendar, stays marked on `Date` and is written in the heading. When there is no date nothing is marked.
+- **Spheres.** Several can be chosen. Collapsed, the row shows the chosen ones and then suggestions, up to three in all; more chosen ones are all shown. `All` opens the full list in place.
+- **Project.** One can be chosen; another tap on it clears it. Up to three suggestions, the chosen one first.
+- **Mutual filter.** Chosen spheres narrow the suggested projects to those of any of them, more matches first; a chosen project narrows the suggested spheres to its own. Unrelated suggestions never fill empty places. A chosen project adds its spheres; a cleared project leaves them.
+- **New task** (proposed). The same sheet with an empty title and the keyboard open, without `···` and `Time spent`. From a project the project and its spheres are already chosen and there is no date.
+- With the keyboard open the sheet stands on it and the edited line stays visible (proposed).
+
+**`···` menu.** The [small menu](#bottom-sheet-and-controls), right edge at x 370, 2 below the header buttons.
+
+| Item | Result |
+| --- | --- |
+| `Make next step` | only for a task of a project; the heading becomes `Project · Next step`. On the next step it reads `Remove from next step` |
+| `Repeat` | the repeat settings. Without a date it cannot be used and says `Choose a date first` |
+| `Move to Inbox`, `Keep project and spheres` | clears the date; `Save` applies it. Absent when there is no date. A task of a project is not listed in Inbox (owner, 17 Dec), so there the item reads `Remove date`, `Stays in the project` (proposed) |
+| `Delete` | the menu turns into the question `Delete “Compare the two cuffs”?` with `Cancel` and `Delete task`; then the sheet closes and a toast says `Task deleted`. While the timer runs it cannot be used and says `Stop the timer first` |
+
+**Repeat settings.** Replace the content of the sheet: header `Cancel`, `Repeat`, `Apply`.
+
+| Element | Geometry and text |
+| --- | --- |
+| Presets | rows 49 tall, 16: `No repeat`, `Every day`, `Every Saturday`, `Every month · day 19`, `Every year · 19 Dec`, `Custom ›`; they follow the date of the task. The chosen one is in the accent color with a check |
+| Custom, interval | `‹ Presets` 44 tall; `Every`, number field 75 × 44, unit field: `days`, `weeks`, `months`, `years` |
+| `Repeat on` | weeks only: seven buttons 47 × 40, gap 4, `Mo` to `Su`; at least one stays chosen. Months: `Day of month` with a number field |
+| `Ends` | segmented `Never`, `On date`, `After`; below it `Until` with a date field, or `After`, number field, `occurrences` |
+| `Upcoming dates` | at the bottom, above a rule: the next three dates in the accent color, 15. Otherwise one line: `One-time task`, `Check the interval and end date.`, `No dates before the end.`; with the last two `Apply` cannot be used |
+
+`Apply` returns to the sheet, where `Save` keeps the rule; `Cancel` returns without a change.
+
+**A repeating task: one day or the series.** On `Save` with changed fields, and on `Move to Inbox`, the content of the sheet is replaced by a choice.
+
+| Element | Geometry and text |
+| --- | --- |
+| Title | `Save changes` or `Move to Inbox`, as a sheet title |
+| What changes | 15/21: `Plan a family walk`; a moved day in the accent color `Sat 19 Dec → Sun 20 Dec`; for Inbox `Plan a family walk · Sat 19 Dec` |
+| Two choices | cards at least 80 tall, gap 9, padding 16: title 16.5, line 14 below it, chevron on the right |
+| `Only this time` | `Next walk · Sat 26 Dec`: this day becomes a task of its own, the series goes on |
+| `This and future` | `Next walk · Sun 27 Dec`; for Inbox `End the series. Keep one undated task.` |
+| `Back to task` | 44 tall, centred, accent color: returns to the sheet with the changes |
+
+- Past days never change.
+- Changed time spent belongs to its day and is saved without the question (proposed).
+- `Delete` on a repeating task asks the same way: `Only this time` skips the day, `This and future` ends the series (proposed).
+
+**Colors and materials.** The sheet, buttons, fields, segmented control, chips and cards follow [Colors](#colors) and [Materials](#materials).
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Title of the sheet | Manrope w300 | Georgia w400 |
+| Task title and note | Manrope, main and secondary text | same |
+| `All 7 ›`, repeat rule, `Apply` | accent | accent |
+| `Save` | primary button | primary button |
+| `Start`, `Stop`, two time fields | secondary button, field | same |
+| Running time | `#9ceee2` | `#f2cd8c` |
+| Chosen day of the calendar | milky white as a primary button, number `#223854` w600 | `#f2cd8c`, number `#162235` w600 |
+| Rules between groups | fade at both ends | full width |
+
+**Motion**
+
+| Movement | Value |
+| --- | --- |
+| Sheet, thumb, chips | see [Motion](#motion) |
+| Time fields, calendar, full lists open | the sheet grows in 260 ms, `cubic-bezier(.22, 1, .36, 1)`; the new part fades in during 180 ms (proposed) |
+| Repeat settings, choice of the series | the content crossfades in 180 ms while the height changes in 260 ms (proposed) |
+| Reduce Motion | everything changes at once |
+
+On phones up to 345 px wide nothing gets smaller: chips wrap, the note of a choice takes a second line, the content scrolls.
+
+### Inbox
+
+A sheet over the current screen, opened from the header of Today and from Menu. It is for deciding, not for storing: every row can be sent to today, finished or opened.
+
+**What is in the list.** Open tasks without a project (owner, 17 Dec) that have no date or no sphere. Opening and closing the sheet never changes the list. There is no sorting, no counter and no field for adding: tasks are added with `+`.
+
+**Structure, top to bottom:** handle · title and close button · `Added 19 Dec` with the tasks captured today · `Earlier` with the rest · footer with the last action and `View Today →`. Newest first in both groups. A group without tasks is not shown.
+
+| Element | Geometry |
+| --- | --- |
+| Sheet | from y 98 to the bottom edge, always the same height; only the list scrolls |
+| Title, close button | 22 in a row 44 tall; 32 × 32 |
+| Group heading | 44 tall, 14 w500, accent color; `Hide` on the right folds the group into `Show 3 ›`. `Earlier` does not fold; 9 above it |
+| Row | 57 tall, 16/21, up to two lines; chevron 19 at the right edge; 1 px rule below |
+| Open row | card 370 wide (10 past the text on both sides), 110 tall: the same title row, then three secondary buttons 113 × 44, gap 6, text 13 |
+| Footer | 61 tall, rule on top; message 13 on the left, `View Today →` 15 on the right |
+
+**Labels and taps**
+
+| Tap | Result |
+| --- | --- |
+| Row | opens it and closes the one opened before; another tap closes it |
+| `+ Today` | sets today. A task without a sphere stays in the list and shows `Today` instead of the chevron; the footer reads `1 added to Today`. A task that has a sphere leaves the list (proposed) |
+| `✓ Done` | the task leaves the list; the footer reads `Completed` with `Undo`, which returns it to its place with its previous date |
+| `Edit` | the task sheet; after `Save`, `Cancel` or deleting it returns here (proposed) |
+| `View Today →` | closes the sheet and shows today |
+| Close button, backdrop, pull down | close the sheet |
+
+- A date other than today is shown the same way: `Tomorrow`, `25 Dec` (proposed).
+- Empty: `No open tasks` 16 and below it `What you save with + lands here.` 13, in the middle of the list (second line proposed).
+- The message in the footer stays until the next action (proposed).
+
+**Look.** Sheet, card and buttons as in [Materials](#materials): the open row is a card of the panel. Titles of tasks are main text, chevrons caption color, headings, `Today`, `Undo` and `View Today →` accent.
+
+**Motion.** A row opens and closes in 180 ms; a finished task leaves in 180 ms and the list closes up (proposed). With Reduce Motion both happen at once.
+
+### Quick add
+
+Opened with `+` of the bottom bar on every screen; closes back to the same screen at the same place. One field for everything, and the choice between a task and a note is made by the button.
+
+**Structure:** handle · title and close button · text field · `One task per line` · hint · two buttons.
+
+| Element | Geometry |
+| --- | --- |
+| Title, close button | 22 in a row 44 tall; 32 × 32 |
+| Field | 350 wide, at least 126 tall, 6 below the title row; text 16/24, padding 14, r as a field; grows by lines |
+| `One task per line` | row 48 tall, 9 below the field: switch 46 × 26, then text 15.5, gap 12 |
+| Hint | 14/19, secondary text; 8 above, 16 below |
+| Buttons | two in a row, 169 × 59, gap 12: name 16 w600, destination 13 below it |
+
+**Labels and behavior**
+
+| State | Switch | Hint | Buttons |
+| --- | --- | --- | --- |
+| Empty | hidden | `Tasks go to Inbox. Notes go to Today.` | cannot be used |
+| One line | hidden | same | `Save task` · `Inbox` and `Save note` · `Today` |
+| Two or more lines with text | off | `The first line is the task title. The rest becomes its description.` | same |
+| Same, switch on | on | `Blank lines are skipped. A note keeps all lines together.` | `Save 3 tasks` · `Inbox` and `Save note` · `Today` |
+
+- The keyboard opens with the sheet, and the sheet stands on it. Placeholder: `What’s on your mind?`
+- The switch is off every time; when fewer than two lines remain it turns off and disappears.
+- `Save task` creates a task without a date, project and sphere. `Save note` adds a note to the current day with the current time.
+- After saving the sheet closes and a toast says `Task saved · Inbox`, `3 tasks saved · Inbox` or `Note saved · Today`.
+- Closing without saving keeps the text until the next opening.
+- A tap on `+` inside a project does the same. A task for the project is added with its own `+ Add task`.
+
+**Look.** `Save task` is the primary button, `Save note` the secondary one, the field is the common field; the switch as in [Controls](#bottom-sheet-and-controls).
+
+### Floating timer
+
+A panel over the list with the running timer, on every screen with the bottom bar.
+
+| Element | Geometry |
+| --- | --- |
+| Panel | 52 tall, 10 from the screen edges, 6 above the bottom bar; r F 18 · A 10; padding 18 on the left, 6 on the right |
+| Time | 15/18 w500, progress color; from an hour on `1:02:15` (proposed) |
+| Title | 14/19, one line, ends with an ellipsis |
+| Buttons | three, 44 × 46 each: pause, stop, check; icons 20, 19, 21 |
+| Mark of several timers | arrow up 13 after the time (proposed) |
+
+| Action | Result |
+| --- | --- |
+| Pause | stops the count; the button turns into a triangle, the time into secondary text. The panel stays |
+| Stop | saves the time, the task stays open; toast `Time saved · Task still open` |
+| Check | saves the time and finishes the task; toast `Task completed · Time saved` |
+| Title, one timer | Today, at this task |
+| Title, several timers | the sheet `Timers` |
+
+- **Several timers.** Every task can have its own. The panel shows the one touched last, also when it is paused, and carries no number. After `Stop` or the check it goes to the running timer touched last, then to a paused one; without timers it disappears.
+- **Sheet `Timers`:** title, close button, `Choose the timer to show on the panel.` 14, then rows 64 tall with a rule on top: title 16, below it `Running · 18:04` or `Paused · 4:12` 13. The timer on the panel has a check at the right edge (proposed). A tap chooses the timer and closes the sheet.
+- A time habit uses the same panel without the check: its goal marks the day by itself (proposed).
+- The list below gets 58 px more room at its end, so its last row can be reached (proposed). A toast stands 12 above the panel (proposed).
+- Sheets, the calendar and the opened summary cover the panel (proposed).
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Fill | `rgba(46,68,98,.97)` (proposed) | `#22364a` (proposed) |
+| Frame, shadow, top line | as a toast (proposed) | as a toast (proposed) |
+| Time, check | `#9ceee2` | `#f2cd8c` |
+| Pause, stop, title | main text | main text |
+
+**Motion.** Appears and leaves as a toast: 260 ms and 200 ms (proposed). The time changes once a second without movement.
 
 ### Habit page
 
@@ -975,7 +1186,6 @@ The softened color keeps the number readable: at least 4.9 : 1 on each of the te
 | Day circles | flat, top line `rgba(246,252,255,.22)` | pressed in: inner `0 1 2 rgba(5,12,22,.38)` |
 | Year cells, level inside a day | flat, no edge | same |
 | Icon tile | flat, no frame | pressed in: inner `0 2 5 rgba(5,12,22,.45)`, frame |
-| `···` menu | `rgba(56,80,114,.97)`, `0 14 34 rgba(4,12,24,.50)`, top line `rgba(246,252,255,.16)` | `#1e3042`, frame `#f0d6a266`, `0 14 34 rgba(4,12,24,.60)` |
 
 **Taps**
 
@@ -984,7 +1194,7 @@ The softened color keeps the number readable: at least 4.9 : 1 on each of the te
 | Past day or today | opens the day sheet |
 | Future day, day outside the plan, year map | nothing |
 | `‹` `›` | the previous or next month. The year map and its count follow the year of the month (owner, 24 Dec). `›` stops at the current month, `‹` at the month the habit began (owner, 24 Dec) |
-| `···` | menu: `Edit habit` (opens the habit form), `Archive` with `keeps history`, `Delete` (menu geometry as in the task sheet; order and look: owner, 24 Dec) |
+| `···` | menu: `Edit habit` (opens the habit form), `Archive` with `keeps history`, `Delete` (the [small menu](#bottom-sheet-and-controls); order and look: owner, 24 Dec) |
 | Back | the previous screen, at the same place |
 
 **Day sheet.** The common bottom sheet with a title.
@@ -1008,6 +1218,5 @@ The softened color keeps the number readable: at least 4.9 : 1 on each of the te
 | --- | --- |
 | Another month | the new month appears in 220 ms, `cubic-bezier(.22, 1, .36, 1)`, with a 12 px shift from the side of the arrow; header, year map and weekday row stand still unless the year changes (owner, 24 Dec) |
 | Level in a day | 260 ms, same curve; reaching the goal changes the color in 180 ms (owner, 24 Dec) |
-| `···` menu | 180 ms, from 96 % of its size at the button; fades in 140 ms (owner, 24 Dec) |
 | Page itself | opens like every secondary screen; the year map and the calendar do not animate on opening (owner, 24 Dec) |
 | Reduce Motion | everything changes at once |
