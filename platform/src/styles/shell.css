@@ -198,11 +198,6 @@
     align-items: center;
     gap: var(--sp-4);
   }
-
-  /* Unchecked sphere during first-run setup (.obrow.off .ic) — no opacity fade, greyed out */
-  [data-ob-off] [data-slot="glow"] {
-    filter: grayscale(1) brightness(1.35);
-  }
 }
 
 @keyframes view-enter {

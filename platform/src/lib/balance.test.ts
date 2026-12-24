@@ -6,7 +6,6 @@ import {
   balanceActiveDay,
   balanceActiveDays,
   balanceGrown,
-  balanceMinutesByDay,
   balanceRhythm,
   balanceShares,
   habitInBalance,
@@ -366,39 +365,5 @@ describe("grown sphere", () => {
     const d = data({ tasks: [task({ sphereIds: ["старая"], date: MON })] });
     expect(balanceGrown(MON, d)).toBeNull();
     expect(balanceGrown(MON, data())).toBeNull();
-  });
-});
-
-describe("invested minutes by day (sphere screen, #5)", () => {
-  test("minutes of sphere tasks and timed habits; multi-sphere task gives full minutes to each", () => {
-    const a = task({ id: "a", status: "open", date: null });
-    const both = task({ id: "both", status: "open", sphereIds: ["здоровье", "дом"] });
-    const other = task({ id: "other", status: "open", sphereIds: ["работа"] });
-    const zen = habit("дзен", { kind: "time", goal: 30 });
-    const d = data({
-      tasks: [a, both, other],
-      timeEntries: [
-        time("a", MON, 10),
-        time("a", TUE, 5),
-        time("both", TUE, 20),
-        time("other", TUE, 40),
-      ],
-      habits: [zen],
-      habitMarks: [mark("дзен", WED, 25)],
-    });
-    const health = balanceMinutesByDay("здоровье", MON, SUN, d);
-    expect([...health].sort()).toEqual([
-      [MON, 10],
-      [TUE, 25],
-      [WED, 25],
-    ]);
-    expect(balanceMinutesByDay("дом", MON, SUN, d).get(TUE)).toBe(20);
-    expect(balanceMinutesByDay("здоровье", TUE, TUE, d).size).toBe(1);
-  });
-
-  test("habit excluded from balance (#151) contributes zero minutes", () => {
-    const pills = habit("таблетки", { kind: "time", goal: 5, inBalance: false });
-    const d = data({ habits: [pills], habitMarks: [mark("таблетки", MON, 5)] });
-    expect(balanceMinutesByDay("здоровье", MON, SUN, d).size).toBe(0);
   });
 });

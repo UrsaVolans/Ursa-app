@@ -19,6 +19,7 @@
 @import "./habit-page.css";
 @import "./projects.css";
 @import "./sphere-screen.css";
+@import "./sphere-sheets.css";
 @import "./project-screen.css";
 @import "./diary.css";
 @import "./settings.css";
@@ -280,29 +281,6 @@
 @utility bg-app {
   background: var(--bg);
   background-attachment: fixed;
-}
-
-/* Icon glow in sphere color (glow() in prototype, sample "A + C", design spec).
-   Color is --glow-c, set by <Glow> from sphere data. 28% lighter mixed with white,
-   halo is the same color at 60%. Halo: glow — 22 (sphere in list), glow-m — 14, glow-s — 10. */
-@utility glow {
-  background: radial-gradient(
-    circle at 50% 40%,
-    color-mix(in srgb, var(--glow-c) 72%, white),
-    var(--glow-c) 70%
-  );
-  box-shadow:
-    0 0 var(--glow-r, var(--glow-l)) color-mix(in srgb, var(--glow-c) 60%, transparent),
-    inset 0 0 var(--glow-inset) var(--glow-inner);
-  & svg {
-    filter: var(--glow-icon-filter);
-  }
-}
-@utility glow-m {
-  --glow-r: var(--glow-m);
-}
-@utility glow-s {
-  --glow-r: var(--glow-s);
 }
 
 /* Common rules from the prototype */

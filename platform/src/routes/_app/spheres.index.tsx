@@ -3,16 +3,16 @@ import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
-import { OnboardSheet } from "~/components/spheres/onboard";
+import { FirstRun, NoSpheres } from "~/components/spheres/first-run";
 import { SphereDash } from "~/components/spheres/sphere-dash";
-import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
+import { SphereForm, type SphereFormTarget } from "~/components/spheres/sphere-form";
 import { SphereHairline, SpherePeriod, useSphereSky } from "~/components/spheres/sphere-horizon";
 import { SphereList } from "~/components/spheres/sphere-list";
 import { collectionQuery, useCollection } from "~/data/use-data";
 import { liveSpheres } from "~/lib/spheres";
 
 // Spheres: the list, the Stars summary behind it and the first-run choice.
-// Tapping a sphere opens its screen (#5) where editing lives under "…"; sheet here is only for adding a sphere.
+// Without any sphere the panel holds the first run or, once that was answered, a quiet state.
 export const Route = createFileRoute("/_app/spheres/")({
   staticData: { view: "spheres" },
   loader: ({ context }) =>
@@ -27,16 +27,22 @@ export const Route = createFileRoute("/_app/spheres/")({
 });
 
 function Spheres() {
-  const { data } = useCollection("spheres");
+  const { data, isSuccess } = useCollection("spheres");
+  const settingsQ = useCollection("settings");
   const { data: projectsData } = useCollection("projects");
   const spheres = data ?? [];
   const projects = projectsData ?? [];
   const sky = useSphereSky(spheres);
-  const [edit, setEdit] = useState<SphereEditTarget>(null);
-  const [onboard, setOnboard] = useState(false);
+  const [edit, setEdit] = useState<SphereFormTarget>(null);
+  /** "Choose spheres" of the quiet state */
+  const [choosing, setChoosing] = useState(false);
   const navigate = useNavigate();
   // Without spheres there is nothing to show for a period: only the title stays
   const has = liveSpheres(spheres).length > 0;
+  if (has && choosing) setChoosing(false);
+  // Nothing is shown in place of the list until both answers are there
+  const empty = isSuccess && settingsQ.isSuccess && !has;
+  const answered = !!settingsQ.data?.find((x) => x.id === "main" && !x.deletedAt)?.spheresSetup;
 
   return (
     <section aria-label="Spheres" data-main="spheres">
@@ -76,23 +82,28 @@ function Spheres() {
         }
       >
         <CloudNotice colls={["spheres", "settings"]} />
-        <SphereList
-          spheres={spheres}
-          projects={projects}
-          onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
-          onEdit={(id) => setEdit({ id })}
-          onNew={() => setEdit("new")}
-          onOpenOnboard={() => setOnboard(true)}
-        />
+        {has ? (
+          <SphereList
+            spheres={spheres}
+            projects={projects}
+            onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
+            onEdit={(id) => setEdit({ id })}
+            onNew={() => setEdit("new")}
+          />
+        ) : !empty ? null : answered && !choosing ? (
+          <NoSpheres onChoose={() => setChoosing(true)} />
+        ) : (
+          <FirstRun onDone={() => setChoosing(false)} />
+        )}
       </Pulldown>
-      <SphereEdit
+      <SphereForm
         target={edit}
         onOpenChange={(open) => {
           if (!open) setEdit(null);
         }}
         spheres={spheres}
+        projects={projects}
       />
-      <OnboardSheet open={onboard} onOpenChange={setOnboard} />
     </section>
   );
 }

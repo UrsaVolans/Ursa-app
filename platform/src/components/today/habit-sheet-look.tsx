@@ -45,21 +45,34 @@ export function HabitLook({
       onIcon={onIcon}
       onAll={onAll}
     >
-      <div data-slot="hf-colors">
-        {SPHERE_COLORS.map((c, i) => (
-          <button
-            key={c}
-            type="button"
-            data-tint=""
-            style={habitTint(c)}
-            aria-label={`Color ${i + 1}`}
-            aria-pressed={c === color}
-            onClick={() => onColor(c)}
-          >
-            <i />
-          </button>
-        ))}
-      </div>
+      <LookColors color={color} onColor={onColor} />
     </LookCard>
+  );
+}
+
+/** The ten colors under the icons of a look card. */
+export function LookColors({
+  color,
+  onColor,
+}: {
+  color: string;
+  onColor: (color: string) => void;
+}) {
+  return (
+    <div data-slot="hf-colors">
+      {SPHERE_COLORS.map((c, i) => (
+        <button
+          key={c}
+          type="button"
+          data-tint=""
+          style={habitTint(c)}
+          aria-label={`Color ${i + 1}`}
+          aria-pressed={c === color}
+          onClick={() => onColor(c)}
+        >
+          <i />
+        </button>
+      ))}
+    </div>
   );
 }
