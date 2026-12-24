@@ -2,7 +2,7 @@
 // WebKit, iPhone 390×844. Time is fast-forwarded via localStorage — no need to wait minutes in a test.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
-import { fmtMin } from "../src/lib/format";
+import { fmtHours, fmtMin } from "../src/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
 
@@ -160,8 +160,8 @@ test("quick-complete (✓) on timer pill stops timer, marks task done, and updat
 
 test("two task timers at once: overlapping time counts once in the day total (#618)", async () => {
   const total = () =>
-    page.locator('[data-slot="sum-total"] > * > b').evaluate((el) => {
-      const [, h = 0, m = 0] = (el.textContent ?? "").match(/^(?:(\d+)h ?)?(?:(\d+)m)?$/) ?? [];
+    page.locator('[data-slot="sum-total"] > b').evaluate((el) => {
+      const [, h = 0, m = 0] = (el.textContent ?? "").match(/^(?:(\d+) h ?)?(?:(\d+) min)?$/) ?? [];
       return Number(h) * 60 + Number(m);
     });
   const before = await total();
@@ -191,10 +191,10 @@ test("two task timers at once: overlapping time counts once in the day total (#6
     await page.getByText(copy.timer.recordedToast(titles[1 - i]!, fmtMin(i ? 60 : 40))).waitFor();
   }
   await pill().waitFor({ state: "detached" });
-  await page.locator('[data-slot="sum-total-btn"]').evaluate((el: HTMLElement) => el.click());
+  await page.locator('button[data-slot="sum-total"]').evaluate((el: HTMLElement) => el.click());
   const parallel = page.locator('[data-slot="sum-parallel"]');
   await parallel.waitFor({ state: "attached" });
-  expect(await parallel.textContent()).toBe(copy.timer.inParallel(fmtMin(40)));
+  expect(await parallel.textContent()).toBe(copy.timer.inParallel(fmtHours(40)));
   expect((await total()) - before).toBe(60);
 }, 40_000);
 

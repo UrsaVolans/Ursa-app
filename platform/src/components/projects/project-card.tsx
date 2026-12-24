@@ -1,192 +1,191 @@
-// Wave 1 project list items (#567): starred In focus card and quiet project row.
+// Projects in a list: card with a cover (In focus, In progress), row with an icon tile (the filter, the
+// board of a year ahead) and the short row of a shelf. Styles: styles/projects-list.css.
 import { useNavigate } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
 import { useCoverTone } from "~/components/projects/use-cover-tone";
-import type { ProjectRow, Row } from "~/data/collections";
+import type { ProjectRow } from "~/data/collections";
+import { plateOf } from "~/lib/project-plate";
 import {
   PROJECT_STATUSES,
-  mainSphere,
+  type ProjectCaption,
+  type ProjectSignal,
   okCover,
-  projectFocusContext,
-  projectRowSub,
   statusOf,
-  type ProjectRowNotice,
-  type ProjectStages,
 } from "~/lib/projects";
-import { SPHERE_COLORS } from "~/lib/spheres";
 
-const FALLBACK_COLOR = SPHERE_COLORS[3]!;
+const nameOf = (project: ProjectRow) => project.title || "Untitled";
+const labelOf = (project: ProjectRow) =>
+  `${nameOf(project)}, ${PROJECT_STATUSES[statusOf(project)].t.toLowerCase()}`;
 
-export function ProjectFocusCard({
+function useOpen(project: ProjectRow) {
+  const navigate = useNavigate();
+  return () => navigate({ to: "/projects/$projectId", params: { projectId: project.id } });
+}
+
+/** Photo of the project or, without one, its plate with the icon. */
+function Cover({ project }: { project: ProjectRow }) {
+  const own = okCover(project.cover);
+  const { failed } = useCoverTone(own ? project.cover : null);
+  if (own && !failed)
+    return (
+      <span data-slot="pfocus-media">
+        <span
+          data-slot="pfocus-cover"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${project.cover}")` }}
+        />
+      </span>
+    );
+  return (
+    <span data-slot="pfocus-media" data-plate={plateOf(project.id)} aria-hidden="true">
+      <PickIcon name={(project.icon as PickIconName) || "star"} size={24} stroke={1.45} />
+    </span>
+  );
+}
+
+function Star({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      data-slot="pfocus-star"
+      aria-pressed={on}
+      aria-label={on ? "Remove from focus" : "Add to focus"}
+      onClick={onToggle}
+    >
+      <i aria-hidden="true" />
+    </button>
+  );
+}
+
+export function ProjectCard({
   project,
-  spheres,
-  stages,
-  starred = true,
+  caption,
   onToggleStar,
 }: {
   project: ProjectRow;
-  spheres: Row<"spheres">[];
-  stages: ProjectStages;
-  starred?: boolean;
+  caption: ProjectCaption;
+  /** Only cards in focus carry the star */
   onToggleStar?: () => void;
 }) {
-  const navigate = useNavigate();
-  const st = PROJECT_STATUSES[statusOf(project)];
-  const sp = mainSphere(project, spheres);
-  const color = sp?.color || FALLBACK_COLOR;
-  const hasCover = okCover(project.cover);
-  const tone = useCoverTone(hasCover ? project.cover : null);
-  const showCover = hasCover && !tone.failed;
-  const ctx = projectFocusContext({
-    sphereTitle: sp?.title,
-    stages,
-    deadline: project.deadline,
-    status: project.status,
-  });
-
+  const open = useOpen(project);
+  const { lead, signal } = caption;
   return (
-    <div
-      data-slot="pfocus-wrap"
-      data-id={project.id}
-      data-focus-card={starred ? "" : undefined}
-      style={{ "--p-c": color } as CSSProperties}
-    >
+    <div data-slot="pfocus-wrap" data-id={project.id}>
       <button
         type="button"
         data-slot="pfocus-card"
         data-project-card
-        data-gallery-card
-        data-focus-card={starred ? "" : undefined}
         data-id={project.id}
-        aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
-        onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
+        aria-label={labelOf(project)}
+        onClick={open}
       >
-        <span data-slot="pfocus-media" data-has-cover={showCover ? "" : undefined}>
-          {showCover ? (
-            <span
-              data-slot="pfocus-cover"
-              aria-hidden="true"
-              style={{ backgroundImage: `url("${project.cover}")` }}
-            />
-          ) : (
-            <span data-slot="pfocus-plate" aria-hidden="true">
-              <PickIcon name={(project.icon as PickIconName) || "star"} size={24} />
-            </span>
-          )}
-        </span>
+        <Cover project={project} />
         <span data-slot="pfocus-body">
-          <b data-slot="pfocus-title">{project.title || "Untitled"}</b>
-          {ctx.lead || ctx.highlight ? (
-            <span data-slot="pfocus-ctx">
-              {ctx.lead}
-              {ctx.lead && ctx.highlight ? " · " : null}
-              {ctx.highlight ? (
-                <em data-past={ctx.highlight.past ? "" : undefined}>{ctx.highlight.text}</em>
-              ) : null}
-            </span>
-          ) : null}
+          <b data-slot="pfocus-title">{nameOf(project)}</b>
+          <span data-slot="pfocus-ctx">
+            {lead}
+            {lead && signal ? " · " : null}
+            {signal ? <em data-tone={signal.tone}>{signal.text}</em> : null}
+          </span>
         </span>
       </button>
-      {onToggleStar ? (
-        <button
-          type="button"
-          data-slot="pfocus-star"
-          aria-pressed={starred}
-          aria-label={starred ? "Remove from focus" : "Add to focus"}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleStar();
-          }}
-        >
-          <i aria-hidden="true" />
-        </button>
-      ) : starred ? (
-        <span data-slot="pfocus-star" aria-hidden="true">
-          <i />
-        </span>
-      ) : null}
+      {onToggleStar ? <Star on onToggle={onToggleStar} /> : null}
     </div>
   );
 }
 
 export function ProjectListRow({
   project,
-  spheres,
-  stages,
-  notice,
-  showStatus = false,
-  onRestore,
-  restoreLabel,
+  color,
+  sub,
+  note,
+  onToggleStar,
+  onRemove,
+  removeLabel,
 }: {
   project: ProjectRow;
-  spheres: Row<"spheres">[];
-  stages: ProjectStages;
-  notice: ProjectRowNotice | null;
-  /** Shows the status icon and label in the subtitle (used inside Archive for Closed vs Cancelled). */
-  showStatus?: boolean;
-  /** Optional 1-tap Resume/Restore handler for folded shelf rows (study 164 B). */
-  onRestore?: () => void;
-  restoreLabel?: string;
+  /** Color of the main sphere */
+  color: string;
+  sub: ReactNode;
+  /** One signal at the right edge */
+  note?: ProjectSignal | null;
+  /** Board of a year ahead: into focus, and off this year */
+  onToggleStar?: () => void;
+  onRemove?: () => void;
+  removeLabel?: string;
 }) {
-  const navigate = useNavigate();
-  const st = PROJECT_STATUSES[statusOf(project)];
-  const sp = mainSphere(project, spheres);
-  const color = sp?.color || FALLBACK_COLOR;
-  const sub = projectRowSub(sp?.title, stages);
-  const inactive = statusOf(project) !== "active";
-
-  const row = (
-    <button
-      type="button"
-      data-slot="prow"
-      data-project-card
-      data-id={project.id}
-      data-inactive={inactive ? "" : undefined}
-      aria-label={`${project.title || "Project"}, ${st.t.toLowerCase()}`}
-      style={onRestore ? undefined : ({ "--p-c": color } as CSSProperties)}
-      onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: project.id } })}
-    >
-      <span data-slot="prow-icon" aria-hidden="true">
-        <PickIcon name={(project.icon as PickIconName) || "star"} size={18} />
-      </span>
-      <span data-slot="prow-mid">
-        <b data-slot="prow-title">{project.title || "Untitled"}</b>
-        {showStatus || sub ? (
-          <span data-slot="prow-sub">
-            {showStatus ? (
-              <span data-slot="prow-status">
-                <Icon name={st.icon} size={12} stroke={2} />
-                {st.t}
-              </span>
-            ) : null}
-            {showStatus && sub ? " · " : null}
-            {sub}
-          </span>
-        ) : null}
-      </span>
-      {notice && !onRestore ? (
-        <span data-slot="prow-note" data-tone={notice.tone}>
-          {notice.text}
-        </span>
-      ) : null}
-    </button>
-  );
-
-  if (!onRestore) return row;
-
-  const actionText = restoreLabel || (statusOf(project) === "frozen" ? "Resume" : "Restore");
+  const open = useOpen(project);
   return (
     <div data-slot="prow-wrap" style={{ "--p-c": color } as CSSProperties}>
-      {row}
+      <button
+        type="button"
+        data-slot="prow"
+        data-project-card
+        data-id={project.id}
+        aria-label={labelOf(project)}
+        onClick={open}
+      >
+        <span data-slot="prow-icon" aria-hidden="true">
+          <PickIcon name={(project.icon as PickIconName) || "star"} size={19} stroke={1.5} />
+        </span>
+        <span data-slot="prow-mid">
+          <b data-slot="prow-title">{nameOf(project)}</b>
+          {sub ? <span data-slot="prow-sub">{sub}</span> : null}
+        </span>
+        {note ? (
+          <span data-slot="prow-note" data-tone={note.tone}>
+            {note.text}
+          </span>
+        ) : null}
+      </button>
+      {onToggleStar ? (
+        <button type="button" data-slot="prow-act" aria-label="Add to focus" onClick={onToggleStar}>
+          <PickIcon name="star" size={18} stroke={1.5} />
+        </button>
+      ) : null}
+      {onRemove ? (
+        <button type="button" data-slot="prow-act" aria-label={removeLabel} onClick={onRemove}>
+          <Icon name="close" size={15} stroke={1.7} />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Row of an open shelf: name, what happened and when, one step back to the active projects. */
+export function ProjectShelfRow({
+  project,
+  sub,
+  action,
+  onAction,
+}: {
+  project: ProjectRow;
+  sub: string;
+  action: string;
+  onAction: () => void;
+}) {
+  const open = useOpen(project);
+  return (
+    <div data-slot="pshelf-row">
+      <button
+        type="button"
+        data-project-card
+        data-id={project.id}
+        aria-label={labelOf(project)}
+        onClick={open}
+      >
+        <b>{nameOf(project)}</b>
+        {sub ? <span>{sub}</span> : null}
+      </button>
       <button
         type="button"
         data-slot="prow-restore"
-        aria-label={`${actionText} ${project.title || "Project"}`}
-        onClick={onRestore}
+        aria-label={`${action} ${nameOf(project)}`}
+        onClick={onAction}
       >
-        {actionText}
+        {action}
       </button>
     </div>
   );

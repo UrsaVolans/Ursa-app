@@ -28,9 +28,6 @@ body {
   flex-direction: column;
   padding-bottom: var(--panel-margin-bottom);
 }
-[data-slot="app"]:has(> [data-slot="view"] > [data-slot="today-screen"]) {
-  padding-bottom: var(--panel-margin-bottom);
-}
 [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) > [data-slot="view"],
 [data-slot="view"] > section:has(> :is([data-slot="panel"], [data-panel])) {
   flex: 1;
@@ -116,8 +113,7 @@ body {
   background: var(--wl-shade-bg);
 }
 /* The window light belongs to Today: elsewhere the warm pool would only grey the sky */
-[data-slot="app"]:not(:has([data-slot="today-screen"]))
-  :is([data-slot="wl-pool"], [data-slot="wl-beam"]) {
+[data-slot="app"]:not(:has([data-main="today"])) :is([data-slot="wl-pool"], [data-slot="wl-beam"]) {
   display: none;
 }
 [data-slot="cloud-shadow"] {
@@ -171,6 +167,12 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   font-weight: var(--title-weight);
   color: var(--frost-on-sky-ink);
 }
+[data-slot="top"][data-hero] h1 {
+  font-size: var(--fs-hero);
+  font-weight: var(--hero-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
 /* Round buttons over the sky — translucent white frost */
 [data-slot="sky"] [data-slot="round"] {
   background: var(--frost-on-sky);
@@ -185,40 +187,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   border-color: var(--sel-strong);
   color: var(--sel-ink);
   box-shadow: var(--sh);
-}
-
-/* Day strip over the sky */
-[data-slot="sky"] [data-slot="days"] .day {
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sky"] [data-slot="days"] .day b {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.past {
-  background: var(--frost-on-sky);
-  box-shadow: inset 0 0 0 1px var(--frost-on-sky-edge);
-}
-[data-slot="sky"] [data-slot="days"] .day.today {
-  background: var(--sel-strong);
-  color: var(--sel-ink-muted);
-}
-[data-slot="sky"] [data-slot="days"] .day.today b {
-  color: var(--sel-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.has-photo {
-  background: transparent;
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.has-photo b,
-[data-slot="sky"] [data-slot="days"] .day.has-photo small {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.today.has-photo {
-  box-shadow: var(--day-photo-ring);
-}
-[data-slot="sky"] [data-slot="days"] .daybar,
-[data-slot="sky"] [data-slot="days"] .day.planned::before {
-  background: var(--frost-on-sky-ink);
 }
 
 /* Year strip (Diary, sphere screen), sphere and habit subtitles over the sky */
@@ -380,40 +348,10 @@ html[data-timing] :is([data-slot="panel"], [data-panel]) {
 [data-sphere-screen]::before {
   display: none;
 }
-/* Today: pull-down handle provides top padding, list provides bottom padding */
-[data-slot="today-screen"] > [data-slot="panel"],
-html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-[data-slot="panel"] [data-slot="summary-grip"] {
-  margin: 0;
-}
-[data-slot="panel"]:has(> [data-slot="summary-grip"]) {
-  padding-top: 0;
-}
-[data-slot="panel"] [data-slot="today-scroll"] {
-  margin: 0 calc(-1 * var(--sp-4));
-  padding-top: var(--sp-4);
-  padding-left: var(--sp-4);
-  padding-right: var(--sp-4);
-  -webkit-mask-image: var(--scroll-mask);
-  mask-image: var(--scroll-mask);
-}
 /* Inside panel: filter, part headings, etc. — 12 px side inset (text edge 20 px from screen) */
-[data-slot="today-scroll"] > :not([data-slot="parts"]),
-:is([data-slot="panel"], [data-panel]) [data-slot="modes"],
 :is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
 :is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
-:is([data-slot="panel"], [data-panel])
-  > :not(
-    [data-slot="modes"],
-    [data-slot="parts"],
-    [data-slot="habit-list"],
-    [data-slot="summary-grip"],
-    [data-slot="today-scroll"],
-    :has([data-sphere-card])
-  ) {
+:is([data-slot="panel"], [data-panel]) > :not([data-slot="parts"], [data-slot="habit-list"]) {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
@@ -460,7 +398,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
 /* Controls on panel: Inbox, "+", pills, habit stepper. Segmented controls: parts.css.
    No blur of their own — the main panel already blurs the sky underneath. */
 .glass,
-:is([data-slot="panel"], [data-panel]) [data-slot="inbox-btn"],
 [data-slot="panel"]
   [data-slot="parthead"]
   :is([data-slot="part-new"], [data-slot="part-ic"].bg-soft),
@@ -556,8 +493,8 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   background: color-mix(in srgb, var(--hc) 32%, var(--frost-track));
 }
 
-/* Sphere and habit list rows: borderless rows with hairline dividers aligned to text */
-:is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
+/* Habit list rows: borderless rows with hairline dividers aligned to text */
+:is([data-slot="panel"], [data-panel]) [data-habit-row] {
   position: relative;
   padding: var(--sp-5) var(--sp-6);
   border-radius: var(--r-m);
@@ -566,12 +503,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   box-shadow: none;
   --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
 }
-:is([data-slot="panel"], [data-panel]) [data-sphere-card] {
-  /* 48 px sphere orb with 4 px padding and 16 px gap to text */
-  --row-text: calc(var(--sp-6) + var(--sp-2) + var(--btn-l) + var(--sp-2) + var(--sp-7));
-}
-:is([data-slot="panel"], [data-panel])
-  :is([data-sphere-card], [data-habit-row]):not(:last-child)::after {
+:is([data-slot="panel"], [data-panel]) [data-habit-row]:not(:last-child)::after {
   content: "";
   position: absolute;
   left: var(--row-text);
@@ -581,15 +513,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   background: var(--frost-divider-grad);
   pointer-events: none;
 }
-:is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
-  gap: 0;
-}
-:is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
-  background: var(--frost-drag-fill);
-  box-shadow:
-    var(--pop-sh),
-    inset 0 0 0 1px var(--frost-on-sky-edge);
-}
 
 /* ── Tier 4: Quick-add rim and glint, timer pill (the bar itself: shell.css) ── */
 [data-slot="quick-launch"]::before {
@@ -597,7 +520,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: var(--fab-rim-w);
   background: var(--fab-rim);
   -webkit-mask: var(--frost-rim-mask);
   -webkit-mask-composite: xor;

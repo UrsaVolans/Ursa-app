@@ -59,7 +59,6 @@ export const copy = {
   },
   today: {
     title: "Today",
-    backToToday: "Back to today",
     calendarTodayButton: "Today",
     groupingsLabel: "Groupings",
     groupModes: {
@@ -81,7 +80,6 @@ export const copy = {
     dialogLabel: "Calendar",
   },
   summary: {
-    hint: "Pull the bar down for the day summary",
     showButton: "Show day summary",
     hideButton: "Hide day summary",
     regionLabel: "Day summary",
@@ -103,7 +101,7 @@ export const copy = {
   spheres: {
     title: "Spheres",
     back: "Back",
-    addButton: "Add sphere",
+    addButton: "+ New sphere",
     sheet: {
       title: "Sphere",
       newTitle: "New sphere",
@@ -158,6 +156,7 @@ export const copy = {
       previousWeek: "Previous week",
       nextWeek: "Next week",
       previousMonth: "Previous month",
+      feelQuestion: "How did it feel?",
     },
   },
   menu: {
@@ -290,9 +289,9 @@ export const copy = {
     title: "Projects",
     back: "Back",
     showSummary: "Show projects summary",
-    emptyYear: (year: number) => `No active projects in ${year}`,
+    emptyYear: (year: number) => `${year} is open`,
     hideSummary: "Hide projects summary",
-    addButton: "Add project",
+    addButton: "+ New project",
     currentYearButton: "Current year",
     views: {
       groupLabel: "List view",

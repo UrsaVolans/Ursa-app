@@ -123,21 +123,21 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 
 ### 4.1 List
 
-- Quiet list without large pastel cards or a grid view switch. The years sit above the list.
-- **In focus:** starred active projects (toggled via the 1-tap ★ button on any gallery card, the project screen header star, or its `…` menu) render in a horizontal scroll-snap cover gallery above `In progress · year`. Hidden when nothing is starred.
-- **In progress · year:** the remaining active projects in the same 2-column cover-card gallery (cover photo or calm icon plate, title, stages/deadline below, without the star badge). Long press picks a card up to reorder it; the order is shared by every year board, and hidden projects keep their places. When filtered via `Awaiting attention`, rows show the notice (`No next step`, `Quiet N d`, deadline, or recency).
-- **Shelves:** three collapsed summary rows live below active projects: **Frozen**, a warm **Completed** shelf, and **Archive** (holding both `Closed` and `Cancelled`, each row naming its status and date). Every shelf row offers a 1-tap `Resume` / `Restore` button with an Undo toast.
+- Look, sizes and labels: [Projects](design-reference.md#projects).
+- **In focus:** starred active projects (toggled on the card, by the star in the header of the project screen or in its `···` menu) in a gallery that scrolls sideways. Hidden when nothing is starred.
+- **In progress · year:** the remaining active projects as cards in two columns. The line under a name tells one thing: the deadline, `No next step`, `Quiet N d` or the last active day. Long press picks a card up to reorder it; the order is shared by every year board, and hidden projects keep their places.
+- **Project without a photo:** a plate with its icon on one of four drawings of the theme; a project always keeps the same drawing.
+- **Awaiting attention:** a tap on it in the summary leaves only those projects in the list, with `Show all` to return.
+- **Another year:** projects as rows with a star and, when the project also belongs to another year, `×`, which removes it from that board only and offers `Undo`. A past year opens its `Completed` shelf.
+- **Shelves:** three collapsed rows below active projects: **Frozen**, **Completed**, and **Archive** (`Closed` and `Cancelled`, each row naming its status and date). Every row has `Resume` or `Restore` with `Undo`.
 - **Year rollover (`Continue into YYYY`):** the board of this year and of a coming year offers `+ Continue from earlier years` while there is an earlier active or frozen project to continue; an empty year says `YYYY is open` and offers the same with `+ New project for YYYY`. The chooser `Continue into YYYY` has nothing preselected; previous year's Focus leads, followed by other previous-year and earlier-year projects. Continuing a project preserves one shared history without altering past years and without auto-starring Focus on the new year's board. Task and habit sheets offer the project in each of its years. Changing the year in project settings moves only the latest board; earlier ones stay and are listed as `Also in …`. Deadlines that have passed read `Was due 3 Dec` in a neutral tone, without counting overdue days.
-- **Themes:** Frosted Light uses no 1 px frames, sans titles, and dividers fading at the edges; Celestial Atlas uses serif titles, engraved frames, and full-width rules.
-- **Header:** the same large light title as on Today and a quiet left-aligned row of years: this year with its neighbours, stretched to every year that has projects. The selected year is underlined in Frosted Light and a filled cell of an engraved frame in Celestial Atlas.
+- **Header:** the title and a row of years: this year with its neighbours, stretched to every year that has projects.
 - **New project and Project settings:** a new project needs only a name; the year is this one or the next, the status `In progress` or `Frozen`, and `+ Add stages` and `Deadline & links` start closed. The settings of an existing project hold cover, icon, name, vision, spheres, year, status, deadline and `Delete project`; stages and links are edited in their own places only. The Obsidian note field is shown only for projects that already have such a link. Look, texts and sizes: [New project](design-reference.md#new-project), [Project settings](design-reference.md#project-settings).
 - **Projects summary:** the handle ("Projects summary" / "Back to projects") pulls the list down and opens the summary right on the sky and the water, without tiles, answering four calm questions without guilt:
   1. **Where time goes** (`7 d / 30 d`): project time against routine time, both totals and the share on goals;
   2. **Nearest deadline** with stage dots, days left and the date (falls back to the **Latest milestone** achieved when no upcoming deadline exists); opens the project;
   3. **Awaiting attention:** active projects missing a Next step or quiet for >14 days, with the reasons; a tap filters the list;
-  4. **Selected year** in one line: time, projects by status (including multi-year rollover projects) and a bead per project, adapting the label for past (`YYYY in review`) and future (`YYYY plan`) years.
-  - **Frosted Light:** the signals on the left, the ice-light halo with both totals on the right.
-  - **Celestial Atlas:** the totals beside an engraved sextant, then the signals as a ruled ledger.
+  4. **Selected year** in one line: time, projects by status and a bead per project. For another year the first three give way to one sentence about it.
 
 ### 4.2 Project screen
 
@@ -152,9 +152,7 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 
 ## 5. Spheres
 
-- **List:** top meta line (`N active spheres` · `Personal context`), then rows with sphere icon, sphere title, personal context (`spheres.includes`, or up to two active projects when empty, or omitted when neither exists), and a quiet `···` row menu (`Edit sphere`, `Move up`, `Move down`, `Remove sphere` with `Undo` instead of a confirmation), and `+ New sphere` under the last row — no separate Edit mode and no accidental long-press drag while scrolling. No period counts, percentage progress rings, overall balance score, or priority filters.
-  - **Celestial Atlas:** icon sits in an engraved relief seal (sphere-color rim), names use the serif display font, and full-width hairlines divide rows.
-  - **Frosted Light:** icon has no box; it glows inside a soft mist halo of the sphere color, and dividers fade at the ends.
+- **List:** rows with the icon, the name, the personal context (`spheres.includes`, or up to two active projects when it is empty, or nothing), a `···` menu (`Edit sphere`, `Move up`, `Move down`, `Remove sphere` with `Undo` instead of a confirmation), and `+ New sphere` under the last row. No separate edit mode and no reordering by a long press. No period counts, percentages, overall balance score or priority filters. Look: [Spheres](design-reference.md#spheres).
 - **Sphere screen:** icon, name, personal context, vision, and three tabs beneath the vision: **Projects** (default; by year, the ones in focus as cards and the rest as rows, with `+ New project`), **Habits** (active habits of the sphere with their current week, independent of the year, with `+ New habit`), and **Activity** (`Week / Month / Year` as maps of circles, one circle per day, with the days each habit was kept). A new project or habit starts with this sphere chosen. No arrows to neighboring spheres. Layout: [design-reference.md](design-reference.md#sphere-screen).
 - **Active day of a sphere:** a completed task in the sphere, a marked habit of the sphere, or at least 15 minutes invested in it.
 
@@ -168,13 +166,11 @@ Three separate layers never collapsed into a single score:
 
 Rules: computed from task/habit `sphereIds`; every habit counts toward the balance of its spheres; multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).
 
-- **Header:** the same large light title as on Today and Projects with the period beside it (`‹ 14–20 Dec ›`; plain in Frosted Light, an engraved frame in Celestial Atlas). Tapping the range switches between the week and its month. Under it, a thin multi-color hairline: one segment per sphere, as long as its active days. Both stay in place while the summary is open.
-- **Stars summary:** the handle ("Light & balance" in Frosted Light, "✦ Stars & reflection" in Celestial Atlas / "Back to spheres") pulls the list down until only the handle is left above the bottom bar. The summary fills the screen, lies right on the water or the chart, and has no tiles:
-  - **Constellation:** every sphere keeps its own direction, so the shape can be compared week to week; the distance from the centre means active days, never a share of time. An in-progress current week or month scales against elapsed days so far (completed periods scale against the full length), and spheres without active days rest on a quiet inner floor. Stars drift out on opening and glide when the period changes; Reduce Motion shows the final frame.
-  - **Selected sphere:** name, active days ("No days logged" when there are none), one mark per day (`M T W T F S S` for a week and dates for a month), an optional short period note (`#545`), and a borderless `0–10` feeling row (`Rough` – `Great`, tap the active stop again to clear, `#155`). The sphere with the most active days is shown first; tapping a star or its name selects another.
-  - **Celestial Atlas:** engraved star chart with a ticked brass ring, two faint inner rings, one ray per sphere, a straight outline, crisp four-point stars, and the selected sphere in an engraved frame with ruled day marks.
-  - **Frosted Light:** one smooth light veil through the stars with a soft fill, no rings, rays, or ticks; the selected sphere is open text with glowing day drops.
-  - The selected star gets a thin neutral ring. Rated stars emit a warm radial glow (`Warm glow · your feeling`) scaled to their 0–10 rating, with 0 visibly distinct from unrated.
+- **Header:** the title with the period beside it (`‹ 14–20 Dec ›`). Tapping the range switches between the week and its month. Under it the activity hairline: one segment per sphere, as long as its active days. Both stay in place while the summary is open; without spheres both are absent.
+- **Stars summary:** the handle pulls the list down until only the handle is left above the bottom bar. Look of both themes: [Spheres](design-reference.md#spheres).
+  - **Map:** every sphere keeps its own direction, so the shape can be compared week to week; the distance from the centre means active days, never a share of time. The current week or month scales against the days that have passed, a finished one against its full length. Stars glide when the period changes.
+  - **Selected sphere:** name, active days, one mark per day, a short note of the period (a tap opens a field for it) and the feeling from 0 to 10. The question about the feeling is folded until it is asked for or answered; the same number again clears the answer, and nothing is carried to the next period. The sphere with the most active days is shown first; tapping a star or its name selects another.
+  - A rated star glows warm, the stronger the higher the rating; a rating of 0 is a ring and differs from an unrated star.
 
 ## 6. Other screens and modules
 
@@ -223,7 +219,7 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 
 - **Type scale:** Manrope body/UI scale (`44 / 24 / 18 / 16 / 16 input / 14 / 13 / 12 / 11 px`; see [design-system.md](design-system.md)). **Celestial Atlas** swaps display titles to serif (`Georgia`) and numerals to lining figures (`Baskerville`) via tokens. **Weights:** bold headings (`700`, `-0.015em` tracking), medium row titles (`500`), light display totals (`300`).
 - **Themes:** two paired Wave 1 themes (**Frosted Light**, default, and **Celestial Atlas**), switched in Settings; stored legacy values (A–D) resolve to Frosted Light.
-- **Screen consistency:** all active screens — Today, Projects, Spheres, Menu, Habits, Notes, detail views, and Sign-in — share one cohesive sky-and-panel framing appropriate to the active theme (mist glass over sky artwork in Frosted Light; opaque engraved chart paper over navy artwork in Celestial Atlas). On wide desktop viewports (`> 440 px`), the panel floats cleanly with rounded corners on all sides.
+- **Screen consistency:** all active screens — Today, Projects, Spheres, Menu, Habits, Notes, detail views, and Sign-in — share one cohesive sky-and-panel framing appropriate to the active theme (mist glass over sky artwork in Frosted Light; opaque engraved chart paper over navy artwork in Celestial Atlas). On wide desktop viewports (`> 440 px`), the panel floats cleanly with rounded corners on all sides; on Today, Projects and Spheres it ends at the bottom bar, as on the phone.
 - **Sphere & habit colors:** color lives in glowing orbs, dots, progress segments, and accents rather than heavy card backgrounds. Palette values live in `platform/src/styles/tokens.css`.
 - **Icons:** Lucide and matched SVG icons (`paths.ts`, `lucide.ts`), never hand-drawn.
 - **Motion:** calm and short, the same in both themes; the values are in [design-reference.md](design-reference.md#motion). Always disabled under `prefers-reduced-motion: reduce`.

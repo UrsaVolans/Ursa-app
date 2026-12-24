@@ -83,32 +83,34 @@ test("new Lucide icon saves on sphere and appears in list after reload", async (
   await sheet.getByRole("button", { name: copy.forms.save, exact: true }).click();
   await sheet.waitFor({ state: "detached", timeout: 15_000 });
 
-  const glowPath = () =>
+  const iconPath = () =>
     page
       .locator("[data-sphere-card]")
       .filter({ hasText: NAME })
-      .locator('[data-slot="glow"] svg path')
+      .locator('[data-slot="sphere-icon"] svg path')
       .first();
-  await glowPath().waitFor({ state: "attached" });
-  expect(await glowPath().getAttribute("d")).toBe(STETHOSCOPE_D);
+  await iconPath().waitFor({ state: "attached" });
+  expect(await iconPath().getAttribute("d")).toBe(STETHOSCOPE_D);
 
   await page.waitForLoadState("networkidle");
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await glowPath().waitFor({ state: "attached" });
-  expect(await glowPath().getAttribute("d")).toBe(STETHOSCOPE_D);
+  await iconPath().waitFor({ state: "attached" });
+  expect(await iconPath().getAttribute("d")).toBe(STETHOSCOPE_D);
 }, 45_000);
 
 test("row menu removes a sphere after a confirmation (#620)", async () => {
   const card = page.locator("[data-sphere-card]").filter({ hasText: NAME });
   await card.getByRole("button", { name: copy.spheres.list.actionsButton(NAME) }).click();
   await page.getByRole("menuitem", { name: copy.spheres.list.remove }).click();
+  // The row leaves the list at once: reload only after the server has answered
+  const saved = page.waitForResponse((r) => r.request().method() === "POST");
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: copy.spheres.list.removeConfirm, exact: true })
     .click();
   await card.waitFor({ state: "detached" });
-  await page.waitForLoadState("networkidle");
+  await saved;
   await page.reload();
   await page.locator("[data-sphere-card]").first().waitFor();
   expect(await card.count()).toBe(0);

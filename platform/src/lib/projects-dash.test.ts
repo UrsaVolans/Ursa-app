@@ -6,9 +6,8 @@ import {
   projectsDash,
   type DashInput,
   type DashProject,
-  yearBeads,
-  yearCounts,
-  yearLabel,
+  yearLine,
+  yearReview,
 } from "./projects-dash";
 
 const TODAY = "2026-12-16";
@@ -213,10 +212,20 @@ describe("summary captions (#565)", () => {
       ]),
     ).toBe("1 no next step · 2 quiet >14 d");
   });
-  test("year line names only statuses that are present, with a bead per project", () => {
-    const counts = { active: 2, frozen: 0, done: 1, closed: 0, cancelled: 0 };
-    expect(yearCounts(counts)).toBe("2 active · 1 done");
-    expect(yearBeads(counts)).toEqual(["active", "active", "done"]);
+  test("year line names only what is present, with a bead per project", () => {
+    const counts = { active: 2, frozen: 0, done: 1, closed: 3, cancelled: 1 };
+    const year = { year: 2026, minutes: 8520, counts, continued: 0 };
+    expect(yearLine(year, 2026)).toEqual({
+      text: "142 h · 2 active · 1 done",
+      beads: ["active", "active", "done"],
+    });
+    expect(yearLine({ ...year, minutes: 100 }, 2026).text).toBe("1 h 40 min · 2 active · 1 done");
+    expect(yearLine(year, 2027).text).toBe("142 h · 1 completed · 2 active");
+    const none = { active: 0, frozen: 0, done: 0, closed: 0, cancelled: 0 };
+    expect(yearLine({ ...year, counts: none }, 2026)).toEqual({
+      text: "no projects yet",
+      beads: [],
+    });
   });
 });
 
@@ -266,9 +275,31 @@ describe("rollover, latest milestone fallback, and year labels (#613)", () => {
     });
   });
 
-  test("adapts year label for past, current, and future years", () => {
-    expect(yearLabel(2025, 2026)).toBe("2025 in review");
-    expect(yearLabel(2026, 2026)).toBe("2026");
-    expect(yearLabel(2027, 2026)).toBe("2027 plan");
+  test("a past year is reviewed, a year ahead is planned, this year needs no words", () => {
+    const counts = { active: 2, frozen: 0, done: 3, closed: 0, cancelled: 0 };
+    const year = { year: 2026, minutes: 7080, counts, continued: 0 };
+    expect(yearReview(year, 2026)).toBeNull();
+    expect(yearReview(year, 2027)).toEqual({
+      title: "Year summary · 2026",
+      lead: "3 projects completed · 118 h total",
+      sub: "Completed shelf is expanded below for review.",
+    });
+    expect(yearReview(year, 2025)).toEqual({
+      title: "Planned horizon · 2026",
+      lead: "2 ideas sketched for 2026 · nothing active yet",
+      sub: "Open any planned project below to set its first step.",
+    });
+    expect(yearLine(year, 2025)).toEqual({
+      text: "2 planned · 0 active yet",
+      beads: ["frozen", "frozen"],
+    });
+    expect(yearLine({ ...year, continued: 1 }, 2025).text).toBe("1 planned · 1 continued");
+  });
+
+  test("a project planned only for a year ahead does not wait for attention", () => {
+    const res = projectsDash(
+      base({ projects: [project({ id: "p", title: "Later", year: 2027, createdAt: at(TODAY) })] }),
+    );
+    expect(res.awaiting).toEqual([]);
   });
 });

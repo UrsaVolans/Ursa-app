@@ -271,7 +271,6 @@ test("tap day returns to that day", async () => {
 
   await page.locator(`[data-slot="days"] [data-slot="day"][data-d="${pick}"].sel`).waitFor();
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(dayTitle(pick, now));
-  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(1);
   if (SHOTS) {
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${SHOTS}/after-pick.png` });
@@ -296,7 +295,6 @@ test("calendar opens on selected day's month; calendar icon switches to today", 
   await waitClosed();
   await page.locator('[data-slot="days"] [data-slot="day"].today.sel').waitFor();
   expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.today.title);
-  expect(await page.getByRole("button", { name: copy.today.backToToday }).count()).toBe(0);
 }, 30_000);
 
 test("with reduced motion, calendar opens and closes immediately", async () => {

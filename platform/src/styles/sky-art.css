@@ -1,7 +1,7 @@
-/* Sky artwork of the Wave 1 themes (#538, #540, #558), fixed layers per screen (components/shell/sky-art.tsx).
-   They sit just above the sky and below the panel glass, so the glass blurs what lies under it.
-   Still pieces cost nothing per frame: pictures and monochrome SVG masks from public/art, tinted and
-   placed by tokens. The living layers of Frosted Light are canvases (components/shell/sky-life.tsx). */
+/* Sky artwork of the main screens, fixed layers per screen (components/shell/sky-art.tsx).
+   They sit just above the sky and below the panel, so the glass blurs what lies under it.
+   Still pieces cost nothing per frame: pictures from public/art, placed by tokens. The living layers of
+   Frosted Light are canvases (components/shell/sky-life.tsx). --pull is the way of the summary panel. */
 [data-slot="sky-art"] {
   position: fixed;
   inset: 0;
@@ -11,62 +11,122 @@
   pointer-events: none;
   overflow: hidden;
 }
-[data-slot="sky-art"] > i {
-  position: absolute;
+/* Everything starts below the status bar */
+[data-art="chart"] {
   display: none;
-  -webkit-mask: var(--art-src) center / contain no-repeat;
-  mask: var(--art-src) center / contain no-repeat;
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 0;
 }
-[data-art="bear"] {
-  --art-src: url("/art/atlas-bear.svg");
-  background: var(--art-engrave);
-}
-[data-art="stars"] {
-  --art-src: url("/art/atlas-stars.svg");
-  background: var(--art-star);
-}
-[data-art="swift"] {
-  --art-src: url("/art/atlas-swift.svg");
-  background: var(--art-engrave);
-}
-[data-art="astrolabe"] {
-  --art-src: url("/art/atlas-astrolabe.svg");
-  background: var(--art-engrave);
-  opacity: 0.42;
-}
-[data-art="treeline"] {
-  --art-src: url("/art/frosted-treeline.svg");
-  left: 0;
-  right: 0;
-  aspect-ratio: 390 / 37;
-  background: var(--art-treeline);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
-/* Atlas pieces show only in Celestial Atlas, Frosted pieces everywhere else */
-[data-skin="atlas"]
-  [data-slot="sky-art"]
-  > :is([data-art="bear"], [data-art="stars"], [data-art="swift"], [data-art="astrolabe"]),
-:root:not([data-skin="atlas"]) [data-slot="sky-art"] > [data-art="treeline"] {
+[data-skin="atlas"] [data-art="chart"] {
   display: block;
 }
-
-/* Today */
-[data-screen="today"] > :is([data-art="bear"], [data-art="stars"]) {
-  top: calc(env(safe-area-inset-top) + var(--art-bear-top));
-  left: var(--art-bear-left);
-  width: var(--art-bear-w);
-  aspect-ratio: 335 / 200;
+[data-art="chart"] :is(i, span, div) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--art-src) 0 0 / 100% 100% no-repeat;
 }
 
-/* Another day has a longer title and "↶" over the Bear: it steps back */
-[data-screen="today"]:has(+ [data-other-day]) > :is([data-art="bear"], [data-art="stars"]) {
-  opacity: 0.3;
+/* ── Celestial Atlas, Today: the Bear engraved over the night coast ── */
+[data-screen="today"] [data-art="night"] {
+  --art-src: url("/art/atlas-today-sky.webp");
+  height: var(--chart-sky-h);
+  /* The paper goes on under the status bar without a seam */
+  -webkit-mask-image: linear-gradient(transparent, black 9%);
+  mask-image: linear-gradient(transparent, black 9%);
+}
+[data-art="coast"] {
+  --art-src: url("/art/atlas-today-coast.webp");
+  height: var(--chart-coast-h);
+  transform: translate3d(0, calc(var(--chart-coast-y) + var(--pull, 0) * var(--chart-coast-dy)), 0);
+}
+/* The Bear, its labels and the light on the foil shrink together while the summary opens */
+[data-art="figure"] {
+  height: var(--chart-figure-h);
+  transform-origin: 0 0;
+  transform: translate3d(
+      calc(26.364% + var(--pull, 0) * 8.182%),
+      calc(var(--chart-figure-y) + var(--pull, 0) * var(--chart-figure-dy)),
+      0
+    )
+    scale(
+      calc(0.665 - var(--pull, 0) * 0.14),
+      calc(var(--chart-figure-sy) - var(--pull, 0) * var(--chart-figure-dsy))
+    );
+}
+[data-art="figure"] > * {
+  height: 100%;
+}
+[data-art="bear"] {
+  --art-src: url("/art/atlas-today-bear.webp");
+}
+[data-art="marks"] {
+  --art-src: url("/art/atlas-today-marks.webp");
+  --k: clamp(0, var(--pull, 0) / 0.38, 1);
+  opacity: calc(1 - var(--k) * var(--k) * (3 - 2 * var(--k)));
+}
+[data-art="chart"] [data-art="foil"] {
+  overflow: hidden;
+  background: none;
+  -webkit-mask: url("/art/atlas-bear.svg") 38.095% 35.484% / 76.136% 39.216% no-repeat;
+  mask: url("/art/atlas-bear.svg") 38.095% 35.484% / 76.136% 39.216% no-repeat;
+}
+[data-art="foil"] > i {
+  width: 22%;
+  height: 100%;
+  background: none;
+  transform: translate3d(calc(128% + var(--pull, 0) * 196%), 0, 0) skewX(-17deg);
+}
+[data-art="foil"] > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--chart-light);
+  animation: foil-light 29s infinite;
+}
+@keyframes foil-light {
+  0%,
+  34%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(48%);
+  }
+}
+/* Nothing moves under a sheet, a menu or the calendar */
+body:has([data-slot="sheet"], [data-slot="cal"], [data-slot="menu"]) [data-art="foil"] > i::after {
+  animation-play-state: paused;
+}
+/* Paper under the strip of days hides the coast; it rises with the strip */
+[data-art="chart"] [data-art="paper"] {
+  height: var(--chart-paper-h);
+  background: var(--grain), var(--chart-paper);
+  transform: translate3d(0, calc(var(--chart-paper-y) - var(--pull, 0) * var(--today-rise)), 0);
 }
 
-/* Frosted Light landscape (#555, #558). Everything on a screen hangs on its waterline --water, in
-   art units (1/390 of the column): the picture, the shore above it and the living layers.
-   --lake-up is how far below its own top edge the picture has the waterline. */
+/* ── Celestial Atlas, Projects and Spheres ── */
+[data-screen="projects"] [data-art="night"] {
+  --art-src: url("/art/atlas-projects-sky.webp");
+  aspect-ratio: 390 / 500;
+}
+[data-screen="spheres"] [data-art="night"] {
+  --art-src: url("/art/atlas-spheres-sky.webp");
+  aspect-ratio: 390 / 780;
+}
+[data-art="chart"] [data-art="swift"] {
+  --art-src: url("/art/atlas-projects-swift.webp");
+  left: calc(190 * var(--art-unit));
+  width: calc(200 * var(--art-unit));
+  aspect-ratio: 200 / 130;
+  opacity: calc(1 - var(--pull, 0) * 0.7);
+}
+
+/* ── Frosted Light landscape (#555, #558) ──
+   Everything on a screen hangs on its waterline --water, in art units (1/390 of the column): the
+   picture, the shore above it and the living layers. --lake-up is how far below its own top edge the
+   picture has the waterline. */
 [data-screen="today"] {
   --water: var(--art-horizon);
   --lake: url("/art/frosted-landscape.webp");
@@ -95,12 +155,20 @@
   pointer-events: none;
 }
 [data-slot="sky-art"] > [data-art="treeline"] {
-  top: calc(env(safe-area-inset-top) + var(--water) - 37 * var(--art-unit));
+  --shore: 37;
+  --art-src: url("/art/frosted-treeline.svg");
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--water) - var(--shore) * var(--art-unit));
+  left: 0;
+  right: 0;
+  height: calc(var(--shore) * var(--art-unit));
+  background: var(--art-treeline);
+  -webkit-mask: var(--art-src) 0 0 / 100% 100% no-repeat;
+  mask: var(--art-src) 0 0 / 100% 100% no-repeat;
 }
 :is([data-screen="projects"], [data-screen="spheres"]) > [data-art="treeline"] {
+  --shore: 26;
   --art-src: url("/art/frosted-shore.svg");
-  top: calc(env(safe-area-inset-top) + var(--water) - 26 * var(--art-unit));
-  aspect-ratio: 390 / 26;
 }
 /* Living layers: the component gives the box (--bx … --bh) in art units from the waterline */
 :is([data-slot="sky-aurora"], [data-slot="sky-plants"], [data-slot="sky-lights"]) {
@@ -118,41 +186,42 @@
 [data-slot="sky-aurora"] {
   mix-blend-mode: plus-lighter;
 }
+/* The stems step back from the gauge of the projects summary */
+[data-screen="projects"] > [data-slot="sky-plants"] {
+  filter: opacity(calc(1 - var(--pull, 0) * 0.57));
+}
 [data-skin="atlas"]
   :is(
     [data-slot="landscape"],
     [data-slot="sky-aurora"],
     [data-slot="sky-plants"],
-    [data-slot="sky-lights"]
+    [data-slot="sky-lights"],
+    [data-art="treeline"]
   ) {
   display: none;
 }
 /* Wider than the phone column: soft sides instead of a visible edge */
 @media (min-width: 37.5em) {
-  [data-slot="landscape"] {
+  :is([data-slot="landscape"], [data-art="chart"]) {
     -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
     mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
   }
 }
-/* Lighter blur than on other screens: the stems stay readable as soft shapes behind the glass */
-:root:not([data-skin="atlas"]) [data-slot="today-screen"] > [data-slot="panel"] {
-  -webkit-backdrop-filter: var(--frost-panel-blur-today);
-  backdrop-filter: var(--frost-panel-blur-today);
-}
 
-/* Projects */
-[data-screen="projects"] > [data-art="swift"] {
-  top: calc(env(safe-area-inset-top) + var(--art-swift-top));
-  right: var(--art-swift-right);
-  width: var(--art-swift-w);
-  aspect-ratio: 350 / 220;
-}
-/* Spheres */
-[data-screen="spheres"] > [data-art="astrolabe"] {
-  top: calc(env(safe-area-inset-top) + var(--art-astrolabe-top));
-  right: var(--art-astrolabe-right);
-  width: var(--art-astrolabe-w);
-  aspect-ratio: 1;
+/* With Reduce Motion the Bear stays in its place and turns into a blind impression */
+@media (prefers-reduced-motion: reduce) {
+  [data-art="figure"] {
+    transform: translate3d(26.364%, var(--chart-figure-y), 0) scale(0.665, var(--chart-figure-sy));
+  }
+  [data-art="bear"] {
+    opacity: calc(1 - 0.87 * clamp(0, (var(--pull, 0) - 0.5) * 999, 1));
+  }
+  [data-art="chart"] [data-art="foil"] {
+    opacity: calc(1 - clamp(0, (var(--pull, 0) - 0.5) * 999, 1));
+  }
+  [data-art="foil"] > i::after {
+    animation: none;
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
   [data-slot="sky-art"],

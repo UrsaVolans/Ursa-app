@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, clockTime, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { E2E_URL, signIn } from "./support/session";
+import { E2E_URL, showToday, signIn } from "./support/session";
 
 // Distinct wording so it does not collide with other test files (which use "note" for task notes).
 const TEXT = "Dummy day log e2e";
@@ -158,8 +158,7 @@ test("tomorrow's note appears only on tomorrow", async () => {
   await page.waitForSelector(`[data-slot="days"] [data-d="${tomorrow}"].sel`);
   expect(await row(TEXT).count()).toBe(0);
   await addNote(TOMORROW_TEXT);
-  await page.getByRole("button", { name: copy.today.backToToday }).tap();
-  await page.waitForSelector('[data-slot="days"] [data-slot="day"].today.sel');
+  await showToday(page);
   await row(TEXT).waitFor();
   expect(await row(TOMORROW_TEXT).count()).toBe(0);
 }, 60_000);
@@ -239,11 +238,11 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   await sheetClosed();
   await page.getByRole("button", { name: copy.summary.hideButton }).click();
 
-  // DayCircle in Today strip displays the clean photo under dark veil with crisp white day number (no corner badge).
-  await stripCircle.locator('[data-slot="day-photo"] img').waitFor();
+  // The day strip shows the photo under a dark veil with a white number, without a corner badge.
+  await stripCircle.locator("img").waitFor();
   const circleGeometry = await stripCircle.evaluate((el) => ({
     hasPhoto: el.classList.contains("has-photo"),
-    numColor: getComputedStyle(el.querySelector("b")!).color,
+    numColor: getComputedStyle(el.querySelector("b span")!).color,
     hasBadge: Boolean(el.querySelector('[data-slot="day-photo-badge"]')),
   }));
   expect(circleGeometry.hasPhoto).toBe(true);
@@ -272,8 +271,8 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   // Persists across reload without ever visiting /diary.
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await stripCircle.locator('[data-slot="day-photo"] img').waitFor();
-  const firstSrc = await stripCircle.locator('[data-slot="day-photo"] img').getAttribute("src");
+  await stripCircle.locator("img").waitFor();
+  const firstSrc = await stripCircle.locator("img").getAttribute("src");
 
   // 2. Replace photo by re-tapping selected day circle, and add a pure text note separately.
   await stripCircle.tap();
@@ -287,7 +286,7 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   await page.waitForFunction(
     ({ day, prev }) => {
       const img = document.querySelector<HTMLImageElement>(
-        `[data-slot="days"] [data-slot="day"][data-d="${day}"] [data-slot="day-photo"] img`,
+        `[data-slot="days"] [data-slot="day"][data-d="${day}"] img`,
       );
       return Boolean(img?.src && img.src !== prev);
     },
@@ -320,10 +319,7 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   // Close pull-down and delete the test text note so Today returns clean.
   await page.getByRole("button", { name: copy.summary.hideButton }).click();
   await page.waitForFunction(
-    (day) =>
-      !document.querySelector(
-        `[data-slot="days"] [data-slot="day"][data-d="${day}"] [data-slot="day-photo"]`,
-      ),
+    (day) => !document.querySelector(`[data-slot="days"] [data-slot="day"][data-d="${day}"] img`),
     now,
   );
   await row(WITH_PHOTO_TEXT).tap();

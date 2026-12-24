@@ -26,6 +26,7 @@ export function useStripMotion<T extends string | number>({
   setRange,
   step,
   itemSelector,
+  anchor,
   edgeGap,
 }: {
   selected: T;
@@ -37,6 +38,8 @@ export function useStripMotion<T extends string | number>({
   step: (r: StripRange<T>, dir: -1 | 1) => StripRange<T>;
   /** Strip items: skip edge checks while empty */
   itemSelector: string;
+  /** Centre this ancestor of the selected item instead of the item itself: the strip shows whole weeks */
+  anchor?: string;
   /** Distance from edge in px at which more items load. Define outside component. */
   edgeGap: (box: HTMLElement) => number;
 }) {
@@ -67,9 +70,10 @@ export function useStripMotion<T extends string | number>({
       moveBar(animate);
       const box = boxRef.current;
       const sel = selRef.current;
-      if (box && sel) scrollSelIntoCenter(box, sel, animate);
+      const target = (anchor && sel?.closest<HTMLElement>(anchor)) || sel;
+      if (box && target) scrollSelIntoCenter(box, target, animate);
     },
-    [moveBar],
+    [anchor, moveBar],
   );
 
   // Center the selected item only when the selection changes (or on tap / "↶"), never because

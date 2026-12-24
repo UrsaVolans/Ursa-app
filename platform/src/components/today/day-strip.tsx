@@ -1,12 +1,14 @@
-// Today day strip (P5.3): weeks, sliding active bar, centering, edge load-more, dots (#67).
-// Day circle is shared with the month calendar (day-circle.tsx, #110); motion is shared with the year strip (use-strip-motion.ts, #330).
-// Based on prototype (renderDays, selectDay, scrollSelIntoCenter, extendDays).
+// Today day strip (P5.3): whole weeks from Monday to Sunday, a swipe moves by a week, the selected day
+// keeps its place in the week. Edge load-more and centring are shared with the year strip
+// (use-strip-motion.ts, #330). Styles: main-screens.css.
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { plannedDaysQuery } from "~/data/planned-days";
-import { useDayPhotoMap } from "~/data/use-day-photos";
-import { type Day, addDays, today as ursaToday, weekStart } from "~/lib/dates";
-import { DayCircle } from "./day-circle";
+import { useDayPhotoMap, useDayPhotoSrc } from "~/data/use-day-photos";
+import { type Day, addDays, today as ursaToday, weekStart, weekday } from "~/lib/dates";
+import { WEEKDAYS_SHORT } from "~/lib/format";
+import { cn } from "~/lib/utils";
+import { dayLabel, dayNum } from "./day-circle";
 import { type StripRange, useStripMotion } from "./use-strip-motion";
 
 function weeksBetween(from: Day, to: Day): Day[] {
@@ -27,7 +29,7 @@ function weekEdgeGap(box: HTMLElement): number {
 
 export function DayStrip({
   selected,
-  /** Increments on tap / "↶" — triggers tap pulse and smooth pill slide */
+  /** Increments on a tap and on the way back to today: the strip glides to the week of the day */
   motionNonce,
   onSelect,
   onOpenPhoto,
@@ -54,52 +56,99 @@ export function DayStrip({
   const planned = new Set(plannedQ.data ?? []);
   const photoMap = useDayPhotoMap();
 
-  const { boxRef, barRef, selRef, pulse, endPulse, onScroll } = useStripMotion({
+  const { boxRef, selRef, onScroll } = useStripMotion({
     selected,
     motionNonce,
     range,
     setRange,
     step: stepWeeks,
     itemSelector: "[data-slot='week']",
+    anchor: "[data-slot='week']",
     edgeGap: weekEdgeGap,
   });
 
   const weeks = weeksBetween(range.from, range.to);
 
   return (
-    <div data-slot="days-frame">
-      <div ref={boxRef} data-slot="days" role="group" aria-label="Weekdays" onScroll={onScroll}>
-        {weeks.map((weekMon) => (
-          <div key={weekMon} data-slot="week" className="week">
-            {Array.from({ length: 7 }, (_, i) => {
-              const day = addDays(weekMon, i);
-              const isSel = day === selected;
-              const photoId = photoMap.get(day) ?? null;
-              return (
-                <DayCircle
-                  key={day}
-                  day={day}
-                  today={today}
-                  selected={isSel}
-                  planned={planned.has(day)}
-                  photoId={photoId}
-                  pulse={pulse === day}
-                  ref={isSel ? selRef : undefined}
-                  onSelect={() => {
-                    if (isSel && photoId && onOpenPhoto) {
-                      onOpenPhoto(day);
-                      return;
-                    }
-                    onSelect(day, { pop: true });
-                  }}
-                  onPulseEnd={() => endPulse(day)}
-                />
-              );
-            })}
-          </div>
-        ))}
-        <i ref={barRef} data-slot="daybar" className="daybar" aria-hidden="true" />
-      </div>
+    <div
+      ref={boxRef}
+      data-slot="days"
+      data-pull=""
+      role="group"
+      aria-label="Weekdays"
+      onScroll={onScroll}
+    >
+      {weeks.map((weekMon) => (
+        <div key={weekMon} data-slot="week">
+          {Array.from({ length: 7 }, (_, i) => {
+            const day = addDays(weekMon, i);
+            const isSel = day === selected;
+            const photoId = photoMap.get(day) ?? null;
+            return (
+              <StripDay
+                key={day}
+                day={day}
+                today={today}
+                selected={isSel}
+                planned={planned.has(day)}
+                photoId={photoId}
+                ref={isSel ? selRef : undefined}
+                onSelect={() => {
+                  if (isSel && photoId && onOpenPhoto) onOpenPhoto(day);
+                  else onSelect(day, { pop: true });
+                }}
+              />
+            );
+          })}
+        </div>
+      ))}
     </div>
+  );
+}
+
+/** One day: the letter of the weekday above a circle with the number or the photo of the day. */
+function StripDay({
+  day,
+  today,
+  selected,
+  planned,
+  photoId,
+  ref,
+  onSelect,
+}: {
+  day: Day;
+  today: Day;
+  selected: boolean;
+  /** Future day with open tasks: a dot under the circle (#67) */
+  planned: boolean;
+  photoId: string | null;
+  ref?: Ref<HTMLButtonElement>;
+  onSelect: () => void;
+}) {
+  const photoSrc = useDayPhotoSrc(photoId);
+  return (
+    <button
+      type="button"
+      ref={ref}
+      data-slot="day"
+      data-d={day}
+      data-photo={photoSrc ? "" : undefined}
+      aria-label={dayLabel(day)}
+      aria-pressed={selected}
+      className={cn(
+        "day",
+        day === today && "today",
+        selected && "sel",
+        planned && "planned",
+        photoSrc && "has-photo",
+      )}
+      onClick={onSelect}
+    >
+      <small>{WEEKDAYS_SHORT[weekday(day)]![0]}</small>
+      <b>
+        {photoSrc ? <img src={photoSrc} alt="" aria-hidden="true" /> : null}
+        <span>{dayNum(day)}</span>
+      </b>
+    </button>
   );
 }

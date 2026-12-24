@@ -1,6 +1,6 @@
 // Long press / mouse drag: reorder tasks across blocks (startTaskDrag in prototype).
 // Grab starts on card ([data-slot=card]), never on a note — long press on a note selects text (#46).
-// Today list scrolls inside its own container ([data-slot="today-scroll"], summary sheet stage 2):
+// Today list scrolls inside its own container ([data-slot="panel-scroll"], summary sheet stage 2):
 // near its edges it auto-scrolls while keeping the task under the finger. If the summary sheet
 // already claimed the gesture (touchmove defaultPrevented), long press does not activate.
 import { type RefObject, useEffect, useRef } from "react";
@@ -137,7 +137,7 @@ export function useTaskDrag({
 
     const startDrag = (y: number, wrap: HTMLElement) => {
       const fromPart = wrap.closest<HTMLElement>('[data-slot="part"]');
-      const scroller = wrap.closest<HTMLElement>('[data-slot="today-scroll"]');
+      const scroller = wrap.closest<HTMLElement>('[data-slot="panel-scroll"]');
       drag = {
         wrap,
         y0: y,

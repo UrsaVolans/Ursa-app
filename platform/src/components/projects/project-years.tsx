@@ -20,7 +20,7 @@ export function ProjectYears({
   }, [selected, years.length]);
 
   return (
-    <div ref={box} data-slot="years" role="group" aria-label="Year">
+    <div ref={box} data-slot="years" data-quiet="" role="group" aria-label="Year">
       {years.map((y) => (
         <button
           key={y}

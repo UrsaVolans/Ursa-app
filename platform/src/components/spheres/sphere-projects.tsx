@@ -6,7 +6,6 @@ import { Icon } from "~/components/icons/icon";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectList } from "~/components/projects/project-list";
 import { YearStrip } from "~/components/projects/year-strip";
-import { AddButton } from "~/components/ui/add-button";
 import { Round } from "~/components/ui/button";
 import type { Row } from "~/data/collections";
 import { useCollection } from "~/data/use-data";
@@ -63,15 +62,7 @@ export function SphereProjects({
         spheres={spheres}
         year={year}
         reorder={false}
-        afterActive={
-          <AddButton
-            className="mt-sp-4"
-            icon={<Icon name="plus" size={19} stroke={2.2} />}
-            onClick={() => setEdit("new")}
-          >
-            Add project
-          </AddButton>
-        }
+        onNew={() => setEdit("new")}
       />
 
       <ProjectEdit

@@ -1,16 +1,16 @@
-// Day summary inside the Today sheet (#537, #589): photo of the day, two-line mood & energy
-// (study 224), daily tasks/habits facts (144/146), tappable task time breakdown (147 B),
-// conditional achieved milestone line (145/146), and time by sphere. Styles: day-summary.css.
+// Day summary behind the panel of Today (#537, #589): photo of the day, mood and energy with a quiet line
+// of facts, time by sphere (bar of light or dial), rows of spheres, a stage reached that day.
+// Time and rows: sphere-times.tsx. Styles: day-summary.css.
 import { useMemo, useState } from "react";
 import { DayStateSheet } from "./day-state-sheet";
-import { SphereTimes, TimeDial, TimeTotal, type TaskDuration } from "./sphere-times";
+import { DayTimes, type StageRow, type TaskDuration } from "./sphere-times";
 import { useBalanceData } from "~/data/sphere-activity";
 import { useCollection } from "~/data/use-data";
 import { parallelMinutes } from "~/lib/parallel-time";
 import { useDayPhotoId, useDayPhotoSrc } from "~/data/use-day-photos";
 import { addDays, type Day, weekStart } from "~/lib/dates";
-import { formatEnergy } from "~/lib/day-state";
 import type { DialPart } from "~/lib/day-summary";
+import { plural } from "~/lib/format";
 import { habitDone, type HabitMarkRecord } from "~/lib/habits";
 import {
   type BoardHabit,
@@ -91,98 +91,80 @@ export function DaySummary({
     taskDurations.reduce((sum, item) => sum + item.minutes, 0) - parallel.extraMin,
   );
 
-  // Quiet daily facts: completed tasks and habits on this day (studies 144, 146).
-  const factsText = useMemo(() => {
+  // Quiet facts of the day under the energy: tasks done and habits kept
+  const facts = useMemo(() => {
     const doneTasks = tasks.filter(
       (t) => !t.deletedAt && t.date === day && t.status === "done",
     ).length;
-    const totalHabits = habits.length;
     const doneHabits = habitMarks
       ? habits.filter((h) =>
           habitDone({ id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal }, day, habitMarks),
         ).length
       : 0;
-    const items: string[] = [];
-    if (doneTasks > 0) items.push(doneTasks === 1 ? "1 task done" : `${doneTasks} tasks done`);
-    if (doneHabits > 0) items.push(`${doneHabits} of ${totalHabits} habits`);
-    return items.join(" · ");
+    return [
+      doneTasks ? `${doneTasks} ${plural(doneTasks, ["task", "tasks", "tasks"])}` : "",
+      doneHabits ? `${doneHabits} ${plural(doneHabits, ["habit", "habits", "habits"])}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }, [tasks, habits, habitMarks, day]);
 
-  // Conditional milestone achieved on the selected date (studies 145, 146).
-  const achievedToday = useMemo(() => {
-    return (milestones ?? [])
-      .filter((m) => !m.deletedAt && m.achieved === day)
-      .map((m) => ({
-        id: m.id,
-        title: m.title,
-        project: projects.get(m.projectId)?.title || "",
-      }));
-  }, [milestones, projects, day]);
+  // Stages of projects finished on this day
+  const stages = useMemo<StageRow[]>(
+    () =>
+      (milestones ?? [])
+        .filter((m) => !m.deletedAt && m.achieved === day)
+        .map((m) => ({
+          id: m.id,
+          title: m.title,
+          project: projects.get(m.projectId)?.title ?? "",
+        })),
+    [milestones, projects, day],
+  );
 
   return (
     <>
       <section data-slot="day-summary" aria-label="Day summary">
         <h2>Day summary</h2>
-        <button
-          type="button"
-          data-slot="sum-photo"
-          data-empty={photoSrc ? undefined : ""}
-          aria-label={photoSrc ? "Photo of the day" : "Add photo of the day"}
-          onClick={onOpenPhoto}
-        >
-          {photoSrc ? (
-            <img src={photoSrc} alt="" />
-          ) : (
-            <>
-              <b aria-hidden="true">+</b>
-              <span>Photo</span>
-            </>
-          )}
-        </button>
-        <button
-          type="button"
-          data-slot="sum-state"
-          data-empty={hasState ? undefined : ""}
-          aria-label={hasState ? "Edit day state" : "Add mood and energy"}
-          onClick={() => setStateOpen(true)}
-        >
-          {hasState ? (
-            <>
-              <b data-slot="sum-mood">{mood ?? "Add mood"}</b>
-              <span data-slot="sum-energy">
-                {energy != null ? formatEnergy(energy) : "Energy —"}
-              </span>
-            </>
-          ) : (
-            <>
-              <b data-slot="sum-mood" data-quiet="">
-                No mood yet
-              </b>
-              <span data-slot="sum-energy" data-quiet="">
-                Energy —
-              </span>
-            </>
-          )}
-        </button>
-        <TimeDial parts={parts} totalMinutes={uniqueTotalMinutes} />
-        <TimeTotal
+        <div data-slot="sum-top">
+          <button
+            type="button"
+            data-slot="sum-photo"
+            data-empty={photoSrc ? undefined : ""}
+            aria-label={photoSrc ? "Photo of the day" : "Add photo of the day"}
+            onClick={onOpenPhoto}
+          >
+            {photoSrc ? (
+              <img src={photoSrc} alt="" />
+            ) : (
+              <>
+                <b aria-hidden="true">+</b>
+                <span>Photo</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            data-slot="sum-state"
+            data-empty={mood ? undefined : ""}
+            aria-label={hasState ? "Edit day state" : "Add mood and energy"}
+            onClick={() => setStateOpen(true)}
+          >
+            <b data-slot="sum-mood">{mood ?? "No mood yet"}</b>
+            <span data-slot="sum-energy">
+              {energy == null ? "Energy —" : `Energy ${energy} / 10`}
+            </span>
+            {facts ? <span data-slot="sum-facts">{facts}</span> : null}
+          </button>
+        </div>
+        <DayTimes
           key={day}
           parts={parts}
           totalMinutes={uniqueTotalMinutes}
-          taskDurations={taskDurations}
+          tasks={taskDurations}
           parallelMinutes={parallel.overlapMin}
-          hasFacts={Boolean(factsText)}
+          stages={stages}
         />
-        {factsText ? <small data-slot="sum-facts">{factsText}</small> : null}
-        <SphereTimes key={`sp-${day}`} parts={parts} />
-        {achievedToday.length ? (
-          <p data-slot="sum-milestone">
-            <span aria-hidden="true">✦</span>{" "}
-            {achievedToday.length === 1
-              ? [achievedToday[0]!.project, achievedToday[0]!.title].filter(Boolean).join(" · ")
-              : `${achievedToday.length} stages achieved`}
-          </p>
-        ) : null}
       </section>
       <DayStateSheet day={stateOpen ? day : null} onOpenChange={setStateOpen} />
     </>

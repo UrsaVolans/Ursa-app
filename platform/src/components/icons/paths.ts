@@ -80,6 +80,8 @@ export const UI_ICONS = {
     '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   inbox:
     '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  // Inbox in the Today header
+  tray: '<path d="M3 13 7 5h10l4 8v6H3z M3 13h5l2 3h4l2-3h5"/>',
   viewBig:
     '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>',
   viewGrid:
@@ -131,8 +133,7 @@ export const UI_ICONS = {
   linkWeb:
     '<circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4M12 3.5c2.2 2.3 3.3 5.1 3.3 8.5S14.2 18.2 12 20.5C9.8 18.2 8.7 15.4 8.7 12S9.8 5.8 12 3.5z"/>',
   modeParts: '<path d="M3 17h18M6 14a6 6 0 0 1 12 0M12 3v2M4 6l1 1M20 6l-1 1"/>',
-  modeSpheres:
-    '<circle cx="12" cy="9" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/>',
+  modeSpheres: '<path d="M12 6a3 3 0 1 0 .1 0M6 14a3 3 0 1 0 .1 0M18 14a3 3 0 1 0 .1 0"/>',
   modeProjects: '<path d="M3 6h7l2 2h9v12H3Z"/>',
   modeNow: '<path d="M4 5h16M4 12h10M4 19h6"/>',
   // Timeline (#473): a vertical thread with three entries

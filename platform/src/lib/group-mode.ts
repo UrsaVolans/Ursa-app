@@ -5,7 +5,7 @@ import type { Day } from "./dates";
 import { today } from "./dates";
 
 export const GROUP_MODES = [
-  { k: "parts", name: "Parts of day", short: "Day parts", icon: "modeParts" as UiIconName },
+  { k: "parts", name: "Parts of day", short: "Parts of day", icon: "modeParts" as UiIconName },
   { k: "projects", name: "By projects", short: "Projects", icon: "modeProjects" as UiIconName },
   { k: "spheres", name: "By spheres", short: "Spheres", icon: "modeSpheres" as UiIconName },
   { k: "now", name: "Now and Later", short: "Now / Later", icon: "modeNow" as UiIconName },

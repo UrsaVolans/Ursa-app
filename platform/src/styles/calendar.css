@@ -1,6 +1,6 @@
 /* Month calendar (#110): full-screen panel slides in from the left, Today slides right.
    Transition uses transform only, matching sheet duration and easing (0.32 s, --ease);
-   app.css disables transitions under prefers-reduced-motion. Day circle is in today.css (.day). */
+   app.css disables transitions under prefers-reduced-motion. */
 @layer components {
   /* Today slides right by the screen width while the calendar is open */
   [data-slot="today-screen"][data-cal] {
@@ -115,6 +115,76 @@
     margin-left: calc(var(--daybar-w) / -2);
     border-radius: var(--daybar-r);
     background: var(--sel-strong);
+    pointer-events: none;
+  }
+
+  /* Day circle (day-circle.tsx): number, past day, today, photo under a dark veil (#467), plan dot (#67) */
+  [data-slot="cal"] .day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    line-height: 1.05;
+    color: var(--ink3);
+  }
+  [data-slot="cal"] .day b {
+    font-size: var(--fs-body);
+    font-weight: 700;
+  }
+  [data-slot="cal"] .day.past {
+    background: var(--chip);
+    color: var(--ink2);
+  }
+  [data-slot="cal"] .day.today {
+    background: var(--sel-strong);
+    color: var(--sel-ink);
+  }
+  [data-slot="cal"] .day.has-photo {
+    background: transparent;
+    color: var(--frost-on-sky-ink);
+    text-shadow: var(--pcard-title-sh);
+  }
+  [data-slot="cal"] .day.has-photo b {
+    position: relative;
+    z-index: 1;
+    color: var(--frost-on-sky-ink);
+  }
+  [data-slot="cal"] .day.today.has-photo {
+    box-shadow: var(--day-photo-ring);
+  }
+  [data-slot="day-photo"] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  [data-slot="day-photo"] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-slot="day-photo"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--day-photo-veil);
+  }
+  [data-slot="cal"] .day.planned::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--sp-3);
+    height: var(--sp-3);
+    margin-left: calc(var(--sp-3) / -2);
+    border-radius: var(--r-pill);
+    background: var(--ink3);
     pointer-events: none;
   }
 }

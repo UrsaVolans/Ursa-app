@@ -1,17 +1,9 @@
 // Spheres balance for a week or a month (#544): rows, Stars geometry, period and the activity hairline.
 // Active days: done task, marked habit, or ≥ 15 minutes. The distance of a star and the length of a
 // hairline segment both mean active days, never a share of time.
-import {
-  balanceActiveDays,
-  type BalanceData,
-  type BalanceHabit,
-  balanceMinutesByDay,
-  habitInBalance,
-  taskDoneDays,
-} from "./balance";
+import { balanceActiveDays, type BalanceData } from "./balance";
 import { addDays, type Day, diffDays, monthOf, today, weekStart } from "./dates";
-import { fmtMin } from "./format";
-import { habitOnDay, habitSlip, type HabitMarkRecord } from "./habits";
+import { MONTHS, dayMonth } from "./format";
 
 export type WheelSphere = { id: string; title: string; color: string };
 
@@ -44,26 +36,11 @@ export function activeDaysLabel(days: number): string {
 
 export type PeriodKind = "week" | "month";
 
-const SHORT_MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
 /** Chart geometry shared by the constellation and its tests. */
 export const STAR_CENTER = 100;
 export const STAR_RADIUS = 98;
-/** A sphere without active days rests on this fraction of the outer ring; every day active reaches it. */
-export const QUIET_RADIUS_RATIO = 0.34;
+/** A sphere without active days rests here; every day active reaches the outer ring. */
+export const STAR_QUIET = 24;
 
 /**
  * Denominator for constellation distances: full period length for past/future periods, or elapsed
@@ -107,14 +84,16 @@ export function shiftPeriod(kind: PeriodKind, from: Day, delta: number): { from:
   return periodContaining("month", cursor);
 }
 
-/** Compact range: "14–20 Dec", or "28 Dec – 3 Jan" when the week crosses a month. */
-export function periodLabel(from: Day, to: Day): string {
-  const dom = (d: Day) => Number(d.slice(8, 10));
-  const mon = (d: Day) => SHORT_MONTHS[Number(d.slice(5, 7)) - 1] ?? "";
-  if (from.slice(0, 7) === to.slice(0, 7)) return `${dom(from)}–${dom(to)} ${mon(to)}`;
-  if (from.slice(0, 4) === to.slice(0, 4))
-    return `${dom(from)} ${mon(from)} – ${dom(to)} ${mon(to)}`;
-  return `${dom(from)} ${mon(from)} ${from.slice(0, 4)} – ${dom(to)} ${mon(to)} ${to.slice(0, 4)}`;
+/** A week is "14–20 Dec" or "28 Dec – 3 Jan"; a month is "December", with the year when it is another one. */
+export function periodLabel(kind: PeriodKind, from: Day, to: Day, nowDay: Day = today()): string {
+  const year = from.slice(0, 4);
+  if (kind === "month") {
+    const name = MONTHS[Number(from.slice(5, 7)) - 1] ?? "";
+    return year === nowDay.slice(0, 4) ? name : `${name} ${year}`;
+  }
+  return monthOf(from) === monthOf(to)
+    ? `${Number(from.slice(8))}–${dayMonth(to)}`
+    : `${dayMonth(from)} – ${dayMonth(to)}`;
 }
 
 export type ActivityBand = { id: string; title: string; color: string; weight: number };
@@ -139,88 +118,14 @@ export function starAt(id: string, a: number, r: number): StarPoint {
 
 /** Constellation layout: a fixed direction per sphere (sphere order), distance = active days. */
 export function starPoints(rows: readonly WheelRow[], totalDays: number): StarPoint[] {
-  const quiet = STAR_RADIUS * QUIET_RADIUS_RATIO;
   return rows.map((row, i) => {
     const t = Math.min(1, row.active.length / Math.max(1, totalDays));
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / rows.length;
-    return starAt(row.id, a, quiet + (STAR_RADIUS - quiet) * t);
+    return starAt(row.id, a, STAR_QUIET + (STAR_RADIUS - STAR_QUIET) * t);
   });
 }
 
-/** Sphere-row caption for the selected period: time, done tasks, and habits. */
-export function sphereListLine(minutes: number, tasks: number, habits: number): string {
-  const taskLabel = tasks === 1 ? "task" : "tasks";
-  const habitLabel = habits === 1 ? "habit" : "habits";
-  return `${fmtMin(minutes)} · ${tasks} ${taskLabel} · ${habits} ${habitLabel}`;
-}
-
-function habitCountsInPeriod(
-  habit: BalanceHabit,
-  from: Day,
-  to: Day,
-  marks: readonly HabitMarkRecord[],
-  nowDay: Day,
-): boolean {
-  const own = marks.filter((mark) => mark.habitId === habit.id && !mark.deletedAt);
-  if (habit.dir === "quit") {
-    for (let day = from; day <= to; day = addDays(day, 1)) {
-      if (day > nowDay) return false;
-      if (habitOnDay(habit, day, own) && !habitSlip(own, habit.id, day)) return true;
-    }
-    return false;
-  }
-  return own.some(
-    (mark) =>
-      mark.day >= from &&
-      mark.day <= to &&
-      (+mark.value || 0) > 0 &&
-      habitOnDay(habit, mark.day, own),
-  );
-}
-
-/** Per-sphere list lines for one week or month. Minutes match the sphere screen (not the split share). */
-export function sphereListLines(
-  ids: readonly string[],
-  from: Day,
-  to: Day,
-  data: BalanceData,
-): Map<string, string> {
-  const want = new Set(ids);
-  const tasks = new Map<string, number>();
-  const habits = new Map<string, number>();
-  for (const id of want) {
-    tasks.set(id, 0);
-    habits.set(id, 0);
-  }
-  for (const task of data.tasks) {
-    const days = taskDoneDaysIn(task, from, to);
-    if (!days) continue;
-    for (const id of new Set(task.sphereIds)) {
-      if (!want.has(id)) continue;
-      tasks.set(id, (tasks.get(id) ?? 0) + days);
-    }
-  }
-  const nowDay = data.today ?? today();
-  for (const habit of data.habits) {
-    if (!habitInBalance(habit)) continue;
-    const on = (habit.sphereIds ?? []).filter((id) => want.has(id));
-    if (!on.length || !habitCountsInPeriod(habit, from, to, data.habitMarks, nowDay)) continue;
-    for (const id of on) habits.set(id, (habits.get(id) ?? 0) + 1);
-  }
-  const lines = new Map<string, string>();
-  for (const id of want) {
-    let minutes = 0;
-    for (const value of balanceMinutesByDay(id, from, to, data).values()) minutes += value;
-    lines.set(id, sphereListLine(Math.round(minutes), tasks.get(id) ?? 0, habits.get(id) ?? 0));
-  }
-  return lines;
-}
-
-function taskDoneDaysIn(task: BalanceData["tasks"][number], from: Day, to: Day): number {
-  return taskDoneDays(task).filter((day) => day >= from && day <= to).length;
-}
-
-const HANDLE_LIMIT = 0.4; // A curve handle never exceeds this share of the shorter adjacent segment
+const HANDLE_LIMIT = 0.5; // A curve handle never exceeds this share of the shorter adjacent segment
 const coord = (v: number) => v.toFixed(2);
 
 /** Straight outline through the stars (Celestial Atlas); closed from three stars on. */
@@ -231,8 +136,8 @@ export function starOutline(points: readonly StarPoint[]): string {
 }
 
 /**
- * Smooth closed curve through the stars (Frosted Light veil, #543): one cubic segment per pair of
- * neighbours, Catmull-Rom tangents clamped so close stars near the quiet centre never loop.
+ * Smooth closed curve through the stars (the light veil of Frosted Light): one cubic segment per pair
+ * of neighbours, Catmull-Rom tangents clamped so close stars near the quiet centre never loop.
  * Two stars give one straight segment.
  */
 export function starVeil(points: readonly StarPoint[]): string {
@@ -244,8 +149,8 @@ export function starVeil(points: readonly StarPoint[]): string {
   const handle = (i: number) => {
     const prev = at(i - 1);
     const next = at(i + 1);
-    const hx = (next.x - prev.x) / 6;
-    const hy = (next.y - prev.y) / 6;
+    const hx = (next.x - prev.x) / 5.5;
+    const hy = (next.y - prev.y) / 5.5;
     const len = Math.hypot(hx, hy);
     const limit = HANDLE_LIMIT * Math.min(dist(prev, at(i)), dist(at(i), next));
     const k = len > limit && len > 0 ? limit / len : 1;
