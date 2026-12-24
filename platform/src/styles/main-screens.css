@@ -1,0 +1,540 @@
+/* Main screens: Today, Projects and Spheres (docs/design-reference.md, "Complete screens").
+   The header lies on the sky, the panel with the list starts at a fixed height, the summary waits behind
+   it. The page itself does not scroll: the list scrolls inside the panel, and the panel slides down over
+   the summary (components/shell/pulldown.tsx). Its way is --pull, 0 to 1, on every [data-pull].
+   No @layer: these rules win over the utilities and over the common panel of theme-d.css. */
+
+/* ── Frame ──────────────────────────────────────────────────────────────── */
+html:has([data-main]) {
+  overscroll-behavior-y: none;
+}
+[data-slot="app"]:has([data-main]) {
+  display: block;
+  height: calc(100dvh + var(--screen-gap));
+  min-height: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  /* A panel moved down does not lengthen the page */
+  overflow-y: clip;
+}
+[data-slot="view"]:has(> [data-main]),
+[data-slot="view"] > [data-main]:has(> [data-slot="panel"]) {
+  display: block;
+  position: relative;
+  height: 100%;
+}
+[data-main="today"] {
+  --main-top: var(--today-top);
+  --grip-box: var(--today-grip);
+  --main-panel: var(--today-panel);
+  --main-panel-sh: var(--today-panel-sh);
+  --main-end: var(--list-end-today);
+}
+[data-main="projects"] {
+  --main-top: var(--projects-top);
+  --grip-box: var(--projects-grip);
+}
+[data-main="spheres"] {
+  --main-top: var(--spheres-top);
+  --grip-box: var(--spheres-grip);
+}
+:is([data-main="projects"], [data-main="spheres"]) {
+  --main-panel: var(--lists-panel);
+  --main-panel-sh: var(--lists-panel-sh);
+  --main-end: var(--list-end);
+}
+/* Until the bar is measured: its own height above the edge of the screen */
+[data-main] {
+  --bar: var(--under-dock, calc(var(--dock-h) + env(safe-area-inset-bottom)));
+}
+
+/* ── Header over the picture ────────────────────────────────────────────── */
+[data-main] > [data-slot="sky"] {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: var(--main-top);
+  pointer-events: none;
+}
+[data-main] > [data-slot="sky"] > * {
+  margin: 0;
+  pointer-events: auto;
+}
+[data-main] h1 {
+  position: absolute;
+  top: var(--title-y);
+  left: var(--sp-8);
+  margin: 0;
+  font-weight: var(--hero-weight);
+  letter-spacing: -0.017em;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--main-title);
+  text-shadow: var(--title-sh);
+  pointer-events: none;
+}
+[data-main="today"] h1 {
+  top: var(--title-y-today);
+  font-size: var(--fs-today);
+  text-shadow: var(--head-sh);
+}
+[data-main="projects"] h1 {
+  font-size: var(--fs-projects);
+}
+[data-main="spheres"] h1 {
+  font-size: var(--fs-spheres);
+}
+
+/* ── Panel ──────────────────────────────────────────────────────────────── */
+[data-main] > [data-slot="panel"] {
+  position: absolute;
+  z-index: 4;
+  inset: var(--main-top) 0 var(--bar);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--main-r) var(--main-r) 0 0;
+  background: var(--grain), var(--main-panel);
+  box-shadow: var(--main-panel-sh);
+  -webkit-backdrop-filter: var(--main-blur);
+  backdrop-filter: var(--main-blur);
+}
+[data-main][data-moving] > [data-slot="panel"] {
+  will-change: transform;
+}
+/* Pearl edge around the glass of Today; the lists have an even line on top (--lists-panel-sh) */
+[data-main] > [data-slot="panel"]::before {
+  padding: var(--pearl-w) var(--pearl-w) 0;
+  background: var(--pearl);
+}
+:is([data-main="projects"], [data-main="spheres"]) > [data-slot="panel"]::before,
+[data-skin="atlas"] [data-main] > [data-slot="panel"]::before {
+  display: none;
+}
+/* Frosted Light: sheen of the window on the glass of Today.
+   Celestial Atlas: painted fade under the handle, only while something is scrolled away */
+[data-main] > [data-slot="panel"]::after {
+  background: var(--today-sheen);
+}
+:is([data-main="projects"], [data-main="spheres"]) > [data-slot="panel"]::after {
+  display: none;
+}
+[data-skin="atlas"] [data-main] > [data-slot="panel"]::after {
+  display: block;
+  inset: var(--grip-box) 0 auto;
+  z-index: 1;
+  height: var(--list-fade-h);
+  border-radius: 0;
+  background: var(--list-fade);
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+[data-skin="atlas"] [data-main="today"] > [data-slot="panel"]::after {
+  top: calc(var(--grip-box) + var(--modes-h));
+}
+[data-skin="atlas"] [data-main] > [data-slot="panel"][data-scrolled]::after {
+  opacity: 1;
+}
+[data-main] > [data-slot="panel"] > * {
+  margin: 0;
+}
+
+/* ── Handle ─────────────────────────────────────────────────────────────── */
+[data-slot="summary-grip"] {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--grip-gap);
+  width: 100%;
+  height: var(--grip-box);
+  padding: var(--grip-y) 0 0;
+  font-size: var(--fs-small);
+  color: var(--grip-ink);
+  touch-action: none;
+  cursor: grab;
+}
+[data-slot="summary-grip-pill"] {
+  flex: none;
+  width: var(--grip-w);
+  height: var(--grip-h);
+  border-radius: var(--r-pill);
+  background: var(--frost-grab);
+  box-shadow: var(--grip-sh);
+}
+[data-main="spheres"] [data-slot="summary-grip"] {
+  padding-top: var(--grip-y-spheres);
+  font-size: var(--fs-grip-spheres);
+}
+[data-main="spheres"] [data-slot="summary-grip-pill"] {
+  width: var(--grip-w-spheres);
+  height: var(--grip-h-flat);
+}
+[data-main="projects"] [data-slot="summary-grip-pill"] {
+  width: var(--grip-w-flat);
+  height: var(--grip-h-flat);
+}
+:is([data-main="projects"], [data-main="spheres"]) [data-slot="summary-grip-pill"] {
+  box-shadow: none;
+}
+/* Both captions lie in one place; the second replaces the first while the panel moves */
+[data-slot="summary-grip-label"] {
+  display: grid;
+  place-items: center;
+  line-height: var(--sp-7);
+}
+[data-slot="summary-grip-label"] em {
+  --k: clamp(0, (var(--pull, 0) - var(--from)) / var(--over), 1);
+  --e: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
+  grid-area: 1 / 1;
+  font-style: normal;
+  white-space: nowrap;
+}
+[data-slot="summary-grip-label"] em:first-child {
+  --from: 0.48;
+  --over: 0.12;
+  opacity: calc(1 - var(--e));
+  transform: translateY(calc(var(--e) * -1 * var(--sp-1)));
+}
+[data-slot="summary-grip-label"] em:last-child {
+  --from: 0.56;
+  --over: 0.12;
+  opacity: var(--e);
+  transform: translateY(calc((1 - var(--e)) * var(--sp-1)));
+}
+[data-skin="atlas"] [data-main="today"] [data-slot="summary-grip-label"] em:first-child {
+  --from: 0.36;
+  --over: 0.2;
+}
+[data-skin="atlas"] [data-main="today"] [data-slot="summary-grip-label"] em:last-child {
+  --from: 0.44;
+  --over: 0.2;
+}
+:is([data-main="projects"], [data-main="spheres"]) [data-slot="summary-grip-label"] em {
+  --e: var(--k);
+}
+:is([data-main="projects"], [data-main="spheres"]) [data-slot="summary-grip-label"] em:first-child {
+  --from: 0;
+  --over: 0.476;
+  transform: translateY(calc(var(--e) * -1 * var(--sp-2)));
+}
+:is([data-main="projects"], [data-main="spheres"]) [data-slot="summary-grip-label"] em:last-child {
+  --from: 0.32;
+  --over: 0.476;
+  transform: translateY(calc((1 - var(--e)) * var(--sp-2)));
+}
+/* A spark runs along the edge while the panel is pulled */
+[data-slot="panel-spark"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44%;
+  height: 1px;
+  background: var(--spark);
+  transform: translateX(calc(var(--pull, 0) * 126% - 6%));
+  pointer-events: none;
+}
+[data-main="today"] [data-slot="panel-spark"] {
+  transform: translateX(calc(var(--pull, 0) * 115%));
+}
+
+/* ── List in the panel ──────────────────────────────────────────────────── */
+[data-slot="panel-scroll"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+  padding: 0 var(--sp-8) calc(var(--main-end) + var(--timer-room, 0px) + var(--reach, 0px));
+  scroll-padding-bottom: var(--sp-10);
+  text-shadow: var(--list-sh);
+  -webkit-mask-image: var(--list-mask);
+  mask-image: var(--list-mask);
+}
+[data-slot="panel-scroll"]::-webkit-scrollbar {
+  display: none;
+}
+[data-main="today"] [data-slot="panel-scroll"] {
+  -webkit-mask-image: var(--list-mask-today);
+  mask-image: var(--list-mask-today);
+}
+/* Rows of Today carry their own side padding; everything else in the list stands on the margin */
+[data-main="today"] [data-slot="panel-scroll"] {
+  padding-inline: var(--sp-4);
+}
+[data-main="today"] [data-slot="panel-scroll"] > :not([data-slot="parts"]) {
+  margin-inline: var(--sp-6);
+}
+/* The floating timer stands over the end of the list */
+html[data-timing] [data-main] {
+  --timer-room: calc(var(--btn-l) + var(--sp-4));
+}
+/* Painted fade above the bottom bar, only while more rows lie below */
+[data-slot="panel-end"] {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 var(--bar);
+  height: var(--end-fade-h);
+  background: var(--end-fade);
+  opacity: 0;
+  transition: opacity 0.14s;
+  pointer-events: none;
+}
+[data-main][data-more] > [data-slot="panel-end"] {
+  opacity: 1;
+}
+html:has([data-main]) [data-slot="navdock"]::before {
+  display: none;
+}
+
+/* ── Summary behind the panel ───────────────────────────────────────────── */
+[data-slot="summary-box"] {
+  position: absolute;
+  z-index: 3;
+  inset: var(--main-top) 0 auto;
+  visibility: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  color: var(--frost-on-sky-ink);
+  --k: clamp(0, var(--pull, 0), 1);
+  opacity: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
+}
+[data-main][data-pulled] > [data-slot="summary-box"] {
+  visibility: visible;
+}
+[data-slot="summary-box"]::-webkit-scrollbar {
+  display: none;
+}
+/* Glass shows only the picture behind it: the summary ends where the panel begins */
+:root:not([data-skin="atlas"]) [data-slot="summary-box"] {
+  clip-path: inset(0 0 calc(100% - var(--shown, 0px)) 0);
+}
+:root:not([data-skin="atlas"]) [data-main="today"] > [data-slot="summary-box"] {
+  --k: clamp(0, (var(--pull, 0) - 0.06) / 0.62, 1);
+}
+
+/* ── Today: header ──────────────────────────────────────────────────────── */
+[data-slot="date-btn"] {
+  position: absolute;
+  top: var(--date-y);
+  left: var(--sp-8);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  font-size: var(--fs-date);
+  line-height: 1.34;
+  color: var(--date-ink);
+  text-shadow: var(--head-sh);
+}
+[data-slot="date-btn"] svg {
+  color: var(--date-chev);
+}
+/* The line is low: the touch area reaches past it */
+[data-slot="date-btn"]::after,
+[data-slot="inbox-btn"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-6));
+}
+[data-slot="inbox-btn"] {
+  position: absolute;
+  top: var(--inbox-y);
+  right: var(--sp-8);
+  display: grid;
+  padding: 0;
+  color: var(--inbox-ink);
+}
+
+/* ── Today: strip of whole weeks ────────────────────────────────────────── */
+[data-slot="days"] {
+  position: absolute;
+  top: calc(var(--strip-y) - var(--sp-3));
+  left: 0;
+  right: 0;
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  transform: translate3d(0, calc(var(--pull, 0) * -1 * var(--today-rise)), 0);
+}
+[data-slot="days"]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="week"] {
+  display: flex;
+  flex: 0 0 100%;
+  justify-content: space-between;
+  /* Room for the ring of the chosen day and for the dots: a strip that scrolls clips what sticks out */
+  padding: var(--sp-3) 4% var(--sp-6);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+[data-slot="days"] .day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--strip-gap);
+  width: var(--strip-circle);
+  padding: 0;
+  color: var(--strip-ink);
+}
+[data-slot="days"] .day::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-3)) calc(-1 * var(--strip-touch));
+}
+[data-slot="days"] .day small {
+  font-size: var(--fs-small);
+  line-height: var(--sp-7);
+  text-shadow: var(--head-sh);
+}
+[data-slot="days"] .day b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--strip-circle);
+  height: var(--strip-circle);
+  border: var(--strip-sel-w) solid transparent;
+  border-radius: 50%;
+  font-size: var(--fs-act);
+  font-weight: 400;
+  line-height: 1;
+}
+[data-slot="days"] .day.sel b {
+  border-color: var(--strip-sel-edge);
+  background: var(--strip-sel-bg);
+  background-origin: border-box;
+  box-shadow: var(--strip-sel-sh);
+  font-weight: var(--strip-sel-weight);
+  color: var(--strip-sel-ink);
+}
+/* The photo of the day fills the circle under a dark veil, as in the month calendar */
+[data-slot="days"] .day img {
+  position: absolute;
+  inset: calc(-1 * var(--strip-sel-w));
+  width: var(--strip-circle);
+  height: var(--strip-circle);
+  border-radius: 50%;
+  object-fit: cover;
+  filter: brightness(var(--day-photo-dim));
+}
+[data-slot="days"] .day.has-photo span {
+  position: relative;
+  color: var(--white);
+}
+[data-slot="days"] .day.has-photo.sel img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-slot="days"] .day.planned b::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  left: 50%;
+  width: var(--strip-dot);
+  height: var(--strip-dot);
+  border-radius: 50%;
+  background: var(--strip-dot-bg);
+  box-shadow: var(--strip-dot-sh);
+  transform: translateX(-50%);
+}
+
+/* ── Today: grouping row ────────────────────────────────────────────────── */
+[data-slot="modes"] {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--modes-h);
+  margin: 0 var(--sp-8);
+}
+[data-main="today"] > [data-slot="panel"] > [data-slot="modes"] {
+  margin: 0 var(--sp-8);
+}
+[data-slot="modes"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--modes-hairline);
+}
+/* The filter stands in one row with the groupings */
+[data-slot="modes-group"] {
+  display: contents;
+}
+[data-slot="modes"] button {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  height: 100%;
+  padding: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.34;
+  text-align: left;
+  color: var(--modes-ink);
+}
+[data-slot="modes"] button::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--sp-6));
+}
+[data-slot="modes"] button:is([aria-pressed="true"], [data-active]) {
+  color: var(--modes-on);
+}
+[data-slot="modes"] button span {
+  display: grid;
+  white-space: nowrap;
+}
+[data-slot="modes"] button small {
+  font-size: var(--fs-tiny);
+  line-height: 1.2;
+  color: var(--ink3);
+}
+/* Sheet "Show" */
+[data-slot="filter-opt"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--menu-row-h);
+  padding: 0;
+  font-size: var(--fs-act);
+  color: var(--ink2);
+}
+[data-slot="filter-opt"] + [data-slot="filter-opt"] {
+  border-top: 1px solid var(--frost-divider);
+}
+[data-slot="filter-opt"][aria-checked="true"] {
+  color: var(--ink);
+}
+[data-slot="filter-opt"] svg {
+  color: var(--goal);
+}
+
+/* ── Fallbacks ──────────────────────────────────────────────────────────── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-main] > [data-slot="panel"] {
+    background: var(--frost-fallback-panel);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-main] > [data-slot="panel"] {
+    background: var(--frost-fallback-panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root:not([data-skin="atlas"]) [data-main] > [data-slot="panel"]::before,
+  :root:not([data-skin="atlas"]) [data-main] > [data-slot="panel"]::after {
+    display: none;
+  }
+}

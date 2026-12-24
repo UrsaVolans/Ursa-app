@@ -92,7 +92,7 @@ export function TodayTimeline({
     }
     const el = nowRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const root = el.closest('[data-slot="today-scroll"]');
+    const root = el.closest('[data-slot="panel-scroll"]');
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];

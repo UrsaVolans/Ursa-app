@@ -1,18 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-logs";
 import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
 import { DayStrip } from "~/components/today/day-strip";
 import { DaySummary } from "~/components/today/day-summary";
 import { GroupModes, useDayFilter } from "~/components/today/group-modes";
-import { SummaryPulldown } from "~/components/today/summary-pulldown";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { TodayGroups } from "~/components/today/today-groups";
 import { TodayTimeline } from "~/components/today/today-timeline";
+import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
@@ -21,13 +21,14 @@ import { useAutoshift } from "~/data/use-autoshift";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { effectiveDayFilter } from "~/lib/day-filter";
+import { onShowToday } from "~/lib/show-today";
 import { taskPresetFromText } from "~/lib/task-sheet";
 import type { BoardGroupAdd, BoardHabit, BoardTask } from "~/lib/today-board";
 
 // Today: header, day strip (P5.3), groupings & drag (P5.6), task sheet (P5.5),
 // inbox & autoshift (P5.7), habits (P5.12),
-// month calendar (#110), day-summary pull-down (Variant 2): fixed header, list
-// scrolls inside the panel (summary-pulldown.tsx).
+// month calendar (#110), day summary behind the panel (components/shell/pulldown.tsx): the header
+// stays in place, the list scrolls inside the panel.
 export const Route = createFileRoute("/_app/")({
   staticData: { view: "today" },
   component: Today,
@@ -65,6 +66,9 @@ function Today() {
     },
     [selectDay, closeCalendar],
   );
+
+  // "Today" in the bottom bar, also over the open calendar
+  useEffect(() => onShowToday(() => pickCalendarDay(today())), [pickCalendarDay]);
 
   const openNew = (add: BoardGroupAdd) =>
     setSheet({
@@ -122,17 +126,14 @@ function Today() {
       <section
         aria-label="Today"
         data-slot="today-screen"
-        data-other-day={selected === now ? undefined : ""}
+        data-main="today"
         data-cal={calendar.phase === "closed" ? undefined : calendar.phase}
         inert={calendar.phase !== "closed"}
       >
-        {/* sky and panel anchor Theme D (theme-d.css): header on sky, content on glass.
-          In themes A–C these are plain unstyled containers. */}
         <div data-slot="sky">
           <TodayHeader
             selected={selected}
             today={now}
-            onBackToday={() => selectDay(now, { pop: true })}
             calendarOpen={calendar.phase === "enter" || calendar.phase === "open"}
             onOpenCalendar={calendar.open}
             onOpenInbox={() => setInboxOpen(true)}
@@ -144,9 +145,15 @@ function Today() {
             onOpenPhoto={setPhotoSheetDay}
           />
         </div>
-        {/* Pull-down (stage 2): summary sits behind panel; panel holds handle, groupings, and
-          independently scrollable list so header and day strip stay pinned */}
-        <SummaryPulldown
+        <Pulldown
+          screen="today"
+          storageKey="lifeapp.summaryOpen"
+          names={{
+            closed: "Day summary",
+            open: mode === "timeline" ? "Back to timeline" : "Back to the day",
+            show: "Show day summary",
+            hide: "Hide day summary",
+          }}
           summary={
             <DaySummary
               day={selected}
@@ -158,8 +165,7 @@ function Today() {
               onOpenPhoto={() => setPhotoSheetDay(selected)}
             />
           }
-          closeLabel={mode === "timeline" ? "Back to timeline" : "Back to the day"}
-          modes={
+          bar={
             <GroupModes
               value={mode}
               onChange={setMode}
@@ -223,7 +229,7 @@ function Today() {
             onOpen={(id) => setNoteSheet({ mode: "edit", id })}
             onOpenPhoto={() => setPhotoSheetDay(selected)}
           />
-        </SummaryPulldown>
+        </Pulldown>
         <InboxSheet
           open={inboxOpen}
           onOpenChange={setInboxOpen}

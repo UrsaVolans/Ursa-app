@@ -27,18 +27,9 @@ function useView(): string {
   return matches.at(-1)?.staticData?.view ?? "today";
 }
 
-// Pull-to-refresh applies everywhere except Diary (matching PTR_VIEWS in prototype) and Today:
-// on Today, pulling down opens the day summary while data refreshes automatically.
-const PULL_VIEWS = new Set([
-  "menu",
-  "notes",
-  "habits",
-  "habit",
-  "projects",
-  "project",
-  "spheres",
-  "sphere",
-]);
+// Pull-to-refresh, except on Diary and on the three main screens: there a pull opens the summary
+// (components/shell/pulldown.tsx) and data refreshes by itself.
+const PULL_VIEWS = new Set(["menu", "notes", "habits", "habit", "project", "sphere"]);
 
 function Shell() {
   const view = useView();

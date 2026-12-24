@@ -4,6 +4,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { QuickAddSheet } from "~/components/shell/quick-add-sheet";
+import { showToday } from "~/lib/show-today";
 
 const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string }[] = [
   { to: "/", label: "Today" },
@@ -54,6 +55,8 @@ export function NavDock() {
             }
             // Matching prototype: switching tabs always resets scroll to top
             resetScroll
+            // From another day a tap on "Today" returns to today
+            onClick={t.to === "/" ? showToday : undefined}
           >
             <span>{t.label}</span>
           </Link>
@@ -70,7 +73,7 @@ export function NavDock() {
         onClick={() => setQuickOpen(true)}
       >
         <span data-slot="quick-glint" aria-hidden="true" />
-        <Icon name="plus" size={20} />
+        <Icon name="plus" size={19} />
       </button>
       <QuickAddSheet open={quickOpen} onOpenChange={setQuickOpen} />
     </div>

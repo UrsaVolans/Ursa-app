@@ -1,17 +1,17 @@
-// Time by sphere in the day summary (#537): the total with a bar of light (Frosted Light), the
-// engraved dial (Celestial Atlas) and the list of spheres shared by both. CSS shows one of the first two.
-// Arc geometry and list folding live in lib/day-summary.ts; styles in styles/day-summary.css.
-import { type CSSProperties, useState } from "react";
-import { Icon } from "~/components/icons/icon";
+// Time in the day summary: the total with a bar of light (Frosted Light) or in the engraved dial
+// (Celestial Atlas), then one list of rows. The rows are spheres; a tap on the total replaces them with
+// the tasks of the day, another tap returns them. A stage reached that day has its own last row.
+// CSS shows one of the two instruments. Arcs and folding: lib/day-summary.ts; styles: day-summary.css.
+import { type CSSProperties, type ReactNode, useId, useState } from "react";
 import { type DialPart, dialArcs, dialLegend } from "~/lib/day-summary";
-import { fmtMin } from "~/lib/format";
+import { fmtHours } from "~/lib/format";
 
 const C = 90; // Centre of the 180 × 180 view box
 const R = 65; // Radius of the time arcs
 
 export type TaskDuration = { id: string; title: string; minutes: number };
+export type StageRow = { id: string; title: string; project: string };
 
-const sumMinutes = (parts: readonly DialPart[]) => parts.reduce((sum, p) => sum + p.minutes, 0);
 const tint = (color: string) => ({ "--c": color }) as CSSProperties;
 
 /** SVG arc along the dial ring from `from` to `to` degrees, clockwise from the top. */
@@ -20,112 +20,109 @@ function arcPath(from: number, to: number): string {
     const a = ((deg - 90) * Math.PI) / 180;
     return `${(C + R * Math.cos(a)).toFixed(2)} ${(C + R * Math.sin(a)).toFixed(2)}`;
   };
-  // A full circle cannot be one arc: draw it as two halves
-  if (to - from >= 359.99) return `M${pt(0)}A${R} ${R} 0 1 1 ${pt(180)}A${R} ${R} 0 1 1 ${pt(360)}`;
   return `M${pt(from)}A${R} ${R} 0 ${to - from > 180 ? 1 : 0} 1 ${pt(to)}`;
 }
 
-/** Frosted Light: "1 h 15 min tracked" (tap to expand per-task durations, study 147 B) and bar of light. */
-export function TimeTotal({
-  parts,
-  totalMinutes,
-  taskDurations = [],
-  parallelMinutes = 0,
-  hasFacts = false,
+/** The total answers a tap only when there are tasks to show. */
+function Total({
+  slot,
+  open,
+  onTap,
+  label,
+  children,
 }: {
-  parts: DialPart[];
-  totalMinutes?: number;
-  taskDurations?: TaskDuration[];
-  /** How long two or more tasks were timed together (#618) */
-  parallelMinutes?: number;
-  hasFacts?: boolean;
+  slot: string;
+  open: boolean;
+  onTap: (() => void) | null;
+  label?: string;
+  children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const arcs = dialArcs(parts);
-  const mins = totalMinutes ?? sumMinutes(parts);
-  const canExpand = taskDurations.length > 0;
+  if (!onTap) return <div data-slot={slot}>{children}</div>;
   return (
-    <div data-slot="sum-total">
-      {canExpand ? (
-        <button
-          type="button"
-          data-slot="sum-total-btn"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <b>{fmtMin(mins)}</b> tracked
-          <Icon name="chevronDown" size={14} className={open ? "rotate-180" : undefined} />
-        </button>
-      ) : (
-        <p>
-          <b>{fmtMin(mins)}</b> tracked
-        </p>
-      )}
-      <div data-slot="sum-light" aria-hidden="true">
-        {arcs.length ? (
-          arcs.map((p) => <i key={p.id} style={{ ...tint(p.color), flexGrow: p.minutes }} />)
-        ) : (
-          <i data-empty="" />
-        )}
-      </div>
-      {open && canExpand ? (
-        <ul data-slot="sum-task-times">
-          {taskDurations.map((t) => (
-            <li key={t.id}>
-              <span>{t.title}</span>
-              <b>{fmtMin(t.minutes)}</b>
-            </li>
-          ))}
-          {parallelMinutes > 0 ? (
-            <li data-slot="sum-parallel">{fmtMin(parallelMinutes)} in parallel</li>
-          ) : null}
-        </ul>
-      ) : null}
-      {!arcs.length && !hasFacts ? <small data-slot="sum-quiet">No time logged yet</small> : null}
-    </div>
+    <button type="button" data-slot={slot} aria-label={label} aria-expanded={open} onClick={onTap}>
+      {children}
+    </button>
   );
 }
 
-/** Celestial Atlas: engraved ring with an arc per sphere and the total in the centre. */
-export function TimeDial({ parts, totalMinutes }: { parts: DialPart[]; totalMinutes?: number }) {
-  const total = fmtMin(totalMinutes ?? sumMinutes(parts));
+export function DayTimes({
+  parts,
+  totalMinutes,
+  tasks,
+  parallelMinutes,
+  stages,
+}: {
+  parts: DialPart[];
+  totalMinutes: number;
+  tasks: TaskDuration[];
+  /** How long two or more tasks were timed together (#618) */
+  parallelMinutes: number;
+  stages: StageRow[];
+}) {
+  const [byTask, setByTask] = useState(false);
+  const arcs = dialArcs(parts);
+  const total = fmtHours(totalMinutes);
+  const tap = tasks.length ? () => setByTask((v) => !v) : null;
+
   return (
-    <svg data-slot="dial" viewBox="0 0 180 180" role="img" aria-label={`${total} tracked`}>
-      <circle data-ring="face" cx={C} cy={C} r="85" />
-      <circle data-ring="rim" cx={C} cy={C} r="82" />
-      <circle data-ring="ticks" cx={C} cy={C} r="75" />
-      <circle data-ring="track" cx={C} cy={C} r={R} />
-      <circle data-ring="rim" cx={C} cy={C} r="56" />
-      {dialArcs(parts).map((a) => (
-        <path key={a.id} data-ring="arc" d={arcPath(a.from, a.to)} style={{ stroke: a.color }} />
-      ))}
-      <text data-ring="star" x={C} y="68" fontSize="18">
-        ✦
-      </text>
-      <text data-ring="total" x={C} y="96" fontSize={total.length >= 10 ? 18 : 20.5}>
-        {total}
-      </text>
-      <text x={C} y="116" fontSize="15">
-        tracked
-      </text>
-    </svg>
+    <>
+      <Total slot="sum-dial" open={byTask} onTap={tap} label={`${total} tracked`}>
+        <Dial arcs={arcs} total={total} />
+      </Total>
+      <div data-slot="sum-main">
+        <Total slot="sum-total" open={byTask} onTap={tap}>
+          <b data-empty={totalMinutes ? undefined : ""}>{total}</b> tracked
+        </Total>
+        <div data-slot="sum-light" aria-hidden="true">
+          {arcs.length ? (
+            arcs.map((p) => <i key={p.id} style={{ ...tint(p.color), flexGrow: p.minutes }} />)
+          ) : (
+            <i data-empty="" />
+          )}
+        </div>
+        {tasks.length || arcs.length || stages.length ? (
+          <ul data-slot="sum-rows">
+            {byTask ? (
+              <>
+                {tasks.map((t) => (
+                  <li key={t.id} data-slot="sum-task">
+                    <span>{t.title}</span>
+                    <b>{fmtHours(t.minutes)}</b>
+                  </li>
+                ))}
+                {parallelMinutes > 0 ? (
+                  <li data-slot="sum-parallel">{fmtHours(parallelMinutes)} in parallel</li>
+                ) : null}
+              </>
+            ) : (
+              <Spheres parts={parts} />
+            )}
+            {stages.map((s) => (
+              <li key={s.id} data-slot="sum-stage">
+                <span>{s.title} finished</span>
+                {s.project ? <b>{s.project}</b> : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </>
   );
 }
 
 /** Spheres of the day: up to three rows, or the two largest and "N more spheres" that unfolds. */
-export function SphereTimes({ parts }: { parts: DialPart[] }) {
+function Spheres({ parts }: { parts: DialPart[] }) {
   const [more, setMore] = useState(false);
   const { rows, rest } = dialLegend(parts);
-  if (!rows.length) return null;
   const shown = rest && more ? [...rows, ...rest.parts] : rows;
 
   return (
-    <ul data-slot="sphere-times">
+    <>
       {shown.map((p) => (
         <li key={p.id} data-slot="sphere-time" style={tint(p.color)}>
           <i aria-hidden="true" />
           <span>{p.label}</span>
-          <b>{fmtMin(p.minutes)}</b>
+          <b>{fmtHours(p.minutes)}</b>
         </li>
       ))}
       {rest ? (
@@ -133,19 +130,63 @@ export function SphereTimes({ parts }: { parts: DialPart[] }) {
           <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>
             {more ? null : (
               <em aria-hidden="true">
-                {rest.parts.slice(0, 5).map((p) => (
+                {rest.parts.map((p) => (
                   <i key={p.id} style={tint(p.color)} />
                 ))}
               </em>
             )}
             <span>
               {more ? "Show fewer" : `${rest.count} more spheres`}
-              <Icon name="chevronDown" size={14} className={more ? "rotate-180" : undefined} />
+              <small aria-hidden="true">{more ? "⌃" : "⌄"}</small>
             </span>
-            {more ? null : <b>{fmtMin(rest.minutes)}</b>}
+            {more ? null : <b>{fmtHours(rest.minutes)}</b>}
           </button>
         </li>
       ) : null}
-    </ul>
+    </>
+  );
+}
+
+/** Celestial Atlas: engraved ring with an arc per sphere and the total in the centre. */
+function Dial({ arcs, total }: { arcs: ReturnType<typeof dialArcs>; total: string }) {
+  const id = useId();
+  const empty = arcs.length ? undefined : "";
+  return (
+    <svg
+      data-slot="dial"
+      data-empty={empty}
+      viewBox="0 0 180 180"
+      role="img"
+      aria-label={`${total} tracked`}
+    >
+      <defs>
+        {arcs.map((a) => (
+          <linearGradient key={a.id} id={`${id}${a.id}`} x2="1" y2=".6" style={tint(a.color)}>
+            <stop offset="0" data-tone="deep" />
+            <stop offset=".45" data-tone="light" />
+            <stop offset="1" data-tone="mid" />
+          </linearGradient>
+        ))}
+      </defs>
+      <circle data-ring="face" cx={C} cy={C} r="85" />
+      <circle data-ring="lip" cx={C} cy={C + 1} r="86" />
+      <circle data-ring="rim" cx={C} cy={C} r="82" />
+      <circle data-ring="ticks" cx={C} cy={C} r="75" />
+      <circle data-ring="inner" cx={C} cy={C} r="56" />
+      {arcs.length ? null : <circle data-ring="track" cx={C} cy={C} r={R} />}
+      {arcs.map((a) => (
+        <path key={a.id} data-ring="arc" d={arcPath(a.from, a.to)} stroke={`url(#${id}${a.id})`} />
+      ))}
+      {arcs.length ? <circle data-ring="start" cx={C + 3} cy={C - R} r="2.4" /> : null}
+      <text data-ring="star" x={C} y="68" fontSize="18">
+        ✦
+      </text>
+      <text data-ring="total" x={C} y="96" fontSize={total.length >= 10 ? 18 : 20.5}>
+        {total}
+      </text>
+      <text data-ring="word" x={C} y="116" fontSize="15">
+        tracked
+      </text>
+    </svg>
   );
 }

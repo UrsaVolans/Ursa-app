@@ -289,7 +289,6 @@ const MonthBlock = memo(function MonthBlock({
                 selected={d === selected}
                 planned={planned.has(d)}
                 photoId={photoMap.get(d) ?? null}
-                showWeekday={false}
                 onSelect={() => onPick(d)}
               />
             ))}

@@ -7,7 +7,7 @@ import { ProjectList } from "~/components/projects/project-list";
 import { ProjectRolloverSheet } from "~/components/projects/project-rollover-sheet";
 import { ProjectYears } from "~/components/projects/project-years";
 import { ProjectsDash } from "~/components/projects/projects-dash";
-import { ProjectsPulldown } from "~/components/projects/projects-pulldown";
+import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { AddButton } from "~/components/ui/add-button";
 import { Button } from "~/components/ui/button";
@@ -61,19 +61,22 @@ function Projects() {
   };
 
   return (
-    <section aria-label="Projects">
-      <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
+    <section aria-label="Projects" data-main="projects">
       <SkyArt screen="projects" />
       <div data-slot="sky">
-        <div data-slot="top" data-hero="">
-          <h1>Projects</h1>
-        </div>
-
+        <h1>Projects</h1>
         <ProjectYears years={years} selected={year} onSelect={selectYear} />
       </div>
 
-      <ProjectsPulldown
-        dash={
+      <Pulldown
+        screen="projects"
+        names={{
+          closed: "Projects summary",
+          open: "Back to projects",
+          show: "Show projects summary",
+          hide: "Hide projects summary",
+        }}
+        summary={
           <ProjectsDash
             year={year}
             projects={projects}
@@ -82,6 +85,7 @@ function Projects() {
           />
         }
       >
+        <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
         {focusIds ? (
           <button type="button" data-slot="pd-focus" onClick={() => setFocusIds(null)}>
             Awaiting attention · Show all
@@ -112,7 +116,7 @@ function Projects() {
             </div>
           }
         />
-      </ProjectsPulldown>
+      </Pulldown>
 
       <ProjectRolloverSheet
         open={rolloverOpen}

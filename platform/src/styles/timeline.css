@@ -329,3 +329,16 @@
     box-shadow: var(--sh-card);
   }
 }
+
+/* "Now ✦": warm star and label in both themes */
+[data-slot="tl-now-star"],
+[data-slot="tl-now-label"] {
+  color: var(--now-ink);
+}
+[data-slot="tl-now-line"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--now-ink) 46%, transparent),
+    transparent
+  );
+}

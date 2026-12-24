@@ -50,6 +50,14 @@ export function fmtMin(minutes: number | null | undefined): string {
   return h ? `${h}h${r ? ` ${r}m` : ""}` : `${r}m`;
 }
 
+/** Minutes in words, as the design writes them: "0 min", "45 min", "6 h", "6 h 40 min". */
+export function fmtHours(minutes: number | null | undefined): string {
+  const m = Math.max(0, Math.round(minutes || 0));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return [h ? `${h} h` : "", r || !h ? `${r} min` : ""].filter(Boolean).join(" ");
+}
+
 /** Number formatting for display: "10,000", "2.5". */
 export const fmtNum = (v: number | null | undefined): string =>
   (Number(v) || 0).toLocaleString("en-US");

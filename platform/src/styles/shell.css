@@ -2,8 +2,8 @@
    .app column, .navdock bottom bar, quick-add button, section enter transition, pull-down.
    Values use tokens only (tokens.css). */
 @layer components {
-  /* Today and the year-strip screens: the same sky height, so the panel edge does not jump */
-  [data-slot="sky"]:has(> :is([data-slot="days-frame"], [data-slot="yrs-frame"])) {
+  /* Screens with the endless strip of years: one sky height, so the panel edge does not jump */
+  [data-slot="sky"]:has(> [data-slot="yrs-frame"]) {
     min-height: var(--sky-tab-h);
   }
   /* Centered phone-width column; theme background lives on body, covering the whole viewport */
@@ -103,7 +103,7 @@
     inset: calc(-1 * var(--sp-4));
   }
   [data-slot="quick-launch"] svg {
-    stroke-width: 2.4;
+    stroke-width: 2.1;
     pointer-events: none;
   }
 
