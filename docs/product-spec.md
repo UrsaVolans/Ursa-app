@@ -52,7 +52,7 @@
    - **Day state:** **Photo of the day**, timestamped **Day notes**, and a lightweight **Mood & energy** check-in (calm word + `1–10` energy) are live inside Today (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.
    - **Inbox:** quick triage sheet for tasks without a project that have no date or no sphere. Undated tasks of a project wait in the project.
-   - **Timer** on tasks with a floating pill (progress ring, elapsed time, pause/resume, quick-complete).
+   - **Timer** on tasks with a floating panel (elapsed time, pause/resume, stop, quick-complete).
 2. **Projects** — goal execution across years:
    - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
    - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
