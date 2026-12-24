@@ -102,7 +102,7 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 
 | Class | Variable | Value | Where |
 | --- | --- | --- | --- |
-| `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on wide screens) |
+| `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on wide screens until the large-screen layout) |
 | — | `--toast-lift` | 76 px | toast offset above the bottom bar |
 | `bg-notice-bg`, `text-notice-ink` | `--notice-bg`, `--notice-ink` | token-defined | warning notice strip |
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
