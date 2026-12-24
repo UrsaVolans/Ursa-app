@@ -139,7 +139,7 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | halo 22 / 14 / 10 px | glowing sphere/habit orb; color comes from data via `--glow-c` |
 | — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
 | — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
-| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip, marks of the calendar |
+| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip |
 | — | `--trow-*`, `--row-mark`, `--row-end`, `--task-ring*`, `--meta-dot` | row at least 58, title 32 from the edge, right column 20; checkbox 19, dot 7 px | row of a task or a habit on Today, in the Inbox and in a project (`src/styles/rows.css`) |
 | — | `--habit-box*`, `--step-h`, `--dot-*` | square 21, stepper 38, dot 7 px | habit in the list of a day: square, stepper, week of dots |
 | — | `--part-gap`, `--now-max` | 18, 160 px | parts of the day; the "Now" card scrolls inside when taller |
@@ -149,6 +149,9 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--ts-*` | see `tokens.css` | task sheet, month and repeat settings (`src/styles/sheets.css`) |
 | — | `--ib-*`, `--qa-*` | row 57, footer 61; field 126, buttons 59 px | Inbox; Quick add |
 | — | `--tp-*`, `--timer-room` | panel 52, buttons 46, row of the list 64 px | floating timer; the room it takes above the bottom bar |
+| — | `--sec-*` | see `tokens.css` | sky, beam and panel of a secondary screen: Calendar and Notes (`src/styles/secondary.css`) |
+| — | `--cal-*` | cell 46, day circle 36 px | month calendar (`src/styles/calendar.css`) |
+| — | `--notes-*`, `--note-*` | time column 48, note field at least 119 px | Notes (`secondary.css`); note editor (`sheets.css`) |
 | — | `--sphere-chip-dot` | 10 px | sphere chip dot |
 | — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
 | `size-ms-more`, `w-mscard-w` | `--ms-more`, `--mscard-w` | 30, 240 px | milestone row actions and cards |
