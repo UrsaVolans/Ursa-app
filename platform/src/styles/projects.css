@@ -247,6 +247,22 @@
   [data-slot="phtitle"] {
     flex: 1;
   }
+  [data-slot="pjvision"] {
+    display: block;
+    width: 100%;
+    white-space: pre-wrap;
+    color: var(--ink2);
+    font-size: var(--fs-ui);
+    line-height: 1.5;
+    margin: var(--sp-1) 0 var(--sp-5);
+    padding: 0 var(--sp-1);
+    text-align: left;
+    cursor: pointer;
+  }
+  [data-slot="pjvision"] a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
   [data-slot="pjaddv"] {
     display: flex;
     align-items: center;
