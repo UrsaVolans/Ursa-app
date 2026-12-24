@@ -187,6 +187,10 @@
   -webkit-mask-image: none;
   mask-image: none;
 }
+/* The footer stands at the end of the panel: the fade of a scrolling list does not lie on it */
+[data-main="spheres"]:has([data-slot="first-run"]) > [data-slot="panel-end"] {
+  display: none;
+}
 [data-slot="first-run"] {
   display: flex;
   flex: 1;

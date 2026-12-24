@@ -54,7 +54,7 @@
 [data-slot="pj-head-title"][data-on] {
   opacity: 1;
 }
-:is([data-sec-page="project"], [data-sec-page="sphere"]) [data-slot="sec-scroll"] {
+[data-sec-page="project"] [data-slot="sec-scroll"] {
   padding-top: 0;
 }
 [data-sec-page="project"] [data-slot="sec-scroll"][data-stuck] {
