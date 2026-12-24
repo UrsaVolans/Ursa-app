@@ -473,6 +473,7 @@
   /* Opaque fallbacks (@supports not backdrop-filter & prefers-reduced-transparency) */
   --frost-fallback-panel: #385174;
   --frost-fallback-chrome: #2d4567;
+  --fab-solid: #eaf4fc;
 
   /* Projects (P5.8): cards, year strip, months */
   --yrbar-w: 34px;
@@ -952,7 +953,8 @@
     radial-gradient(circle 210px at 78% 10%, rgba(255, 222, 192, 0.22), transparent 74%),
     linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44));
   --lists-panel-sh: inset 0 1px rgba(246, 252, 255, 0.46), 0 -4px 18px rgba(18, 32, 54, 0.16);
-  --today-grain-size: 120px;
+  /* Finer grain over the whole of Today: specks of .67 px, 0-5.1 %, 2.5 % on average */
+  --today-grain: url("/art/grain-fine.png") 0 0 / 120px;
   /* Titles and text over the picture */
   --title-y: 14px;
   --title-y-today: 16px;

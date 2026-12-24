@@ -45,6 +45,19 @@ html:has([data-main]) {
 /* Until the bar is measured: its own height above the edge of the screen */
 [data-main] {
   --bar: var(--under-dock, calc(var(--dock-h) + env(safe-area-inset-bottom)));
+  --main-grain: var(--grain);
+}
+/* Frosted Light: one fine grain over the whole of Today, above the text as well */
+:root:not([data-skin="atlas"]) [data-main="today"] {
+  --main-grain: none;
+}
+:root:not([data-skin="atlas"]) [data-main="today"]::after {
+  content: "";
+  position: absolute;
+  z-index: 7;
+  inset: 0 0 var(--bar);
+  background: var(--today-grain);
+  pointer-events: none;
 }
 
 /* ── Header over the picture ────────────────────────────────────────────── */
@@ -95,7 +108,7 @@ html:has([data-main]) {
   padding: 0;
   border: 0;
   border-radius: var(--main-r) var(--main-r) 0 0;
-  background: var(--grain), var(--main-panel);
+  background: var(--main-grain), var(--main-panel);
   box-shadow: var(--main-panel-sh);
   -webkit-backdrop-filter: var(--main-blur);
   backdrop-filter: var(--main-blur);
@@ -536,5 +549,8 @@ html:has([data-main]) [data-slot="navdock"]::before {
   :root:not([data-skin="atlas"]) [data-main] > [data-slot="panel"]::before,
   :root:not([data-skin="atlas"]) [data-main] > [data-slot="panel"]::after {
     display: none;
+  }
+  :root:not([data-skin="atlas"]) [data-slot="quick-launch"] {
+    background: var(--fab-solid);
   }
 }
