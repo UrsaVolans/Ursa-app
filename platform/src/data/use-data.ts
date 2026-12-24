@@ -59,7 +59,6 @@ export function refreshAll(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: ["data-summary"] }),
     qc.invalidateQueries({ queryKey: ["planned-days"] }),
     qc.invalidateQueries({ queryKey: ["task-spheres"] }),
-    qc.invalidateQueries({ queryKey: ["project-spheres"] }),
     qc.invalidateQueries({ queryKey: ["day-time"] }),
     qc.invalidateQueries({ queryKey: ["project-time"] }),
     qc.invalidateQueries({ queryKey: ["time-range"] }), // sphere activity minutes (#5)

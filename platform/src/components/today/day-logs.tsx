@@ -5,7 +5,6 @@ import { Icon } from "~/components/icons/icon";
 import { Button, Round } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/field";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
-import { Segmented } from "~/components/ui/segmented";
 import { SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
@@ -13,27 +12,7 @@ import { clockTime, type Day, today } from "~/lib/dates";
 import { dayLogsOf } from "~/lib/day-logs";
 import { newId } from "~/lib/id";
 
-/** What to create from "+" on Today — shared switcher across the three sheets. */
-export type CreateKind = "task" | "habit" | "note";
-
-export const CREATE_KINDS: { value: CreateKind; label: string }[] = [
-  { value: "task", label: "Task" },
-  { value: "habit", label: "Habit" },
-  { value: "note", label: "Note" },
-];
-
-/** Draft values from the task or habit sheet, preserved when switching back. */
-export type CreatePreset = {
-  title: string;
-  part?: "morning" | "day" | "evening" | "any";
-  sphereIds?: string[];
-  projectId?: string | null;
-};
-
-export type DayLogTarget =
-  | null
-  | ({ mode: "new"; day: Day } & Partial<CreatePreset>)
-  | { mode: "edit"; id: string };
+export type DayLogTarget = null | { mode: "new"; day: Day } | { mode: "edit"; id: string };
 
 /** The last block of the list: every note of the day in full, the newest first. */
 export function DayLogs({
@@ -73,12 +52,9 @@ export function DayLogs({
 export function DayLogSheet({
   target,
   onOpenChange,
-  onSwitchKind,
 }: {
   target: DayLogTarget;
   onOpenChange: (open: boolean) => void;
-  /** Switch from "Note" to "Task" or "Habit" when creating. */
-  onSwitchKind?: (kind: Exclude<CreateKind, "note">, preset: CreatePreset) => void;
 }) {
   const open = target !== null;
   return (
@@ -88,7 +64,6 @@ export function DayLogSheet({
           key={target.mode === "edit" ? `edit:${target.id}` : `new:${target.day}`}
           target={target}
           onClose={() => onOpenChange(false)}
-          onSwitchKind={onSwitchKind}
         />
       ) : null}
     </SheetFrame>
@@ -100,19 +75,15 @@ const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 function DayLogForm({
   target,
   onClose,
-  onSwitchKind,
 }: {
   target: Exclude<DayLogTarget, null>;
   onClose: () => void;
-  onSwitchKind?: (kind: Exclude<CreateKind, "note">, preset: CreatePreset) => void;
 }) {
   const rows = useCollection("dayLogs").data ?? [];
   const logs = useRecords("dayLogs");
   const editing = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
 
-  const [text, setText] = useState(
-    target.mode === "new" ? (target.title ?? "") : (editing?.text ?? ""),
-  );
+  const [text, setText] = useState(editing?.text ?? "");
   const [time, setTime] = useState(
     target.mode === "new" ? clockTime() : (editing?.time ?? clockTime()),
   );
@@ -196,25 +167,6 @@ function DayLogForm({
           </Round>
         </Dialog.Close>
       </div>
-
-      {isNew && onSwitchKind ? (
-        <div className="mb-sp-7" data-slot="kindsw">
-          <Segmented
-            label="What to create"
-            value="note"
-            onChange={(v) => {
-              if (v === "note") return;
-              onSwitchKind(v, {
-                title: trimmed,
-                part: target.part,
-                sphereIds: target.sphereIds,
-                projectId: target.projectId,
-              });
-            }}
-            options={CREATE_KINDS}
-          />
-        </div>
-      ) : null}
 
       <div data-slot="daylog-meta" className="mb-sp-5 flex items-center gap-sp-4">
         <label data-slot="daylog-time-wrap">

@@ -27,6 +27,20 @@ export function Textarea({ className, rows = 2, ...props }: ComponentProps<"text
   );
 }
 
+/**
+ * Text that grows by lines as it is typed, without a frame of its own: the title and the note of a
+ * task, the field of Quick add. The mirror in parts.css ([data-slot="grow"]) sets the height.
+ */
+export const GrowText = forwardRef<HTMLTextAreaElement, ComponentProps<"textarea">>(
+  function GrowText({ className, value, ...props }, ref) {
+    return (
+      <div data-slot="grow" data-value={`${String(value ?? "")} `} className={className}>
+        <textarea ref={ref} rows={1} value={value} {...props} />
+      </div>
+    );
+  },
+);
+
 /** Label 12 px above a field, 6 px between them; an error goes 6 px below the field. */
 export function Field({
   label,

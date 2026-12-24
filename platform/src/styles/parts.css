@@ -38,6 +38,39 @@
     box-shadow: var(--field-sh);
   }
 
+  /* Growing text: the mirror below the textarea holds the same words and gives the height */
+  [data-slot="grow"] {
+    display: grid;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  [data-slot="grow"]::after {
+    content: attr(data-value);
+    visibility: hidden;
+  }
+  [data-slot="grow"] > textarea {
+    overflow: hidden;
+    border: 0;
+    outline: none;
+    background: none;
+    resize: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  [data-slot="grow"]::after,
+  [data-slot="grow"] > textarea {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  [data-slot="grow"] > textarea::placeholder {
+    color: var(--ink3);
+    opacity: 1;
+  }
+
   /* ── Segmented control: the thumb slides under the selected option ────── */
   [data-slot="seg-thumb"] {
     position: absolute;

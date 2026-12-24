@@ -1,15 +1,16 @@
-// Quick add sheet (#494): one text field and a Task / Note switcher, opened by the round button
-// next to the bottom bar. Task → Inbox (no date, project or sphere); Note → today's day notes.
+// Quick add (#494, #655), opened by the round button of the bottom bar on every screen: one field,
+// and the button decides what it becomes. Task → Inbox (no date, project or sphere); note → the
+// notes of today. Closing keeps the text until the next opening. Look: styles/sheets.css.
 import { useEffect, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
-import { Textarea } from "~/components/ui/field";
-import { Segmented } from "~/components/ui/segmented";
+import { GrowText } from "~/components/ui/field";
 import { Sheet } from "~/components/ui/sheet";
+import { useSheetGrow } from "~/components/ui/sheet-motion";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
 import { clockTime, today } from "~/lib/dates";
 import { newId } from "~/lib/id";
-import { quickNoteDraft, quickTaskDrafts, quickTaskLines, type QuickKind } from "~/lib/quick-add";
+import { quickNoteDraft, quickTaskDrafts, quickTaskLines } from "~/lib/quick-add";
 
 export function QuickAddSheet({
   open,
@@ -18,117 +19,123 @@ export function QuickAddSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [kind, setKind] = useState<QuickKind>("task");
   const [text, setText] = useState("");
-  const [splitLines, setSplitLines] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title="Quick add" bodyClassName="pt-0">
+      <QuickAddForm text={text} onText={setText} onClose={() => onOpenChange(false)} />
+    </Sheet>
+  );
+}
+
+function QuickAddForm({
+  text,
+  onText,
+  onClose,
+}: {
+  text: string;
+  onText: (text: string) => void;
+  onClose: () => void;
+}) {
+  // Off every time the sheet opens
+  const [split, setSplit] = useState(false);
   const tasksQ = useCollection("tasks");
   const tasks = useRecords("tasks");
   const logs = useRecords("dayLogs");
-  const textRef = useRef<HTMLTextAreaElement>(null);
-  const trimmed = text.trim();
-  const lines = quickTaskLines(text);
-  const multiLine = kind === "task" && lines.length >= 2;
+  const form = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const empty = !text.trim();
+  const count = quickTaskLines(text).length;
+  const lines = count >= 2;
+  useSheetGrow(form, String(lines));
 
-  // Focus after the sheet slide-in finishes (matches the task and note sheets).
+  // The keyboard opens once the sheet has come up; the caret goes to the end of a kept text
   useEffect(() => {
-    if (!open) return;
-    const t = window.setTimeout(() => textRef.current?.focus(), 320);
+    const t = window.setTimeout(() => {
+      const el = field.current;
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    }, 320);
     return () => window.clearTimeout(t);
-  }, [open]);
+  }, []);
 
-  const save = () => {
-    if (!trimmed) {
-      textRef.current?.focus();
-      return;
-    }
-    const day = today();
-    if (kind === "task") {
-      const drafts = quickTaskDrafts({
-        text,
-        splitLines: multiLine && splitLines,
-        makeId: newId,
-        tasks: tasksQ.data ?? [],
-        day,
-      });
-      for (const draft of drafts) tasks.save(draft);
-      toast(drafts.length > 1 ? `Added ${drafts.length} tasks to Inbox` : "Added to Inbox");
-    } else {
-      logs.save(quickNoteDraft({ text, id: newId(), day, time: clockTime() }));
-      toast("Note added");
-    }
-    setText("");
-    setSplitLines(false);
-    onOpenChange(false);
+  const saved = (message: string) => {
+    toast(message);
+    onText("");
+    onClose();
+  };
+  const saveTask = () => {
+    if (empty) return;
+    const drafts = quickTaskDrafts({
+      text,
+      splitLines: split,
+      makeId: newId,
+      tasks: tasksQ.data ?? [],
+      day: today(),
+    });
+    for (const draft of drafts) tasks.save(draft);
+    saved(`${drafts.length > 1 ? `${drafts.length} tasks` : "Task"} saved · Inbox`);
+  };
+  const saveNote = () => {
+    if (empty) return;
+    logs.save(quickNoteDraft({ text, id: newId(), day: today(), time: clockTime() }));
+    saved("Note saved · Today");
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Quick add">
-      <form
-        data-slot="quick-add"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
+    <div ref={form} data-slot="quick-add">
+      <GrowText
+        ref={field}
+        className="qa-field"
+        maxLength={2000}
+        aria-label="Text"
+        placeholder="What’s on your mind?"
+        value={text}
+        onChange={(e) => {
+          onText(e.target.value);
+          if (quickTaskLines(e.target.value).length < 2) setSplit(false);
         }}
-      >
-        <div className="mb-sp-7">
-          <Segmented
-            label="What to add"
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: "task", label: "Task" },
-              { value: "note", label: "Note" },
-            ]}
-          />
-        </div>
-        <Textarea
-          ref={textRef}
-          rows={3}
-          maxLength={2000}
-          aria-label={kind === "task" ? "Task text" : "Note text"}
-          placeholder={kind === "task" ? "What needs doing?" : "What happened?"}
-          value={text}
-          onChange={(e) => {
-            const next = e.target.value;
-            setText(next);
-            if (quickTaskLines(next).length < 2) setSplitLines(false);
-          }}
-          onKeyDown={(e) => {
-            // Cmd/Ctrl+Enter saves; plain Enter keeps adding lines.
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-              e.preventDefault();
-              save();
-            }
-          }}
-        />
-        {multiLine ? (
-          <label
-            data-slot="quick-split"
-            className="mt-sp-5 flex cursor-pointer items-center justify-between gap-sp-4 text-ui text-ink"
-          >
-            <span>One task per line</span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={splitLines}
-              onChange={(e) => setSplitLines(e.target.checked)}
-              className="size-sp-8 accent-[var(--accent)]"
-            />
-          </label>
-        ) : null}
-        <p className="m-0 mt-sp-3 text-small text-ink3">
-          {kind === "task"
-            ? multiLine && splitLines
-              ? `Adds ${lines.length} tasks to the Inbox.`
-              : "Goes to the Inbox. The first line is the title, the rest becomes the note."
-            : "Added to today's notes."}
-        </p>
-        <div className="mt-sp-8">
-          <Button type="submit" disabled={!trimmed}>
-            Add
-          </Button>
-        </div>
-      </form>
-    </Sheet>
+        onKeyDown={(e) => {
+          // Cmd/Ctrl+Enter saves a task; plain Enter keeps adding lines.
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            saveTask();
+          }
+        }}
+      />
+      {lines ? (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={split}
+          data-slot="quick-split"
+          className="animate-part-in"
+          onClick={() => setSplit((on) => !on)}
+        >
+          <span data-slot="sw" />
+          One task per line
+        </button>
+      ) : null}
+      <p data-slot="quick-hint">
+        {!lines
+          ? "Tasks go to Inbox. Notes go to Today."
+          : split
+            ? "Blank lines are skipped. A note keeps all lines together."
+            : "The first line is the task title. The rest becomes its description."}
+      </p>
+      <div data-slot="quick-save">
+        <Button disabled={empty} onClick={saveTask}>
+          <span>
+            {split ? `Save ${count} tasks` : "Save task"}
+            <small>Inbox</small>
+          </span>
+        </Button>
+        <Button variant="ghost" disabled={empty} onClick={saveNote}>
+          <span>
+            Save note
+            <small>Today</small>
+          </span>
+        </Button>
+      </div>
+    </div>
   );
 }

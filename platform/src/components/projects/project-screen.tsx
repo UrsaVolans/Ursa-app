@@ -571,7 +571,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                       day: nowDay,
                       projectId,
                       sphereIds: project.sphereIds,
-                      fromToday: false,
                     })
                   }
                 >
@@ -603,7 +602,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                       day: nowDay,
                       projectId,
                       sphereIds: project.sphereIds,
-                      fromToday: false,
                     })
                   }
                 >
@@ -663,7 +661,6 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                   setSheet({
                     mode: "new",
                     day: now,
-                    part: "any",
                     projectId: project.id,
                     sphereIds: (project.sphereIds ?? []).slice(),
                     date: null,

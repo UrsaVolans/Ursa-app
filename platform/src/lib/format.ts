@@ -32,7 +32,7 @@ const MONTHS_SHORT = [
   "Dec",
 ] as const;
 
-const WEEKDAYS_LONG = [
+export const WEEKDAYS_LONG = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -99,6 +99,10 @@ export const dayMonth = (day: Day): string => {
 export const dayDateLine = (day: Day): string => {
   return `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]}, ${dayMonth(day)}`;
 };
+
+/** Day in a line of dates: "Sat 19 Dec". */
+export const dayShort = (day: Day): string =>
+  `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]} ${dayMonth(day)}`;
 
 /** Today screen title: Today, Yesterday, Tomorrow, otherwise the weekday. */
 export const dayTitle = (day: Day, today: Day): string => {

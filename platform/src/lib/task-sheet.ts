@@ -1,9 +1,14 @@
-// Task sheet pure logic (P5.5) — matches openTaskEd / paintEd / saveTask in prototype
-import { addDays, type Day, timeOf, today } from "./dates";
+// Task sheet pure logic (P5.5, #655): date heading, suggested spheres and projects, order and drafts.
+import { addDays, type Day, timeOf, today, weekday } from "./dates";
+import { dayMonth, WEEKDAYS_SHORT } from "./format";
 import type { PartKey, TimeEntry } from "./today-board";
 import { PART_KEYS, PARTS } from "./today-board";
 
-export type WhenKey = "today" | "tomorrow" | "none" | "custom";
+/** Weekdays over a month and in the repeat settings. */
+export const WEEKDAYS_TWO = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
+
+/** Segment of the date control; null while the task has no date. */
+export type WhenKey = "today" | "tomorrow" | "date";
 
 export const PART_NAMES: Record<PartKey, string> = {
   morning: PARTS[0]!,
@@ -12,20 +17,114 @@ export const PART_NAMES: Record<PartKey, string> = {
   any: PARTS[3]!,
 };
 
-export function whenKeyOf(date: Day | null, now: Day = today()): WhenKey {
-  if (!date) return "none";
+export function whenKeyOf(date: Day | null, now: Day = today()): WhenKey | null {
+  if (!date) return null;
   if (date === now) return "today";
-  if (date === addDays(now, 1)) return "tomorrow";
-  return "custom";
+  return date === addDays(now, 1) ? "tomorrow" : "date";
 }
 
-export function dateForWhen(key: Exclude<WhenKey, "custom">, now: Day = today()): Day | null {
-  if (key === "today") return now;
-  if (key === "tomorrow") return addDays(now, 1);
-  return null;
+/** Heading of the date: "Today · 19 Dec", "Fri · 25 Dec", with the year when it is another one. */
+export function dateHeading(date: Day | null, now: Day = today()): string {
+  if (!date) return "No date";
+  const when = whenKeyOf(date, now);
+  const name =
+    when === "today" ? "Today" : when === "tomorrow" ? "Tomorrow" : WEEKDAYS_SHORT[weekday(date)]!;
+  const year = date.slice(0, 4) === now.slice(0, 4) ? "" : ` ${date.slice(0, 4)}`;
+  return `${name} · ${dayMonth(date)}${year}`;
 }
 
-/** 3 most recent spheres + selected spheres + remaining in order (recentSpheres / orderSpheres). */
+// ---------- Suggested spheres and projects ----------
+
+/** How many chips a collapsed row suggests, the chosen ones included. */
+const ROW_MAX = 3;
+
+/**
+ * Collapsed row of chips: the chosen ones, then suggestions, up to three in all; more chosen ones
+ * are all shown. Chips already on the screen keep their places, so a tap never moves them.
+ */
+export function chipRow({
+  ranked,
+  selected,
+  shown = [],
+}: {
+  /** Suggestions, best first; unrelated ones are left out */
+  ranked: readonly string[];
+  selected: readonly string[];
+  /** The row before the last change */
+  shown?: readonly string[];
+}): string[] {
+  const chosen = new Set(selected);
+  let free = Math.max(0, ROW_MAX - chosen.size);
+  const fits = (id: string) => chosen.has(id) || (ranked.includes(id) && free-- > 0);
+  const kept = shown.filter(fits);
+  const rest = [...selected, ...ranked].filter((id) => !kept.includes(id));
+  return [...kept, ...[...new Set(rest)].filter(fits)];
+}
+
+/** The full list opened in place: the row that was shown, then everything else. */
+export const chipList = (all: readonly string[], row: readonly string[]): string[] => [
+  ...row,
+  ...all.filter((id) => !row.includes(id)),
+];
+
+/** Spheres to suggest: those of the chosen project, otherwise all; the recent ones first. */
+export function rankSpheres(
+  live: readonly string[],
+  recent: readonly string[],
+  ofProject: readonly string[],
+): string[] {
+  const own = live.filter((id) => !ofProject.length || ofProject.includes(id));
+  return [...recent.filter((id) => own.includes(id)), ...own.filter((id) => !recent.includes(id))];
+}
+
+/** Projects to suggest: those of any chosen sphere, more matches first, then the recent ones. */
+export function rankProjects(
+  ids: readonly string[],
+  recent: readonly string[],
+  spheres: ReadonlySet<string>,
+  spheresOf: (projectId: string) => readonly string[],
+): string[] {
+  const matches = (id: string) => spheresOf(id).filter((s) => spheres.has(s)).length;
+  const place = (id: string) => {
+    const i = recent.indexOf(id);
+    return i < 0 ? recent.length : i;
+  };
+  return ids
+    .map((id) => ({ id, n: matches(id) }))
+    .filter((p) => !spheres.size || p.n)
+    .sort((a, b) => b.n - a.n || place(a.id) - place(b.id))
+    .map((p) => p.id);
+}
+
+/** Projects of the tasks changed last, newest first. */
+export function recentProjectIds(
+  tasks: readonly {
+    projectId: string | null;
+    deletedAt?: unknown;
+    updatedAt?: Date | string | null;
+  }[],
+): string[] {
+  const ids = tasks
+    .filter((t) => !t.deletedAt && t.projectId)
+    .sort((a, b) => timeOf(b.updatedAt) - timeOf(a.updatedAt))
+    .map((t) => t.projectId!);
+  return [...new Set(ids)];
+}
+
+// ---------- Drafts ----------
+
+/** Only the fields that differ from the record: they are laid over a fresh copy next time. */
+export function changedFields<T extends Record<string, unknown>>(base: T, form: T): Partial<T> {
+  const out: Partial<T> = {};
+  for (const key of Object.keys(form) as (keyof T)[]) {
+    if (JSON.stringify(form[key]) !== JSON.stringify(base[key])) out[key] = form[key];
+  }
+  return out;
+}
+
+// ---------- Compact sphere row of the habit sheet ----------
+
+/** 3 most recent spheres + selected spheres + remaining in order. */
 export function orderSheetSpheres(
   liveIds: readonly string[],
   selected: ReadonlySet<string>,
@@ -119,8 +218,8 @@ export function sameSphereSet(initial: readonly string[], now: ReadonlySet<strin
 }
 
 /**
- * Projects shown in task sheet menu: active projects from current year (or yearless), ordered;
- * the already selected project remains in the list even if from another year or closed.
+ * Projects a task can be put into: active ones of the current year (or without a year), ordered;
+ * the already chosen project stays in the list even if it is closed or of another year.
  */
 export function sheetProjects<
   P extends {
@@ -147,16 +246,3 @@ export function sheetProjects<
 
 /** Max task title length — matches Zod schema tasks.title. */
 export const TASK_TITLE_MAX = 200;
-
-/**
- * Split text carried over from another sheet ("Заметка → Дело", #338) into title and note
- * without dropping anything: first line (up to 200 chars) becomes title, remainder becomes note.
- */
-export function taskPresetFromText(text: string): { title: string; note: string } {
-  const clean = text.trim();
-  const nl = clean.indexOf("\n");
-  const firstLine = (nl === -1 ? clean : clean.slice(0, nl)).trimEnd();
-  const title = firstLine.slice(0, TASK_TITLE_MAX).trimEnd();
-  const note = clean.slice(title.length).trim();
-  return { title, note };
-}

@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
 import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-logs";
 import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
@@ -7,7 +7,6 @@ import { DayStrip } from "~/components/today/day-strip";
 import { DaySummary } from "~/components/today/day-summary";
 import { GroupModes, useDayFilter } from "~/components/today/group-modes";
 import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
-import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { type DayRowActions, TodayGroups } from "~/components/today/today-groups";
@@ -16,15 +15,14 @@ import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
-import { useListPlace } from "~/components/today/use-list-place";
+import { showRow, useListPlace } from "~/components/today/use-list-place";
 import type { TaskDropResult } from "~/components/today/use-task-drag";
 import { useAutoshift } from "~/data/use-autoshift";
 import { useCollection } from "~/data/use-data";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { effectiveDayFilter } from "~/lib/day-filter";
-import { onShowToday } from "~/lib/show-today";
-import { taskPresetFromText } from "~/lib/task-sheet";
+import { onShowToday, takeWantedRow } from "~/lib/show-today";
 import type { BoardHabit, BoardTask } from "~/lib/today-board";
 
 // Today: header, day strip (P5.3), groupings & drag (P5.6), task sheet (P5.5),
@@ -40,7 +38,6 @@ function Today() {
   const [selected, setSelected] = useState<Day>(() => today());
   const [motionNonce, setMotionNonce] = useState(0);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
-  const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [photoSheetDay, setPhotoSheetDay] = useState<Day | null>(null);
   const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
@@ -73,8 +70,21 @@ function Today() {
     [selectDay, closeCalendar],
   );
 
-  // "Today" in the bottom bar, also over the open calendar
-  useEffect(() => onShowToday(() => pickCalendarDay(today())), [pickCalendarDay]);
+  // "Today" in the bottom bar, also over the open calendar; the floating timer names a row to show
+  const [asked, setAsked] = useState(0);
+  useEffect(
+    () =>
+      onShowToday(() => {
+        pickCalendarDay(today());
+        setAsked((n) => n + 1);
+      }),
+    [pickCalendarDay],
+  );
+  useLayoutEffect(() => {
+    if (!ready || selected !== today()) return;
+    const row = takeWantedRow();
+    if (row) showRow(listRef.current, row);
+  }, [ready, selected, asked]);
 
   const openEdit = (task: BoardTask) => setSheet({ mode: "edit", taskId: task.id, day: selected });
   // Tapping a habit opens its detail page (11.4); settings are under "…".
@@ -96,19 +106,9 @@ function Today() {
     [actions, mode, board.tasks, board.habits],
   );
 
-  const openInboxAdd = () => {
-    setInboxOpen(false);
-    setSheet({ mode: "new", day: selected, part: "any", date: null, from: "inbox" });
-  };
-  const openInboxEdit = (task: BoardTask) => {
-    setInboxOpen(false);
-    setSheet({
-      mode: "edit",
-      taskId: task.id,
-      day: (task.date as Day | null) || now,
-      from: "inbox",
-    });
-  };
+  // Over Inbox, which stays under the task sheet
+  const openInboxEdit = (task: BoardTask) =>
+    setSheet({ mode: "edit", taskId: task.id, day: (task.date as Day | null) || now });
 
   const rows: DayRowActions = {
     onToggleDone: actions.toggleDone,
@@ -217,82 +217,9 @@ function Today() {
             ) : null}
           </div>
         </Pulldown>
-        <InboxSheet
-          open={inboxOpen}
-          onOpenChange={setInboxOpen}
-          onAdd={openInboxAdd}
-          onOpenTask={openInboxEdit}
-        />
-        <TaskSheet
-          target={sheet}
-          onOpenChange={(o) => !o && setSheet(null)}
-          onOpenHabit={(preset) => {
-            setSheet(null);
-            setHabitSheet({
-              mode: "new",
-              day: selected,
-              part: preset.part,
-              sphereIds: preset.sphereIds,
-              projectId: preset.projectId,
-              title: preset.title,
-              fromToday: true,
-            });
-          }}
-          onOpenNote={(preset) => {
-            setSheet(null);
-            setNoteSheet({ mode: "new", day: selected, ...preset });
-          }}
-          onSaved={(info) => {
-            if (info.from === "inbox") setInboxOpen(true);
-          }}
-        />
-        <HabitSheet
-          target={habitSheet}
-          onOpenChange={(o) => !o && setHabitSheet(null)}
-          onSwitchToTask={(preset) => {
-            setHabitSheet(null);
-            setSheet({
-              mode: "new",
-              day: selected,
-              part: preset.part,
-              sphereIds: preset.sphereIds,
-              projectId: preset.projectId,
-              title: preset.title,
-            });
-          }}
-          onSwitchToNote={(preset) => {
-            setHabitSheet(null);
-            setNoteSheet({ mode: "new", day: selected, ...preset });
-          }}
-        />
-        <DayLogSheet
-          target={noteSheet}
-          onOpenChange={(o) => !o && setNoteSheet(null)}
-          onSwitchKind={(kind, preset) => {
-            setNoteSheet(null);
-            const part = preset.part ?? "any";
-            if (kind === "task") {
-              setSheet({
-                mode: "new",
-                day: selected,
-                part,
-                sphereIds: preset.sphereIds,
-                projectId: preset.projectId,
-                ...taskPresetFromText(preset.title),
-              });
-            } else {
-              setHabitSheet({
-                mode: "new",
-                day: selected,
-                part,
-                sphereIds: preset.sphereIds,
-                projectId: preset.projectId,
-                title: preset.title.slice(0, 80),
-                fromToday: true,
-              });
-            }
-          }}
-        />
+        <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
+        <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
+        <DayLogSheet target={noteSheet} onOpenChange={(o) => !o && setNoteSheet(null)} />
         <DayPhotoSheet day={photoSheetDay} onOpenChange={(o) => !o && setPhotoSheetDay(null)} />
         <HabitMarkSheet
           target={habitMark}

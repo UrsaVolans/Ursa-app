@@ -86,24 +86,11 @@ export const UI_ICONS = {
     '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>',
   viewGrid:
     '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
-  sort: '<path d="M7 4v16m0 0-3-3m3 3 3-3M13 6h8M13 12h6M13 18h4"/>',
   more: '<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
   moreThin:
     '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-  tomorrow:
-    '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M10 15h5m-2-2 2 2-2 2"/>',
-  /* "Когда" (When) section in task sheet (WHEN_IC in prototype) */
-  whenToday:
-    '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.6"/>',
-  whenNone: '<rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-dasharray="3 2.6"/>',
-  whenCustom:
-    '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 12.5v5M9.5 15h5"/>',
-  whenMorning: '<path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 3v5m-2.5-2.5L12 3l2.5 2.5"/>',
-  whenDay:
-    '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
-  whenEvening: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
-  whenAny: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.2"/>',
+  calendar: '<path d="M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5"/>',
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
   upload:
     '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
@@ -122,7 +109,7 @@ export const UI_ICONS = {
   // Timer (Variant 2): start, pause, and stop
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
-  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
   // Note of a task
   note: '<path d="M5 4h14v10l-5 6H5ZM14 20v-6h5M8.5 8.5h7M8.5 12h3"/>',
   // Six dots: a row that can be dragged

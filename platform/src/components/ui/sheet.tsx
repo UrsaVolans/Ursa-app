@@ -2,11 +2,13 @@
 // Parts from top to bottom: drag zone with the handle, header (stays in place), body (scrolls).
 // Closes with the close button, a tap on the backdrop, Escape, a pull down or a flick.
 // The sheet follows the finger down and resists upward; a short pull springs back.
+// With the keyboard open it stands on the keyboard (use-keyboard.ts).
 import { Dialog } from "radix-ui";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { cn } from "~/lib/utils";
 import { Button, Round } from "./button";
+import { useKeyboard } from "./use-keyboard";
 
 type SheetProps = {
   open: boolean;
@@ -16,7 +18,10 @@ type SheetProps = {
   /** Extra header buttons before Close (e.g. sort in Inbox) */
   actions?: ReactNode;
   children?: ReactNode;
+  /** Stays under the scrolling body */
+  foot?: ReactNode;
   className?: string;
+  bodyClassName?: string;
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
   scrim?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
@@ -28,7 +33,9 @@ export function Sheet({
   title,
   actions,
   children,
+  foot,
   className,
+  bodyClassName,
   onEscapeKeyDown,
   scrim,
   onPointerDownOutside,
@@ -46,7 +53,7 @@ export function Sheet({
       <div
         data-grab
         data-slot="sheet-head"
-        className="flex h-form-head-h flex-none items-center gap-sp-5 px-sp-8 pb-sp-4"
+        className="flex h-btn-l flex-none items-center gap-sp-5 px-sp-8"
       >
         <Dialog.Title asChild>
           <h3 data-slot="sheet-title" className="m-0 flex-1 truncate text-sheet">
@@ -60,7 +67,8 @@ export function Sheet({
           </Round>
         </Dialog.Close>
       </div>
-      <SheetBody>{children}</SheetBody>
+      <SheetBody className={bodyClassName}>{children}</SheetBody>
+      {foot}
     </SheetFrame>
   );
 }
@@ -72,32 +80,44 @@ export function Sheet({
 export function FormHead({
   title,
   cancel = "Cancel",
+  onCancel,
   save = "Save",
   onSave,
+  quiet,
   disabled,
   children,
 }: {
   title: ReactNode;
   /** Label of the button that closes the form without saving */
   cancel?: string;
+  /** Instead of closing the sheet: forget a draft, or go back to another content */
+  onCancel?: () => void;
   /** Label of the button that saves */
   save?: string;
   onSave: () => void;
+  /** Text instead of a filled button: nothing is saved yet */
+  quiet?: boolean;
   disabled?: boolean;
   /** The "···" menu */
   children?: ReactNode;
 }) {
+  const left = (
+    <button
+      type="button"
+      data-slot="form-cancel"
+      className="h-btn-l text-act text-ink2"
+      onClick={onCancel}
+    >
+      {cancel}
+    </button>
+  );
   return (
     <div
       data-grab
       data-slot="form-head"
       className="relative flex h-form-head-h flex-none items-center px-sp-8 pb-sp-4"
     >
-      <Dialog.Close asChild>
-        <button type="button" data-slot="form-cancel" className="h-btn-l text-act text-ink2">
-          {cancel}
-        </button>
-      </Dialog.Close>
+      {onCancel ? left : <Dialog.Close asChild>{left}</Dialog.Close>}
       <Dialog.Title asChild>
         <h3 data-slot="sheet-title" className="m-0 text-form">
           {title}
@@ -105,14 +125,26 @@ export function FormHead({
       </Dialog.Title>
       <div className="ml-auto flex items-center gap-sp-2">
         {children}
-        <Button
-          data-slot="form-save"
-          className="min-h-btn-m w-auto px-save-px text-act font-semibold"
-          disabled={disabled}
-          onClick={onSave}
-        >
-          {save}
-        </Button>
+        {quiet ? (
+          <button
+            type="button"
+            data-save=""
+            className="h-btn-l text-act font-semibold text-accent disabled:opacity-[0.34]"
+            disabled={disabled}
+            onClick={onSave}
+          >
+            {save}
+          </button>
+        ) : (
+          <Button
+            data-save=""
+            className="min-h-btn-m w-auto px-save-px text-act font-semibold"
+            disabled={disabled}
+            onClick={onSave}
+          >
+            {save}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -127,7 +159,7 @@ export function SheetBody({ className, ...props }: ComponentProps<"div">) {
         e.currentTarget.toggleAttribute("data-scrolled", e.currentTarget.scrollTop > 0)
       }
       className={cn(
-        "min-h-0 flex-1 touch-pan-y overflow-auto overscroll-contain px-sp-8 pt-sp-1 pb-[calc(env(safe-area-inset-bottom)+var(--sp-9)+var(--screen-gap))]",
+        "min-h-0 flex-1 touch-pan-y overflow-auto overscroll-contain px-sp-8 pt-sp-1 pb-[calc(var(--sheet-foot)+var(--sp-9))]",
         className,
       )}
       {...props}
@@ -168,6 +200,7 @@ export function SheetFrame({
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useSheetDrag(el, () => onOpenChange(false));
   const closingTap = useClosingTap(el, open);
+  useKeyboard(open);
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -197,7 +230,7 @@ export function SheetFrame({
             el?.focus();
           }}
           className={cn(
-            "fixed inset-x-0 bottom-[calc(-1*var(--screen-gap))] z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet outline-none transition-transform duration-320 ease-spring data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
+            "fixed inset-x-0 bottom-(--sheet-bottom) z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet outline-none transition-[transform,bottom] duration-320 ease-spring data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
             className,
           )}
         >
