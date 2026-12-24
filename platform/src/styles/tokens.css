@@ -356,8 +356,6 @@
     rgba(248, 253, 255, 0.96),
     rgba(205, 228, 248, 0.44)
   );
-  --frost-done-fill: rgba(238, 248, 255, 0.24);
-  --frost-done-edge: rgba(246, 252, 255, 0.42);
   --frost-rim: conic-gradient(
     from var(--wl-edge-light) at 50% 18%,
     rgba(255, 250, 240, 0.92) 0deg,
@@ -410,7 +408,6 @@
       rgba(40, 58, 86, 0.78) 100%
     );
   --frost-panel-blur: blur(20px) saturate(1.12);
-  --part-box-edge: transparent;
   --stat-card-edge: transparent;
   --frost-panel-top-edge: rgba(246, 252, 255, 0.24);
   --frost-panel-edge: rgba(246, 252, 255, 0.16);
@@ -631,8 +628,6 @@
   --life-firefly: #fff4cd;
   --life-firefly-glow: rgba(255, 225, 150, 0.52);
   --life-mote: #ffefd2;
-  /* Today Timeline "Now" and the day-summary time dial (#538) */
-  --now-ink: #ffdcae;
   /* Day summary: caption, photo and mood, then the total and the rows on the water */
   --sum-x: 22px;
   --sum-ink: #ffffff;
@@ -1071,7 +1066,6 @@
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
 [data-skin="atlas"] {
-  --now-ink: #f2cd8c;
   --sum-paper: linear-gradient(123deg, #21384b, #172b3c 57%, #112332);
   --sum-paper-line: rgba(225, 190, 121, 0.37);
   --sum-ink: var(--ink);
@@ -1322,7 +1316,6 @@
   --st-done-line: rgba(242, 205, 140, 0.42);
   --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
   --pjcover-atlas-bg: linear-gradient(148deg, #1d3146, #122131 76%);
-  --part-box-edge: var(--frost-ctrl-edge);
   --stat-card-edge: var(--edge);
 
   /* Deep ink-navy sky (no photo sky, zero backdrop-blur cost) */
@@ -1337,8 +1330,6 @@
   --frost-divider-grad: rgba(236, 215, 180, 0.2);
   --frost-track: rgba(236, 215, 180, 0.18);
   --frost-grab: linear-gradient(105deg, #a37846, #ffefc2, #c9985c);
-  --frost-done-fill: rgba(242, 205, 140, 0.24);
-  --frost-done-edge: rgba(242, 205, 140, 0.5);
   --frost-rim: linear-gradient(
     180deg,
     rgba(240, 214, 162, 0.58),

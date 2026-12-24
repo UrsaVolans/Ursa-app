@@ -217,6 +217,13 @@
     white-space: nowrap;
     color: var(--ink3);
   }
+  /* Nothing on the right of it: the time stands at the edge of the list */
+  :is([data-slot="tm"], [data-slot="twrap"] > [data-slot="habit-value"]):is(
+    :last-child,
+    :has(+ [data-slot="tnote-fold"])
+  ) {
+    margin-right: 0;
+  }
   [data-slot="ib-date"] {
     flex: none;
     padding: var(--sp-1) var(--sp-4);

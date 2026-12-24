@@ -1,7 +1,7 @@
 // Task and timed-habit timer (#521, studies 151 A, 152, #603):
-// Supports independent parallel task/habit timers. ▶ in idle row collapses to a compact pulsing
-// dot + elapsed time badge while active; Pause/Resume, Stop & save, and quick-complete (✓) live
-// in the floating pill above the bottom bar across all screens (no count badges on the pill).
+// Supports independent parallel task/habit timers. The triangle of a row becomes a small pill with
+// the running time; Pause/Resume, Stop & save, and quick-complete (✓) live in the floating pill
+// above the bottom bar across all screens (no count badges on the pill).
 // State persists in localStorage (lib/timer.ts) across navigation and reloads.
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";

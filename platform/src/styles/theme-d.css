@@ -334,8 +334,9 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 :is([data-slot="panel"], [data-panel]) > :first-child {
   margin-top: 0;
 }
-/* While timer is running (timer.css), reserve space for the floating pill */
-html[data-timing] :is([data-slot="panel"], [data-panel]) {
+/* While timer is running (timer.css), reserve space for the floating pill. The main screens reserve it
+   inside their own list (main-screens.css) */
+html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   padding-bottom: calc(
     env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
   );

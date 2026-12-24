@@ -72,10 +72,7 @@ export type BoardHabit = {
 };
 
 /** The habit itself, without what the board needs. */
-export const habitRecord = ({ itemKind: _, habitKind, ...h }: BoardHabit): HabitRecord => ({
-  ...h,
-  kind: habitKind,
-});
+export const habitRecord = (h: BoardHabit): HabitRecord => ({ ...h, kind: h.habitKind });
 
 export type BoardItem = BoardTask | BoardHabit;
 
