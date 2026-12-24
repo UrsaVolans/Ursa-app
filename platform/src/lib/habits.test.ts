@@ -41,7 +41,7 @@ import {
   type HabitMarkRecord,
   type HabitRecord,
 } from "./habits";
-import { dayLabelShort, fmtNum } from "./format";
+import { dayMonth, fmtNum } from "./format";
 import { SPHERE_COLORS } from "./spheres";
 
 const day = "2026-12-07"; // Mon
@@ -293,7 +293,7 @@ describe("habits: archive and All habits (11.3)", () => {
 
   test("habitArchivedText", () => {
     const h = H("a", "A", { archived: true, endDate: "2026-12-05" });
-    expect(habitArchivedText(h)).toBe(`Ended ${dayLabelShort("2026-12-05")}`);
+    expect(habitArchivedText(h)).toBe(`Ended ${dayMonth("2026-12-05")}`);
     expect(habitArchivedText(H("b", "B"))).toBe("Archived");
   });
 });

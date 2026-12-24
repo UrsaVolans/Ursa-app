@@ -21,6 +21,7 @@ export const SPHERE_ICONS = {
     '<path d="M12 20v-8"/><path d="M12 12c0-4 2.7-6.5 7-6.5 0 4.3-2.8 6.5-7 6.5zM12 14c0-3.3-2.3-5.5-6-5.5 0 3.6 2.4 5.5 6 5.5z"/>',
   star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
   book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  read: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5Zm0 0v13"/>',
   paw: '<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11.5c-2.8 0-5 3-5 5.2 0 1.6 1.2 2.3 2.6 2.3 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.7 2.6-2.3 0-2.2-2.2-5.2-5-5.2z"/>',
   brush:
     '<path d="M15 4.5 19.5 9 11 17.5 6.5 13z"/><path d="M6.5 13c-2 0-3 1.5-3 3.2 0 1.5-.5 2.6-1 3.3 2.7.2 6.2-.4 7.5-3"/>',
@@ -59,6 +60,9 @@ export const PROJECT_ICONS = {
   plane: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/>',
   mountain: '<path d="M3 19 9.5 8l4 6.5 2-3L21 19z"/>',
   game: '<rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/>',
+  // Drawn for the habit form
+  walk: '<path d="M13 4a1.5 1.5 0 1 0 0-.01M9 21l2-6 3 3v3M7 12l3-4 4 1 2 3 3 1M10 8l1 7"/>',
+  phoneOff: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2M3 4l18 16"/>',
 } as const;
 
 /** UI icons: GIC, groupings, project statuses, and markup icons. */
@@ -91,6 +95,7 @@ export const UI_ICONS = {
     '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   calendar: '<path d="M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5"/>',
+  archive: '<path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/>',
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
   upload:
     '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
@@ -153,12 +158,12 @@ export type UiIconName = keyof typeof UI_ICONS;
 
 /** Prototype icon groups — kept verbatim and verified by test. */
 export const PROTO_ICON_GROUPS: readonly (readonly [string, readonly PickIconName[]])[] = [
-  ["Health", ["leaf", "heart", "bed", "apple", "dumbbell", "moon"]],
+  ["Health", ["leaf", "heart", "bed", "apple", "dumbbell", "moon", "walk", "phoneOff"]],
   ["People", ["people", "smile", "chat", "gift", "phone", "paw"]],
   ["Work", ["case", "laptop", "chart", "target", "pen", "star"]],
   ["Home", ["home", "sprout", "key", "cup"]],
   ["Creativity", ["brush", "music", "camera", "video"]],
-  ["Study", ["book", "cap", "bulb", "globe"]],
+  ["Study", ["book", "read", "cap", "bulb", "globe"]],
   ["Money", ["coin", "wallet", "card"]],
   ["Leisure", ["sun", "plane", "mountain", "game"]],
 ];

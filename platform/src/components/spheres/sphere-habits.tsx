@@ -1,5 +1,6 @@
 // Sphere habits (#607): active habits linked to a sphere, independent of the Projects year selector.
-// Tapping a row opens the habit page; "···" opens direct editing; "Add habit" pre-links this sphere.
+// A tap on a row opens the habit page; "···" edits, archives and deletes; "Add habit" pre-links this
+// sphere.
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { HabitRow } from "~/components/habits/habit-list";
@@ -19,7 +20,8 @@ export function SphereHabits({
   spheres: Row<"spheres">[];
 }) {
   const habitsQ = useCollection("habits");
-  const projects = useCollection("projects").data ?? [];
+  const marksQ = useCollection("habitMarks");
+  const marks = useMemo(() => new Map((marksQ.data ?? []).map((m) => [m.id, m])), [marksQ.data]);
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
 
@@ -34,11 +36,6 @@ export function SphereHabits({
   const sphereTitle = (id: string) => {
     const s = spheres.find((x) => x.id === id && !x.deletedAt);
     return s ? s.title.trim() || "Untitled" : "";
-  };
-
-  const projectTitle = (id: string | null | undefined) => {
-    const p = id ? projects.find((x) => x.id === id && !x.deletedAt) : undefined;
-    return p ? p.title.trim() || "Untitled" : "";
   };
 
   return (
@@ -61,11 +58,10 @@ export function SphereHabits({
               <HabitRow
                 key={h.id}
                 habit={h}
-                meta={[
-                  habitPlanText(h),
-                  alsoIn.length ? `Also in ${alsoIn.join(", ")}` : "",
-                  projectTitle(h.projectId),
-                ]}
+                plan={[habitPlanText(h), alsoIn.length ? `Also in ${alsoIn.join(", ")}` : ""]
+                  .filter(Boolean)
+                  .join(" · ")}
+                marks={marks}
                 onOpen={() => void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })}
                 onEdit={() => setSheet({ mode: "edit", habitId: h.id, day: today() })}
               />

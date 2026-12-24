@@ -7,7 +7,7 @@ import { type CollName, collections, type Draft, type Row } from "~/data/collect
 import { appDb } from "~/db/client";
 import { habitMarks, habits, projects, spheres, tasks } from "~/db/schema";
 import { type Day, today } from "~/lib/dates";
-import { habitMarkId, markPatch } from "~/lib/habits";
+import { habitMarkId, habitPlanOn, markPatch } from "~/lib/habits";
 import { newId } from "~/lib/id";
 import { repeatShownOn, seriesOver, toggleDay } from "~/lib/repeat";
 import { nextOrderInPart } from "~/lib/task-sheet";
@@ -186,20 +186,17 @@ export type HabitAnswer = { habitId: string; date?: Day; done?: boolean; value?:
 export async function markHabit({ habitId, date = today(), done, value }: HabitAnswer) {
   if (date > today()) throw new Refusal("Cannot mark a habit for a future day.");
   const db = appDb();
-  const [habit] = await db
+  const [row] = await db
     .select()
     .from(habits)
     .where(and(eq(habits.id, habitId), isNull(habits.deletedAt)));
+  const habit = row && habitPlanOn(row, date);
   if (!habit || habit.archived) throw new Refusal("No habit with that id.");
 
   let patch: { value: number; slip: boolean };
   if (habit.kind === "yesno") {
     if (done === undefined) throw new Refusal("This is a yes/no habit: pass done.");
-    // Quit habits track slips; build habits track completion.
-    patch =
-      habit.dir === "quit"
-        ? { value: done ? 0 : 1, slip: !done }
-        : { value: done ? habit.goal || 1 : 0, slip: false };
+    patch = { value: done ? habit.goal || 1 : 0, slip: false };
   } else {
     if (value === undefined) throw new Refusal("This habit uses a number: pass value.");
     patch = markPatch(habit, value);

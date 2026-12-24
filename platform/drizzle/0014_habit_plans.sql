@@ -1,0 +1,1 @@
+ALTER TABLE "ursa"."habits" ADD COLUMN "past_plans" jsonb;

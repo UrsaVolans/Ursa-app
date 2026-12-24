@@ -1,5 +1,5 @@
-/* Secondary screens (#656): the calendar and Notes. Their sky, the light of the window and the
-   panel; no landscape and no engraving. Target: docs/design-reference.md, "Materials".
+/* Secondary screens: the calendar, Notes (#656), All habits and the page of a habit (#657). Their
+   sky, the light of the window and the panel; no landscape and no engraving. Target: docs/design-reference.md, "Materials".
    No @layer: these rules win over the utilities. */
 [data-slot="sec-sky"] {
   position: fixed;
@@ -53,47 +53,56 @@
   display: none;
 }
 
-/* ── Notes: the page does not scroll, the list scrolls inside the panel ──── */
-[data-slot="app"]:has([data-notes]) {
+/* ── A page of this kind does not scroll, its content scrolls inside the panel ──── */
+[data-slot="app"]:has([data-sec-page]) {
   height: calc(100dvh + var(--screen-gap));
   min-height: 0;
   padding: env(safe-area-inset-top) 0 0;
   overflow: clip;
 }
-[data-slot="app"]:has([data-notes]) > [data-slot="view"],
-[data-notes] {
+[data-slot="app"]:has([data-sec-page]) > [data-slot="view"],
+[data-sec-page] {
   position: relative;
   height: 100%;
 }
-[data-slot="app"]:has([data-notes]) > [data-slot="view"][data-enter] {
+[data-slot="app"]:has([data-sec-page]) > [data-slot="view"][data-enter] {
   animation: none;
 }
-[data-slot="app"]:has([data-notes])
+[data-slot="app"]:has([data-sec-page])
   > [data-slot="view"][data-enter]
-  :is([data-slot="notes-head"], [data-slot="sec-panel"]) {
+  :is([data-slot="sec-head"], [data-slot="sec-panel"]) {
   animation: view-enter 0.25s ease;
 }
-[data-slot="app"]:has([data-notes]) :is([data-slot="window-light"], [data-slot="cloud-shadow"]) {
+[data-slot="app"]:has([data-sec-page]) :is([data-slot="window-light"], [data-slot="cloud-shadow"]) {
   display: none;
 }
-html:has([data-notes]) [data-slot="navdock"]::before {
+html:has([data-sec-page]) [data-slot="navdock"]::before {
   display: none;
 }
-[data-slot="notes-head"] {
+/* Round buttons above the panel; the title stands beside or under them */
+[data-slot="sec-head"] {
   position: absolute;
   top: var(--sec-head-y);
+  right: var(--cal-side);
   left: var(--cal-side);
   display: flex;
   align-items: center;
-  gap: var(--sp-6);
+  justify-content: space-between;
 }
-[data-slot="notes-head"] [data-slot="round"] {
+[data-slot="sec-head"] [data-slot="round"] {
   background: var(--sec-round-bg);
   border: var(--sec-round-border);
   box-shadow: none;
   color: var(--ink);
 }
-[data-slot="notes-head"] h1 {
+[data-sec-page="notes"] {
+  --sec-panel-y: var(--notes-panel-y);
+}
+[data-sec-page="notes"] > [data-slot="sec-head"] {
+  justify-content: flex-start;
+  gap: var(--sp-6);
+}
+[data-sec-page="notes"] h1 {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-notes);
@@ -101,29 +110,33 @@ html:has([data-notes]) [data-slot="navdock"]::before {
   letter-spacing: -0.013em;
   line-height: var(--notes-title-line);
 }
-[data-notes] > [data-slot="sec-panel"] {
+[data-sec-page] > [data-slot="sec-panel"] {
   position: absolute;
-  inset: var(--notes-panel-y) 0 calc(var(--under-dock, var(--dock-h) + env(safe-area-inset-bottom)))
+  inset: var(--sec-panel-y) 0 calc(var(--under-dock, var(--dock-h) + env(safe-area-inset-bottom)))
     0;
 }
-[data-slot="notes-list"] {
-  display: flex;
-  flex-direction: column;
+[data-slot="sec-scroll"] {
+  position: relative;
   height: 100%;
-  padding: var(--notes-list-top) var(--sp-8) var(--sp-9);
+  padding: var(--sec-top) var(--sp-8) var(--sec-bottom);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   -webkit-mask-image: var(--sec-fade);
   mask-image: var(--sec-fade);
 }
-[data-slot="notes-list"]::-webkit-scrollbar {
+[data-slot="sec-scroll"]::-webkit-scrollbar {
   display: none;
 }
-html[data-timing] [data-slot="notes-list"] {
-  padding-bottom: calc(var(--sp-9) + var(--timer-room));
+html[data-timing] [data-slot="sec-scroll"] {
+  padding-bottom: calc(var(--sec-bottom) + var(--timer-room));
 }
-[data-slot="notes-list"] > * {
+[data-sec-page="notes"] [data-slot="sec-scroll"] {
+  --sec-top: var(--notes-list-top);
+  display: flex;
+  flex-direction: column;
+}
+[data-sec-page="notes"] [data-slot="sec-scroll"] > * {
   flex: none;
 }
 [data-slot="notes-day"] h2 {

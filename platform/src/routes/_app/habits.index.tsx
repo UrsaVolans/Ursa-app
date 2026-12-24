@@ -1,22 +1,19 @@
-// All habits and archive (#6, #461): opened from Menu (#332) or the link at the bottom of Today's Habits filter;
-// Back returns to whichever screen navigated here.
-import {
-  Link,
-  createFileRoute,
-  useCanGoBack,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
-import { useState } from "react";
+// All habits (#657): opened from Menu; Back returns to the screen that opened it.
+// Target: docs/design-reference.md, "All habits".
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
-import { HabitList } from "~/components/habits/habit-list";
+import { type HabitIdea, HabitList } from "~/components/habits/habit-list";
+import { useHabitActions } from "~/components/habits/habit-menu";
 import { Icon } from "~/components/icons/icon";
+import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { useGoBack } from "~/components/shell/use-go-back";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { Round } from "~/components/ui/button";
-import { toast } from "~/components/ui/toast";
+import { Segmented } from "~/components/ui/segmented";
 import { collectionQuery, useCollection, useRecords } from "~/data/use-data";
 import { today } from "~/lib/dates";
-import { habitArchiveFields, type HabitRecord } from "~/lib/habits";
+import type { HabitListGroupMode } from "~/lib/habits";
 
 export const Route = createFileRoute("/_app/habits/")({
   staticData: { view: "habits" },
@@ -30,67 +27,92 @@ export const Route = createFileRoute("/_app/habits/")({
   component: Habits,
 });
 
+const GROUP_KEY = "ursa.habits-group";
+
+function readGroup(): HabitListGroupMode {
+  try {
+    return localStorage.getItem(GROUP_KEY) === "spheres" ? "spheres" : "part";
+  } catch {
+    return "part";
+  }
+}
+
 function Habits() {
-  const { data: habitsData } = useCollection("habits");
-  const { data: marksData } = useCollection("habitMarks");
-  const { data: projectsData } = useCollection("projects");
-  const { data: spheresData } = useCollection("spheres");
+  const habitsQ = useCollection("habits");
+  const marksQ = useCollection("habitMarks");
+  const { data: spheres } = useCollection("spheres");
   const { save, cloud } = useRecords("habits");
+  const { restore } = useHabitActions();
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
-
-  // Tapping a habit opens its detail page (11.4); settings are under "…".
+  const [mode, setMode] = useState<HabitListGroupMode>("part");
   const navigate = useNavigate();
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
-  const open = (h: HabitRecord) =>
-    void navigate({ to: "/habits/$habitId", params: { habitId: h.id } });
-  const create = () => setSheet({ mode: "new", day: today(), part: "any" });
+  const goBack = useGoBack("/menu");
+  const marks = useMemo(() => new Map((marksQ.data ?? []).map((m) => [m.id, m])), [marksQ.data]);
+  const habits = habitsQ.data ?? [];
 
-  // Restore clears the archived flag and endDate, matching Restore from archive in the sheet menu.
-  const restore = (h: HabitRecord) => {
-    if (!cloud.ok) {
-      toast(`Cloud offline (${cloud.reason}) — not saving`);
-      return;
+  useEffect(() => {
+    startTransition(() => setMode(readGroup()));
+  }, []);
+  const changeMode = (next: HabitListGroupMode) => {
+    setMode(next);
+    try {
+      localStorage.setItem(GROUP_KEY, next);
+    } catch {
+      // Private browsing: the choice lives until the screen is closed
     }
-    save({ id: h.id, ...habitArchiveFields(h, false, h.startDate) });
-    toast("Habit restored from archive");
   };
 
+  const create = (idea?: HabitIdea) => setSheet({ mode: "new", day: today(), idea });
+
   return (
-    <section aria-label="All habits">
-      <CloudNotice colls={["habits", "habitMarks", "projects", "spheres"]} />
-      {/* sky and panel anchor Theme D (theme-d.css) */}
-      <div data-slot="sky">
-        <div data-slot="top">
-          <Round asChild aria-label="Back">
-            {/* Direct URL visit falls back to a plain link to Today */}
-            <Link
-              to="/"
-              onClick={(e) => {
-                if (!canGoBack) return;
-                e.preventDefault();
-                router.history.back();
-              }}
-            >
-              <Icon name="back" stroke={2} />
-            </Link>
-          </Round>
-          <h1>All habits</h1>
-          <Round aria-label="Add habit" onClick={create}>
-            <Icon name="plus" size={20} stroke={2} />
-          </Round>
-        </div>
+    <section aria-label="All habits" data-sec-page="habits">
+      <SecondarySky />
+      <div data-slot="sec-head">
+        <Round aria-label="Back" onClick={goBack}>
+          <Icon name="back" size={20} stroke={1.9} />
+        </Round>
+        <Round aria-label="New habit" onClick={() => create()}>
+          <Icon name="plus" size={20} stroke={1.9} />
+        </Round>
       </div>
-      <div data-slot="panel">
-        <HabitList
-          habits={habitsData ?? []}
-          marks={marksData ?? []}
-          projects={projectsData ?? []}
-          spheres={spheresData ?? []}
-          onOpen={open}
-          onEdit={(h) => setSheet({ mode: "edit", habitId: h.id, day: today() })}
-          onRestore={restore}
-        />
+      <div data-slot="habits-bar">
+        <h1>All habits</h1>
+        {habits.some((h) => !h.deletedAt && !h.archived) ? (
+          <Segmented
+            label="Habit grouping"
+            options={[
+              { value: "part", label: "Part of day" },
+              { value: "spheres", label: "Spheres" },
+            ]}
+            value={mode}
+            onChange={changeMode}
+          />
+        ) : null}
+      </div>
+      <div data-slot="sec-panel">
+        <SecondaryScroll>
+          <CloudNotice colls={["habits", "habitMarks", "spheres"]} />
+          {habitsQ.data ? (
+            <HabitList
+              habits={habits}
+              marks={marks}
+              spheres={spheres ?? []}
+              mode={mode}
+              canMove={cloud.ok}
+              onOpen={(h) =>
+                void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })
+              }
+              onEdit={(h) => setSheet({ mode: "edit", habitId: h.id, day: today() })}
+              onNew={create}
+              onMove={(moves) => moves.forEach((m) => save(m))}
+              onRestore={restore}
+            />
+          ) : habitsQ.isPending ? (
+            <p role="status" className="sr-only">
+              Loading habits…
+            </p>
+          ) : null}
+        </SecondaryScroll>
       </div>
       <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
     </section>

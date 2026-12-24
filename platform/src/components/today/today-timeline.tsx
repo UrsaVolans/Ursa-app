@@ -8,7 +8,7 @@ import { showNow } from "~/components/today/use-list-place";
 import { WeekDots } from "~/components/today/week-dots";
 import { type Day, today } from "~/lib/dates";
 import type { DayLog } from "~/lib/day-logs";
-import { habitDone, type HabitMarkRecord, habitSlip } from "~/lib/habits";
+import { habitDone, type HabitMarkRecord } from "~/lib/habits";
 import { buildTimeline, isYesNo, type TimelineRow } from "~/lib/timeline";
 import {
   type BoardHabit,
@@ -123,20 +123,15 @@ export function TodayTimeline({
   const open = (item: BoardItem) =>
     isBoardHabit(item) ? on.onOpenHabit(item) : on.onOpenTask(item);
   const dots = (item: BoardItem) =>
-    isBoardHabit(item) ? <WeekDots habit={item} day={day} marks={habitMarks} /> : null;
+    isBoardHabit(item) ? <WeekDots habit={habitRecord(item)} day={day} marks={habitMarks} /> : null;
 
-  const limit = (item: BoardItem) => isBoardHabit(item) && item.dir === "quit";
   /** What a tap on the mark does, where it is not simply "done" */
-  const markLabel = (item: BoardItem) => {
-    if (!isBoardHabit(item)) return undefined;
-    if (!isYesNo(item)) return "Enter the amount";
-    if (!limit(item)) return undefined;
-    return habitSlip(habitMarks, item.id, day) ? "Clear slip" : "Mark slip";
-  };
+  const markLabel = (item: BoardItem) =>
+    isBoardHabit(item) && !isYesNo(item) ? "Enter the amount" : undefined;
 
   const openRow = (item: BoardItem) => {
     const done = isBoardHabit(item)
-      ? !limit(item) && habitDone(habitRecord(item), day, habitMarks)
+      ? habitDone(habitRecord(item), day, habitMarks)
       : cardDone(item);
     return (
       <div key={item.id} data-slot="tl-open" data-id={item.id} className={cn(done && "done")}>

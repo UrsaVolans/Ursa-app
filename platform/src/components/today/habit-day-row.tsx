@@ -7,7 +7,7 @@ import { popOnce } from "~/components/today/task-row";
 import { WeekDots } from "~/components/today/week-dots";
 import { type Day, today } from "~/lib/dates";
 import { fmtNum } from "~/lib/format";
-import { habitAmount, habitDone, type HabitMarkRecord, habitSlip, habitValue } from "~/lib/habits";
+import { habitAmount, habitDone, type HabitMarkRecord, habitValue } from "~/lib/habits";
 import { type BoardHabit, habitRecord } from "~/lib/today-board";
 import { cn } from "~/lib/utils";
 
@@ -29,15 +29,14 @@ export function HabitDayRow({
   onOpen: () => void;
   /** Yes/no: the mark itself */
   onTap: () => void;
-  /** Count and amount: one unit less or more */
+  /** Count: one unit less or more */
   onStep: (delta: 1 | -1) => void;
   /** The exact amount */
   onOpenMark: () => void;
 }) {
   const kind = habit.habitKind;
   const limit = habit.dir === "quit";
-  const slip = limit && habitSlip(marks, habit.id, day);
-  const met = !limit && habitDone(habitRecord(habit), day, marks);
+  const met = habitDone(habitRecord(habit), day, marks);
   const isToday = day === today();
   const timed = useTimedMinutes("habit", habit.id);
   const live = isToday ? timed : null;
@@ -56,12 +55,11 @@ export function HabitDayRow({
       data-slot="twrap"
       data-habit={kind}
       data-id={habit.id}
-      data-slip={slip ? "" : undefined}
       className={cn(met && "met")}
       style={{ ["--hc" as string]: habit.color }}
     >
       {kind === "yesno" ? (
-        <HabitSquare habit={habit} on={limit ? slip : met} onTap={onTap} />
+        <HabitSquare on={met} onTap={onTap} />
       ) : (
         <span data-slot="habit-ic" aria-hidden="true">
           {icon(22)}
@@ -73,10 +71,10 @@ export function HabitDayRow({
         </button>
         <span data-slot="habit-week">
           {kind === "yesno" ? icon(17) : null}
-          <WeekDots habit={habit} day={day} marks={marks} />
+          <WeekDots habit={habitRecord(habit)} day={day} marks={marks} />
         </span>
       </div>
-      {kind === "count" || kind === "amount" ? (
+      {kind === "count" ? (
         <span data-slot="habit-step" role="group" aria-label={`Progress of “${title}”`}>
           <button
             type="button"
@@ -100,7 +98,7 @@ export function HabitDayRow({
           onOpen={onOpenMark}
         />
       ) : null}
-      {kind === "time" && !limit && isToday && (live !== null || (!met && end === undefined)) ? (
+      {kind === "time" && isToday && (live !== null || (!met && end === undefined)) ? (
         <RowTimerButton
           item={{
             kind: "habit",
@@ -108,7 +106,8 @@ export function HabitDayRow({
             title,
             color: habit.color,
             day,
-            leftMin: Math.max(1, habit.goal - value),
+            // A limit has nothing to reach, so the timer counts without an end
+            leftMin: limit ? undefined : Math.max(1, habit.goal - value),
           }}
         />
       ) : (
@@ -132,14 +131,12 @@ function HabitValue({ text, onOpen }: { text: string; onOpen: () => void }) {
   );
 }
 
-/** Square of a yes/no habit; for a limit it marks a slip. */
-function HabitSquare({ habit, on, onTap }: { habit: BoardHabit; on: boolean; onTap: () => void }) {
-  const limit = habit.dir === "quit";
+function HabitSquare({ on, onTap }: { on: boolean; onTap: () => void }) {
   return (
     <button
       type="button"
       data-slot="habit-box"
-      aria-label={limit ? (on ? "Clear slip" : "Mark slip") : on ? "Clear mark" : "Mark done"}
+      aria-label={on ? "Clear mark" : "Mark done"}
       aria-pressed={on}
       onClick={(e) => {
         if (!on) popOnce(e.currentTarget);

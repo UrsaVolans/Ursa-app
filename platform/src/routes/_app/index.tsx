@@ -6,12 +6,12 @@ import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
 import { DayStrip } from "~/components/today/day-strip";
 import { DaySummary } from "~/components/today/day-summary";
 import { GroupModes, useDayFilter } from "~/components/today/group-modes";
-import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { InboxSheet } from "~/components/today/inbox-sheet";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
 import { type DayRowActions, TodayGroups } from "~/components/today/today-groups";
 import { TodayTimeline } from "~/components/today/today-timeline";
 import { Pulldown } from "~/components/shell/pulldown";
+import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
 import { SkyArt } from "~/components/shell/sky-art";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
@@ -23,7 +23,7 @@ import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { effectiveDayFilter } from "~/lib/day-filter";
 import { onShowToday, takeWantedRow } from "~/lib/show-today";
-import type { BoardHabit, BoardTask } from "~/lib/today-board";
+import { type BoardHabit, type BoardTask, habitRecord } from "~/lib/today-board";
 
 // Today: header, day strip (P5.3), groupings & drag (P5.6), task sheet (P5.5),
 // inbox & autoshift (P5.7), habits (P5.12),
@@ -40,7 +40,7 @@ function Today() {
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);
   const [photoSheetDay, setPhotoSheetDay] = useState<Day | null>(null);
-  const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
+  const [habitMark, setHabitMark] = useState<HabitDayTarget>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const { mode, setMode } = useGroupMode();
   const [filter, setFilter] = useDayFilter();
@@ -116,7 +116,7 @@ function Today() {
     onOpenHabit: openHabit,
     onHabitTap: (habit) => actions.tapHabit(habit, board.habitMarksById),
     onHabitStep: (habit, delta) => actions.stepHabit(habit, delta, board.habitMarksById),
-    onHabitMark: (habit) => setHabitMark({ habit, day: selected }),
+    onHabitMark: (habit) => setHabitMark({ habit: habitRecord(habit), day: selected }),
   };
   const openNote = (id: string) => setNoteSheet({ mode: "edit", id });
 
@@ -216,12 +216,11 @@ function Today() {
         <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
         <DayLogSheet target={noteSheet} onOpenChange={(o) => !o && setNoteSheet(null)} />
         <DayPhotoSheet day={photoSheetDay} onOpenChange={(o) => !o && setPhotoSheetDay(null)} />
-        <HabitMarkSheet
+        <HabitDaySheet
           target={habitMark}
           marks={board.habitMarksById}
-          cloudOk={actions.cloud.ok}
+          onSave={actions.setMark}
           onOpenChange={(o) => !o && setHabitMark(null)}
-          onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
         />
         {/* Calendar panel renders in document.body (portal) so parent transform and inert do not affect it */}
         <Calendar

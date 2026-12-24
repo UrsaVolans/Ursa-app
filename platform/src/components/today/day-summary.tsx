@@ -18,6 +18,7 @@ import {
   type BoardSphere,
   type BoardTask,
   dayTotal,
+  habitRecord,
 } from "~/lib/today-board";
 
 export function DaySummary({
@@ -97,9 +98,7 @@ export function DaySummary({
       (t) => !t.deletedAt && t.date === day && t.status === "done",
     ).length;
     const doneHabits = habitMarks
-      ? habits.filter((h) =>
-          habitDone({ id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal }, day, habitMarks),
-        ).length
+      ? habits.filter((h) => habitDone(habitRecord(h), day, habitMarks)).length
       : 0;
     return [
       doneTasks ? `${doneTasks} ${plural(doneTasks, ["task", "tasks", "tasks"])}` : "",

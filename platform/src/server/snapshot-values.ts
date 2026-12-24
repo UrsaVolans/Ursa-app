@@ -1,14 +1,15 @@
 // Values from the "Download everything" file (prototype format) → database column values (#330).
 // Each function takes any input from the file and returns what the database accepts, or a fallback.
 // Used by "Upload from file" (snapshot-apply.ts); these functions do not touch the database themselves.
-import { repeatRule } from "~/data/collections";
+import { habitPlans, repeatRule } from "~/data/collections";
 import { isDay } from "~/lib/dates";
+import type { HabitPlan } from "~/lib/habits";
 import { cleanRule, type RepeatRule } from "~/lib/repeat";
 import { okId, type ProtoRec } from "~/lib/snapshot";
 
 export const PARTS = ["morning", "day", "evening", "any"] as const;
 export type Part = (typeof PARTS)[number];
-export const HABIT_KINDS = ["yesno", "time", "count", "amount"] as const;
+export const HABIT_KINDS = ["yesno", "count", "time"] as const;
 export type HabitKind = (typeof HABIT_KINDS)[number];
 export const HABIT_DIRS = ["build", "quit"] as const;
 export type HabitDir = (typeof HABIT_DIRS)[number];
@@ -89,6 +90,13 @@ export function weekdaysOf(v: unknown): number[] {
   if (!Array.isArray(v)) return [0, 1, 2, 3, 4, 5, 6];
   const out = v.filter((n): n is number => typeof n === "number" && n >= 0 && n <= 6);
   return out.length ? out : [0, 1, 2, 3, 4, 5, 6];
+}
+
+/** Earlier plans of a habit (#657), oldest first; an invalid list means none. */
+export function habitPlansOf(v: unknown): HabitPlan[] | null {
+  const parsed = habitPlans.safeParse(v);
+  if (!parsed.success || !parsed.data.length) return null;
+  return parsed.data.sort((a, b) => a.until.localeCompare(b.until));
 }
 
 /** Recurrence rule (#84); invalid values mean no recurrence. */

@@ -1,4 +1,4 @@
-// Spheres and project in the task sheet (#655): the chosen ones and up to three suggestions; "All"
+// Spheres and project in the task sheet (#655), spheres of a habit: the chosen ones and up to three suggestions; "All"
 // opens the full list in place. Which chips are suggested: lib/task-sheet.ts.
 import { Icon } from "~/components/icons/icon";
 import { SheetGroup } from "~/components/today/task-sheet-when";
@@ -15,6 +15,7 @@ export function ChipGroup({
   open,
   onToggle,
   onOpen,
+  Group = SheetGroup,
 }: {
   title: string;
   name: string;
@@ -26,10 +27,12 @@ export function ChipGroup({
   open: boolean;
   onToggle: (id: string) => void;
   onOpen: () => void;
+  /** Heading and spacing of the sheet it stands in */
+  Group?: typeof SheetGroup;
 }) {
   if (!items.size) return null;
   return (
-    <SheetGroup
+    <Group
       name={name}
       title={title}
       link={
@@ -51,6 +54,6 @@ export function ChipGroup({
           ) : null;
         })}
       </div>
-    </SheetGroup>
+    </Group>
   );
 }

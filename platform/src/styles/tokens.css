@@ -1138,6 +1138,8 @@
   );
   --sec-fade: linear-gradient(transparent, #000 14px, #000 calc(100% - 18px), transparent);
   --sec-head-y: 6px;
+  --sec-top: 20px;
+  --sec-bottom: var(--sp-9);
   --sec-round-bg: rgba(238, 248, 255, 0.12);
   --sec-round-border: 0;
   /* Month calendar */
@@ -1190,6 +1192,70 @@
     rgba(232, 246, 255, 0.18) 84%,
     transparent
   );
+  /* ── Habits: list, page, form, sheet of a day ── */
+  /* A stored color is softened, so that a number on it can be read */
+  --habit-mix: 70%;
+  --habit-mix-with: #ffffff;
+  --habit-on: #223854;
+  --tile: 38px;
+  --tile-r: 15px;
+  --tile-mix: 24%;
+  --tile-bg: transparent;
+  --tile-edge: transparent;
+  --tile-sh: none;
+  --hab-title-y: 62px;
+  --hab-panel-y: 116px;
+  --hab-bottom: 30px;
+  --fs-habits: 27px;
+  --hab-seg-px: 10px;
+  --hab-row-h: 62px;
+  --hab-dot: 6px;
+  --hab-dot-gap: 3px;
+  --hab-hint-top: 14px;
+  --hab-archive-top: 22px;
+  --hab-restore-h: 36px;
+  --hab-gap-edge: rgba(220, 236, 252, 0.28);
+  --hab-empty-y: 96px;
+  --hab-empty-px: 14px;
+  --hab-empty-gap: 18px;
+  --hab-empty-btn: 22px;
+  --tile-empty: 72px;
+  --tile-empty-r: 22px;
+  /* Page */
+  --hp-title-y: 76px;
+  --hp-title-bottom: 14px;
+  --hp-text-top: 5px;
+  --hp-dot: 7px;
+  --tile-page: 46px;
+  --hp-off: rgba(232, 246, 255, 0.18);
+  --hp-off-sh: inset 0 1px rgba(246, 252, 255, 0.22);
+  --hp-ahead: rgba(232, 246, 255, 0.3);
+  --hp-today: #f7fbff;
+  --hp-year-gap: 1.5px;
+  --hp-months-h: 20px;
+  --hp-month-top: 18px;
+  --hp-day: 30px;
+  --hp-day-h: 40px;
+  --hp-week-gap: 6px;
+  /* Form */
+  --tile-form: 52px;
+  --hf-top: 14px;
+  --hf-group: 18px;
+  --hf-dir-w: 139px;
+  --hf-num-w: 74px;
+  --hf-unit-min: 110px;
+  --hf-day: 42px;
+  --hf-line: 48px;
+  --hf-color: 24px;
+  --hf-ring: 2.5px;
+  --hf-icon-on: 22%;
+  /* Sheet of a day */
+  --hd-step: 48px;
+  --hd-gap: 18px;
+  --hd-top: 14px;
+  --hd-num: 30px;
+  --hd-num-weight: 300;
+  --hd-num-w: 104px;
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -1639,6 +1705,22 @@
     rgba(255, 247, 226, 0.18) 70%,
     transparent
   );
+  /* ── Habits ── */
+  --habit-mix: 78%;
+  --habit-mix-with: #faf0e0;
+  --habit-on: #162235;
+  --tile-r: 7px;
+  --tile-mix: 16%;
+  --tile-bg: #1c2e40;
+  --tile-edge: rgba(230, 203, 153, 0.22);
+  --tile-sh: inset 0 2px 5px rgba(5, 12, 22, 0.45);
+  --hab-gap-edge: #3a5066;
+  --tile-empty-r: 14px;
+  --hp-off: #24384c;
+  --hp-off-sh: inset 0 1px 2px rgba(5, 12, 22, 0.38);
+  --hp-ahead: rgba(230, 203, 153, 0.28);
+  --hp-today: #f2cd8c;
+  --hd-num-weight: 400;
 }
 
 /* Desktop (> 440 px): float the main panel cleanly over the full-viewport sky with rounded
@@ -1732,6 +1814,8 @@
 @media (max-width: 345px) {
   :root,
   [data-skin="atlas"] {
+    --hab-seg-px: 8px;
+    --hf-day: 38px;
     --fs-today: 36px;
     --fs-projects: 32px;
     --fs-spheres: 30px;

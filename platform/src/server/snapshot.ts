@@ -16,6 +16,7 @@ import {
   type TimeEntryLike,
   planImport,
   readDump,
+  SCHEMA,
   timeLogsFromEntries,
 } from "~/lib/snapshot";
 import { type Exec, type Tx, applyPlan } from "./snapshot-apply";
@@ -132,7 +133,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
 
   return {
     app: "Ursa App",
-    schemaVersion: 1,
+    schemaVersion: SCHEMA,
     exportedAt: exportedAt.toISOString(),
     settings: settingsRow
       ? {
@@ -223,6 +224,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         unit: r.unit,
         step: r.step,
         weekdays: r.weekdays,
+        pastPlans: r.pastPlans,
         dayPart: r.dayPart,
         color: r.color,
         icon: r.icon,

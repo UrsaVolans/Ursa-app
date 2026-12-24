@@ -1,411 +1,256 @@
-/* Habit page (11.4, #463): luminous glowing habit orb, compact 3-column metrics strip, and
-   unified circular orb heat maps across Week, Month, and Year. Sizes via tokens only;
-   habit color comes from data (--hc), cell fill share is --hf. */
+/* Page of a habit (#657): header, map of the year, calendar of the month.
+   Target: docs/design-reference.md, "Habit page". */
 @layer components {
-  [data-habit-page] {
-    --hy-cell: var(--hy-orb);
-    --hy-head: calc(var(--fs-tiny) * 1.5);
-    --heat-slip: linear-gradient(
-      to top right,
-      transparent calc(50% - 1px),
-      var(--late) calc(50% - 1px),
-      var(--late) calc(50% + 1px),
-      transparent calc(50% + 1px)
-    );
+  /* The panel starts under the header, however many lines the name takes */
+  [data-sec-page="habit"] {
+    --sec-top: var(--sp-9);
+    --sec-bottom: var(--hab-bottom);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(var(--under-dock, var(--dock-h) + env(safe-area-inset-bottom)));
   }
-
-  /* Header: luminous glowing habit orb matching Spheres */
-  [data-habit-page] [data-slot="pjtitle"] {
+  [data-slot="habit-title"] {
+    display: flex;
+    flex: none;
     align-items: center;
-    margin-bottom: var(--sp-5);
-  }
-  [data-habit-page] [data-slot="pjmeta"] h2 {
-    font-family: var(--font-display);
-    font-size: var(--fs-title);
-    font-weight: var(--title-weight);
-    line-height: 1.15;
-  }
-  [data-slot="hpic"] {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: var(--btn-l);
-    height: var(--btn-l);
-    border-radius: 50%;
-    color: var(--white);
-    background: radial-gradient(
-      circle at 42% 34%,
-      color-mix(in srgb, var(--hc) 70%, white),
-      var(--hc) 72%
-    );
-    box-shadow:
-      0 0 var(--glow-l) color-mix(in srgb, var(--hc) 58%, transparent),
-      inset 0 0 var(--glow-inset) var(--glow-inner);
-  }
-  [data-slot="hpic"] svg {
-    filter: var(--glow-icon-filter);
-  }
-  [data-slot="hpproj"] {
-    font-size: var(--fs-small);
-    color: var(--ink2);
-    text-decoration: none;
-  }
-  [data-slot="hparch"] {
-    flex: none;
-    padding: var(--sp-2) var(--sp-5);
-    border-radius: var(--r-pill);
-    background: var(--soft);
-    color: var(--ink2);
-    font-size: var(--fs-small);
-    font-weight: 600;
-  }
-
-  /* Compact 3-column metrics strip separated by quiet vertical hairlines */
-  [data-slot="hpstats"] {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr 1fr;
-    margin: var(--sp-4) 0 var(--sp-7);
-    padding: var(--sp-5) 0;
-    border-radius: var(--r-m);
-    border: 1px solid var(--stat-card-edge);
-    background: var(--card);
-    box-shadow: var(--frost-specular-inset);
-  }
-  [data-slot="hpstats"] > div {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    min-width: 0;
-    padding: 0 var(--sp-5);
-  }
-  [data-slot="hpstats"] > div + div {
-    border-left: 1px solid var(--frost-divider);
-  }
-  [data-slot="hpstats"] small {
-    display: block;
-    font-size: var(--fs-tiny);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink3);
-  }
-  [data-slot="hpstats"] b {
-    font-family: var(--font-num);
-    font-size: var(--fs-body);
-    font-weight: 600;
-    line-height: 1.25;
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--ink);
-  }
-  [data-slot="hpstreak"] span {
-    display: block;
-    font-size: var(--fs-tiny);
-    line-height: 1.2;
-    color: var(--ink3);
-  }
-
-  [data-slot="hpheat"] {
-    display: grid;
-    gap: var(--sp-7);
-  }
-
-  /* ── Shared circular day orb (Week & Month) ── */
-  [data-slot="hw-cell"],
-  [data-slot="hm-cell"] {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--soft);
-    font-family: var(--font-num);
-    font-size: var(--fs-small);
-    font-weight: 600;
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--ink2);
-    touch-action: manipulation;
-    transition:
-      background 0.2s,
-      box-shadow 0.2s,
-      transform 0.16s var(--spring);
-  }
-  [data-slot="hw-cell"]:active:not(:disabled),
-  [data-slot="hm-cell"]:active:not(:disabled) {
-    transform: scale(0.93);
-  }
-  [data-slot="hw-cell"]:disabled,
-  [data-slot="hm-cell"]:disabled {
-    cursor: default;
-  }
-  [data-slot="orb-ring"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  [data-slot="orb-ring"] [data-ring="track"] {
-    fill: none;
-    stroke: var(--frost-track);
-    stroke-width: 2.5;
-  }
-  [data-slot="orb-ring"] [data-ring="arc"] {
-    fill: none;
-    stroke: var(--hc);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-  [data-slot="orb-num"] {
-    position: relative;
-    z-index: 1;
-  }
-  [data-slot="orb-off"] {
-    width: var(--orb-off-dot);
-    height: var(--orb-off-dot);
-    border-radius: 50%;
-    background: var(--ink4);
-  }
-
-  /* Partial goal: dark translucent orb well framed by the SVG progress arc */
-  [data-slot="hw-cell"][data-partial],
-  [data-slot="hm-cell"][data-partial] {
-    background: color-mix(in srgb, var(--hc) 14%, var(--soft));
-    color: var(--ink);
-  }
-  /* 100% completed: luminous glowing circular orb */
-  [data-slot="hw-cell"][data-done],
-  [data-slot="hm-cell"][data-done] {
-    background: radial-gradient(
-      circle at 40% 32%,
-      color-mix(in srgb, var(--hc) 76%, white),
-      var(--hc) 72%
-    );
-    box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--hc) 55%, transparent);
-    color: var(--white);
-    font-weight: 700;
-  }
-  /* Light habit colors (yellow, lime, cyan, mint) switch to dark ink for legibility */
-  [data-slot="hw-cell"][data-light-orb],
-  [data-slot="hm-cell"][data-light-orb] {
-    color: var(--sel-ink);
-  }
-  /* Off-schedule days: quiet miniature dot without a full well */
-  [data-slot="hw-cell"][data-state="off"],
-  [data-slot="hm-cell"][data-state="off"] {
-    background: transparent;
-    box-shadow: none;
-  }
-  /* Future days: subtle hollow circular outline */
-  [data-slot="hw-cell"][data-state="future"],
-  [data-slot="hm-cell"][data-state="future"] {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--soft);
-    color: var(--ink3);
-  }
-  /* Slip for quit habits: hollow orb with diagonal coral slash */
-  [data-slot="hw-cell"][data-state="slip"],
-  [data-slot="hm-cell"][data-state="slip"] {
-    background: var(--heat-slip), var(--soft);
-    color: var(--late);
-  }
-  /* Crisp halo ring on today (outer offset so it never collides with partial SVG arcs) */
-  [data-slot="hw-cell"][data-today],
-  [data-slot="hm-cell"][data-today] {
-    box-shadow:
-      0 0 0 2px var(--sel-strong),
-      0 0 var(--glow-s) color-mix(in srgb, var(--sel-strong) 35%, transparent);
-  }
-  [data-slot="hw-cell"][data-done][data-today],
-  [data-slot="hm-cell"][data-done][data-today] {
-    box-shadow:
-      0 0 0 2px var(--sel-strong),
-      0 0 var(--glow-m) color-mix(in srgb, var(--hc) 58%, transparent);
-  }
-
-  /* ── Week view: 7 tactile circular day orbs + compact summary line ── */
-  [data-slot="hweek-map"] {
-    display: flex;
-    flex-direction: column;
     gap: var(--sp-6);
-    padding: var(--sp-4) var(--sp-2) var(--sp-2);
+    padding: var(--hp-title-y) var(--sp-8) var(--hp-title-bottom);
   }
-  [data-slot="hw-grid"] {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--sp-3);
-    align-items: end;
+  [data-slot="habit-title"] > [data-slot="habit-tile"] {
+    --tile: var(--tile-page);
   }
-  [data-slot="hw-col"] {
+  [data-slot="habit-title"] > div {
+    min-width: 0;
+  }
+  [data-slot="habit-title"] h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 calc(-1 * var(--sp-1));
+    padding-bottom: var(--sp-1);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-family: var(--font-display);
+    font-size: var(--fs-habits);
+    font-weight: var(--hero-weight);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  [data-slot="habit-title"] p {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    align-items: baseline;
     gap: var(--sp-3);
-  }
-  [data-slot="hw-col"] [data-slot="hw-cell"] {
-    max-width: var(--orb-week-max);
-  }
-  [data-slot="hw-wd"] {
-    font-size: var(--fs-tiny);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--ink3);
-  }
-  [data-slot="hw-summary"] {
-    margin: 0;
-    text-align: center;
-    font-size: var(--fs-small);
+    margin: var(--hp-text-top) 0 0;
+    font-size: var(--fs-ui);
+    line-height: 1.346;
     color: var(--ink2);
-    font-variant-numeric: lining-nums tabular-nums;
+  }
+  [data-slot="habit-title"] p > i {
+    flex: none;
+    width: var(--hp-dot);
+    height: var(--hp-dot);
+    border-radius: 50%;
+    translate: 0 -1px;
   }
 
-  /* ── Year view: circular micro-orb dot-matrix directly on the panel ── */
-  [data-slot="hyear"] {
+  /* ── Year ─────────────────────────────────────────────────────────────── */
+  [data-slot="hyear"] > h2 {
     display: flex;
-    gap: var(--sp-3);
-    padding: var(--sp-4) var(--sp-2) var(--sp-2);
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-ui);
+    font-weight: 600;
+    line-height: 1.346;
+    color: var(--accent);
   }
-  [data-slot="hy-wd"] {
+  [data-slot="hyear"] > h2 > span {
+    font-weight: 400;
+    color: var(--ink2);
+  }
+  [data-slot="hyear-map"] {
     display: grid;
-    grid-template-rows: repeat(7, var(--hy-cell));
-    row-gap: var(--sp-2);
-    flex: none;
-    padding-top: calc(var(--hy-head) + var(--sp-2));
-    font-size: var(--fs-tiny);
-    line-height: var(--hy-cell);
-    color: var(--ink3);
-  }
-  [data-slot="hy-scroll"] {
-    flex: 1;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  [data-slot="hy-scroll"]::-webkit-scrollbar {
-    display: none;
-  }
-  [data-slot="hy-months"],
-  [data-slot="hy-grid"] {
-    display: grid;
+    grid-template-rows: repeat(7, auto);
+    grid-template-columns: repeat(53, 1fr);
     grid-auto-flow: column;
-    grid-auto-columns: var(--hy-cell);
-    column-gap: var(--sp-2);
-    width: max-content;
+    gap: var(--hp-year-gap);
   }
-  [data-slot="hy-months"] {
-    height: var(--hy-head);
-    margin-bottom: var(--sp-2);
-    font-size: var(--fs-tiny);
-    line-height: var(--hy-head);
-    color: var(--ink3);
-    white-space: nowrap;
+  [data-slot="hyear-map"] > i {
+    aspect-ratio: 1;
+    border-radius: var(--hp-year-gap);
+    background: var(--hp-off);
   }
-  [data-slot="hy-grid"] {
-    grid-template-rows: repeat(7, var(--hy-cell));
-    row-gap: var(--sp-2);
-    padding: var(--sp-1);
+  [data-slot="hyear-map"] > i[data-state="done"] {
+    background: var(--hc);
   }
-  [data-slot="hy-cell"] {
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--hc) var(--hf, 0%), var(--soft));
+  [data-slot="hyear-map"] > i[data-state="part"] {
+    background: color-mix(in srgb, var(--hc) 35%, var(--hp-off));
   }
-  [data-slot="hy-cell"][data-done] {
-    box-shadow: 0 0 var(--sp-2) color-mix(in srgb, var(--hc) 62%, transparent);
+  [data-slot="hyear-map"] > i[data-state="off"] {
+    opacity: 0.38;
   }
-  [data-slot="hy-cell"][data-state="none"] {
+  [data-slot="hyear-map"] > i[data-state="future"] {
     background: none;
   }
-  [data-slot="hy-cell"][data-state="off"] {
-    background: var(--ink4);
-    transform: scale(0.45);
-    opacity: 0.45;
+  [data-slot="hyear-map"] > i[data-today] {
+    outline: 1px solid var(--hp-today);
   }
-  [data-slot="hy-cell"][data-state="slip"] {
-    background: var(--heat-slip), var(--soft);
+  [data-slot="hyear-months"] {
+    position: relative;
+    height: var(--hp-months-h);
+    margin-top: var(--sp-2);
   }
-  [data-slot="hy-cell"][data-today] {
-    box-shadow: 0 0 0 1px var(--sel-strong);
-  }
-
-  /* ── Month view: swipeable circular calendar directly on the glass panel ── */
-  [data-slot="hmonths"] {
-    overflow: hidden;
-  }
-  [data-slot="hm-scroll"] {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  [data-slot="hm-scroll"]::-webkit-scrollbar {
-    display: none;
-  }
-  [data-slot="hm-month"] {
-    flex: 0 0 100%;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    padding: var(--sp-2) var(--sp-2) var(--sp-4);
-  }
-  [data-slot="hm-head"] {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    margin-bottom: var(--sp-5);
-  }
-  [data-slot="hm-nav"] {
-    display: grid;
-    place-items: center;
-    width: var(--btn-m);
-    height: var(--btn-m);
-    border-radius: 50%;
-    color: var(--ink2);
-    transition:
-      opacity 0.2s,
-      background 0.2s;
-  }
-  [data-slot="hm-nav"]:active:not(:disabled) {
-    background: var(--soft);
-  }
-  [data-slot="hm-nav"]:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-  [data-slot="hm-head"] h3 {
-    flex: 1;
-    margin: 0;
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    font-weight: var(--title-weight);
-    letter-spacing: var(--tracking-title);
-  }
-  [data-slot="hm-wd"],
-  [data-slot="hm-grid"] {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--sp-3);
-  }
-  [data-slot="hm-wd"] {
-    margin-bottom: var(--sp-3);
+  [data-slot="hyear-months"] > span {
+    position: absolute;
+    top: 0;
     font-size: var(--fs-tiny);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-align: center;
+    line-height: 1.346;
     color: var(--ink3);
   }
-  [data-slot="hm-grid"] {
-    padding: var(--sp-1);
+
+  /* ── Month ────────────────────────────────────────────────────────────── */
+  [data-slot="hmonth-head"] {
+    display: flex;
+    align-items: center;
+    height: var(--btn-l);
+    margin: var(--hp-month-top) calc(-1 * var(--sp-6)) var(--sp-2) 0;
+    font-size: var(--fs-ui);
+    line-height: 1.346;
+  }
+  [data-slot="hmonth-head"] > div {
+    display: grid;
+    gap: var(--sp-1);
+    margin-right: auto;
+    color: var(--ink2);
+  }
+  [data-slot="hmonth-head"] h2 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    color: var(--accent);
+  }
+  [data-slot="hmonth-head"] > button {
+    display: grid;
+    place-items: center;
+    width: var(--btn-l);
+    height: var(--btn-l);
+    color: var(--ink2);
+    transition: opacity 0.18s;
+  }
+  [data-slot="hmonth-head"] > button > svg {
+    rotate: 90deg;
+  }
+  [data-slot="hmonth-head"] > button:last-child > svg {
+    rotate: -90deg;
+  }
+  [data-slot="hmonth-head"] > button:disabled {
+    opacity: 0.28;
+  }
+  :is([data-slot="hmonth-week"], [data-slot="hmonth"]) {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--hp-week-gap) var(--sp-2);
+    text-align: center;
+  }
+  [data-slot="hmonth-week"] {
+    margin-bottom: var(--hp-week-gap);
+    font-size: var(--fs-tiny);
+    line-height: 1.346;
+    color: var(--ink3);
+  }
+  [data-slot="hmonth"][data-from] {
+    animation: hmonth-in 0.22s var(--spring) both;
+  }
+  [data-slot="hmonth"][data-from="1"] {
+    --hmonth-x: var(--sp-6);
+  }
+  [data-slot="hmonth"][data-from="-1"] {
+    --hmonth-x: calc(-1 * var(--sp-6));
+  }
+  @keyframes hmonth-in {
+    from {
+      opacity: 0;
+      translate: var(--hmonth-x) 0;
+    }
+  }
+  [data-slot="hmonth"] > button {
+    display: grid;
+    place-items: center;
+    height: var(--hp-day-h);
+  }
+  [data-slot="hmonth"] > button > span {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    width: var(--hp-day);
+    height: var(--hp-day);
+    border-radius: 50%;
+    background: var(--hp-off);
+    box-shadow: var(--hp-off-sh);
+    font-size: var(--fs-small);
+    color: var(--ink);
+    transition:
+      scale 0.2s var(--spring-check),
+      background-color 0.18s,
+      color 0.18s;
+  }
+  [data-slot="hmonth"] > button:active:not(:disabled) > span {
+    scale: 0.9;
+  }
+  [data-slot="hmonth"] b {
+    position: relative;
+    font-weight: 500;
+  }
+  /* Share of the goal, from below */
+  [data-slot="hmonth"] > button i {
+    position: absolute;
+    inset: 0;
+    background: var(--hc);
+    opacity: 0.5;
+    transform-origin: 50% 100%;
+    transition: scale 0.26s var(--spring);
+  }
+  [data-slot="hmonth"] > button[data-today] > span {
+    outline: 2px solid var(--hp-today);
+    outline-offset: 2px;
+  }
+  [data-slot="hmonth"] > button[data-state="done"] > span {
+    background: var(--hc);
+    color: var(--habit-on);
+  }
+  [data-slot="hmonth"] > button[data-state="done"] b {
+    font-weight: 600;
+  }
+  [data-slot="hmonth"] > button[data-state="future"] > span {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--hp-ahead);
+  }
+  [data-slot="hmonth"] > button[data-state="off"] > span {
+    background: none;
+    box-shadow: none;
+    color: var(--ink3);
+  }
+  [data-slot="hweek"] {
+    margin: var(--sp-5) 0 0;
+    font-size: var(--fs-ui);
+    line-height: 1.346;
+    color: var(--ink2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="hmonth"],
+    [data-slot="hmonth"] * {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
 
-/* Celestial Atlas harmony: 10 px bookish summary strip and subtle engraved seal glow */
-[data-skin="atlas"] [data-slot="hpstats"] {
-  border-radius: var(--r-xs);
-}
-[data-skin="atlas"] [data-slot="hpic"] {
-  box-shadow:
-    0 0 var(--glow-m) color-mix(in srgb, var(--hc) 42%, transparent),
-    inset 0 0 0 1px var(--edge);
+/* In the flow, not at a fixed height. Outside the layer: secondary.css is outside it too. */
+[data-sec-page="habit"] > [data-slot="sec-panel"] {
+  position: relative;
+  flex: 1;
+  inset: auto;
+  min-height: 0;
 }
