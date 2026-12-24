@@ -1,36 +1,33 @@
-// Habit logic (11.1–11.4): types, range, marks, progress, labels, archive, and
-// habit page (heat-map cells, streak, "N of M days"). Based on prototype
+// Habits: which days belong to a habit, marks, goals, labels, groups of the list, year and month
+// of the habit page. "quit" in `dir` is a limit ("At most"); it exists for counts and time only.
 import { addDays, type Day, dayOf, monthOf, timeOf, today, weekday, weekStart } from "./dates";
-import { WEEKDAYS_SHORT, dayLabelShort, fmtMin, fmtNum, plural } from "./format";
+import { WEEKDAYS_LONG, WEEKDAYS_SHORT, dayMonth, fmtNum, plural } from "./format";
 import { SPHERE_COLORS } from "./spheres";
 
 export const HABIT_KINDS = {
   yesno: "Yes / no",
-  time: "Time",
   count: "Count",
-  amount: "Quantity",
-} as const;
-
-export const HABIT_DIRS = {
-  build: "Build",
-  quit: "Quit",
+  time: "Time",
 } as const;
 
 export type HabitKind = keyof typeof HABIT_KINDS;
-export type HabitDir = keyof typeof HABIT_DIRS;
+/** "build" is "At least", "quit" is "At most" */
+export type HabitDir = "build" | "quit";
 
-export const HABIT_GOALS: Record<HabitKind, number> = {
-  yesno: 1,
-  time: 15,
-  count: 3,
-  amount: 10,
+/** What the form suggests when the tracking is chosen. */
+export const HABIT_GOALS: Record<HabitKind, number> = { yesno: 1, count: 3, time: 20 };
+
+/** What a habit asks for on a day; a change of it counts from today on. */
+export type HabitPlanFields = {
+  kind: HabitKind;
+  dir: HabitDir;
+  goal: number;
+  unit: string;
+  weekdays: number[];
 };
 
-/** Default tap step; count habits without a step prompt manual input. */
-export const HABIT_STEPS: Partial<Record<HabitKind, number>> = {
-  time: 15,
-  count: 1,
-};
+/** An earlier plan and the last day it was used. */
+export type HabitPlan = HabitPlanFields & { until: Day };
 
 export type HabitRecord = {
   id: string;
@@ -41,6 +38,8 @@ export type HabitRecord = {
   unit?: string | null;
   step?: number | null;
   weekdays?: number[] | null;
+  /** Earlier plans, oldest first; the fields above are the plan of today */
+  pastPlans?: HabitPlan[] | null;
   dayPart?: string | null;
   color: string;
   icon?: string | null;
@@ -70,9 +69,6 @@ export type HabitMarkRecord = {
   updatedAt?: Date | string | null;
 };
 
-export const habitStep = (h: Pick<HabitRecord, "kind" | "step">): number =>
-  +h.step! > 0 ? +h.step! : HABIT_STEPS[h.kind] || 0;
-
 export const addStep = (v: number, d: number): number =>
   Math.max(0, Math.round((v + d) * 1000) / 1000);
 
@@ -81,20 +77,6 @@ export const liveHabits = (habits: readonly HabitRecord[]): HabitRecord[] =>
     .filter((h) => !h.deletedAt)
     .slice()
     .sort((a, b) => (a.order || 0) - (b.order || 0) || timeOf(a.createdAt) - timeOf(b.createdAt));
-
-export const habitOf = (
-  habits: ReadonlyMap<string, HabitRecord> | readonly HabitRecord[],
-  id: string | null | undefined,
-): HabitRecord | null => {
-  if (!id) return null;
-  const h =
-    habits instanceof Map
-      ? habits.get(id)
-      : Array.isArray(habits)
-        ? habits.find((x) => x.id === id)
-        : null;
-  return h && !h.deletedAt ? h : null;
-};
 
 export const habitMarkId = (habitId: string, day: Day): string => `${habitId}_${day}`;
 
@@ -113,10 +95,8 @@ export const habitMarkOf = (
   return m && !m.deletedAt ? m : null;
 };
 
-export const habitWeekday = weekday;
-
 /** Ursa day from ISO timestamp (matches habitDayOf in prototype). */
-export function habitDayOf(iso: string | Date | null | undefined): Day | "" {
+function habitDayOf(iso: string | Date | null | undefined): Day | "" {
   if (!iso) return "";
   try {
     return dayOf(iso);
@@ -170,6 +150,57 @@ export function habitArchiveFields(
   return { archived: true, endDate: (h?.archived && habitEnd(h)) || lastDay };
 }
 
+// ── Plans: a changed goal and changed days count from today on ──
+
+/** After every real day: the plan of today among the earlier ones. */
+const STILL = "9999-12-31";
+
+const planFields = (h: Pick<HabitRecord, keyof HabitPlanFields>): HabitPlanFields => ({
+  kind: h.kind,
+  dir: h.dir,
+  goal: h.goal,
+  unit: h.kind === "count" ? (h.unit ?? "") : h.kind === "time" ? "min" : "",
+  weekdays: h.weekdays?.length ? h.weekdays : [0, 1, 2, 3, 4, 5, 6],
+});
+
+const samePlan = (a: HabitPlanFields, b: HabitPlanFields): boolean =>
+  a.kind === b.kind &&
+  a.dir === b.dir &&
+  a.goal === b.goal &&
+  a.unit === b.unit &&
+  [...a.weekdays].sort().join() === [...b.weekdays].sort().join();
+
+/** The habit with the plan it had on the day. The result can be asked about any other day too. */
+export function habitPlanOn<H extends object>(h: H, day: Day): H {
+  const plans = (h as Partial<HabitRecord>).pastPlans;
+  const plan = plans?.find((p) => day <= p.until);
+  if (!plans || !plan) return h;
+  const { until: _, ...fields } = plan;
+  const all =
+    plans.at(-1)!.until === STILL
+      ? plans
+      : [...plans, { until: STILL, ...planFields(h as unknown as HabitRecord) }];
+  return { ...h, ...fields, pastPlans: all };
+}
+
+/** Earlier plans to save with a changed one: the days before today keep what they had. */
+export function habitPlansToSave(
+  h: HabitRecord,
+  next: HabitPlanFields,
+  start: Day | "",
+  todayDay: Day = today(),
+): HabitPlan[] | null {
+  const past = h.pastPlans ?? [];
+  const now = planFields(h);
+  if (samePlan(now, next)) return h.pastPlans ?? null;
+  const yesterday = addDays(todayDay, -1);
+  const last = past.at(-1);
+  // Changed once more on the same day: yesterday already has its plan
+  if (last && last.until >= yesterday) return samePlan(last, next) ? past.slice(0, -1) : past;
+  if (!start || start > yesterday) return h.pastPlans ?? null;
+  return [...past, { until: yesterday, ...now }];
+}
+
 export function habitOnDay(
   h: HabitRecord,
   day: Day,
@@ -179,8 +210,8 @@ export function habitOnDay(
   const end = habitEnd(h);
   if (start && day < start) return false;
   if (h.archived && (!end || day > end)) return false;
-  const days = h.weekdays;
-  return !days || !days.length || days.includes(habitWeekday(day));
+  const days = habitPlanOn(h, day).weekdays;
+  return !days || !days.length || days.includes(weekday(day));
 }
 
 export const habitValue = (
@@ -201,8 +232,6 @@ export const habitSlip = (
   return !!(m && m.slip);
 };
 
-export const habitCounted = (h: Pick<HabitRecord, "kind">): boolean => h.kind !== "yesno";
-
 export const markPatch = (
   h: Pick<HabitRecord, "dir" | "goal">,
   value: number,
@@ -211,25 +240,16 @@ export const markPatch = (
   slip: h.dir === "quit" && value > (h.goal || 0),
 });
 
+/** The goal of the day is reached. A limit is kept only when its day is over. */
 export function habitDone(
   h: Pick<HabitRecord, "id" | "dir" | "goal" | "kind">,
   day: Day,
   marks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[],
+  todayDay: Day = today(),
 ): boolean {
-  if (h.dir === "quit") return !habitSlip(marks, h.id, day);
-  return habitValue(marks, h.id, day) >= (h.goal || 1);
-}
-
-export function habitCount(
-  h: Pick<HabitRecord, "id" | "kind" | "dir" | "goal" | "unit">,
-  day: Day,
-  marks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[],
-): string {
-  const v = habitValue(marks, h.id, day);
-  if (h.dir === "quit" && !habitCounted(h)) return habitSlip(marks, h.id, day) ? "slip" : "clear";
-  if (h.kind === "yesno") return habitDone(h, day, marks) ? "done" : "not done";
-  if (h.kind === "time") return `${fmtMin(v)} of ${fmtMin(h.goal || 0)}`;
-  return `${fmtNum(v)} of ${fmtNum(h.goal || 0)}${h.kind === "amount" && h.unit ? ` ${h.unit}` : ""}`;
+  const plan = habitPlanOn(h, day);
+  if (plan.dir === "quit") return day < todayDay && !habitSlip(marks, h.id, day);
+  return habitValue(marks, h.id, day) >= (plan.goal || 1);
 }
 
 export function habitWeek(day: Day): Day[] {
@@ -266,7 +286,7 @@ export function projectHabits(
   );
 }
 
-/** "Все привычки" (All habits, 11.3): active in order; archived sorted most recently ended first. */
+/** All habits: active in order; archived sorted most recently ended first. */
 export function habitListGroups(habits: readonly HabitRecord[]): {
   active: HabitRecord[];
   archived: HabitRecord[];
@@ -278,71 +298,75 @@ export function habitListGroups(habits: readonly HabitRecord[]): {
   };
 }
 
-/** Quiet live rhythm summary for the Habit sheet weekdays header ("Every day", "Weekdays", "Weekends", "3 d/wk"). */
-export function habitWeekdaysSummary(days: readonly number[] | ReadonlySet<number>): string {
-  const list = [...new Set(days)].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
-  if (!list.length) return "None";
-  if (list.length === 7) return "Every day";
+const dayList = (days: readonly number[] | null | undefined): number[] => {
+  const list = [...new Set(days ?? [])].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
+  return list.length ? list : [0, 1, 2, 3, 4, 5, 6];
+};
+
+/** Days of the plan: "Every day", "Weekdays", "Mon, Wed, Fri", "Sundays". */
+export function habitDaysText(days: readonly number[] | null | undefined): string {
+  const list = dayList(days);
   const key = list.join("");
+  if (list.length === 7) return "Every day";
   if (key === "01234") return "Weekdays";
   if (key === "56") return "Weekends";
-  return `${list.length} d/wk`;
-}
-
-/** Weekdays summary: "every day", "weekdays", "weekends", "Mon, Wed, Fri". */
-export function habitDaysText(days: readonly number[] | null | undefined): string {
-  const list = [...new Set(days ?? [])].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
-  if (!list.length || list.length === 7) return "every day";
-  const key = list.join("");
-  if (key === "01234") return "weekdays";
-  if (key === "56") return "weekends";
+  if (list.length === 1) return `${WEEKDAYS_LONG[list[0]!]}s`;
   return list.map((d) => WEEKDAYS_SHORT[d]).join(", ");
 }
 
-/** Daily goal summary: "8 раз", "30м", "10 км"; quit "не больше 3 раз"; empty for yes/no. */
-export function habitGoalText(h: Pick<HabitRecord, "kind" | "dir" | "goal" | "unit">): string {
+/** Under the days of the form: "Every day", "Weekdays", "3 days a week". */
+export function habitDaysCount(days: readonly number[]): string {
+  const list = dayList(days);
+  if (list.length === 7 || list.join("") === "01234") return habitDaysText(list);
+  return `${list.length} ${plural(list.length, ["day", "days", "days"])} a week`;
+}
+
+type Goal = Pick<HabitRecord, "kind" | "dir" | "goal" | "unit">;
+
+/** Unit of the goal: "glasses", "min"; a count without a unit is "times". */
+export const habitUnit = (h: Goal): string =>
+  h.kind === "time" ? "min" : h.unit?.trim() || plural(h.goal || 0, ["time", "times", "times"]);
+
+/** Goal of a day: "6 glasses", "15 min", "At most 2 cups"; nothing for yes/no. */
+export function habitGoalText(h: Goal): string {
   if (h.kind === "yesno") return "";
-  const g = h.goal || 0;
-  const quit = h.dir === "quit";
-  if (h.kind === "time") return quit ? `at most ${fmtMin(g)}` : fmtMin(g);
-  if (h.kind === "count") {
-    return quit
-      ? `at most ${fmtNum(g)} ${plural(g, ["time", "times", "times"])}`
-      : `${fmtNum(g)} ${plural(g, ["time", "times", "times"])}`;
-  }
-  const v = `${fmtNum(g)}${h.unit ? ` ${h.unit}` : ""}`;
-  return quit ? `at most ${v}` : v;
+  const goal = `${fmtNum(h.goal || 0)} ${habitUnit(h)}`;
+  return h.dir === "quit" ? `At most ${goal}` : goal;
 }
 
-/** Row subtitle in All habits: "8 раз · по будням", "Бросить · каждый день". */
-export function habitPlanText(
-  h: Pick<HabitRecord, "kind" | "dir" | "goal" | "unit" | "weekdays">,
-): string {
-  const goal = habitGoalText(h);
-  const parts = [h.dir === "quit" && !goal ? HABIT_DIRS.quit : "", goal, habitDaysText(h.weekdays)];
-  const text = parts.filter(Boolean).join(" · ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
+/** Plan of a habit: "Every day · 6 glasses", "Mon, Wed, Fri". */
+export const habitPlanText = (h: Goal & Pick<HabitRecord, "weekdays">): string =>
+  [habitDaysText(h.weekdays), habitGoalText(h)].filter(Boolean).join(" · ");
 
-/** Subtitle for an archived habit: "Закончена 5 дек.". */
+/** Under the name on the habit page: "Every day · 6 glasses", "Every day · Morning". */
+export const habitPageText = (h: HabitRecord): string => {
+  const part = PART_SECTIONS.find((s) => s.key === partOfHabit(h))!.title;
+  return `${habitDaysText(h.weekdays)} · ${habitGoalText(h) || part}`;
+};
+
+/** An ended habit: "Ended 5 Dec". */
 export function habitArchivedText(
   h: Pick<HabitRecord, "archived" | "endDate" | "updatedAt">,
 ): string {
   const end = habitEnd(h);
-  return end ? `Ended ${dayLabelShort(end)}` : "Archived";
+  return end ? `Ended ${dayMonth(end)}` : "Archived";
 }
 
-// ── Habit page (11.4): heat-map cells, streak, "N of M days" ──
+// ── Habit page: days of the year and the month, "N of M days" ──
 
 type Marks = ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
 
-/** Heat-map cell state:
- * off — unscheduled or outside habit date range (neutral cell);
- * future — scheduled day that has not arrived yet;
- * slip — quit habit slip (hollow cell with mark);
- * fill — daily goal fraction 0…1. For quit habits, past day without slip is 1,
- * while today without slip is 0 because the day is still in progress (matches card week bar). */
-export type HabitCell = { state: "off" | "future" | "slip" | "fill"; share: number };
+/** A day of a habit:
+ * off — not planned, or outside the days of the habit;
+ * future — planned, still ahead;
+ * done — the goal is reached, or the day of a limit ended within it;
+ * part — a share of the goal;
+ * used — a limit today: the share of it that is used, the day is still open;
+ * none — nothing done, or a limit exceeded. */
+export type HabitCell = {
+  state: "off" | "future" | "done" | "part" | "used" | "none";
+  share: number;
+};
 
 /** Index marks once: array for range checks (habitOnDay) and map for per-day lookups. */
 function marksBoth(marks: Marks): { list: readonly HabitMarkRecord[]; map: Marks } {
@@ -363,11 +387,15 @@ function cellOf(
 ): HabitCell {
   if (!habitOnDay(h, day, list)) return { state: "off", share: 0 };
   if (day > todayDay) return { state: "future", share: 0 };
-  if (h.dir === "quit") {
-    if (habitSlip(map, h.id, day)) return { state: "slip", share: 0 };
-    return { state: "fill", share: day < todayDay ? 1 : 0 };
+  const plan = habitPlanOn(h, day);
+  const share = Math.min(1, habitValue(map, h.id, day) / (plan.goal || 1));
+  if (plan.dir === "quit") {
+    if (habitSlip(map, h.id, day)) return { state: "none", share: 0 };
+    if (day < todayDay) return { state: "done", share: 1 };
+    return share > 0 ? { state: "used", share } : { state: "none", share: 0 };
   }
-  return { state: "fill", share: Math.min(1, habitValue(map, h.id, day) / (h.goal || 1)) };
+  if (share >= 1) return { state: "done", share: 1 };
+  return share > 0 ? { state: "part", share } : { state: "none", share: 0 };
 }
 
 export function habitCell(
@@ -403,19 +431,8 @@ export function habitWeekDots(
 ): { day: Day; dot: HabitDot }[] {
   return [...habitCellMap(h, habitWeek(day), marks, todayDay)].map(([d, c]) => ({
     day: d,
-    dot: d > todayDay ? "ahead" : c.share >= 1 ? "done" : c.share > 0 ? "part" : "none",
+    dot: d > todayDay ? "ahead" : c.state === "done" ? "done" : c.share > 0 ? "part" : "none",
   }));
-}
-
-/** Whether a day counts as achieved: goal reached (or clean day for quit habits). */
-export const habitCellDone = (c: HabitCell): boolean => c.state === "fill" && c.share >= 1;
-
-/** Cell color fill percentage: empty = 0, goal reached = 100,
- * partial progress scales between 25 and 75 so small progress remains visible. */
-export function heatPercent(c: HabitCell): number {
-  if (c.state !== "fill" || c.share <= 0) return 0;
-  if (c.share >= 1) return 100;
-  return Math.round(25 + c.share * 50);
 }
 
 /** First day of a habit for stats: startDate, else earliest mark, else today. */
@@ -429,8 +446,8 @@ function firstDay(h: HabitRecord, list: readonly HabitMarkRecord[], todayDay: Da
 
 export type HabitPeriod = { done: number; total: number };
 
-/** "N of M days" for a range: M = scheduled days within habit bounds (including future days),
- * N = achieved days among them. */
+/** "N of M days": M is the planned days up to today, N the days whose goal is reached.
+ * Today joins both only when its goal is reached. */
 export function habitPeriod(
   h: HabitRecord,
   from: Day,
@@ -443,9 +460,10 @@ export function habitPeriod(
   let total = 0;
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const c = cellOf(h, d, list, map, todayDay);
-    if (c.state === "off") continue;
+    if (c.state === "off" || c.state === "future") continue;
+    if (c.state === "done") done++;
+    else if (d === todayDay) continue;
     total++;
-    if (habitCellDone(c)) done++;
   }
   return { done, total };
 }
@@ -454,14 +472,8 @@ export function habitPeriod(
 export const habitWeekPeriod = (h: HabitRecord, marks: Marks, todayDay: Day = today()) =>
   habitPeriod(h, weekStart(todayDay), addDays(weekStart(todayDay), 6), marks, todayDay);
 
-/** Calendar month of the given day. */
-export function habitMonthPeriod(h: HabitRecord, marks: Marks, todayDay: Day = today()) {
-  const days = monthDays(monthOf(todayDay));
-  return habitPeriod(h, days[0]!, days.at(-1)!, marks, todayDay);
-}
-
 /** Next month: "2026-12" → "2027-01". */
-export const nextMonth = (month: string): string => addDays(`${month}-28`, 4).slice(0, 7);
+const nextMonth = (month: string): string => addDays(`${month}-28`, 4).slice(0, 7);
 
 /** All days in month "2026-12" in order. */
 export function monthDays(month: string): Day[] {
@@ -481,61 +493,24 @@ export function habitMonths(h: HabitRecord, marks: Marks, todayDay: Day = today(
   return months;
 }
 
-/** GitHub-style year grid: Monday dates of week columns ending on current week. */
-export function heatYearWeeks(todayDay: Day = today(), weeks = 53): Day[] {
-  const last = weekStart(todayDay);
-  return Array.from({ length: weeks }, (_, i) => addDays(last, (i - weeks + 1) * 7));
-}
-
 /** "5 of 7 days", "20 of 31 days". */
 export const periodText = (p: HabitPeriod): string =>
   `${p.done} of ${p.total} ${plural(p.total, ["day", "days", "days"])}`;
 
-/** Seven Monday-first days of the week containing the given day (#463). */
-export function habitWeekDays(day: Day = today()): Day[] {
-  const mon = weekStart(day);
-  return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
-}
-
-/** Whether a #RRGGBB habit color is bright enough that dark ink gives better contrast on a filled orb (#463). */
-export function habitOrbLight(hex: string): boolean {
-  const clean = hex.trim().replace(/^#/, "");
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
-  const ch = (i: number) => {
-    const s = parseInt(clean.slice(i, i + 2), 16) / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  const lum = 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
-  return lum >= 0.42;
-}
-
-/** Compact weekly summary line under the Week circular orbs (#463):
- * e.g. "3 of 7 days · avg 5 / 8" for quantified build habits, or "3 of 7 days this week". */
-export function habitWeekSummary(h: HabitRecord, marks: Marks, todayDay: Day = today()): string {
-  const days = habitWeekDays(todayDay);
-  const period = habitPeriod(h, days[0]!, days[6]!, marks, todayDay);
-  const base = periodText(period);
-  if (h.kind === "yesno" || h.dir === "quit") {
-    return h.dir === "quit" ? `${base} clean` : `${base} this week`;
-  }
-  const { list, map } = marksBoth(marks);
-  let sum = 0;
-  let logged = 0;
-  for (const d of days) {
-    if (d > todayDay || !habitOnDay(h, d, list)) continue;
-    const v = habitValue(map, h.id, d);
-    if (v > 0) {
-      sum += v;
-      logged++;
-    }
-  }
-  if (!logged) return `${base} this week`;
-  const avg = sum / logged;
-  const avgText =
-    h.kind === "time"
-      ? fmtMin(Math.round(avg))
-      : `${fmtNum(Math.round(avg * 10) / 10)}${h.unit ? ` ${h.unit}` : ""}`;
-  return `${base} · avg ${avgText}`;
+/** Beside the name of a month: "8 of 18 days", "Starts today", "No planned days". Nothing while its
+ * planned days are only today and later. */
+export function habitMonthText(
+  h: HabitRecord,
+  month: string,
+  marks: Marks,
+  todayDay: Day = today(),
+): string {
+  const days = monthDays(month);
+  const period = habitPeriod(h, days[0]!, days.at(-1)!, marks, todayDay);
+  if (period.total) return periodText(period);
+  const { list } = marksBoth(marks);
+  if (!days.some((d) => habitOnDay(h, d, list))) return "No planned days";
+  return habitStart(h, list) === todayDay && days.includes(todayDay) ? "Starts today" : "";
 }
 
 export type HabitListGroupMode = "part" | "spheres";
@@ -556,38 +531,65 @@ export type HabitListSection = {
   items: { habit: HabitRecord; alsoIn: string[] }[];
 };
 
-const PART_SECTIONS: readonly { key: string; title: string }[] = [
+/** Order for a new or a restored habit: after all the others. */
+export const lastHabitOrder = (habits: readonly HabitRecord[]): number =>
+  1 + Math.max(0, ...liveHabits(habits).map((h) => h.order || 0));
+
+const PART_SECTIONS: readonly { key: HabitPart; title: string }[] = [
   { key: "morning", title: "Morning" },
   { key: "day", title: "Day" },
   { key: "evening", title: "Evening" },
   { key: "any", title: "Any time" },
 ];
 
-/** Group active habits by part of day (studies 133, 136). */
+const partOfHabit = (h: Pick<HabitRecord, "dayPart">): HabitPart =>
+  PART_SECTIONS.find((s) => s.key === h.dayPart)?.key ?? "any";
+
+/** Active habits by part of day, all four parts: one without habits is a place to move a habit to. */
 export function groupHabitsByPart(active: readonly HabitRecord[]): HabitListSection[] {
-  const buckets = new Map<string, HabitRecord[]>();
-  for (const h of active) {
-    const part =
-      h.dayPart === "morning" || h.dayPart === "day" || h.dayPart === "evening" ? h.dayPart : "any";
-    const list = buckets.get(part) ?? [];
-    list.push(h);
-    buckets.set(part, list);
-  }
-  const sections: HabitListSection[] = [];
-  for (const s of PART_SECTIONS) {
-    const items = buckets.get(s.key);
-    if (!items?.length) continue;
-    sections.push({
-      key: s.key,
-      title: s.title,
-      items: items.map((habit) => ({ habit, alsoIn: [] })),
-    });
-  }
-  return sections;
+  return PART_SECTIONS.map(({ key, title }) => ({
+    key,
+    title,
+    items: active
+      .filter((h) => partOfHabit(h) === key)
+      .map((habit) => ({ habit, alsoIn: [] as string[] })),
+  }));
+}
+
+export type HabitPart = "morning" | "day" | "evening" | "any";
+export type HabitMove = { id: string; order: number; dayPart?: HabitPart };
+
+/**
+ * A habit moved to a place among the habits of a part of the day; `index` does not count the habit
+ * itself. It stands between its neighbours without touching them (tasks of Today share the order);
+ * only when there is no room between them the habits of the part are numbered anew.
+ */
+export function habitMove(
+  active: readonly HabitRecord[],
+  id: string,
+  part: HabitPart,
+  index: number,
+): HabitMove[] {
+  const moved = active.find((h) => h.id === id);
+  if (!moved) return [];
+  const others = active.filter((h) => h.id !== id && partOfHabit(h) === part);
+  const place = partOfHabit(moved) === part ? {} : { dayPart: part };
+  const was = active.filter((h) => partOfHabit(h) === part).findIndex((h) => h.id === id);
+  if (was === index) return [];
+  const before = others[index - 1];
+  const after = others[index];
+  const lo = before ? before.order || 0 : null;
+  const hi = after ? after.order || 0 : null;
+  if (lo === null && hi === null) return [{ id, order: moved.order || 0, ...place }];
+  if (lo === null) return [{ id, order: hi! - 1, ...place }];
+  if (hi === null) return [{ id, order: lo + 1, ...place }];
+  if (lo < hi) return [{ id, order: (lo + hi) / 2, ...place }];
+  const next = [...others.slice(0, index), moved, ...others.slice(index)];
+  return next.map((h, i) => ({ id: h.id, order: lo + i + 1, ...(h.id === id ? place : {}) }));
 }
 
 /**
- * Group active habits by sphere (studies 133, 135 A): shared habits appear under every linked
+ * Group active habits by sphere: shared habits appear under every linked
  * sphere with `alsoIn` listing the other sphere names; unlinked habits go under "No sphere".
  */
 export function groupHabitsBySphere(

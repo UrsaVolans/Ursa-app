@@ -19,6 +19,7 @@ import {
   type ProjectLink,
   type ProjectStatus,
 } from "~/db/schema";
+import { isDay } from "~/lib/dates";
 import { MOOD_WORDS } from "~/lib/day-state";
 import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
 
@@ -165,15 +166,33 @@ const dayLogRecord = createInsertSchema(dayLogs, {
   .omit(SERVER_FIELDS)
   .strict();
 
+const weekdays = z.array(z.number().int().min(0).max(6)).min(1).max(7).optional();
+/** Earlier plans of a habit (#657): what it asked for up to a day. */
+export const habitPlans = z
+  .array(
+    z
+      .object({
+        until: z.string().refine(isDay),
+        kind: z.enum(["yesno", "count", "time"]),
+        dir: z.enum(["build", "quit"]),
+        goal: z.number().finite().positive(),
+        unit: z.string().max(20),
+        weekdays: weekdays.unwrap(),
+      })
+      .strict(),
+  )
+  .max(1000);
+
 const habitRecord = createInsertSchema(habits, {
   id: recordId,
   title: z.string().trim().min(1).max(80),
-  kind: z.enum(["yesno", "time", "count", "amount"]),
+  kind: z.enum(["yesno", "count", "time"]),
   dir: z.enum(["build", "quit"]).optional(),
   goal: z.number().finite().positive().optional(),
   unit: z.string().max(20).optional(),
   step: z.number().finite().nullable().optional(),
-  weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
+  weekdays,
+  pastPlans: habitPlans.nullable().optional(),
   dayPart: z.enum(["morning", "day", "evening", "any"]).optional(),
   color: z.string().max(50),
   icon: z.string().max(50).nullable().optional(),

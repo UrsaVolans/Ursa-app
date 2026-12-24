@@ -28,6 +28,8 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/day-summary.css`, `projects-list.css`, `projects-dash.css`, `spheres-skin.css` | Contents of the main screens: the day summary, the list and the summary of Projects, the list and the summary of Spheres |
 | `src/styles/rows.css`, `timeline.css` | Rows of tasks and habits with the parts of the day; the Timeline mode |
 | `src/styles/sheets.css`, `timer.css` | Contents of the task sheet, the repeat settings, Inbox and Quick add; the floating timer panel and the list of timers |
+| `src/styles/secondary.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page) |
+| `src/styles/habits.css`, `habit-page.css` | All habits, the habit form and the sheet of a day; the habit page |
 | `src/styles/motion.css`, `sky-art.css`, `projects-skin.css` | Shared micro-interactions, the picture behind the screens, themes of the project screen |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
@@ -142,6 +144,8 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip |
 | — | `--trow-*`, `--row-mark`, `--row-end`, `--task-ring*`, `--meta-dot` | row at least 58, title 32 from the edge, right column 20; checkbox 19, dot 7 px | row of a task or a habit on Today, in the Inbox and in a project (`src/styles/rows.css`) |
 | — | `--habit-box*`, `--step-h`, `--dot-*` | square 21, stepper 38, dot 7 px | habit in the list of a day: square, stepper, week of dots |
+| — | `--habit-mix*`, `--habit-on`, `--tile*` | tile 38, 46, 52, 72 px | color of a habit softened by the theme (`data-tint` with `--habit-raw` gives `--hc`), and its icon tile |
+| — | `--hab-*`, `--hf-*`, `--hp-*`, `--hd-*` | see `tokens.css` | All habits; habit form; habit page; sheet of a day |
 | — | `--part-gap`, `--now-max` | 18, 160 px | parts of the day; the "Now" card scrolls inside when taller |
 | — | `--tl-*` | see `tokens.css` | thread, nodes, rows and the `Now` pill of Timeline (`src/styles/timeline.css`) |
 | — | `--sw-*` | 46 × 26, knob 20, inset 3, shift 20 px | switch |

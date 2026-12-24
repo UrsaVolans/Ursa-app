@@ -17,8 +17,8 @@ import {
   useProjectTaskDrag,
 } from "~/components/projects/use-project-task-drag";
 import { VisionText } from "~/components/projects/vision-text";
+import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
 import { HabitDayRow } from "~/components/today/habit-day-row";
-import { HabitMarkSheet, type HabitMarkTarget } from "~/components/today/habit-mark-sheet";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { TaskRow } from "~/components/today/task-row";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
@@ -36,7 +36,7 @@ import { taskSpheresQuery, useTodayActions } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { dayLabelShort, fmtMin } from "~/lib/format";
 import { habitOnDay, projectHabits, type HabitMarkRecord } from "~/lib/habits";
-import type { BoardHabit } from "~/lib/today-board";
+import { habitRecord, toBoardHabit } from "~/lib/today-board";
 import {
   PROJECT_STATUSES,
   closedAtForStatus,
@@ -91,7 +91,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
   });
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
-  const [habitMark, setHabitMark] = useState<HabitMarkTarget>(null);
+  const [habitMark, setHabitMark] = useState<HabitDayTarget>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const activeTab: ProjectTab = tabState.projectId === projectId ? tabState.tab : "project";
@@ -239,55 +239,10 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
     [marksQ.data],
   );
   const habitMarksById = useMemo(() => new Map(markRows.map((m) => [m.id, m])), [markRows]);
-  const boardHabits: BoardHabit[] = useMemo(() => {
-    return projectHabits(habitsQ.data ?? [], projectId).map((h) => ({
-      itemKind: "habit" as const,
-      id: h.id,
-      title: h.title,
-      habitKind: h.kind,
-      dir: h.dir,
-      goal: h.goal,
-      unit: h.unit ?? "",
-      step: h.step ?? null,
-      weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
-      dayPart: h.dayPart || "any",
-      color: h.color,
-      icon: h.icon ?? null,
-      order: h.order ?? null,
-      orderS: h.orderS ?? null,
-      orderP: h.orderP ?? null,
-      orderN: h.orderN ?? null,
-      nowDay: h.nowDay ?? null,
-      projectId: h.projectId ?? null,
-      archived: !!h.archived,
-      startDate: h.startDate ?? null,
-      endDate: h.endDate ?? null,
-      deletedAt: h.deletedAt ?? null,
-      createdAt: h.createdAt ?? new Date(0),
-      updatedAt: h.updatedAt ?? null,
-      sphereIds: h.sphereIds ?? [],
-    }));
-  }, [habitsQ.data, projectId]);
-  const habitsOnToday = boardHabits.filter((h) =>
-    habitOnDay(
-      {
-        id: h.id,
-        title: h.title,
-        kind: h.habitKind,
-        dir: h.dir,
-        goal: h.goal,
-        weekdays: h.weekdays,
-        archived: h.archived,
-        startDate: h.startDate,
-        endDate: h.endDate,
-        createdAt: h.createdAt,
-        updatedAt: h.updatedAt,
-        color: h.color,
-      },
-      nowDay,
-      markRows,
-    ),
-  );
+  const ownHabits = projectHabits(habitsQ.data ?? [], projectId);
+  const habitsOnToday = ownHabits
+    .filter((h) => habitOnDay(h, nowDay, markRows))
+    .map((h) => toBoardHabit(h, nowDay));
 
   if (!project || !buckets) {
     // Project missing (deleted or invalid id like /projects/demo) — header with Back button, like P5.1 stub.
@@ -560,7 +515,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               <div className="parthead">
                 <h2>
                   HABITS
-                  {boardHabits.length ? <span className="count">{boardHabits.length}</span> : null}
+                  {ownHabits.length ? <span className="count">{ownHabits.length}</span> : null}
                 </h2>
                 <Round
                   size="m"
@@ -590,7 +545,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                       }
                       onTap={() => actions.tapHabit(h, habitMarksById)}
                       onStep={(delta) => actions.stepHabit(h, delta, habitMarksById)}
-                      onOpenMark={() => setHabitMark({ habit: h, day: nowDay })}
+                      onOpenMark={() => setHabitMark({ habit: habitRecord(h), day: nowDay })}
                     />
                   ))}
                 </div>
@@ -721,12 +676,11 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
       />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
       <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />
-      <HabitMarkSheet
+      <HabitDaySheet
         target={habitMark}
         marks={habitMarksById}
-        cloudOk={actions.cloud.ok}
+        onSave={actions.setMark}
         onOpenChange={(o) => !o && setHabitMark(null)}
-        onSave={async (habitId, day, patch) => actions.setMark(habitId, day, patch)}
       />
     </section>
   );

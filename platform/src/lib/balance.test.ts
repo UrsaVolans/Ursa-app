@@ -191,24 +191,24 @@ describe("repeating task (#337)", () => {
   });
 });
 
-describe("quit habits", () => {
-  test("excluded from active days and shares by default", () => {
-    const quit = habit("сладкое", { kind: "yesno", dir: "quit", goal: 1 });
-    expect(habitInBalance(quit)).toBe(false);
-    const d = data({ habits: [quit] });
+describe("limits and habits kept out of the balance", () => {
+  test("a limit counts every past day within it", () => {
+    const cups = habit("coffee", { kind: "count", dir: "quit", goal: 2 });
+    expect(habitInBalance(cups)).toBe(true);
+    const d = data({ habits: [cups], habitMarks: [mark("coffee", TUE, 3, true)], today: WED });
+    // Mon and today are within the limit, Tue is above it, Thu…Sun are in the future.
+    expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([MON, WED]);
+  });
+
+  test("a habit with inBalance: false stays out", () => {
+    const h = habit("вода", { inBalance: false });
+    expect(habitInBalance(h)).toBe(false);
+    const d = data({ habits: [h], habitMarks: [mark("вода", TUE, 1)] });
     expect(balanceRhythm("здоровье", MON, SUN, d)).toBe(0);
     expect(balanceShares(MON, SUN, d)).toEqual([]);
   });
 
-  test("with explicit inBalance: true, counts every past day without a slip", () => {
-    const quit = habit("сладкое", { kind: "yesno", dir: "quit", goal: 1, inBalance: true });
-    expect(habitInBalance(quit)).toBe(true);
-    const d = data({ habits: [quit], habitMarks: [mark("сладкое", TUE, 1, true)], today: WED });
-    // Mon and Wed are clean, Tue had a slip, Thu…Sun are in the future.
-    expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([MON, WED]);
-  });
-
-  test("build habits count without inBalance (added in #151)", () => {
+  test("without inBalance a habit counts (added in #151)", () => {
     expect(habitInBalance(habit("вода"))).toBe(true);
     expect(habitInBalance(habit("вода", { inBalance: null }))).toBe(true);
   });
@@ -270,7 +270,7 @@ describe("shares", () => {
   test("count habit contributes 1 item per day; timed habit adds minutes and 1 item", () => {
     const d = data({
       habits: [
-        habit("шаги", { kind: "amount", goal: 10000, sphereIds: ["здоровье"] }),
+        habit("шаги", { kind: "count", goal: 10000, sphereIds: ["здоровье"] }),
         habit("уборка", { kind: "time", goal: 30, sphereIds: ["дом"] }),
       ],
       habitMarks: [mark("шаги", MON, 8000), mark("шаги", TUE, 12000), mark("уборка", MON, 45)],

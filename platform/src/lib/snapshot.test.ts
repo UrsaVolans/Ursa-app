@@ -13,6 +13,26 @@ import {
 const rec = (id: string, updatedAt: string) => ({ id, updatedAt, title: "дело" });
 
 describe("Download everything file", () => {
+  test("a file of version 1 is read with its habits as they are kept now (#657)", () => {
+    const stamps = { createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" };
+    const habit = {
+      id: "h",
+      title: "Sweets",
+      kind: "yesno",
+      dir: "quit",
+      startDate: "2026-12-08",
+      ...stamps,
+    };
+    const file = { app: "ursa", schemaVersion: 1, exportedAt: "2026-12-10T12:00:00.000Z" };
+    const read = readDump({ ...file, data: { habits: [habit], habitMarks: [] } });
+    if (!read.ok) throw new Error("the file is not read");
+    expect(read.dump.schemaVersion).toBe(SCHEMA);
+    expect(read.dump.data.habits?.[0]).toMatchObject({ kind: "yesno", dir: "build" });
+    expect(read.dump.data.habitMarks?.map((m) => m.day)).toEqual(["2026-12-08", "2026-12-09"]);
+    // Read once more, now as a file of this version, it stays the same
+    expect(readDump(read.dump)).toEqual(read);
+  });
+
   test("foreign files and newer schema versions are rejected", () => {
     expect(readDump(null).ok).toBe(false);
     expect(readDump({ app: "Ursa App" }).ok).toBe(false);

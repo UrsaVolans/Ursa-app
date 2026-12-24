@@ -4,7 +4,13 @@ import type { TimeSegment } from "./parallel-time";
 import { type Day, timeOf } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
-import type { HabitDir, HabitKind, HabitRecord } from "./habits";
+import {
+  type HabitDir,
+  type HabitKind,
+  type HabitPlan,
+  habitPlanOn,
+  type HabitRecord,
+} from "./habits";
 import { currentOccurrence, type RepeatRule, repeatDoneOn, repeatShownOn } from "./repeat";
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
@@ -53,6 +59,7 @@ export type BoardHabit = {
   unit: string;
   step: number | null;
   weekdays: number[];
+  pastPlans?: HabitPlan[] | null;
   dayPart: string;
   color: string;
   icon?: string | null;
@@ -70,6 +77,39 @@ export type BoardHabit = {
   updatedAt?: Date | string | null;
   sphereIds: string[];
 };
+
+/** A habit as the board shows it: with the plan it had on the day. */
+export function toBoardHabit(habit: HabitRecord, day: Day): BoardHabit {
+  const h = habitPlanOn(habit, day);
+  return {
+    itemKind: "habit",
+    id: h.id,
+    title: h.title,
+    habitKind: h.kind,
+    dir: h.dir,
+    goal: h.goal,
+    unit: h.unit ?? "",
+    step: h.step ?? null,
+    weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
+    pastPlans: h.pastPlans ?? null,
+    dayPart: h.dayPart || "any",
+    color: h.color,
+    icon: h.icon ?? null,
+    order: h.order ?? null,
+    orderS: h.orderS ?? null,
+    orderP: h.orderP ?? null,
+    orderN: h.orderN ?? null,
+    nowDay: h.nowDay ?? null,
+    projectId: h.projectId ?? null,
+    archived: !!h.archived,
+    startDate: h.startDate ?? null,
+    endDate: h.endDate ?? null,
+    deletedAt: h.deletedAt ?? null,
+    createdAt: h.createdAt ?? new Date(0),
+    updatedAt: h.updatedAt ?? null,
+    sphereIds: h.sphereIds ?? [],
+  };
+}
 
 /** The habit itself, without what the board needs. */
 export const habitRecord = (h: BoardHabit): HabitRecord => ({ ...h, kind: h.habitKind });

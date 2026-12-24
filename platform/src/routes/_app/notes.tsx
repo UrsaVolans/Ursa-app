@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
-import { SecondarySky } from "~/components/shell/secondary-sky";
+import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
 import { DayLogSheet, type DayLogTarget } from "~/components/today/day-logs";
 import { Round } from "~/components/ui/button";
 import { collectionQuery, useCollection } from "~/data/use-data";
@@ -23,9 +23,9 @@ function Notes() {
   const now = today();
 
   return (
-    <section aria-label="Notes" data-notes="">
+    <section aria-label="Notes" data-sec-page="notes">
       <SecondarySky />
-      <div data-slot="notes-head">
+      <div data-slot="sec-head">
         <Round asChild aria-label="Back">
           <Link to="/menu">
             <Icon name="back" size={20} stroke={1.9} />
@@ -34,13 +34,7 @@ function Notes() {
         <h1>Notes</h1>
       </div>
       <div data-slot="sec-panel">
-        <div
-          data-slot="notes-list"
-          // A pull on a scrolled list scrolls it back instead of refreshing
-          onScroll={(e) =>
-            e.currentTarget.toggleAttribute("data-no-ptr", e.currentTarget.scrollTop > 0)
-          }
-        >
+        <SecondaryScroll>
           <CloudNotice colls={["dayLogs"]} />
           {isPending && (
             <p role="status" className="sr-only">
@@ -74,7 +68,7 @@ function Notes() {
               </section>
             );
           })}
-        </div>
+        </SecondaryScroll>
       </div>
       <DayLogSheet target={target} onOpenChange={(open) => !open && setTarget(null)} />
     </section>

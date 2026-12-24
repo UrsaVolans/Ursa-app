@@ -9,6 +9,7 @@ import { type Coll, type PlanItem, entriesFromTimeLog, okId } from "~/lib/snapsh
 import {
   HABIT_DIRS,
   HABIT_KINDS,
+  habitPlansOf,
   INT_MAX,
   OUTBOX_KINDS,
   PARTS,
@@ -327,12 +328,12 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       unit: str(record.unit) ?? "",
       step: num(record.step),
       weekdays: weekdaysOf(record.weekdays),
+      pastPlans: habitPlansOf(record.pastPlans),
       dayPart: oneOf<Part>(record.dayPart, PARTS, "any"),
       color,
       icon: str(record.icon),
       projectId: ref(record.projectId, have.projects),
       archived: bool(record.archived, false),
-      // "Include in balance" (#151): empty means default by habit type; do not invent a value
       inBalance: typeof record.inBalance === "boolean" ? record.inBalance : null,
       order: num(record.order),
       orderS: num(record.orderS),

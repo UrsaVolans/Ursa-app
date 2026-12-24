@@ -5,8 +5,10 @@
 
 import { cleanSegments, type TimeSegment } from "./parallel-time";
 import { isDay } from "./dates";
+import { convertHabits } from "./habit-convert";
 
-export const SCHEMA = 1;
+/** 2 since #657: habits without "Quit" and "Quantity", with earlier plans. */
+export const SCHEMA = 2;
 
 /** Minutes in a single time entry — bounded by PostgreSQL integer range. */
 const MINUTES_MAX = 2147483647;
@@ -87,7 +89,32 @@ export function readDump(
   const schemaVersion = (obj as { schemaVersion?: unknown }).schemaVersion;
   if (typeof schemaVersion === "number" && schemaVersion > SCHEMA)
     return { ok: false, error: "newer" };
-  return { ok: true, dump: obj as SnapshotFile };
+  const dump = obj as SnapshotFile;
+  const old = typeof schemaVersion !== "number" || schemaVersion < 2;
+  return { ok: true, dump: old ? upgrade(dump) : dump };
+}
+
+/** A file written before version 2 with its habits as they are kept now. */
+function upgrade(dump: SnapshotFile): SnapshotFile {
+  const rows = (coll: Coll): ProtoRec[] => {
+    const list = dump.data[coll];
+    return Array.isArray(list) ? list : [];
+  };
+  const fine = (coll: Coll) => rows(coll).filter((r) => r && typeof r === "object" && okId(r.id));
+  // Unreadable records stay in the lists: the upload counts them
+  const bad = (coll: Coll) => rows(coll).filter((r) => !r || typeof r !== "object" || !okId(r.id));
+  const stamps = [...fine("habits"), ...fine("habitMarks")].map((r) => String(r.updatedAt || ""));
+  const at = dump.exportedAt || stamps.sort().at(-1) || new Date().toISOString();
+  const done = convertHabits(fine("habits"), fine("habitMarks"), at);
+  return {
+    ...dump,
+    schemaVersion: SCHEMA,
+    data: {
+      ...dump.data,
+      habits: [...done.habits, ...bad("habits")],
+      habitMarks: [...done.habitMarks, ...bad("habitMarks")],
+    },
+  };
 }
 
 /** Map of record id → updatedAt string (matches prototype comparison). */

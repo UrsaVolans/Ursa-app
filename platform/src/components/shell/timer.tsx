@@ -12,7 +12,7 @@ import { setTaskSpent } from "~/data/today-data";
 import { dayTimeQuery } from "~/data/use-today-board";
 import { collectionQuery, useRecords } from "~/data/use-data";
 import { today } from "~/lib/dates";
-import { habitMarkId, markPatch } from "~/lib/habits";
+import { habitMarkId, habitPlanOn, markPatch } from "~/lib/habits";
 import { showToday } from "~/lib/show-today";
 import { spentAfter } from "~/lib/task-save";
 import {
@@ -153,7 +153,12 @@ function useRecorder() {
         if (!h) return { ok: false, min: 0 };
         const id = habitMarkId(s.id, s.day);
         const cur = list.find((m) => m.id === id && !m.deletedAt)?.value ?? 0;
-        marks.save({ id, habitId: s.id, day: s.day, ...markPatch(h, cur + min) });
+        marks.save({
+          id,
+          habitId: s.id,
+          day: s.day,
+          ...markPatch(habitPlanOn(h, s.day), cur + min),
+        });
       }
       if (!quiet) toast(s.kind === "task" ? "Time saved · Task still open" : "Time saved");
       return { ok: true, min };

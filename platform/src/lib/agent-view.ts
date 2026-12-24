@@ -5,7 +5,7 @@ import { type Day, today } from "./dates";
 import {
   habitDone,
   habitOnDay,
-  habitSlip,
+  habitPlanOn,
   habitValue,
   liveHabits,
   type HabitMarkRecord,
@@ -110,20 +110,21 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
   const marks: HabitMarkRecord[] = data.habitMarks;
   const habits = (liveHabits(data.habits) as HabitRow[])
     .filter((h) => habitOnDay(h, day, marks))
+    .map((h) => habitPlanOn(h, day))
     .map((h) => ({
       id: h.id,
       title: h.title,
       part: partName(h.dayPart),
-      // "Бросить" (Quit): never done, tracks slips instead.
-      ...(h.dir === "quit"
-        ? { quitting: true, slipped: habitSlip(marks, h.id, day) }
-        : { done: habitDone(h, day, marks) }),
+      // The goal is reached; a limit counts as kept when its day is over
+      done: habitDone(h, day, marks, nowDay),
       ...(h.kind === "yesno"
         ? {}
         : {
             value: habitValue(marks, h.id, day),
             goal: h.goal,
-            unit: h.kind === "time" ? "мин" : h.unit || undefined,
+            // The goal is the most for the day, not the least
+            atMost: h.dir === "quit" || undefined,
+            unit: h.kind === "time" ? "min" : h.unit || undefined,
           }),
       project: ix.projectTitle(h.projectId),
       spheres: ix.sphereTitles(h.sphereIds),

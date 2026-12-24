@@ -61,6 +61,16 @@ const FIXTURE: SnapshotFile = {
       // "Include in balance" (#151): explicitly disabled and empty (legacy habit)
       {
         id: "fx-habit-1",
+        pastPlans: [
+          {
+            until: "2026-12-01",
+            kind: "count",
+            dir: "build",
+            goal: 2,
+            unit: "cups",
+            weekdays: [0, 1],
+          },
+        ],
         title: "Выдуманные таблетки",
         kind: "yesno",
         color: "#4CC38A",
@@ -162,6 +172,9 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
         });
         // "Include in balance" (#151): disabled stays disabled, empty stays empty.
         expect(after.data.habits?.find((h) => h.id === "fx-habit-1")?.inBalance).toBe(false);
+        expect(after.data.habits?.find((h) => h.id === "fx-habit-1")?.pastPlans).toMatchObject([
+          { until: "2026-12-01", goal: 2, unit: "cups", weekdays: [0, 1] },
+        ]);
         expect(after.data.habits?.find((h) => h.id === "fx-habit-2")?.inBalance).toBeNull();
         expect(after.data.dayLogs?.find((l) => l.id === "fx-log-1")).toMatchObject({
           day: "2026-12-08",

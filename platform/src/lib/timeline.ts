@@ -2,7 +2,7 @@
 // open tasks and habits below it, under their parts of the day; "Any time" ends the thread.
 import { clockTime, dayOf, timeOf, type Day, today } from "./dates";
 import { dayLogsOf, type DayLog } from "./day-logs";
-import { habitDone, habitMarkId, habitSlip, type HabitMarkRecord } from "./habits";
+import { habitDone, habitMarkId, type HabitMarkRecord } from "./habits";
 import {
   byOrder,
   cardDone,
@@ -16,6 +16,7 @@ import {
   type BoardProject,
   type BoardTask,
   type PartKey,
+  habitRecord,
 } from "./today-board";
 
 export type TimelineRow =
@@ -96,11 +97,7 @@ export function buildTimeline(input: {
   }
   for (const h of input.habits) {
     const mark = habitMarks.get(habitMarkId(h.id, day));
-    // A limit is kept only when the day is over
-    const done =
-      h.dir === "quit"
-        ? day < todayDay && !habitSlip(habitMarks, h.id, day)
-        : habitDone({ id: h.id, kind: h.habitKind, dir: h.dir, goal: h.goal }, day, habitMarks);
+    const done = habitDone(habitRecord(h), day, habitMarks, todayDay);
     if (done && !kept?.has(h.id)) addDone(h, mark?.updatedAt ?? mark?.createdAt);
     else open.push(h);
   }

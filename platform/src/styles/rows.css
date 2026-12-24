@@ -346,10 +346,6 @@
   [data-slot="habit-box"][aria-pressed="true"] i {
     background: var(--hc);
   }
-  [data-slip] [data-slot="habit-box"] i {
-    border-color: var(--late);
-    background: var(--late);
-  }
   [data-slot="habit-ic"] {
     display: flex;
     flex: none;

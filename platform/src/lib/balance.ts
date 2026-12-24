@@ -4,13 +4,14 @@
 //
 // What counts (general rules):
 // - spheres belong to the task itself (task_spheres), not the project; a project task counts once;
-// - habits count only when inBalance !== false (#151); "quit" requires explicit inBalance: true;
+// - every habit counts; inBalance: false is kept from earlier versions and leaves a habit out (#657);
 // - count habits add 1 item per day when value > 0; timed habits also add minutes;
 // - tasks and habits without a sphere map to row `none` in shares;
 // - archived spheres keep a row in past periods and disappear in the current period.
 import { addDays, type Day, dayOf, diffDays, today, weekStart } from "./dates";
 import {
   habitOnDay,
+  habitPlanOn,
   habitSlip,
   habitValue,
   type HabitMarkRecord,
@@ -35,7 +36,7 @@ export type BalanceTask = {
   repeatDone?: readonly Day[] | null;
 };
 
-/** Habit; inBalance maps to "Учитывать в балансе" (#151), or defaults by habit direction when unset. */
+/** Habit; inBalance: false is kept from earlier versions. */
 export type BalanceHabit = HabitRecord & { inBalance?: boolean | null };
 
 export type BalanceSphere = {
@@ -88,18 +89,17 @@ export function taskDoneDays(t: BalanceTask): Day[] {
   return d ? [d] : [];
 }
 
-/** Whether a habit is included in sphere balance (#151): "quit" requires explicit enablement. */
+/** Every habit counts toward the balance, unless it was left out in an earlier version. */
 export function habitInBalance(h: BalanceHabit): boolean {
-  if (h.deletedAt) return false;
-  return h.dir === "quit" ? h.inBalance === true : h.inBalance !== false;
+  return !h.deletedAt && h.inBalance !== false;
 }
 
 type HabitDay = { minutes: number };
 
 /**
- * Habit contribution for a day: null means nothing. "Build" credits when value > 0
- * (timed habits also credit minutes). "Quit" (with inBalance: true) credits every past
- * scheduled day without a slip; no minutes are credited since quit habits do not track time.
+ * Habit contribution for a day: null means nothing. "At least" credits when value > 0
+ * (timed habits also credit minutes). "At most" credits every planned day within the limit;
+ * no minutes are credited, since the time was spent on what is being limited.
  */
 function habitDay(
   h: BalanceHabit,
@@ -108,11 +108,12 @@ function habitDay(
   nowDay: Day,
 ): HabitDay | null {
   if (!habitOnDay(h, day, marks)) return null;
-  if (h.dir === "quit")
+  const plan = habitPlanOn(h, day);
+  if (plan.dir === "quit")
     return day <= nowDay && !habitSlip(marks, h.id, day) ? { minutes: 0 } : null;
   const value = habitValue(marks, h.id, day);
   if (value <= 0) return null;
-  return { minutes: h.kind === "time" ? value : 0 };
+  return { minutes: plan.kind === "time" ? value : 0 };
 }
 
 const daysBetween = (from: Day, to: Day): Day[] =>
@@ -156,8 +157,9 @@ function units(from: Day, to: Day, data: BalanceData): Unit[] {
   for (const h of data.habits) {
     if (!habitInBalance(h)) continue;
     const own = marks.get(h.id) ?? [];
-    // "Build": days with marks only; "quit": every day in range (clean days without slip marks).
-    const days = h.dir === "quit" ? daysBetween(from, to) : own.map((m) => m.day).filter(inRange);
+    // "At least": days with marks only; "At most": every day in range (a day without a mark is kept)
+    const limit = h.dir === "quit" || h.pastPlans?.some((p) => p.dir === "quit");
+    const days = limit ? daysBetween(from, to) : own.map((m) => m.day).filter(inRange);
     for (const d of new Set(days)) {
       const got = habitDay(h, d, own, nowDay);
       if (got) out.push({ day: d, sphereIds: h.sphereIds ?? [], minutes: got.minutes, count: 1 });

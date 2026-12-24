@@ -104,6 +104,12 @@ export const dayDateLine = (day: Day): string => {
 export const dayShort = (day: Day): string =>
   `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]} ${dayMonth(day)}`;
 
+/** Title of a sheet about one day: "Tue 15 December". */
+export const dayFull = (day: Day): string => {
+  const { dom, month } = monthDom(day);
+  return `${WEEKDAYS_SHORT[(dayToDate(day).getUTCDay() + 6) % 7]} ${dom} ${MONTHS[month - 1]}`;
+};
+
 /** Today screen title: Today, Yesterday, Tomorrow, otherwise the weekday. */
 export const dayTitle = (day: Day, today: Day): string => {
   const n = diffDays(today, day);

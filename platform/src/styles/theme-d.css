@@ -189,7 +189,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   box-shadow: var(--sh);
 }
 
-/* Year strip (Diary, sphere screen), sphere and habit subtitles over the sky */
+/* Year strip (Diary, sphere screen) and sphere subtitles over the sky */
 [data-slot="sky"] [data-slot="yrs"] button {
   color: var(--frost-on-sky-ink2);
 }
@@ -199,7 +199,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 [data-slot="sky"] [data-slot="yrs"] .daybar {
   background: var(--frost-on-sky-ink);
 }
-[data-slot="sky"] :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
+[data-slot="sky"] :is([data-slot="sphinc"], [data-slot="pjsph"]) {
   color: var(--frost-on-sky-ink2);
 }
 /* Bottom spacing of sky header so panel starts cleanly below it */
@@ -304,7 +304,7 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   display: none;
 }
 /* Blocks inside the panel stand 12 px further in (text edge 20 px from the screen) */
-:is([data-slot="panel"], [data-panel]) > :not([data-slot="habit-list"]) {
+:is([data-slot="panel"], [data-panel]) > * {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
@@ -321,36 +321,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   border: 1px solid var(--frost-ctrl-edge);
   box-shadow: none;
 }
-/* All habits: small icon in a circle of the habit color with a glow */
-:is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
-  width: var(--chk);
-  height: var(--chk);
-  background: var(--hc);
-  color: var(--white);
-  box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--hc) 55%, transparent);
-}
-
-/* Habit list rows: borderless rows with hairline dividers aligned to text */
-:is([data-slot="panel"], [data-panel]) [data-habit-row] {
-  position: relative;
-  padding: var(--sp-5) var(--sp-6);
-  border-radius: var(--r-m);
-  border: 1px solid transparent !important; /* habit border color comes from style={…} */
-  background: transparent;
-  box-shadow: none;
-  --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
-}
-:is([data-slot="panel"], [data-panel]) [data-habit-row]:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: var(--row-text);
-  right: var(--sp-6);
-  bottom: 0;
-  height: 1px;
-  background: var(--frost-divider-grad);
-  pointer-events: none;
-}
-
 /* ── Tier 4: Quick-add rim and glint (the bar itself: shell.css) ────────── */
 [data-slot="quick-launch"]::before {
   content: "";

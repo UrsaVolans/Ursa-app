@@ -33,6 +33,7 @@ import { FALLBACK_COLOR } from "~/lib/spheres";
 import {
   dropPatch,
   isBoardHabit,
+  toBoardHabit,
   type BoardHabit,
   type BoardItem,
   type BoardProject,
@@ -137,33 +138,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
 
     const habits: BoardHabit[] = liveHabits(habitsQ.data ?? [])
       .filter((h) => habitOnDay(h, day, markRows))
-      .map((h) => ({
-        itemKind: "habit" as const,
-        id: h.id,
-        title: h.title,
-        habitKind: h.kind,
-        dir: h.dir,
-        goal: h.goal,
-        unit: h.unit ?? "",
-        step: h.step ?? null,
-        weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
-        dayPart: h.dayPart || "any",
-        color: h.color,
-        icon: h.icon ?? null,
-        order: h.order ?? null,
-        orderS: h.orderS ?? null,
-        orderP: h.orderP ?? null,
-        orderN: h.orderN ?? null,
-        nowDay: h.nowDay ?? null,
-        projectId: h.projectId ?? null,
-        archived: !!h.archived,
-        startDate: h.startDate ?? null,
-        endDate: h.endDate ?? null,
-        deletedAt: h.deletedAt ?? null,
-        createdAt: h.createdAt ?? new Date(0),
-        updatedAt: h.updatedAt ?? null,
-        sphereIds: h.sphereIds ?? [],
-      }));
+      .map((h) => toBoardHabit(h, day));
 
     const projects = new Map<string, BoardProject>(
       (projectsQ.data ?? []).map((p) => [
@@ -259,7 +234,6 @@ export function useTodayActions(day: Day) {
   const timeKey = dayTimeQuery(day).queryKey;
   const tasksKey = collectionQuery("tasks").queryKey;
   const habitsKey = collectionQuery("habits").queryKey;
-  const marksKey = collectionQuery("habitMarks").queryKey;
 
   const spentM = useMutation({
     mutationFn: (input: { taskId: string; minutes: number }) =>
@@ -404,28 +378,20 @@ export function useTodayActions(day: Day) {
       return false;
     }
     const id = habitMarkId(habitId, markDay);
-    const cur = (qc.getQueryData<Row<"habitMarks">[]>(marksKey) ?? []).find((m) => m.id === id);
     habitMarks.save({
       id,
       habitId,
       day: markDay,
       value: patch.value,
       slip: patch.slip,
-      ...(cur ? {} : {}),
     });
     return true;
   };
 
-  /** One tap on a yes/no habit. `markDay` is another day on the page of the habit (11.4). */
-  const tapHabit = (
-    habit: BoardHabit,
-    marks: ReadonlyMap<string, HabitMarkRecord>,
-    markDay: Day = day,
-  ) => {
-    const mark = marks.get(habitMarkId(habit.id, markDay));
-    if (habit.dir === "quit") {
-      setMark(habit.id, markDay, { value: mark?.slip ? 0 : 1, slip: !mark?.slip });
-    } else setMark(habit.id, markDay, { value: mark?.value ? 0 : habit.goal || 1, slip: false });
+  /** One tap on a yes/no habit. */
+  const tapHabit = (habit: BoardHabit, marks: ReadonlyMap<string, HabitMarkRecord>) => {
+    const mark = marks.get(habitMarkId(habit.id, day));
+    setMark(habit.id, day, { value: mark?.value ? 0 : habit.goal || 1, slip: false });
   };
 
   /** "−" and "+" of a counted habit: always one unit, another amount is entered by hand. */
