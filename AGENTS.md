@@ -22,7 +22,9 @@ Tasks live in **Issues** (status, priority, and owner involvement are expressed 
 | Task area | Authoritative doc | Scope |
 | --- | --- | --- |
 | Product behavior, modules, scope | [docs/product-spec.md](docs/product-spec.md) | What and why: principles, horizons, life modules, open questions |
-| Visual direction, screens, UX | [docs/design-spec.md](docs/design-spec.md) + [docs/design-system.md](docs/design-system.md) | Wave 1 themes, screen states, interactions, token/component contract; the frozen [Wave 1 approved reference](docs/design-system.md#wave-1-approved-reference) (two mockups from before the rollout) and [what changed after it](docs/design-system.md#wave-1-as-shipped) |
+| Appearance and layout of every screen | [docs/design-reference.md](docs/design-reference.md) | The approved design in both themes: geometry, colors, materials, motion. The target for all design work |
+| Behavior, flows, UX | [docs/design-spec.md](docs/design-spec.md) | Screen states, interactions, voice |
+| Tokens and components | [docs/design-system.md](docs/design-system.md) | How the design is built in code: token rules, scales, shared components, icons |
 | Architecture, DB, sync, MCP, bridge, backups | [docs/tech-spec.md](docs/tech-spec.md) | Stack, ADRs, schema invariants, data layer, snapshot/backups, MCP, vault bridge |
 | Local setup and deployment | [docs/guides/local-setup.md](docs/guides/local-setup.md) · [docs/guides/deploy.md](docs/guides/deploy.md) | Operational runbooks (macOS dev, Docker deploy, R2 backup CLI) |
 
@@ -31,8 +33,10 @@ If a specification and an issue disagree, ask in the issue; do not choose on you
 ### Documentation rules
 
 - **One owner per fact:** do not copy themes into `product-spec.md`, raw HEX tables into `design-spec.md`, or issue progress checklists into `docs/`. Live task status belongs only in GitHub Issues and Milestones.
-- **Overwrite in place:** specs describe the current state (and clearly marked *Planned* items). Replace superseded decisions in place instead of stacking historical caveats; move retired context to [docs/archive/retired-specs.md](docs/archive/retired-specs.md).
-- **Frozen reference:** the section "Wave 1 approved reference" in `docs/design-system.md` records two mockups approved before the rollout. Never update it with later decisions; they go to "Wave 1 as shipped". It is the one exception to "overwrite in place".
+- **Overwrite in place:** specs keep one version, the valid one (and clearly marked *Planned* items). Replace superseded decisions in place instead of stacking historical caveats; move retired context to [docs/archive/retired-specs.md](docs/archive/retired-specs.md).
+- **Design reference:** [docs/design-reference.md](docs/design-reference.md) holds the approved design of every screen and is the only target for design work. It wins over the application, the tokens and the other documents. It changes only by the owner's decision or to correct a misread mockup. A difference found in the application becomes an issue, never an edit of the reference.
+- **What a decision is:** the owner's own words with a date. A commit, a merge, a contributor's report or silence is not a decision. A value the mockups do not show is marked `(proposed)` and shown to the owner before it is built.
+- **No description of the shipped state:** documents say how the application must be; the code shows how it is. Do not keep "before / after" or "as shipped" lists.
 - **Skip the archive:** do not read `docs/archive/` unless a task explicitly asks for historical context.
 - **Self-contained:** write decisions directly using names and tokens; never cite local out-of-repo research folders or study numbers.
 - **Code is truth for inventories:** `src/db/schema.ts`, `src/db/oauth-schema.ts`, and `src/styles/tokens.css` are authoritative for column lists and exact token values.
@@ -172,7 +176,7 @@ Human collaborators with write access follow the same rules as agents: a branch 
 ## Design system
 
 - Sizes of text, spacing, corner radii, buttons, shadows and colors come **only from tokens** in [docs/design-system.md](docs/design-system.md): Tailwind classes (`text-body`, `p-sp-7`, `rounded-card`, `bg-card`, …) or `var(--…)`. Pixel numbers and `#RRGGBB` colors are allowed only in `platform/src/styles/tokens.css`. Exceptions are `0px`, `1px` and `2px` widths (borders and focus outlines) and data that is not styling. Square brackets may compose a value from tokens (`w-[min(var(--app-width),100%)]`) or hold a unitless number (`leading-[1.4]`). Arbitrary values (`p-[13px]`, `text-[#333]`) are errors, and an automated test catches them. The default Tailwind scales (`p-4`, `text-lg`) are disabled.
-- If you need a size or color that is not in the scale, do not invent one: ask in a comment, the owner decides, and it is added to the tokens.
+- If you need a size or color that is not in the scale, take it from [docs/design-reference.md](docs/design-reference.md) and add a token. If the reference does not have it either, do not invent one: ask in a comment, the owner decides, and it is added to the reference and to the tokens.
 - Build a new screen or element from what already exists (card, pill, round button, sheet, toast) instead of drawing it again. These live in `platform/src/components/ui/`; the list is in the "Components" section of the design-system document.
 - **UX before themes:** shared screen structure, flows, and controls must be recorded in `docs/design-spec.md`, tracked as GitHub Issues, and implemented **before** adding a new visual theme (Wave 2 themes must layer cleanly via `tokens.css` + artwork + skin CSS without reworking un-migrated screens). Verify empty states (`0m tracked`, 0 starred projects), mid-week real-data counts (e.g., 8 spheres on Tuesday), and open sheets (`New task`, `New habit`, `New note`, `Edit sphere`) at 390 px before merging visual work.
 
