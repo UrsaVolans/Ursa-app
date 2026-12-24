@@ -104,7 +104,7 @@ test("project screen: Projects highlighted in bar, Back returns to list", async 
   await page.goto(E2E_URL + "/projects/demo");
   await page.waitForLoadState("networkidle");
   expect(await current()).toBe(copy.nav.projects);
-  await page.getByRole("link", { name: copy.projects.back }).click();
+  await page.getByRole("button", { name: copy.projects.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/projects");
   await shown(copy.projects.title);
 }, 30_000);

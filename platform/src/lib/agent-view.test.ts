@@ -190,8 +190,22 @@ describe("what the agent sees", () => {
     const view = projectView(data, "сад")!;
     expect(view).toMatchObject({ title: "сад", openTasks: 1, minutesSpent: 45 });
     expect(view.milestones.map((m) => m.title)).toEqual(["посадить"]);
-    expect(view.notes).toEqual([{ date: "2026-12-09", text: "взошло", hasPhoto: true }]);
+    expect(view.notes).toMatchObject([{ date: "2026-12-09", text: "взошло", hasPhoto: true }]);
     expect(JSON.stringify(view)).not.toContain("SECRETPICTURE");
+    // The pinned note and the current stage are marked (#658).
+    const picked = projectView(
+      {
+        ...data,
+        projects: data.projects.map((p) => ({
+          ...p,
+          pinnedNoteId: data.notes.find((n) => n.text === "взошло")!.id,
+          currentStageId: data.milestones.find((m) => m.title === "посадить")!.id,
+        })),
+      },
+      "сад",
+    )!;
+    expect(picked.notes[0]!.pinned).toBe(true);
+    expect(picked.milestones[0]!.current).toBe(true);
     expect(projectView(data, "нет такого")).toBeNull();
   });
 

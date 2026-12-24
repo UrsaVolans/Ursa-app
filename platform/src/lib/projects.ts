@@ -446,19 +446,18 @@ export function removeFromYearPatch(
 }
 
 /**
- * Deadline caption on the project screen:
- * "N days left" / "Due today" / "Was due 3 Dec" (no late state or warning color).
- * Hidden for done, closed, and cancelled projects.
+ * Deadline on the head of the project screen: "12 d left · 31 Dec", "Due today", or
+ * "Was due 3 Dec" (overdue, quieter). Hidden for done, closed, and cancelled projects.
  */
 export function projectDeadlineText(
   p: { deadline: Day | null; status?: ProjectStatus | null },
   nowDay: Day = today(),
-): { text: string } | null {
+): { text: string; overdue: boolean } | null {
   if (!p.deadline || isEndedStatus(p.status)) return null;
   const n = diffDays(nowDay, p.deadline);
-  if (n === 0) return { text: "Due today" };
-  if (n > 0) return { text: `${n} ${n === 1 ? "day" : "days"} left` };
-  return { text: `Was due ${dayMonth(p.deadline)}` };
+  if (n === 0) return { text: "Due today", overdue: false };
+  if (n > 0) return { text: `${n} d left · ${dayMonth(p.deadline)}`, overdue: false };
+  return { text: `Was due ${dayMonth(p.deadline)}`, overdue: true };
 }
 
 /** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in prototype). */
@@ -533,12 +532,14 @@ export function toggleProjectStatus(
   return current === pressed ? "active" : pressed;
 }
 
-/** closedAt: set when project reaches a closed state (done, closed, cancelled), cleared
- * when reopened or frozen. Switching among closed states preserves the original timestamp. */
+/** closedAt: the day a project was ended or frozen, cleared when it is active again. Switching among
+ * ended states keeps the first day; a project frozen before the day was stored stays without one. */
 export function closedAtForStatus(
   status: ProjectStatus,
   previous?: { status?: ProjectStatus | null; closedAt?: Date | null },
 ): Date | null {
+  if (status === "frozen")
+    return previous?.status === "frozen" ? (previous.closedAt ?? null) : new Date();
   if (isEndedStatus(status)) {
     if (previous?.closedAt && isEndedStatus(previous.status)) {
       return previous.closedAt;
@@ -548,12 +549,19 @@ export function closedAtForStatus(
   return null;
 }
 
-/** Minutes across completed tasks only (for "Завершено · 15м" caption). */
-export function doneMinutes(
-  doneIds: readonly string[],
-  minutesByTask: ReadonlyMap<string, number>,
-): number {
-  let sum = 0;
-  for (const id of doneIds) sum += minutesByTask.get(id) ?? 0;
-  return sum;
+/**
+ * "Next step" and "Tasks" of the project screen: the open ones and those finished today, which stay
+ * in their places as on Today. Dated first, then the undated ones.
+ */
+export function projectTaskList<T extends ProjectTaskLike>(
+  project: { nextTaskId?: string | null },
+  tasks: readonly T[],
+  finishedToday: (task: T) => boolean,
+): { next: T | null; rows: T[] } {
+  const shown = tasks.filter((t) => t.status !== "done" || finishedToday(t));
+  const { next, dated, someday } = projectTaskBuckets(
+    project,
+    shown.map((t) => ({ ...t, status: t.status === "done" ? "open" : t.status, of: t })),
+  );
+  return { next: next?.of ?? null, rows: [...dated, ...someday].map((t) => t.of) };
 }

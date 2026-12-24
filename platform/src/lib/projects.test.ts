@@ -3,7 +3,6 @@ import {
   closedAtForStatus,
   continuedFrom,
   currentYear,
-  doneMinutes,
   formatDeadlineChip,
   isEndedStatus,
   lighten,
@@ -20,7 +19,7 @@ import {
   projectScreenYear,
   projectSignal,
   projectStageCount,
-  projectStats,
+  projectTaskList,
   projectTaskBuckets,
   projectWaits,
   projectYear,
@@ -171,21 +170,11 @@ describe("projects: deadline and list", () => {
   });
 
   test("deadline text on project screen", () => {
-    expect(projectDeadlineText({ deadline: "2026-07-10", status: "active" }, "2026-07-05")).toEqual(
-      {
-        text: "5 days left",
-      },
-    );
-    expect(projectDeadlineText({ deadline: "2026-07-05", status: "active" }, "2026-07-05")).toEqual(
-      {
-        text: "Due today",
-      },
-    );
-    expect(projectDeadlineText({ deadline: "2026-07-01", status: "active" }, "2026-07-05")).toEqual(
-      {
-        text: "Was due 1 Jul",
-      },
-    );
+    const text = (deadline: string) =>
+      projectDeadlineText({ deadline, status: "active" }, "2026-07-05");
+    expect(text("2026-07-10")).toEqual({ text: "5 d left · 10 Jul", overdue: false });
+    expect(text("2026-07-05")).toEqual({ text: "Due today", overdue: false });
+    expect(text("2026-07-01")).toEqual({ text: "Was due 1 Jul", overdue: true });
     expect(
       projectDeadlineText({ deadline: "2026-07-10", status: "done" }, "2026-07-05"),
     ).toBeNull();
@@ -193,18 +182,6 @@ describe("projects: deadline and list", () => {
       projectDeadlineText({ deadline: "2026-07-10", status: "cancelled" }, "2026-07-05"),
     ).toBeNull();
     expect(projectDeadlineText({ deadline: null, status: "active" }, "2026-07-05")).toBeNull();
-  });
-
-  test("English day labels in deadline text", () => {
-    expect(
-      projectDeadlineText({ deadline: "2026-07-06", status: "active" }, "2026-07-05")!.text,
-    ).toBe("1 day left");
-    expect(
-      projectDeadlineText({ deadline: "2026-07-07", status: "active" }, "2026-07-05")!.text,
-    ).toBe("2 days left");
-    expect(
-      projectDeadlineText({ deadline: "2026-07-26", status: "active" }, "2026-07-05")!.text,
-    ).toBe("21 days left");
   });
 
   test("status: tapping active status reverts to open", () => {
@@ -228,7 +205,10 @@ describe("projects: deadline and list", () => {
     expect(closedAtForStatus("closed", { status: "done", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("cancelled", { status: "closed", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("active", { status: "closed", closedAt: kept })).toBeNull();
-    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).toBeNull();
+    // Frozen has a day of its own; one frozen before the day was stored does not get a made-up one
+    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).not.toEqual(kept);
+    expect(closedAtForStatus("frozen", { status: "frozen", closedAt: kept })).toEqual(kept);
+    expect(closedAtForStatus("frozen", { status: "frozen", closedAt: null })).toBeNull();
     expect(toggleProjectStatus("active", "closed")).toBe("closed");
     expect(toggleProjectStatus("closed", "closed")).toBe("active");
   });
@@ -304,19 +284,27 @@ describe("projects: deadline and list", () => {
     expect(b.done.map((t) => t.id)).toEqual(["done"]);
   });
 
-  test("project counters and completed minutes", () => {
+  test("tasks of the screen: done today stay in place, older ones leave", () => {
+    const task = (id: string, o: Partial<{ status: string; date: string | null }> = {}) => ({
+      id,
+      status: "open",
+      date: null as string | null,
+      order: null,
+      createdAt: new Date("2026-07-01T10:00:00Z"),
+      ...o,
+    });
     const tasks = [
-      { id: "a", projectId: "p1", status: "open", deletedAt: null },
-      { id: "b", projectId: "p1", status: "done", deletedAt: null },
-      { id: "c", projectId: "p2", status: "done", deletedAt: null },
+      task("undated"),
+      task("later", { date: "2026-07-09" }),
+      task("done-today", { date: "2026-07-05", status: "done" }),
+      task("done-before", { status: "done" }),
+      task("next", { status: "done" }),
     ];
-    const mins = new Map([
-      ["a", 30],
-      ["b", 15],
-      ["c", 100],
-    ]);
-    expect(projectStats("p1", tasks, mins)).toEqual({ min: 45, done: 1 });
-    expect(doneMinutes(["b"], mins)).toBe(15);
+    const list = projectTaskList({ nextTaskId: "next" }, tasks, (t) =>
+      ["done-today", "next"].includes(t.id),
+    );
+    expect(list.next).toBe(tasks[4]!);
+    expect(list.rows.map((t) => t.id)).toEqual(["done-today", "later", "undated"]);
   });
 
   test("liveProjects filters deleted and sorts", () => {
@@ -337,6 +325,8 @@ describe("projects: deadline and list", () => {
         deadline: null,
         status: "active",
         nextTaskId: null,
+        currentStageId: null,
+        pinnedNoteId: null,
         links: [],
         obsidianNote: "",
         starred: false,
@@ -359,6 +349,8 @@ describe("projects: deadline and list", () => {
         deadline: null,
         status: "active",
         nextTaskId: null,
+        currentStageId: null,
+        pinnedNoteId: null,
         links: [],
         obsidianNote: "",
         starred: false,
@@ -381,6 +373,8 @@ describe("projects: deadline and list", () => {
         deadline: null,
         status: "active",
         nextTaskId: null,
+        currentStageId: null,
+        pinnedNoteId: null,
         links: [],
         obsidianNote: "",
         starred: false,

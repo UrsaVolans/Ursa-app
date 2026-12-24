@@ -227,12 +227,22 @@ export function projectView(data: AgentData, id: string) {
     milestones: data.milestones
       .filter((m) => !m.deletedAt && m.projectId === p.id)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((m) => ({ title: m.title, achieved: m.achieved ?? undefined })),
+      .map((m) => ({
+        title: m.title,
+        achieved: m.achieved ?? undefined,
+        current: (m.id === p.currentStageId && !m.achieved) || undefined,
+      })),
+    // The pinned note is always included, even when it is older than the latest ones.
     notes: data.notes
       .filter((n) => !n.deletedAt && n.projectId === p.id)
       .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, PROJECT_LIST_LIMIT)
-      .map((n) => ({ date: n.date, text: n.text, hasPhoto: !!n.photoId || undefined })),
+      .filter((n, i) => i < PROJECT_LIST_LIMIT || n.id === p.pinnedNoteId)
+      .map((n) => ({
+        date: n.date,
+        text: n.text,
+        hasPhoto: !!n.photoId || undefined,
+        pinned: n.id === p.pinnedNoteId || undefined,
+      })),
     habits: liveHabits(data.habits)
       .filter((h) => h.projectId === p.id && !h.archived)
       .map((h) => h.title),

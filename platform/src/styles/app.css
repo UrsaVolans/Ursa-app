@@ -19,7 +19,7 @@
 @import "./habit-page.css";
 @import "./projects.css";
 @import "./sphere-screen.css";
-@import "./project-notes.css";
+@import "./project-screen.css";
 @import "./diary.css";
 @import "./settings.css";
 @import "./sheets.css";
@@ -32,7 +32,6 @@
 @import "./projects-list.css";
 @import "./projects-dash.css";
 @import "./day-summary.css";
-@import "./projects-skin.css";
 @import "./spheres-skin.css";
 
 @theme {
@@ -116,7 +115,6 @@
   --spacing-toast-px: var(--toast-px);
   --spacing-toast-py: var(--toast-py);
   --spacing-ms-more: var(--ms-more);
-  --spacing-mscard-w: var(--mscard-w);
   --spacing-mspop-offset-x: var(--mspop-offset-x);
   --spacing-mspop-offset-y: var(--mspop-offset-y);
   --spacing-add-dot: var(--add-dot);

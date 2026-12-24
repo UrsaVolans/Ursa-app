@@ -164,3 +164,26 @@ export const listProjectTimeMinutes = createServerFn({ method: "GET" })
     }
     return [...byTask.entries()].map(([taskId, minutes]) => ({ taskId, minutes }));
   });
+
+/** Minutes of the tasks of one project by day, for its history (#658). */
+export const listProjectDayMinutes = createServerFn({ method: "GET" })
+  .middleware([shortErrors])
+  .validator(z.object({ projectId: recordId }).strict())
+  .handler(async ({ data }): Promise<{ taskId: string; day: string; minutes: number }[]> => {
+    const rows = await appDb()
+      .select({
+        taskId: timeEntries.taskId,
+        day: timeEntries.day,
+        minutes: timeEntries.minutes,
+      })
+      .from(timeEntries)
+      .innerJoin(tasks, eq(tasks.id, timeEntries.taskId))
+      .where(
+        and(
+          eq(tasks.projectId, data.projectId),
+          isNull(timeEntries.deletedAt),
+          isNull(tasks.deletedAt),
+        ),
+      );
+    return rows.filter((r) => r.minutes > 0);
+  });

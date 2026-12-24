@@ -124,6 +124,10 @@ export const UI_ICONS = {
   repeat: '<path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/>',
   linkObsidian:
     '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M8 4.5V20M11 9h5M11 13h5"/>',
+  // A link of a project
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  // The focus star of a project
+  spark: '<path d="M12 3Q12.7 11.3 21 12Q12.7 12.7 12 21Q11.3 12.7 3 12Q11.3 11.3 12 3Z"/>',
   linkWeb:
     '<circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4M12 3.5c2.2 2.3 3.3 5.1 3.3 8.5S14.2 18.2 12 20.5C9.8 18.2 8.7 15.4 8.7 12S9.8 5.8 12 3.5z"/>',
   modeParts: '<path d="M3 17h18M6 14a6 6 0 0 1 12 0M12 3v2M4 6l1 1M20 6l-1 1"/>',

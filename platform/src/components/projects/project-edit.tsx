@@ -1,6 +1,6 @@
 // Project settings sheet (#projEd) — prototype openProjEd / paintPe.
 // Milestones are edited in their dedicated MilestoneSheet on ProjectScreen (study 155 B / #611).
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
 import type { PickIconName } from "~/components/icons/paths";
@@ -130,9 +130,14 @@ function ProjectEditForm({
   const visionId = useId();
   const noteId = useId();
 
-  const nameRef = (el: HTMLInputElement | null) => {
-    if (el && !editing) window.setTimeout(() => el.focus(), 350);
-  };
+  // Once, when the form opens: a ref callback would run on every render and take the focus back
+  const nameRef = useRef<HTMLInputElement>(null);
+  const isNew = !editing;
+  useEffect(() => {
+    if (!isNew) return;
+    const t = window.setTimeout(() => nameRef.current?.focus(), 350);
+    return () => window.clearTimeout(t);
+  }, [isNew]);
 
   const yearOptions = useMemo(() => {
     const set = new Set([cy - 2, cy - 1, cy, cy + 1, cy + 2, year]);

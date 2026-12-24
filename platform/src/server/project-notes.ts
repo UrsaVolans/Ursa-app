@@ -157,3 +157,35 @@ export async function deleteProjectNote(
     return { ok: true, record: saved! };
   });
 }
+
+/** Undo of a deletion: the note returns with the photos that were deleted together with it. */
+export async function restoreProjectNote(
+  id: string,
+  knownUpdatedAt: Date | null,
+  now = new Date(),
+): Promise<ProjectNoteDeleteResult> {
+  return appDb().transaction(async (tx) => {
+    const [current] = await tx
+      .select()
+      .from(projectNotes)
+      .where(eq(projectNotes.id, id))
+      .for("update");
+    if (!current) return { ok: false, code: "not_found" };
+    if (isNewer(current.updatedAt, knownUpdatedAt)) {
+      return { ok: false, code: "conflict", record: current };
+    }
+    const [saved] = await tx
+      .update(projectNotes)
+      .set({ deletedAt: null, updatedAt: now })
+      .where(eq(projectNotes.id, id))
+      .returning();
+    const allPhotoIds = notePhotoIds(current);
+    if (allPhotoIds.length) {
+      await tx
+        .update(photos)
+        .set({ deletedAt: null, updatedAt: now })
+        .where(inArray(photos.id, allPhotoIds));
+    }
+    return { ok: true, record: saved! };
+  });
+}

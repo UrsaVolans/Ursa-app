@@ -28,9 +28,10 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/day-summary.css`, `projects-list.css`, `projects-dash.css`, `spheres-skin.css` | Contents of the main screens: the day summary, the list and the summary of Projects, the list and the summary of Spheres |
 | `src/styles/rows.css`, `timeline.css` | Rows of tasks and habits with the parts of the day; the Timeline mode |
 | `src/styles/sheets.css`, `timer.css` | Contents of the task sheet, the repeat settings, Inbox and Quick add; the floating timer panel and the list of timers |
-| `src/styles/secondary.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page) |
+| `src/styles/secondary.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page, project screen) |
 | `src/styles/habits.css`, `habit-page.css` | All habits, the habit form and the sheet of a day; the habit page |
-| `src/styles/motion.css`, `sky-art.css`, `projects-skin.css` | Shared micro-interactions, the picture behind the screens, themes of the project screen |
+| `src/styles/motion.css`, `sky-art.css` | Shared micro-interactions, the picture behind the screens |
+| `src/styles/project-screen.css` | The project screen with its three tabs and the sheet of a project note |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
@@ -53,7 +54,7 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 | `text-title` | `--fs-title` | 24 | screen title (Spheres, Menu) |
 | `text-sheet` | `--fs-sheet` | 22 | title of a sheet and of a question |
 | `text-form` | `--fs-form` | 19 | title in the header of a form |
-| `text-h2` | `--fs-h2` | 18 | years, project screen title |
+| `text-h2` | `--fs-h2` | 18 | years |
 | `text-h3` | `--fs-h3` | 16 | project card titles, section card titles |
 | `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
 | `text-act` | `--fs-act` | 15 | `Cancel` and `Save` of a form, rows of the small menu |
@@ -157,8 +158,9 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--cal-*` | cell 46, day circle 36 px | month calendar (`src/styles/calendar.css`) |
 | — | `--notes-*`, `--note-*` | time column 48, note field at least 119 px | Notes (`secondary.css`); note editor (`sheets.css`) |
 | — | `--sphere-chip-dot` | 10 px | sphere chip dot |
-| — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
-| `size-ms-more`, `w-mscard-w` | `--ms-more`, `--mscard-w` | 30, 240 px | milestone row actions and cards |
+| — | `--pj-*` | cover 132, row of a link 67 px | project screen (`src/styles/project-screen.css`) |
+| — | `--pcover-h` | 120 px | cover in the project settings |
+| `size-ms-more` | `--ms-more` | 30 px | milestone row actions |
 
 ## Active Themes — Wave 1
 

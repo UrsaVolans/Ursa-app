@@ -72,7 +72,7 @@ export type BalanceShare = {
 // ---------- What counts and on which day ----------
 
 /** Day a completed task counts toward: task date, or completion day for dateless tasks. */
-export function taskDoneDay(t: BalanceTask): Day | null {
+export function taskDoneDay(t: Omit<BalanceTask, "sphereIds">): Day | null {
   if (t.deletedAt || t.status !== "done") return null;
   if (t.date) return t.date;
   return t.doneAt ? dayOf(t.doneAt) : null;
@@ -82,7 +82,7 @@ export function taskDoneDay(t: BalanceTask): Day | null {
  * All days a task counts toward (#337): repeating tasks credit each done occurrence on its day
  * regardless of series status; regular tasks credit a single day per taskDoneDay.
  */
-export function taskDoneDays(t: BalanceTask): Day[] {
+export function taskDoneDays(t: Omit<BalanceTask, "sphereIds">): Day[] {
   if (t.deletedAt) return [];
   if (t.repeat && t.date) return [...new Set(t.repeatDone ?? [])];
   const d = taskDoneDay(t);

@@ -54,7 +54,7 @@
    - **Inbox:** quick triage sheet for tasks without a project that have no date or no sphere. Undated tasks of a project wait in the project.
    - **Timer** on tasks with a floating panel (elapsed time, pause/resume, stop, quick-complete).
 2. **Projects** — goal execution across years:
-   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
+   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a **History** by day of notes with photos, reached stages and finished work, with one note pinned to the project.
    - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
 3. **Spheres** — life balance and long-term perspective:
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.

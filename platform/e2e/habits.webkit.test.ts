@@ -5,7 +5,6 @@ import { today } from "../src/lib/dates";
 import { copy } from "./support/copy";
 import { newHabit, saveHabit, showToday, signIn } from "./support/session";
 
-const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PILLS = "Dummy pills e2e";
 const ZEN = "Dummy zen e2e";
 const STEPS = "Dummy steps e2e";
@@ -195,19 +194,26 @@ test("count: − and + by one, the dot of today follows, the goal takes the habi
   expect(await dot.getAttribute("data-dot")).toBe("part");
 }, 60_000);
 
-test("a habit made in a project belongs to it", async () => {
-  await page.goto(BASE + "/projects");
+test("a habit of a project stands on its screen and opens the habit page", async () => {
+  const title = "Fictitious project habit";
+  const form = await newHabit(page);
+  await nameField(form).fill(title);
+  await form.locator('[data-slot="hf-project"]').click();
+  await form.getByRole("button", { name: copy.seed.projects.garden, exact: true }).click();
+  await saveHabit(form);
   await page.waitForLoadState("networkidle");
-  await page.locator("[data-project-card]").first().click();
-  const section = page.locator('[data-slot="pjsec"][data-sec="habits"]');
-  await section.waitFor();
-  const project = (await page.locator('[data-slot="pjmeta"] h2').textContent()) ?? "";
-  await section.getByRole("button", { name: copy.projects.screen.newHabitButton }).first().click();
-  const form = page.locator('[data-slot="habit-form"]');
-  await form.waitFor();
-  expect(await form.locator('[data-slot="hf-project"]').textContent()).toContain(project);
-  await form.getByRole("button", { name: copy.common.cancel, exact: true }).click();
-  await form.waitFor({ state: "detached" });
+
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.projects })
+    .click();
+  await page
+    .locator("[data-project-card]")
+    .filter({ hasText: copy.seed.projects.garden })
+    .first()
+    .click();
+  await page.locator('[data-slot="pj-habit-open"]').filter({ hasText: title }).click();
+  await page.waitForURL(/\/habits\//);
 }, 45_000);
 
 test("no page errors", () => {

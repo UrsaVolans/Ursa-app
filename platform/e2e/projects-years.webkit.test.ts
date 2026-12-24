@@ -94,10 +94,19 @@ test("New project: stages typed under + Add stages become the Path", async () =>
   const { page } = app;
   await goProjects();
   await page.getByRole("button", { name: copy.projects.addButton }).click();
-  await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(CREATED);
+  const name = page.getByPlaceholder(copy.projects.sheet.titlePlaceholder);
+  // The form gives the name the focus once, shortly after it opens
+  await page.waitForFunction(
+    (label) => document.activeElement?.getAttribute("placeholder") === label,
+    copy.projects.sheet.titlePlaceholder,
+  );
+  await name.fill(CREATED);
   await page.getByRole("button", { name: copy.projects.sheet.addStages }).click();
   const stage = page.getByRole("textbox", { name: copy.projects.sheet.stageName });
-  await stage.fill("Dummy frame");
+  // Typed at the speed of a person: the focus stays in the field of the stage
+  await stage.pressSequentially("Dummy frame", { delay: 80 });
+  expect(await stage.inputValue()).toBe("Dummy frame");
+  expect(await name.inputValue()).toBe(CREATED);
   await stage.press("Enter");
   await stage.fill("Dummy glass"); // Not added explicitly: saved all the same
   await page.getByRole("button", { name: copy.common.save, exact: true }).click();

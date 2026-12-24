@@ -59,14 +59,14 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | Table | Role |
 | --- | --- |
 | `spheres` | Life spheres (title, description, vision, color, icon, order, archived) |
-| `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link; many-to-many ordered sphere links |
+| `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link, the current stage and the pinned note (`current_stage_id`, `pinned_note_id`: one of each or none; a deleted record or a finished stage does not count); many-to-many ordered sphere links |
 | `milestones` | Independent project checkpoints (`reached` date or null); not linked to tasks |
 | `tasks`, `task_spheres` | Flat tasks with day part, status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
 | `time_entries` | One row per task per day (minutes); written by the Hours and Minutes fields of the task sheet and by the live floating timer, which also records its running stretches (`segments`) so parallel tasks count once in the day total |
 | `habits`, `habit_spheres` | Habits (`yesno` / `count` / `time`; `dir` `build` is "At least", `quit` is "At most" and exists for `count` and `time` only; goal, free unit, weekdays, `past_plans`, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
 | `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag (the limit of the day was exceeded) |
 | `photos` | Compressed image payloads referenced by ID from notes and `diary` |
-| `project_notes` | Project note feed entries with date, text, and optional `photo_id` |
+| `project_notes` | Project note feed entries with date, text, and up to six photos (`photo_ids`; `photo_id` holds the first). Undo of a deletion restores the note with its photos |
 | `day_logs` | Timestamped short Today notes (`day`, `time`, `text`); separate from `diary` |
 | `diary` | One row per day (`id = day`); holds **Photo of the day** (`photo_id`), Today **Day state** (`mood_label`, `energy` 1–10), legacy `mood` (1–5), `fav`, and legacy standalone diary text |
 | `sphere_ratings` | Optional `0–10` personal feeling rating per sphere per day (`id = <sphere>_<day>`, #155) |
@@ -86,7 +86,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 - **Habit plans (`src/lib/habits.ts`):** kind, direction, goal, unit and weekdays of a habit are its plan of today. When they change, the plan used until then goes to `past_plans` with the last day it was used (`until`), so past days keep what they had. Everything that reads a day of a habit goes through `habitPlanOn(habit, day)`.
 - **Habit limits (`At most`):** `slip` is set when `value` exceeds `goal`. A past planned day without a record is kept; today stays open until the day ends.
 - **Habit balance rule:** every habit counts toward the balance of its spheres unless `in_balance = false`. The form has no switch for it; the value `false` only remains on habits that were kept out earlier.
-- **Project links (`src/lib/links.ts`):** `http(s)` titles derive locally from the domain without network calls (e.g. `github.com` → `GitHub`); `obsidian://` links display the note name without `.md`.
+- **Links (`src/lib/links.ts`):** names derive locally without network calls. A project link given no name takes its host, an `obsidian://` link the note name without `.md`. A link written inside a text shows a short name (e.g. `github.com` → `GitHub`, an `obsidian://` link the note name).
 - **Day notes vs. diary:** `day_logs` never enter `diary`. Photo of the day attaches via `diary.photo_id` without exposing standalone Diary in navigation.
 
 ## 4. Data Layer and Client Sync

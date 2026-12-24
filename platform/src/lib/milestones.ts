@@ -24,14 +24,34 @@ export function nextMilestoneOrder(rows: Milestone[], projectId: string): number
   );
 }
 
-export function milestoneProgress(rows: Milestone[]): { achieved: number; total: number } {
-  return {
-    achieved: rows.filter((milestone) => !!milestone.achieved).length,
-    total: rows.length,
-  };
+export type StageState = "reached" | "current" | "ahead";
+export type PathStage = { id: string; title: string; achieved: string | null; state: StageState };
+
+/** Most stages whose names still stand under their marks; with more only the marks stay. */
+export const PATH_NAMES_MAX = 5;
+
+/** Path of the stages (#658). A finished stage is reached even if it is still chosen as current. */
+export function stagePath(
+  project: { id: string; currentStageId?: string | null },
+  rows: Milestone[],
+): PathStage[] {
+  return sortMilestones(rows, project.id).map((m) => ({
+    id: m.id,
+    title: m.title,
+    achieved: m.achieved,
+    state: m.achieved ? "reached" : m.id === project.currentStageId ? "current" : "ahead",
+  }));
 }
 
-/** Card stays clamped inside bar bounds even at first and last ticks. */
-export function milestoneCardLeft(center: number, cardWidth: number, barWidth: number): number {
-  return Math.max(0, Math.min(center - cardWidth / 2, Math.max(0, barWidth - cardWidth)));
+/** Caption under a path of marks only: "Sleeves · 3 of 8" for the tapped or the current stage. */
+export function stageCaption(
+  path: readonly PathStage[],
+  tappedId?: string | null,
+): { name: string; rest: string } {
+  const tapped = path.findIndex((s) => s.id === tappedId);
+  const index = tapped >= 0 ? tapped : path.findIndex((s) => s.state === "current");
+  const stage = path[index];
+  return stage
+    ? { name: stage.title, rest: `${index + 1} of ${path.length}` }
+    : { name: "No current stage", rest: "" };
 }

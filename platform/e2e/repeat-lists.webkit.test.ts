@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
-import { dayLabelShort, fmtMin } from "../src/lib/format";
+import { fmtMin } from "../src/lib/format";
 import { copy } from "./support/copy";
 import {
   closeInbox,
@@ -43,7 +43,7 @@ async function goHome() {
 async function goProject() {
   await page.goto(BASE + PROJECT);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 2, name: copy.seed.projects.garden }).waitFor();
+  await page.getByRole("heading", { level: 1, name: copy.seed.projects.garden }).waitFor();
 }
 
 beforeAll(async () => {
@@ -195,9 +195,8 @@ test("project: check marks today's occurrence, sheet writes time to today", asyn
   await newDaily(IN_PROJECT, true);
   await goProject();
   const card = cards(IN_PROJECT);
-  expect(await card.locator('[data-slot="ib-date"]').textContent()).toBe(dayLabelShort(T));
   await tick(card);
-  // Did not move to Completed.
+  // Done today, it stays in its place
   expect(await card.count()).toBe(1);
 
   await openCard(IN_PROJECT);

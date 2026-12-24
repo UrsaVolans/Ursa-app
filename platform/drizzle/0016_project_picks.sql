@@ -1,0 +1,4 @@
+ALTER TABLE "ursa"."projects" ADD COLUMN "current_stage_id" text;--> statement-breakpoint
+ALTER TABLE "ursa"."projects" ADD COLUMN "pinned_note_id" text;--> statement-breakpoint
+ALTER TABLE "ursa"."projects" ADD CONSTRAINT "projects_current_stage_id_milestones_id_fk" FOREIGN KEY ("current_stage_id") REFERENCES "ursa"."milestones"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ursa"."projects" ADD CONSTRAINT "projects_pinned_note_id_project_notes_id_fk" FOREIGN KEY ("pinned_note_id") REFERENCES "ursa"."project_notes"("id") ON DELETE set null ON UPDATE no action;
