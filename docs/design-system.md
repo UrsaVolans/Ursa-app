@@ -38,7 +38,7 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/components/ui/` | Base components, see [Components](#components) |
 | `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and sheet (`quick-add-sheet`), pull-down, floating timer panel (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), app column (`data-slot="app"`, `"top"`) |
 | `src/components/feedback/` | "Idea or bug" feedback sheet (opened from Menu) |
-| `src/components/icons/` | Icons: UI icons, Lucide sphere/project icons, glowing sphere orb, "Pick an icon" sheet |
+| `src/components/icons/` | Icons: UI icons, Lucide sphere/project icons, the ten pictograms of the spheres |
 | `/design` | Showcase page displaying tokens, components, and icons (after sign-in) |
 
 Tailwind's style reset (preflight) is **not enabled** so existing heading and paragraph margins remain predictable.
@@ -139,7 +139,6 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `h-form-head-h`, `px-save-px` | `--form-head-h`, `--save-px`, `--edge-mask` | 52, 18 px | header of a sheet; the text fades under it over 14 px |
 | `w-menu-w`, `min-h-menu-row-h`, `px-menu-row-px`, `size-menu-ic` | `--menu-*` | 254, 49, 19, 19 px | small menu |
 | `size-add-dot` | `--add-dot` | 19 px | dashed "Add …" circle |
-| `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | halo 22 / 14 / 10 px | glowing sphere/habit orb; color comes from data via `--glow-c` |
 | — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
 | — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
 | — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip |
@@ -193,7 +192,7 @@ Exact values are defined once in `platform/src/styles/tokens.css` (and checked b
 - **Text & strokes:** `--ink`, `--ink2`, `--ink3`, `--ink4`, `--line`, `--sel-ink`, `--sel-ink-muted`.
 - **Surfaces & elevation:** `--bg`, `--card`, `--edge`, `--note`, `--soft`, `--chip`, `--gray-soft`, `--field-*`, `--sel`, `--sel-strong`, `--seg-*`, `--chip-on-*`, `--card-*`, `--dark-card`, `--sheet-task-*`, plus shadow tokens (`--sh`, `--sh-lift`, `--pop-sh`, `--drag-sh`).
 - **Semantic accents & statuses:** `--accent` (links, headings, actions), `--goal` (progress, chosen chip, switch, running timer), `--warn`, `--danger`, `--danger-soft`, `--danger-edge`, `--late`, `--st-done*`, `--st-frozen*`, `--st-cancelled*`, `--st-closed*`.
-- **Data colors (`--sphere-1` … `--sphere-10`):** synced with `platform/src/lib/spheres.ts`. A sphere, project, or habit's own color is **data** from the database, not styling, so it may be passed via `style={{ color: sphere.color }}` or `--glow-c`.
+- **Data colors (`--sphere-1` … `--sphere-10`):** synced with `platform/src/lib/spheres.ts`. A sphere, project, or habit's own color is **data** from the database, not styling, so it may be passed via `style={{ color: sphere.color }}` or a custom property such as `--c`.
 
 ### Component surface rules
 
@@ -233,14 +232,12 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 
 ## Icons
 
-UI icons live in `platform/src/components/icons/paths.ts`; expanded Lucide sphere/project icons live in `platform/src/components/icons/lucide.ts` (appended to `ICON_GROUPS`). Spheres and projects share the same icon picker.
+UI icons live in `platform/src/components/icons/paths.ts`; expanded Lucide sphere/project icons live in `platform/src/components/icons/lucide.ts` (appended to `ICON_GROUPS`). Spheres, projects and habits choose from the same card of icons (`ui/look-card.tsx`). The sphere form adds a group of ten pictograms (`SPHERE_PICTOGRAMS`); the icon of a sphere is always drawn through `sphereIcon` (`components/icons/sphere-icon.ts`), which maps older keys to them.
 
 | Component | Usage |
 | --- | --- |
 | `Icon` | `<Icon name="plus" size={18} stroke={2} />`; default 20 px, stroke 1.8 (`UI_ICONS`) |
 | `PickIcon` | sphere/project/module icon by data key (fallback: star; default 22 px) |
-| `Glow` | glowing circle in a sphere or habit's color with a white icon (`size`: `l`, `m`, `s`) |
-| `IconPick` | "Pick an icon" sheet (`ICON_GROUPS`) |
 
 ### shadcn/ui integration
 
