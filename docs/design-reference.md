@@ -61,6 +61,10 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A task of a project has `Remove date` in its menu instead of `Move to Inbox`: it stays in the project |
 | 24 Dec | A new task from a project opens the task sheet with the project and its spheres chosen and without a date |
 | 24 Dec | With several timers a small arrow stands beside the time on the panel; a tap on the title opens their list |
+| 24 Dec | The look of the calendar, notes, the note editor and the sheet of the photo of the day in both themes |
+| 24 Dec | In its sheet the photo of the day takes up to 45 % of the screen height |
+| 24 Dec | The `Day notes` block with `+ Note` always closes the list on Today, also without notes |
+| 24 Dec | The note editor has `Cancel` on the left, as the task sheet |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
@@ -410,7 +414,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Note | time 13 in a column 46 wide, gap 10; text 15/22 at x 76; 11 above and below, 1 px rule between notes |
 | No notes | `No notes for today yet.` 14/20 in caption color; another day `No notes for this day.` (proposed) |
 
-- Newest first, each note in full with its line breaks. The block is always there, also on an empty day (proposed).
+- Newest first, each note in full with its line breaks. The block is always there, also on an empty day (owner, 24 Dec).
 - Filter `Notes` leaves only this block; `Tasks` and `Habits` hide it.
 
 **States of a row** (from the layout; colors of a done row from the theme)
@@ -1108,7 +1112,7 @@ A panel over the list with the running timer, on every screen with the bottom ba
 
 ### Calendar
 
-The whole-screen month calendar, opened from the date on Today. Tapping a day shows that day on Today. The layout is approved; the theme mockups do not draw this screen, so its look is (proposed).
+The whole-screen month calendar, opened from the date on Today. Tapping a day shows that day on Today. The layout is approved; the theme mockups do not draw this screen, so its look was drawn anew and accepted (owner, 24 Dec).
 
 **Structure, top to bottom:** title, `Today` and `Close` · weekday initials · panel with the months one under another. The header and the initials stay in place, only the months scroll. There is no bottom bar.
 
@@ -1117,7 +1121,7 @@ The whole-screen month calendar, opened from the date on Today. Tapping a day sh
 | Title `Calendar` | x 20, 21/24, in a row 44 tall at y 6 |
 | `Today`, `Close` | 14/20, touch area 44 tall, 16 between the words, the last one ends at x 370 |
 | Weekday initials | y 54, 12/17.5, Monday first, above the columns |
-| Panel | top 82 (proposed), down to the edge of the screen; months start 20 below its top |
+| Panel | top 82 (owner, 24 Dec), down to the edge of the screen; months start 20 below its top |
 | Month | name 19/21 at x 20, 8 to the first week, 22 after the last one |
 | Columns | seven equal, from x 14 to x 376, pitch 52; week pitch 52 |
 | Day | circle 36, number 15/22; touch area the whole cell, 50 × 46 |
@@ -1149,7 +1153,7 @@ The whole-screen month calendar, opened from the date on Today. Tapping a day sh
 - Opens with the month of the selected day at the top.
 - The months run from the first month with a record to 12 months ahead of today (proposed).
 
-**Look** (proposed). The background and the panel are those of secondary screens in [Materials](#materials): F sky with the window light and mist glass, A night paper without engraving. `Today` is in the accent color, `Close` and the initials in secondary text. The months fade at the edges of the panel: 14 at the top, 18 at the bottom.
+**Look** (owner, 24 Dec). The background and the panel are those of secondary screens in [Materials](#materials): F sky with the window light and mist glass, A night paper without engraving. `Today` is in the accent color, `Close` and the initials in secondary text. The months fade at the edges of the panel: 14 at the top, 18 at the bottom.
 
 **Motion.** Today moves to the right and the calendar comes in from the left, 320 ms, `cubic-bezier(.22, 1, .36, 1)`; closing runs back (proposed). A pressed day shrinks to .93 in 120 ms. With Reduce Motion the screens change at once.
 
@@ -1159,7 +1163,7 @@ The whole-screen month calendar, opened from the date on Today. Tapping a day sh
 
 All day notes in one list, opened from Menu. Reading and editing only: a new note comes from `+` or from Today.
 
-**Structure, top to bottom:** Back and title in one line · panel with the days · bottom bar with `Menu` active (proposed). Newest first, both the days and the notes of a day.
+**Structure, top to bottom:** Back and title in one line · panel with the days · bottom bar with `Menu` active (owner, 24 Dec). Newest first, both the days and the notes of a day.
 
 | Element | Geometry |
 | --- | --- |
@@ -1179,7 +1183,7 @@ All day notes in one list, opened from Menu. Reading and editing only: a new not
 | No notes at all | `No notes yet` 16 and below it `Save one with +, or on Today.` 13 in the middle of the panel (proposed) |
 
 - A note is shown in full with its line breaks. A tap opens the [note editor](#note-editor); after it the list stays at the same place.
-- Names of days are in the accent color, dates and times in secondary text, notes in main text. Background, panel and fades are those of the [calendar](#calendar) (proposed).
+- Names of days are in the accent color, dates and times in secondary text, notes in main text. Background, panel and fades are those of the [calendar](#calendar) (owner, 24 Dec).
 - On narrow phones only the text column gets narrower.
 
 ### Note editor
@@ -1190,7 +1194,7 @@ A sheet for one note of a day: time and text, nothing else. Opened by a tap on a
 
 | Element | Geometry |
 | --- | --- |
-| Header | as in the [task sheet](#task-sheet): `Cancel` 15 on the left, `Save` 40 tall on the right, rule below (proposed); time 15 with an arrow 14 in the middle, 44 tall |
+| Header | as in the [task sheet](#task-sheet): `Cancel` 15 on the left, `Save` 40 tall on the right, rule below (owner, 24 Dec); time 15 with an arrow 14 in the middle, 44 tall |
 | Row `Note time` | 58 tall, opens under the header: label 14, field 76 × 44 on the right, text 16 |
 | Text | field 350 wide, at least 119 tall, 14 below the header; 16/23, padding 12 × 13; grows by lines |
 | `Delete note` | 14, attention color, row 44 tall under a rule, 14 below the field |
@@ -1215,8 +1219,8 @@ A sheet with the one photo of the selected day, opened from the photo or `+ Phot
 
 | Element | Geometry |
 | --- | --- |
-| Title, close button | 22 in a row 44 tall; 32 × 32 (proposed; the layout has the word `Done`) |
-| Photo | whole, in its own proportions, in the middle; at most 350 wide and 45 % of the screen tall (proposed; drawn at most 24 %); 10 below the title row, 12 above the buttons; r F 14 · A 10 |
+| Title, close button | 22 in a row 44 tall; 32 × 32 (owner, 24 Dec) |
+| Photo | whole, in its own proportions, in the middle; at most 350 wide and 45 % of the screen tall (owner, 24 Dec; drawn at most 24 %); 10 below the title row, 12 above the buttons; r F 14 · A 10 |
 | `Replace photo`, `Remove` | two secondary buttons, 171 × 44, gap 8, text 14; the first with a camera icon 18, the second in the attention color |
 | Without a photo | text 14/20, then one button `Choose photo` with the camera icon, 350 × 44, 14 below |
 
