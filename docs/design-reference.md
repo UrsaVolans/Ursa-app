@@ -117,7 +117,7 @@ The panel (the sheet with the list) starts at a **different height on each scree
 
 ## Other screens and sheets
 
-The main screens, the project screen, the common controls, the history, links, notes, stages, status and settings of a project, a new project, the boards and shelves of the years, the task sheet, Inbox, Quick add, the floating timer, the calendar, notes, the photo of the day, all habits, the habit form and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
+The main screens, the sphere screen with its activity, the menu and the form of a sphere, the first run, the project screen, the common controls, the history, links, notes, stages, status and settings of a project, a new project, the boards and shelves of the years, the task sheet, Inbox, Quick add, the floating timer, the calendar, notes, the photo of the day, all habits, the habit form and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
 
 **How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they take the place of the radii and typefaces in the tables that follow.
 
@@ -133,14 +133,6 @@ The main screens, the project screen, the common controls, the history, links, n
 | Large numbers | Manrope, lining figures | Baskerville, lining figures |
 | Divider between rows | 1 px, fades at both ends | 1 px, full width |
 | List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
-
-**Spheres**
-
-| Element | Geometry |
-| --- | --- |
-| Row menu | sheet; title 20; rows 48 tall, text 16 |
-| First run | title 25, text 14/20; chips 42 tall, r 14, icon 17, text 15, gap 8; own-sphere field 44 tall; footer 79 tall with a 44 px button |
-| Sphere screen | header 50; icon seal 42 × 46; title 27, context 13; vision 17/23; tabs 46 tall, text 14; years 44 tall; focus cover 304 × 125, r 13, gap 10; habit row 49 tall |
 
 **Menu, settings**
 
@@ -673,6 +665,7 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Context | 13/17.5, 3 below, one line with an ellipsis, secondary text | same |
 | `···` | 34 × 38, 18, x 336, caption color | same |
 | Rule between rows | from x 68 to the right edge, fades at both ends | full width |
+| `+ New sphere` | row 44 tall under the last sphere, 14, accent color, 1 px rule above | same |
 
 **Labels**
 
@@ -729,7 +722,7 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Sphere rated 0 | a ring, clearly different from a sphere that is not rated |
 | Month | letters give way to dates in the days of the selected sphere (proposed look: the same marks in rows of seven) |
 | Current period | `›` cannot be used |
-| No spheres at all | the first-run screen, see [Other screens and sheets](#other-screens-and-sheets) |
+| No spheres at all | [First run](#first-run) |
 
 **Taps and gestures**
 
@@ -737,8 +730,9 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | --- | --- |
 | Handle: pull or tap | the summary opens and closes |
 | `‹`, `›` | the previous or next period; a tap on the range switches week and month |
-| Row | the sphere screen |
-| `···` | the menu of the sphere |
+| Row | the [sphere screen](#sphere-screen) |
+| `···` | the [menu of the sphere](#menu-of-a-sphere) |
+| `+ New sphere` | the [sphere form](#sphere-form) |
 | Star or its name | selects the sphere |
 | Question | unfolds the scale |
 | Number | saves at once; the same number again clears the rating |
@@ -750,6 +744,211 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Hairline | 260 ms |
 | Stars | glide to a new place when the period changes, 320 ms, the easing of the panel (proposed) |
 | Reduce Motion | the panel, hairline and stars change at once |
+
+### Menu of a sphere
+
+A floating card at the bottom, opened by `···` of a row in the list. The screen behind it is darkened. It is not the [small menu](#bottom-sheet-and-controls).
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Card | 366 × 246, x 12, 14 above the screen edge, over the bottom bar; r 20; padding 12 / 14 / 10 | same |
+| Fill, frame | opaque `#324a6d`, 1 px `rgba(240,249,255,.30)` | opaque `#18293b`, 1 px `#f0d6a255` |
+| Shadow | `0 18 42 rgba(0,0,0,.48)` | same |
+| Backdrop | `rgba(6,14,26,.54)` | same |
+| Head | 41 tall: name of the sphere 16/21.6 w500, `✕` 28 × 28 at x 331; rule 1 px `rgba(230,242,255,.14)`, 4 below it to the first row | name Georgia 16 w400 |
+| Row | 42 tall, gap 2, text 15, padding 6, no icons | same |
+| `Remove sphere` | attention color (proposed; drawn as `#f4a498` in both) | same |
+
+| Row | Result |
+| --- | --- |
+| `Edit sphere` | the [sphere form](#sphere-form) |
+| `Move up`, `Move down` | the row changes its place at once and the card closes; the first sphere cannot move up, the last one cannot move down |
+| `Remove sphere` | the sphere leaves the list at once, without a question; its tasks, projects and habits stay without it |
+
+- Toast after a removal: `Home removed (tasks & projects kept)` with `Undo`; then `Restored`. `Undo` returns the sphere to its place and to everything it was linked to.
+- On the [sphere screen](#sphere-screen) the same card has two rows, `Edit sphere` and `Remove sphere` (proposed). After a removal the list opens.
+- Closes with a row, `✕`, a tap on the backdrop or a pull down. **Motion.** As the bottom sheet, see [Motion](#motion).
+
+### Sphere screen
+
+One sphere: what belongs to it, how it should feel, its projects, habits and activity. Contents and labels come from the layout. No theme mockup draws this screen, so its look is taken from the [project screen](#project-screen) and the list of [Spheres](#spheres) (proposed).
+
+**Structure, top to bottom:** Back and `···` · icon, name, personal context · vision · tabs · the content of the tab · bottom bar with `Spheres` active. There are no arrows to the neighboring spheres; the tabs start on `Projects`.
+
+**Head**
+
+| Element | Geometry |
+| --- | --- |
+| Header | as on the [project screen](#project-screen): 62 tall, `‹ Spheres` 14 at x 14, `···` in a 44 × 44 area at x 332; no star |
+| Panel padding | 18 / 20 / 40 |
+| Icon | 46 × 46, glyph 24; F the circle with a halo, A the seal of the list with r 11.5 and 3 at the lower right corner |
+| Name | x 80, y 80; 27/30, F Manrope w300 ls −0.4 · A Georgia w400; two lines, then an ellipsis (proposed) |
+| Context | 13/17.5, 4 below the name, secondary text; the same words as in the list. Without it the name stands in the middle of the icon |
+| Vision | 14 below; F Manrope 16/23, A Georgia italic 17/23; main text, two lines, then an ellipsis |
+| Tabs | 16 below, full width; the control of the project screen: `Projects`, `Habits`, `Activity` |
+
+**Projects**
+
+| Element | Geometry |
+| --- | --- |
+| Line of the years | 44 tall, 8 below the tabs; `In focus` as a section label on the left, on the right the years in the form of [Projects](#projects): F words 15, gap 16, chosen with a line, A control 32 tall |
+| Projects in focus | the gallery and cards of [Projects](#projects), 328 wide, gap 10; sideways one card at a time |
+| Other projects | label with their number 12 on the right, 18 above, 6 below; row 61 tall under a rule: tile 40, name 15/19, second line 12.5/17, star 18 in a 44 × 44 area |
+| `+ New project` | row 44 tall under a rule, 14, accent color |
+
+- The years are those that have projects of this sphere, and always this year; next year appears with its first project (proposed). The year changes the projects only.
+- Second line of a row as on the card in [Projects](#projects); in a coming year `Continued from 2026` or `New for 2027`; a frozen or ended project shows its status, `Frozen · 2 Nov`, `Completed · 3 Oct`, stands after the active ones at 72 % and has no star (proposed).
+- Star: in or out of focus of this year, with `Undo`; the project moves between the two groups.
+
+**Habits**
+
+| Element | Geometry |
+| --- | --- |
+| Line of the week | 44 tall: `This week` as a section label, `14–20 Dec` 12 in caption color on the right |
+| Row | 50 tall, 1 px rule between rows; mark in a column 24 wide, gap 12, name 15/20 in one line, value 13, seven dots 7 with a gap 5 |
+| Mark | yes/no: the check 21 of Today; count and time: the icon 22 in the habit color, with the value `4/10` or `4/10 min` before the dots |
+| `+ New habit` | row 44 tall under a rule, 14, accent color |
+
+Only active habits, in the order of [All habits](#all-habits). The week is always the current one.
+
+**Activity.** See [Activity of a sphere](#activity-of-a-sphere).
+
+**States**
+
+| State | Look |
+| --- | --- |
+| No vision | `+ Add vision` 15/23, caption color |
+| No projects at all | no line of the years; 48 below it `No projects yet` 16/21, `Start one here, or choose this sphere in the settings of a project.` 14/20, secondary button `+ New project` 44 tall, 18 below (proposed) |
+| Nothing in focus this year | `Choose a project from this year to keep it here.` 14/20 under the line of the years; the label below reads `All projects` |
+| No projects in the chosen year | `No projects in 2025.` 14/20 (proposed) |
+| No habits | the same form: `No habits yet`, `Habits of this sphere appear here with their week.`, `+ New habit` (proposed) |
+
+**Taps**
+
+| Tap | Result |
+| --- | --- |
+| Back | the list of spheres, at the same place |
+| Vision, `+ Add vision` | the [sphere form](#sphere-form) with the cursor in `Vision` |
+| Card, row of a project | the [project screen](#project-screen); Back returns here |
+| Mark of a habit | today: a yes/no habit changes at once, another one opens the day sheet of the [habit page](#habit-page) |
+| Name of a habit | the habit page |
+| `+ New project` | the sheet [New project](#new-project) with this sphere and the chosen year |
+| `+ New habit` | the [habit form](#habit-form) with this sphere |
+| `···` | the [menu of the sphere](#menu-of-a-sphere) |
+
+Each tab keeps its scroll position. **Motion.** Opens like every secondary screen; the thumb of the tabs follows [Motion](#motion), the content changes at once. Materials: column of secondary screens in [Materials](#materials).
+
+### Activity of a sphere
+
+The third tab of the [sphere screen](#sphere-screen): on how many days the sphere was alive. The owner decided that it is shown as circles; no mockup exists, so every value here is proposed.
+
+A day is active when a task of the sphere was completed, a habit of the sphere was marked, or at least 15 minutes were logged in it. This is the count of [Spheres](#spheres). The circle does not show how much was done. The feeling from 0 to 10 stays in the Stars summary and is not repeated here.
+
+**Geometry**
+
+| Element | Geometry |
+| --- | --- |
+| Line of the period | 44 tall, 8 below the tabs; on the left `Week`, `Month`, `Year` in the form of the years; on the right two arrows 44 × 44 at x 294 and x 338, chevron 20 |
+| Name of the period | 13/17.5 w600, accent color, 2 below |
+| Number | 2 below it, 36 tall: F Manrope 32 w300, A Baskerville 33; then `of 6 days` 15 in secondary text |
+| Week | 14 below: initials 11/15, circles 38 in seven equal columns, 8 between them; number of the day 13 |
+| Month | the calendar of the [habit page](#habit-page): initials, circles 30, week pitch 46, number 12 |
+| Year | twelve small months, four in a row, 77 wide, gap 14 across and 16 down; name 12/16 on the left, number of active days on the right; 5 below it seven columns of circles 8.9 with a gap 2.5, Monday first |
+| `Habit check-ins` | section label, 18 above, 6 below; row 41 tall with a rule: name 15, `5 days` 13 in secondary text on the right |
+
+**Look of a day**
+
+| State | Week and month | Year |
+| --- | --- | --- |
+| Active | full circle in the color of the sphere, number w600 F `#223854` · A `#162235` | full circle |
+| Not active | neutral circle of the habit page, F `rgba(232,246,255,.18)` · A `#24384c` | same |
+| Today | ring 2 px, 2 outside: F `#f7fbff` · A `#f2cd8c` | ring 1 px, 1 outside |
+| Future | 1 px line, F `rgba(232,246,255,.30)` · A `#e6cb9948`, number in caption color | line .75 px |
+
+**Labels**
+
+| Place | Text |
+| --- | --- |
+| Period | `14–20 December`, `December 2026`, `2026` |
+| Number | `5 of 6 days`, `12 of 19 days`, `166 of 353 days` |
+| Nothing in the period | `No days logged` 16 in place of the number |
+| Under the map of a sphere that has no activity yet | `A day counts when you finish a task, mark a habit or log 15 minutes in this sphere.` 14/20, secondary text |
+| Habits | `5 days`, `1 day`, `0 days`: on how many days of the period the habit was kept |
+
+- The second number is the days that have passed. Today joins both numbers only when it is active, as on the habit page.
+- The tab opens on the current week and remembers `Week`, `Month` or `Year` on this device.
+- `›` cannot be used in the current period; `‹` stops at the period of the first active day.
+- A tap on a past day or today opens that day on Today; in the year a tap on a month opens this month. A future day does nothing.
+- A sphere without habits has no `Habit check-ins`.
+- **Motion.** The map of another period appears as another month on the habit page: 220 ms with a 12 px shift from the side of the arrow. `Week`, `Month` and `Year` change at once. With Reduce Motion everything changes at once.
+- On phones up to 345 px wide the week circles are 34; the circles of the year become smaller with the width, 6.4 at 320.
+
+### Sphere form
+
+A sheet for a new sphere and for an existing one, opened by `+ New sphere`, by `Edit sphere` and by a tap on the vision.
+
+**Structure, top to bottom:** handle · `Cancel`, title, `Save` · `Card preview` · icon and name · `Personal context` · `Vision (optional)` · `Remove sphere`.
+
+| Element | Geometry |
+| --- | --- |
+| Header | as in the [task sheet](#task-sheet), without `···` |
+| `Card preview` | card of the theme 66 tall, padding 14, with the icon, name and context of the list; it follows every change |
+| Icon button | 52 × 52, 14 below the preview; F the circle with a halo, A the seal; glyph 27 |
+| Name | field 288 × 52, text 16, 10 to the right of the icon |
+| Icon and color | the card of the [habit form](#habit-form), 10 below the name: twelve icons, `All icons ›`, ten colors (proposed; the layout has six icons and eight colors). The ten pictograms of the spheres come first |
+| `Personal context` | field 44 tall, up to 120 characters; hint 12/17 in caption color, 6 below |
+| `Vision (optional)` | field at least 92 tall, 16/23 |
+| `Remove sphere` | 44 tall under a rule, 14, attention color; only for an existing sphere |
+| Label of a field | 13/17.5 w500, 14 above, 6 below |
+
+| Place | Text |
+| --- | --- |
+| Title | `New sphere`, `Edit sphere` |
+| Empty preview | `Untitled sphere`, `Shown with name alone` |
+| Placeholders | `Sphere name`, `e.g. Repairs · Everyday routines`, `How you want this part of life to feel` |
+| Hint, with a context | `Your personal line always wins — project changes never overwrite it.` |
+| Hint, without it | `Empty — card automatically shows active projects (Kitchen shelves · Reading corner).`; a new sphere: `Optional. Leave empty to show active projects automatically when added.` |
+| Toasts | `Sphere added`, `Sphere saved` |
+
+- The card of icons is open for a new sphere and closed for an existing one; a tap on the icon opens and closes it.
+- A new sphere gets the first color that no other sphere has. The name has up to 60 characters.
+- `Save` cannot be used while the name is empty; `Cancel` drops the changes. A new sphere takes the last place in the list.
+- `Remove sphere` works as in the [menu](#menu-of-a-sphere).
+- The sheet grows with the icon card up to 30 from the top of the screen, then its content scrolls under the header.
+
+### First run
+
+The Spheres screen while there are no spheres: choosing the first ones. Nothing is chosen in advance.
+
+**Structure, top to bottom:** title of [Spheres](#spheres), without period and hairline · panel at its usual place, y 98, without a handle: heading, explanation, areas, own area, a line about the choice · footer · bottom bar. The landscape and the chart behind it are those of Spheres (proposed).
+
+| Element | Geometry |
+| --- | --- |
+| Heading | y 124, 25/30, F w300 · A Georgia |
+| Explanation | 14/20, secondary text, 6 below |
+| Area | chip 42 tall, 18 below, r F 14 · A 10, padding 12 / 14; icon 17 in the color of the sphere, gap 8, text 15; 8 between chips, they wrap |
+| Chosen area | fill of a chosen segment, ring 1 px of the progress color, text `#ffffff` |
+| Own area | 16 below: field 44 tall, text 16, and a secondary button `Add` 64 × 44, gap 8 |
+| Line about the choice | 13/19, secondary text, 12 below |
+| Footer | 78 tall above the bottom bar under a rule; `Skip for now` 14 on the left, primary button 44 tall on the right |
+
+| Place | Text |
+| --- | --- |
+| Heading | `Where to start` |
+| Explanation | `Pick only the areas that fit your life right now, or type your own. Nothing is preselected.` |
+| Areas | `Health`, `Home`, `Family & friends`, `Partner`, `Career`, `Finance`, `Creativity & rest`, `Personal growth` |
+| Own area | `Add your own (e.g. Pets, Garden)` |
+| Line about the choice | `Tap any areas above or add your own.`; `1 sphere selected — you can add more or rename anytime.`, `3 spheres selected — …` |
+| Button | `Choose at least one`, cannot be used; `Start with 3` |
+
+- An own area joins the chips as chosen; the same name is not added twice.
+- `Start with 3` creates the spheres in the order of the chips and the list appears.
+- The areas use the pictograms of the spheres: pulse, house, two figures, two rings, briefcase, coins, spark, sprout.
+- Content that does not fit scrolls between the edge of the panel and the footer.
+
+**After `Skip for now`, or when the last sphere is removed:** in the middle of the panel the icon 72, `No spheres yet` 22/28, `You can start using Today and Inbox right away, and add spheres whenever you like.` 14/20 and a primary button `Choose spheres` 44 tall, which returns to the choice (position and button proposed).
+
+**Pictograms of the spheres.** Ten drawings on a field of 24, line 1.75 with round ends, no fill: Health, a pulse; Growth, a sprout; Home, a house; Work, a briefcase; Family, a tall and a small figure; Friends, two linked rings; Creativity, a spark of four rays; Rest, a crescent; Finance, coins; Travel, a paper plane. The list of Spheres is drawn with them in both themes. A sphere that has the usual icon of the same meaning gets the new drawing (proposed).
 
 ### Project screen
 

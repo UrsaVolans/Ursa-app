@@ -46,6 +46,8 @@
 
 Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing preselected, an inline `Add your own…` input, and `Skip for now`.
 
+Look, labels and the screen after skipping: [First run](design-reference.md#first-run).
+
 ## 3. Today
 
 ### 3.1 Parts of the day and view modes
@@ -149,11 +151,11 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 
 ## 5. Spheres
 
-- **List:** top meta line (`N active spheres` · `Personal context`), then rows with sphere icon, sphere title, personal context (`spheres.includes`, or up to two active projects when empty, or omitted when neither exists), and a quiet `···` row menu (`Edit sphere`, `Move up`, `Move down`, `Open sphere`, `Remove sphere` with a confirmation) — no separate Edit mode and no accidental long-press drag while scrolling. No period counts, percentage progress rings, overall balance score, or priority filters.
+- **List:** top meta line (`N active spheres` · `Personal context`), then rows with sphere icon, sphere title, personal context (`spheres.includes`, or up to two active projects when empty, or omitted when neither exists), and a quiet `···` row menu (`Edit sphere`, `Move up`, `Move down`, `Remove sphere` with `Undo` instead of a confirmation), and `+ New sphere` under the last row — no separate Edit mode and no accidental long-press drag while scrolling. No period counts, percentage progress rings, overall balance score, or priority filters.
   - **Celestial Atlas:** icon sits in an engraved relief seal (sphere-color rim), names use the serif display font, and full-width hairlines divide rows.
   - **Frosted Light:** icon has no box; it glows inside a soft mist halo of the sphere color, and dividers fade at the ends.
-- **Sphere screen:** colored halo, glowing icon, title, `‹ ›` arrows to neighboring spheres, "what it includes", vision, and three tabs beneath vision: **Projects** (default, by year with year strip and `+ Add project`), **Habits** (active habits linked to the sphere, independent of the year selector, with direct edit menu and `+ Add habit`), and **Activity** (`Week / Month / Year` chart with circular heat map).
-- **Active day of a sphere:** a completed task or marked habit in the sphere plus at least 15 minutes invested.
+- **Sphere screen:** icon, name, personal context, vision, and three tabs beneath the vision: **Projects** (default; by year, the ones in focus as cards and the rest as rows, with `+ New project`), **Habits** (active habits of the sphere with their current week, independent of the year, with `+ New habit`), and **Activity** (`Week / Month / Year` as maps of circles, one circle per day, with the days each habit was kept). A new project or habit starts with this sphere chosen. No arrows to neighboring spheres. Layout: [design-reference.md](design-reference.md#sphere-screen).
+- **Active day of a sphere:** a completed task in the sphere, a marked habit of the sphere, or at least 15 minutes invested in it.
 
 ### 5.1 Balance of spheres
 
