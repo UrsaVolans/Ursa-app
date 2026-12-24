@@ -9,6 +9,7 @@ import {
   type PickIconName,
   PROJECT_ICONS,
   SPHERE_ICONS,
+  SPHERE_PICTOGRAMS,
   UI_ICONS,
   type UiIconName,
 } from "./paths";
@@ -61,6 +62,8 @@ export function Icon({ name, ...props }: SvgProps & { name: UiIconName }) {
 export function pickIconInner(name: string | null | undefined): string {
   if (name && Object.hasOwn(SPHERE_ICONS, name))
     return SPHERE_ICONS[name as keyof typeof SPHERE_ICONS];
+  if (name && Object.hasOwn(SPHERE_PICTOGRAMS, name))
+    return SPHERE_PICTOGRAMS[name as keyof typeof SPHERE_PICTOGRAMS];
   if (name && Object.hasOwn(PROJECT_ICONS, name))
     return PROJECT_ICONS[name as keyof typeof PROJECT_ICONS];
   if (name && Object.hasOwn(LUCIDE_ICONS, name))

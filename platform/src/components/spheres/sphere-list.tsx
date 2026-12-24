@@ -2,6 +2,7 @@
 // "···" menu with the order, editing and removal. Look: styles/spheres-skin.css.
 import type { CSSProperties } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
+import { sphereIcon } from "~/components/icons/sphere-icon";
 import { confirmRemoveSphere } from "~/components/spheres/remove-sphere";
 import { AddButton } from "~/components/ui/add-button";
 import { Button } from "~/components/ui/button";
@@ -81,7 +82,7 @@ export function SphereList({
           >
             <button type="button" data-slot="sphere-open" onClick={() => onOpen(sp.id)}>
               <span data-slot="sphere-icon">
-                <PickIcon name={sp.icon} size={20} stroke={1.75} />
+                <PickIcon name={sphereIcon(sp.icon)} size={20} stroke={1.75} />
               </span>
               <span data-slot="sphere-mid">
                 <b>{sp.title || "Untitled"}</b>

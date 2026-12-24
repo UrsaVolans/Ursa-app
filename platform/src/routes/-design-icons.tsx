@@ -8,6 +8,7 @@ import {
   type PickIconName,
   PROJECT_ICONS,
   SPHERE_ICONS,
+  SPHERE_PICTOGRAMS,
   UI_ICONS,
   type UiIconName,
 } from "~/components/icons/paths";
@@ -15,6 +16,7 @@ import { Pill } from "~/components/ui/button";
 
 const UI = Object.keys(UI_ICONS) as UiIconName[];
 const SPHERE = Object.keys(SPHERE_ICONS) as PickIconName[];
+const PICTOGRAMS = Object.keys(SPHERE_PICTOGRAMS) as PickIconName[];
 const PROJECT = Object.keys(PROJECT_ICONS) as PickIconName[];
 const LUCIDE = Object.keys(LUCIDE_ICONS) as PickIconName[];
 // Take sphere colors from tokens: real records store #RRGGBB per sphere
@@ -44,6 +46,15 @@ export function IconsDemo() {
         {UI.map((k) => (
           <Cell key={k} name={k}>
             <Icon name={k} size={22} />
+          </Cell>
+        ))}
+      </Grid>
+
+      <p className="m-0 text-small text-ink2">Sphere pictograms</p>
+      <Grid>
+        {PICTOGRAMS.map((k) => (
+          <Cell key={k} name={k}>
+            <PickIcon name={k} stroke={1.75} />
           </Cell>
         ))}
       </Grid>
