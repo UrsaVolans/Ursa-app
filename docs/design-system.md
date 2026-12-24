@@ -1,8 +1,8 @@
 # Ursa Design System
 
 > **About this document**
-> Engineering appendix to [design-spec.md](design-spec.md): token rules, typography/spacing scales, active Wave 1 theme architecture, screen geometry, shared UI components, and icons.
-> **Single source of truth for exact values:** `platform/src/styles/tokens.css` (do not duplicate raw HEX palettes here). **Single source of truth for layout, motion, the build-up of surfaces and color roles:** [Screen geometry](#screen-geometry--wave-1). Retired Themes A–C and Night Glass notes live in [archive/retired-specs.md](archive/retired-specs.md).
+> Engineering appendix to [design-spec.md](design-spec.md): token rules, typography/spacing scales, active Wave 1 theme architecture, shared UI components, and icons.
+> **Single source of truth for exact values:** `platform/src/styles/tokens.css` (do not duplicate raw HEX palettes here; the frozen reference keeps its own). The document describes the current application; the only exception is the frozen [Wave 1 approved reference](#wave-1-approved-reference) at the end, two mockups approved before the rollout. What changed since is in [Wave 1 as shipped](#wave-1-as-shipped). Retired Themes A–C and Night Glass notes live in [archive/retired-specs.md](archive/retired-specs.md).
 
 Purpose: nothing drifts from screen to screen, and a change of appearance ("make headings smaller") is made in one place and applies everywhere. `platform/src/styles/tokens.test.ts` checks the sphere palette and token naming rules.
 
@@ -121,374 +121,6 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
 | `size-ms-more`, `w-mspop-w`, `w-mscard-w` | `--ms-more`, `--mspop-w`, `--mscard-w` | 30, 220, 240 px | milestone row actions and cards |
 
-## Screen geometry — Wave 1
-
-The approved geometry of every Wave 1 screen. Build and review against these numbers, not against pictures. If the application differs from a row, the row is the target; differences are tracked in GitHub Issues.
-
-**How to read the tables**
-
-- Baseline: a 390 × 844 px screen, default text size. `y` is counted from the top **without the status bar**; on a device add `env(safe-area-inset-top)`. `x` is counted from the left edge.
-- `F` is Frosted Light, `A` is Celestial Atlas; one value covers both.
-- **Positions, heights, gaps between blocks, icon and control sizes are exact** (tolerance 1 px).
-- **Text sizes, paddings and radii are the drawn values.** In code use the token: the one named in the row; otherwise the one the scale tables above give for that element; otherwise the nearest step (the smaller one at a tie). Drawn half-pixels (13.5, 12.5) never become raw values.
-- Notation: `14/20` is size / line height, `w500` is weight, `ls` is letter spacing, `caps` is uppercase, `r` is radius.
-
-### Where the panel starts
-
-The panel (the sheet with the list) starts at a **different height on each screen, by design**: each header holds different content. A new theme restyles the edge and uses the numbers of Frosted Light, unless the owner approves its own, as for Today in Celestial Atlas.
-
-| Screen | Panel top, closed | Last element above it | Gap to the panel | Panel top, summary open |
-| --- | --- | --- | --- | --- |
-| Today | F 190 · A 224 | day circles | F 19 · A 15 | F 447 with 2 spheres, 475 with 4 or more · A 352 on an empty day, 450 with 4 or more |
-| Projects | 120 | row of years | F 24 · A 16 | F 343 · A 431 |
-| Spheres | 98 (`--sph-head`) | activity hairline | 8 | 738: bottom bar top minus the 42 px lip (`--sph-lip`) |
-| Menu | no panel: tiles lie on the sky | — | — | — |
-
-- The panel top is a fixed number per screen and theme. It does not follow the height of the header text.
-- On Today and Projects the open height follows the content; the numbers above are for the listed content.
-- The waterline of the sky artwork (`--art-horizon`, `--art-projects-horizon`, `--art-spheres-horizon`) is tied to the panel top: whoever moves one moves the other in the same change.
-- Celestial Atlas Today is 34 px taller than Frosted Light because the bear is drawn between the title and the day strip.
-
-### Shared shell
-
-| Element | Geometry |
-| --- | --- |
-| Side margin of content | 20 |
-| Title line | y 20–68: top padding 20, line 48, shared by Today, Projects, Spheres and Menu so that titles stay clear of the iOS top-edge blur |
-| Screen title | `text-hero` 38/1.05, ls −0.7; F w300 · A Georgia w400 |
-| Panel | full width, bottom at the bottom bar; radius on top only: F `--r-l` · A `--r-atlas-panel`; A has a 1 px brass edge |
-| Handle zone | Today 38, Projects 36, Spheres 42 tall; the whole zone is draggable |
-| Handle | 44 × 4 pill, centred, 8 below the panel top |
-| Handle caption | 12/16, centred, 16–18 below the panel top |
-| Bottom bar | 64 tall (`--dock-h`), 1 px hairline on top, side padding 20; labels 14, active w500 with an underline |
-| "+" button | 42 × 42 (`--dock-btn`), x 328, y 791; icon 19, stroke 2.1 |
-| Fade above the bar | 32 (`--dock-fade-h`) |
-
-### Today
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Date line | 14/18, directly under the title line | same |
-| Inbox icon | 20 × 20, right edge at x 370, centred on the title line, stroke 1.55 | same |
-| Day strip, closed | y 122, x 16, width 359; weekday 12/16 | y 160 |
-| Day strip, summary open | does not move | rises to y 122 |
-| Day circle | 32 (`--strip-circle`), number 15; bottom 19 above the panel | bottom 15 above the panel |
-| Plan dot | below the number | same |
-| Grouping row | starts 38 below the panel top, 40 tall; icons 20 × 20, stroke 1.55; active label 13, gap 6; filter icon at the right end | same, with a 1 px rule below |
-| List | starts 78 below the panel top | same |
-
-Timeline:
-
-| Element | Geometry |
-| --- | --- |
-| Thread | centred at x 34.5; node 7 × 7, small node 4 × 4, "Now" star 18 |
-| Time | 13/20 at x 55 |
-| Note text | A Georgia 19; F body text |
-| Task row | 40 tall; checkbox 19 × 19 at x 55; title 16/21 at x 84 |
-| Completed line | 34 tall |
-
-Day summary (open):
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Caption | y 200, 10.5 w500 ls 1.8 caps | y 199, 11 ls 2 caps |
-| Photo of the day | y 222, 86 × 86 (`--sum-photo`), r 14, 12 to the text | y 235, 76 × 76 (`--sum-photo`), r 10 |
-| Mood | 22 | Georgia 22; empty state 19 |
-| Energy | 14/18 | 14/19 |
-| Waterline | y 309 (`--art-horizon`) | — |
-| Total | y 332, 24 w300, "tracked" 13 beside it | in the centre of the dial |
-| Time by sphere | bar of light: y 366, 230 × 4, gaps 3 | dial 134 × 134 at x 239, y 201 |
-| Sphere rows | from y 377, 28 tall (`--sum-row-h`); name 14, value 14 | from y 342, 31 tall (`--sum-row-h`), full width, 1 px rules; 15 |
-| "N more spheres" | one row, 14 | same |
-
-### Projects
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Years | plain words: y 72, 24 tall, 15, gap 16; selected w500 with an underline | framed control: y 72, 32 tall, r 10, 1 px border; cells 24 tall, 13, padding 5 × 10, r 7, gap 2 |
-| List | starts 36 below the panel top, then padding 4 | same |
-| Section heading | 11/16 w500 ls 1.6 caps, count 12; first one at y 164 | same |
-| First cards | y 190 | same |
-| In focus | one horizontal gallery; cover 128; card is 78 % of the width when there are two or more | same |
-| In progress | 2 columns, gap 10, card 170 wide, cover 90; body padding 8 / 10 / 9 | same |
-| Card text | title 15 w500, caption 12 | title Georgia 15 w400, caption 12 |
-| Star | 22 × 22, 8 from the corner of the cover | same |
-| Notice row (filtered list) | 61 tall, padding 10, gap 11; icon 40 × 40, r 15, glyph 19; title 15, caption 12.5, tag 12 | icon r 7 |
-| Shelf row | 42 tall, text 14, count 13, chevron 12 × 18, gap 9 | same |
-| Between sections | 16 | same |
-
-Projects summary (open):
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Padding | 6 / 20 / 10 | same |
-| Structure | two columns: signals x 20, width 194; gauge x 228, width 142, 14 px and a divider between them | gauge block on top, ruled ledger below |
-| Signals | label 11, title 15.5 w500, caption 12; stage dots 5.5, gap 4; 11 between blocks | ledger from y 256, rows 67; label 10 w500 ls 1.4 caps, title Georgia 16, caption 12, value on the right 13 / 11.5 |
-| `7 d / 30 d` | y 130, 11.5, gap 12 | segmented 88 × 30, r 10; cells 24 tall, 12, r 8 |
-| Gauge | halo 102 × 102 (`--gauge-size`), y 156 | sextant 158 × 88 (`--gauge-size` is its width), x 212, y 160 |
-| Totals | 11, y 263 and 278 | Baskerville 23 and 19, labels 12 |
-| Year line | y 310, 12; beads 6 × 6, gap 4 | y 398 |
-
-### Spheres
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Period | right edge at x 370, centred on the title line; range 13.5; arrows 24 × 24 | in a 138 × 28 frame, r 10; arrows 20 × 20 |
-| Activity hairline | y 88, 2 tall (`--sph-hairline-h`), gap 3 | gap 2 |
-| Meta line | 12, starts 50 below the panel top (y 148) | same |
-| Sphere row | 70 tall, padding 14, gap 14 | same |
-| Sphere icon | 38 × 38 circle, glyph 20, stroke 1.7 | 40 × 40 seal, r 10 10 10 3, same glyph |
-| Row text | name 16.5, context 13 | name Georgia 17, context 13 |
-| `···` | 34 × 38 | same |
-
-Stars summary (open):
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Padding | 4 / 20 / 10 | same |
-| Chart | y 102, 350 × 316 | same |
-| Legend | y 449, 11.5 | y 445 |
-| Selected sphere | y 503, 225 tall, no frame, padding 12 / 2 / 6 | y 495, 233 tall, 1 px frame, r 12, padding 14 / 15 / 13 |
-| Name, active days | 21 w500, 12.5 | Georgia 21, 12.5 |
-| Day marks | letters 11, drops 6.5 | letters 11, bars 40 × 2.5 |
-| Period note | 14/20 | Georgia 14.5/20 |
-| Feeling | question 13 w500, hint 11.5; stops 27 × 27 with 12.5 digits; end labels 10.5 | same |
-
-### Project screen
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Panel padding | 16 / 20 / 40 | same |
-| Cover | full content width, 180 tall (`--pjcover-h`), r 18 | r 10 |
-| Text on the cover | inset 14; title `text-h2`, caption 12 | same |
-| Stage bar | 14 below the cover; segments 6 tall, gap 4; label 12 | same |
-| Tabs | 38 tall, padding 3, r 14, thumb r 12, text 13 | 40 tall, r 10, thumb r 8 |
-| Section label | 11 w500 ls 1.6 caps | same |
-| Card | padding 13 × 14, r 18, no frame | r 10, 1 px frame |
-| Task row | 44 tall, gap 11, checkbox 21, text 15 | same |
-| Habit day dots | 11.5 | same |
-| Footer buttons | 44 tall, r 14, 14.5 w500, gap 10 | r 10 |
-
-### Bottom sheet and controls
-
-| Element | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Sheet radius | `--r-l` | `--r-atlas-panel` |
-| Drag zone | 26 tall, handle (`--grab-*`) 11 from the top | same |
-| Body padding | 2 / 20 / 24 | same |
-| Sheet title | 22 w300 | Georgia 22 |
-| Close button | 32 × 32 | same |
-| Field | label 12, 6 below it the input: 44 tall, r 14, padding 10 × 13, text never below 16 | input r 10 |
-| Between fields | 14 | same |
-| Segmented control | 38 tall | 40 tall |
-| Chip | 32 tall pill, padding 7 × 12, text 13, dot 7, gap 8 | same |
-| Switch | `--sw-*` | same |
-| Settings row | 60 tall, title 14.5 w500, caption 12 | same |
-
-### Other screens and sheets
-
-The approved layouts were drawn before the themes, so the shared rules win over them: side margin 20, the title line, sheet and control sizes come from the tables above. What a screen contains is decided by [design-spec.md](design-spec.md); this table gives the sizes of its parts.
-
-**How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they replace the radii and typefaces in the tables that follow.
-
-| Part | Frosted Light | Celestial Atlas |
-| --- | --- | --- |
-| Panel and sheet | mist glass, radius `--r-l`, light rim | opaque chart paper, radius `--r-atlas-panel`, 1 px brass rim |
-| Card, settings block, Menu tile | r 18, no frame | r 10, 1 px engraved frame |
-| Button, field, segmented control | r 14, thumb r 12 | r 10, thumb r 8 |
-| Chip, switch | pill | pill |
-| Icon tile | 38–40 px: r 15 | 38–40 px: r 7; a sphere keeps its relief seal |
-| Screen and sheet titles | Manrope w300 | Georgia w400 |
-| Item titles (project, sphere, setting group) | Manrope w500 | Georgia w400 |
-| Large numbers | Manrope, lining figures | Baskerville, lining figures |
-| Divider between rows | 1 px, fades at both ends | 1 px, full width |
-| List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
-
-**Task and habit rows (Today and lists)**
-
-| Element | Geometry |
-| --- | --- |
-| Task row with a caption | 60 tall, 66 with the `Note` button; padding 6 vertical; touch areas 44 × 44 |
-| Checkbox | ring 20 in a 44 × 44 touch area; text starts 45 after the area's left edge |
-| Title, caption | 16/21, 13/18; sphere dot 7, 6 to the caption |
-| `Note` button | 30 tall, icon 14, text 13, gap 4 |
-| Spent time, timer button | 12; 44 × 44 with icon 20 |
-| Habit row | 66 tall; habit icon 17 beside the caption |
-| Count stepper | `−` and `+` 42 × 44, value 28 tall, r 10, text 15 |
-| Section heading | 14/19 |
-
-**Task sheet and Inbox**
-
-| Element | Geometry |
-| --- | --- |
-| Header | 61 tall; `Save` 40 tall, r 22, text 15 w600 |
-| Title field, note field | 21/26 w500; 16/23; 10 between them |
-| Time spent | row 44, value 16 w500; Hours and Minutes fields 42 tall, r 12, text 17, gap 10; timer button 40 tall, r 20 |
-| Property group (When, Part of day, Spheres, Project) | 88 tall: heading 13 w500, then buttons 42 tall, r 14, text 14, gap 5; three in a row, four for Part of day; 1 px rule between groups |
-| `…` menu | 254 wide, r 17; rows 49 tall, padding 19, icon 19, gap 12, text 15 |
-| `Only this time` / `This and future` | choices 83 tall, padding 16, r 16, gap 9; title 17, caption 14 |
-| Inbox sheet | starts at y 98; header 55; group heading 44 tall, text 14; row 57 tall, text 16, chevron 19; footer 61 |
-
-**Calendar, day notes, photo of the day**
-
-| Element | Geometry |
-| --- | --- |
-| Calendar header | 48 tall; weekday row 34 tall, text 12 |
-| Month | heading 19, 29 above the first week; week pitch 52; gap 22 between months |
-| Day | circle 36, number 15; plan dot 4, 3 below the circle |
-| Notes list | day heading 19 with the date 14 beside it; time column 48 wide, text 14, gap 10; note 16/23, padding 14 vertical, 1 px rule |
-| Note editor | header 57; text field at least 119 tall, 16/23, padding 12 × 13, r 14 |
-| Photo sheet | photo 354 × 144, r 12; two buttons 40 tall, gap 8; 12 between blocks |
-
-**Habits**
-
-| Element | Geometry |
-| --- | --- |
-| All habits header | round buttons 44; title and the `Part of day / Spheres` switch in one 44 px line, switch text 13, thumb r 10 |
-| Habit in the list | 62 tall; icon tile 38, r 12, glyph 20; 12 to the text; name 15, plan 12; chevron 20 |
-| Empty state | icon tile 72, r 22, glyph 34; title 22; text 15/20; button 44 tall; example chips 44 tall |
-| Habit page header | icon tile 46, r 14, glyph 24; title 27; caption 13 |
-| Year map | cells 5.3, gap 1.5; month initials 11 |
-| Month map | circles 30, week pitch 46, weekday 11, number 12; arrows 44 × 44 |
-| Habit form | icon button 52, r 15; name field 52 tall, text 17, r 14; segmented control 50 tall; day circles 42 × 44; sphere chips 44 tall, gap 6; label 13 w600, 8 above its control; 20 between groups |
-
-**Project sheets, archive, year rollover**
-
-| Element | Geometry |
-| --- | --- |
-| Project settings | cover 92 × 92, r 18; name 21; vision field 89 tall, 16/22; chips 37 tall, gap 7; two selects side by side, 44 tall, gap 10; collapsed row 55 tall with a 14 px value |
-| New project | cover 72 × 72, r 16; fields 45 tall, r 12, gap 16 between groups; vision 68 tall; chips 38 tall, gap 8; `Create` 36 tall |
-| Stage list | row 64 tall, mark 22, gap 12; name 16, state 13 |
-| History | day heading 19; text 16/23; 18 above and below each day; details row 40 tall, text 14 |
-| Project note editor | 258 tall; header 50; text field 136 tall, padding 10, r 12; tools 44 tall |
-| Link row | 67 tall, icon 17, title 16, host 13, `Edit` 42 tall |
-| Project row in a shelf | 72 tall, thumbnail 48 × 48, r 13, gap 12; title 16, caption 13 with a 14 px status icon; `Restore` 42 tall |
-| Status sheet | option 67 tall, icon 19, gap 12; name 15, description 13 |
-| `Continue into YYYY` | sheet; project row 65 tall, checkbox 22, gap 11; title 15, caption 13; main button 46 tall, r 14 |
-
-**Spheres**
-
-| Element | Geometry |
-| --- | --- |
-| Row menu | sheet; title 20; rows 48 tall, text 16 |
-| First run | title 25, text 14/20; chips 42 tall, r 14, icon 17, text 15, gap 8; own-sphere field 44 tall; footer 79 tall with a 44 px button |
-| Sphere screen | header 50; icon seal 42 × 46; title 27, context 13; vision 17/23; tabs 46 tall, text 14; years 44 tall; focus cover 304 × 125, r 13, gap 10; habit row 49 tall |
-
-**Menu, settings, quick add, timer**
-
-| Element | Geometry |
-| --- | --- |
-| Menu tiles | first row at y 88; two columns, gap 10, 96 tall, r 19; icon 26, label 16; no panel |
-| Upcoming group | heading 18, 10 above its block; block padding 16, r 16, text 14 |
-| Settings | sheet from y 104; heading 17; group block r 18, side padding 14; row 54–55 tall, text 16, value 13; two-line row 60 |
-| Menu items | row 48 tall, text 16, switch on the right |
-| Quick add | text field 126 tall, 16/24, padding 14, r 15; switch row 48; two buttons 59 tall, r 12, gap 12; title 16 w600 with the destination 13 below it |
-| Floating timer | 52 tall, r 20, 10 from the screen edges, 6 above the bottom bar; time 15 w500, title 14; buttons 44 × 46 |
-| Agents, Data | back link 13, title 26; card padding 15, r 18, 25 between a heading and its card top; buttons 40 tall, r 12, gap 8; text 13/19 |
-| Agent row | 66 tall, name 15 w500, access pill 11 |
-| Import preview | three tiles 113 × 63, r 12, gap 8; number 20, caption 11.5 |
-| Erase | confirmation field 43 tall, text 16; three stacked buttons 40 tall, gap 8 |
-
-### Motion timing
-
-| Movement | Value |
-| --- | --- |
-| Summary panel, full travel | Today: opens in 360 ms, closes in 330 ms. Projects: 300 / 320. Spheres: 320 / 340. Decelerates: `1 − (1 − t)³` on opening, a slightly softer power on closing |
-| Summary panel, short travel | time shrinks with the distance, never below 120 ms |
-| Summary panel under the finger | follows exactly; can be caught and reversed at any point; a flick faster than 0.35 px/ms decides the direction |
-| Handle caption | crossfades while the panel moves: the old text leaves between 36 and 56 % of the travel, the new one arrives between 44 and 64 %, with a 2 px shift |
-| Bottom sheet | 320 ms, `--spring`; closes when pulled down more than 110 px or flicked faster than 0.35 px/ms; backdrop 240 ms |
-| Segmented thumb | 260 ms, `--spring`; label color 180 ms |
-| Switch knob | 260 ms with a light overshoot, `cubic-bezier(.22, 1.25, .36, 1)`; track 220 ms |
-| Checkbox | 200 ms with an overshoot, `cubic-bezier(.22, 1.4, .36, 1)`; fill 180 ms; the mark appears in 150 ms |
-| Press | scale 0.92–0.96, 140 ms, `cubic-bezier(.2, .8, .2, 1)` |
-| Glint on "+" and on a primary button | one pass along the rim, 440 ms / 420 ms, `cubic-bezier(.2, .7, .2, 1)`; restarts on every tap, never covers the icon |
-| Toast | slides in 260 ms, fades 200 ms, stays 3.2 s |
-| Edge fades of a list | 140 ms |
-| Shelf chevron, activity hairline | 160 ms; 260 ms |
-| Cloud Shadow (Frosted Light) | one pass 34 s, linear; fades in over the first 16 % and out over the last 16 % |
-| Light on the foil (Celestial Atlas) | one pass 29 s, the light moves during the first third, then rests |
-
-- Only `transform` and `opacity` move. The panel keeps its height and slides behind the bottom bar.
-- **Reduce Motion:** ambient movement, glints and transitions stop; the panel still follows the finger and settles at once.
-- Ambient movement stops while the app is hidden or covered.
-
-### Materials: how a surface is assembled
-
-Layers from back to front. Values live in the named tokens; the order and the role of each layer are fixed here.
-
-**Frosted Light: mist glass**
-
-| # | Layer | Token | Rule |
-| --- | --- | --- | --- |
-| 1 | Sky | `--frost-sky-img`, the landscape picture | fixed; never moves with the panel |
-| 2 | Living layers | `--life-*` | aurora, plants, lights; behind the glass |
-| 3 | Window light | `--wl-pool-bg`, `--wl-beam-bg`, `--wl-shade-bg` | one light source, high on the right: a warm pool, a soft slanted beam blurred by 16 px, and shade on the opposite side. The pool and the beam are on Today only: over the other pictures they would grey the sky |
-| 4 | Cloud Shadow | `--wl-cloud-bg`, `--wl-cloud-mask` | drifts over the sky and water, fades out before the list text |
-| 5 | Blur | `--frost-panel-blur` | the only blur of the panel; rows and cards on it never blur again |
-| 6 | Glass body | `--frost-panel-fill` | two gradients: a light diagonal haze from the top left, over smoky blue that thickens from about 45 % at the top to 78 % at the bottom, so text gets a calmer ground |
-| 7 | Sheen | `--wl-surface-sheen` | soft light on the top quarter, on the side of the source |
-| 8 | Pearl edge | `--frost-rim`, `--frost-rim-mask` | 1 px ring: a bright warm arc facing the light, a faint cool reflection opposite, almost nothing between. Never an even glowing outline |
-| 9 | Shadow | `--frost-panel-sh` | two parts, a tight contact shadow and a wide bluish penumbra, both cast away from the light |
-| 10 | Content | `--scroll-mask` | the text fades at the edges of the list; no dark strip is painted |
-| 11 | Bottom bar | `--dock-bg` | opaque, so rows never show through the labels |
-
-- **One light:** `--az` sets the direction for the pool, beam, sheen, edge and every shadow. Do not give a single element its own light.
-- **Elevation:** the shadow grows with height: photo and day circle, then the panel, then "+".
-- **Card on the glass:** `--frost-ctrl-fill` plus a light line on its top edge; no frame, no blur of its own.
-- **"+":** milky fill `--fab-bg`, its own pearl edge `--fab-rim`, shadow `--fab-sh`, dark icon `--fab-ink`.
-
-**Celestial Atlas: engraved chart paper**
-
-| # | Layer | Token | Rule |
-| --- | --- | --- | --- |
-| 1 | Night paper | `--frost-sky-img` | ink navy with a faint glow at the top |
-| 2 | Engraving | `--art-engrave`, `--art-star` | Bear on Today, Swift on Projects, astrolabe on Spheres; lines only, no fill |
-| 3 | Panel paper | `--frost-panel-fill` | opaque diagonal gradient, lighter at the top left |
-| 4 | Grain | `--atlas-grain` | fine still texture on the panel and the bottom bar |
-| 5 | Brass edge | `--frost-rim`, `--frost-panel-top-edge` | 1 px, brightest on top |
-| 6 | Shadow | `--frost-panel-sh` | short and dark, straight up |
-| 7 | Content | `--frost-divider-grad` | full-width rules; pressed cards have an inner shadow, `--frost-tile-sh` |
-| 8 | Bottom bar and "+" | `--dock-bg`, `--fab-bg` | opaque ink; "+" is pressed brass |
-
-- **No blur and no transparency** in the panel. The handle is a brass bar.
-
-**Fallbacks.** With Reduce Transparency or without blur support, layers 2–5 and 7 of the glass are removed and the panel becomes solid (`--frost-fallback-panel`, `--frost-fallback-chrome`). Celestial Atlas needs no fallback.
-
-### Color roles
-
-`tokens.css` holds the values. The roles are fixed:
-
-| Role | Token | Frosted Light | Celestial Atlas |
-| --- | --- | --- | --- |
-| Main text | `--ink` | near-white ice | warm ivory |
-| Secondary text, captions | `--ink2`, `--ink3` | pale blue, two steps | blue-grey, two steps |
-| Active tab, "+" , selected day | `--dock-on`, `--fab-bg`, `--strip-today-*` | white ice with a cool glow | brass |
-| Progress toward goals, done marks | `--accent`, `--gauge-arc`, `--st-done` | glacier teal | brass |
-| The "Now" moment | `--now-ink` | warm dawn | brass |
-| Needs attention | `--warn` | soft peach, never red | soft terracotta, never red |
-| Delete, erase | `--danger` | the only red | the only red |
-| Personal feeling | `--star-warm` | warm glow | brass glow |
-
-- A sphere, project or habit brings its own color; it appears on icons, dots, arcs and bars, never as a large fill.
-- One warm accent at a time: on Frosted Light warmth means light, "Now" or feeling; it is not used for buttons.
-
-### Other phone sizes
-
-- Text, rows, buttons and gaps keep their size on every phone. Only widths stretch: content fills the column minus the 20 px margins, up to `--app-width`.
-- The artwork scales with the width (`--art-unit`, 1/390 of the column) and hangs on its waterline.
-- A taller screen shows more of the list; the panel starts at the same height.
-- Narrow phones shrink these parts only:
-
-| Width | Changes |
-| --- | --- |
-| up to 375 | photo in the day summary one step smaller; dial 124; Timeline thread at x 30.5, text at x 49 |
-| up to 345 | title 36 on Today, 32 on Projects, 30 on Spheres; dial 114; sextant 134 × 76, halo 88; feeling stops 23; Timeline thread at x 25.5, text at x 42; bottom bar labels 13 |
-
-- On a screen lower than 640 px the panel starts higher: Today F 166, A 188; Projects 92; Spheres 76; bottom bar 52–54.
-
-When the owner approves a new layout, change the row here in the same pull request as the code.
-
 ## Active Themes — Wave 1
 
 Both active themes consume the same semantic tokens in `platform/src/styles/tokens.css`, switched via `data-skin` on `<html>` (managed by `platform/src/lib/skin.ts`). Exact color, shadow, and opacity values live **only** in `tokens.css`.
@@ -570,3 +202,406 @@ New components come from shadcn/ui (`components.json`, `src/components/ui/`) and
 - List items stay flat with hairline dividers; framed containers are reserved for sky tiles, project cards, menu tiles, and the "Now" focus group.
 - A pill is an action with text; a round button is an action with an icon.
 - A sheet is for settings and editing; a pop-over is for a short action in place.
+
+## Wave 1 as shipped
+
+The application after the rollout, which started on the evening of 21 December 2026. It grew from the [approved reference](#wave-1-approved-reference) and has moved on from it.
+
+- **Current values** live in `platform/src/styles/tokens.css` and in the sections above; **current behavior** in [design-spec.md](design-spec.md). New work starts from here, not from the reference.
+- A later change never goes into the reference. When a listed value changes again, update this table.
+- Returning a shipped element to the reference is a new decision of the owner.
+- Differences that nobody decided on purpose are tracked in GitHub Issues, not here.
+
+**Known changes since the approval**
+
+| Element | Reference | Shipped |
+| --- | --- | --- |
+| Title line on the main screens | titles 14–17 from the top, 35–41 px, own size per screen | one shared line y 20–68, 38 px (`--fs-hero`), clear of the iOS top-edge blur |
+| Day circle | 30 | 32 (`--strip-circle`) |
+| Photo of the day | F 64, A 66 | F 86, A 76 (`--sum-photo`) |
+| Grouping row | five icons | five icons and a type filter |
+| Bear on Today (Atlas) | large, between the title and the day strip | 150 px wide, beside the title (`--art-bear-w`) |
+| Landscape (Frosted) | a drawn sky per screen | one living landscape on Today, Projects and Spheres, hung on `--art-horizon`, `--art-projects-horizon`, `--art-spheres-horizon` |
+| Window light (Frosted) | Today and project screen | Today only |
+| Panel blur (Frosted) | the picture blurred once by 11 px | live blur, `--frost-panel-blur-today` and `--frost-panel-blur` |
+| In focus | two-column cards, cover 90 | horizontal gallery, cover 128 (`--pfocus-strip-h`), card 78 % wide |
+| In progress | rows with an icon | two-column cover cards, cover 82 (`--pfocus-media-h`), title 13 |
+| Activity hairline on Spheres | 3 px | 2 px (`--sph-hairline-h`) |
+| Project cover | 132 | 180 (`--pjcover-h`) |
+| Stage bar on the project screen | 4 px | 6 px (`--milestone-h`) |
+
+## Wave 1 approved reference
+
+> **Frozen.** Two approved mockups, **Frosted Light** and **Celestial Atlas**, as the owner approved them on 21 December 2026, before the Wave 1 rollout. Everything below describes those mockups and nothing else.
+>
+> - Never edit these values to match the application, a token or a later decision. Only a mistake in reading the mockup may be corrected.
+> - Changes made since the rollout started belong to [Wave 1 as shipped](#wave-1-as-shipped).
+> - The values are written out and do not refer to tokens, because tokens change.
+
+**What the reference covers**
+
+| Part | Drawn as |
+| --- | --- |
+| Today, Projects, Spheres with their summaries; project screen; bottom sheet and controls; materials, colors, motion | two finished mockups, one per theme |
+| All other screens and sheets | one approved layout per screen, drawn before the themes; it fixes composition and sizes, while color, typeface and radii come from the two mockups |
+
+**How to read the tables**
+
+- Baseline: a 390 × 844 px screen. `y` is counted from the top **without the status bar**, `x` from the left edge. Measured values are rounded to 1 px, text sizes to 0.5 px.
+- `F` is Frosted Light, `A` is Celestial Atlas; one value covers both.
+- `14/20` is size / line height, `w500` is weight, `ls` is letter spacing, `caps` is uppercase, `r` is radius.
+
+### Where the panel starts
+
+The panel (the sheet with the list) starts at a **different height on each screen, by design**: each header holds different content.
+
+| Screen | Panel top, closed | Last element above it | Gap to the panel | Panel top, summary open |
+| --- | --- | --- | --- | --- |
+| Today | F 190 · A 224 | day circles | F 19 · A 15 | F 447 with 2 spheres, 475 with 4 or more · A 352 on an empty day, 450 with 4 or more |
+| Projects | 120 | row of years | F 36 · A 26 | F 343 · A 431 |
+| Spheres | 98 | activity hairline | 8 | 738: bottom bar top minus the 42 px handle zone |
+| Menu | no panel: tiles lie on the sky | — | — | — |
+
+- The panel top is a fixed number per screen and theme.
+- On Today and Projects the open height follows the content; the numbers above are for the listed content.
+- Celestial Atlas Today is 34 px taller than Frosted Light because the bear is drawn between the title and the day strip.
+
+### Shared shell
+
+| Element | Geometry |
+| --- | --- |
+| Side margin of content | 20 |
+| Screen title, Today | y F 16 · A 17; F 38/1.05 w300 ls −0.7 · A Georgia 41 w400 ls −1 |
+| Screen title, Projects | y 14; F 36 w300 ls −0.6 · A Georgia 37 w400 ls −0.8 |
+| Screen title, Spheres | y 14; F 35 w300 · A Georgia 36 w400 |
+| Panel | full width, bottom at the bottom bar; radius on top only: F 26 · A 16 (Today 17) |
+| Handle zone | Today 38, Projects 36, Spheres 42 tall; the whole zone is draggable |
+| Handle | 44 × 4 pill, centred, 8 below the panel top |
+| Handle caption | 12/16 (Spheres 12.5), centred, 16–18 below the panel top |
+| Bottom bar | 64 tall (Today in Atlas 68), 1 px hairline on top, side padding 20; labels 14, active w500 with an underline |
+| "+" button | 42 × 42, x 328, y 791; icon 19, stroke 2.1 |
+| Fade above the bar | 32; Today in Atlas 28 |
+
+### Today
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Date line | y 64, 13.5/18 | y 69, 13 |
+| Inbox icon | 20 × 20, x 350, y 23, stroke 1.55 | same |
+| Day strip, closed | y 122, x 16, width 359; weekday 12/16 | y 160 |
+| Day strip, summary open | does not move | rises to y 122 |
+| Day circle | 30, number 15; y 141–171, 19 above the panel | y 179–209, 15 above the panel |
+| Plan dot | below the number | same |
+| Grouping row | starts 38 below the panel top, 40 tall; icons 20 × 20, stroke 1.55; active label 13, gap 6 | same, with a 1 px rule below |
+| List | starts 78 below the panel top | same |
+
+Timeline:
+
+| Element | Geometry |
+| --- | --- |
+| Thread | centred at x 34.5; node 7 × 7, small node 4 × 4, "Now" star 18 |
+| Time | 13/20 at x 55 |
+| Note text | A Georgia 19; F body text |
+| Task row | 40 tall; checkbox 19 × 19 at x 55; title 16/21 at x 84 |
+| Completed line | 34 tall |
+
+Day summary (open):
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Caption | y 200, 10.5 w500 ls 1.8 caps | y 199, 11 ls 2 caps |
+| Photo of the day | y 222, 64 × 64, r 14, 12 to the text | y 235, 66 × 66, r 10 |
+| Mood | 22 | Georgia 22; empty state 19 |
+| Energy | 13.5/18 | 14/19 |
+| Waterline | y 308–324, between the photo and the total | — |
+| Total | y 332, 24 w300, "tracked" 13 beside it | in the centre of the dial |
+| Time by sphere | bar of light: y 366, 230 × 4, gaps 3 | dial 134 × 134 at x 239, y 201 |
+| Sphere rows | from y 377, 28 tall; name 14, value 13.5 | from y 342, 31 tall, full width, 1 px rules; 15 |
+| "N more spheres" | one row, 14 | same |
+
+### Projects
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Years | plain words: y 60, 24 tall, 15, gap 16; selected w500 with an underline | framed control: y 62, 32 tall, r 10, 1 px border; cells 24 tall, 13, padding 5 × 10, r 7, gap 2 |
+| List | starts 36 below the panel top, then padding 4 | same |
+| Section heading | 11/16 w500 ls 1.6 caps, count 12; first one at y 164 | same |
+| First cards | y 190 | same |
+| In focus | two columns, gap 10, card 170 wide, cover 90; body padding 8 / 10 / 9 | same |
+| Card text | title 15 w500, caption 12 | title Georgia 15 w400, caption 12 |
+| Star | 22 × 22, 8 from the corner of the cover | same |
+| In progress row | 61 tall, padding 10, gap 11; icon 40 × 40, r 15, glyph 19; title 15, caption 12.5, tag 12 | icon r 7 |
+| Shelf row | 42 tall, text 14, count 13, chevron 12 × 18, gap 9 | same |
+| Between sections | 16 | same |
+
+Projects summary (open):
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Padding | 6 / 20 / 10 | same |
+| Structure | two columns: signals x 20, width 194; gauge x 228, width 142, 14 px and a divider between them | gauge block on top, ruled ledger below |
+| Signals | label 11, title 15.5 w500, caption 12; stage dots 5.5, gap 4; 11 between blocks | ledger from y 256, rows 67; label 10 w500 ls 1.4 caps, title Georgia 16, caption 12, value on the right 13 / 11.5 |
+| `7 d / 30 d` | y 130, 11.5, gap 12 | segmented 88 × 30, r 10; cells 24 tall, 12, r 8 |
+| Gauge | halo 102 × 102, y 156 | sextant 158 × 88, x 212, y 160 |
+| Totals | 11, y 263 and 278 | Baskerville 23 and 19, labels 12 |
+| Year line | y 310, 12; beads 6 × 6, gap 4 | y 398 |
+
+### Spheres
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Period | right edge at x 370, y 20; range 13.5; arrows 24 × 24 | in a 138 × 28 frame, r 10; arrows 20 × 20 |
+| Activity hairline | y 87, 3 tall (line 2), gap 3 | y 87, 3 tall, gap 2 |
+| Meta line | 12, starts 50 below the panel top (y 148) | same |
+| Sphere row | 70 tall, padding 14, gap 14 | same |
+| Sphere icon | 38 × 38 circle, glyph 20, stroke 1.7 | 40 × 40 seal, r 10 10 10 3, same glyph |
+| Row text | name 16.5, context 13 | name Georgia 17, context 13 |
+| `···` | 34 × 38 | same |
+
+Stars summary (open):
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Padding | 4 / 20 / 10 | same |
+| Chart | y 102, 350 × 316 | same |
+| Legend | y 449, 11.5 | y 445 |
+| Selected sphere | y 503, 225 tall, no frame, padding 12 / 2 / 6 | y 495, 233 tall, 1 px frame, r 12, padding 14 / 15 / 13 |
+| Name, active days | 21 w500, 12.5 | Georgia 21, 12.5 |
+| Day marks | letters 11, drops 6.5 | letters 11, bars 40 × 2.5 |
+| Period note | 14/20 | Georgia 14.5/20 |
+| Feeling | question 13 w500, hint 11.5; stops 27 × 27 with 12.5 digits; end labels 10.5 | same |
+
+### Project screen
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Header | 62 tall; the panel starts at y 62 | same |
+| Panel padding | 16 / 20 / 40 | same |
+| Cover | full content width, 132 tall, r 18 | r 10 |
+| Text on the cover | inset 14; title 24, caption 12 | same |
+| Stage bar | 14 below the cover; segments 4 tall, gap 8; label 12 | same |
+| Tabs | 38 tall, padding 3, r 14, thumb r 12, text 13 | 40 tall, r 10, thumb r 8 |
+| Section label | 11 w500 ls 1.6 caps | same |
+| Card | padding 13 × 14, r 18, no frame | r 10, 1 px frame |
+| Task row | 44 tall, gap 11, checkbox 21, text 15 | same |
+| Habit day dots | 11.5 | same |
+| Footer buttons | 44 tall, r 14, 14.5 w500, gap 10 | r 10 |
+
+### Bottom sheet and controls
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Sheet radius | 26 | 16 |
+| Drag zone | 26 tall, handle 42 × 4, 11 from the top | same |
+| Body padding | 2 / 20 / 24 | same |
+| Sheet title | 22 w300 | Georgia 22 |
+| Close button | 32 × 32 | same |
+| Field | label 12, 6 below it the input: 44 tall, r 14, padding 10 × 13, text 16 | input r 10 |
+| Between fields | 14 | same |
+| Segmented control | 38 tall | 40 tall |
+| Chip | 32 tall pill, padding 7 × 12, text 13, dot 7, gap 8 | same |
+| Switch | 46 × 26, knob 20 | same |
+| Settings row | 60 tall, title 14.5 w500, caption 12 | same |
+
+### Other screens and sheets
+
+One approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes.
+
+**How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they take the place of the radii and typefaces in the tables that follow.
+
+| Part | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Panel and sheet | mist glass, r 26, light rim | opaque chart paper, r 16, 1 px brass rim |
+| Card, settings block, Menu tile | r 18, no frame | r 10, 1 px engraved frame |
+| Button, field, segmented control | r 14, thumb r 12 | r 10, thumb r 8 |
+| Chip, switch | pill | pill |
+| Icon tile | 38–40 px: r 15 | 38–40 px: r 7; a sphere keeps its relief seal |
+| Screen and sheet titles | Manrope w300 | Georgia w400 |
+| Item titles (project, sphere, setting group) | Manrope w500 | Georgia w400 |
+| Large numbers | Manrope, lining figures | Baskerville, lining figures |
+| Divider between rows | 1 px, fades at both ends | 1 px, full width |
+| List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
+
+**Task and habit rows (Today and lists)**
+
+| Element | Geometry |
+| --- | --- |
+| Task row with a caption | 60 tall, 66 with the `Note` button; padding 6 vertical; touch areas 44 × 44 |
+| Checkbox | ring 20 in a 44 × 44 touch area; text starts 45 after the area's left edge |
+| Title, caption | 16/21, 13/18; sphere dot 7, 6 to the caption |
+| `Note` button | 30 tall, icon 14, text 13, gap 4 |
+| Spent time, timer button | 12; 44 × 44 with icon 20 |
+| Habit row | 66 tall; habit icon 17 with seven week dots beside it: dot 7, gap 5 |
+| Count stepper | `−` and `+` 42 × 44, value 28 tall, r 10, text 15 |
+| Section heading | 14/19 |
+
+**Task sheet and Inbox**
+
+| Element | Geometry |
+| --- | --- |
+| Header | 61 tall; `Save` 40 tall, r 22, text 15 w600 |
+| Title field, note field | 21/26 w500; 16/23; 10 between them |
+| Time spent | row 44, value 16 w500; Hours and Minutes fields 42 tall, r 12, text 17, gap 10; timer button 40 tall, r 20 |
+| Property group (When, Part of day, Spheres, Project) | 88 tall: heading 13 w500, then buttons 42 tall, r 14, text 14, gap 5; three in a row, four for Part of day; 1 px rule between groups |
+| `…` menu | 254 wide, r 17; rows 49 tall, padding 19, icon 19, gap 12, text 15 |
+| `Only this time` / `This and future` | choices 83 tall, padding 16, r 16, gap 9; title 17, caption 14 |
+| Inbox sheet | tasks grouped by the day of capture; starts at y 98; header 55; group heading 44 tall, text 14; row 57 tall, text 16, chevron 19; footer 61 |
+
+**Calendar, day notes, photo of the day**
+
+| Element | Geometry |
+| --- | --- |
+| Calendar header | 48 tall; weekday row 34 tall, text 12 |
+| Month | heading 19, 29 above the first week; week pitch 52; gap 22 between months |
+| Day | circle 36, number 15; plan dot 4, 3 below the circle |
+| Notes list | day heading 19 with the date 14 beside it; time column 48 wide, text 14, gap 10; note 16/23, padding 14 vertical, 1 px rule |
+| Note editor | header 57; text field at least 119 tall, 16/23, padding 12 × 13, r 14 |
+| Photo sheet | photo 354 × 144, r 12; two buttons 40 tall, gap 8; 12 between blocks |
+
+**Habits**
+
+| Element | Geometry |
+| --- | --- |
+| All habits header | round buttons 44; title and the `Part of day / Spheres` switch in one 44 px line, switch text 13, thumb r 10 |
+| Habit in the list | 62 tall; icon tile 38, r 12, glyph 20; 12 to the text; name 15, plan 12; seven week dots 6, gap 3; chevron 20 |
+| Empty state | icon tile 72, r 22, glyph 34; title 22; text 15/20; button 44 tall; example chips 44 tall |
+| Habit page header | icon tile 46, r 14, glyph 24; title 27; caption 13 |
+| Year map | cells 5.3, gap 1.5; month initials 11 |
+| Month map | circles 30, week pitch 46, weekday 11, number 12; arrows 44 × 44 |
+| Habit form | tracking `Yes / no · Count · Time`, `At least / At most` for the last two; icon button 52, r 15; name field 52 tall, text 17, r 14; segmented control 50 tall; day circles 42 × 44; sphere chips 44 tall, gap 6; label 13 w600, 8 above its control; 20 between groups |
+
+**Project sheets, archive, year rollover**
+
+| Element | Geometry |
+| --- | --- |
+| Project settings | cover 92 × 92, r 18; name 21; vision field 89 tall, 16/22; chips 37 tall, gap 7; two selects side by side, 44 tall, gap 10; collapsed row 55 tall with a 14 px value |
+| New project | cover 72 × 72, r 16; fields 45 tall, r 12, gap 16 between groups; vision 68 tall; chips 38 tall, gap 8; `Create` 36 tall |
+| Stage list | row 64 tall, mark 22, gap 12; name 16, state 13 |
+| History | sorting, a `Notes only` filter, `Pin to project` under a note; day heading 19; text 16/23; 18 above and below each day; details row 40 tall, text 14 |
+| Project note editor | 258 tall; header 50; text field 136 tall, padding 10, r 12; tools 44 tall |
+| Link row | 67 tall, icon 17, title 16, host 13, `Edit` 42 tall |
+| Project row in a shelf | 72 tall, thumbnail 48 × 48, r 13, gap 12; title 16, caption 13 with a 14 px status icon; `Restore` 42 tall |
+| Status sheet | option 67 tall, icon 19, gap 12; name 15, description 13 |
+| `Continue into YYYY` | sheet; project row 65 tall, checkbox 22, gap 11; title 15, caption 13; main button 46 tall, r 14 |
+
+**Spheres**
+
+| Element | Geometry |
+| --- | --- |
+| Row menu | sheet; title 20; rows 48 tall, text 16 |
+| First run | title 25, text 14/20; chips 42 tall, r 14, icon 17, text 15, gap 8; own-sphere field 44 tall; footer 79 tall with a 44 px button |
+| Sphere screen | header 50; icon seal 42 × 46; title 27, context 13; vision 17/23; tabs 46 tall, text 14; years 44 tall; focus cover 304 × 125, r 13, gap 10; habit row 49 tall |
+
+**Menu, settings, quick add, timer**
+
+| Element | Geometry |
+| --- | --- |
+| Menu tiles | first row at y 88; two columns, gap 10, 96 tall, r 19; icon 26, label 16; no panel |
+| Upcoming group | heading 18, 10 above its block; block padding 16, r 16, text 14 |
+| Settings | sheet from y 104; heading 17; group block r 18, side padding 14; row 54–55 tall, text 16, value 13; two-line row 60 |
+| Menu items | row 48 tall, text 16, switch on the right |
+| Quick add | one field and two buttons, `Save task` and `Save note`; text field 126 tall, 16/24, padding 14, r 15; switch row 48; two buttons 59 tall, r 12, gap 12; title 16 w600 with the destination 13 below it |
+| Floating timer | 52 tall, r 20, 10 from the screen edges, 6 above the bottom bar; time 15 w500, title 14; buttons 44 × 46 |
+| Agents, Data | back link 13, title 26; card padding 15, r 18, 25 between a heading and its card top; buttons 40 tall, r 12, gap 8; text 13/19 |
+| Agent row | 66 tall, name 15 w500, access pill 11 |
+| Import preview | three tiles 113 × 63, r 12, gap 8; number 20, caption 11.5 |
+| Erase | confirmation field 43 tall, text 16; three stacked buttons 40 tall, gap 8 |
+
+### Reference motion
+
+| Movement | Value |
+| --- | --- |
+| Summary panel, full travel | Today: opens in 360 ms, closes in 330 ms. Projects: 300 / 320. Spheres: 320 / 340. Decelerates: `1 − (1 − t)³` on opening, a slightly softer power on closing |
+| Summary panel, short travel | time shrinks with the distance, never below 120 ms |
+| Summary panel under the finger | follows exactly; can be caught and reversed at any point; a flick faster than 0.35 px/ms decides the direction |
+| Handle caption | crossfades while the panel moves: the old text leaves between 36 and 56 % of the travel, the new one arrives between 44 and 64 %, with a 2 px shift |
+| Bottom sheet | 320 ms, `cubic-bezier(.22, 1, .36, 1)`; closes when pulled down more than 110 px or flicked faster than 0.35 px/ms; backdrop 240 ms |
+| Segmented thumb | 260 ms, `cubic-bezier(.22, 1, .36, 1)`; label color 180 ms |
+| Switch knob | 260 ms with a light overshoot, `cubic-bezier(.22, 1.25, .36, 1)`; track 220 ms |
+| Checkbox | 200 ms with an overshoot, `cubic-bezier(.22, 1.4, .36, 1)`; fill 180 ms; the mark appears in 150 ms |
+| Press | scale 0.92–0.96, 140 ms, `cubic-bezier(.2, .8, .2, 1)` |
+| Glint on "+" and on a primary button | one pass along the rim, 440 ms / 420 ms, `cubic-bezier(.2, .7, .2, 1)`; restarts on every tap, never covers the icon |
+| Toast | slides in 260 ms, fades 200 ms, stays 3.2 s |
+| Edge fades of a list | 140 ms |
+| Shelf chevron, activity hairline | 160 ms; 260 ms |
+| Cloud Shadow (Frosted Light) | one pass 34 s, linear; fades in over the first 16 % and out over the last 16 % |
+| Light on the foil (Celestial Atlas) | one pass 29 s, the light moves during the first third, then rests |
+
+- Only `transform` and `opacity` move. The panel keeps its height and slides behind the bottom bar.
+- **Reduce Motion:** ambient movement, glints and transitions stop; the panel still follows the finger and settles at once.
+- Ambient movement stops while the app is hidden or covered.
+
+### Reference colors
+
+| Role | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Base behind everything | `#324b6d` | `#101b2b`; Today `#121d2e` |
+| Main text | `#f7fbff` | `#faf0e0` |
+| Secondary text | `#dceaf7` | `#b0becb` |
+| Captions | `#bcd0e4` | `#8b9cae` |
+| Accent | `#e2f2ff` | `#f2cd8c` |
+| Progress toward goals | `#9ceee2` | `#f2cd8c` |
+| Done | `#b8ecc8` | `#f2cd8c` |
+| Needs attention | `#ffd0ab` | `#f0a984` |
+| Personal feeling | `#ffd4ab` | `#f2cd8c` |
+| Active tab | `#f4f9ff` with a cool glow | `#f2cd8c`, no glow |
+| Bottom bar | `#2d4567` | `#101d2d` |
+| "+" fill, icon | milky white to `rgba(196,220,242,.82)`, icon `#223854` | `#f2cd8c`, icon `#162235`; Today `#e8c99a` |
+| Primary button | milky white to `rgba(224,240,252,.88)`, text `#223854` | `#f2cd8c`, text `#162235` |
+| Card on the panel | `rgba(238,248,255,.11)`, light line on top | `rgba(26,44,61,.92)` to `rgba(18,33,48,.94)`, frame `#e6cb9938` |
+| Field | `rgba(28,44,68,.42)` | `#122030`, frame `#e6cb9948` |
+| Segmented track, thumb | `rgba(238,248,255,.10)`, `rgba(242,250,255,.22)` | `#142232d4`, `#263b50` |
+| Switch off, on | `rgba(232,246,255,.18)`, `#9ceee2` | `#24384c`, `#f2cd8c` |
+| Bottom sheet | `rgba(56,80,114,.94)` to `rgba(42,62,92,.97)` | `#1e3042` to `#132130`, frame `#f0d6a266` |
+| Divider | `rgba(232,246,255,.18)`, fades at both ends | `#ecd7b430`, full width |
+
+### Reference materials
+
+Layers from back to front.
+
+**Frosted Light: mist glass**
+
+| # | Layer | Drawn as |
+| --- | --- | --- |
+| 1 | Sky on Today | vertical gradient `#294164`, `#45658c`, `#7899b8`, dawn `#edd0ba` at 47 %, `#6b8aa9`, `#476688`, `#2e486a` |
+| 2 | Landscape | treeline on the waterline, umbel stems at the right edge, aurora, faint stars |
+| 3 | Window light (Today, project screen) | one source high on the right: warm pool `rgba(255,232,202,.32)`, slanted beam blurred by 16 px, shade `rgba(16,30,54,.26)` on the opposite side |
+| 4 | Cloud Shadow (Today) | `rgba(14,28,50,.36)`, drifts over sky and water, fades out before the list |
+| 5 | Blur | the picture behind the panel blurred by 11 px once; stems pass from sharp above the edge to blurred under it |
+| 6 | Glass body, Today and project screen | haze `rgba(244,251,255,.15)` from the top left over smoky blue: `rgba(46,68,98,.44)` on top, `.56`, `.68`, `rgba(42,62,92,.78)` at the bottom |
+| 6 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)` with a warm glow `rgba(255,222,192,.22)` at the top right |
+| 7 | Sheen | `rgba(255,244,228,.16)` on the top quarter, on the side of the light |
+| 8 | Pearl edge | 1 px ring: warm arc `rgba(255,250,240,.92)` facing the light, cool reflection `rgba(182,222,252,.22)` opposite, almost nothing between. Projects and Spheres: an even top line `rgba(246,252,255,.46)` |
+| 9 | Shadow | tight `rgba(12,26,48,.22)` 16 px plus wide `rgba(10,22,42,.20)` 14–28 px, both cast to the left, away from the light |
+| 10 | List edges | the text itself fades over 6–32 px at the top and 22 px at the bottom; no dark strip |
+| 11 | Bottom bar | opaque |
+
+**Celestial Atlas: engraved chart paper**
+
+| # | Layer | Drawn as |
+| --- | --- | --- |
+| 1 | Night paper | `#101b2c`, `#1c3244`, `#14263c`, `#101a2d` on Today; `#0e1929`, `#192d40`, `#101b2b` on Projects |
+| 2 | Engraving | Bear on Today, Swift on Projects, star chart on Spheres; gold strokes from `#b88950` to `#f7ddb0`; faint astrolabe arcs |
+| 3 | Panel paper | opaque diagonal gradient `#213344` to `#142231`; Today `#26394a` to `#162535` |
+| 4 | Grain | fine still paper texture |
+| 5 | Brass edge | 1 px on top, `#f0d6a294` |
+| 6 | Shadow | `0 −2 4 #010e1c99`, `0 −8 18 #020c1840` |
+| 7 | Handle | brass bar `#a37846`, `#ffefc2`, `#c9985c` |
+| 8 | Cards | pressed in: inner shadow `0 2 5 rgba(5,12,22,.45)` |
+| 9 | Bottom bar and "+" | opaque ink; pressed brass |
+
+No blur and no transparency in the Atlas panel. With Reduce Transparency the Frosted panel is solid `#385174`.
+
+### Reference on other phone sizes
+
+- Text, rows, buttons and gaps keep their size on every phone. Only widths stretch: content fills the screen minus the 20 px margins.
+- The artwork scales with the width.
+- A taller screen shows more of the list; the panel starts at the same height.
+- Narrow phones shrink these parts only:
+
+| Width | Changes |
+| --- | --- |
+| up to 375 | photo of the day F 58, A 60; dial 124; Timeline thread at x 30.5, text at x 49 |
+| up to 345 | title 36 on Today, 32 on Projects, 30 on Spheres; photo 54; dial 114; sextant 134 × 76, halo 88; feeling stops 23; Timeline thread at x 25.5, text at x 42; bottom bar labels 13 |
+
+- On a screen lower than 640 px the panel starts higher: Today F 166, A 188; Projects 92; Spheres 76; bottom bar 52–54.
