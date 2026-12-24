@@ -86,6 +86,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | The sign-in screen with the Bear and the page of agent access; `Sign out` at the end of the settings, without a question |
 | 24 Dec | `Idea or bug` says that anyone can read the message |
 | 24 Dec | A failed save keeps the sheet open with its text; without a connection records can be read and not changed; no error codes on the screen |
+| 24 Dec | The small values that the mockups do not show are accepted as written in this document |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
@@ -334,7 +335,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 
 | Place | Text |
 | --- | --- |
-| Handle | `Day summary`; summary open: `Back to timeline` in Timeline, `Back to the day` in the other groupings (proposed) |
+| Handle | `Day summary`; summary open: `Back to timeline` in Timeline, `Back to the day` in the other groupings (owner, 24 Dec) |
 | Groupings | `Parts of day`, `Projects`, `Spheres`, `Now / Later`, `Timeline` |
 | Parts of the day | `Morning`, `Day`, `Evening`, `Any time` |
 | Filter | sheet `Show` with `All`, `Tasks`, `Habits`, `Notes`; a filter other than `All` is written under the name of the grouping |
@@ -344,7 +345,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Time of a habit | `12 / 20 min` |
 | Running timer | `18:04` |
 | Return to the present | `↓ Now · 11:40`, `↑ Now · 11:40` |
-| Empty day | `Nothing planned for this day.` and below it `Add a task with +, or pull one from Inbox.` (proposed) |
+| Empty day | `Nothing planned for this day.` and below it `Add a task with +, or pull one from Inbox.` (owner, 24 Dec) |
 
 **Timeline**
 
@@ -391,7 +392,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | --- | --- |
 | Heading | `DAY NOTES` as a heading of a part, 22 above; `+ Note` 14 at the right edge, accent color, touch area 44 tall |
 | Note | time 13 in a column 46 wide, gap 10; text 15/22 at x 76; 11 above and below, 1 px rule between notes |
-| No notes | `No notes for today yet.` 14/20 in caption color; another day `No notes for this day.` (proposed) |
+| No notes | `No notes for today yet.` 14/20 in caption color; another day `No notes for this day.` (owner, 24 Dec) |
 
 - Newest first, each note in full with its line breaks. The block is always there, also on an empty day (owner, 24 Dec).
 - Filter `Notes` leaves only this block; `Tasks` and `Habits` hide it.
@@ -406,8 +407,8 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Habit goal reached | count: stepper body in the habit color at 17 %, value in the habit color, icon filled. Time: value in the habit color |
 | Dot of a day: done, part, nothing, ahead | habit color; left half of the dot; `rgba(220,236,252,.28)`; outline only |
 | Dragged | rises above the list; hold to pick up |
-| Part without rows | hidden; appears while a row is dragged (proposed) |
-| Empty day | text centred, 16/21 and 13/17.5, 110 below the grouping row; no picture (proposed) |
+| Part without rows | hidden; appears while a row is dragged (owner, 24 Dec) |
+| Empty day | text centred, 16/21 and 13/17.5, 110 below the grouping row; no picture (owner, 24 Dec) |
 
 **Day summary**
 
@@ -492,7 +493,7 @@ The summary has no frame, no card and no blur of its own. Light, grain, glass, p
 | Movement | Value |
 | --- | --- |
 | Breeze (F) | every 20–38 s, 9.4 s long |
-| Row done, note unfolded | 180 ms (proposed) |
+| Row done, note unfolded | 180 ms (owner, 24 Dec) |
 | Reduce Motion | the panel settles at once, the landscape is one still frame |
 
 **Phones.** General rules are in [Other phone sizes](#other-phone-sizes).
@@ -540,7 +541,7 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | Headings | `In focus`, `In progress · 2026`, `Awaiting attention`, `Planned for 2027` |
 | Shelves | `Frozen`, `Completed`, `Archive` |
 | Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days` |
-| Order of signals | deadline, no next step, quiet for more than 14 days, last activity; one only (proposed) |
+| Order of signals | deadline, no next step, quiet for more than 14 days, last activity; one only (owner, 24 Dec) |
 | Caption of a row | `Family · 1 of 3 stages`; note `No next step`, `Quiet 16 d` |
 | Filter | notice `Showing 2 awaiting attention`, button `Show all` |
 
@@ -549,10 +550,10 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | State | Look |
 | --- | --- |
 | Nothing in focus | the section and its heading are absent, `In progress` moves up |
-| No active projects | `In progress · 2026` stays with one line `No active projects this year.` 14/20 in secondary text (proposed) |
+| No active projects | `In progress · 2026` stays with one line `No active projects this year.` 14/20 in secondary text (owner, 24 Dec) |
 | Signal that asks for attention | `Due …`, `No next step` in the attention color; `Quiet N d` and `N d ago` stay in secondary text |
 | Overdue | `Was due 3 Dec` in secondary text, no count of days |
-| Shelf with no projects | absent (proposed) |
+| Shelf with no projects | absent (owner, 24 Dec) |
 | `Awaiting attention` on | notice 31 tall under the handle, r of a card, ring 1 px of the attention color; text 12.5, `Show all` 12 underlined. The list becomes rows under the heading `Awaiting attention` |
 | Past year | `Completed` is open |
 | Future year | rows under `Planned for 2027`; empty: `2027 is open`. See [Boards of the years](#boards-of-the-years) |
@@ -582,8 +583,8 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | Past year | `Year summary · 2025` 10.5 caps at y 126; `3 projects completed · 118 h total` 15.5 w500 at y 149; `Completed shelf is expanded below for review.` 12; the year line. No gauge, no signals. Panel at F 246 · A 240 |
 | Future year | `Planned horizon · 2027`; `2 ideas sketched for 2027 · nothing active yet`; `Open any planned project below to set its first step.`; the year line. Panel at F 246 · A 240 |
 | No deadline ahead | label `Latest milestone`, the last stage reached and its date |
-| Nothing awaits attention | the block is absent; the panel rises by its height (proposed) |
-| No time logged | the gauge shows its empty track, `0 min` in both lines, no share (proposed) |
+| Nothing awaits attention | the block is absent; the panel rises by its height (owner, 24 Dec) |
+| No time logged | the gauge shows its empty track, `0 min` in both lines, no share (owner, 24 Dec) |
 
 **Instruments**
 
@@ -671,7 +672,7 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Place | Text |
 | --- | --- |
 | Handle | F `Light & balance`, A `✦ Stars & reflection`; open: `Back to spheres` |
-| Period | `14–20 Dec` for a week; `December` for a month (proposed) |
+| Period | `14–20 Dec` for a week; `December` for a month (owner, 24 Dec) |
 | Line above the list | `6 active spheres`, `Personal context` |
 | Context of a row | the words of the owner; without them up to two active projects; with neither the line is absent and the name stands in the middle |
 | Legend | `Distance · active days`, `Warm glow · your feeling` |
@@ -719,7 +720,7 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Quiet week | every star on r 24, the hairline is one line, the detail reads `No days logged` and `No records yet this week.` |
 | Sphere without a rating | the question is folded into one row; the map keeps the free space |
 | Sphere rated 0 | a ring, clearly different from a sphere that is not rated |
-| Month | letters give way to dates in the days of the selected sphere (proposed look: the same marks in rows of seven) |
+| Month | letters give way to dates in the days of the selected sphere (the same marks in rows of seven; owner, 24 Dec) |
 | Current period | `›` cannot be used |
 | No spheres at all | [First run](#first-run) |
 
@@ -741,7 +742,7 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Movement | Value |
 | --- | --- |
 | Hairline | 260 ms |
-| Stars | glide to a new place when the period changes, 320 ms, the easing of the panel (proposed) |
+| Stars | glide to a new place when the period changes, 320 ms, the easing of the panel (owner, 24 Dec) |
 | Reduce Motion | the panel, hairline and stars change at once |
 
 ### Menu of a sphere
@@ -765,7 +766,7 @@ A floating card at the bottom, opened by `···` of a row in the list. The scre
 | `Remove sphere` | the sphere leaves the list at once, without a question; its tasks, projects and habits stay without it (owner, 24 Dec) |
 
 - Toast after a removal: `Home removed (tasks & projects kept)` with `Undo`; then `Restored`. `Undo` returns the sphere to its place and to everything it was linked to.
-- On the [sphere screen](#sphere-screen) the same card has two rows, `Edit sphere` and `Remove sphere` (proposed). After a removal the list opens.
+- On the [sphere screen](#sphere-screen) the same card has two rows, `Edit sphere` and `Remove sphere` (owner, 24 Dec). After a removal the list opens.
 - Closes with a row, `✕`, a tap on the backdrop or a pull down. **Motion.** As the bottom sheet, see [Motion](#motion).
 
 ### Sphere screen
@@ -781,7 +782,7 @@ One sphere: what belongs to it, how it should feel, its projects, habits and act
 | Header | as on the [project screen](#project-screen): 62 tall, `‹ Spheres` 14 at x 14, `···` in a 44 × 44 area at x 332; no star |
 | Panel padding | 18 / 20 / 40 |
 | Icon | 46 × 46, glyph 24; F the circle with a halo, A the seal of the list with r 11.5 and 3 at the lower right corner |
-| Name | x 80, y 80; 27/30, F Manrope w300 ls −0.4 · A Georgia w400; two lines, then an ellipsis (proposed) |
+| Name | x 80, y 80; 27/30, F Manrope w300 ls −0.4 · A Georgia w400; two lines, then an ellipsis (owner, 24 Dec) |
 | Context | 13/17.5, 4 below the name, secondary text; the same words as in the list. Without it the name stands in the middle of the icon |
 | Vision | 14 below; F Manrope 16/23, A Georgia italic 17/23; main text, two lines, then an ellipsis |
 | Tabs | 16 below, full width; the control of the project screen: `Projects`, `Habits`, `Activity` |
@@ -795,7 +796,7 @@ One sphere: what belongs to it, how it should feel, its projects, habits and act
 | Other projects | label with their number 12 on the right, 18 above, 6 below; row 61 tall under a rule: tile 40, name 15/19, second line 12.5/17, star 18 in a 44 × 44 area |
 | `+ New project` | row 44 tall under a rule, 14, accent color |
 
-- The years are those that have projects of this sphere, and always this year; next year appears with its first project (proposed). The year changes the projects only.
+- The years are those that have projects of this sphere, and always this year; next year appears with its first project (owner, 24 Dec). The year changes the projects only.
 - Second line of a row as on the card in [Projects](#projects); in a coming year `Continued from 2026` or `New for 2027`; a frozen or ended project shows its status, `Frozen · 2 Nov`, `Completed · 3 Oct`, stands after the active ones at 72 % and has no star (owner, 24 Dec).
 - Star: in or out of focus of this year, with `Undo`; the project moves between the two groups.
 
@@ -819,8 +820,8 @@ Only active habits, in the order of [All habits](#all-habits). The week is alway
 | No vision | `+ Add vision` 15/23, caption color |
 | No projects at all | no line of the years; 48 below it `No projects yet` 16/21, `Start one here, or choose this sphere in the settings of a project.` 14/20, secondary button `+ New project` 44 tall, 18 below (owner, 24 Dec) |
 | Nothing in focus this year | `Choose a project from this year to keep it here.` 14/20 under the line of the years; the label below reads `All projects` |
-| No projects in the chosen year | `No projects in 2025.` 14/20 (proposed) |
-| No habits | the same form: `No habits yet`, `Habits of this sphere appear here with their week.`, `+ New habit` (proposed) |
+| No projects in the chosen year | `No projects in 2025.` 14/20 (owner, 24 Dec) |
+| No habits | the same form: `No habits yet`, `Habits of this sphere appear here with their week.`, `+ New habit` (owner, 24 Dec) |
 
 **Taps**
 
@@ -875,11 +876,11 @@ A day is active when a task of the sphere was completed, a habit of the sphere w
 | Habits | `5 days`, `1 day`, `0 days`: on how many days of the period the habit was kept |
 
 - The second number is the days that have passed. Today joins both numbers only when it is active, as on the habit page.
-- The tab opens on the current week and remembers `Week`, `Month` or `Year` on this device (proposed).
-- `›` cannot be used in the current period; `‹` stops at the period of the first active day (proposed).
-- A tap on a past day or today opens that day on Today; in the year a tap on a month opens this month (the month: proposed). A future day does nothing.
+- The tab opens on the current week and remembers `Week`, `Month` or `Year` on this device (owner, 24 Dec).
+- `›` cannot be used in the current period; `‹` stops at the period of the first active day (owner, 24 Dec).
+- A tap on a past day or today opens that day on Today; in the year a tap on a month opens this month (the month: owner, 24 Dec). A future day does nothing.
 - A sphere without habits has no `Habit check-ins`.
-- **Motion.** The map of another period appears as another month on the habit page: 220 ms with a 12 px shift from the side of the arrow. `Week`, `Month` and `Year` change at once (proposed). With Reduce Motion everything changes at once.
+- **Motion.** The map of another period appears as another month on the habit page: 220 ms with a 12 px shift from the side of the arrow. `Week`, `Month` and `Year` change at once (owner, 24 Dec). With Reduce Motion everything changes at once.
 - On phones up to 345 px wide the week circles are 34; the circles of the year become smaller with the width, 6.4 at 320.
 
 ### Sphere form
@@ -965,7 +966,7 @@ The `Project` tab holds, in this order: vision, pinned note, next step, tasks, h
 | Panel padding | 16 / 20 / 40 |
 | Cover | the photo, 351 × 132 at y 78, r F 18 · A 10, the lower 70 % darkened; inset 14, title 24/26 on the left, `12 d left · 31 Dec` 12 on the right, attention color (owner, 24 Dec) |
 | Without a photo | a [plate](#plate-of-a-project-without-a-photo) of the same size with the icon, same title and date (owner, 24 Dec) |
-| Title | F Manrope w300 · A Georgia w400; white; one line, then an ellipsis (proposed) |
+| Title | F Manrope w300 · A Georgia w400; white; one line, then an ellipsis (owner, 24 Dec) |
 
 **Path of the stages**
 
@@ -1008,7 +1009,7 @@ The `Project` tab holds, in this order: vision, pinned note, next step, tasks, h
 | No deadline | nothing on the right of the title |
 | Overdue | `Was due 3 Dec` in secondary text |
 | In focus | star filled with the accent color; otherwise outline |
-| Task done | as on [Today](#today); it moves to `History` (proposed) |
+| Task done | as on [Today](#today); it moves to `History` (owner, 24 Dec) |
 | Ended or frozen project | card 44 tall: status icon 17, status with its date 14, on the right `Restore` or `Resume` 13 in the progress color; see [Project status](#project-status) |
 
 **Taps**
@@ -1017,9 +1018,9 @@ The `Project` tab holds, in this order: vision, pinned note, next step, tasks, h
 | --- | --- |
 | Back | the previous screen, at the same place |
 | Star | in or out of focus, with `Undo` |
-| `···` | [Project settings](#project-settings), [Project status](#project-status), `Add to focus` or `Remove from focus`, `Remove from 2026` for a project that has other years too (label proposed) |
-| Cover | opens the photo; a plate opens the project settings (proposed) |
-| Stage | a reached one: its day in [Project history](#project-history); another one: its name and state under the path. With marks only the first tap shows the name, a second one opens the day (proposed) |
+| `···` | [Project settings](#project-settings), [Project status](#project-status), `Add to focus` or `Remove from focus`, `Remove from 2026` for a project that has other years too (label: owner, 24 Dec) |
+| Cover | opens the photo; a plate opens the project settings (owner, 24 Dec) |
+| Stage | a reached one: its day in [Project history](#project-history); another one: its name and state under the path. With marks only the first tap shows the name, a second one opens the day (owner, 24 Dec) |
 | Tab | switches in place, each tab keeps its scroll position |
 | Vision, `+ Add vision` | edits the text in place |
 | `Edit`, `Open in history ›` | the [project note](#project-note); the note in `History` |
@@ -1059,7 +1060,7 @@ The second tab of the [project screen](#project-screen): notes, stages and finis
 | Date | `19 Dec 2026`, always with the year |
 | Finished stage | `Body finished` |
 | Line of work | `2 done · 15 min logged`; without finished tasks `35 min logged`; without time `2 done` |
-| Empty | `Nothing here yet` 16/21; `Notes, finished tasks and stages of this project are kept here by day.` 14/20; button `+ Note` (proposed) |
+| Empty | `Nothing here yet` 16/21; `Notes, finished tasks and stages of this project are kept here by day.` 14/20; button `+ Note` (owner, 24 Dec) |
 
 **Taps**
 
@@ -1068,16 +1069,16 @@ The second tab of the [project screen](#project-screen): notes, stages and finis
 | `Latest ↑` | the list returns to the newest day |
 | `Notes only` | only days with a note, without stages and work; each of the two views keeps its own place |
 | `Edit` | the [project note](#project-note) |
-| `Pin to project` | the note takes the place of the pinned one; there is only one. Toast `Pinned to project` with `Undo` (proposed) |
+| `Pin to project` | the note takes the place of the pinned one; there is only one. Toast `Pinned to project` with `Undo` (owner, 24 Dec) |
 | Photo | opens over the whole screen |
 | Line of work | opens and closes in place; closed at first |
 | A reached stage in the path | this tab at the day of the stage, with `Notes only` switched off |
-| Task in the open line of work | the task sheet (proposed) |
+| Task in the open line of work | the task sheet (owner, 24 Dec) |
 
 - A total of the whole project is not shown here; the time stands with its days (owner, 24 Dec).
 - Habits do not appear in the history.
 
-**Motion.** The head leaves with the scroll, without its own animation; the title in the header fades in over 140 ms (proposed). The line of work opens in 180 ms (proposed). With Reduce Motion both happen at once.
+**Motion.** The head leaves with the scroll, without its own animation; the title in the header fades in over 140 ms (owner, 24 Dec). The line of work opens in 180 ms (owner, 24 Dec). With Reduce Motion both happen at once.
 
 ### Project links
 
@@ -1094,7 +1095,7 @@ The third tab of the [project screen](#project-screen): web addresses that belon
 | --- | --- |
 | Tab | `Links 3`; without links `Links` |
 | Website | `example.com ↗`, only the host |
-| Sheet | title `Link`, a new one `New link` (proposed); fields `Web address` and `Name`; placeholder `Optional — defaults to website`; `Remove link` in the attention color |
+| Sheet | title `Link`, a new one `New link` (owner, 24 Dec); fields `Web address` and `Name`; placeholder `Optional — defaults to website`; `Remove link` in the attention color |
 | Error | `Enter an http:// or https:// address.` |
 | Toasts | `Link added`, `Link updated`, `Link removed` with `Undo` |
 | Empty | `No links yet` 16/21; `Save a pattern, video or reference for this project.` 14/20; button `+ Link` |
@@ -1123,10 +1124,10 @@ A sheet for one note of a project, opened by `+ Note` and by `Edit`. Different f
 | Date | `19 Dec 2026`; a new note takes today |
 | Placeholder | `What happened? Paste a link here, too.` |
 | Hint | `Replaces the pinned note from 2 Dec 2026. It stays in History.`; only when another note is pinned |
-| Toasts | `Saved to History`, `Saved and pinned`, `Note deleted` with `Undo` (the last one proposed) |
+| Toasts | `Saved to History`, `Saved and pinned`, `Note deleted` with `Undo` (the last one: owner, 24 Dec) |
 
 - `Save` cannot be used while the text is empty. `Cancel` drops the changes.
-- A tap on the date opens the calendar in place, as in the task sheet (proposed).
+- A tap on the date opens the calendar in place, as in the task sheet (owner, 24 Dec).
 - A note holds up to six photos. A tap on a small photo opens it over the whole screen; `×` takes it out of the note.
 - A web address in the text can be tapped in the history and in the pinned note.
 
@@ -1164,8 +1165,8 @@ Sheets for the stages of a project, opened by `Edit stages` and `+ Add stages`. 
 | Question | `Delete stage?`, the name of the stage 15/21, buttons `Cancel` and `Delete stage` |
 
 - A new stage stands last. The list grows with the number of stages and scrolls under its title; after a stage is closed it stays at the same place.
-- `Mark finished` takes today; the date can be changed by a tap on it (proposed). Finishing the current stage does not choose the next one: until then the path has no current stage and the caption says `No current stage`.
-- One stage is current or none. A finished stage that is made current is opened again (proposed).
+- `Mark finished` takes today; the date can be changed by a tap on it (owner, 24 Dec). Finishing the current stage does not choose the next one: until then the path has no current stage and the caption says `No current stage`.
+- One stage is current or none. A finished stage that is made current is opened again (owner, 24 Dec).
 - The arrows move the stage by one place in the list and in the path.
 - The path of the project is not repeated in the sheet (owner, 24 Dec).
 
@@ -1191,7 +1192,7 @@ A sheet opened by `···` → `Project status`. A tap on a status saves it and 
 - Toast with the name and the new status, `Balcony herb garden: Marked completed`, with `Undo`.
 - The word for a project and its shelf is `Completed`, for a stage `finished`.
 
-**Ended project.** The project screen of a completed, closed or cancelled project keeps its head, path and tabs. Above the vision stands a card 44 tall: status icon 17, `Completed · 3 Nov` 14, on the right `Restore` 13 in the progress color. The star, the next step, the tasks still open and the two buttons at the end are absent; vision, notes, links and history stay readable. Notes, photos and links can still be added (owner, 24 Dec). A frozen project has the same card with `Frozen · 28 Nov` and `Resume`, and everything else stays (proposed).
+**Ended project.** The project screen of a completed, closed or cancelled project keeps its head, path and tabs. Above the vision stands a card 44 tall: status icon 17, `Completed · 3 Nov` 14, on the right `Restore` 13 in the progress color. The star, the next step, the tasks still open and the two buttons at the end are absent; vision, notes, links and history stay readable. Notes, photos and links can still be added (owner, 24 Dec). A frozen project has the same card with `Frozen · 28 Nov` and `Resume`, and everything else stays (owner, 24 Dec).
 
 ### New project
 
@@ -1215,7 +1216,7 @@ A sheet opened by `+ New project`. Only the name is needed; the rest can be adde
 
 | Part | Content |
 | --- | --- |
-| Icon and cover | the card of the [habit form](#habit-form) under the name: twelve icons, `All icons ›`, then `Choose photo` 42 tall in place of the colors (owner, 24 Dec); with a photo `Replace photo` and `Remove` (proposed) |
+| Icon and cover | the card of the [habit form](#habit-form) under the name: twelve icons, `All icons ›`, then `Choose photo` 42 tall in place of the colors (owner, 24 Dec); with a photo `Replace photo` and `Remove` (owner, 24 Dec) |
 | Stages | the path as on the project screen; numbered rows 44 tall with `×`; field `Add a stage` with a button `Add` 44 tall. The new project opens with its first stage as current |
 | Deadline and links | field of the date with `×`; rows of links 44 tall with `×`; field `https://…` with `Add` |
 
@@ -1229,7 +1230,7 @@ A sheet opened by `+ New project`. Only the name is needed; the rest can be adde
 
 - `Create` cannot be used while the name is empty. `Cancel` drops everything.
 - After `Create` the new project opens. The year is that of the board the sheet was opened from.
-- The date opens the calendar in place, as in the task sheet (proposed).
+- The date opens the calendar in place, as in the task sheet (owner, 24 Dec).
 - The sheet grows with the opened parts up to 30 from the top of the screen, then its content scrolls under the header.
 
 ### Project settings
@@ -1240,17 +1241,17 @@ A sheet opened by `···` → `Project settings`: the same fields for an existi
 | --- | --- |
 | Cover | 92 × 92, r F 16 · A 10 |
 | Icon, name | button 44 × 44 with an icon 20 and field 192 × 44, gap 8, 14 to the right of the cover |
-| Under the name | `Change cover` 14 in accent color, `Remove` in secondary text, 34 tall; without a photo `Choose photo` (proposed) |
+| Under the name | `Change cover` 14 in accent color, `Remove` in secondary text, 34 tall; without a photo `Choose photo` (owner, 24 Dec) |
 | `Vision` | field at least 89 tall |
 | `Spheres` | as in a new project |
-| `Year`, `Status` | two fields 170 × 44 with an arrow, gap 10; each opens its list in place (proposed) |
+| `Year`, `Status` | two fields 170 × 44 with an arrow, gap 10; each opens its list in place (owner, 24 Dec) |
 | `Also in 2025` | 12/16, caption color, under the year; only for a project of several years |
-| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (proposed) |
+| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec) |
 | `Delete project` | 14, attention color, row 44 tall under a rule |
 
 - Title `Project`; `Cancel` and `Save` as in every form. `Save` cannot be used while the name is empty.
 - A new year moves the project from its last board only; earlier boards keep it.
-- `Delete project` asks first, with the name of the project: `Delete project?`, `It leaves the list with its notes, links and stages. Its tasks stay, without a project.` (proposed), buttons `Cancel` and `Delete project`.
+- `Delete project` asks first, with the name of the project: `Delete project?`, `It leaves the list with its notes, links and stages. Its tasks stay, without a project.` (owner, 24 Dec), buttons `Cancel` and `Delete project`.
 
 ### Boards of the years
 
@@ -1265,7 +1266,7 @@ How the list of [Projects](#projects) changes from year to year. A new year star
 | Place | Text |
 | --- | --- |
 | Empty year | `2027 is open`; `Choose projects to continue from earlier years, or start a new one. Nothing from 2026 moves by itself.`; buttons `Continue from earlier years`, `+ New project for 2027` |
-| Caption | `Continued from 2026 · Creativity`; `Home · New for 2027` (proposed) |
+| Caption | `Continued from 2026 · Creativity`; `Home · New for 2027` (owner, 24 Dec) |
 | Line of actions | `+ Continue from earlier years`, `+ New project` |
 | Toasts | `Added 2 projects to 2027`; `Removed from 2027 (2026 untouched)`; both with `Undo` |
 
@@ -1304,7 +1305,7 @@ The rows of `Frozen`, `Completed` and `Archive` on [Projects](#projects); sizes 
 
 - The name of the `Completed` shelf is in main text, the other two in secondary text. The count stands at the right edge.
 - `Resume` and `Restore` make the project active again; toast with `Undo`. A tap on the row opens the project.
-- A shelf keeps the newest at the top (proposed). The time is the total of the project and is absent when nothing was logged.
+- A shelf keeps the newest at the top (owner, 24 Dec). The time is the total of the project and is absent when nothing was logged.
 
 ### Bottom sheet and controls
 
@@ -1314,14 +1315,14 @@ Common parts of every screen. Fills are in [Colors](#colors), edges and shadows 
 
 | Element | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
-| Place | full width, bottom at the screen edge, above the bottom bar; as tall as its content; at the top at least the header of the screen stays visible (proposed) | same |
+| Place | full width, bottom at the screen edge, above the bottom bar; as tall as its content; at the top at least the header of the screen stays visible (owner, 24 Dec) | same |
 | Radius | 26 | 16 |
 | Drag zone | 26 tall, handle 42 × 4, 11 from the top | same |
 | Body padding | 2 / 20 / 24 | same |
 | Title | 22 w300 | Georgia 22 |
 | Close button | 32 × 32 | same |
 
-Closes with the close button, a tap on the backdrop, a pull down or a flick. Unsaved text is kept until the sheet is opened again (proposed).
+Closes with the close button, a tap on the backdrop, a pull down or a flick. Unsaved text is kept until the sheet is opened again (owner, 24 Dec).
 
 **Controls**
 
@@ -1357,8 +1358,8 @@ Closes with a choice or a tap outside.
 | Pressed | smaller for a moment, see [Motion](#motion) |
 | Keyboard focus | line 1.5 px of the accent color, 2 outside |
 | Placeholder | caption color |
-| Cannot be used | 34 % (proposed) |
-| Error under a field | text 12 in the attention color, 6 below the input; the frame of the input takes the same color (proposed) |
+| Cannot be used | 34 % (owner, 24 Dec) |
+| Error under a field | text 12 in the attention color, 6 below the input; the frame of the input takes the same color (owner, 24 Dec) |
 | Checkbox | ring; done: filled with the progress color and marked |
 | Chip chosen | fill of a chosen segment, ring 1 px of the progress color, text `#ffffff` |
 | Toast with an action | stays 3.2 s; `Undo` returns the change and closes it |
@@ -1402,7 +1403,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 
 **Behavior**
 
-- `Save` applies everything and closes, `Cancel` drops the changes. `Save` cannot be used while the title is empty. A pull down or a tap on the backdrop closes the sheet and keeps the changes as a draft until it is opened again (proposed).
+- `Save` applies everything and closes, `Cancel` drops the changes. `Save` cannot be used while the title is empty. A pull down or a tap on the backdrop closes the sheet and keeps the changes as a draft until it is opened again (owner, 24 Dec).
 - Time spent is closed on opening. A tap on it opens the two fields with the total of the day. There are no `±15` buttons.
 - `Stop` records the running time at once, and `Cancel` does not take it back. The fields are edited only while the timer does not run.
 - `Date` opens the calendar in place; the week begins on Monday. A chosen day closes the calendar, stays marked on `Date` and is written in the heading. When there is no date nothing is marked.
@@ -1410,7 +1411,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 - **Project.** One can be chosen; another tap on it clears it. Up to three suggestions, the chosen one first.
 - **Mutual filter.** Chosen spheres narrow the suggested projects to those of any of them, more matches first; a chosen project narrows the suggested spheres to its own. Unrelated suggestions never fill empty places. A chosen project adds its spheres; a cleared project leaves them.
 - **New task** (owner, 24 Dec). The same sheet with an empty title and the keyboard open, without `···` and `Time spent`. From a project the project and its spheres are already chosen and there is no date.
-- With the keyboard open the sheet stands on it and the edited line stays visible (proposed).
+- With the keyboard open the sheet stands on it and the edited line stays visible (owner, 24 Dec).
 
 **`···` menu.** The [small menu](#bottom-sheet-and-controls), right edge at x 370, 2 below the header buttons.
 
@@ -1445,8 +1446,8 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | `Back to task` | 44 tall, centred, accent color: returns to the sheet with the changes |
 
 - Past days never change.
-- Changed time spent belongs to its day and is saved without the question (proposed).
-- `Delete` on a repeating task asks the same way: `Only this time` skips the day, `This and future` ends the series (proposed).
+- Changed time spent belongs to its day and is saved without the question (owner, 24 Dec).
+- `Delete` on a repeating task asks the same way: `Only this time` skips the day, `This and future` ends the series (owner, 24 Dec).
 
 **Colors and materials.** The sheet, buttons, fields, segmented control, chips and cards follow [Colors](#colors) and [Materials](#materials).
 
@@ -1466,8 +1467,8 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | Movement | Value |
 | --- | --- |
 | Sheet, thumb, chips | see [Motion](#motion) |
-| Time fields, calendar, full lists open | the sheet grows in 260 ms, `cubic-bezier(.22, 1, .36, 1)`; the new part fades in during 180 ms (proposed) |
-| Repeat settings, choice of the series | the content crossfades in 180 ms while the height changes in 260 ms (proposed) |
+| Time fields, calendar, full lists open | the sheet grows in 260 ms, `cubic-bezier(.22, 1, .36, 1)`; the new part fades in during 180 ms (owner, 24 Dec) |
+| Repeat settings, choice of the series | the content crossfades in 180 ms while the height changes in 260 ms (owner, 24 Dec) |
 | Reduce Motion | everything changes at once |
 
 On phones up to 345 px wide nothing gets smaller: chips wrap, the note of a choice takes a second line, the content scrolls.
@@ -1494,19 +1495,19 @@ A sheet over the current screen, opened from the header of Today and from Menu. 
 | Tap | Result |
 | --- | --- |
 | Row | opens it and closes the one opened before; another tap closes it |
-| `+ Today` | sets today. A task without a sphere stays in the list and shows `Today` instead of the chevron; the footer reads `1 added to Today`. A task that has a sphere leaves the list (proposed) |
+| `+ Today` | sets today. A task without a sphere stays in the list and shows `Today` instead of the chevron; the footer reads `1 added to Today`. A task that has a sphere leaves the list (owner, 24 Dec) |
 | `✓ Done` | the task leaves the list; the footer reads `Completed` with `Undo`, which returns it to its place with its previous date |
-| `Edit` | the task sheet; after `Save`, `Cancel` or deleting it returns here (proposed) |
+| `Edit` | the task sheet; after `Save`, `Cancel` or deleting it returns here (owner, 24 Dec) |
 | `View Today →` | closes the sheet and shows today |
 | Close button, backdrop, pull down | close the sheet |
 
-- A date other than today is shown the same way: `Tomorrow`, `25 Dec` (proposed).
-- Empty: `No open tasks` 16 and below it `What you save with + lands here.` 13, in the middle of the list (second line proposed).
-- The message in the footer stays until the next action (proposed).
+- A date other than today is shown the same way: `Tomorrow`, `25 Dec` (owner, 24 Dec).
+- Empty: `No open tasks` 16 and below it `What you save with + lands here.` 13, in the middle of the list (second line: owner, 24 Dec).
+- The message in the footer stays until the next action (owner, 24 Dec).
 
 **Look.** Sheet, card and buttons as in [Materials](#materials): the open row is a card of the panel. Titles of tasks are main text, chevrons caption color, headings, `Today`, `Undo` and `View Today →` accent.
 
-**Motion.** A row opens and closes in 180 ms; a finished task leaves in 180 ms and the list closes up (proposed). With Reduce Motion both happen at once.
+**Motion.** A row opens and closes in 180 ms; a finished task leaves in 180 ms and the list closes up (owner, 24 Dec). With Reduce Motion both happen at once.
 
 ### Quick add
 
@@ -1547,7 +1548,7 @@ A panel over the list with the running timer, on every screen with the bottom ba
 | Element | Geometry |
 | --- | --- |
 | Panel | 52 tall, 10 from the screen edges, 6 above the bottom bar; r F 18 · A 10; padding 18 on the left, 6 on the right |
-| Time | 15/18 w500, progress color; from an hour on `1:02:15` (proposed) |
+| Time | 15/18 w500, progress color; from an hour on `1:02:15` (owner, 24 Dec) |
 | Title | 14/19, one line, ends with an ellipsis |
 | Buttons | three, 44 × 46 each: pause, stop, check; icons 20, 19, 21 |
 | Mark of several timers | arrow up 13 after the time (owner, 24 Dec) |
@@ -1561,19 +1562,19 @@ A panel over the list with the running timer, on every screen with the bottom ba
 | Title, several timers | the sheet `Timers` |
 
 - **Several timers.** Every task can have its own. The panel shows the one touched last, also when it is paused, and carries no number. After `Stop` or the check it goes to the running timer touched last, then to a paused one; without timers it disappears.
-- **Sheet `Timers`:** title, close button, `Choose the timer to show on the panel.` 14, then rows 64 tall with a rule on top: title 16, below it `Running · 18:04` or `Paused · 4:12` 13. The timer on the panel has a check at the right edge (proposed). A tap chooses the timer and closes the sheet.
-- A time habit uses the same panel without the check: its goal marks the day by itself (proposed).
-- The list below gets 58 px more room at its end, so its last row can be reached (proposed). A toast stands 12 above the panel (proposed).
-- Sheets, the calendar and the opened summary cover the panel (proposed).
+- **Sheet `Timers`:** title, close button, `Choose the timer to show on the panel.` 14, then rows 64 tall with a rule on top: title 16, below it `Running · 18:04` or `Paused · 4:12` 13. The timer on the panel has a check at the right edge (owner, 24 Dec). A tap chooses the timer and closes the sheet.
+- A time habit uses the same panel without the check: its goal marks the day by itself (owner, 24 Dec).
+- The list below gets 58 px more room at its end, so its last row can be reached (owner, 24 Dec). A toast stands 12 above the panel (owner, 24 Dec).
+- Sheets, the calendar and the opened summary cover the panel (owner, 24 Dec).
 
 | Part | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
-| Fill | `rgba(46,68,98,.97)` (proposed) | `#22364a` (proposed) |
-| Frame, shadow, top line | as a toast (proposed) | as a toast (proposed) |
+| Fill | `rgba(46,68,98,.97)` (owner, 24 Dec) | `#22364a` (owner, 24 Dec) |
+| Frame, shadow, top line | as a toast (owner, 24 Dec) | as a toast (owner, 24 Dec) |
 | Time, check | `#9ceee2` | `#f2cd8c` |
 | Pause, stop, title | main text | main text |
 
-**Motion.** Appears and leaves as a toast: 260 ms and 200 ms (proposed). The time changes once a second without movement.
+**Motion.** Appears and leaves as a toast: 260 ms and 200 ms (owner, 24 Dec). The time changes once a second without movement.
 
 ### Calendar
 
@@ -1616,11 +1617,11 @@ The whole-screen month calendar, opened from the date on Today. Tapping a day sh
 | `Close` | closes, the day does not change |
 
 - Opens with the month of the selected day at the top.
-- The months run from the first month with a record to 12 months ahead of today (proposed).
+- The months run from the first month with a record to 12 months ahead of today (owner, 24 Dec).
 
 **Look** (owner, 24 Dec). The background and the panel are those of secondary screens in [Materials](#materials): F sky with the window light and mist glass, A night paper without engraving. `Today` is in the accent color, `Close` and the initials in secondary text. The months fade at the edges of the panel: 14 at the top, 18 at the bottom.
 
-**Motion.** Today moves to the right and the calendar comes in from the left, 320 ms, `cubic-bezier(.22, 1, .36, 1)`; closing runs back (proposed). A pressed day shrinks to .93 in 120 ms. With Reduce Motion the screens change at once.
+**Motion.** Today moves to the right and the calendar comes in from the left, 320 ms, `cubic-bezier(.22, 1, .36, 1)`; closing runs back (owner, 24 Dec). A pressed day shrinks to .93 in 120 ms. With Reduce Motion the screens change at once.
 
 **Phones.** Circles, text and week pitch keep their size, the columns get narrower: pitch 42 at 320, 48 at 360, 54 at 402.
 
@@ -1645,7 +1646,7 @@ All day notes in one list, opened from Menu. Reading and editing only: a new not
 | --- | --- |
 | Today, yesterday | `Today` `Sat, 19 Dec 2026`; `Yesterday` `Fri, 18 Dec 2026` |
 | Earlier | `Wednesday` `16 Dec 2026` |
-| No notes at all | `No notes yet` 16 and below it `Save one with +, or on Today.` 13 in the middle of the panel (proposed) |
+| No notes at all | `No notes yet` 16 and below it `Save one with +, or on Today.` 13 in the middle of the panel (owner, 24 Dec) |
 
 - A note is shown in full with its line breaks. A tap opens the [note editor](#note-editor); after it the list stays at the same place.
 - Names of days are in the accent color, dates and times in secondary text, notes in main text. Background, panel and fades are those of the [calendar](#calendar) (owner, 24 Dec).
@@ -1666,17 +1667,17 @@ A sheet for one note of a day: time and text, nothing else. Opened by a tap on a
 
 | Place | Text |
 | --- | --- |
-| Time of a new note | `Today · 16:40`; for another day `Fri 18 Dec · 16:40` (proposed) |
+| Time of a new note | `Today · 16:40`; for another day `Fri 18 Dec · 16:40` (owner, 24 Dec) |
 | Time of a saved note | `16:15` |
 | Placeholder | `What happened or came to mind?` |
 | Toasts | `Note saved`, `Note updated`, `Note deleted` with `Undo`, then `Restored` |
 
-- A new note takes the current time, also on another day (proposed). A tap on the time opens `Note time`; choosing a time closes the row.
+- A new note takes the current time, also on another day (owner, 24 Dec). A tap on the time opens `Note time`; choosing a time closes the row.
 - `Save` cannot be used while the text is empty. `Cancel` drops the changes and returns to the screen the editor was opened from.
 - `Delete note` deletes at once and closes the sheet; `Undo` brings the note back with its time.
-- The keyboard opens with a new note and the sheet stands on it; a saved note opens without the keyboard (proposed).
+- The keyboard opens with a new note and the sheet stands on it; a saved note opens without the keyboard (owner, 24 Dec).
 
-**Look.** Sheet, field and buttons as in [Bottom sheet and controls](#bottom-sheet-and-controls). **Motion.** The sheet as everywhere; the time row opens in 180 ms (proposed), with Reduce Motion at once.
+**Look.** Sheet, field and buttons as in [Bottom sheet and controls](#bottom-sheet-and-controls). **Motion.** The sheet as everywhere; the time row opens in 180 ms (owner, 24 Dec), with Reduce Motion at once.
 
 ### Photo of the day
 
@@ -1689,7 +1690,7 @@ A sheet with the one photo of the selected day, opened from the photo or `+ Phot
 | `Replace photo`, `Remove` | two secondary buttons, 171 × 44, gap 8, text 14; the first with a camera icon 18, the second in the attention color |
 | Without a photo | text 14/20, then one button `Choose photo` with the camera icon, 350 × 44, 14 below |
 
-- Text without a photo: `One photo for Sat, 19 Dec. It is shown in the day circle and the day summary.` (proposed; shortened from the layout). The photo has no caption and nothing is read from it.
+- Text without a photo: `One photo for Sat, 19 Dec. It is shown in the day circle and the day summary.` (owner, 24 Dec; shortened from the layout). The photo has no caption and nothing is read from it.
 - `Choose photo` and `Replace photo` open the photo picker of the phone. After the choice the sheet shows the new photo and a toast says `Photo saved`.
 - `Remove` closes the sheet; toast `Photo removed` with `Undo`, which brings the same photo back.
 - The outline of the photo is that of the photo in the summary, see [Edges and shadows of parts](#edges-and-shadows-of-parts). On phones up to 345 px wide the texts of the two buttons stay in one line.
@@ -1720,10 +1721,10 @@ The list of every habit, opened from Menu: to find one, to set the order for Tod
 | Place | Text |
 | --- | --- |
 | Plan | days, then the goal: `Every day`, `Mon, Wed, Fri`, `Weekdays · 15 min`, `Every day · 6 glasses`, `Every day · At most 2 cups` |
-| Habit of several spheres | under each of them, with the others in the plan: `Every day · Also in Family`; with three or more `Also in Family, Home` (proposed) |
+| Habit of several spheres | under each of them, with the others in the plan: `Every day · Also in Family`; with three or more `Also in Family, Home` (owner, 24 Dec) |
 | Hint | `Order here is the order in Today. Hold a habit to move it.`; in `Spheres` `Order in Today is set in Part of day.` |
 | Archive | `Archive · 2`; in a row `Ended 5 Dec`, `Ended 14 Oct · At most 2 cups` |
-| Habits without a sphere | a group `No sphere` at the end (proposed) |
+| Habits without a sphere | a group `No sphere` at the end (owner, 24 Dec) |
 
 **Taps and behavior**
 
@@ -1734,7 +1735,7 @@ The list of every habit, opened from Menu: to find one, to set the order for Tod
 | Hold a row in `Part of day` | the row rises on a panel of a toast and follows the finger, 2 % larger; its place stays open under a dashed frame. It can also be moved to another part of the day, which changes the part of the habit (owner, 24 Dec) |
 | Switch | regroups the list; the choice is kept on the device |
 | `Archive` | opens and closes the list of ended habits; closed on every opening |
-| `Restore` | the habit returns to its part of the day with all its marks (proposed: at the end of the part); toast `Habit restored` (proposed) |
+| `Restore` | the habit returns to its part of the day with all its marks (at the end of the part; owner, 24 Dec); toast `Habit restored` (owner, 24 Dec) |
 | `+` | a new habit |
 
 - Groups follow the order of Today: `Morning`, `Day`, `Evening`, `Any time`; spheres follow the order of the Spheres screen. An empty group is hidden.
@@ -1744,7 +1745,7 @@ The list of every habit, opened from Menu: to find one, to set the order for Tod
 
 **Look** (owner, 24 Dec). Background, panel and fades are those of the [calendar](#calendar). The tile is filled with the habit color: F 24 % on the glass, A 16 % on `#1c2e40`, pressed in, with an engraved frame. The habit color is lightened as on the habit page. Names are Manrope w400 in both themes.
 
-**Motion.** A row rises in 120 ms, the others make room in 180 ms (proposed); the archive opens in 180 ms (proposed). With Reduce Motion rows change places at once.
+**Motion.** A row rises in 120 ms, the others make room in 180 ms (owner, 24 Dec); the archive opens in 180 ms (owner, 24 Dec). With Reduce Motion rows change places at once.
 
 **Phones.** On phones up to 345 px wide the padding of the switch is 8; names and plans wrap.
 
@@ -1794,13 +1795,13 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 
 - A new habit starts with the leaf icon, `Yes / no`, every day and `Any time`. Switching to `Count` suggests 3, to `Time` 20 minutes. From a sphere or a project that sphere or project is already chosen.
 - The goal is for one day; the number and the unit are free. `At most` is for a limit. The step of `−` and `+` on Today is always 1, another amount is entered by a tap on the value.
-- One day always stays chosen. Several spheres can be chosen, one project or none; a tap on `Project` opens the list in place (proposed).
+- One day always stays chosen. Several spheres can be chosen, one project or none; a tap on `Project` opens the list in place (owner, 24 Dec).
 - `In Today` follows every change at once and cannot be tapped. A new habit has empty dots (owner, 24 Dec).
-- `Save` cannot be used while the name or, for `Count` and `Time`, the number is empty (the number: proposed). `Cancel` drops the changes.
+- `Save` cannot be used while the name or, for `Count` and `Time`, the number is empty (the number: owner, 24 Dec). `Cancel` drops the changes.
 - A changed goal and changed days count from today on; past days keep what they had (owner, 24 Dec).
 - Every habit counts toward the balance of its spheres; the form has no switch for it. Archiving and deleting are in `···` of the list and of the habit page.
 
-**Look.** Sheet, fields, controls, chips and cards as in [Bottom sheet and controls](#bottom-sheet-and-controls). Chosen days are filled with the habit color, letter `#182638`; the others look as a chip. **Motion.** The goal row and the icon card open as the time fields of the task sheet; a new color crossfades in 180 ms (proposed). With Reduce Motion everything changes at once.
+**Look.** Sheet, fields, controls, chips and cards as in [Bottom sheet and controls](#bottom-sheet-and-controls). Chosen days are filled with the habit color, letter `#182638`; the others look as a chip. **Motion.** The goal row and the icon card open as the time fields of the task sheet; a new color crossfades in 180 ms (owner, 24 Dec). With Reduce Motion everything changes at once.
 
 **Phones.** The whole form fits on 390 × 844 while the icon card is closed; otherwise it scrolls under the header. On phones up to 345 px wide the day circles are 38 and the unit moves to its own line.
 
@@ -1961,7 +1962,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 
 **Look** (owner, 24 Dec). Frosted Light: the lake of [Spheres](#spheres) moved up so that the horizon is at y 80, between the title and the tiles, with its slow movement. Celestial Atlas: night paper with the astrolabe arcs and gold dust of Spheres, without a figure. Tiles are the dark card of [Colors](#colors).
 
-**Motion.** A pressed tile shrinks to .96 in 140 ms. With Reduce Motion only its fill changes (proposed). **Phones.** Tiles and columns stretch; up to 345 px wide the title is 32 and the names in tiles 15.
+**Motion.** A pressed tile shrinks to .96 in 140 ms. With Reduce Motion only its fill changes (owner, 24 Dec). **Phones.** Tiles and columns stretch; up to 345 px wide the title is 32 and the names in tiles 15.
 
 ### Settings
 
@@ -1991,13 +1992,13 @@ A sheet over Menu, opened with the gear. A choice works at once, there is nothin
 | `Data` | `Export & import` | the screen [Data and backups](#data-and-backups) |
 | `Agents` | `Manage access` | the screen [Agents](#agents) |
 
-- `Moving light` is one switch for all slow ambient movement of the theme (owner, 24 Dec): Cloud Shadow and the landscape in Frosted Light, light on the foil in Celestial Atlas. Window light, pearl edge and grain are parts of the themes and have no switches. There is no switch for quieter transitions: Reduce Motion of the phone does that, and with it `Moving light` is off and cannot be used (proposed).
+- `Moving light` is one switch for all slow ambient movement of the theme (owner, 24 Dec): Cloud Shadow and the landscape in Frosted Light, light on the foil in Celestial Atlas. Window light, pearl edge and grain are parts of the themes and have no switches. There is no switch for quieter transitions: Reduce Motion of the phone does that, and with it `Moving light` is off and cannot be used (owner, 24 Dec).
 - `‹ Back` returns to the list at the same place; `Done`, the backdrop and a pull down close the whole sheet.
-- `Data` and `Agents` are screens (owner, 24 Dec). Their Back returns to the open settings (proposed).
+- `Data` and `Agents` are screens (owner, 24 Dec). Their Back returns to the open settings (owner, 24 Dec).
 - `Sign out` ends the session at once and shows [Sign in](#sign-in-and-out). It asks nothing, because nothing is lost (owner, 24 Dec).
 - `Task effort` is added here when it is built.
 
-**Motion.** A page slides in from the right in 260 ms, `cubic-bezier(.22, 1, .36, 1)`, and back the same way (proposed). A change of theme crossfades in 240 ms (proposed). With Reduce Motion both change at once.
+**Motion.** A page slides in from the right in 260 ms, `cubic-bezier(.22, 1, .36, 1)`, and back the same way (owner, 24 Dec). A change of theme crossfades in 240 ms (owner, 24 Dec). With Reduce Motion both change at once.
 
 ### Menu items
 
@@ -2011,8 +2012,8 @@ A page of the settings: which parts are shown in Menu.
 | `Show all` | secondary button 350 × 44, 14 below the last block |
 
 - A switch works at once. The number in Settings shows how many are on: `8 of 11`.
-- `Show all` turns every switch on; when all are on it cannot be used (proposed).
-- Hiding never deletes anything, and a hidden part keeps working: its reminders and its rows on Today stay (proposed).
+- `Show all` turns every switch on; when all are on it cannot be used (owner, 24 Dec).
+- Hiding never deletes anything, and a hidden part keeps working: its reminders and its rows on Today stay (owner, 24 Dec).
 
 ### Task notes
 
@@ -2026,9 +2027,9 @@ A page of the settings: how the note of a task is shown on Today.
 | Choice | On Today |
 | --- | --- |
 | `Note button` (default) | `Note` in the caption; a tap opens the note under the title |
-| `Two lines` | the first two lines of the note, 14/20, under the caption, cut with an ellipsis; a tap on them unfolds the whole note (proposed) |
+| `Two lines` | the first two lines of the note, 14/20, under the caption, cut with an ellipsis; a tap on them unfolds the whole note (owner, 24 Dec) |
 
-The example is `Pick up the prints` with the note `Ask for matte paper and check the blue against the original. The shop closes at six.` (proposed). A choice changes the preview at once.
+The example is `Pick up the prints` with the note `Ask for matte paper and check the blue against the original. The shop closes at six.` (owner, 24 Dec). A choice changes the preview at once.
 
 ### Idea or bug
 
@@ -2077,20 +2078,20 @@ Which AI agents may work with the records, opened from Settings.
 | --- | --- |
 | Guide | `Connect Claude, Codex or ChatGPT to Ursa over MCP. Agents can never erase data or see photos.` |
 | Steps | `Paste this address in your agent’s MCP settings.` · `Sign in to Ursa when the browser opens.` · `Choose Read only or Read & write.` |
-| After `Copy` | the button reads `Copied` for 2 s (proposed) |
+| After `Copy` | the button reads `Copied` for 2 s (owner, 24 Dec) |
 | No agents | `No agents connected yet. Copy the MCP address to link one.` 14/20 |
 | Server not set up | the card holds only `Agent sign-in is not configured on the server yet.` |
-| Never used | `Not used yet` (proposed) |
+| Never used | `Not used yet` (owner, 24 Dec) |
 
 **Sheet of an agent**, opened by a tap on its row: title 22 with the close button · `Read & write · Last used today, 18:15` 14/20 · what it may do, in a field-colored block r 12 · A 8, padding 10 × 13, text 15/20 · note 12/16 · two buttons 350 × 44, gap 8.
 
 | Access | Lines |
 | --- | --- |
 | `Read & write` | ✓ `View tasks, habits, projects and spheres` · ✓ `Add, complete, move and archive tasks; mark habits` · – `Cannot erase data permanently or view photos` |
-| `Read only` | ✓ `View tasks, habits, projects and spheres` · – `Cannot change anything or view photos` (proposed) |
+| `Read only` | ✓ `View tasks, habits, projects and spheres` · – `Cannot change anything or view photos` (owner, 24 Dec) |
 
 - Note: `To change access level, disconnect and connect again.`
-- `Disconnect agent` is a dangerous button, `Done` a secondary one. The first tap changes them to `Confirm disconnect — revoke now` and `Cancel`; the second one takes the access away at once, closes the sheet and says `Claude Desktop disconnected` (toast proposed). There is no `Undo`: the agent has to be connected again.
+- `Disconnect agent` is a dangerous button, `Done` a secondary one. The first tap changes them to `Confirm disconnect — revoke now` and `Cancel`; the second one takes the access away at once, closes the sheet and says `Claude Desktop disconnected` (toast: owner, 24 Dec). There is no `Undo`: the agent has to be connected again.
 
 ### Data and backups
 
@@ -2113,11 +2114,11 @@ Opened from Settings: a copy of all records in a file, and erasing.
 | Text of the first card | `Tasks, habits, projects, spheres, milestones and day notes in one portable JSON file.` |
 | Buttons | `Download backup`, `Upload from file…` |
 | `Danger zone` | `Clears all records in the app. Server backups and settings stay intact so you can still restore.`, `Erase all records…` |
-| Without a connection | `Not synced` in the attention color instead of `Cloud synced`; upload and erase cannot be used (proposed) |
-| Never downloaded | `No backup yet` (proposed) |
+| Without a connection | `Not synced` in the attention color instead of `Cloud synced`; upload and erase cannot be used (owner, 24 Dec) |
+| Never downloaded | `No backup yet` (owner, 24 Dec) |
 | Toasts | `Saved ursa-app-2026-12-19.json`, `Uploaded 17 of 17 changes`, `Erased. Server backups are intact.` |
 
-`Last backup` is the last downloaded file, not the copy on the server (proposed).
+`Last backup` is the last downloaded file, not the copy on the server (owner, 24 Dec).
 
 **Upload.** The file is read first and nothing changes until the second tap.
 
@@ -2128,8 +2129,8 @@ Opened from Settings: a copy of all records in a file, and erasing.
 | Three tiles | 111 × 64, gap 8, r F 12 · A 8, field color; number F 24 w300 · A Baskerville 25, caption 12: `+14` `New` in the progress color, `3` `Updated`, `409` `Unchanged` |
 | Buttons | primary `Upload 17 changes`, secondary `Cancel`; 44 tall, gap 8 |
 
-- Nothing new in the file: `Everything in this file is already in Ursa.` and one button `Done` (proposed).
-- A wrong file: `This is not a file from Ursa.` and `Choose another file` (proposed).
+- Nothing new in the file: `Everything in this file is already in Ursa.` and one button `Done` (owner, 24 Dec).
+- A wrong file: `This is not a file from Ursa.` and `Choose another file` (owner, 24 Dec).
 
 **Erase.** One sheet with a typed word.
 
@@ -2163,10 +2164,10 @@ The door of the application: one password, no names and no registration. There w
 | Anything else | `Something went wrong. Try again.` |
 
 - An error is 12/16 in the attention color, 6 below the field; the frame of the field takes the same color, and the card grows by 20.
-- The theme is the last one used on this device. The keyboard opens by itself only on a computer, on the phone after a tap (proposed). Password managers fill the field.
+- The theme is the last one used on this device. The keyboard opens by itself only on a computer, on the phone after a tap (owner, 24 Dec). Password managers fill the field.
 - After signing in the screen that was asked for opens, otherwise Today.
 - Signing out returns here without a message. Connected agents stay connected.
-- The card stays above the keyboard: on a low screen the picture and the title move up with it (proposed).
+- The card stays above the keyboard: on a low screen the picture and the title move up with it (owner, 24 Dec).
 
 ### Access of an agent
 
@@ -2197,16 +2198,16 @@ Common states of every screen. There was no mockup for them; they were drawn ane
 
 | State | When | Look |
 | --- | --- | --- |
-| Loading | the list is not there after 300 ms (delay proposed) | grey rows in the places of the real ones: heading 74 × 9, ring 19, lines 13 and 9 tall, r 7, row 58; five rows in two groups. Color F `rgba(238,248,255,.16)` · A `#2f475d`; they breathe between full and 55 % in 1.8 s |
+| Loading | the list is not there after 300 ms (owner, 24 Dec) | grey rows in the places of the real ones: heading 74 × 9, ring 19, lines 13 and 9 tall, r 7, row 58; five rows in two groups. Color F `rgba(238,248,255,.16)` · A `#2f475d`; they breathe between full and 55 % in 1.8 s |
 | No connection, records are shown | the last request failed | a notice as the first row of the list: dark card, r F 18 · A 10, F 62 · A 64 tall, icon of a crossed cloud 20 in the attention color, `No connection` 14/18, `Changes will not be saved` 12.5/17, `Try again` 14 w500 in the accent color, 40 tall; 16 below it |
 | No connection, nothing to show | the first request failed | in the middle of the panel: the same icon 30, `Could not load the day` 16/21, `Check the connection. Your records are safe.` 14/20, secondary button `Try again` 44 tall |
 | Not saved, in a sheet | `Save` failed | the sheet stays open with everything typed. Under the header a strip 40 tall, r F 12 · A 8, colors of a dangerous button: warning sign 18 and `Not saved. Tap Save to try again.` 13.5/18 |
 | Not saved, on a screen | a mark, a move or a switch failed | the change goes back and a toast says `Not saved: Buy two shelf brackets` with `Try again` |
-| Changed on another device | the record on the server is newer | the newer one is shown and a toast says `Changed on another device. The newer version is shown.` (proposed) |
+| Changed on another device | the record on the server is newer | the newer one is shown and a toast says `Changed on another device. The newer version is shown.` (owner, 24 Dec) |
 | Signed out by the server | the session is over | [Sign in](#sign-in-and-out); after it the same screen opens |
 
 - `Could not load` names what is missing: `the day`, `projects`, `spheres`, `habits`, `notes`, `agents`.
 - While there is no connection, records can be read and nothing can be changed: `+`, checkboxes and `Save` are at 34 %. The notice leaves by itself when the connection is back.
-- A long name in a toast is cut with an ellipsis; the action always stays visible. The toast with `Try again` stays 6 s (proposed).
-- **Pull to refresh.** On Today, Projects and Spheres a pull opens the summary and the records are refreshed at the same time. On every other screen with a list a pull of 64 px at the top of the list turns a ring 20 in the accent color, on the panel edge; it leaves when the records arrive (proposed). Records are also refreshed when the application is opened again.
+- A long name in a toast is cut with an ellipsis; the action always stays visible. The toast with `Try again` stays 6 s (owner, 24 Dec).
+- **Pull to refresh.** On Today, Projects and Spheres a pull opens the summary and the records are refreshed at the same time. On every other screen with a list a pull of 64 px at the top of the list turns a ring 20 in the accent color, on the panel edge; it leaves when the records arrive (owner, 24 Dec). Records are also refreshed when the application is opened again.
 - **Reduce Motion:** the grey rows do not breathe; the notice, the strip and the ring appear at once. Otherwise they fade in 180 ms.
