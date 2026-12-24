@@ -44,9 +44,14 @@ export function stagePath(
 }
 
 /** Caption under a path of marks only: "Sleeves · 3 of 8" for the tapped or the current stage. */
-export function stageCaption(path: readonly PathStage[], tappedId?: string | null): string {
+export function stageCaption(
+  path: readonly PathStage[],
+  tappedId?: string | null,
+): { name: string; rest: string } {
   const tapped = path.findIndex((s) => s.id === tappedId);
   const index = tapped >= 0 ? tapped : path.findIndex((s) => s.state === "current");
   const stage = path[index];
-  return stage ? `${stage.title} · ${index + 1} of ${path.length}` : "No current stage";
+  return stage
+    ? { name: stage.title, rest: `${index + 1} of ${path.length}` }
+    : { name: "No current stage", rest: "" };
 }

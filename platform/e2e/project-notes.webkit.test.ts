@@ -150,6 +150,8 @@ test("tabs, line and title stay while the history scrolls; every view keeps its 
 
   await scrollTo(600);
   await page.waitForFunction(() => document.querySelector('[data-slot="pj-head-title"][data-on]'));
+  // The whole header: with margins the line would be cut off
+  expect((await heading.boundingBox())?.height).toBe(44);
   expect(await top("pj-tabs")).toBe(72);
   expect(await top("ph-line")).toBe(110);
 

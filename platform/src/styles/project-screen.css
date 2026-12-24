@@ -28,7 +28,7 @@
   display: flex;
   margin-left: auto;
 }
-[data-slot="pj-head-acts"] [aria-pressed="true"] {
+[data-sec-page="project"] [data-slot="pj-head-acts"] [data-slot="round"][aria-pressed="true"] {
   color: var(--accent);
 }
 [data-slot="pj-head-acts"] [aria-pressed="true"] svg {
@@ -37,6 +37,7 @@
 [data-slot="pj-head-title"] {
   position: absolute;
   inset: 0 var(--pj-title-side);
+  margin: 0;
   overflow: hidden;
   font-size: var(--fs-act);
   font-weight: 500;
@@ -82,6 +83,9 @@
   inset: 0;
   background: var(--pj-cover-shade);
   pointer-events: none;
+}
+[data-slot="pj-cover"][data-plate] {
+  border: 1px solid var(--card-edge);
 }
 [data-slot="pj-cover"][data-plate]::after {
   background: var(--pj-plate-shade);
@@ -205,13 +209,15 @@
   visibility: hidden;
 }
 [data-slot="pj-caption"] {
-  margin: var(--sp-3) 0 0;
+  margin: var(--sp-4) 0 0;
   overflow: hidden;
   font-size: var(--fs-small);
   line-height: var(--sp-7);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+[data-slot="pj-caption"] span {
   color: var(--ink2);
 }
 
@@ -399,6 +405,9 @@
 [data-slot="pj-habit-amount"] {
   color: var(--hc);
 }
+[data-slot="pj-habit"] > :disabled {
+  opacity: 0.34;
+}
 [data-slot="pj-habit-amount"][data-met] svg {
   fill: color-mix(in srgb, var(--hc) 90%, transparent);
 }
@@ -480,6 +489,13 @@
   font-weight: var(--hero-weight);
   line-height: var(--sp-9);
   color: var(--accent);
+}
+/* The rows of actions and of work are taller than their text: part of it is taken back */
+[data-slot="ph-note"] [data-slot="pj-acts"] {
+  margin-bottom: calc(-1 * var(--sp-3));
+}
+[data-slot="ph-work"]:not([data-open]) {
+  margin-bottom: calc(-1 * var(--sp-4));
 }
 [data-slot="ph-note"] + [data-slot="ph-note"] {
   margin-top: var(--sp-6);
@@ -653,6 +669,9 @@
   text-align: right;
   color: var(--ink2);
 }
+[data-slot="pl-form"] {
+  padding-top: var(--sp-6);
+}
 [data-slot="pl-error"] {
   margin: calc(-1 * var(--sp-3)) 0 var(--sp-5);
   font-size: var(--fs-small);
@@ -763,6 +782,7 @@
   gap: var(--sp-5);
   height: var(--btn-l);
   font-size: var(--fs-body);
+  color: var(--ink2);
 }
 [data-slot="pn-pin"] i {
   display: grid;

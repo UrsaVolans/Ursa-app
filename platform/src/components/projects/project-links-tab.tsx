@@ -41,7 +41,7 @@ export function ProjectLinksTab({
               ? { rel: "noopener" }
               : { target: "_blank", rel: "noopener noreferrer" })}
           >
-            <Icon name="linkWeb" size={17} stroke={1.55} />
+            <Icon name="link" size={17} stroke={1.9} />
             <span>
               <b>{link.title || linkSite(link.url)}</b>
               <small>{linkSite(link.url)} ↗</small>
@@ -159,6 +159,7 @@ function LinkForm({
       />
       <SheetBody>
         <form
+          data-slot="pl-form"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

@@ -131,13 +131,23 @@ function HabitValue({ text, onOpen }: { text: string; onOpen: () => void }) {
   );
 }
 
-export function HabitSquare({ on, onTap }: { on: boolean; onTap: () => void }) {
+export function HabitSquare({
+  on,
+  off,
+  onTap,
+}: {
+  on: boolean;
+  /** Not planned for the day */
+  off?: boolean;
+  onTap: () => void;
+}) {
   return (
     <button
       type="button"
       data-slot="habit-box"
       aria-label={on ? "Clear mark" : "Mark done"}
       aria-pressed={on}
+      disabled={off}
       onClick={(e) => {
         if (!on) popOnce(e.currentTarget);
         onTap();

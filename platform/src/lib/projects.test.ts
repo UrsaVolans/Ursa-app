@@ -205,7 +205,10 @@ describe("projects: deadline and list", () => {
     expect(closedAtForStatus("closed", { status: "done", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("cancelled", { status: "closed", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("active", { status: "closed", closedAt: kept })).toBeNull();
-    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).toBeNull();
+    // Frozen has a day of its own; one frozen before the day was stored does not get a made-up one
+    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).not.toEqual(kept);
+    expect(closedAtForStatus("frozen", { status: "frozen", closedAt: kept })).toEqual(kept);
+    expect(closedAtForStatus("frozen", { status: "frozen", closedAt: null })).toBeNull();
     expect(toggleProjectStatus("active", "closed")).toBe("closed");
     expect(toggleProjectStatus("closed", "closed")).toBe("active");
   });

@@ -242,7 +242,7 @@ function NoteForm({
             >
               Pin to project
               <i aria-hidden="true">
-                {form.pin ? <Icon name="check" size={13} stroke={2.4} /> : null}
+                {form.pin ? <Icon name="check" size={12} stroke={2.6} /> : null}
               </i>
             </button>
           </div>

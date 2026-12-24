@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
-import { Icon, PickIcon } from "~/components/icons/icon";
+import { Icon } from "~/components/icons/icon";
 import { MilestoneSheet } from "~/components/projects/milestone-editor";
 import { PhotoViewer } from "~/components/projects/note-photo";
 import { useProjectActions } from "~/components/projects/project-actions";
@@ -217,7 +217,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
               aria-pressed={inFocus}
               onClick={() => online() && toggleFocus(project, year)}
             >
-              <PickIcon name="star" size={18} />
+              <Icon name="spark" size={18} stroke={1.55} />
             </Round>
           )}
           <Menu>
@@ -237,7 +237,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
               </MenuItem>
               {ended ? null : (
                 <MenuItem onSelect={() => online() && toggleFocus(project, year)}>
-                  <PickIcon name="star" size={19} stroke={1.55} />
+                  <Icon name="spark" size={19} stroke={1.55} />
                   <span>{inFocus ? "Remove from focus" : "Add to focus"}</span>
                 </MenuItem>
               )}

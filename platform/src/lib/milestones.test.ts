@@ -60,8 +60,8 @@ describe("project milestones", () => {
   test("caption: the tapped stage, else the current one, else none", () => {
     const rows = [milestone("Yarn", { order: 1 }), milestone("Body", { order: 2 })];
     const path = stagePath({ id: "demo-project", currentStageId: "Body" }, rows);
-    expect(stageCaption(path)).toBe("Body · 2 of 2");
-    expect(stageCaption(path, "Yarn")).toBe("Yarn · 1 of 2");
-    expect(stageCaption(stagePath({ id: "demo-project" }, rows))).toBe("No current stage");
+    expect(stageCaption(path)).toEqual({ name: "Body", rest: "2 of 2" });
+    expect(stageCaption(path, "Yarn")).toEqual({ name: "Yarn", rest: "1 of 2" });
+    expect(stageCaption(stagePath({ id: "demo-project" }, rows)).name).toBe("No current stage");
   });
 });

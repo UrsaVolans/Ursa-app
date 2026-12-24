@@ -12,6 +12,8 @@ const LINK_URL = "https://example.org/pattern";
 const screen = copy.projects.screen;
 const links = copy.projects.links;
 
+const SAVED_VISION = "Saved fictitious vision";
+
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
@@ -103,9 +105,9 @@ test("vision is edited in place: Escape drops, leaving the field saves", async (
   await vision.getByText(copy.seed.projects.gardenVision).waitFor();
 
   await vision.click();
-  await field.fill("Saved fictitious vision");
+  await field.fill(SAVED_VISION);
   await field.blur();
-  await vision.getByText("Saved fictitious vision").waitFor();
+  await vision.getByText(SAVED_VISION).waitFor();
 
   await vision.click();
   await field.fill(copy.seed.projects.gardenVision);

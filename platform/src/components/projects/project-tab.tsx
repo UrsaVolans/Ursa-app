@@ -82,8 +82,12 @@ export function ProjectTab({
         </div>
       )}
 
-      <h2 data-slot="pj-label">Vision</h2>
-      <ProjectVision key={project.id} text={project.vision} onSave={onVision} />
+      {ended && !project.vision.trim() ? null : (
+        <>
+          <h2 data-slot="pj-label">Vision</h2>
+          <ProjectVision key={project.id} text={project.vision} onSave={onVision} />
+        </>
+      )}
 
       {pinned ? (
         <>
@@ -137,7 +141,7 @@ export function ProjectTab({
   );
 }
 
-/** Habits of the project that are planned today: the check of today and the seven days. */
+/** Habits of the project: the check of today and the seven days. On a day off the check is quiet. */
 function ProjectHabits({ projectId }: { projectId: string }) {
   const habitsQ = useCollection("habits");
   const marksQ = useCollection("habitMarks");
@@ -148,9 +152,10 @@ function ProjectHabits({ projectId }: { projectId: string }) {
 
   const rows: HabitMarkRecord[] = marksQ.data ?? [];
   const marks = new Map(rows.map((m) => [m.id, m]));
-  const habits = projectHabits(habitsQ.data ?? [], projectId)
-    .filter((h) => habitOnDay(h, nowDay, rows))
-    .map((h) => toBoardHabit(h, nowDay));
+  const habits = projectHabits(habitsQ.data ?? [], projectId).map((h) => ({
+    ...toBoardHabit(h, nowDay),
+    off: !habitOnDay(h, nowDay, rows),
+  }));
   if (!habits.length) return null;
 
   return (
@@ -168,12 +173,13 @@ function ProjectHabits({ projectId }: { projectId: string }) {
               style={{ ["--hc" as string]: h.color }}
             >
               {h.habitKind === "yesno" ? (
-                <HabitSquare on={met} onTap={() => actions.tapHabit(h, marks)} />
+                <HabitSquare on={met} off={h.off} onTap={() => actions.tapHabit(h, marks)} />
               ) : (
                 <button
                   type="button"
                   data-slot="pj-habit-amount"
                   data-met={met ? "" : undefined}
+                  disabled={h.off}
                   aria-label={`Enter the amount of “${title}”`}
                   onClick={() => setTarget({ habit: habitRecord(h), day: nowDay })}
                 >

@@ -34,7 +34,9 @@ export function ProjectCover({
         aria-label={photo ? "Open photo" : "Project settings"}
         onClick={() => (photo ? onPhoto(photo) : onPlate())}
       />
-      {photo ? null : <PickIcon name={(project.icon as PickIconName) || "star"} size={30} />}
+      {photo ? null : (
+        <PickIcon name={(project.icon as PickIconName) || "star"} size={30} stroke={1.45} />
+      )}
       <div data-slot="pj-cover-foot">
         <h1>{title}</h1>
         {deadline ? (
@@ -84,7 +86,7 @@ export function StagePath({
   const caption = compact
     ? stageCaption(path, tapped)
     : picked
-      ? `${picked.title} · ${STATE_WORDS[picked.state]}`
+      ? { name: picked.title, rest: STATE_WORDS[picked.state] }
       : null;
 
   const tap = (stage: PathStage) => {
@@ -113,7 +115,8 @@ export function StagePath({
       </div>
       {caption ? (
         <p data-slot="pj-caption" aria-live="polite">
-          {caption}
+          {caption.name}
+          {caption.rest ? <span> · {caption.rest}</span> : null}
         </p>
       ) : null}
     </div>

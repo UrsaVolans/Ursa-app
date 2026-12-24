@@ -532,12 +532,14 @@ export function toggleProjectStatus(
   return current === pressed ? "active" : pressed;
 }
 
-/** closedAt: set when project reaches a closed state (done, closed, cancelled), cleared
- * when reopened or frozen. Switching among closed states preserves the original timestamp. */
+/** closedAt: the day a project was ended or frozen, cleared when it is active again. Switching among
+ * ended states keeps the first day; a project frozen before the day was stored stays without one. */
 export function closedAtForStatus(
   status: ProjectStatus,
   previous?: { status?: ProjectStatus | null; closedAt?: Date | null },
 ): Date | null {
+  if (status === "frozen")
+    return previous?.status === "frozen" ? (previous.closedAt ?? null) : new Date();
   if (isEndedStatus(status)) {
     if (previous?.closedAt && isEndedStatus(previous.status)) {
       return previous.closedAt;
