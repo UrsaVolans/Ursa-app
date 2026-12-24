@@ -57,6 +57,10 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | In the day summary the line of facts stands under the energy, a stage reached that day has its own row, and a tap on the total shows the time by task |
 | 24 Dec | The look of the lists on Today and of the cards on Projects in both themes |
 | 24 Dec | A project with a photo opens with a large cover; a project without one has a plate with its icon, with several backgrounds for each theme given at random |
+| 24 Dec | In the task sheet the date and the part of day are segmented controls, spheres and projects are chips |
+| 24 Dec | A task of a project has `Remove date` in its menu instead of `Move to Inbox`: it stays in the project |
+| 24 Dec | A new task from a project opens the task sheet with the project and its spheres chosen and without a date |
+| 24 Dec | With several timers a small arrow stands beside the time on the panel; a tap on the title opens their list |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
@@ -628,9 +632,9 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 
 #### Plate of a project without a photo
 
-Takes the place of the photo everywhere: on a card and at the head of the project (owner, 24 Dec). The drawings, the place of the icon and the choice below are proposed.
+Takes the place of the photo everywhere: on a card and at the head of the project. The whole section: owner, 24 Dec.
 
-| Element | Geometry (proposed) |
+| Element | Geometry |
 | --- | --- |
 | Size, radius, frame | those of the photo it replaces |
 | Icon | the icon of the project, stroke 1.45, F `#ffffff` · A `#f2cd8c`, shadow `0 1 5 rgba(14,28,50,.5)`; on a card 24 at 10 / 10, at the head 30 at 14 / 14 |
@@ -639,14 +643,14 @@ Takes the place of the photo everywhere: on a card and at the head of the projec
 | Choice | one of the four of the theme, taken from the identity of the project: looks random, never changes, the same on every device |
 | Drawing | code, not pictures; it does not move |
 
-| Frosted Light (proposed) | Drawn as |
+| Frosted Light | Drawn as |
 | --- | --- |
 | Dawn over the lake | `#567aa1`, `#8fafc8`, dawn `#ecd0ba` at 60 %, water `#7f9dba` to `#4a6b90`; far shore `#38557b`; path of light under a warm pool at the right |
 | Umbels | `#7d9dbb` to `#3f5f86`, warm pool at the top right; four stems `#1d3454`, sharp in front and blurred by 0.9 and 2.6 behind |
 | Aurora | `#2b4366` to `#55789c`; two ribbons blurred by 9, `#9ceee2` at 62 % and `#c9b8f2` at 50 %; stars and three sparks |
 | Light on the water | `#86a5c0` to `#38567c`, warm pool at the top right; short strokes `#fff3e0`, longer and paler towards the viewer |
 
-| Celestial Atlas (proposed) | Drawn as |
+| Celestial Atlas | Drawn as |
 | --- | --- |
 | Paper of all four | `#1b3145`, `#1f364a` at 55 %, `#132335`; lines in brass `#b88950`, `#f7ddb0`, `#c0935a`, 0.6–1 px; stars `#ffe9bd` |
 | Astrolabe | rings around one centre at the lower right, a scale of 120 ticks, two hands, an ellipse |
@@ -906,9 +910,9 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | Time spent, open | two fields under the row, 170 × 44, gap 10; number 17, unit 14 on the right; 12 below them |
 | Timer running | value in the progress color, pause 44 × 44, `Stop` 81 × 40; line 13/17.5 below, the block is 81 tall |
 | Group | heading 13/17.5 w500 in a line 22 tall, 6 above its control; 9 above the heading, 12 below the control: 89 tall |
-| Date, part of day | segmented control 350 × 40; three and four equal parts (proposed: the layout draws separate buttons 42 tall, gap 5) |
+| Date, part of day | segmented control 350 × 40; three and four equal parts (owner, 24 Dec) |
 | Repeat rule | row 40 tall under the date: icon 16, text 14, chevron at the right edge |
-| Spheres, project | chips 34 tall, gap 8, wrapping (proposed: the layout draws three buttons in a row, 42 tall); `All 7 ›` 13 w500 on the right of the heading |
+| Spheres, project | chips 34 tall, gap 8, wrapping (owner, 24 Dec); `All 7 ›` 13 w500 on the right of the heading |
 | Calendar | opens under the date, 250 tall: month 15 w500 and two arrows 44 × 44; weekdays 12; day circle 32, week pitch 36, number 14 |
 
 **Labels**
@@ -935,7 +939,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 - **Spheres.** Several can be chosen. Collapsed, the row shows the chosen ones and then suggestions, up to three in all; more chosen ones are all shown. `All` opens the full list in place.
 - **Project.** One can be chosen; another tap on it clears it. Up to three suggestions, the chosen one first.
 - **Mutual filter.** Chosen spheres narrow the suggested projects to those of any of them, more matches first; a chosen project narrows the suggested spheres to its own. Unrelated suggestions never fill empty places. A chosen project adds its spheres; a cleared project leaves them.
-- **New task** (proposed). The same sheet with an empty title and the keyboard open, without `···` and `Time spent`. From a project the project and its spheres are already chosen and there is no date.
+- **New task** (owner, 24 Dec). The same sheet with an empty title and the keyboard open, without `···` and `Time spent`. From a project the project and its spheres are already chosen and there is no date.
 - With the keyboard open the sheet stands on it and the edited line stays visible (proposed).
 
 **`···` menu.** The [small menu](#bottom-sheet-and-controls), right edge at x 370, 2 below the header buttons.
@@ -944,7 +948,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | --- | --- |
 | `Make next step` | only for a task of a project; the heading becomes `Project · Next step`. On the next step it reads `Remove from next step` |
 | `Repeat` | the repeat settings. Without a date it cannot be used and says `Choose a date first` |
-| `Move to Inbox`, `Keep project and spheres` | clears the date; `Save` applies it. Absent when there is no date. A task of a project is not listed in Inbox (owner, 17 Dec), so there the item reads `Remove date`, `Stays in the project` (proposed) |
+| `Move to Inbox`, `Keep project and spheres` | clears the date; `Save` applies it. Absent when there is no date. A task of a project is not listed in Inbox (owner, 17 Dec), so there the item reads `Remove date`, `Stays in the project` (owner, 24 Dec) |
 | `Delete` | the menu turns into the question `Delete “Compare the two cuffs”?` with `Cancel` and `Delete task`; then the sheet closes and a toast says `Task deleted`. While the timer runs it cannot be used and says `Stop the timer first` |
 
 **Repeat settings.** Replace the content of the sheet: header `Cancel`, `Repeat`, `Apply`.
@@ -1076,7 +1080,7 @@ A panel over the list with the running timer, on every screen with the bottom ba
 | Time | 15/18 w500, progress color; from an hour on `1:02:15` (proposed) |
 | Title | 14/19, one line, ends with an ellipsis |
 | Buttons | three, 44 × 46 each: pause, stop, check; icons 20, 19, 21 |
-| Mark of several timers | arrow up 13 after the time (proposed) |
+| Mark of several timers | arrow up 13 after the time (owner, 24 Dec) |
 
 | Action | Result |
 | --- | --- |
