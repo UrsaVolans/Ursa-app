@@ -120,11 +120,9 @@ The panel (the sheet with the list) starts at a **different height on each scree
 | "+" button | 42 × 42, x 328, y 791; icon 19, stroke 2.1; on Today in Atlas the sign is a 26 px glyph |
 | Fade above the bar | 32; Today in Atlas 28 |
 
-## Other screens and sheets
+## How each theme dresses the screens
 
-The main screens, the sphere screen with its activity, the menu and the form of a sphere, the first run, the project screen, the common controls, the history, links, notes, stages, status and settings of a project, a new project, the boards and shelves of the years, the task sheet, Inbox, Quick add, the floating timer, the calendar, notes, the photo of the day, all habits, the habit form and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
-
-**How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they take the place of the radii and typefaces in the tables that follow.
+The layouts were drawn once, before the themes. Positions and sizes are the same in both themes; the parts below differ. Every screen is described under [Complete screens](#complete-screens).
 
 | Part | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
@@ -138,19 +136,6 @@ The main screens, the sphere screen with its activity, the menu and the form of 
 | Large numbers | Manrope, lining figures | Baskerville, lining figures |
 | Divider between rows | 1 px, fades at both ends | 1 px, full width |
 | List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
-
-**Menu, settings**
-
-| Element | Geometry |
-| --- | --- |
-| Menu tiles | first row at y 88; two columns, gap 10, 96 tall, r 19; icon 26, label 16; no panel |
-| Upcoming group | heading 18, 10 above its block; block padding 16, r 16, text 14 |
-| Settings | sheet from y 104; heading 17; group block r 18, side padding 14; row 54–55 tall, text 16, value 13; two-line row 60 |
-| Menu items | row 48 tall, text 16, switch on the right |
-| Agents, Data | back link 13, title 26; card padding 15, r 18, 25 between a heading and its card top; buttons 40 tall, r 12, gap 8; text 13/19 |
-| Agent row | 66 tall, name 15 w500, access pill 11 |
-| Import preview | three tiles 113 × 63, r 12, gap 8; number 20, caption 11.5 |
-| Erase | confirmation field 43 tall, text 16; three stacked buttons 40 tall, gap 8 |
 
 ## Motion
 
@@ -196,9 +181,12 @@ The main screens, the sphere screen with its activity, the menu and the form of 
 | "+" fill, icon | Projects and Spheres: even `rgba(246,251,255,.94)`, icon `#273e5c`; Today and secondary screens: `rgba(255,252,246,.98)` at the light, `rgba(226,240,252,.86)`, `rgba(196,220,242,.82)` at the edge, icon `#273e5c` on Today, `#223854` on the others | `#f2cd8c`, icon `#162235`; Today `#e8c99a` |
 | Primary button | milky white to `rgba(224,240,252,.88)`, text `#223854` | `#f2cd8c`, text `#162235` |
 | Card on the panel | `rgba(238,248,255,.11)`, light line on top | `rgba(26,44,61,.92)` to `rgba(18,33,48,.94)`, frame `#e6cb9938` |
+| Dark card: tiles and cards on the sky, cards with small text on the light part of the panel (proposed) | haze `rgba(244,251,255,.16)` from the top left, `rgba(232,246,255,.05)` at 60 %, over `rgba(46,68,98,.72)`; light line on top | as the card on the panel |
+| Button of a dangerous action (proposed) | text `#ffd0ab`, fill 12 % and frame 34 % of it | text `#f0a984`, fill 10 % and frame 33 % of it |
 | Field | `rgba(28,44,68,.42)` | `#122030`, frame `#e6cb9948` |
 | Segmented track, thumb | `rgba(238,248,255,.10)`, `rgba(242,250,255,.22)` | `#142232d4`, `#263b50` |
 | Switch off, on | `rgba(232,246,255,.18)`, `#9ceee2` | `#24384c`, `#f2cd8c` |
+| Knob of the switch off, on | `#ffffff`, `#1d354c` | `#faf0e0`, `#162235` |
 | Bottom sheet | `rgba(56,80,114,.94)` to `rgba(42,62,92,.97)` | `#1e3042` to `#132130`, frame `#f0d6a266` |
 | Divider | `rgba(232,246,255,.18)`, fades at both ends | `#ecd7b430`, full width |
 | Stepper body, buttons, value | `rgba(238,248,255,.10)`, `rgba(242,250,255,.22)`, `#9ceee2` | `#142232d4` with frame `#e6cc9d42`, `#263b50`, `#f2cd8c` |
@@ -313,7 +301,7 @@ Instruments of the summaries are described with their screens: bar of light and 
 
 ## Complete screens
 
-Screens measured element by element. A section is complete when it answers all of these for both themes: geometry, type, labels, colors, materials (light, grain, edges, shadows), every state including the empty one, taps, motion, Reduce Motion, narrow and wide phones. New screens are added here one by one; when a screen gets its section, its rows in [Other screens and sheets](#other-screens-and-sheets) are removed.
+Screens measured element by element. A section is complete when it answers all of these for both themes: geometry, type, labels, colors, materials (light, grain, edges, shadows), every state including the empty one, taps, motion, Reduce Motion, narrow and wide phones. A new screen gets its section here before it is built.
 
 ### Today
 
@@ -1929,3 +1917,290 @@ The softened color keeps the number readable: at least 4.9 : 1 on each of the te
 | Level in a day | 260 ms, same curve; reaching the goal changes the color in 180 ms (owner, 24 Dec) |
 | Page itself | opens like every secondary screen; the year map and the calendar do not animate on opening (owner, 24 Dec) |
 | Reduce Motion | everything changes at once |
+
+### Menu
+
+The fourth tab: a door to the parts that have no tab of their own. Everything that works is a tile, everything planned is one quiet list below.
+
+**Structure, top to bottom:** title and the Settings button · tiles, two in a row · `Coming soon` with the number of planned parts · their groups with names only · bottom bar with `Menu` active. The parts lie on the sky; there is no panel and no pull-down summary.
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Title | y 14, 36/38 w300 (proposed) | Georgia 37 (proposed) |
+| Settings button | circle 44 × 44, x 332, y 11; gear 21 (proposed) | same |
+| Tiles | first row y 88, second y 194; 170 × 96, gap 10, r 18 | r 10 |
+| In a tile, centred | icon 26, stroke 1.6, progress color; 9 below it the name 16/20 w500 | name Georgia 16/20 |
+| `Coming soon · 7` | 50 tall, 24 below the tiles, a rule above and below; 16, secondary text; no chevron, not a button | same |
+| Heading of a group | 17/22 w500, indented 4; 22 above, 10 below | Georgia 18/22, accent color |
+| Block of a group | padding 16, r 16; names 14/17 in secondary text, two in a row, 16 between the lines | r 8 |
+| Fill of a block (proposed) | `rgba(46,68,98,.40)` | `rgba(19,32,47,.80)`, frame `#e6cb9922` |
+
+**Order and labels**
+
+| Group | Items |
+| --- | --- |
+| Tiles | `Habits`, `Inbox`, `Idea or bug`, `Notes` |
+| `Mind & Time` | `Idea catcher`, `Events & Trips` |
+| `Money & Stuff` | `Shopping`, `Subscriptions` |
+| `Care & Calm` | `Medicine`, `Pets`, `Breathing` |
+
+**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea or bug` its [sheet](#idea-or-bug), `Notes` the [notes](#notes), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
+
+**States**
+
+| State | Look |
+| --- | --- |
+| Items hidden in [Menu items](#menu-items) | the tiles close up, an odd last tile keeps its width; the number after `Coming soon` counts only what is shown; an empty group and an empty `Coming soon` disappear |
+| Everything hidden | one card 350 wide, r F 18 · A 10, 24 below the title: `All items are hidden` 16/21, `Open Settings to show them again.` 14/20, secondary button `Open Settings` 44 tall (card and button proposed) |
+
+**Look** (proposed). Frosted Light: the lake of [Spheres](#spheres) moved up so that the horizon is at y 80, between the title and the tiles, with its slow movement. Celestial Atlas: night paper with the astrolabe arcs and gold dust of Spheres, without a figure. Tiles are the dark card of [Colors](#colors).
+
+**Motion.** A pressed tile shrinks to .96 in 140 ms. With Reduce Motion only its fill changes (proposed). **Phones.** Tiles and columns stretch; up to 345 px wide the title is 32 and the names in tiles 15.
+
+### Settings
+
+A sheet over Menu, opened with the gear. A choice works at once, there is nothing to save.
+
+**Structure, top to bottom:** handle · title and `Done` · `Personalisation`: theme, moving light, menu items, task notes · `Data & access`: data, agents · `Sign out`.
+
+| Element | Geometry |
+| --- | --- |
+| Sheet | from y 104 to the bottom edge, 740 tall in all its pages; only the content scrolls |
+| Header | 52 tall: title in the middle as in the [task sheet](#task-sheet), `Done` 15 w600 in the accent color on the right, rule below; in a page also `‹ Back` 15 on the left |
+| Heading of a group | F 17/22 w500 · A Georgia 18/22 in the accent color; 24 above (18 under the header), 10 below; indented 4 |
+| Block | card 350 wide, r F 18 · A 10, side padding 14 |
+| Row | 54 tall, text 16/20; value 13 in secondary text and a chevron 15 at the right; a rule between rows |
+| `Theme` | 98 tall: the name, 10 below it a common segmented control 40 tall over the full width (proposed) |
+| `Moving light` | 60 tall: name 16/20, caption 13/16, switch at the right (proposed) |
+| `Sign out` | text 15 in the accent color in the middle, 44 tall, 22 below the last block (proposed) |
+
+**Labels**
+
+| Row | Value or caption | Opens |
+| --- | --- | --- |
+| `Theme` | `Frosted Light`, `Celestial Atlas` | changes the theme at once, the sheet stays open |
+| `Moving light` | `Clouds and light drift slowly` | on by default; see below (proposed) |
+| `Menu items` | `11 of 11` | [Menu items](#menu-items) |
+| `Task notes` | `Note button` or `Two lines` | [Task notes](#task-notes) |
+| `Data` | `Export & import` | the screen [Data and backups](#data-and-backups) |
+| `Agents` | `Manage access` | the screen [Agents](#agents) |
+
+- `Moving light` is one switch for all slow ambient movement of the theme: Cloud Shadow and the landscape in Frosted Light, light on the foil in Celestial Atlas. Window light, pearl edge and grain are parts of the themes and have no switches. There is no switch for quieter transitions: Reduce Motion of the phone does that, and with it `Moving light` is off and cannot be used (proposed).
+- `‹ Back` returns to the list at the same place; `Done`, the backdrop and a pull down close the whole sheet.
+- `Data` and `Agents` are screens. Their Back returns to the open settings (proposed).
+- `Sign out` ends the session at once and shows [Sign in](#sign-in-and-out). It asks nothing, because nothing is lost (proposed).
+- `Task effort` is added here when it is built.
+
+**Motion.** A page slides in from the right in 260 ms, `cubic-bezier(.22, 1, .36, 1)`, and back the same way (proposed). A change of theme crossfades in 240 ms (proposed). With Reduce Motion both change at once.
+
+### Menu items
+
+A page of the settings: which parts are shown in Menu.
+
+| Element | Geometry |
+| --- | --- |
+| Text | 14/20, secondary, 14 below the header: `Choose what appears in Menu. Hiding an item keeps its data.` |
+| Groups | `Available now`, then the groups of [Menu](#menu) in the same order; block as in [Settings](#settings) |
+| Row | 48 tall, name 16, common switch at the right |
+| `Show all` | secondary button 350 × 44, 14 below the last block |
+
+- A switch works at once. The number in Settings shows how many are on: `8 of 11`.
+- `Show all` turns every switch on; when all are on it cannot be used (proposed).
+- Hiding never deletes anything, and a hidden part keeps working: its reminders and its rows on Today stay (proposed).
+
+### Task notes
+
+A page of the settings: how the note of a task is shown on Today.
+
+| Element | Geometry |
+| --- | --- |
+| `In Today` | two rows 54 tall, text 16; the chosen one has a check 16 in the progress color |
+| `Preview` | a card with one task drawn as on [Today](#today), with its note shown in the chosen way |
+
+| Choice | On Today |
+| --- | --- |
+| `Note button` (default) | `Note` in the caption; a tap opens the note under the title |
+| `Two lines` | the first two lines of the note, 14/20, under the caption, cut with an ellipsis; a tap on them unfolds the whole note (proposed) |
+
+The example is `Pick up the prints` with the note `Ask for matte paper and check the blue against the original. The shop closes at six.` (proposed). A choice changes the preview at once.
+
+### Idea or bug
+
+A short message about the application itself, opened from Menu.
+
+**Structure:** handle · `Cancel`, title, `Send` · `Bug / Idea` · `Briefly` · `Details` · a line about where it goes (proposed: the layout names the fields but does not draw them).
+
+| Element | Geometry |
+| --- | --- |
+| Header | as in the [task sheet](#task-sheet), `Send` in the place of `Save` |
+| `Bug`, `Idea` | common segmented control, 350 × 40, 14 below the header; `Bug` is chosen |
+| `Briefly` | label 13, field 350 × 44, text 16; up to 120 characters |
+| `Details` | label 13, field 350 wide, at least 112 tall, 16/23, grows by lines; up to 4000 characters; may stay empty |
+| Line below | 12/17, caption color, 6 below the field |
+
+| Place | Text |
+| --- | --- |
+| Line below | `It goes to GitHub Issues, where anyone can read it. Only the name of the screen is added.` |
+| Toast | `Sent` |
+| Not sent | the strip of a [failed save](#loading-offline-and-failed-save): `Not sent. Tap Send to try again.` |
+
+- `Send` cannot be used while `Briefly` is empty and while the message is on its way.
+- `Cancel` and closing keep the text until the next opening; sending clears it.
+- No photo, name or record is added to the message.
+
+### Agents
+
+Which AI agents may work with the records, opened from Settings.
+
+**Structure, top to bottom:** Back and title in one line · panel with `Connected agents` and `Connect an agent` · bottom bar with `Menu` active. Without agents the two groups change places.
+
+| Element | Geometry |
+| --- | --- |
+| Back, title, panel | as in [Notes](#notes): circle x 14, y 6; title x 70, 32/38; panel top 68 (proposed) |
+| Heading of a group | as in [Settings](#settings), 22 below the panel top and 24 below a card; number of agents 12 at the right |
+| Card | dark card 350 wide, r F 18 · A 10, padding 15 |
+| Row of an agent | 66 tall; name 15/19, F w500 · A Georgia; beside it the access pill 21 tall, 11 w500; 4 below `Last used today, 18:15` 12.5/16; chevron at the right |
+| Pill | `Read & write` in the progress color with a frame of it; `Read only` in secondary text |
+| Text of the guide | 13/19, secondary |
+| Address | field 50 tall, r of a field, monospace 13, one line with an ellipsis; `Copy` 32 tall, 13 |
+| Steps | 13/17, 7 between them, 12 below a rule; numbers in the accent color |
+
+**Labels**
+
+| Place | Text |
+| --- | --- |
+| Guide | `Connect Claude, Codex or ChatGPT to Ursa over MCP. Agents can never erase data or see photos.` |
+| Steps | `Paste this address in your agent’s MCP settings.` · `Sign in to Ursa when the browser opens.` · `Choose Read only or Read & write.` |
+| After `Copy` | the button reads `Copied` for 2 s (proposed) |
+| No agents | `No agents connected yet. Copy the MCP address to link one.` 14/20 |
+| Server not set up | the card holds only `Agent sign-in is not configured on the server yet.` |
+| Never used | `Not used yet` (proposed) |
+
+**Sheet of an agent**, opened by a tap on its row: title 22 with the close button · `Read & write · Last used today, 18:15` 14/20 · what it may do, in a field-colored block r 12 · A 8, padding 10 × 13, text 15/20 · note 12/16 · two buttons 350 × 44, gap 8.
+
+| Access | Lines |
+| --- | --- |
+| `Read & write` | ✓ `View tasks, habits, projects and spheres` · ✓ `Add, complete, move and archive tasks; mark habits` · – `Cannot erase data permanently or view photos` |
+| `Read only` | ✓ `View tasks, habits, projects and spheres` · – `Cannot change anything or view photos` (proposed) |
+
+- Note: `To change access level, disconnect and connect again.`
+- `Disconnect agent` is a dangerous button, `Done` a secondary one. The first tap changes them to `Confirm disconnect — revoke now` and `Cancel`; the second one takes the access away at once, closes the sheet and says `Claude Desktop disconnected` (toast proposed). There is no `Undo`: the agent has to be connected again.
+
+### Data and backups
+
+Opened from Settings: a copy of all records in a file, and erasing.
+
+**Structure, top to bottom:** Back and title `Data & backups` in one line · panel with the card `Backup & restore` and the framed card `Danger zone` · bottom bar with `Menu` active.
+
+| Element | Geometry |
+| --- | --- |
+| Back, title, panel, headings | as in [Agents](#agents); heading of `Danger zone` in the attention color |
+| Card | dark card 350 wide, r F 18 · A 10, padding 15 |
+| First line | 12.5/18: `Cloud synced` w500 in the progress color with a dot 7, at the right `Last backup: 14 Dec, 20:10`; on narrow phones the second part goes to the next line |
+| Number | `412` F 26/30 w300 · A Baskerville 28/30, `records` 15 beside it; 8 below the first line |
+| Text | 13/19, secondary |
+| Buttons | 44 tall over the width of the card, gap 8, 14 below the text; the first is the primary button |
+| `Danger zone` | no fill, frame 1 px of the attention color; text 13/19, one dangerous button |
+
+| Place | Text |
+| --- | --- |
+| Text of the first card | `Tasks, habits, projects, spheres, milestones and day notes in one portable JSON file.` |
+| Buttons | `Download backup`, `Upload from file…` |
+| `Danger zone` | `Clears all records in the app. Server backups and settings stay intact so you can still restore.`, `Erase all records…` |
+| Without a connection | `Not synced` in the attention color instead of `Cloud synced`; upload and erase cannot be used (proposed) |
+| Never downloaded | `No backup yet` (proposed) |
+| Toasts | `Saved ursa-app-2026-12-19.json`, `Uploaded 17 of 17 changes`, `Erased. Server backups are intact.` |
+
+`Last backup` is the last downloaded file, not the copy on the server (proposed).
+
+**Upload.** The file is read first and nothing changes until the second tap.
+
+| Element | Geometry and text |
+| --- | --- |
+| Title | `Upload from file?` 22 with the close button |
+| Text | 14/20: `ursa-app-2026-12-18.json · 426 records inspected. Nothing already in Ursa will be erased.` |
+| Three tiles | 111 × 64, gap 8, r F 12 · A 8, field color; number F 24 w300 · A Baskerville 25, caption 12: `+14` `New` in the progress color, `3` `Updated`, `409` `Unchanged` |
+| Buttons | primary `Upload 17 changes`, secondary `Cancel`; 44 tall, gap 8 |
+
+- Nothing new in the file: `Everything in this file is already in Ursa.` and one button `Done` (proposed).
+- A wrong file: `This is not a file from Ursa.` and `Choose another file` (proposed).
+
+**Erase.** One sheet with a typed word.
+
+| Element | Geometry and text |
+| --- | --- |
+| Title | `Erase 412 records?` 22 with the close button |
+| Text | 14/20: `This cannot be undone inside the app. Server backups and settings stay intact.` |
+| Field | label 13 `Type ERASE to confirm`, input 44 tall, text 16, placeholder `ERASE`; capital or small letters are the same |
+| Buttons | 44 tall, gap 8: secondary `Download backup first`, dangerous `Erase all 412 records`, secondary `Cancel` |
+
+- `Erase all 412 records` cannot be used until the word is typed. After erasing the sheet closes, the number becomes `0` and `Erase all records…` cannot be used.
+- `Download backup first` saves the file and leaves the sheet open.
+
+### Sign in and out
+
+The door of the application: one password, no names and no registration. There was no mockup; everything here was drawn anew (proposed).
+
+| Element | Frosted Light | Celestial Atlas |
+| --- | --- | --- |
+| Picture | stars of the Bear over the lake, horizon at y 338; the constellation 216 × 129 at y 58 | the Bear with its stars, 216 × 129 at y 58, foil gold; paper as in [Menu](#menu) |
+| `Ursa` | y 194, 38/42 w300, in the middle | Georgia 38/42 |
+| Card | x 20, y 372, 350 wide, padding 20, r 26, fill of a bottom sheet | r 16, brass frame |
+| Field | 44 tall, text 16, placeholder `Password` | same |
+| `Sign in` | primary button 44 tall, 12 below the field | same |
+
+| State | Text under the field |
+| --- | --- |
+| Wrong password | `Incorrect password.` |
+| Too many attempts | `Too many attempts. Wait 15 minutes.` |
+| No password on the server | `Sign-in is not configured: no password on the server.`; the field and the button cannot be used |
+| Anything else | `Something went wrong. Try again.` |
+
+- An error is 12/16 in the attention color, 6 below the field; the frame of the field takes the same color, and the card grows by 20.
+- The theme is the last one used on this device. The keyboard opens by itself only on a computer; on the phone after a tap. Password managers fill the field.
+- After signing in the screen that was asked for opens, otherwise Today.
+- Signing out returns here without a message. Connected agents stay connected.
+- The card stays above the keyboard: on a low screen the picture and the title move up with it.
+
+### Access of an agent
+
+Shown in the browser when an agent asks to connect, after signing in. There was no mockup for the look; the texts of the two levels follow [Agents](#agents) (proposed).
+
+**Structure:** the sky with the lake or the Bear · a sheet from y 182 to the bottom edge · no bottom bar.
+
+| Element | Geometry |
+| --- | --- |
+| Title | 25/31, F w300 · A Georgia: `Claude wants to connect to Ursa`; the name is the one the agent gives |
+| Text | 14/20: `After you answer, you will return to claude.ai.` |
+| Two choices | cards 350 wide, 88 tall, gap 10, padding 14, r F 18 · A 10; ring 21 at the left, name 16/22, text 13/18. The chosen one has a frame 1 px and a filled ring in the progress color |
+| Note | 14/20, 14 below the choices |
+| Buttons | primary `Connect`, secondary `Cancel`; 44 tall, gap 8 |
+
+| Place | Text |
+| --- | --- |
+| `Read only`, chosen at first | `View tasks, habits, projects and spheres. No changes.` |
+| `Read & write` | `Also add, complete, move and archive tasks, and mark habits.` |
+| Note | `Agents can never erase data or see photos. You can disconnect them at any time in Settings.` |
+| Request too old | `This request has expired`, `Start connecting again in the agent app.`, secondary button `Open Ursa` |
+
+`Connect` and `Cancel` both return to the agent. While the answer is on its way the buttons cannot be used.
+
+### Loading, offline and failed save
+
+Common states of every screen. There was no mockup for them (proposed). They never cover the header and the bottom bar, and they never show codes.
+
+| State | When | Look |
+| --- | --- | --- |
+| Loading | the list is not there after 300 ms | grey rows in the places of the real ones: heading 74 × 9, ring 19, lines 13 and 9 tall, r 7, row 58; five rows in two groups. Color F `rgba(238,248,255,.16)` · A `#2f475d`; they breathe between full and 55 % in 1.8 s |
+| No connection, records are shown | the last request failed | a notice as the first row of the list: dark card, r F 18 · A 10, F 62 · A 64 tall, icon of a crossed cloud 20 in the attention color, `No connection` 14/18, `Changes will not be saved` 12.5/17, `Try again` 14 w500 in the accent color, 40 tall; 16 below it |
+| No connection, nothing to show | the first request failed | in the middle of the panel: the same icon 30, `Could not load the day` 16/21, `Check the connection. Your records are safe.` 14/20, secondary button `Try again` 44 tall |
+| Not saved, in a sheet | `Save` failed | the sheet stays open with everything typed. Under the header a strip 40 tall, r F 12 · A 8, colors of a dangerous button: warning sign 18 and `Not saved. Tap Save to try again.` 13.5/18 |
+| Not saved, on a screen | a mark, a move or a switch failed | the change goes back and a toast says `Not saved: Buy two shelf brackets` with `Try again` |
+| Changed on another device | the record on the server is newer | the newer one is shown and a toast says `Changed on another device. The newer version is shown.` |
+| Signed out by the server | the session is over | [Sign in](#sign-in-and-out); after it the same screen opens |
+
+- `Could not load` names what is missing: `the day`, `projects`, `spheres`, `habits`, `notes`, `agents`.
+- While there is no connection, records can be read and nothing can be changed: `+`, checkboxes and `Save` are at 34 %. The notice leaves by itself when the connection is back.
+- A long name in a toast is cut with an ellipsis; the action always stays visible. The toast with `Try again` stays 6 s.
+- **Pull to refresh.** On Today, Projects and Spheres a pull opens the summary and the records are refreshed at the same time. On every other screen with a list a pull of 64 px at the top of the list turns a ring 20 in the accent color, on the panel edge; it leaves when the records arrive. Records are also refreshed when the application is opened again.
+- **Reduce Motion:** the grey rows do not breathe; the notice, the strip and the ring appear at once. Otherwise they fade in 180 ms.

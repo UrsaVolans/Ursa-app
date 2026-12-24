@@ -94,7 +94,7 @@ Implementation lives in `platform/src/data/` and `platform/src/server/records.ts
 - **Reading:** `useCollection("<name>")` returns all records including soft-deleted rows (screens filter them). Server loaders prefetch via `loader` + `collectionQuery` so pages arrive populated.
 - **Writing:** `const { save, remove } = useRecords("<name>")`. `save` creates or patches fields; `remove(id)` sets `deleted_at`. Server sets `created_at` and `updated_at`.
 - **Optimistic conflict detection:** writes send the last-seen `updated_at`. If the server holds a newer row, the write is rejected, fresh data is shown, and a toast notifies the user.
-- **Optimistic updates and rollback:** UI updates immediately; on server failure, changes roll back with a toast containing the short error code (details stay in server logs).
+- **Optimistic updates and rollback:** UI updates immediately; on server failure, changes roll back with a toast that names the record and offers `Try again`; error codes stay in server logs ([states](design-reference.md#loading-offline-and-failed-save)).
 - **Refetching:** returning to the app refetches at most once every 15 seconds. Pull-to-refresh calls `refreshAll(queryClient)` on non-Today screens; on Today, pull-down opens the day summary and refreshes stale data.
 - **Offline read-only mode:** when initial loads fail, `<CloudNotice>` appears, browsing continues, and writes are blocked.
 - **Auth expiry:** HTTP `401` redirects to `/login`.
