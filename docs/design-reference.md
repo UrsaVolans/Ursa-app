@@ -80,6 +80,12 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A full circle in the activity of a sphere means an active day: a completed task, a marked habit or 15 minutes. It does not show how much was done. The year is twelve small months; a tap on a day opens it on Today |
 | 24 Dec | A sphere is removed without a question and with `Undo`; its tasks, projects and habits stay |
 | 24 Dec | The spheres use their ten own pictograms everywhere; an existing sphere with an icon of the same meaning gets the new drawing |
+| 24 Dec | The look of Menu, the settings with their pages, agents, data and erasing, and the sheet `Idea or bug` in both themes |
+| 24 Dec | Menu has no panel: its tiles lie over the lake, in Celestial Atlas over the star chart |
+| 24 Dec | One switch `Moving light` stops all slow movement; window light and pearl edge have no switches |
+| 24 Dec | The sign-in screen with the Bear and the page of agent access; `Sign out` at the end of the settings, without a question |
+| 24 Dec | `Idea or bug` says that anyone can read the message |
+| 24 Dec | A failed save keeps the sheet open with its text; without a connection records can be read and not changed; no error codes on the screen |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
@@ -98,7 +104,7 @@ The panel (the sheet with the list) starts at a **different height on each scree
 | Today | F 190 · A 224 | day circles | F 19 · A 15 | F 386 on an empty day, 419 with one sphere, 447 with two, 475 with three or more · A 352, 388, 419, 450 |
 | Projects | 120 | row of years | F 36 · A 26 | F 343 · A 431 |
 | Spheres | 98 | activity hairline | 8 | 738: bottom bar top minus the 42 px handle zone |
-| Menu | no panel: tiles lie on the sky | — | — | — |
+| Menu | no panel: tiles lie on the sky (owner, 24 Dec) | — | — | — |
 
 - The panel top is a fixed number per screen and theme.
 - On Today and Projects the open height follows the content; the numbers above are for the listed content. On Today one more row in the summary adds F 28 · A 31; the larger photo of the day fits without moving the panel.
@@ -181,8 +187,8 @@ The layouts were drawn once, before the themes. Positions and sizes are the same
 | "+" fill, icon | Projects and Spheres: even `rgba(246,251,255,.94)`, icon `#273e5c`; Today and secondary screens: `rgba(255,252,246,.98)` at the light, `rgba(226,240,252,.86)`, `rgba(196,220,242,.82)` at the edge, icon `#273e5c` on Today, `#223854` on the others | `#f2cd8c`, icon `#162235`; Today `#e8c99a` |
 | Primary button | milky white to `rgba(224,240,252,.88)`, text `#223854` | `#f2cd8c`, text `#162235` |
 | Card on the panel | `rgba(238,248,255,.11)`, light line on top | `rgba(26,44,61,.92)` to `rgba(18,33,48,.94)`, frame `#e6cb9938` |
-| Dark card: tiles and cards on the sky, cards with small text on the light part of the panel (proposed) | haze `rgba(244,251,255,.16)` from the top left, `rgba(232,246,255,.05)` at 60 %, over `rgba(46,68,98,.72)`; light line on top | as the card on the panel |
-| Button of a dangerous action (proposed) | text `#ffd0ab`, fill 12 % and frame 34 % of it | text `#f0a984`, fill 10 % and frame 33 % of it |
+| Dark card: tiles and cards on the sky, cards with small text on the light part of the panel (owner, 24 Dec) | haze `rgba(244,251,255,.16)` from the top left, `rgba(232,246,255,.05)` at 60 %, over `rgba(46,68,98,.72)`; light line on top | as the card on the panel |
+| Button of a dangerous action (owner, 24 Dec) | text `#ffd0ab`, fill 12 % and frame 34 % of it | text `#f0a984`, fill 10 % and frame 33 % of it |
 | Field | `rgba(28,44,68,.42)` | `#122030`, frame `#e6cb9948` |
 | Segmented track, thumb | `rgba(238,248,255,.10)`, `rgba(242,250,255,.22)` | `#142232d4`, `#263b50` |
 | Switch off, on | `rgba(232,246,255,.18)`, `#9ceee2` | `#24384c`, `#f2cd8c` |
@@ -1926,14 +1932,14 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 
 | Element | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
-| Title | y 14, 36/38 w300 (proposed) | Georgia 37 (proposed) |
-| Settings button | circle 44 × 44, x 332, y 11; gear 21 (proposed) | same |
+| Title | y 14, 36/38 w300 (owner, 24 Dec) | Georgia 37 (owner, 24 Dec) |
+| Settings button | circle 44 × 44, x 332, y 11; gear 21 (owner, 24 Dec) | same |
 | Tiles | first row y 88, second y 194; 170 × 96, gap 10, r 18 | r 10 |
 | In a tile, centred | icon 26, stroke 1.6, progress color; 9 below it the name 16/20 w500 | name Georgia 16/20 |
 | `Coming soon · 7` | 50 tall, 24 below the tiles, a rule above and below; 16, secondary text; no chevron, not a button | same |
 | Heading of a group | 17/22 w500, indented 4; 22 above, 10 below | Georgia 18/22, accent color |
 | Block of a group | padding 16, r 16; names 14/17 in secondary text, two in a row, 16 between the lines | r 8 |
-| Fill of a block (proposed) | `rgba(46,68,98,.40)` | `rgba(19,32,47,.80)`, frame `#e6cb9922` |
+| Fill of a block (owner, 24 Dec) | `rgba(46,68,98,.40)` | `rgba(19,32,47,.80)`, frame `#e6cb9922` |
 
 **Order and labels**
 
@@ -1951,9 +1957,9 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 | State | Look |
 | --- | --- |
 | Items hidden in [Menu items](#menu-items) | the tiles close up, an odd last tile keeps its width; the number after `Coming soon` counts only what is shown; an empty group and an empty `Coming soon` disappear |
-| Everything hidden | one card 350 wide, r F 18 · A 10, 24 below the title: `All items are hidden` 16/21, `Open Settings to show them again.` 14/20, secondary button `Open Settings` 44 tall (card and button proposed) |
+| Everything hidden | one card 350 wide, r F 18 · A 10, 24 below the title: `All items are hidden` 16/21, `Open Settings to show them again.` 14/20, secondary button `Open Settings` 44 tall (owner, 24 Dec) |
 
-**Look** (proposed). Frosted Light: the lake of [Spheres](#spheres) moved up so that the horizon is at y 80, between the title and the tiles, with its slow movement. Celestial Atlas: night paper with the astrolabe arcs and gold dust of Spheres, without a figure. Tiles are the dark card of [Colors](#colors).
+**Look** (owner, 24 Dec). Frosted Light: the lake of [Spheres](#spheres) moved up so that the horizon is at y 80, between the title and the tiles, with its slow movement. Celestial Atlas: night paper with the astrolabe arcs and gold dust of Spheres, without a figure. Tiles are the dark card of [Colors](#colors).
 
 **Motion.** A pressed tile shrinks to .96 in 140 ms. With Reduce Motion only its fill changes (proposed). **Phones.** Tiles and columns stretch; up to 345 px wide the title is 32 and the names in tiles 15.
 
@@ -1970,25 +1976,25 @@ A sheet over Menu, opened with the gear. A choice works at once, there is nothin
 | Heading of a group | F 17/22 w500 · A Georgia 18/22 in the accent color; 24 above (18 under the header), 10 below; indented 4 |
 | Block | card 350 wide, r F 18 · A 10, side padding 14 |
 | Row | 54 tall, text 16/20; value 13 in secondary text and a chevron 15 at the right; a rule between rows |
-| `Theme` | 98 tall: the name, 10 below it a common segmented control 40 tall over the full width (proposed) |
-| `Moving light` | 60 tall: name 16/20, caption 13/16, switch at the right (proposed) |
-| `Sign out` | text 15 in the accent color in the middle, 44 tall, 22 below the last block (proposed) |
+| `Theme` | 98 tall: the name, 10 below it a common segmented control 40 tall over the full width (owner, 24 Dec) |
+| `Moving light` | 60 tall: name 16/20, caption 13/16, switch at the right (owner, 24 Dec) |
+| `Sign out` | text 15 in the accent color in the middle, 44 tall, 22 below the last block (owner, 24 Dec) |
 
 **Labels**
 
 | Row | Value or caption | Opens |
 | --- | --- | --- |
 | `Theme` | `Frosted Light`, `Celestial Atlas` | changes the theme at once, the sheet stays open |
-| `Moving light` | `Clouds and light drift slowly` | on by default; see below (proposed) |
+| `Moving light` | `Clouds and light drift slowly` | on by default; see below |
 | `Menu items` | `11 of 11` | [Menu items](#menu-items) |
 | `Task notes` | `Note button` or `Two lines` | [Task notes](#task-notes) |
 | `Data` | `Export & import` | the screen [Data and backups](#data-and-backups) |
 | `Agents` | `Manage access` | the screen [Agents](#agents) |
 
-- `Moving light` is one switch for all slow ambient movement of the theme: Cloud Shadow and the landscape in Frosted Light, light on the foil in Celestial Atlas. Window light, pearl edge and grain are parts of the themes and have no switches. There is no switch for quieter transitions: Reduce Motion of the phone does that, and with it `Moving light` is off and cannot be used (proposed).
+- `Moving light` is one switch for all slow ambient movement of the theme (owner, 24 Dec): Cloud Shadow and the landscape in Frosted Light, light on the foil in Celestial Atlas. Window light, pearl edge and grain are parts of the themes and have no switches. There is no switch for quieter transitions: Reduce Motion of the phone does that, and with it `Moving light` is off and cannot be used (proposed).
 - `‹ Back` returns to the list at the same place; `Done`, the backdrop and a pull down close the whole sheet.
-- `Data` and `Agents` are screens. Their Back returns to the open settings (proposed).
-- `Sign out` ends the session at once and shows [Sign in](#sign-in-and-out). It asks nothing, because nothing is lost (proposed).
+- `Data` and `Agents` are screens (owner, 24 Dec). Their Back returns to the open settings (proposed).
+- `Sign out` ends the session at once and shows [Sign in](#sign-in-and-out). It asks nothing, because nothing is lost (owner, 24 Dec).
 - `Task effort` is added here when it is built.
 
 **Motion.** A page slides in from the right in 260 ms, `cubic-bezier(.22, 1, .36, 1)`, and back the same way (proposed). A change of theme crossfades in 240 ms (proposed). With Reduce Motion both change at once.
@@ -2028,7 +2034,7 @@ The example is `Pick up the prints` with the note `Ask for matte paper and check
 
 A short message about the application itself, opened from Menu.
 
-**Structure:** handle · `Cancel`, title, `Send` · `Bug / Idea` · `Briefly` · `Details` · a line about where it goes (proposed: the layout names the fields but does not draw them).
+**Structure:** handle · `Cancel`, title, `Send` · `Bug / Idea` · `Briefly` · `Details` · a line about where it goes (owner, 24 Dec).
 
 | Element | Geometry |
 | --- | --- |
@@ -2040,7 +2046,7 @@ A short message about the application itself, opened from Menu.
 
 | Place | Text |
 | --- | --- |
-| Line below | `It goes to GitHub Issues, where anyone can read it. Only the name of the screen is added.` |
+| Line below | `It goes to GitHub Issues, where anyone can read it. Only the name of the screen is added.` (owner, 24 Dec) |
 | Toast | `Sent` |
 | Not sent | the strip of a [failed save](#loading-offline-and-failed-save): `Not sent. Tap Send to try again.` |
 
@@ -2056,7 +2062,7 @@ Which AI agents may work with the records, opened from Settings.
 
 | Element | Geometry |
 | --- | --- |
-| Back, title, panel | as in [Notes](#notes): circle x 14, y 6; title x 70, 32/38; panel top 68 (proposed) |
+| Back, title, panel | as in [Notes](#notes): circle x 14, y 6; title x 70, 32/38; panel top 68 (owner, 24 Dec) |
 | Heading of a group | as in [Settings](#settings), 22 below the panel top and 24 below a card; number of agents 12 at the right |
 | Card | dark card 350 wide, r F 18 · A 10, padding 15 |
 | Row of an agent | 66 tall; name 15/19, F w500 · A Georgia; beside it the access pill 21 tall, 11 w500; 4 below `Last used today, 18:15` 12.5/16; chevron at the right |
@@ -2139,7 +2145,7 @@ Opened from Settings: a copy of all records in a file, and erasing.
 
 ### Sign in and out
 
-The door of the application: one password, no names and no registration. There was no mockup; everything here was drawn anew (proposed).
+The door of the application: one password, no names and no registration. There was no mockup; the screen was drawn anew and accepted (owner, 24 Dec).
 
 | Element | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
@@ -2157,14 +2163,14 @@ The door of the application: one password, no names and no registration. There w
 | Anything else | `Something went wrong. Try again.` |
 
 - An error is 12/16 in the attention color, 6 below the field; the frame of the field takes the same color, and the card grows by 20.
-- The theme is the last one used on this device. The keyboard opens by itself only on a computer; on the phone after a tap. Password managers fill the field.
+- The theme is the last one used on this device. The keyboard opens by itself only on a computer, on the phone after a tap (proposed). Password managers fill the field.
 - After signing in the screen that was asked for opens, otherwise Today.
 - Signing out returns here without a message. Connected agents stay connected.
-- The card stays above the keyboard: on a low screen the picture and the title move up with it.
+- The card stays above the keyboard: on a low screen the picture and the title move up with it (proposed).
 
 ### Access of an agent
 
-Shown in the browser when an agent asks to connect, after signing in. There was no mockup for the look; the texts of the two levels follow [Agents](#agents) (proposed).
+Shown in the browser when an agent asks to connect, after signing in. There was no mockup for the look; the texts of the two levels follow [Agents](#agents). The screen was drawn anew and accepted (owner, 24 Dec).
 
 **Structure:** the sky with the lake or the Bear · a sheet from y 182 to the bottom edge · no bottom bar.
 
@@ -2187,20 +2193,20 @@ Shown in the browser when an agent asks to connect, after signing in. There was 
 
 ### Loading, offline and failed save
 
-Common states of every screen. There was no mockup for them (proposed). They never cover the header and the bottom bar, and they never show codes.
+Common states of every screen. There was no mockup for them; they were drawn anew and accepted (owner, 24 Dec). They never cover the header and the bottom bar, and they never show codes.
 
 | State | When | Look |
 | --- | --- | --- |
-| Loading | the list is not there after 300 ms | grey rows in the places of the real ones: heading 74 × 9, ring 19, lines 13 and 9 tall, r 7, row 58; five rows in two groups. Color F `rgba(238,248,255,.16)` · A `#2f475d`; they breathe between full and 55 % in 1.8 s |
+| Loading | the list is not there after 300 ms (delay proposed) | grey rows in the places of the real ones: heading 74 × 9, ring 19, lines 13 and 9 tall, r 7, row 58; five rows in two groups. Color F `rgba(238,248,255,.16)` · A `#2f475d`; they breathe between full and 55 % in 1.8 s |
 | No connection, records are shown | the last request failed | a notice as the first row of the list: dark card, r F 18 · A 10, F 62 · A 64 tall, icon of a crossed cloud 20 in the attention color, `No connection` 14/18, `Changes will not be saved` 12.5/17, `Try again` 14 w500 in the accent color, 40 tall; 16 below it |
 | No connection, nothing to show | the first request failed | in the middle of the panel: the same icon 30, `Could not load the day` 16/21, `Check the connection. Your records are safe.` 14/20, secondary button `Try again` 44 tall |
 | Not saved, in a sheet | `Save` failed | the sheet stays open with everything typed. Under the header a strip 40 tall, r F 12 · A 8, colors of a dangerous button: warning sign 18 and `Not saved. Tap Save to try again.` 13.5/18 |
 | Not saved, on a screen | a mark, a move or a switch failed | the change goes back and a toast says `Not saved: Buy two shelf brackets` with `Try again` |
-| Changed on another device | the record on the server is newer | the newer one is shown and a toast says `Changed on another device. The newer version is shown.` |
+| Changed on another device | the record on the server is newer | the newer one is shown and a toast says `Changed on another device. The newer version is shown.` (proposed) |
 | Signed out by the server | the session is over | [Sign in](#sign-in-and-out); after it the same screen opens |
 
 - `Could not load` names what is missing: `the day`, `projects`, `spheres`, `habits`, `notes`, `agents`.
 - While there is no connection, records can be read and nothing can be changed: `+`, checkboxes and `Save` are at 34 %. The notice leaves by itself when the connection is back.
-- A long name in a toast is cut with an ellipsis; the action always stays visible. The toast with `Try again` stays 6 s.
-- **Pull to refresh.** On Today, Projects and Spheres a pull opens the summary and the records are refreshed at the same time. On every other screen with a list a pull of 64 px at the top of the list turns a ring 20 in the accent color, on the panel edge; it leaves when the records arrive. Records are also refreshed when the application is opened again.
+- A long name in a toast is cut with an ellipsis; the action always stays visible. The toast with `Try again` stays 6 s (proposed).
+- **Pull to refresh.** On Today, Projects and Spheres a pull opens the summary and the records are refreshed at the same time. On every other screen with a list a pull of 64 px at the top of the list turns a ring 20 in the accent color, on the panel edge; it leaves when the records arrive (proposed). Records are also refreshed when the application is opened again.
 - **Reduce Motion:** the grey rows do not breathe; the notice, the strip and the ring appear at once. Otherwise they fade in 180 ms.
