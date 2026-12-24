@@ -69,6 +69,12 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | In the list of habits `···` takes the place of the chevron; a habit can be moved to another part of the day |
 | 24 Dec | A changed goal and changed days of a habit count from today on; past days do not change |
 | 24 Dec | The habit form shows twelve icons, the rest under `All icons`, and all ten colors |
+| 24 Dec | The look of the history, links, note, stages, status, forms, year boards and shelves of projects in both themes |
+| 24 Dec | While the history of a project is read, its head and path scroll away; the tabs and the line `Latest`, `Notes only` stay, and the title moves to the header |
+| 24 Dec | In an ended project the tasks and stages are closed; notes, photos and links can still be added |
+| 24 Dec | A project leaves the board of this year through its `···`, the board of a coming year by `×` |
+| 24 Dec | Stages and links leave the project settings; `+ New project` stands under the active projects, above the shelves |
+| 24 Dec | A stage is `finished`, a project and its shelf are `Completed` |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 
 ## How to read the tables
@@ -813,7 +819,7 @@ The `Project` tab holds, in this order: vision, pinned note, next step, tasks, h
 | --- | --- |
 | Back | the previous screen, at the same place |
 | Star | in or out of focus, with `Undo` |
-| `···` | [Project settings](#project-settings), [Project status](#project-status), `Add to focus` or `Remove from focus` |
+| `···` | [Project settings](#project-settings), [Project status](#project-status), `Add to focus` or `Remove from focus`, `Remove from 2026` for a project that has other years too (label proposed) |
 | Cover | opens the photo; a plate opens the project settings (proposed) |
 | Stage | a reached one: its day in [Project history](#project-history); another one: its name and state under the path. With marks only the first tap shows the name, a second one opens the day (proposed) |
 | Tab | switches in place, each tab keeps its scroll position |
@@ -830,7 +836,7 @@ The second tab of the [project screen](#project-screen): notes, stages and finis
 
 **Structure, top to bottom:** line `Latest ↑` and `Notes only` · days. A day holds its date, then the note with its photos and actions, the stage finished that day, and one line about the work.
 
-**Reading.** The tab starts as the rest of the project screen, with the head and the path above it. While the list scrolls, the head and the path leave with it; the tabs and the line stay under the header of the screen, and the title of the project appears in that header. Scrolling back to the top returns the head (proposed; joins the two approved layouts).
+**Reading.** The tab starts as the rest of the project screen, with the head and the path above it. While the list scrolls, the head and the path leave with it; the tabs and the line stay under the header of the screen, and the title of the project appears in that header. Scrolling back to the top returns the head (owner, 24 Dec; joins the two layouts).
 
 | Element | Geometry |
 | --- | --- |
@@ -870,7 +876,7 @@ The second tab of the [project screen](#project-screen): notes, stages and finis
 | A reached stage in the path | this tab at the day of the stage, with `Notes only` switched off |
 | Task in the open line of work | the task sheet (proposed) |
 
-- A total of the whole project is not shown here; the time stands with its days.
+- A total of the whole project is not shown here; the time stands with its days (owner, 24 Dec).
 - Habits do not appear in the history.
 
 **Motion.** The head leaves with the scroll, without its own animation; the title in the header fades in over 140 ms (proposed). The line of work opens in 180 ms (proposed). With Reduce Motion both happen at once.
@@ -963,7 +969,7 @@ Sheets for the stages of a project, opened by `Edit stages` and `+ Add stages`. 
 - `Mark finished` takes today; the date can be changed by a tap on it (proposed). Finishing the current stage does not choose the next one: until then the path has no current stage and the caption says `No current stage`.
 - One stage is current or none. A finished stage that is made current is opened again (proposed).
 - The arrows move the stage by one place in the list and in the path.
-- The path of the project is not repeated in the sheet (proposed).
+- The path of the project is not repeated in the sheet (owner, 24 Dec).
 
 ### Project status
 
@@ -987,7 +993,7 @@ A sheet opened by `···` → `Project status`. A tap on a status saves it and 
 - Toast with the name and the new status, `Balcony herb garden: Marked completed`, with `Undo`.
 - The word for a project and its shelf is `Completed`, for a stage `finished`.
 
-**Ended project.** The project screen of a completed, closed or cancelled project keeps its head, path and tabs. Above the vision stands a card 44 tall: status icon 17, `Completed · 3 Nov` 14, on the right `Restore` 13 in the progress color. The star, the next step, the tasks still open and the two buttons at the end are absent; vision, notes, links and history stay readable. Notes and links can still be added (proposed). A frozen project has the same card with `Frozen · 28 Nov` and `Resume`, and everything else stays (proposed).
+**Ended project.** The project screen of a completed, closed or cancelled project keeps its head, path and tabs. Above the vision stands a card 44 tall: status icon 17, `Completed · 3 Nov` 14, on the right `Restore` 13 in the progress color. The star, the next step, the tasks still open and the two buttons at the end are absent; vision, notes, links and history stay readable. Notes, photos and links can still be added (owner, 24 Dec). A frozen project has the same card with `Frozen · 28 Nov` and `Resume`, and everything else stays (proposed).
 
 ### New project
 
@@ -1011,7 +1017,7 @@ A sheet opened by `+ New project`. Only the name is needed; the rest can be adde
 
 | Part | Content |
 | --- | --- |
-| Icon and cover | the card of the [habit form](#habit-form) under the name: twelve icons, `All icons ›`, then `Choose photo` 42 tall in place of the colors; with a photo `Replace photo` and `Remove` (proposed) |
+| Icon and cover | the card of the [habit form](#habit-form) under the name: twelve icons, `All icons ›`, then `Choose photo` 42 tall in place of the colors (owner, 24 Dec); with a photo `Replace photo` and `Remove` (proposed) |
 | Stages | the path as on the project screen; numbered rows 44 tall with `×`; field `Add a stage` with a button `Add` 44 tall. The new project opens with its first stage as current |
 | Deadline and links | field of the date with `×`; rows of links 44 tall with `×`; field `https://…` with `Add` |
 
@@ -1066,8 +1072,8 @@ How the list of [Projects](#projects) changes from year to year. A new year star
 | Toasts | `Added 2 projects to 2027`; `Removed from 2027 (2026 untouched)`; both with `Undo` |
 
 - The star puts a project in focus of that year; continuing never does it. A project in focus is a card in `In focus`, as this year.
-- `×` takes the project off this year only and stands on boards ahead. On the board of this year the same action is in `···` of the project (proposed).
-- `+ New project` stands under the active projects of this year and of the years ahead; `+ Continue from earlier years` beside it while there is a project to continue (proposed for this year). A past year has neither.
+- `×` takes the project off this year only and stands on boards ahead. On the board of this year the same action is in `···` of the project (owner, 24 Dec).
+- `+ New project` stands under the active projects of this year and of the years ahead; `+ Continue from earlier years` beside it while there is a project to continue (for this year: owner, 24 Dec). A past year has neither.
 
 **Sheet `Continue into 2027`**
 
