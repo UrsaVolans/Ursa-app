@@ -93,17 +93,17 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 - **Repeats:** daily / weekly / monthly / yearly rules, end conditions, `⟳` indicator. Changing a task’s fields on one of its days asks `Only this time` (that day becomes its own task) or `This and future` (from the opened day on, with its marks and time); Cancel returns to the sheet. Changing the repeat rule applies from today on without asking. Earlier occurrences never change. Skipped occurrences fade without strikethrough and are excluded from auto-carry-over.
 - **No day total under the list:** time spent for the day, with its per-sphere breakdown and out-of-list time as "Other", is shown only in the day-summary pull-down ("Time spent today"), so it is not repeated at the bottom of Today.
 
-### 3.3 Day strip and Calendar (`Week | Month`)
+### 3.3 Day strip and Calendar
 
 - **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse.
-- **Photo of the day & dots:** circles display the photo of the day (under a subtle dark veil) and a dot for future days with tasks/events. Any photo badge sits cleanly at the outer bottom-right corner without overlapping the day number. Mood is not drawn on strip circles ("too many dots").
-- **Calendar (`Week | Month`):** opens from the date line in the header (main screen slides right, calendar slides in). A quiet segmented switch at the top will toggle between:
-  - **Month view (live):** vertical feed of Monday-first months sharing the same `DayCircle` component as the strip.
-  - **Week overview (planned):** a vertically scrollable list of **7 compact day cards** (Mon–Sun, with previous/next week controls) showing each day's scheduled events/trips, tasks, and quiet daily load at a glance so the user can balance a week across multiple visible days at once. Tapping a day card opens that day on Today.
+- **Photo of the day & dots:** a circle shows the photo of the day under a dark veil, without a badge, and a dot when the day has plans. Mood is not drawn on the circles ("too many dots").
+- **Calendar:** opens from the date line in the header; the main screen slides right and the calendar slides in. Monday-first months run one under another with the same day circles as the strip. A tap on a day closes the calendar and shows that day; its own `Today` selects today and leaves the calendar open. Look and states: [Calendar](design-reference.md#calendar).
+- **Week overview (planned, `Week | Month`):** a quiet segmented switch at the top of the calendar adds a vertically scrollable list of **7 compact day cards** (Mon–Sun, with previous/next week controls) showing each day's scheduled events/trips, tasks, and quiet daily load at a glance so the user can balance a week across multiple visible days at once. Tapping a day card opens that day on Today.
 
 ### 3.4 Day notes, photo of the day, and day state
 
-- **Day notes & Photo of the day:** strictly separate. Day notes are entered via `+` → `Note` (pure note editor with editable `HH:MM` time, unified header with `Done` and `×`, and Undo on delete) and browsable from **Menu → Notes**. The single **photo of the day** is managed through its own quick slot in the Today pull-down (and on re-tapping the selected day circle), renders inside that day's circle in the strip and calendar, and appears quietly in the "Day notes" block on Today.
+- **Day notes:** time and text only. A note for today is saved with `+`; `+ Note` in the `Day notes` block at the end of the Today list adds one to the shown day. A tap on a note opens the editor with an editable time, `Cancel`, `Save`, and `Delete note` with Undo. All notes are in **Menu → Notes**, newest first and in full. Look: [Notes](design-reference.md#notes), [Note editor](design-reference.md#note-editor).
+- **Photo of the day:** strictly separate from notes. One photo per day, added, replaced and removed only through its slot in the Today summary; it fills that day's circle in the strip and in the calendar. Look: [Photo of the day](design-reference.md#photo-of-the-day).
 - **Day state (mood & energy, #537, #589):** calm mood word (`Calm`, `Good`, `Focused`, `Tired`, `Low`, `Restless`) and `1–10` energy sit right beside the photo of the day in the Today pull-down. Tapping the area opens the lightweight **Day state** sheet; tapping the active choice clears it. Empty state shows a clear two-line prompt (`No mood yet` / `Energy —`).
 
 ### 3.5 Pull-down dashboards and sheets
