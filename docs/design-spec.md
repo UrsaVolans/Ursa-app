@@ -1,7 +1,8 @@
 # Design Specification — Ursa App
 
 > **About this document**
-> Authoritative specification of **how** Ursa App looks and behaves: visual direction, themes, screens, states, interactions, and voice.
+> Specification of **how** Ursa App behaves: visual direction, screens, states, flows, interactions, and voice.
+> - **Layout and appearance of every screen:** [design-reference.md](design-reference.md), the approved design and the target of all design work. **Where this document disagrees with it, the reference wins.** The text here is corrected in the pull request that builds the screen; the places are listed in [#627](../../../issues/627).
 > - Product scope, principles, and module map: [product-spec.md](product-spec.md).
 > - Tokens, surface rules, shared components, and icons: [design-system.md](design-system.md).
 > - Retired concepts (legacy Themes A–C, Night Glass, standalone Diary, prototype notes): [archive/retired-specs.md](archive/retired-specs.md).
@@ -107,7 +108,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 
 ### 3.5 Pull-down dashboards and sheets
 
-- **Panel height:** the list panel starts at its own fixed height on each screen; it does not follow the header text. The mockups approved before the rollout are recorded in [Wave 1 approved reference](design-system.md#wave-1-approved-reference), later changes in [Wave 1 as shipped](design-system.md#wave-1-as-shipped).
+- **Panel height:** the list panel starts at its own fixed height on each screen; it does not follow the header text. The heights are in [Where the panel starts](design-reference.md#where-the-panel-starts).
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
   - **Frosted Light:** the horizon divides the summary. The photo (`86 px`) and two-line mood/energy sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, quiet daily facts (`tasks done` / `habits`), sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.

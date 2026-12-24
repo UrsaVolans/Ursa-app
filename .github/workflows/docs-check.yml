@@ -69,6 +69,7 @@ jobs:
               "docs/product-spec.md",
               "docs/design-spec.md",
               "docs/design-system.md",
+              "docs/design-reference.md",
               "docs/tech-spec.md",
               "docs/guides/local-setup.md",
               "docs/guides/deploy.md",

@@ -42,6 +42,7 @@ Ursa is an experiment in building a real product with AI coding agents while the
 | [platform/](platform) | The application (TanStack Start, Bun, Drizzle, PostgreSQL) |
 | [docs/product-spec.md](docs/product-spec.md) | Product specification: purpose, principles, horizons, and life modules |
 | [docs/design-spec.md](docs/design-spec.md) | Design specification: Wave 1 themes, screens, states, and interactions |
+| [docs/design-reference.md](docs/design-reference.md) | The approved design of every screen in both themes: geometry, colors, materials, motion |
 | [docs/design-system.md](docs/design-system.md) | Design-system appendix: tokens, surfaces, shared components, and icons |
 | [docs/tech-spec.md](docs/tech-spec.md) | Technical specification: stack, ADRs, data invariants, backups, MCP, and vault bridge |
 | [docs/guides/local-setup.md](docs/guides/local-setup.md) | Running the application locally on a Mac |
