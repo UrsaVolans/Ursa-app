@@ -107,7 +107,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 
 ### 3.5 Pull-down dashboards and sheets
 
-- **Panel height:** the list panel starts at its own fixed height on each screen; it does not follow the header text. All positions, sizes and gaps are in [design-system.md → Screen geometry](design-system.md#screen-geometry--wave-1).
+- **Panel height:** the list panel starts at its own fixed height on each screen; it does not follow the header text. The mockups approved before the rollout are recorded in [Wave 1 approved reference](design-system.md#wave-1-approved-reference), later changes in [Wave 1 as shipped](design-system.md#wave-1-as-shipped).
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
   - **Frosted Light:** the horizon divides the summary. The photo (`86 px`) and two-line mood/energy sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, quiet daily facts (`tasks done` / `habits`), sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.

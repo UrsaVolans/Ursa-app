@@ -22,7 +22,7 @@ Tasks live in **Issues** (status, priority, and owner involvement are expressed 
 | Task area | Authoritative doc | Scope |
 | --- | --- | --- |
 | Product behavior, modules, scope | [docs/product-spec.md](docs/product-spec.md) | What and why: principles, horizons, life modules, open questions |
-| Visual direction, screens, UX | [docs/design-spec.md](docs/design-spec.md) + [docs/design-system.md](docs/design-system.md) | Wave 1 themes, screen states, interactions, token/component contract, and [exact screen geometry](docs/design-system.md#screen-geometry--wave-1) (positions, sizes, gaps) |
+| Visual direction, screens, UX | [docs/design-spec.md](docs/design-spec.md) + [docs/design-system.md](docs/design-system.md) | Wave 1 themes, screen states, interactions, token/component contract; the frozen [Wave 1 approved reference](docs/design-system.md#wave-1-approved-reference) (two mockups from before the rollout) and [what changed after it](docs/design-system.md#wave-1-as-shipped) |
 | Architecture, DB, sync, MCP, bridge, backups | [docs/tech-spec.md](docs/tech-spec.md) | Stack, ADRs, schema invariants, data layer, snapshot/backups, MCP, vault bridge |
 | Local setup and deployment | [docs/guides/local-setup.md](docs/guides/local-setup.md) · [docs/guides/deploy.md](docs/guides/deploy.md) | Operational runbooks (macOS dev, Docker deploy, R2 backup CLI) |
 
@@ -32,6 +32,7 @@ If a specification and an issue disagree, ask in the issue; do not choose on you
 
 - **One owner per fact:** do not copy themes into `product-spec.md`, raw HEX tables into `design-spec.md`, or issue progress checklists into `docs/`. Live task status belongs only in GitHub Issues and Milestones.
 - **Overwrite in place:** specs describe the current state (and clearly marked *Planned* items). Replace superseded decisions in place instead of stacking historical caveats; move retired context to [docs/archive/retired-specs.md](docs/archive/retired-specs.md).
+- **Frozen reference:** the section "Wave 1 approved reference" in `docs/design-system.md` records two mockups approved before the rollout. Never update it with later decisions; they go to "Wave 1 as shipped". It is the one exception to "overwrite in place".
 - **Skip the archive:** do not read `docs/archive/` unless a task explicitly asks for historical context.
 - **Self-contained:** write decisions directly using names and tokens; never cite local out-of-repo research folders or study numbers.
 - **Code is truth for inventories:** `src/db/schema.ts`, `src/db/oauth-schema.ts`, and `src/styles/tokens.css` are authoritative for column lists and exact token values.
