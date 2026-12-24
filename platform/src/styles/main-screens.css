@@ -296,10 +296,6 @@ html:has([data-main]) {
   -webkit-mask-image: none;
   mask-image: none;
 }
-/* The floating timer stands over the end of the list */
-html[data-timing] [data-main] {
-  --timer-room: calc(var(--btn-l) + var(--sp-4));
-}
 /* Painted fade above the bottom bar, only while more rows lie below */
 [data-slot="panel-end"] {
   position: absolute;

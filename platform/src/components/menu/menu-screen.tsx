@@ -110,19 +110,9 @@ export function MenuScreen() {
     tiles: group.tiles.filter((tile) => !hidden.has(tile.id)),
   })).filter((group) => group.tiles.length > 0);
 
-  const openInboxAdd = () => {
-    setInboxOpen(false);
-    setSheet({ mode: "new", day: now, part: "any", date: null, from: "inbox" });
-  };
-  const openInboxEdit = (task: BoardTask) => {
-    setInboxOpen(false);
-    setSheet({
-      mode: "edit",
-      taskId: task.id,
-      day: (task.date as Day | null) || now,
-      from: "inbox",
-    });
-  };
+  // Over Inbox, which stays under the task sheet
+  const openInboxEdit = (task: BoardTask) =>
+    setSheet({ mode: "edit", taskId: task.id, day: (task.date as Day | null) || now });
 
   return (
     <section aria-label="Menu">
@@ -227,19 +217,8 @@ export function MenuScreen() {
 
       <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
       <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
-      <InboxSheet
-        open={inboxOpen}
-        onOpenChange={setInboxOpen}
-        onAdd={openInboxAdd}
-        onOpenTask={openInboxEdit}
-      />
-      <TaskSheet
-        target={sheet}
-        onOpenChange={(o) => !o && setSheet(null)}
-        onSaved={(info) => {
-          if (info.from === "inbox") setInboxOpen(true);
-        }}
-      />
+      <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
+      <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
     </section>
   );
 }

@@ -1,9 +1,5 @@
 /* Habits: sheet (#461), All Habits list (#461), and Today habit card.
    Sizes and colors use design-system tokens only. */
-[data-slot="habit-ed"] [data-slot="kindsw"] {
-  flex: none;
-  margin-bottom: var(--sp-7);
-}
 [data-slot="hb-color-btn"] {
   width: var(--btn-m);
   height: var(--btn-m);

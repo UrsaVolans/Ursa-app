@@ -10,9 +10,9 @@
    3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
    4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
-      button; the timer pill floats above it in smoked crystal;
-   5. Sheets, small menus and the toast (parts.css), the timer pill (.glass-pop) — almost opaque,
-      so they need no blur.
+      button;
+   5. Sheets, small menus and the toast (parts.css), the floating timer (timer.css) — almost
+      opaque, so they need no blur.
 
    Blur budget: backdrop-filter is applied only on large chrome surfaces, always writing
    -webkit-backdrop-filter before backdrop-filter for iOS Safari. Never on scrolling list rows. */
@@ -334,12 +334,10 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 :is([data-slot="panel"], [data-panel]) > :first-child {
   margin-top: 0;
 }
-/* While timer is running (timer.css), reserve space for the floating pill. The main screens reserve it
+/* While a timer is running (timer.css), reserve space for the floating panel. The main screens reserve it
    inside their own list (main-screens.css) */
 html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
-  padding-bottom: calc(
-    env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
-  );
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--timer-room));
 }
 /* Project cover is 100% wide — prevent overflowing panel horizontal padding */
 [data-panel] > [data-slot="pjcover"] {
@@ -397,7 +395,7 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   pointer-events: none;
 }
 
-/* ── Tier 4: Quick-add rim and glint, timer pill (the bar itself: shell.css) ── */
+/* ── Tier 4: Quick-add rim and glint (the bar itself: shell.css) ────────── */
 [data-slot="quick-launch"]::before {
   content: "";
   position: absolute;
@@ -440,38 +438,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
     opacity: 0;
     transform: rotate(54deg);
   }
-}
-
-/* Floating timer pill — smoked crystal above the bottom dock */
-[data-slot="timer-pill"] {
-  background: var(--frost-timer-fill);
-  border: 0;
-  box-shadow: var(--pop-sh), var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-timer-blur);
-  backdrop-filter: var(--frost-timer-blur);
-}
-[data-slot="timer-pill"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--frost-rim);
-  -webkit-mask: var(--frost-rim-mask);
-  -webkit-mask-composite: xor;
-  mask: var(--frost-rim-mask);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-[data-slot="timer-btn"] {
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-}
-[data-slot="timer-btn"][data-kind="complete"] {
-  background: var(--sel-strong);
-  border-color: var(--sel-strong);
-  color: var(--sel-ink);
-  box-shadow: var(--sh);
 }
 
 /* ── Tier 5: sheets, small menus and the toast are in parts.css ─────────── */

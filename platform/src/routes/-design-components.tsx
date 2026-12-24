@@ -176,7 +176,7 @@ export function ComponentsDemo() {
             </MenuTrigger>
             <MenuContent label="Task actions">
               <MenuItem onSelect={() => toast("Moved")}>
-                <Icon name="tomorrow" />
+                <Icon name="calendar" />
                 <span>Move to tomorrow</span>
               </MenuItem>
               <MenuItem danger onSelect={() => toast("Deleted")}>
@@ -213,7 +213,7 @@ export function ComponentsDemo() {
             </MenuTrigger>
             <MenuContent label="Form actions">
               <MenuItem>
-                <Icon name="tomorrow" />
+                <Icon name="calendar" />
                 <span>
                   Move to tomorrow
                   <small>Only this one</small>

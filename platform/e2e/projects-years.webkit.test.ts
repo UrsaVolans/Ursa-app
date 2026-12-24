@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import postgres from "postgres";
 import { currentYear } from "../src/lib/projects";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp, openNew } from "./support/session";
+import { type AppSession, E2E_URL, newTask, openApp } from "./support/session";
 
 const CY = currentYear();
 const STAMP = Date.now().toString(36);
@@ -46,15 +46,20 @@ afterAll(async () => {
   const ids = (await db`select id from ursa.projects where title like ${"%" + STAMP}`).map(
     (r) => r.id,
   );
+  await db`delete from ursa.tasks where title like ${"%" + STAMP}`;
   await db`delete from ursa.milestones where project_id in ${db(ids)}`;
   await db`delete from ursa.projects where id in ${db(ids)}`;
   await db.end();
 });
 
 test("a continued project is offered in the task sheet of its later year", async () => {
-  const sheet = await openNew(app.page, "task");
-  await sheet.getByRole("button", { name: copy.today.noProject }).click();
-  await app.page.getByRole("menuitemradio", { name: CONTINUED.title }).waitFor();
+  const project = (await newTask(app.page, `Dummy task ${STAMP}`)).getByRole("region", {
+    name: copy.taskSheet.project,
+    exact: true,
+  });
+  const all = project.getByRole("button", { name: copy.taskSheet.allPattern });
+  if (await all.count()) await all.click();
+  await project.getByRole("button", { name: CONTINUED.title, exact: true }).waitFor();
   // The day carry-over may still be saving: leave the page only after it
   await app.page.waitForTimeout(1000);
 }, 30_000);

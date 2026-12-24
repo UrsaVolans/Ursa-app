@@ -178,9 +178,14 @@
   --sheet-max-h: 88vh;
   /* How much shorter the app window is than the viewport: usually 0, on iPhone home-screen — see end of file */
   --screen-gap: 0px;
-  /* Inbox sheet — taller than standard */
-  --sheet-inbox-max-h: 94vh;
-  --sheet-inbox-min-h: min(92vh, 880px);
+  /* Where a sheet stands and what it leaves free below its content. With the keyboard open
+     (html[data-kb], components/ui/use-keyboard.ts) it stands on the keyboard. */
+  --sheet-bottom: calc(-1 * var(--screen-gap));
+  --sheet-foot: calc(env(safe-area-inset-bottom) + var(--screen-gap));
+  /* A tall form stops 30 below the top of the screen; Inbox always begins at 98 */
+  --sheet-top: max(30px, env(safe-area-inset-top));
+  --sheet-task-max-h: calc(100dvh + var(--screen-gap) - var(--sheet-top));
+  --sheet-inbox-h: calc(100dvh + var(--screen-gap) - 98px);
   /* Sheet: 26 px drag zone with a 42 x 4 handle, 44 px title row, 52 px form header */
   --grab-zone: 26px;
   --grab-w: 42px;
@@ -426,7 +431,7 @@
   --panel-margin-x: calc(-1 * var(--sp-8));
   --panel-margin-bottom: 0px;
 
-  /* Tier 4 — Bottom bar, icy quick-add button & timer pill */
+  /* Tier 4 — Bottom bar, icy quick-add button & floating timer */
   --dock-bg: #2d4567;
   --dock-line: rgba(255, 255, 255, 0.15);
   --dock-ink: #d6e4f2;
@@ -459,9 +464,7 @@
     rgba(255, 238, 210, 0.78) 52deg,
     transparent 88deg
   );
-  --frost-timer-blur: blur(16px) saturate(1.18);
-  --frost-timer-fill:
-    linear-gradient(180deg, rgba(244, 251, 255, 0.16), transparent 65%), rgba(42, 62, 92, 0.88);
+  --frost-timer-fill: rgba(46, 68, 98, 0.97);
 
   /* Tier 5 — Frosted sheets, pop-over menus, toast */
   --frost-sheet-fill: linear-gradient(155deg, rgba(56, 80, 114, 0.94), rgba(42, 62, 92, 0.97));
@@ -597,8 +600,48 @@
   --sw-knob-on: #1d354c;
   --sw-knob-sh: 0 2px 5px rgba(6, 14, 26, 0.35);
 
-  /* Task sheet & sphere screen */
-  --hm-w: 52px;
+  /* Task sheet: title, numbers of the time; rows, groups and chips (#655) */
+  --fs-task: 21px;
+  --fs-num: 17px;
+  /* Text chevrons "›": time spent, a choice of the series */
+  --fs-chev: 18px;
+  --fs-chev-l: 20px;
+  --ts-title-top: 17px;
+  --ts-note-bottom: 14px;
+  --ts-row-h: 54px;
+  --ts-go-px: 15px;
+  --ts-group-top: 9px;
+  --ts-group-head: 22px;
+  --ts-chip-h: 34px;
+  --ts-day: 32px;
+  --ts-field-w: 75px;
+  --ts-option-h: 49px;
+  --ts-label-top: 14px;
+  --ts-chev: 14px;
+  /* Choice between one day and the series */
+  --fs-choice: 16.5px;
+  --choice-h: 80px;
+  --choice-gap: 9px;
+  --choice-top: 14px;
+  /* Inbox */
+  --ib-row-h: 57px;
+  --ib-foot-h: 61px;
+  --ib-top: 9px;
+  --ib-fade: linear-gradient(#000 calc(100% - 18px), transparent);
+  /* Quick add */
+  --fs-qa-line: 15.5px;
+  --qa-field-h: 126px;
+  --qa-pad: 14px;
+  --qa-line-h: 48px;
+  --qa-line-top: 9px;
+  --qa-btn-h: 59px;
+  /* Floating timer */
+  --tp-h: 52px;
+  --tp-pad: 18px;
+  --tp-btn-h: 46px;
+  --tp-row-h: 64px;
+  --r-tp: 18px;
+  /* Sphere screen */
   --sphere-chip-dot: 10px;
   --act-gap: 2px;
   /* Unified circular heat maps (#463): year micro-orb, off-schedule dot, week orb */
@@ -1243,6 +1286,7 @@
   --star-zero-bg: #101b2b;
   --star-pole: rgba(230, 203, 153, 0.45);
   --r-sheet: 16px;
+  --r-tp: 10px;
   --r-card: 10px;
   --r-ctl: 10px;
   --r-thumb: 8px;
@@ -1363,7 +1407,7 @@
   --frost-ctrl-edge: rgba(230, 203, 153, 0.26);
   --frost-drag-fill: #1c2e40;
 
-  /* Tier 4 — Bottom bar, brass quick-add button & timer pill */
+  /* Tier 4 — Bottom bar, brass quick-add button & floating timer */
   --dock-bg: #101d2d;
   --dock-line: rgba(255, 255, 255, 0.15);
   --dock-on: #f2cd8c;
@@ -1384,8 +1428,7 @@
     rgba(255, 250, 232, 0.9) 28deg,
     transparent 78deg
   );
-  --frost-timer-blur: none;
-  --frost-timer-fill: #142231;
+  --frost-timer-fill: #22364a;
 
   /* Tier 5 — Engraved bottom sheets, menus, toast */
   --frost-sheet-fill: linear-gradient(155deg, #1e3042, #132130 82%);
@@ -1509,6 +1552,14 @@
     --panel-margin-x: 0px;
     --panel-margin-bottom: var(--sp-7);
   }
+}
+
+/* The keyboard is open: --kb is its height, --vvh the height left above it */
+[data-kb] {
+  --sheet-bottom: var(--kb);
+  --sheet-foot: 0px;
+  --sheet-max-h: calc(var(--vvh) - var(--sheet-top));
+  --sheet-task-max-h: calc(var(--vvh) - var(--sheet-top));
 }
 
 /* iPhone, home-screen web app, sky under status-bar clock (#387): dvh and app window are shorter

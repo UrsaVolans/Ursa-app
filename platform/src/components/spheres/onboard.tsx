@@ -13,7 +13,6 @@ import type { Row } from "~/data/collections";
 import { useCollection, useCloud, useRecords } from "~/data/use-data";
 import { newId } from "~/lib/id";
 import { CLASSIC_SPHERES, SPHERE_COLORS, liveSpheres } from "~/lib/spheres";
-import { cn } from "~/lib/utils";
 
 type ObRow = {
   on: boolean;

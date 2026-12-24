@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
   hasLiveSphere,
-  inInboxSheet,
+  inboxDate,
   inboxGroups,
+  inInboxSheet,
   isInboxTask,
   isSomedayTask,
-  readIbSort,
   type InboxTask,
 } from "./inbox";
 import type { BoardProject } from "./today-board";
@@ -16,8 +16,8 @@ const spheres = new Map([
 ]);
 
 const projects = new Map<string, BoardProject>([
-  ["p1", { id: "p1", title: "Проект", status: "active", deletedAt: null }],
-  ["p-frozen", { id: "p-frozen", title: "Сон", status: "frozen", deletedAt: null }],
+  ["p1", { id: "p1", title: "Project", status: "active", deletedAt: null }],
+  ["p-frozen", { id: "p-frozen", title: "Sleep", status: "frozen", deletedAt: null }],
 ]);
 
 function t(partial: Partial<InboxTask> & { id: string }): InboxTask {
@@ -50,54 +50,31 @@ describe("inbox and someday", () => {
     expect(isSomedayTask(t({ id: "c", projectId: "p-frozen" }), projects)).toBe(false);
   });
 
-  test("dated without sphere or project appears in Inbox sheet", () => {
-    const dated = t({ id: "x", date: "2026-12-08" });
-    expect(inInboxSheet(dated, spheres, projects)).toBe(true);
-    expect(hasLiveSphere(dated, spheres)).toBe(false);
+  test("the sheet lists tasks without a project that have no date or no sphere", () => {
+    const listed = (extra: Partial<InboxTask>) => inInboxSheet(t({ id: "x", ...extra }), spheres);
+    expect(listed({ date: "2026-12-08" })).toBe(true);
+    expect(listed({ sphereIds: ["s1"] })).toBe(true);
+    expect(listed({ date: "2026-12-08", sphereIds: ["s1"] })).toBe(false);
+    expect(listed({ projectId: "p1" })).toBe(false);
+    expect(listed({ status: "done" })).toBe(false);
+    expect(hasLiveSphere(t({ id: "x" }), spheres)).toBe(false);
   });
 
-  test("sorting: newest, by date, by sphere", () => {
+  test("added today and earlier, the newest first in both", () => {
     const items = [
-      t({ id: "old", createdAt: "2026-12-01T10:00:00.000Z", date: "2026-12-10" }),
-      t({ id: "new", createdAt: "2026-12-05T10:00:00.000Z" }),
-      t({
-        id: "mid",
-        createdAt: "2026-12-03T10:00:00.000Z",
-        date: "2026-12-09",
-        sphereIds: ["s1"],
-      }),
+      t({ id: "old", createdAt: "2026-12-01T10:00:00.000Z" }),
+      t({ id: "first", createdAt: "2026-12-05T08:00:00.000Z" }),
+      t({ id: "second", createdAt: "2026-12-05T10:00:00.000Z" }),
+      t({ id: "mid", createdAt: "2026-12-03T10:00:00.000Z" }),
     ];
-    expect(inboxGroups(items, "new", [], []).flatMap((g) => g.items.map((x) => x.id))).toEqual([
-      "new",
-      "mid",
-      "old",
-    ]);
-    expect(inboxGroups(items, "date", [], []).flatMap((g) => g.items.map((x) => x.id))).toEqual([
-      "mid",
-      "old",
-      "new",
-    ]);
-    const bySphere = inboxGroups(
-      items,
-      "sphere",
-      [
-        {
-          id: "s1",
-          title: "Здоровье",
-          color: "#4CC38A",
-          order: 1,
-          deletedAt: null,
-        },
-      ],
-      [],
-    );
-    expect(bySphere.map((g) => g.title)).toEqual(["Здоровье", "No sphere"]);
-    expect(bySphere[0]!.items.map((x) => x.id)).toEqual(["mid"]);
+    const { added, earlier } = inboxGroups(items, "2026-12-05");
+    expect(added.map((x) => x.id)).toEqual(["second", "first"]);
+    expect(earlier.map((x) => x.id)).toEqual(["mid", "old"]);
   });
 
-  test("readIbSort defaults to new", () => {
-    expect(readIbSort(null)).toBe("new");
-    expect(readIbSort("date")).toBe("date");
-    expect(readIbSort("нет")).toBe("new");
+  test("date at the edge of a row", () => {
+    expect(inboxDate("2026-12-05", "2026-12-05")).toBe("Today");
+    expect(inboxDate("2026-12-06", "2026-12-05")).toBe("Tomorrow");
+    expect(inboxDate("2026-12-25", "2026-12-05")).toBe("25 Dec");
   });
 });

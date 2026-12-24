@@ -15,7 +15,8 @@ export function Segmented<T extends string>({
   /** Accessible label for screen readers describing what is being selected */
   label: string;
   options: SegmentOption<T>[];
-  value: T;
+  /** null: nothing is chosen yet */
+  value: T | null;
   onChange: (value: T) => void;
   className?: string;
 }) {

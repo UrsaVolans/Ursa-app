@@ -3,8 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import { IconPick } from "~/components/icons/icon-pick";
-import { CREATE_KINDS } from "~/components/today/day-logs";
-import { SpheresBlock } from "~/components/today/task-sheet-spheres";
+import { SpheresBlock } from "~/components/today/habit-sheet-spheres";
 import { Button, Round } from "~/components/ui/button";
 import { confirm } from "~/components/ui/confirm";
 import { Input } from "~/components/ui/field";
@@ -69,35 +68,16 @@ export type HabitSheetTarget =
       part?: PartKey;
       sphereIds?: string[];
       projectId?: string | null;
-      title?: string;
-      /** True when opened from "+" on Today (shows Task / Habit / Note switcher). */
-      fromToday?: boolean;
     }
   | { mode: "edit"; habitId: string; day: Day };
 
 export function HabitSheet({
   target,
   onOpenChange,
-  onSwitchToTask,
-  onSwitchToNote,
   onSaved,
 }: {
   target: HabitSheetTarget;
   onOpenChange: (open: boolean) => void;
-  /** Switch from Habit to Task while creating from Today. */
-  onSwitchToTask?: (preset: {
-    title: string;
-    part: PartKey;
-    sphereIds: string[];
-    projectId: string | null;
-  }) => void;
-  /** Switch from Habit to Note while creating from Today (#48). */
-  onSwitchToNote?: (preset: {
-    title: string;
-    part: PartKey;
-    sphereIds: string[];
-    projectId: string | null;
-  }) => void;
   onSaved?: () => void;
 }) {
   const open = !!target;
@@ -118,8 +98,6 @@ export function HabitSheet({
       target={target}
       open={open}
       onOpenChange={onOpenChange}
-      onSwitchToTask={onSwitchToTask}
-      onSwitchToNote={onSwitchToNote}
       onSaved={onSaved}
     />
   );
@@ -129,25 +107,11 @@ function HabitSheetBody({
   target,
   open,
   onOpenChange,
-  onSwitchToTask,
-  onSwitchToNote,
   onSaved,
 }: {
   target: NonNullable<HabitSheetTarget>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSwitchToTask?: (preset: {
-    title: string;
-    part: PartKey;
-    sphereIds: string[];
-    projectId: string | null;
-  }) => void;
-  onSwitchToNote?: (preset: {
-    title: string;
-    part: PartKey;
-    sphereIds: string[];
-    projectId: string | null;
-  }) => void;
   onSaved?: () => void;
 }) {
   const qc = useQueryClient();
@@ -181,9 +145,7 @@ function HabitSheetBody({
   ).filter((id) => sphereById.has(id));
   const ordered0 = orderSheetSpheres(liveIds, new Set(initialSelected), recentFromHabits);
 
-  const [title, setTitle] = useState(
-    () => editing?.title ?? (target.mode === "new" ? (target.title ?? "") : ""),
-  );
+  const [title, setTitle] = useState(() => editing?.title ?? "");
   const [dir, setDir] = useState<HabitDir>(() => editing?.dir ?? "build");
   const [kind, setKind] = useState<HabitKind>(() => editing?.kind ?? "yesno");
   const [goal, setGoal] = useState(() =>
@@ -251,7 +213,6 @@ function HabitSheetBody({
   const selectedProject = projectId ? (projects.find((p) => p.id === projectId) ?? null) : null;
   const projectTitle = selectedProject ? selectedProject.title.trim() || "Untitled" : "No project";
 
-  const showKindSwitch = target.mode === "new" && target.fromToday;
   const close = () => onOpenChange(false);
 
   const toggleSphere = (id: string) => {
@@ -468,21 +429,6 @@ function HabitSheetBody({
       }
     >
       <div data-slot="habit-ed">
-        {showKindSwitch ? (
-          <div className="mb-sp-7" data-slot="kindsw">
-            <Segmented
-              label="What to create"
-              value="habit"
-              onChange={(v) => {
-                const preset = { title: title.trim(), part, sphereIds: [...spheres], projectId };
-                if (v === "task") onSwitchToTask?.(preset);
-                else if (v === "note") onSwitchToNote?.(preset);
-              }}
-              options={CREATE_KINDS}
-            />
-          </div>
-        ) : null}
-
         <div data-slot="hb-title-row" className="flex items-center gap-sp-4">
           <button
             type="button"

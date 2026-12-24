@@ -56,7 +56,7 @@ export function NavDock() {
             // Matching prototype: switching tabs always resets scroll to top
             resetScroll
             // From another day a tap on "Today" returns to today
-            onClick={t.to === "/" ? showToday : undefined}
+            onClick={t.to === "/" ? () => showToday() : undefined}
           >
             <span>{t.label}</span>
           </Link>

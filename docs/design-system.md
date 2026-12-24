@@ -26,12 +26,14 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/app.css` | Tailwind `@theme` mappings and shared rules (`body`, fields, buttons) |
 | `src/styles/main-screens.css` | Frame of Today, Projects and Spheres: header over the picture, panel with the handle, list that scrolls inside it, place of the summary; header and grouping row of Today |
 | `src/styles/day-summary.css`, `projects-list.css`, `projects-dash.css`, `spheres-skin.css` | Contents of the main screens: the day summary, the list and the summary of Projects, the list and the summary of Spheres |
+| `src/styles/rows.css`, `timeline.css` | Rows of tasks and habits with the parts of the day; the Timeline mode |
+| `src/styles/sheets.css`, `timer.css` | Contents of the task sheet, the repeat settings, Inbox and Quick add; the floating timer panel and the list of timers |
 | `src/styles/motion.css`, `sky-art.css`, `projects-skin.css` | Shared micro-interactions, the picture behind the screens, themes of the project screen |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
 | `src/components/ui/` | Base components, see [Components](#components) |
-| `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and sheet (`quick-add-sheet`), pull-down, timer pill (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), app column (`data-slot="app"`, `"top"`) |
+| `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and sheet (`quick-add-sheet`), pull-down, floating timer panel (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), app column (`data-slot="app"`, `"top"`) |
 | `src/components/feedback/` | "Idea or bug" feedback sheet (opened from Menu) |
 | `src/components/icons/` | Icons: UI icons, Lucide sphere/project icons, glowing sphere orb, "Pick an icon" sheet |
 | `/design` | Showcase page displaying tokens, components, and icons (after sign-in) |
@@ -143,7 +145,11 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--part-gap`, `--now-max` | 18, 160 px | parts of the day; the "Now" card scrolls inside when taller |
 | — | `--tl-*` | see `tokens.css` | thread, nodes, rows and the `Now` pill of Timeline (`src/styles/timeline.css`) |
 | — | `--sw-*` | 46 × 26, knob 20, inset 3, shift 20 px | switch |
-| — | `--hm-w`, `--sphere-chip-dot` | 52 px; 10 px | hour/minute fields, sphere chip dot |
+| `max-h-sheet-task`, `h-sheet-inbox` | `--sheet-task-max-h`, `--sheet-inbox-h`, `--sheet-bottom`, `--sheet-foot` | top at 30 and 98 px | height of a tall form and of Inbox; where a sheet stands, the keyboard included |
+| — | `--ts-*` | see `tokens.css` | task sheet, month and repeat settings (`src/styles/sheets.css`) |
+| — | `--ib-*`, `--qa-*` | row 57, footer 61; field 126, buttons 59 px | Inbox; Quick add |
+| — | `--tp-*`, `--timer-room` | panel 52, buttons 46, row of the list 64 px | floating timer; the room it takes above the bottom bar |
+| — | `--sphere-chip-dot` | 10 px | sphere chip dot |
 | — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
 | `size-ms-more`, `w-mscard-w` | `--ms-more`, `--mscard-w` | 30, 240 px | milestone row actions and cards |
 
@@ -202,16 +208,17 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 | `Chip` | `chip.tsx` | a pill that is chosen or not (`on`, `color` of the dot); a link or a label takes the same look with `data-slot="chip"` |
 | `Stepper` | `stepper.tsx` | minus, value, plus (`label`, `value`, `onChange`, `min`, `max`, `step`, `format`) |
 | `Switch` | `switch.tsx` | switch on its own; a row that toggles as a whole keeps `role="switch"` and holds `data-slot="sw"` |
-| `Field`, `Input`, `Textarea` | `field.tsx` | text inputs (minimum 16 px); `Field` adds the label and the error line |
+| `Field`, `Input`, `Textarea`, `GrowText` | `field.tsx` | text inputs (minimum 16 px); `Field` adds the label and the error line; `GrowText` is a text without a frame that grows with its lines |
 | `AddButton` | `add-button.tsx` | "Add …" row with dashed circle (or custom `icon`) |
 | `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, pull-down or flick |
 | `SheetFrame`, `FormHead`, `SheetBody` | `sheet.tsx` | sheet with a form: `<SheetFrame split>` holds `FormHead` (Cancel, title, `···`, Save) and `SheetBody` |
+| `SheetViews`, `useSheetGrow` | `sheet-motion.tsx` | one view of a sheet replaces another; a sheet changes its height smoothly when a part opens |
 | `Menu` … | `menu.tsx` | small menu; `danger` puts a row under a rule, a caption goes into `<small>`; inside a sheet it darkens the sheet (`MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`) |
 | `confirm()` | `confirm.tsx` | `await confirm({ title, text, yes, danger })` → `boolean` |
 | `toast()` | `toast.tsx` | brief message above the bottom bar (3.2 s, `ms` changes it), with an optional `action` |
 | `Notice` | `notice.tsx` | state of the screen as the first row of the list (`icon`, `title`, `text`, `action`) |
 
-`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly.
+`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly; only Quick add and a new task put it into their first field once the sheet stands. With the keyboard open a sheet stands on it (`use-keyboard.ts`).
 
 ## Icons
 

@@ -4,7 +4,7 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { appDb } from "~/db/client";
-import { projectSpheres, tasks, taskSpheres, timeEntries } from "~/db/schema";
+import { tasks, taskSpheres, timeEntries } from "~/db/schema";
 import { isDay } from "~/lib/dates";
 import { cleanSegments, MAX_SEGMENTS, segmentsAfterEdit } from "~/lib/parallel-time";
 import type { TimeEntry } from "~/lib/today-board";
@@ -27,7 +27,6 @@ const dayInput = z
   .transform((d) => d);
 
 export type TaskSphereLink = { taskId: string; sphereId: string; position: number };
-export type ProjectSphereLink = { projectId: string; sphereId: string; position: number };
 
 /** All task-to-sphere links (ordered by position). */
 export const listTaskSphereLinks = createServerFn({ method: "GET" })
@@ -42,20 +41,6 @@ export const listTaskSphereLinks = createServerFn({ method: "GET" })
       .from(taskSpheres)
       .orderBy(asc(taskSpheres.position), asc(taskSpheres.taskId));
     return rows;
-  });
-
-/** Project-to-sphere links — used for sphere dots in the task sheet project picker. */
-export const listProjectSphereLinks = createServerFn({ method: "GET" })
-  .middleware([shortErrors])
-  .handler(async (): Promise<ProjectSphereLink[]> => {
-    return appDb()
-      .select({
-        projectId: projectSpheres.projectId,
-        sphereId: projectSpheres.sphereId,
-        position: projectSpheres.position,
-      })
-      .from(projectSpheres)
-      .orderBy(asc(projectSpheres.position), asc(projectSpheres.projectId));
   });
 
 /** Replace a task's spheres wholesale (matches sphereIds in prototype). */

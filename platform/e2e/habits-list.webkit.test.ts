@@ -118,7 +118,6 @@ test("add habit from sky header +", async () => {
   const ed = page.locator('[data-slot="habit-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
-  expect(await ed.locator('[data-slot="kindsw"]').count()).toBe(0);
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(NAME);
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
