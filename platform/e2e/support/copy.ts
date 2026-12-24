@@ -243,6 +243,7 @@ export const copy = {
       inToday: "In Today",
     },
     page: {
+      twentyMin: "20 min",
       previous: "Previous month",
       next: "Next month",
       startsToday: "Starts today",

@@ -104,7 +104,7 @@ test("··· edits the habit; Delete returns to Today", async () => {
     .getByRole("button", { name: F.time, exact: true })
     .click();
   await saveHabit(form);
-  await habitPage().getByText("20 min").waitFor();
+  await habitPage().getByText(P.twentyMin).waitFor();
 
   await more.click();
   await page.getByRole("menuitem", { name: L.delete, exact: true }).click();

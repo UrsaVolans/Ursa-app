@@ -11,6 +11,9 @@ const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const NAME = "Fictitious sphere icons e2e";
 /** First path of stethoscope icon from Lucide (lucide.ts) */
 const STETHOSCOPE_D = "M11 2v2";
+const HEALTH_KEYS: readonly string[] = ICON_GROUPS.find(
+  ([group]) => group === copy.seed.spheres.health,
+)![1];
 // This path is a short zero-width stroke: Playwright considers it hidden, wait for "attached".
 
 let browser: Browser;
@@ -63,16 +66,14 @@ test("sphere sheet opens Icon picker: project groups and new icons", async () =>
   for (const [group, keys] of ICON_GROUPS) {
     expect(await pick.getByRole("button", { name: group, exact: true }).count()).toBe(keys.length);
   }
-  // Health group: six prototype icons and six new ones
-  expect(
-    await pick.getByRole("button", { name: copy.seed.spheres.health, exact: true }).count(),
-  ).toBe(12);
 }, 45_000);
 
 test("new Lucide icon saves on sphere and appears in list after reload", async () => {
   const pick = picker();
-  // Seventh in health — first of the new icons, stethoscope
-  await pick.getByRole("button", { name: copy.seed.spheres.health, exact: true }).nth(6).click();
+  await pick
+    .getByRole("button", { name: copy.seed.spheres.health, exact: true })
+    .nth(HEALTH_KEYS.indexOf("stethoscope"))
+    .click();
   await pick.waitFor({ state: "detached" });
 
   const sheet = newSphere();
