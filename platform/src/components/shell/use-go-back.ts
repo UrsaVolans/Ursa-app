@@ -2,7 +2,7 @@
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-export function useGoBack(home: "/" | "/menu") {
+export function useGoBack(home: "/" | "/menu" | "/projects") {
   const router = useRouter();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();

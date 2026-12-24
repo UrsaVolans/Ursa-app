@@ -244,9 +244,40 @@
   /* Still grain: black and white specks of 1 px, 0-3.5 %, 1.8 % on average */
   --grain: url("/art/grain.png");
   --add-dot: 19px;
+  /* Project screen (#658): header, cover, path of the stages, history, links, project note */
+  --pj-panel-y: 62px;
+  --pj-head-y: 9px;
+  --pj-title-side: 96px;
+  --pj-bottom: 40px;
+  --pj-inset: 14px;
+  --pj-cover-h: 132px;
+  --pj-cover-sh: -3px 6px 18px rgba(10, 22, 42, 0.36);
+  --pj-cover-shade: linear-gradient(transparent 30%, rgba(12, 24, 42, 0.82));
+  --pj-plate-shade: linear-gradient(transparent 34%, rgba(16, 30, 52, 0.58));
+  --pj-foot-y: 11px;
+  --pj-title-ink: #ffffff;
+  --pj-mark: 22px;
+  --pj-point: 9px;
+  --pj-name-gap: 5px;
+  --pj-line-off: rgba(220, 236, 252, 0.28);
+  --pj-tick: #162436;
+  --pj-mark-glow: 0 0 8px rgba(156, 238, 226, 0.45);
+  --pj-check: 21px;
+  --pj-check-w: 1.4px;
+  --pj-pinned-photo: 110px;
+  --pj-photo-sh: 0 4px 14px rgba(8, 18, 36, 0.3);
+  --pj-day-y: 18px;
+  --pj-rhomb: 7px;
+  --pj-task-h: 30px;
+  --pj-link-row: 67px;
+  --pj-edit-h: 42px;
+  --pj-empty-y: 72px;
+  --pj-text-min: 136px;
+  --pj-thumb: 64px;
+  --pj-fade-end: linear-gradient(#000 calc(100% - 18px), transparent);
+
   /* Project milestones (P5.10 / #198): utility button, menu, and card */
   --ms-more: 30px;
-  --mscard-w: 240px;
   --mspop-offset-x: 2px;
   --mspop-offset-y: 1px;
   --chk: 22px;
@@ -494,15 +525,8 @@
   --pcard-title-sh: 0 1px 4px rgba(0, 0, 0, 0.35);
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
   --pcard-dot-ring: 0 0 0 1.5px rgba(255, 255, 255, 0.6);
-  --pjcover-frosted-bg: linear-gradient(
-    150deg,
-    rgba(226, 242, 255, 0.2),
-    rgba(164, 198, 228, 0.1) 52%,
-    rgba(44, 68, 102, 0.28)
-  );
   --milestone-h: var(--sp-3);
   --pcover-h: 120px;
-  --pjcover-h: 180px;
   --pic-badge: 22px;
   --sw-sm-w: 34px;
   --sw-sm-h: 20px;
@@ -1506,7 +1530,6 @@
   --st-done-bg: rgba(242, 205, 140, 0.16);
   --st-done-line: rgba(242, 205, 140, 0.42);
   --swatch-ring: 0 0 0 2px #101b2b, 0 0 0 4px #f2cd8c;
-  --pjcover-atlas-bg: linear-gradient(148deg, #1d3146, #122131 76%);
   --stat-card-edge: var(--edge);
 
   /* Deep ink-navy sky (no photo sky, zero backdrop-blur cost) */
@@ -1663,6 +1686,7 @@
   --strip-dot: 3px;
   --strip-dot-bg: #ffdfab;
   --strip-dot-sh: none;
+  --pj-mark-glow: none;
   --sec-sky: linear-gradient(160deg, #0e1929, #192d40 50%, #101b2b);
   --sec-pool: linear-gradient(transparent, transparent);
   --sec-panel: linear-gradient(118deg, #213344, #142231 78%);

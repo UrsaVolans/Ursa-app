@@ -94,3 +94,17 @@ export function linksInText(text: string | null | undefined): URL[] {
   }
   return out;
 }
+
+const obsidian = (url: URL) => url.protocol === "obsidian:";
+
+/** Second line of a link row: "example.com ↗", for a note "Obsidian ↗". */
+export function linkSite(raw: string): string {
+  const url = linkParse(raw);
+  if (!url) return raw;
+  return obsidian(url) ? "Obsidian" : url.hostname.toLowerCase().replace(/^www\./, "");
+}
+
+/** Name of a link that was given none: the host, for an Obsidian link the name of the note. */
+export function linkDefaultTitle(url: URL): string {
+  return obsidian(url) ? linkAutoTitle(url) : url.hostname.toLowerCase().replace(/^www\./, "");
+}

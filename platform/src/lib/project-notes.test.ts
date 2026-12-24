@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ProjectNote } from "./project-notes";
-import { projectNoteDateText, sortProjectNotes } from "./project-notes";
+import { sortProjectNotes } from "./project-notes";
 
 function note(
   id: string,
@@ -40,11 +40,6 @@ describe("project notes feed", () => {
       "same-first",
       "old",
     ]);
-  });
-
-  test("date omits year in current year and includes it in past years", () => {
-    expect(projectNoteDateText("2026-12-08", "2026-01-03")).toBe("December 8");
-    expect(projectNoteDateText("2025-12-08", "2026-01-03")).toBe("December 8, 2025");
   });
 });
 

@@ -199,7 +199,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 [data-slot="sky"] [data-slot="yrs"] .daybar {
   background: var(--frost-on-sky-ink);
 }
-[data-slot="sky"] :is([data-slot="sphinc"], [data-slot="pjsph"]) {
+[data-slot="sky"] [data-slot="sphinc"] {
   color: var(--frost-on-sky-ink2);
 }
 /* Bottom spacing of sky header so panel starts cleanly below it */
@@ -294,10 +294,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
    inside their own list (main-screens.css) */
 html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--timer-room));
-}
-/* Project cover is 100% wide — prevent overflowing panel horizontal padding */
-[data-panel] > [data-slot="pjcover"] {
-  width: auto;
 }
 /* Sphere color halo is replaced by the night aurora sky */
 [data-sphere-screen]::before {
@@ -398,7 +394,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
     [data-slot="sheet"],
     [data-slot="menu"],
     [data-slot="auth-card"],
-    [data-slot="milestone-card"],
     [data-slot="toast"],
     .glass-pop
   ),
@@ -424,7 +419,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
     [data-slot="sheet"],
     [data-slot="menu"],
     [data-slot="auth-card"],
-    [data-slot="milestone-card"],
     [data-slot="toast"],
     .glass-pop
   ),

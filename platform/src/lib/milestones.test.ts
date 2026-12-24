@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Row } from "~/data/collections";
-import {
-  milestoneCardLeft,
-  milestoneProgress,
-  nextMilestoneOrder,
-  sortMilestones,
-  stageCaption,
-  stagePath,
-} from "./milestones";
+import { nextMilestoneOrder, sortMilestones, stageCaption, stagePath } from "./milestones";
 
 function milestone(id: string, options: Partial<Row<"milestones">> = {}): Row<"milestones"> {
   return {
@@ -49,23 +42,6 @@ describe("project milestones", () => {
 
     expect(nextMilestoneOrder(rows, "demo-project")).toBe(6);
     expect(nextMilestoneOrder([], "demo-project")).toBe(1);
-  });
-
-  test("counter reports achieved out of total", () => {
-    expect(
-      milestoneProgress([
-        milestone("one", { achieved: "2026-12-08" }),
-        milestone("two"),
-        milestone("three", { achieved: "2026-12-09" }),
-      ]),
-    ).toEqual({ achieved: 2, total: 3 });
-  });
-
-  test("card centers over tick without overflowing bar edges", () => {
-    expect(milestoneCardLeft(5, 240, 350)).toBe(0);
-    expect(milestoneCardLeft(175, 240, 350)).toBe(55);
-    expect(milestoneCardLeft(345, 240, 350)).toBe(110);
-    expect(milestoneCardLeft(40, 240, 180)).toBe(0);
   });
 
   test("path: reached, current and ahead; a finished stage is never current", () => {

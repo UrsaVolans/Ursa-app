@@ -24,18 +24,6 @@ export function nextMilestoneOrder(rows: Milestone[], projectId: string): number
   );
 }
 
-export function milestoneProgress(rows: Milestone[]): { achieved: number; total: number } {
-  return {
-    achieved: rows.filter((milestone) => !!milestone.achieved).length,
-    total: rows.length,
-  };
-}
-
-/** Card stays clamped inside bar bounds even at first and last ticks. */
-export function milestoneCardLeft(center: number, cardWidth: number, barWidth: number): number {
-  return Math.max(0, Math.min(center - cardWidth / 2, Math.max(0, barWidth - cardWidth)));
-}
-
 export type StageState = "reached" | "current" | "ahead";
 export type PathStage = { id: string; title: string; achieved: string | null; state: StageState };
 

@@ -2,6 +2,7 @@
 // rows instead of cards, the filter of the summary shows only the projects that wait.
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useRef, useState } from "react";
+import { useProjectActions } from "~/components/projects/project-actions";
 import { ProjectCard, ProjectListRow, ProjectShelfRow } from "~/components/projects/project-card";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
 import { Button } from "~/components/ui/button";
@@ -18,21 +19,16 @@ import {
   currentYear,
   liveProjects,
   mainSphere,
-  projectAssignedYears,
   projectCaption,
-  projectFocusYears,
   projectInFocus,
   projectInYear,
   projectRowSub,
   projectStageCount,
   projectStats,
   projectWaits,
-  projectYear,
-  removeFromYearPatch,
   reorderWithin,
   shelfCaption,
   statusOf,
-  toggleProjectFocusPatch,
 } from "~/lib/projects";
 import { FALLBACK_COLOR } from "~/lib/spheres";
 
@@ -59,6 +55,7 @@ export function ProjectList({
   reorder?: boolean;
 }) {
   const { save } = useRecords("projects");
+  const { toggleFocus, removeFromYear } = useProjectActions();
   const tasks = useCollection("tasks").data ?? [];
   const milestones = useCollection("milestones").data ?? [];
   const notes = useCollection("projectNotes").data ?? [];
@@ -103,30 +100,6 @@ export function ProjectList({
   });
   const stagesOf = (p: ProjectRow) => projectStageCount(p.id, milestones, nowDay);
 
-  const toggleStar = (p: ProjectRow) => {
-    const was = { focusYears: projectFocusYears(p, cy), starred: !!p.starred };
-    const on = projectInFocus(p, year, cy);
-    save({ id: p.id, ...toggleProjectFocusPatch(p, year, cy) });
-    toast(on ? "Removed from focus" : "Added to focus", {
-      action: { label: "Undo", run: () => save({ id: p.id, ...was }) },
-    });
-  };
-
-  const removeFromYear = (p: ProjectRow) => {
-    const patch = removeFromYearPatch(p, year, cy);
-    if (!patch) return;
-    const was = {
-      year: projectYear(p, cy),
-      years: projectAssignedYears(p, cy),
-      focusYears: projectFocusYears(p, cy),
-      starred: !!p.starred,
-    };
-    save({ id: p.id, ...patch });
-    toast(`Removed from ${year} (${patch.years.at(-1)} untouched)`, {
-      action: { label: "Undo", run: () => save({ id: p.id, ...was }) },
-    });
-  };
-
   const restore = (p: ProjectRow) => {
     const was = { status: statusOf(p), closedAt: p.closedAt ?? null };
     save({ id: p.id, status: "active", closedAt: null });
@@ -145,7 +118,7 @@ export function ProjectList({
         sphereTitle: sphereOf(p)?.title,
         focus,
       })}
-      onToggleStar={focus ? () => toggleStar(p) : undefined}
+      onToggleStar={focus ? () => toggleFocus(p, year) : undefined}
     />
   );
   const color = (p: ProjectRow) => sphereOf(p)?.color || FALLBACK_COLOR;
@@ -222,8 +195,8 @@ export function ProjectList({
                     [sphere, `New for ${year}`].filter(Boolean).join(" · ")
                   )
                 }
-                onToggleStar={() => toggleStar(p)}
-                onRemove={from ? () => removeFromYear(p) : undefined}
+                onToggleStar={() => toggleFocus(p, year)}
+                onRemove={from ? () => removeFromYear(p, year) : undefined}
                 removeLabel={`Remove from ${year}`}
               />
             );

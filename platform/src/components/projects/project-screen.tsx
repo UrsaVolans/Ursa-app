@@ -1,324 +1,225 @@
-// Project screen: details, statuses, tasks (P5.9 / #197). Based on prototype
-// Project notes and photos live in a separate view mode (P5.11 / #199).
+// Project screen: header, cover and path of the stages, and the tabs Project, History, Links.
+// Target: docs/design-reference.md, "Project screen". Look: styles/project-screen.css.
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
 import { Icon, PickIcon } from "~/components/icons/icon";
-import type { PickIconName } from "~/components/icons/paths";
-import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
-import { ProjectLinksEditor } from "~/components/projects/project-links";
-import { MilestoneBar } from "~/components/projects/milestone-bar";
 import { MilestoneSheet } from "~/components/projects/milestone-editor";
-import { ProjectNotesPanel } from "~/components/projects/project-notes";
-import { useCoverTone } from "~/components/projects/use-cover-tone";
+import { PhotoViewer } from "~/components/projects/note-photo";
+import { useProjectActions } from "~/components/projects/project-actions";
+import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
+import { ProjectCover, StagePath } from "~/components/projects/project-head";
+import { ProjectHistoryTab } from "~/components/projects/project-history-tab";
 import {
-  type ProjectDragResult,
-  useProjectTaskDrag,
-} from "~/components/projects/use-project-task-drag";
-import { VisionText } from "~/components/projects/vision-text";
-import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
-import { HabitDayRow } from "~/components/today/habit-day-row";
-import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
-import { TaskRow } from "~/components/today/task-row";
+  type LinkSheetTarget,
+  LinkSheet,
+  ProjectLinksTab,
+} from "~/components/projects/project-links-tab";
+import { type NoteSheetTarget, ProjectNoteSheet } from "~/components/projects/project-note-sheet";
+import { ProjectStatusSheet, useProjectStatus } from "~/components/projects/project-status-sheet";
+import { ProjectTab } from "~/components/projects/project-tab";
+import { type ProjectTabName, useKeptPlaces } from "~/components/projects/use-kept-places";
+import { useProjectTaskDrag } from "~/components/projects/use-project-task-drag";
+import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { useGoBack } from "~/components/shell/use-go-back";
 import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
-import { AddButton } from "~/components/ui/add-button";
-import { Button, Round } from "~/components/ui/button";
+import { Round } from "~/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
-import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
-import type { ProjectRow, Row } from "~/data/collections";
-import { requestAutoshiftAgain } from "~/data/use-autoshift";
+import type { ProjectRow } from "~/data/collections";
 import { useCloud, useCollection, useRecords } from "~/data/use-data";
-import { useProjectMinutes } from "~/data/use-project-time";
+import { useProjectDayMinutes } from "~/data/use-project-time";
+import { useProjectNotes } from "~/data/use-project-notes";
 import { taskSpheresQuery, useTodayActions } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
-import { dayLabelShort, fmtMin } from "~/lib/format";
-import { habitOnDay, projectHabits, type HabitMarkRecord } from "~/lib/habits";
-import { habitRecord, toBoardHabit } from "~/lib/today-board";
+import { stagePath } from "~/lib/milestones";
 import {
+  historyNotesOnly,
+  pinnedNote,
+  projectHistory,
+  taskFinishedDays,
+} from "~/lib/project-history";
+import type { ProjectNote } from "~/lib/project-notes";
+import {
+  isEndedStatus,
   PROJECT_STATUSES,
-  closedAtForStatus,
-  currentYear,
-  doneMinutes,
-  mainSphere,
-  okCover,
-  pastelGradient,
-  projectDeadlineText,
   projectInFocus,
   projectScreenYear,
-  projectStats,
-  projectTaskBuckets,
+  projectTaskList,
+  removeFromYearPatch,
   statusOf,
-  toggleProjectFocusPatch,
-  toggleProjectStatus,
 } from "~/lib/projects";
-import { FALLBACK_COLOR } from "~/lib/spheres";
-import { type BoardSphere, type BoardTask, listCard, rowCaption } from "~/lib/today-board";
-import { cn } from "~/lib/utils";
-
-type ProjectStatus = keyof typeof PROJECT_STATUSES;
-type ProjectTab = "project" | "history" | "links";
-
-const STATUS_OPTIONS: { key: ProjectStatus; desc: string }[] = [
-  { key: "active", desc: "Active work on this year's board" },
-  { key: "done", desc: "Finished and kept on the Completed shelf" },
-  { key: "frozen", desc: "Paused for now — easy to resume anytime" },
-  { key: "closed", desc: "Wrapped up without finishing — no failure" },
-  { key: "cancelled", desc: "Decided not to pursue" },
-];
+import { type BoardTask, cardDone, listCard } from "~/lib/today-board";
 
 export function ProjectScreen({ projectId }: { projectId: string }) {
   const projectsQ = useCollection("projects");
-  const spheresQ = useCollection("spheres");
-  const tasksQ = useCollection("tasks");
-  const habitsQ = useCollection("habits");
-  const marksQ = useCollection("habitMarks");
-  const linksQ = useQuery(taskSpheresQuery);
-  const actions = useTodayActions(today());
-  const minutesByTask = useProjectMinutes(projectId);
-  const projects = useRecords("projects");
-  const cloud = useCloud(["projects", "tasks", "habits", "habitMarks", "spheres", "milestones"]);
-
-  const [doneOpen, setDoneOpen] = useState(false);
-  const [edit, setEdit] = useState<ProjectEditTarget>(null);
-  const [statusOpen, setStatusOpen] = useState(false);
-  const [milestonesOpen, setMilestonesOpen] = useState(false);
-  const [tabState, setTabState] = useState<{ projectId: string; tab: ProjectTab }>({
-    projectId,
-    tab: "project",
-  });
-  const [sheet, setSheet] = useState<TaskSheetTarget>(null);
-  const [habitSheet, setHabitSheet] = useState<HabitSheetTarget>(null);
-  const [habitMark, setHabitMark] = useState<HabitDayTarget>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-  const activeTab: ProjectTab = tabState.projectId === projectId ? tabState.tab : "project";
-  const nowDay = today();
-
+  const goBack = useGoBack("/projects");
   const project = (projectsQ.data ?? []).find((p) => p.id === projectId && !p.deletedAt) as
     | ProjectRow
     | undefined;
 
-  const hasCover = okCover(project?.cover);
-  const tone = useCoverTone(hasCover ? project!.cover : null);
-
-  const spheres = useMemo(() => spheresQ.data ?? [], [spheresQ.data]);
-  const allProjects = useMemo(() => projectsQ.data ?? [], [projectsQ.data]);
-  const spheresByTask = useMemo(() => {
-    const map = new Map<string, string[]>();
-    for (const row of linksQ.data ?? []) {
-      const list = map.get(row.taskId) ?? [];
-      list.push(row.sphereId);
-      map.set(row.taskId, list);
-    }
-    return map;
-  }, [linksQ.data]);
-
-  const boardTasks: BoardTask[] = useMemo(() => {
-    return (tasksQ.data ?? [])
-      .filter((t) => !t.deletedAt && t.projectId === projectId)
-      .map((t) => ({
-        id: t.id,
-        title: t.title,
-        note: t.note,
-        date: t.date,
-        dayPart: t.dayPart,
-        status: t.status,
-        order: t.order,
-        orderS: t.orderS,
-        orderP: t.orderP,
-        orderN: t.orderN,
-        nowDay: t.nowDay,
-        projectId: t.projectId,
-        deletedAt: t.deletedAt,
-        createdAt: t.createdAt,
-        sphereIds: spheresByTask.get(t.id) ?? [],
-        repeat: t.repeat,
-        repeatDone: t.repeatDone,
-        repeatSkip: t.repeatSkip,
-      }));
-  }, [tasksQ.data, projectId, spheresByTask]);
-
-  const boardSpheres: BoardSphere[] = useMemo(
-    () =>
-      spheres.map((s) => ({
-        id: s.id,
-        title: s.title,
-        color: s.color,
-        icon: s.icon,
-        order: s.order,
-        deletedAt: s.deletedAt,
-        archived: s.archived,
-      })),
-    [spheres],
+  return (
+    <section aria-label="Project" data-sec-page="project" data-project-screen>
+      <SecondarySky />
+      {project ? (
+        <Screen key={project.id} project={project} onBack={goBack} />
+      ) : (
+        <>
+          <div data-slot="sec-head">
+            <Back onBack={goBack} />
+          </div>
+          <div data-slot="sec-panel">
+            <SecondaryScroll>
+              <CloudNotice colls={["projects"]} />
+            </SecondaryScroll>
+          </div>
+        </>
+      )}
+    </section>
   );
+}
 
-  // Recurring task appears in lists using its today or nearest upcoming occurrence (#334).
-  const buckets = useMemo(() => {
-    if (!project) return null;
-    const cards = boardTasks.map((t) => listCard(t, nowDay));
-    return projectTaskBuckets(project, boardTasksWithDone(cards, tasksQ.data));
-  }, [project, boardTasks, tasksQ.data, nowDay]);
-
-  const stats = useMemo(
-    () => projectStats(projectId, boardTasks, minutesByTask),
-    [projectId, boardTasks, minutesByTask],
+function Back({ onBack }: { onBack: () => void }) {
+  return (
+    <button type="button" data-slot="pj-back" onClick={onBack}>
+      ‹ Projects
+    </button>
   );
+}
 
-  const setStatus = (pressed: ProjectStatus) => {
-    if (!project || !cloud.ok) {
-      if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
-      return;
-    }
-    const prevStatus = statusOf(project);
-    const prevClosedAt = project.closedAt ?? null;
-    const next = pressed === "active" ? "active" : toggleProjectStatus(prevStatus, pressed);
-    if (next === prevStatus) {
-      setStatusOpen(false);
-      return;
-    }
-    projects.save({
-      id: project.id,
-      status: next,
-      closedAt: closedAtForStatus(next, project),
-    });
-    if (next === "active") requestAutoshiftAgain();
-    setStatusOpen(false);
-    toast(`Status: ${PROJECT_STATUSES[next].t}`, {
-      action: {
-        label: "Undo",
-        run: () => {
-          projects.save({ id: project.id, status: prevStatus, closedAt: prevClosedAt });
-          if (prevStatus === "active") requestAutoshiftAgain();
-        },
-      },
-    });
+function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }) {
+  const projectId = project.id;
+  const projectsQ = useCollection("projects");
+  const spheresQ = useCollection("spheres");
+  const tasksQ = useCollection("tasks");
+  const milestonesQ = useCollection("milestones");
+  const linksQ = useQuery(taskSpheresQuery);
+  const dayMinutes = useProjectDayMinutes(projectId).data;
+  const notes = useProjectNotes(projectId);
+  const nowDay = today();
+  const actions = useTodayActions(nowDay);
+  const projects = useRecords("projects");
+  const cloud = useCloud(["projects", "tasks", "habits", "habitMarks", "spheres", "milestones"]);
+  const { toggleFocus, removeFromYear } = useProjectActions();
+  const setStatus = useProjectStatus(project);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const places = useKeptPlaces(scrollRef, !notes.isPending);
+  const { tab, notesOnly, stuck } = places;
+  const [openDays, setOpenDays] = useState<ReadonlySet<Day>>(new Set<Day>());
+  const [edit, setEdit] = useState<ProjectEditTarget>(null);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [stagesOpen, setStagesOpen] = useState(false);
+  const [sheet, setSheet] = useState<TaskSheetTarget>(null);
+  const [noteSheet, setNoteSheet] = useState<NoteSheetTarget>(null);
+  const [linkSheet, setLinkSheet] = useState<LinkSheetTarget>(null);
+  const [viewer, setViewer] = useState<string | null>(null);
+
+  /** false, and the reason told, when nothing can be saved */
+  const online = () => {
+    if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+    return cloud.ok;
   };
 
-  const setNextTask = useCallback(
-    (nextTaskId: string | null) => {
-      if (!project || !cloud.ok) {
-        if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
-        return;
-      }
-      projects.save({ id: project.id, nextTaskId });
-      if (nextTaskId) {
-        const t = boardTasks.find((x) => x.id === nextTaskId);
-        toast(`Next step: ${t?.title || ""}`);
-      }
-    },
-    [project, cloud, projects, boardTasks],
+  const status = statusOf(project);
+  const ended = isEndedStatus(status);
+  const title = project.title.trim() || "Untitled";
+  const year = projectScreenYear(project);
+  const inFocus = projectInFocus(project, year);
+  const otherYears = removeFromYearPatch(project, year) !== null;
+  const path = useMemo(
+    () => stagePath(project, milestonesQ.data ?? []),
+    [project, milestonesQ.data],
   );
+  const pinned = pinnedNote(project, notes.notes);
 
-  const onDragDrop = useCallback(
-    (result: ProjectDragResult) => {
-      if (result.kind === "set") setNextTask(result.taskId);
-      else if (result.kind === "clear") setNextTask(null);
-    },
-    [setNextTask],
+  const tasks: BoardTask[] = useMemo(() => {
+    const spheres = new Map<string, string[]>();
+    for (const row of linksQ.data ?? [])
+      spheres.set(row.taskId, [...(spheres.get(row.taskId) ?? []), row.sphereId]);
+    return (tasksQ.data ?? [])
+      .filter((t) => !t.deletedAt && t.projectId === projectId)
+      .map((t) => ({ ...t, sphereIds: spheres.get(t.id) ?? [] }));
+  }, [tasksQ.data, linksQ.data, projectId]);
+
+  // A repeating task stands as its occurrence of today, or the nearest one to come (#334)
+  const list = useMemo(() => {
+    const raw = new Map((tasksQ.data ?? []).map((t) => [t.id, t]));
+    const found = projectTaskList(
+      project,
+      tasks.map((t) => listCard(t, nowDay)),
+      (t) => cardDone(t) && taskFinishedDays(raw.get(t.id)!).includes(nowDay),
+    );
+    // Nothing is open in an ended project; what was finished today still stands
+    const rows = ended ? found.rows.filter(cardDone) : found.rows;
+    return { next: found.next, rows };
+  }, [project, tasks, tasksQ.data, nowDay, ended]);
+
+  const history = useMemo(
+    () =>
+      projectHistory({
+        projectId,
+        notes: notes.notes,
+        stages: milestonesQ.data ?? [],
+        tasks: tasksQ.data ?? [],
+        times: dayMinutes ?? [],
+      }),
+    [projectId, notes.notes, milestonesQ.data, tasksQ.data, dayMinutes],
   );
+  const days = notesOnly ? historyNotesOnly(history) : history;
 
   useProjectTaskDrag({
-    boxRef: bodyRef,
-    enabled: cloud.ok && !!project,
-    onDrop: onDragDrop,
+    boxRef: scrollRef,
+    enabled: cloud.ok && tab === "project",
+    onSet: (taskId) => {
+      if (!online()) return;
+      projects.save({ id: projectId, nextTaskId: taskId });
+      toast(`Next step: ${tasks.find((t) => t.id === taskId)?.title ?? ""}`);
+    },
+    onClear: () => {
+      if (online()) projects.save({ id: projectId, nextTaskId: null });
+    },
   });
 
-  const markRows: HabitMarkRecord[] = useMemo(
-    () =>
-      (marksQ.data ?? []).map((m) => ({
-        id: m.id,
-        habitId: m.habitId,
-        day: m.day,
-        value: m.value,
-        slip: m.slip,
-        deletedAt: m.deletedAt,
-      })),
-    [marksQ.data],
-  );
-  const habitMarksById = useMemo(() => new Map(markRows.map((m) => [m.id, m])), [markRows]);
-  const ownHabits = projectHabits(habitsQ.data ?? [], projectId);
-  const habitsOnToday = ownHabits
-    .filter((h) => habitOnDay(h, nowDay, markRows))
-    .map((h) => toBoardHabit(h, nowDay));
-
-  if (!project || !buckets) {
-    // Project missing (deleted or invalid id like /projects/demo) — header with Back button, like P5.1 stub.
-    return (
-      <section aria-label="Project">
-        <CloudNotice colls={["projects", "tasks", "habits", "spheres", "milestones"]} />
-        <div data-slot="phead">
-          <Round asChild aria-label="Back">
-            <Link to="/projects">
-              <Icon name="back" stroke={2} />
-            </Link>
-          </Round>
-          <span data-slot="phtitle" />
-        </div>
-      </section>
-    );
-  }
-
-  const focusYear = projectScreenYear(project);
-  const inFocus = projectInFocus(project, focusYear);
-  const st = PROJECT_STATUSES[statusOf(project)];
-  const cur = statusOf(project);
-  const deadline = projectDeadlineText(project);
-  const projectSpheres = (project.sphereIds ?? [])
-    .map((id) => spheres.find((s) => s.id === id && !s.deletedAt))
-    .filter(Boolean) as Row<"spheres">[];
-  const sp = mainSphere(project, spheres);
-  const color = sp?.color || FALLBACK_COLOR;
-  const usePastel = !hasCover || tone.failed;
-  const bg = usePastel ? pastelGradient(color) : `url("${project.cover}")`;
-  const doneMin = doneMinutes(
-    buckets.done.map((t) => t.id),
-    minutesByTask,
-  );
-  const now = today();
-
-  const openTask = (task: BoardTask) =>
-    setSheet({ mode: "edit", taskId: task.id, day: (task.date as Day | null) || now });
-
-  const card = (task: BoardTask & { doneAt?: Date | string | null }, withDate: boolean) => (
-    <TaskRow
-      key={task.id}
-      task={task}
-      minutes={minutesByTask.get(task.id) ?? 0}
-      caption={{ ...rowCaption(task, "projects", boardSpheres, new Map()), part: "" }}
-      dateLabel={withDate && task.date ? dayLabelShort(task.date as Day) : undefined}
-      dragOpen={task.status === "open"}
-      dragHasDate={!!task.date}
-      onToggleDone={() => actions.toggleDone(task)}
-      onOpen={() => openTask(task)}
-    />
-  );
+  const pin = (noteId: string | null) => {
+    if (!online()) return false;
+    projects.save({ id: projectId, pinnedNoteId: noteId });
+    return true;
+  };
+  const togglePin = (note: ProjectNote) => {
+    const was = project.pinnedNoteId ?? null;
+    if (pinned?.id === note.id) return void pin(null);
+    if (pin(note.id))
+      toast("Pinned to project", { action: { label: "Undo", run: () => void pin(was) } });
+  };
+  const openTask = (taskId: string, day: Day) => setSheet({ mode: "edit", taskId, day });
+  const tabs: { value: ProjectTabName; label: string }[] = [
+    { value: "project", label: "Project" },
+    { value: "history", label: "History" },
+    {
+      value: "links",
+      label: project.links.length ? `Links ${project.links.length}` : "Links",
+    },
+  ];
 
   return (
-    <section aria-label="Project" data-project-screen>
-      <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
-      {/* sky and panel are theme D hooks (theme-d.css); ordinary blocks in themes A–C */}
-      <div data-slot="sky">
-        <div data-slot="phead">
-          <Round asChild aria-label="Back">
-            <Link to="/projects">
-              <Icon name="back" stroke={2} />
-            </Link>
-          </Round>
-          <span data-slot="phtitle" />
-          <Round
-            aria-label={inFocus ? "Remove from focus" : "Add to focus"}
-            aria-pressed={inFocus}
-            onClick={() => {
-              const next = !inFocus;
-              projects.save({ id: project.id, ...toggleProjectFocusPatch(project, focusYear) });
-              toast(next ? "Added to focus" : "Removed from focus");
-            }}
-          >
-            <PickIcon name="star" size={18} />
-          </Round>
+    <>
+      <div data-slot="sec-head">
+        <Back onBack={onBack} />
+        <p data-slot="pj-head-title" data-on={stuck ? "" : undefined} aria-hidden={!stuck}>
+          {title}
+        </p>
+        <div data-slot="pj-head-acts">
+          {ended ? null : (
+            <Round
+              aria-label={inFocus ? "Remove from focus" : "Add to focus"}
+              aria-pressed={inFocus}
+              onClick={() => online() && toggleFocus(project, year)}
+            >
+              <PickIcon name="star" size={18} />
+            </Round>
+          )}
           <Menu>
             <MenuTrigger asChild>
               <Round aria-label="More">
@@ -326,371 +227,160 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               </Round>
             </MenuTrigger>
             <MenuContent label="Project actions">
-              <MenuItem
-                onSelect={() => {
-                  const next = !inFocus;
-                  projects.save({ id: project.id, ...toggleProjectFocusPatch(project, focusYear) });
-                  toast(next ? "Added to focus" : "Removed from focus");
-                }}
-              >
-                <PickIcon name="star" size={18} />
-                <span>{inFocus ? "Remove from focus" : "Add to focus"}</span>
-              </MenuItem>
-              <MenuItem onSelect={() => setStatusOpen(true)}>
-                <Icon name={st.icon} size={18} stroke={1.9} />
-                <span>Project status</span>
-              </MenuItem>
-              <MenuItem onSelect={() => setEdit({ id: project.id })}>
-                <Icon name="edit" size={18} stroke={1.9} />
+              <MenuItem onSelect={() => setEdit({ id: projectId })}>
+                <Icon name="edit" size={19} stroke={1.55} />
                 <span>Project settings</span>
               </MenuItem>
+              <MenuItem onSelect={() => setStatusOpen(true)}>
+                <Icon name={PROJECT_STATUSES[status].icon} size={19} stroke={1.55} />
+                <span>Project status</span>
+              </MenuItem>
+              {ended ? null : (
+                <MenuItem onSelect={() => online() && toggleFocus(project, year)}>
+                  <PickIcon name="star" size={19} stroke={1.55} />
+                  <span>{inFocus ? "Remove from focus" : "Add to focus"}</span>
+                </MenuItem>
+              )}
+              {otherYears ? (
+                <MenuItem onSelect={() => online() && removeFromYear(project, year)}>
+                  <Icon name="close" size={19} stroke={1.55} />
+                  <span>Remove from {year}</span>
+                </MenuItem>
+              ) : null}
             </MenuContent>
           </Menu>
         </div>
       </div>
 
-      <div ref={bodyRef} data-slot="pjbody" data-panel="">
-        <div
-          data-slot="pjcover"
-          className={cn(usePastel && "nocover light", !usePastel && tone.light && "lightcover")}
-          style={{ backgroundImage: bg }}
+      <div data-slot="sec-panel">
+        <SecondaryScroll
+          ref={scrollRef}
+          onScroll={places.onScroll}
+          data-stuck={stuck ? "" : undefined}
         >
-          <div className="pshade" aria-hidden="true" />
-          <div className="pside tl">
-            <span className="ppill">
-              <PickIcon name={(project.icon as PickIconName) || "star"} size={20} />
-            </span>
-          </div>
-          <div className="pside">
+          <CloudNotice colls={["projects", "tasks", "spheres", "milestones"]} />
+          <ProjectCover
+            project={project}
+            onPhoto={setViewer}
+            onPlate={() => setEdit({ id: projectId })}
+          />
+          <StagePath
+            path={path}
+            onOpenDay={(day) => places.openInHistory(`[data-slot="ph-day"][data-day="${day}"]`)}
+          />
+          <div data-slot="pj-tabs-mark" data-nopath={path.length ? undefined : ""} />
+          <div data-slot="pj-tabs" data-sticky={tab === "history" ? "" : undefined}>
+            <Segmented
+              label="Show"
+              value={tab}
+              onChange={(value) => places.show({ tab: value })}
+              options={tabs}
+            />
             <button
               type="button"
-              data-slot="pjst"
-              className={cn("ppill-st", `st-${cur}`)}
-              aria-label={`Project status: ${st.t}`}
-              onClick={() => setStatusOpen(true)}
+              data-slot="pj-new"
+              onClick={() =>
+                tab === "links" ? setLinkSheet({ index: null }) : setNoteSheet({ note: null })
+              }
             >
-              <Icon name={st.icon} size={14} stroke={2} />
-              <span>{st.t}</span>
+              {tab === "links" ? "+ Link" : "+ Note"}
             </button>
           </div>
-          <div data-slot="pjcover-foot">
-            <div data-slot="pjmeta">
-              <h2>{project.title || "Untitled"}</h2>
-              {projectSpheres.length ? (
-                <span data-slot="pjsph">
-                  {/* Matches prototype: dot₁ → title (+N) → dots for the remaining spheres */}
-                  <i style={{ background: projectSpheres[0]!.color }} aria-hidden="true" />
-                  {`${projectSpheres[0]!.title}${projectSpheres.length > 1 ? ` +${projectSpheres.length - 1}` : ""}`}
-                  {projectSpheres.slice(1).map((x) => (
-                    <i key={x.id} style={{ background: x.color }} aria-hidden="true" />
-                  ))}
-                </span>
-              ) : null}
-            </div>
-            {deadline ? (
-              <div data-slot="pjright">
-                <div data-slot="pjdl">{deadline.text}</div>
-              </div>
-            ) : null}
-          </div>
-        </div>
 
-        <MilestoneBar
-          projectId={project.id}
-          sphereColor={color}
-          onAddMilestones={() => setMilestonesOpen(true)}
-        />
-
-        <Segmented
-          label="Show"
-          value={activeTab}
-          onChange={(value) => setTabState({ projectId, tab: value as ProjectTab })}
-          options={[
-            { value: "project", label: "Project" },
-            { value: "history", label: "History" },
-            {
-              value: "links",
-              label: project.links.length ? `Links ${project.links.length}` : "Links",
-            },
-          ]}
-          className="project-notes-tabs"
-        />
-        {activeTab === "history" ? (
-          <div data-slot="pjhistory">
-            {stats.min || stats.done ? (
-              <p data-slot="pjhistory-meta">
-                {[
-                  stats.min ? `${fmtMin(stats.min)} logged` : null,
-                  stats.done ? `${stats.done} completed` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            ) : null}
-            <ProjectNotesPanel projectId={project.id} />
-            {buckets.done.length ? (
-              <div data-slot="pjsec" className="pjsec">
-                <div
-                  className="parthead tap"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setDoneOpen((o) => !o)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setDoneOpen((o) => !o);
-                    }
-                  }}
-                >
-                  <Round
-                    size="m"
-                    aria-expanded={doneOpen}
-                    aria-label={doneOpen ? "Collapse" : "Expand"}
-                    className="shadow-none"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDoneOpen((o) => !o);
-                    }}
-                  >
-                    <Icon name={doneOpen ? "chevronUp" : "chevronDown"} size={16} stroke={2.2} />
-                  </Round>
-                  <h2>
-                    COMPLETED
-                    <span className="count">
-                      {buckets.done.length}
-                      {doneMin ? ` · ${fmtMin(doneMin)}` : ""}
-                    </span>
-                  </h2>
-                </div>
-                {doneOpen ? (
-                  <div data-slot="tasks" className="tasks">
-                    {buckets.done.map((t) => card(t, true))}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        ) : activeTab === "links" ? (
-          <div data-slot="pjlinks-tab">
-            <ProjectLinksEditor
+          {tab === "history" ? (
+            <ProjectHistoryTab
+              days={days}
+              waiting={notes.isPending}
+              failed={notes.failed}
+              notesOnly={notesOnly}
+              openDays={openDays}
+              pinnedId={pinned?.id ?? null}
+              onLatest={places.toLatest}
+              onNotesOnly={() => places.show({ notesOnly: !notesOnly })}
+              onToggleDay={(day) =>
+                setOpenDays((prev) => {
+                  const next = new Set(prev);
+                  if (!next.delete(day)) next.add(day);
+                  return next;
+                })
+              }
+              onNew={() => setNoteSheet({ note: null })}
+              onEdit={(note) => setNoteSheet({ note })}
+              onPin={togglePin}
+              onTask={openTask}
+              onPhoto={setViewer}
+            />
+          ) : tab === "links" ? (
+            <ProjectLinksTab
               links={project.links}
-              onChange={(links) => {
-                if (!cloud.ok) {
-                  toast(`Cloud offline (${cloud.reason}) — nothing saved`);
-                  return;
-                }
-                projects.save({ id: project.id, links });
+              onNew={() => setLinkSheet({ index: null })}
+              onEdit={(index) => setLinkSheet({ index })}
+            />
+          ) : (
+            <ProjectTab
+              project={project}
+              pinned={pinned}
+              next={ended ? null : list.next}
+              tasks={list.rows}
+              hasStages={path.length > 0}
+              onRestore={() => setStatus("active")}
+              onVision={(vision) => {
+                if (online()) projects.save({ id: projectId, vision });
+              }}
+              onEditNote={(note) => setNoteSheet({ note })}
+              onOpenInHistory={(note) =>
+                places.openInHistory(`[data-slot="ph-note"][data-note-id="${note.id}"]`)
+              }
+              onPhoto={setViewer}
+              onTask={(task) => openTask(task.id, (task.date as Day | null) || nowDay)}
+              onToggleTask={actions.toggleDone}
+              onStages={() => setStagesOpen(true)}
+              onNewTask={() => {
+                if (!online()) return;
+                setSheet({
+                  mode: "new",
+                  day: nowDay,
+                  projectId,
+                  sphereIds: (project.sphereIds ?? []).slice(),
+                  date: null,
+                });
               }}
             />
-          </div>
-        ) : (
-          <>
-            {cur !== "active" ? (
-              <div data-slot="pjstatus-strip" className={`st-${cur}`}>
-                <Icon name={st.icon} size={16} stroke={2} />
-                <span>{st.t}</span>
-                <Button
-                  variant="ghost"
-                  className="min-h-btn-m px-sp-6 text-small"
-                  onClick={() => setStatus("active")}
-                >
-                  Resume
-                </Button>
-              </div>
-            ) : null}
-
-            {project.vision.trim() ? (
-              <VisionText
-                text={project.vision}
-                onOpenSettings={() => setEdit({ id: project.id })}
-              />
-            ) : (
-              <button type="button" data-slot="pjaddv" onClick={() => setEdit({ id: project.id })}>
-                <Icon name="plus" size={18} stroke={2} />
-                Add vision
-              </button>
-            )}
-
-            <div data-slot="pjsec" className="pjsec" data-sec="habits">
-              <div className="parthead">
-                <h2>
-                  HABITS
-                  {ownHabits.length ? <span className="count">{ownHabits.length}</span> : null}
-                </h2>
-                <Round
-                  size="m"
-                  aria-label="Add habit"
-                  onClick={() =>
-                    setHabitSheet({
-                      mode: "new",
-                      day: nowDay,
-                      projectId,
-                      sphereIds: project.sphereIds,
-                    })
-                  }
-                >
-                  <Icon name="plus" size={18} stroke={2} />
-                </Round>
-              </div>
-              {habitsOnToday.length ? (
-                <div data-slot="tasks" className="tasks">
-                  {habitsOnToday.map((h) => (
-                    <HabitDayRow
-                      key={h.id}
-                      habit={h}
-                      day={nowDay}
-                      marks={habitMarksById}
-                      onOpen={() =>
-                        void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })
-                      }
-                      onTap={() => actions.tapHabit(h, habitMarksById)}
-                      onStep={(delta) => actions.stepHabit(h, delta, habitMarksById)}
-                      onOpenMark={() => setHabitMark({ habit: habitRecord(h), day: nowDay })}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <AddButton
-                  onClick={() =>
-                    setHabitSheet({
-                      mode: "new",
-                      day: nowDay,
-                      projectId,
-                      sphereIds: project.sphereIds,
-                    })
-                  }
-                >
-                  Add habit
-                </AddButton>
-              )}
-            </div>
-
-            <div data-slot="pjsec" className="pjsec" data-sec="next">
-              <div className="parthead">
-                <h2>NEXT STEP</h2>
-              </div>
-              <div data-slot="pjslot" className={cn(buckets.next && "has")} id="pjSlot">
-                {buckets.next ? card(buckets.next, true) : "Choose the next step"}
-              </div>
-            </div>
-
-            {buckets.dated.length ? (
-              <div data-slot="pjsec" className="pjsec" data-sec="dated">
-                <div className="parthead">
-                  <h2>
-                    DATED
-                    <span className="count">{buckets.dated.length}</span>
-                  </h2>
-                </div>
-                <div data-slot="tasks" className="tasks">
-                  {buckets.dated.map((t) => card(t, true))}
-                </div>
-              </div>
-            ) : null}
-
-            {buckets.someday.length ? (
-              <div data-slot="pjsec" className="pjsec" data-sec="some">
-                <div className="parthead">
-                  <h2>
-                    SOMEDAY
-                    <span className="count">{buckets.someday.length}</span>
-                  </h2>
-                </div>
-                <div data-slot="tasks" className="tasks">
-                  {buckets.someday.map((t) => card(t, false))}
-                </div>
-              </div>
-            ) : null}
-
-            <div data-slot="pjfooter">
-              <Button variant="ghost" onClick={() => setMilestonesOpen(true)}>
-                Edit stages
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  if (!cloud.ok) {
-                    toast(`Cloud offline (${cloud.reason}) — nothing saved`);
-                    return;
-                  }
-                  setSheet({
-                    mode: "new",
-                    day: now,
-                    projectId: project.id,
-                    sphereIds: (project.sphereIds ?? []).slice(),
-                    date: null,
-                  });
-                }}
-              >
-                <Icon name="plus" size={18} stroke={2.2} />
-                Add task
-              </Button>
-            </div>
-          </>
-        )}
+          )}
+        </SecondaryScroll>
       </div>
 
-      <Sheet open={statusOpen} onOpenChange={setStatusOpen} title="Project status">
-        <div data-slot="pstatus-list">
-          {STATUS_OPTIONS.map(({ key, desc }) => {
-            const meta = PROJECT_STATUSES[key];
-            const active = cur === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                data-slot="pstatus-opt"
-                data-pjbtn={key}
-                className={`st-${key}`}
-                aria-pressed={active}
-                onClick={() => setStatus(key)}
-              >
-                <span data-slot="pstatus-ic" aria-hidden="true">
-                  <Icon name={meta.icon} size={18} stroke={2} />
-                </span>
-                <span data-slot="pstatus-body">
-                  <b>{meta.t}</b>
-                  <small>{desc}</small>
-                </span>
-                {active ? <Icon name="check" size={18} stroke={2.4} /> : null}
-              </button>
-            );
-          })}
-        </div>
-      </Sheet>
-
-      <MilestoneSheet
-        open={milestonesOpen}
-        onOpenChange={setMilestonesOpen}
-        projectId={project.id}
-      />
-
+      <ProjectStatusSheet project={project} open={statusOpen} onOpenChange={setStatusOpen} />
+      <MilestoneSheet open={stagesOpen} onOpenChange={setStagesOpen} projectId={projectId} />
       <ProjectEdit
         target={edit}
-        onOpenChange={(o) => {
-          if (!o) setEdit(null);
-        }}
-        projects={allProjects}
-        spheres={spheres}
-        defaultYear={project.year || currentYear()}
+        onOpenChange={(o) => !o && setEdit(null)}
+        projects={projectsQ.data ?? []}
+        spheres={spheresQ.data ?? []}
+        defaultYear={year}
       />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />
-      <HabitSheet target={habitSheet} onOpenChange={(o) => !o && setHabitSheet(null)} />
-      <HabitDaySheet
-        target={habitMark}
-        marks={habitMarksById}
-        onSave={actions.setMark}
-        onOpenChange={(o) => !o && setHabitMark(null)}
+      <ProjectNoteSheet
+        target={noteSheet}
+        projectId={projectId}
+        pinned={pinned}
+        onSave={notes.save}
+        onDelete={notes.remove}
+        onPin={pin}
+        onClose={() => setNoteSheet(null)}
       />
-    </section>
+      <LinkSheet
+        target={linkSheet}
+        projectId={projectId}
+        links={project.links}
+        onChange={(links) => {
+          if (!online()) return false;
+          projects.save({ id: projectId, links });
+          return true;
+        }}
+        onClose={() => setLinkSheet(null)}
+      />
+      <PhotoViewer source={viewer} onClose={() => setViewer(null)} />
+    </>
   );
-}
-
-/** doneAt is needed to sort completed tasks; BoardTask omits it, so mix it in here. */
-function boardTasksWithDone(
-  board: BoardTask[],
-  rows: Row<"tasks">[] | undefined,
-): (BoardTask & { doneAt?: Date | string | null })[] {
-  const doneAt = new Map((rows ?? []).map((t) => [t.id, t.doneAt]));
-  return board.map((t) => ({ ...t, doneAt: doneAt.get(t.id) ?? null }));
 }

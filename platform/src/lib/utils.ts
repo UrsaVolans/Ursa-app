@@ -69,7 +69,6 @@ export const THEME_NAMES = {
     "toast-px",
     "toast-py",
     "ms-more",
-    "mscard-w",
     "mspop-offset-x",
     "mspop-offset-y",
     "add-dot",

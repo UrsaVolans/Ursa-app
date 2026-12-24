@@ -131,7 +131,7 @@ function HabitValue({ text, onOpen }: { text: string; onOpen: () => void }) {
   );
 }
 
-function HabitSquare({ on, onTap }: { on: boolean; onTap: () => void }) {
+export function HabitSquare({ on, onTap }: { on: boolean; onTap: () => void }) {
   return (
     <button
       type="button"

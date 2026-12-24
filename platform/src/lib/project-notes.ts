@@ -1,4 +1,3 @@
-import { dayLabel } from "~/lib/format";
 import type { Day } from "~/lib/dates";
 
 export type ProjectNote = {
@@ -34,11 +33,6 @@ export function sortProjectNotes(notes: ProjectNote[], projectId: string): Proje
   return notes
     .filter((note) => !note.deletedAt && note.projectId === projectId)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.getTime() - a.createdAt.getTime());
-}
-
-/** Date caption: year is included only for notes outside the current year. */
-export function projectNoteDateText(date: Day, today: Day): string {
-  return dayLabel(date, today);
 }
 
 /** Multi-photo diff: computes retired photo ids that are no longer referenced by the updated note. */
