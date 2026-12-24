@@ -1,6 +1,6 @@
 // Task recurrence (#84). Future occurrences are not stored as copies: tasks store a rule (`repeat`),
 // keyed per day. Series starts on `date`; done days live in `repeatDone`, moved days in `repeatSkip`.
-// Simple repeats plus "Настроить…" (every N, weekdays, month day, end: never / until date / N times);
+// Simple repeats plus "Custom" (every N, weekdays, month day, end: never / until date / N times);
 // missed occurrences stay on their day; editing updates future occurrences while keeping past history.
 import { addDays, type Day, diffDays, weekday, weekStart } from "./dates";
 import { dayMonth, WEEKDAYS_LONG, WEEKDAYS_SHORT } from "./format";
@@ -162,7 +162,7 @@ export function currentOccurrence(task: RepeatTask, today: Day): Day | null {
 }
 
 /**
- * Reopen a series when unmarking "done" from "Завершено" (#334). Series still active under
+ * Reopen a series when unmarking "done" from the finished tasks (#334). Series still active under
  * its rule (or whose last occurrence is today or later) reopens and clears the last mark.
  * Returns null if the entire series lies in the past (history stays intact).
  */
