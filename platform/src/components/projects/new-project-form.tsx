@@ -78,7 +78,7 @@ export function NewProjectForm({
         id: newId(),
         title: "",
         vision: "",
-        icon: "star",
+        icon: "leaf",
         cover: null,
         sphereIds: (defaultSphereIds ?? []).filter((id) => spheres.some((s) => s.id === id)),
         year: firstYear,

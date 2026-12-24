@@ -159,8 +159,8 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--notes-*`, `--note-*` | time column 48, note field at least 119 px | Notes (`secondary.css`); note editor (`sheets.css`) |
 | — | `--sphere-chip-dot` | 10 px | sphere chip dot |
 | — | `--pj-*` | cover 132, row of a link 67 px | project screen (`src/styles/project-screen.css`) |
-| — | `--pcover-h` | 120 px | cover in the project settings |
-| `size-ms-more` | `--ms-more` | 30 px | milestone row actions |
+| — | `--pf-*` | cover 72, in the settings 92 px | New project and Project settings (`src/styles/project-sheets.css`) |
+| — | `--stage-row-h`, `--status-row-h`, `--roll-*` | rows 64, 67, 65 px | Stages, Project status and `Continue into YYYY` (`project-sheets.css`) |
 
 ## Active Themes — Wave 1
 
@@ -221,13 +221,15 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 | `AddButton` | `add-button.tsx` | "Add …" row with dashed circle (or custom `icon`) |
 | `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, pull-down or flick |
 | `SheetFrame`, `FormHead`, `SheetBody` | `sheet.tsx` | sheet with a form: `<SheetFrame split>` holds `FormHead` (Cancel, title, `···`, Save) and `SheetBody` |
+| `SheetHead` | `sheet.tsx` | title and close button of a sheet without a form, for a view inside `SheetFrame` |
+| `LookCard` | `look-card.tsx` | card with twelve icons and `All icons ›`; what stands under them is passed in (colors of a habit, photo of a project) |
 | `SheetViews`, `useSheetGrow` | `sheet-motion.tsx` | one view of a sheet replaces another; a sheet changes its height smoothly when a part opens |
 | `Menu` … | `menu.tsx` | small menu; `danger` puts a row under a rule, a caption goes into `<small>`; inside a sheet it darkens the sheet (`MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`) |
 | `confirm()` | `confirm.tsx` | `await confirm({ title, text, yes, danger })` → `boolean` |
 | `toast()` | `toast.tsx` | brief message above the bottom bar (3.2 s, `ms` changes it), with an optional `action` |
 | `Notice` | `notice.tsx` | state of the screen as the first row of the list (`icon`, `title`, `text`, `action`) |
 
-`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly; only Quick add and a new task put it into their first field once the sheet stands. With the keyboard open a sheet stands on it (`use-keyboard.ts`).
+`<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly; only Quick add, a new task and a new project put it into their first field once the sheet stands. With the keyboard open a sheet stands on it (`use-keyboard.ts`).
 
 ## Icons
 
