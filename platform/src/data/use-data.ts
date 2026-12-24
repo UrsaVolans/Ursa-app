@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { CollName, Draft, Row } from "~/data/collections";
-import { listCollection, removeRecordFn, saveRecordFn } from "~/data/server-fns";
+import { listCollection, removeRecordFn, restoreSphereFn, saveRecordFn } from "~/data/server-fns";
 import { toast } from "~/components/ui/toast";
 import { PendingRows } from "~/lib/pending-rows";
 
@@ -103,12 +103,8 @@ export function draftOf<C extends CollName>(row: Row<C>): Draft<C> {
   return out as Draft<C>;
 }
 
-/**
- * Collection writes: save(patch) and remove(id).
- * A patch contains updated fields plus `id`; remaining fields come from the cached row.
- * Writes for the same record ID execute sequentially on the server.
- */
-export function useRecords<C extends CollName>(coll: C) {
+/** Optimistic writes of one row: show at once, take the server's answer, roll back on an error. */
+function useRowWrites<C extends CollName>(coll: C) {
   const qc = useQueryClient();
   const key = collectionQuery(coll).queryKey;
   const cloud = useCloud([coll]);
@@ -148,6 +144,23 @@ export function useRecords<C extends CollName>(coll: C) {
     toast(`Could not save: record (code: ${errorCode(e)})`);
   };
 
+  const canWrite = useCallback(() => {
+    if (cloud.ok) return true;
+    toast(`Cloud is offline (${cloud.reason}) — not saving`);
+    return false;
+  }, [cloud]);
+
+  return { rows, known, pending, optimistic, settle, fail, canWrite, cloud };
+}
+
+/**
+ * Collection writes: save(patch) and remove(id).
+ * A patch contains updated fields plus `id`; remaining fields come from the cached row.
+ * Writes for the same record ID execute sequentially on the server.
+ */
+export function useRecords<C extends CollName>(coll: C) {
+  const { rows, known, pending, optimistic, settle, fail, canWrite, cloud } = useRowWrites(coll);
+
   const saveM = useMutation({
     // Read knownUpdatedAt at dispatch time so chained edits use the prior server-confirmed timestamp.
     mutationFn: (row: Row<C>) =>
@@ -168,12 +181,6 @@ export function useRecords<C extends CollName>(coll: C) {
     onSettled: (_res, _e, row) => pending.end(row.id),
     scope: { id: `save:${coll}` },
   });
-
-  const canWrite = useCallback(() => {
-    if (cloud.ok) return true;
-    toast(`Cloud is offline (${cloud.reason}) — not saving`);
-    return false;
-  }, [cloud]);
 
   const fullRow = (patch: Partial<Draft<C>> & { id: string }) => {
     const current = rows().find((r) => r.id === patch.id);
@@ -204,4 +211,23 @@ export function useRecords<C extends CollName>(coll: C) {
   };
 
   return { save, saveAsync, remove, cloud };
+}
+
+/** Undo of a sphere's removal: the sphere returns with its projects, habits and place in the list. */
+export function useRestoreSphere() {
+  const { rows, known, pending, optimistic, settle, fail, canWrite } = useRowWrites("spheres");
+  const restoreM = useMutation({
+    mutationFn: (row: Row<"spheres">) =>
+      restoreSphereFn({ data: { id: row.id, knownUpdatedAt: known(row.id) } }),
+    onMutate: (row) => optimistic({ ...row, deletedAt: null }),
+    onSuccess: (res, row) => settle(res, row.id),
+    onError: (e, row) => fail(e, row.id),
+    onSettled: (_res, _e, row) => pending.end(row.id),
+    scope: { id: "save:spheres" },
+  });
+  return (id: string) => {
+    if (!canWrite()) return;
+    const current = rows().find((r) => r.id === id);
+    if (current) restoreM.mutate(current);
+  };
 }

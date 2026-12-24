@@ -50,7 +50,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 
 - **Permanent `id`:** text IDs preserved across imports, exports, and migrations.
 - **Timestamps (`created_at`, `updated_at`):** set only by the server; on merge, the newer `updated_at` wins.
-- **Soft deletion (`deleted_at`):** deleting marks a timestamp instead of erasing the row, keeping restoration and sync conflict tracking possible.
+- **Soft deletion (`deleted_at`):** deleting marks a timestamp instead of erasing the row, keeping restoration and sync conflict tracking possible. Undo of a sphere removal clears it (`restoreSphere`); the links to projects and habits stay in place meanwhile.
 - **Days (`YYYY-MM-DD`):** Finland time with a **04:00 day boundary** (before 04:00 belongs to the previous day). Always use `platform/src/lib/dates.ts` (`today`, `dayOf`, `addDays`, `weekday`).
 - **Schema version:** stored in `settings.schema_version` so future exports/imports recognize older snapshot formats.
 

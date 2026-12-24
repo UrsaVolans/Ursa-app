@@ -4,7 +4,7 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { COLL_NAMES, collections, recordId } from "~/data/collections";
 import { isDay } from "~/lib/dates";
-import { listRecords, removeRecord, saveRecord } from "~/server/records";
+import { listRecords, removeRecord, restoreSphere, saveRecord } from "~/server/records";
 import { splitTaskSeries } from "~/server/task-series";
 
 const coll = z.enum(COLL_NAMES);
@@ -51,6 +51,11 @@ export const removeRecordFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(z.object({ coll, id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
   .handler(({ data }) => removeRecord(data.coll, data.id, data.knownUpdatedAt));
+
+export const restoreSphereFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(z.object({ id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
+  .handler(({ data }) => restoreSphere(data.id, data.knownUpdatedAt));
 
 /** Split a repeating task series inside a single transaction (#336): close old, create future. */
 export const splitTaskSeriesFn = createServerFn({ method: "POST" })
