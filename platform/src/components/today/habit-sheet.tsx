@@ -444,7 +444,7 @@ function HabitSheetBody({
                   <Icon name="more" size={20} />
                 </Round>
               </MenuTrigger>
-              <MenuContent label="More" size="s" align="end">
+              <MenuContent label="More" align="end">
                 <MenuItem onSelect={() => void onToggleArchive()}>
                   <Icon name={editing.archived ? "undo" : "inbox"} size={20} />
                   <span>{editing.archived ? "Restore from archive" : "Archive"}</span>
@@ -458,7 +458,7 @@ function HabitSheetBody({
           ) : null}
           <Button
             type="button"
-            className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
+            className="min-h-btn-m w-auto px-sp-7"
             disabled={busy}
             onClick={() => void onSave()}
           >
@@ -744,14 +744,13 @@ function HabitSheetBody({
                     data-slot="chip"
                     aria-label={`Project: ${projectTitle}`}
                     aria-pressed={!!selectedProject}
-                    className="flex min-h-btn-m max-w-full items-center gap-sp-4 rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
                   >
                     <Icon name="navProjects" size={18} />
                     <span className="truncate">{projectTitle}</span>
                     <span aria-hidden="true">⌄</span>
                   </button>
                 </MenuTrigger>
-                <MenuContent label="Habit project" size="s" align="end">
+                <MenuContent label="Habit project" align="end">
                   <MenuRadioGroup
                     value={projectId ?? ""}
                     onValueChange={(v) => setProjectId(v || null)}

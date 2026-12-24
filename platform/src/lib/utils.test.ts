@@ -16,8 +16,8 @@ test("cn: last class wins within the same group", () => {
   expect(cn("size-btn-m", "size-btn-l")).toBe("size-btn-l");
   expect(cn("size-btn-l", "size-ms-more")).toBe("size-ms-more");
   expect(cn("shadow-card", "shadow-lift")).toBe("shadow-lift");
-  expect(cn("w-menu-w", "w-menu-w-s")).toBe("w-menu-w-s");
-  expect(cn("w-menu-w-s", "w-mspop-w")).toBe("w-mspop-w");
+  expect(cn("w-menu-w", "w-mscard-w")).toBe("w-mscard-w");
+  expect(cn("rounded-ctl", "rounded-xs")).toBe("rounded-xs");
   expect(cn("mt-sp-5", "mt-mspop-offset-y")).toBe("mt-mspop-offset-y");
 });
 

@@ -211,7 +211,7 @@ export function HabitRow({
           type="button"
           data-slot="chip"
           aria-label={`Restore “${title}” from archive`}
-          className="flex min-h-btn-m flex-none items-center gap-sp-3 rounded-pill bg-gray-soft px-sp-6 text-ui font-semibold"
+          className="flex-none"
           onClick={(e) => {
             e.stopPropagation();
             onRestore();
@@ -235,7 +235,7 @@ export function HabitRow({
                   <Icon name="moreThin" size={18} stroke={2} />
                 </button>
               </MenuTrigger>
-              <MenuContent label="Habit actions" size="s" align="end">
+              <MenuContent label="Habit actions" align="end">
                 <MenuItem onSelect={onEdit}>
                   <Icon name="edit" size={18} stroke={1.9} />
                   <span>Edit habit</span>

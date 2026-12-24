@@ -76,7 +76,7 @@ export function ProjectLinksEditor({
                     <Icon name="moreThin" size={20} stroke={2} />
                   </Round>
                 </MenuTrigger>
-                <MenuContent label="Link" size="s" align="end">
+                <MenuContent label="Link" align="end">
                   <MenuItem onSelect={() => setEditing({ index, title: link.title })}>
                     Rename
                   </MenuItem>

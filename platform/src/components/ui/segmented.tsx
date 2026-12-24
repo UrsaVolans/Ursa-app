@@ -1,5 +1,5 @@
-// Segmented control: "All / Tasks / Habits", "Idea / Bug" (.seg in prototype).
-// Selected segment sits on a sliding thumb that springs between options (#534); styles in motion.css.
+// Segmented control: "All / Tasks / Habits", "Idea / Bug".
+// Selected segment sits on a sliding thumb that moves between options; its look is in parts.css.
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "~/lib/utils";
 
@@ -44,7 +44,10 @@ export function Segmented<T extends string>({
       aria-label={label}
       data-slot="segmented"
       {...(thumb ? { "data-thumb": "" } : {})}
-      className={cn("relative flex flex-1 rounded-pill bg-soft p-sp-2 shadow-card", className)}
+      className={cn(
+        "relative flex h-seg-h min-h-seg-h flex-1 rounded-ctl border border-seg-edge bg-seg-track p-seg-pad",
+        className,
+      )}
     >
       {thumb ? (
         <span
@@ -60,7 +63,7 @@ export function Segmented<T extends string>({
           title={o.title}
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className="relative flex h-btn-m flex-1 items-center justify-center gap-sp-3 rounded-pill text-ui text-ink2 aria-pressed:bg-seg-on aria-pressed:font-semibold aria-pressed:text-seg-ink aria-pressed:shadow-card"
+          className="relative flex flex-1 items-center justify-center gap-sp-3 rounded-thumb px-sp-3 text-ui text-ink2 aria-pressed:font-medium aria-pressed:text-seg-ink"
         >
           {o.label}
         </button>

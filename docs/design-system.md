@@ -21,13 +21,14 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | File | Contents |
 | --- | --- |
 | `src/styles/tokens.css` | All token values: **Frosted Light** (`:root` / `[data-skin="frosted"]`, default) and **Celestial Atlas** (`[data-skin="atlas"]`) |
-| `src/styles/theme-d.css` | Shared sky, panel, dock, sheet, and surface layout rules consumed by both Wave 1 themes |
+| `src/styles/theme-d.css` | Shared sky, panel, dock, and surface layout rules consumed by both Wave 1 themes |
+| `src/styles/parts.css` | Fills, frames, shadows and movement of the shared parts: buttons, card, field, segmented control, chip, stepper, switch, sheet, small menu, toast, notice. Sits in the `components` layer, so a class passed to a part wins |
 | `src/styles/app.css` | Tailwind `@theme` mappings and shared rules (`body`, fields, buttons) |
 | `src/styles/motion.css`, `sky-art.css`, `today-skin.css`, `day-summary.css`, `projects-skin.css`, `spheres-skin.css` | Shared micro-interactions, per-screen sky artwork behind the panel, and Wave 1 visual layers for Today, Projects, and Spheres |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
-| `src/components/ui/` | Base components: card, buttons, sheet, menu, confirm, toast, notice |
+| `src/components/ui/` | Base components, see [Components](#components) |
 | `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and sheet (`quick-add-sheet`), pull-down, timer pill (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), app column (`data-slot="app"`, `"top"`) |
 | `src/components/feedback/` | "Idea or bug" feedback sheet (opened from Menu) |
 | `src/components/icons/` | Icons: UI icons, Lucide sphere/project icons, glowing sphere orb, "Pick an icon" sheet |
@@ -44,11 +45,16 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 | `text-display` | `--fs-display` | 44 | the large day-total number |
 | `text-hero` | `--fs-hero` | 38 | the title of Today and Projects |
 | `text-title` | `--fs-title` | 24 | screen title (Spheres, Menu) |
-| `text-h2` | `--fs-h2` | 18 | sheet and dialog titles, years, project screen title |
+| `text-sheet` | `--fs-sheet` | 22 | title of a sheet and of a question |
+| `text-form` | `--fs-form` | 19 | title in the header of a form |
+| `text-h2` | `--fs-h2` | 18 | years, project screen title |
 | `text-h3` | `--fs-h3` | 16 | project card titles, section card titles |
 | `text-input` | `--fs-input` | 16 | input fields — **never below 16**, otherwise iPhone zooms the screen |
+| `text-act` | `--fs-act` | 15 | `Cancel` and `Save` of a form, rows of the small menu |
+| `text-btn` | `--fs-btn` | 14.5 | primary, secondary and danger buttons |
 | `text-body` | `--fs-body` | 14 | tasks, habits, spheres, "Add…", main text |
-| `text-ui` | `--fs-ui` | 13 | buttons, chips, part-of-day headings, switches, bottom bar; default size |
+| `text-toast` | `--fs-toast` | 13.5 | toast |
+| `text-ui` | `--fs-ui` | 13 | chips, segmented controls, part-of-day headings; default size |
 | `text-small` | `--fs-small` | 12 | captions, notices, secondary text |
 | `text-tiny` | `--fs-tiny` | 11 | weekdays, time, small labels |
 
@@ -61,16 +67,18 @@ Weights: `font-light` 300 (day title, day-total number) · `font-normal` 400 · 
 
 ## Corner radii
 
-| Class | Variable | px | Where |
-| --- | --- | --- | --- |
-| `rounded-xs` | `--r-xs` | 10 | small fields, labels |
-| `rounded-sm` | `--r-s` | 14 | small buttons, segments |
-| `rounded-md` | `--r-m` | 18 | buttons, pop-overs, notices, fields |
-| `rounded-card` | `--r` | 24 | cards, sky tiles, menu tiles |
-| `rounded-sheet` | `--r-l` | 28 | panels and sheets |
-| `rounded-pill` | `--r-pill` | 999 | pills, chips, bottom bar, segmented switches |
+Radii of the shared parts depend on the theme, so a part needs no theme rule of its own:
 
-Celestial Atlas overrides panel rounding via `--r-atlas-panel` inside `tokens.css`.
+| Class | Variable | Frosted Light | Celestial Atlas | Where |
+| --- | --- | --- | --- | --- |
+| `rounded-sheet` | `--r-sheet` | 26 | 16 | panel, bottom sheet |
+| `rounded-card` | `--r-card` | 18 | 10 | card, settings block, Menu tile, notice, toast |
+| `rounded-ctl` | `--r-ctl` | 14 | 10 | button, field, segmented control |
+| `rounded-thumb` | `--r-thumb` | 12 | 8 | thumb of a segmented control |
+| `rounded-menu` | `--r-menu` | 17 | 10 | small menu |
+| `rounded-pill` | `--r-pill` | 999 | 999 | chip, switch, stepper, round button |
+
+Fixed sizes for details inside a screen: `rounded-xs` 10 · `rounded-sm` 14 · `rounded-md` 18.
 
 ## Spacing
 
@@ -84,8 +92,9 @@ Values outside the scale round to the nearest token (3 → 4, 5 → 6, 7 → 8, 
 
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
-| `size-btn-l` | `--btn-l` | 48 | primary: settings gear, project icon, quick-add button |
-| `size-btn-m` | `--btn-m` | 40 | secondary: in sheets, part-of-day controls, color swatches |
+| `size-btn-l` | `--btn-l` | 44 | the common touch size: `···`, icon of a project; height of buttons and fields |
+| `size-btn-m` | `--btn-m` | 40 | part-of-day controls, color swatches, stepper, `Save` of a form |
+| `size-btn-s` | `--btn-s` | 32 | close button of a sheet; the touch area around it is 44 |
 | `size-btn-xl` | `--btn-xl` | 60 | picture picker |
 
 Specialized circles: dashed "Add" circle is 19 px (`size-add-dot`); checkbox circle `.chk` is 22 px.
@@ -103,25 +112,35 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | Class | Variable | Value | Where |
 | --- | --- | --- | --- |
 | `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on wide screens) |
-| — | `--toast-lift` | 76 px | toast offset above the bottom bar |
-| `bg-notice-bg`, `text-notice-ink` | `--notice-bg`, `--notice-ink` | token-defined | warning notice strip |
+| `px-toast-px`, `py-toast-py` | `--toast-*`, `--toast-lift` | padding 11 × 14; 12 px above the bottom bar | toast |
+| `min-h-notice-h` | `--notice-h`, `--dark-card` | 62 · Atlas 64 px | notice on a dark card |
+| `h-seg-h`, `p-seg-pad` | `--seg-*` | 38 · Atlas 40 px, padding 3 | segmented control; its track is also the fill of chips and steppers |
+| — | `--chip-h`, `--chip-dot`, `--chip-on-*` | 31.5 · Atlas 33.5 px, dot 7 | chip |
+| `size-step-btn`, `min-w-step-min` | `--step-*` | 30, 34 px | stepper: buttons, value |
+| `px-field-px`, `bg-field` | `--field-*` | 13 px | input field |
+| — | `--btn-pri*`, `--btn-sec*`, `--btn-glint`, `--danger*` | token-defined | materials of the buttons |
+| — | `--card-fill`, `--card-edge`, `--card-sh` | token-defined | material of a card on the panel |
+| — | `--grain` | 180 × 180 px tile | still grain of the panel, sheets and the bottom bar (`public/art/grain.png`) |
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
-| `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | sheets and day/year strips |
+| `ease-spring` | `--spring` | `cubic-bezier(.22,1,.36,1)` | sheet, thumb, menu, toast |
+| — | `--spring-knob`, `--spring-check`, `--press`, `--glide` | see `tokens.css` | knob of the switch, check mark, press, glint |
+| `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | day and year strips |
 | `bg-scrim` | `--scrim` | token-defined | sheet backdrop dimming |
 | `bg-photo-scrim` | `--photo-scrim` | token-defined | full-screen photo viewer backdrop |
 | `max-h-sheet` | `--sheet-max-h` | 88% of screen height | maximum sheet height |
-| `w-grab-w`, `h-grab-h`, `rounded-grab` | `--grab-*` | 40 × 5, radius 3 px | sheet drag handle |
-| `w-menu-w`, `w-menu-w-s` | `--menu-w`, `--menu-w-s` | 270, 250 px | header and in-sheet pop-over menus |
+| `h-grab-zone`, `w-grab-w`, `h-grab-h`, `rounded-grab`, `bg-grab` | `--grab-*` | zone 26, handle 42 × 4 px | drag zone of a sheet |
+| `h-form-head-h`, `px-save-px` | `--form-head-h`, `--save-px`, `--edge-mask` | 52, 18 px | header of a sheet; the text fades under it over 14 px |
+| `w-menu-w`, `min-h-menu-row-h`, `px-menu-row-px`, `size-menu-ic` | `--menu-*` | 254, 49, 19, 19 px | small menu |
 | `size-add-dot` | `--add-dot` | 19 px | dashed "Add …" circle |
 | `glow`, `glow-m`, `glow-s` | `--glow-l`, `--glow-m`, `--glow-s`, `--glow-inset`, `--glow-inner` | halo 22 / 14 / 10 px | glowing sphere/habit orb; color comes from data via `--glow-c` |
 | — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
 | — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
 | — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-inset`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2, inset 2 px; 0.38 s / 0.42 s | day strip active underline and pulse |
 | — | `--task-ring`, `--meta-dot` | ring 22 px; sphere dot 8 px | task row geometry |
-| — | `--sw-w`, `--sw-h`, `--sw-knob`, `--sw-inset`, `--sw-shift`, `--sw-knob-sh` | switch 46 × 28, knob 22, shift 18, inset 3 | toggle switch |
+| — | `--sw-*` | 46 × 26, knob 20, inset 3, shift 20 px | switch |
 | — | `--hm-w`, `--sphere-chip-dot` | 52 px; 10 px | hour/minute fields, sphere chip dot |
 | — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
-| `size-ms-more`, `w-mspop-w`, `w-mscard-w` | `--ms-more`, `--mspop-w`, `--mscard-w` | 30, 220, 240 px | milestone row actions and cards |
+| `size-ms-more`, `w-mscard-w` | `--ms-more`, `--mscard-w` | 30, 240 px | milestone row actions and cards |
 
 ## Active Themes — Wave 1
 
@@ -130,7 +149,7 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 ### Frosted Light (`frosted`, default)
 
 - **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and an optional slow **Cloud Shadow** drift controlled per device via `data-cloud="on|off"` (Settings → Cloud shadow).
-- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, timer pill, sheets, and menus), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
+- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, timer pill), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
 - **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion (including Cloud Shadow drift) disables cleanly under `prefers-reduced-motion: reduce`.
 
 ### Celestial Atlas (`atlas`)
@@ -151,8 +170,8 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 Exact values are defined once in `platform/src/styles/tokens.css` (and checked by `tokens.test.ts`):
 
 - **Text & strokes:** `--ink`, `--ink2`, `--ink3`, `--ink4`, `--line`, `--sel-ink`, `--sel-ink-muted`.
-- **Surfaces & elevation:** `--bg`, `--card`, `--edge`, `--note`, `--soft`, `--chip`, `--gray-soft`, `--field-edge`, `--field-focus`, `--sel`, `--sel-strong`, `--seg-on`, `--seg-ink`, `--seg-sh`, `--seg-r`, `--seg-thumb-r`, `--chip-on-*`, `--sheet-task-*`, plus shadow tokens (`--sh`, `--sh-lift`, `--pop-sh`, `--drag-sh`).
-- **Semantic accents & statuses:** `--accent`, `--warn`, `--danger`, `--danger-soft`, `--danger-fill`, `--late`, `--st-done*`, `--st-frozen*`, `--st-cancelled*`, `--st-closed*`.
+- **Surfaces & elevation:** `--bg`, `--card`, `--edge`, `--note`, `--soft`, `--chip`, `--gray-soft`, `--field-*`, `--sel`, `--sel-strong`, `--seg-*`, `--chip-on-*`, `--card-*`, `--dark-card`, `--sheet-task-*`, plus shadow tokens (`--sh`, `--sh-lift`, `--pop-sh`, `--drag-sh`).
+- **Semantic accents & statuses:** `--accent` (links, headings, actions), `--goal` (progress, chosen chip, switch, running timer), `--warn`, `--danger`, `--danger-soft`, `--danger-edge`, `--late`, `--st-done*`, `--st-frozen*`, `--st-cancelled*`, `--st-closed*`.
 - **Data colors (`--sphere-1` … `--sphere-10`):** synced with `platform/src/lib/spheres.ts`. A sphere, project, or habit's own color is **data** from the database, not styling, so it may be passed via `style={{ color: sphere.color }}` or `--glow-c`.
 
 ### Component surface rules
@@ -169,18 +188,22 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 
 | Component | File | Usage |
 | --- | --- | --- |
-| `Card` | `card.tsx` | `<Card>`; elevated tile/card via `<Card kind="task">` |
-| `Button` | `button.tsx` | `variant`: `primary`, `ghost`, `danger`, `destructive` |
-| `Round` | `button.tsx` | round icon button (`size="m"`, `size="sm"`; pressed via `aria-pressed` / `aria-expanded`) |
+| `Card` | `card.tsx` | `<Card>`; a task, sphere or project via `<Card kind="task">` |
+| `Button` | `button.tsx` | `variant`: `primary`, `ghost` (secondary), `danger`; `disabled` is shown at 34 % |
+| `Round` | `button.tsx` | round icon button (`size="m"`, `"sm"`, `"s"`; pressed via `aria-pressed` / `aria-expanded`) |
 | `Pill` | `button.tsx` | pill action with text |
 | `Segmented` | `segmented.tsx` | segmented control (`options`, `value`, `onChange`, `label`) |
-| `Input`, `Textarea` | `field.tsx` | text inputs (minimum 16 px) |
+| `Chip` | `chip.tsx` | a pill that is chosen or not (`on`, `color` of the dot); a link or a label takes the same look with `data-slot="chip"` |
+| `Stepper` | `stepper.tsx` | minus, value, plus (`label`, `value`, `onChange`, `min`, `max`, `step`, `format`) |
+| `Switch` | `switch.tsx` | switch on its own; a row that toggles as a whole keeps `role="switch"` and holds `data-slot="sw"` |
+| `Field`, `Input`, `Textarea` | `field.tsx` | text inputs (minimum 16 px); `Field` adds the label and the error line |
 | `AddButton` | `add-button.tsx` | "Add …" row with dashed circle (or custom `icon`) |
-| `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); closes by button, backdrop tap, Escape, or pull-down |
-| `Menu` … | `menu.tsx` | pop-over menu (`MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`) |
+| `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, pull-down or flick |
+| `SheetFrame`, `FormHead`, `SheetBody` | `sheet.tsx` | sheet with a form: `<SheetFrame split>` holds `FormHead` (Cancel, title, `···`, Save) and `SheetBody` |
+| `Menu` … | `menu.tsx` | small menu; `danger` puts a row under a rule, a caption goes into `<small>`; inside a sheet it darkens the sheet (`MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`) |
 | `confirm()` | `confirm.tsx` | `await confirm({ title, text, yes, danger })` → `boolean` |
-| `toast()` | `toast.tsx` | brief bottom message (2.4 s) |
-| `Notice` | `notice.tsx` | sticky top warning strip |
+| `toast()` | `toast.tsx` | brief message above the bottom bar (3.2 s, `ms` changes it), with an optional `action` |
+| `Notice` | `notice.tsx` | state of the screen as the first row of the list (`icon`, `title`, `text`, `action`) |
 
 `<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly.
 
@@ -197,11 +220,11 @@ UI icons live in `platform/src/components/icons/paths.ts`; expanded Lucide spher
 
 ### shadcn/ui integration
 
-New components come from shadcn/ui (`components.json`, `src/components/ui/`) and are adapted to Ursa tokens. Standard shadcn color names (`primary`, `muted`, `popover`, `destructive`, `border`, `ring`, …) map to our tokens in `app.css`. There is intentionally no `input` color token because `text-input` is the font-size token (use `border-line` / `bg-gray-soft`).
+New components come from shadcn/ui (`components.json`, `src/components/ui/`) and are adapted to Ursa tokens. Standard shadcn color names (`primary`, `muted`, `popover`, `destructive`, `border`, `ring`, …) map to our tokens in `app.css`. There is intentionally no `input` color token because `text-input` is the font-size token (use `border-field-edge` / `bg-field`).
 
 ## When to use what (summary)
 
 - A task and a habit share one borderless row base; a habit is distinguished by its **icon and seven week dots**.
 - List items stay flat with hairline dividers; framed containers are reserved for project cards, settings groups and menu tiles.
 - A pill is an action with text; a round button is an action with an icon.
-- A sheet is for settings and editing; a pop-over is for a short action in place.
+- A sheet is for settings and editing; a small menu is for a short action in place.

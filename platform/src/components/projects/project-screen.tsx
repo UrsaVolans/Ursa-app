@@ -380,7 +380,7 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
                 <Icon name="more" size={20} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="Project actions" size="s">
+            <MenuContent label="Project actions">
               <MenuItem
                 onSelect={() => {
                   const next = !inFocus;

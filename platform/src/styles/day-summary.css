@@ -255,7 +255,7 @@
   opacity: 0.92;
 }
 [data-slot="sum-milestone"] span {
-  color: var(--accent);
+  color: var(--goal);
 }
 
 /* ── Spheres of the day ── */

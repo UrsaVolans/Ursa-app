@@ -119,7 +119,7 @@ export function RepeatPicker({
         </h3>
         <Button
           type="button"
-          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
+          className="min-h-btn-m w-auto px-sp-7"
           onClick={() => onDone(rule ? cleanRule(rule) : null)}
         >
           Done

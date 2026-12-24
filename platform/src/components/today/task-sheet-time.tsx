@@ -34,10 +34,7 @@ export function TimeChips({
             : "Time loading"
       }
       disabled={!ready}
-      className={cn(
-        "flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-5 text-ui font-semibold disabled:text-ink3",
-        open && "bg-sel text-sel-ink",
-      )}
+      className="flex-none"
       onClick={onToggle}
     >
       {ready ? (spent > 0 ? `Time spent · ${fmtMin(spent)}` : "Time spent") : failed ? "—" : "…"}

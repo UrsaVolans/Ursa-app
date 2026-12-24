@@ -458,29 +458,6 @@
     flex-wrap: wrap;
     gap: var(--sp-4);
   }
-  [data-slot="chip"] {
-    min-height: var(--btn-m);
-    padding: 0 var(--sp-7);
-    border-radius: var(--r-pill);
-    background: var(--gray-soft);
-    font-size: var(--fs-ui);
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  [data-slot="chip"][aria-pressed="true"] {
-    background: var(--chip-on-bg);
-    color: var(--chip-on-ink);
-    box-shadow: inset 0 0 0 1px var(--chip-on-edge);
-  }
-  [data-slot="chip"] i {
-    width: var(--sp-5);
-    height: var(--sp-5);
-    border-radius: 50%;
-  }
   [data-slot="datechip"] {
     position: relative;
     overflow: hidden;
@@ -538,7 +515,7 @@
     transition: transform 0.2s;
   }
   [data-slot="dlchip"] [aria-checked="true"] [data-slot="sw-sm"] {
-    background: var(--sw-on);
+    background: var(--goal);
   }
   [data-slot="dlchip"] [aria-checked="true"] [data-slot="sw-sm"]::after {
     transform: translateX(var(--sw-sm-shift));
@@ -633,7 +610,7 @@
     justify-content: flex-end;
     width: 100%;
     height: var(--pjcover-h);
-    border-radius: var(--r);
+    border-radius: var(--r-card);
     overflow: hidden;
     background-size: cover;
     background-position: center;
@@ -890,7 +867,7 @@
   }
   .pjsec .tasks {
     transition: background 0.3s ease;
-    border-radius: var(--r);
+    border-radius: var(--r-card);
   }
   .pjsec.tmpzone {
     animation: pjZoneIn 0.32s var(--ease);
@@ -1113,8 +1090,6 @@
     background: var(--frost-sheet-fill);
     padding: var(--sp-6) var(--sp-7);
     box-shadow: var(--pop-sh), var(--frost-specular-inset);
-    -webkit-backdrop-filter: var(--frost-sheet-blur);
-    backdrop-filter: var(--frost-sheet-blur);
   }
   [data-slot="milestone-card"] b {
     font-size: var(--fs-body);

@@ -116,6 +116,6 @@
   background: var(--frost-track);
 }
 [data-slot="milestone-tick"][aria-pressed="true"] {
-  background: var(--accent);
+  background: var(--goal);
   box-shadow: var(--gauge-glow);
 }

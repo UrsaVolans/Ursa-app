@@ -99,7 +99,7 @@ export function HabitMarkSheet({
               key={label}
               type="button"
               data-slot="chip"
-              className="flex min-h-btn-m flex-none items-center rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
+              className="flex-none"
               onClick={() => {
                 const next = d === null ? 0 : addStep(habitValue(marks, h.id, day), d);
                 void apply(next);

@@ -208,7 +208,7 @@ function DayLogForm({
                 <Icon name="more" size={20} />
               </Round>
             </MenuTrigger>
-            <MenuContent label="More" size="s" align="end">
+            <MenuContent label="More" align="end">
               <MenuItem danger onSelect={onDelete}>
                 <Icon name="trash" size={20} />
                 <span>Delete</span>
@@ -218,7 +218,7 @@ function DayLogForm({
         ) : null}
         <Button
           type="button"
-          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
+          className="min-h-btn-m w-auto px-sp-7"
           disabled={!canSave}
           onClick={onSave}
         >

@@ -63,7 +63,7 @@ export function InboxSheet({
   onOpenTask: (task: BoardTask) => void;
 }) {
   const [sort, setSort] = useState<IbSort>(readSort);
-  // Offset toward Close: btn-l + sp-5 aligns menu right edge with screen edge (prototype #ibSortPop).
+  // Offset toward Close: its width and the gap put the right edge of the menu at the margin
   const [alignToClose, setAlignToClose] = useState(0);
   const day = today();
   const board = useTodayBoard(day);
@@ -119,7 +119,7 @@ export function InboxSheet({
       actions={
         <Menu
           onOpenChange={(menuOpen) => {
-            if (menuOpen) setAlignToClose(tokenSumPx("--btn-l", "--sp-5"));
+            if (menuOpen) setAlignToClose(tokenSumPx("--btn-s", "--sp-5"));
           }}
         >
           <MenuTrigger asChild>
@@ -128,8 +128,8 @@ export function InboxSheet({
             </Round>
           </MenuTrigger>
           {/*
-            size m = 270 px. align=end aligns right edge to sort button;
-            negative offset shifts toward "Закрыть" (Close, prototype right: sp-8) → x 100–370.
+            align=end puts the right edge at the sort button; the negative offset moves it to the
+            right margin of the sheet.
           */}
           <MenuContent label="Sort" alignOffset={-alignToClose}>
             <MenuRadioGroup value={sort} onValueChange={changeSort}>

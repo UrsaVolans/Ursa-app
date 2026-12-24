@@ -79,7 +79,7 @@ test("grouping row: spheres, projects, Now and Later", async () => {
   const cardBg = await tokenColor(page, "--card");
   expect(nowLook.bg).toBe(cardBg);
   expect(nowLook.border).toBe("1px");
-  expect(nowLook.radius).toBe("24px");
+  expect(nowLook.radius).toBe("18px");
   expect(nowLook.blur).toBe("none");
   expect(laterLook.bg).toBe("rgba(0, 0, 0, 0)");
   expect(laterLook.border).toBe("0px");

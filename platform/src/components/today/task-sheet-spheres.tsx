@@ -56,10 +56,6 @@ export function SpheresBlock({
               type="button"
               data-slot="chip"
               aria-pressed={on}
-              className={cn(
-                "flex min-h-btn-m items-center gap-sp-4 rounded-pill border border-transparent bg-gray-soft px-sp-7 text-ui font-semibold",
-                on && "border-chip-on-edge bg-chip-on-bg text-chip-on-ink",
-              )}
               onClick={() => onToggle(id)}
             >
               <i aria-hidden="true" data-slot="sphere-dot" style={{ background: sp.color }} />
@@ -68,22 +64,12 @@ export function SpheresBlock({
           );
         })}
         {!allOpen && visible.length < liveIds.length ? (
-          <button
-            type="button"
-            data-slot="chip"
-            className="min-h-btn-m rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
-            onClick={onShowAll}
-          >
+          <button type="button" data-slot="chip" onClick={onShowAll}>
             more…
           </button>
         ) : null}
         {allOpen && liveIds.some((id) => !shown.has(id)) ? (
-          <button
-            type="button"
-            data-slot="chip"
-            className="min-h-btn-m rounded-pill bg-gray-soft px-sp-7 text-ui font-semibold"
-            onClick={onCollapse}
-          >
+          <button type="button" data-slot="chip" onClick={onCollapse}>
             collapse
           </button>
         ) : null}
@@ -117,15 +103,7 @@ export function ProjectBlock({
       <div data-slot="task-project" className="relative">
         <Menu>
           <MenuTrigger asChild>
-            <button
-              type="button"
-              data-slot="chip"
-              aria-pressed={!!project}
-              className={cn(
-                "flex max-w-full min-h-btn-m items-center gap-sp-4 rounded-pill border border-transparent bg-gray-soft px-sp-7 text-ui font-semibold",
-                project && "border-chip-on-edge bg-chip-on-bg text-chip-on-ink",
-              )}
-            >
+            <button type="button" data-slot="chip" aria-pressed={!!project}>
               <Icon name="navProjects" size={20} />
               <span className="truncate">
                 {project ? project.title.trim() || "Untitled" : "No project"}
@@ -133,7 +111,7 @@ export function ProjectBlock({
               <span aria-hidden="true">⌄</span>
             </button>
           </MenuTrigger>
-          <MenuContent label="Task project" size="s" align="start">
+          <MenuContent label="Task project" align="start">
             <MenuRadioGroup value={projectId ?? ""} onValueChange={onChange}>
               <MenuRadioItem value="">No project</MenuRadioItem>
               {projects.map((p) => {

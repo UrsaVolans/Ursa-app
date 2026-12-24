@@ -15,7 +15,7 @@ type Ask = {
   yes?: string;
   /** Cancel button label; defaults to "Отмена" (Cancel) */
   no?: string;
-  /** Red confirm button for destructive actions */
+  /** Confirm button in the attention color, for an action that cannot be undone */
   danger?: boolean;
   /** Several answers stacked above Cancel, instead of one confirm button; see choose() */
   options?: readonly { value: string; label: string }[];
@@ -81,11 +81,15 @@ export function ConfirmHost() {
       describedBy={textId}
     >
       <Dialog.Title asChild>
-        <h3 data-grab className="mt-0 mb-sp-5 text-h2 font-bold tracking-[-0.015em]">
+        <h3
+          data-grab
+          data-slot="sheet-title"
+          className="mt-0 mb-sp-4 text-sheet leading-[1.25] [overflow-wrap:anywhere]"
+        >
           {ask?.title}
         </h3>
       </Dialog.Title>
-      <Dialog.Description id={textId} className="m-0 leading-[1.5] text-ink2">
+      <Dialog.Description id={textId} className="m-0 text-act leading-[1.4] text-ink2">
         {ask?.text}
       </Dialog.Description>
       {ask?.options ? (
@@ -104,7 +108,7 @@ export function ConfirmHost() {
           <Button variant="ghost" onClick={() => done(null)}>
             {ask?.no ?? "Cancel"}
           </Button>
-          <Button variant={ask?.danger ? "destructive" : "primary"} onClick={() => done("yes")}>
+          <Button variant={ask?.danger ? "danger" : "primary"} onClick={() => done("yes")}>
             {ask?.yes ?? "Yes"}
           </Button>
         </div>

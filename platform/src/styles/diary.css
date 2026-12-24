@@ -13,7 +13,7 @@
 
   [data-slot="diary-card"] {
     border: 1px solid var(--edge);
-    border-radius: var(--r);
+    border-radius: var(--r-card);
     background: var(--card);
     padding: var(--sp-6) var(--sp-7) var(--sp-7);
     box-shadow: var(--sh);

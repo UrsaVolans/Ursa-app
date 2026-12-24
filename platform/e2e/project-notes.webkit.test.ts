@@ -120,7 +120,7 @@ test("open notes tab, create four notes, and assert feed layout", async () => {
   expect(switchBox && addBox).toBeTruthy();
   // 350: Night Glass panel omits left/right borders on mobile viewports (<= 440 px)
   expect(switchBox!.width).toBe(350);
-  expect(switchBox!.height).toBe(50);
+  expect(switchBox!.height).toBe(38);
   expect(Math.abs(addBox!.y - switchBox!.y - switchBox!.height - 16)).toBeLessThan(1);
   const addStyle = await addButton.evaluate((button) => {
     const style = getComputedStyle(button);
@@ -130,7 +130,7 @@ test("open notes tab, create four notes, and assert feed layout", async () => {
       weight: style.fontWeight,
     };
   });
-  expect(addStyle).toEqual({ height: 48, size: "14px", weight: "400" });
+  expect(addStyle).toEqual({ height: 44, size: "14px", weight: "400" });
 }, 60_000);
 
 test("first note card: photo aspect, date, and Obsidian link", async () => {
@@ -154,7 +154,7 @@ test("first note card: photo aspect, date, and Obsidian link", async () => {
   expect(cardBox).toBeTruthy();
   expect(cardBox!.width).toBe(350);
   expect(cardStyle.padding).toBe("16px");
-  expect(cardStyle.radius).toBe("24px");
+  expect(cardStyle.radius).toBe("18px");
   expect(cardStyle.more).toEqual({ width: 40, height: 40 });
   expect(Math.abs(cardStyle.photo.width / cardStyle.photo.height - 1.6)).toBeLessThan(0.01);
   expect(await first.locator('[data-slot="project-note-date"]').textContent()).toBe(
@@ -218,9 +218,8 @@ test("edit note: sheet geometry, replace photo, and updated text", async () => {
       save: box(sheet.querySelector('[data-slot="button"][type="submit"]')),
     };
   });
-  // Refined Night Glass typography scale (18 px h2, 12 px small, 1 px field borders)
-  expect(editorGeometry.sheetHeight).toBeGreaterThan(650);
-  expect(editorGeometry.sheetHeight).toBeLessThan(690);
+  expect(editorGeometry.sheetHeight).toBeGreaterThan(590);
+  expect(editorGeometry.sheetHeight).toBeLessThan(630);
   expect(editorGeometry.date.top).toBeLessThan(editorGeometry.text.top);
   expect(editorGeometry.text.top).toBeLessThan(editorGeometry.links.top);
   expect(editorGeometry.links.top).toBeLessThan(editorGeometry.photo.top);
@@ -278,8 +277,8 @@ test("remove photo from edited note", async () => {
     .getByRole("heading", { name: copy.projects.notes.editSheetTitle, exact: true })
     .waitFor();
   const removePhoto = removeSheet.getByRole("button", { name: copy.projects.notes.removePhoto });
-  await removeSheet.evaluate((sheet) => {
-    sheet.scrollTop = sheet.scrollHeight;
+  await removeSheet.locator('[data-slot="sheet-body"]').evaluate((body) => {
+    body.scrollTop = body.scrollHeight;
   });
   await removePhoto.waitFor({ state: "visible" });
   await removePhoto.click();
@@ -333,12 +332,12 @@ test("note actions menu layout and delete second note", async () => {
   const second = cards().filter({ hasText: NOTE_SECOND });
   await second.getByRole("button", { name: copy.projects.notes.noteActions }).click();
   const menu = page.locator('[data-slot="menu"]');
-  await menu.waitFor();
+  await menu.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
   for (const name of [copy.projects.notes.editMenuItem, copy.forms.delete]) {
     const iconBox = await page.getByRole("menuitem", { name }).locator("svg").boundingBox();
     expect(iconBox).toBeTruthy();
-    expect(iconBox!.width).toBe(20);
-    expect(iconBox!.height).toBe(20);
+    expect(iconBox!.width).toBe(19);
+    expect(iconBox!.height).toBe(19);
   }
   const moreButton = second.getByRole("button", { name: copy.projects.notes.noteActions });
   expect(await moreButton.getAttribute("aria-expanded")).toBe("true");
@@ -351,7 +350,7 @@ test("note actions menu layout and delete second note", async () => {
   const menuBox = await menu.boundingBox();
   const secondBox = await second.boundingBox();
   expect(menuBox && secondBox).toBeTruthy();
-  expect(menuBox!.width).toBe(220);
+  expect(menuBox!.width).toBe(254);
   expect(
     Math.abs(menuBox!.x - (secondBox!.x + secondBox!.width - 5 - menuBox!.width)),
   ).toBeLessThan(1);
