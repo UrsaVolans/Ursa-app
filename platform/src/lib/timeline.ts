@@ -90,7 +90,7 @@ export function buildTimeline(input: {
     });
   };
 
-  for (const t of tasksForDay(input.tasks, input.projects, day, todayDay)) {
+  for (const t of tasksForDay(input.tasks, input.projects, day)) {
     if (cardDone(t) && !kept?.has(t.id)) addDone(t, t.doneAt);
     else open.push(t);
   }

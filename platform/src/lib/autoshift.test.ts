@@ -30,7 +30,7 @@ function task(partial: Partial<AutoshiftTask> & { id: string; date: string }): A
 }
 
 describe("autoshift on stubbed dates (day starts at 04:00)", () => {
-  test("repeating task (#84) does not shift: skipped occurrence dims on its own day", () => {
+  test("repeating task (#84) does not shift: a missed occurrence stays on its own day", () => {
     const patches = planAutoshift(
       [
         task({ id: "pills", date: "2026-12-01", repeat: { unit: "day", every: 1 } }),

@@ -4,9 +4,9 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { type Browser, type Locator, type Page, webkit } from "playwright";
+import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { openNew, sheetSettled, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.E2E_SHOTS ?? "";
@@ -33,12 +33,6 @@ const viewBtn = (name: string) =>
     .getByRole("button", { name, exact: true });
 
 /** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
-async function sheetSettled(ed: Locator) {
-  await ed.evaluate((el) =>
-    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
-  );
-}
-
 beforeAll(async () => {
   browser = await webkit.launch();
   page = await browser.newPage({
@@ -58,27 +52,16 @@ afterAll(async () => {
 });
 
 test("tap habit title on Today opens its page", async () => {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
-  await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
+  const ed = await openNew(page, "habit");
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(TITLE);
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: TITLE });
+  const card = page.locator('[data-slot="twrap"][data-habit]').filter({ hasText: TITLE });
   await card.waitFor();
-  // Tapping the value still logs a mark rather than opening the page
-  await card.locator('[data-slot="hval"]').click();
-  await page.waitForFunction(
-    (t) =>
-      [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes(t))
-        ?.classList.contains("is-done") === true,
-    TITLE,
-  );
+  // The square marks the day and does not open the page
+  await card.locator('[data-slot="habit-box"]').click();
+  await card.and(page.locator(".met")).waitFor();
   expect(page.url()).toBe(BASE + "/");
 
   await card.locator('[data-slot="tbody"]').click();
@@ -195,7 +178,7 @@ test("Back returns to Today", async () => {
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
   expect(
-    await page.locator('[data-slot="card"].habit-card').filter({ hasText: TITLE }).count(),
+    await page.locator('[data-slot="twrap"][data-habit]').filter({ hasText: TITLE }).count(),
   ).toBe(1);
 }, 30_000);
 
@@ -289,7 +272,7 @@ test("habit card on project screen opens habit page", async () => {
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  const card = sec.locator('[data-slot="card"].habit-card').filter({ hasText: PROJECT_HABIT });
+  const card = sec.locator('[data-slot="twrap"][data-habit]').filter({ hasText: PROJECT_HABIT });
   await card.waitFor();
   await card.locator('[data-slot="tbody"]').click();
   await page.waitForURL(/\/habits\/[^/]+$/);
@@ -302,7 +285,7 @@ test("habit card on project screen opens habit page", async () => {
 
 test("delete from … on habit page returns back and removes card", async () => {
   const sec = page.locator('[data-slot="pjsec"][data-sec="habits"]');
-  const card = sec.locator('[data-slot="card"].habit-card').filter({ hasText: PROJECT_HABIT });
+  const card = sec.locator('[data-slot="twrap"][data-habit]').filter({ hasText: PROJECT_HABIT });
   await card.locator('[data-slot="tbody"]').click();
   await habitPage().waitFor();
   await habitPage().getByRole("button", { name: copy.habits.page.settingsButton }).click();

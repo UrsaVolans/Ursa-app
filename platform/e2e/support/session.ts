@@ -3,6 +3,7 @@ import {
   type Browser,
   type BrowserContext,
   type BrowserContextOptions,
+  type Locator,
   type Page,
   webkit,
 } from "playwright";
@@ -138,6 +139,33 @@ export async function openSettings(page: Page): Promise<void> {
     await page.getByRole("button", { name: copy.settings.openButton }).click();
     await sheet.waitFor({ timeout: 1000 }).catch(() => {});
   }
+}
+
+/** A sheet slides in for 0.32 s; taps and measurements wait until it stands in its place (#281). */
+export async function sheetSettled(inner: Locator): Promise<void> {
+  await inner.evaluate((el) =>
+    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
+  );
+}
+
+/**
+ * Opens the sheet of a new task, habit or note for the day shown on Today and returns its form.
+ * The list itself has only "+ Note"; the switch in that sheet leads to a task and a habit.
+ */
+export async function openNew(page: Page, kind: "task" | "habit" | "note"): Promise<Locator> {
+  await page.getByRole("button", { name: copy.dayLogs.newButton, exact: true }).click();
+  const note = page.locator('[data-slot="daylog-ed"]');
+  await note.waitFor();
+  await sheetSettled(note);
+  if (kind === "note") return note;
+  await page
+    .getByRole("group", { name: copy.taskSheet.createKindGroup })
+    .getByRole("button", { name: copy.taskSheet.kinds[kind], exact: true })
+    .click();
+  const form = page.locator(`[data-slot="${kind}-ed"]`);
+  await form.waitFor();
+  await sheetSettled(form);
+  return form;
 }
 
 /** From another day the "Today" tab of the bottom bar returns to today. */

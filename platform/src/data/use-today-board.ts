@@ -76,6 +76,7 @@ export type TodayBoardView = {
   spheres: BoardSphere[];
   timeEntries: TimeEntry[];
   minutesByTask: Map<string, number>;
+  /** The rows themselves; the minutes of another day come a moment later */
   loading: boolean;
   error: unknown;
 };
@@ -201,8 +202,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
       marksQ.isLoading ||
       projectsQ.isLoading ||
       spheresQ.isLoading ||
-      linksQ.isLoading ||
-      timeQ.isLoading;
+      linksQ.isLoading;
     const error =
       tasksQ.error ||
       habitsQ.error ||
@@ -245,7 +245,6 @@ export function useTodayBoard(day: Day): TodayBoardView {
     linksQ.isLoading,
     linksQ.error,
     timeQ.data,
-    timeQ.isLoading,
     timeQ.error,
   ]);
 }

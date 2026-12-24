@@ -43,7 +43,7 @@ test("▶ on task starts timer: compact row badge + floating pill across screens
   expect(await badge.getAttribute("data-state")).toBe("running");
   expect(await badge.evaluate((el) => el.tagName)).toBe("BUTTON");
   expect(await badge.getAttribute("aria-label")).toStartWith("Pause timer");
-  expect(await badge.locator('[data-slot="row-timer-icon"] svg').count()).toBe(1);
+  expect(await badge.locator("svg").count()).toBe(1);
   expect(await badge.locator('[data-slot="row-timer-clock"]').count()).toBe(1);
   await badge.click();
   await page.waitForFunction(
@@ -214,12 +214,6 @@ test("time-based habit: reaching goal saves mark and shows toast", async () => {
   await page.reload();
   await page.getByText(copy.timer.goalReachedToast(copy.seed.habits.walk)).waitFor();
   await pill().waitFor({ state: "detached" });
-  await page.waitForFunction(
-    (title) =>
-      [...document.querySelectorAll('[data-slot="twrap"]')].some(
-        (w) => w.textContent?.includes(title) && w.classList.contains("done"),
-      ),
-    copy.seed.habits.walk,
-  );
+  await walk.and(page.locator(".met")).waitFor();
   expect(errors).toEqual([]);
 }, 40_000);

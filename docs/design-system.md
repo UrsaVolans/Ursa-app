@@ -62,7 +62,7 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 
 Exception: the digit inside the deadline ring has its own size so it fits cleanly inside the ring.
 
-Weights: `font-light` 300 (day title, day-total number) · `font-normal` 400 · `font-medium` 500 (row titles) · `font-semibold` 600 · `font-bold` 700 (screen and part-of-day titles, with `--tracking-title` `-0.015em` to keep headings crisp).
+Weights: `font-light` 300 (day title, day-total number) · `font-normal` 400 · `font-medium` 500 (chosen items, values) · `font-semibold` 600 · `font-bold` 700 (screen and part-of-day titles, with `--tracking-title` `-0.015em` to keep headings crisp).
 
 - **Default / Frosted Light:** Manrope (`--font`, bundled locally via `@fontsource-variable/manrope` with no external font requests) for body, display, and numerals.
 - **Celestial Atlas:** keeps the same size scale and `>= 16 px` input floor while overriding `--font-display` (serif display titles, Georgia) and `--font-num` (lining numerals, Baskerville) in `tokens.css`.
@@ -95,11 +95,11 @@ Values outside the scale round to the nearest token (3 → 4, 5 → 6, 7 → 8, 
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
 | `size-btn-l` | `--btn-l` | 44 | the common touch size: `···`, icon of a project; height of buttons and fields |
-| `size-btn-m` | `--btn-m` | 40 | part-of-day controls, color swatches, stepper, `Save` of a form |
+| `size-btn-m` | `--btn-m` | 40 | color swatches, stepper, `Save` of a form |
 | `size-btn-s` | `--btn-s` | 32 | close button of a sheet; the touch area around it is 44 |
 | `size-btn-xl` | `--btn-xl` | 60 | picture picker |
 
-Specialized circles: dashed "Add" circle is 19 px (`size-add-dot`); checkbox circle `.chk` is 22 px.
+Specialized circles: dashed "Add" circle is 19 px (`size-add-dot`); the checkbox of a task is 19 px (`--task-ring`).
 
 ## Shadow
 
@@ -138,7 +138,10 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
 | — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
 | — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip, marks of the calendar |
-| — | `--task-ring`, `--meta-dot` | ring 22 px; sphere dot 8 px | task row geometry |
+| — | `--trow-*`, `--row-mark`, `--row-end`, `--task-ring*`, `--meta-dot` | row at least 58, title 32 from the edge, right column 20; checkbox 19, dot 7 px | row of a task or a habit on Today, in the Inbox and in a project (`src/styles/rows.css`) |
+| — | `--habit-box*`, `--step-h`, `--dot-*` | square 21, stepper 38, dot 7 px | habit in the list of a day: square, stepper, week of dots |
+| — | `--part-gap`, `--now-max` | 18, 160 px | parts of the day; the "Now" card scrolls inside when taller |
+| — | `--tl-*` | see `tokens.css` | thread, nodes, rows and the `Now` pill of Timeline (`src/styles/timeline.css`) |
 | — | `--sw-*` | 46 × 26, knob 20, inset 3, shift 20 px | switch |
 | — | `--hm-w`, `--sphere-chip-dot` | 52 px; 10 px | hour/minute fields, sphere chip dot |
 | — | `--pjcover-h`, `--pcover-h` | 180 px / 120 px | project screen cover / settings cover |
@@ -181,7 +184,7 @@ Exact values are defined once in `platform/src/styles/tokens.css` (and checked b
 
 Rows, cards and tiles of every screen are drawn in [design-reference.md](design-reference.md). In code:
 
-- **Tasks, notes, habits, spheres:** borderless rows on the panel separated by hairline dividers, never a framed card per row.
+- **Tasks, habits, notes, spheres:** borderless rows on the panel, never a framed card per row. Rows of tasks and habits have no dividers between them; notes and spheres do.
 - **Icons of spheres:** a soft circle of light in Frosted Light, an engraved seal in Celestial Atlas (`--sph-icon-*`). Colors of spheres are deep: a glyph on the glass or on a seal takes a lighter tint, `color-mix(in srgb, <color> 55%, var(--ink))`.
 - **Menu tiles:** lie directly over the sky, without an outer panel.
 
@@ -191,7 +194,7 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 
 | Component | File | Usage |
 | --- | --- | --- |
-| `Card` | `card.tsx` | `<Card>`; a task, sphere or project via `<Card kind="task">` |
+| `Card` | `card.tsx` | `<Card>`; a sphere, project or habit of a list via `<Card kind="task">`; tasks and habits of a day are rows (`components/today/task-row.tsx`, `habit-day-row.tsx`) |
 | `Button` | `button.tsx` | `variant`: `primary`, `ghost` (secondary), `danger`; `disabled` is shown at 34 % |
 | `Round` | `button.tsx` | round icon button (`size="m"`, `"sm"`, `"s"`; pressed via `aria-pressed` / `aria-expanded`) |
 | `Pill` | `button.tsx` | pill action with text |

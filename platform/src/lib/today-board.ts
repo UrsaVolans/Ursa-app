@@ -5,7 +5,7 @@ import { type Day, timeOf, today as todayDay } from "./dates";
 import { fmtMin } from "./format";
 import { type GroupMode, ORDER_KEY, type OrderField } from "./group-mode";
 import type { HabitDir, HabitKind, HabitRecord } from "./habits";
-import { currentOccurrence, type RepeatRule, repeatShownOn, repeatStateOn } from "./repeat";
+import { currentOccurrence, type RepeatRule, repeatDoneOn, repeatShownOn } from "./repeat";
 
 export const PART_KEYS = ["morning", "day", "evening", "any"] as const;
 export type PartKey = (typeof PART_KEYS)[number];
@@ -148,18 +148,16 @@ export function tasksForDay<T extends BoardTask>(
   tasks: readonly T[],
   projects: ReadonlyMap<string, BoardProject>,
   day: Day,
-  now: Day = todayDay(),
 ): T[] {
   const out: T[] = [];
   for (const t of tasks) {
     if (t.deletedAt || t.status === "cancelled" || isInactiveTask(t, projects)) continue;
     if (t.repeat) {
       if (!repeatShownOn(t, day)) continue;
-      const state = repeatStateOn(t, day, now);
       out.push({
         ...t,
         date: day,
-        status: state === "done" ? "done" : "open",
+        status: repeatDoneOn(t, day) ? "done" : "open",
         repeatDay: day,
         repeatStart: t.date!,
       });

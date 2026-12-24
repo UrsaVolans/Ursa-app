@@ -77,7 +77,7 @@ describe("day task list", () => {
       repeatDone: ["2026-12-07"],
       repeatSkip: ["2026-12-09"],
     });
-    const on = (d: string) => tasksForDay([daily], projectMap, d, day);
+    const on = (d: string) => tasksForDay([daily], projectMap, d);
     // Past occurrence is done or still open; today is open.
     expect(on("2026-12-07")[0]).toMatchObject({ date: "2026-12-07", status: "done" });
     expect(on("2026-12-06")[0]).toMatchObject({ date: "2026-12-06", status: "open" });
@@ -86,7 +86,7 @@ describe("day task list", () => {
     expect(on("2026-12-09")).toEqual([]);
     expect(on("2026-11-30")).toEqual([]);
     // Series overall status is ignored: occurrences follow repeatDone marks.
-    expect(tasksForDay([{ ...daily, status: "done" }], projectMap, day, day)).toHaveLength(1);
+    expect(tasksForDay([{ ...daily, status: "done" }], projectMap, day)).toHaveLength(1);
   });
 
   test("repeating occurrence minutes go to the day's sphere total (time_entries by task and day)", () => {

@@ -40,7 +40,7 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
 
   const look = await panel.evaluate((el) => {
     const s = getComputedStyle(el);
-    const card = el.querySelector('[data-slot="twrap"] [data-slot="card"]');
+    const row = el.querySelector('[data-slot="twrap"]');
     const title = el.querySelector('[data-slot="twrap"] [data-slot="tt"]');
     const sky = getComputedStyle(document.querySelector('[data-slot="app"]')!, "::before");
     const h1 = document.querySelector('[data-slot="sky"] h1');
@@ -52,7 +52,7 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
       radius: s.borderTopLeftRadius,
       borderLeft: s.borderLeftWidth,
       borderRight: s.borderRightWidth,
-      cardBg: card ? getComputedStyle(card).backgroundColor : null,
+      rowBg: row ? getComputedStyle(row).backgroundColor : null,
       rowSize: title ? getComputedStyle(title).fontSize : null,
       rowWeight: title ? getComputedStyle(title).fontWeight : null,
       h1Size: h1 ? getComputedStyle(h1).fontSize : null,
@@ -70,9 +70,9 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
   expect(look.radius).toBe("26px");
   expect(look.borderLeft).toBe("0px");
   expect(look.borderRight).toBe("0px");
-  expect(look.cardBg).toBe("rgba(0, 0, 0, 0)");
-  expect(look.rowSize).toBe("14px");
-  expect(look.rowWeight).toBe("500");
+  expect(look.rowBg).toBe("rgba(0, 0, 0, 0)");
+  expect(look.rowSize).toBe("16px");
+  expect(look.rowWeight).toBe("400");
   expect(look.h1Size).toBe("38px");
   expect(look.h1Weight).toBe("300");
   expect(look.sky).toContain("linear-gradient");

@@ -6,7 +6,7 @@ import { type Browser, type Locator, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { dayLabelShort, fmtMin } from "../src/lib/format";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { openNew, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const PROJECT = "/projects/seed-project-garden";
@@ -102,8 +102,7 @@ async function tick(wrap: Locator) {
 
 /** New task on Today: in the garden project or without project and spheres (so it appears in Inbox). */
 async function newTask(title: string, date: string, inGarden: boolean) {
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().tap();
-  await page.locator('[data-slot="task-ed"]').waitFor();
+  await openNew(page, "task");
   await page.getByPlaceholder(copy.taskSheet.titlePlaceholder).fill(title);
   await page.locator('[data-slot="date-input"]').fill(date);
   if (inGarden) {

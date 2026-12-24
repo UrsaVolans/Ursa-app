@@ -34,7 +34,7 @@ export const copy = {
     morning: "Morning",
     day: "Day",
     evening: "Evening",
-    any: "Anytime",
+    any: "Any time",
   },
   dates: {
     months: [
@@ -68,13 +68,19 @@ export const copy = {
       now: "Now and Later",
       timeline: "Timeline",
     },
-    addToGroup: (group: string) => `Add to “${group}”`,
-    carriedCount: (n: number) => `carried over ${n}×`,
+    filters: { all: "All", tasks: "Tasks", habits: "Habits", notes: "Notes" },
     noSphere: "No sphere",
     noProject: "No project",
     nowHeading: "Now",
     laterHeading: "Later",
-    nowEmptyTasksHint: "Drag 1–3 tasks here from “Later”",
+    nowEmptyHint: "Drag here from Later",
+    toNow: "Move to Now",
+    outOfNow: "Take out of Now",
+    addNow: "+ Now",
+    inNow: "In Now",
+    emptyDay: "Nothing planned for this day.",
+    emptyDayHint: "Add a task with +, or pull one from Inbox.",
+    nowPill: /^[↑↓] Now · \d{2}:\d{2}$/,
   },
   calendar: {
     dialogLabel: "Calendar",
@@ -197,10 +203,12 @@ export const copy = {
       everyDayCapitalized: "Every day",
       weekdays: "weekdays",
     },
-    card: {
-      donePattern: /^done$/,
-      notDonePattern: /^not done$/,
-      progress: (value: string, goal: string) => `${value} of ${goal}`,
+    row: {
+      markDone: "Mark done",
+      clearMark: "Clear mark",
+      less: "One less",
+      more: "One more",
+      minutes: (value: number, goal: number) => `${value} / ${goal} min`,
     },
     mark: {
       setTotal: "Set total",
@@ -393,7 +401,8 @@ export const copy = {
   },
   dayLogs: {
     sectionTitle: "Day notes",
-    newNoteButton: "New note",
+    newButton: "Add note",
+    noneToday: "No notes for today yet.",
     textInputLabel: "Note text",
     uploadPhoto: "Upload photo of the day",
     removePhoto: "Remove photo of the day",
@@ -429,12 +438,11 @@ export const copy = {
   },
   variants: {
     taskNotes: {
-      group: "Notes on tasks",
-      tab: "As now",
-      show: "A · inline",
-      icon: "B · caption",
-      showNote: "Show note",
-      hideNote: "Hide note",
+      group: "Task notes",
+      icon: "Note button",
+      show: "Two lines",
+      showNote: "Note",
+      hideNote: "Hide",
     },
   },
   feedback: {

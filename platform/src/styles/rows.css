@@ -228,7 +228,7 @@
     flex: none;
     padding: var(--sp-1) var(--sp-4);
     border-radius: var(--r-xs);
-    background: var(--gray-soft);
+    background: var(--chip);
     font-size: var(--fs-tiny);
     color: var(--ink3);
   }

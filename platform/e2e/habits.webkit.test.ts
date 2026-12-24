@@ -1,9 +1,9 @@
-// P5.12 / #200 / #461: habits — rebalanced sheet, cards on Today, marks, block on project screen.
+// P5.12 / #200 / #461: habits — rebalanced sheet, rows on Today, marks, block on project screen.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Locator, type Page, webkit } from "playwright";
-import { fmtMin } from "../src/lib/format";
+import { today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { openNew, sheetSettled, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
 const WATER_HABIT = "Dummy water e2e";
@@ -33,15 +33,6 @@ afterAll(async () => {
   await browser?.close();
 });
 
-// Sheet slides in over 0.32 s (sheet-in), while waitFor only waits for visibility. WebKit recomputes
-// sheet translation between measurements even within a single evaluate, so distances between two
-// elements measured mid-flight drift by several px (#281). Measure after the sheet settles.
-async function sheetSettled(ed: Locator) {
-  await ed.evaluate((el) =>
-    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
-  );
-}
-
 const habitSheet = () =>
   page.locator('[data-slot="sheet"]', { has: page.locator('[data-slot="habit-ed"]') });
 const kindBtn = (ed: Locator, name: string) =>
@@ -49,95 +40,63 @@ const kindBtn = (ed: Locator, name: string) =>
     .getByRole("group", { name: copy.habits.sheet.kindGroup })
     .getByRole("button", { name, exact: true });
 
-test("create habit from + and see card", async () => {
-  const morning = page.locator('[data-slot="part"][data-g="morning"]');
-  await morning.locator('[data-slot="part-new"]').first().click();
-  await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
+const habitRow = (title: string) =>
+  page.locator('[data-slot="twrap"][data-habit]').filter({ hasText: title });
+
+test("create a habit and see its row with the week of dots", async () => {
+  const ed = await openNew(page, "habit");
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(WATER_HABIT);
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
-  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
-  await card.waitFor();
-  expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(
-    copy.habits.card.notDonePattern,
+  const row = habitRow(WATER_HABIT);
+  await row.waitFor();
+  expect(await row.getAttribute("data-habit")).toBe("yesno");
+  const dots = row.locator('[data-slot="week-dots"] i');
+  expect(await dots.count()).toBe(7);
+  expect(await row.locator('[data-slot="week-dots"] i[data-today]').getAttribute("data-day")).toBe(
+    today(),
   );
-  expect(await card.locator('[data-slot="hweek"] [data-slot="hday"]').count()).toBe(7);
 }, 60_000);
 
-/** "+" on a part of the day opens the task sheet: switch it to Habit. */
-async function openNewHabit() {
-  await page.locator('[data-slot="part"] [data-slot="part-new"]').first().click();
-  await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
-}
-
-test("yes/no mark", async () => {
-  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: WATER_HABIT });
-  await card.locator('[data-slot="hval"]').click();
-  await page.waitForFunction(
-    (name) =>
-      [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes(name))
-        ?.classList.contains("is-done") === true,
-    WATER_HABIT,
-  );
-  expect(await card.locator('[data-slot="hcount"]').textContent()).toMatch(
-    copy.habits.card.donePattern,
-  );
+test("yes/no: the square marks the day and clears it", async () => {
+  const row = habitRow(WATER_HABIT);
+  const dot = row.locator('[data-slot="week-dots"] i[data-today]');
+  await row.getByRole("button", { name: copy.habits.row.markDone }).click();
+  await row.and(page.locator(".met")).waitFor();
+  expect(await dot.getAttribute("data-dot")).toBe("done");
+  await row.getByRole("button", { name: copy.habits.row.clearMark }).click();
+  await row.and(page.locator(":not(.met)")).waitFor();
+  expect(await dot.getAttribute("data-dot")).not.toBe("done");
 }, 45_000);
 
-test("time-based habit: tap +15 and manual input", async () => {
-  await openNewHabit();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
+test("time: the value opens the exact amount; the timer leaves when the goal is reached", async () => {
+  const ed = await openNew(page, "habit");
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(ZEN_HABIT);
   await kindBtn(ed, copy.habits.kinds.time).click();
   await ed.locator('[data-slot="hbnum"]').first().fill("30");
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: ZEN_HABIT });
-  await card.waitFor();
-  await card.locator('[data-slot="hval"]').click();
-  await page.waitForFunction(
-    ({ name, expected }) =>
-      [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes(name))
-        ?.querySelector('[data-slot="hcount"]')
-        ?.textContent?.replace(/\s+/g, " ")
-        .includes(expected) === true,
-    { name: ZEN_HABIT, expected: copy.habits.card.progress(fmtMin(15), fmtMin(30)) },
-  );
+  const row = habitRow(ZEN_HABIT);
+  await row.waitFor();
+  const value = row.locator('[data-slot="habit-value"]');
+  expect(await value.textContent()).toBe(copy.habits.row.minutes(0, 30));
+  expect(await row.locator('[data-slot="row-timer"]').count()).toBe(1);
 
-  const val = card.locator('[data-slot="hval"]');
-  await val.dispatchEvent("pointerdown", { button: 0, isPrimary: true, pointerType: "touch" });
-  await page.waitForTimeout(900);
-  await val.dispatchEvent("pointerup", { button: 0, isPrimary: true, pointerType: "touch" });
+  await value.click();
   const mark = page.locator('[data-slot="habit-mark"]');
   await mark.waitFor();
   await mark.locator('[data-slot="hbnum"]').fill("45");
   await mark.getByRole("button", { name: copy.habits.mark.setTotal, exact: true }).click();
-  await page.waitForFunction(
-    (expected) =>
-      [...document.querySelectorAll('[data-slot="hcount"]')].some((el) =>
-        (el.textContent || "").replace(/\s+/g, " ").includes(expected),
-      ),
-    copy.habits.card.progress(fmtMin(45), fmtMin(30)),
-  );
+  await row.and(page.locator(".met")).waitFor();
+  expect(await value.textContent()).toBe(copy.habits.row.minutes(45, 30));
+  expect(await row.locator('[data-slot="row-timer"]').count()).toBe(0);
   await page.keyboard.press("Escape");
   await mark.waitFor({ state: "detached" });
 }, 60_000);
 
 test("Count toward balance (#151): defaults by type, disabled stays disabled after reload", async () => {
-  await openNewHabit();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
+  const ed = await openNew(page, "habit");
   const sw = ed.getByRole("switch", { name: copy.habits.sheet.includeInBalancePattern });
   const dirBtn = (name: string) =>
     ed
@@ -157,7 +116,7 @@ test("Count toward balance (#151): defaults by type, disabled stays disabled aft
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
-  const card = page.locator('[data-slot="card"].habit-card').filter({
+  const card = page.locator('[data-slot="twrap"][data-habit]').filter({
     has: page.locator('[data-slot="tt"]').getByText(BALANCE_NAME, { exact: true }),
   });
   await card.locator('[data-slot="tbody"]').click();
@@ -191,12 +150,7 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
   await nav.getByRole("link", { name: copy.nav.today }).click();
   await page.waitForURL(BASE + "/");
   await page.locator('[data-slot="parts"]').waitFor();
-  await page.locator('[data-slot="part"][data-g="morning"] [data-slot="part-new"]').first().click();
-  await page.locator('[data-slot="task-ed"]').waitFor();
-  await page.getByRole("button", { name: copy.taskSheet.kinds.habit, exact: true }).click();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
+  const ed = await openNew(page, "habit");
 
   // Header Done action is present at the top; no bottom Save/Delete button bar.
   expect(
@@ -271,79 +225,38 @@ test("rebalanced habit sheet (#461): layout, inputs >= 16px, and no page errors"
   expect(errors).toEqual([]);
 }, 45_000);
 
-test("count habit stepper, segments, and week mark (#443)", async () => {
-  await openNewHabit();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
+test("count: − and + by one, the dot of today follows, the goal takes the habit color", async () => {
+  const ed = await openNew(page, "habit");
   await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(STEPS_HABIT);
   await kindBtn(ed, copy.habits.kinds.count).click();
   await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
   await ed.waitFor({ state: "detached", timeout: 15_000 });
 
-  const card = page.locator('[data-slot="card"].habit-card').filter({ hasText: STEPS_HABIT });
-  await card.waitFor();
-  const count = card.locator('[data-slot="hcount"]');
-  expect(await count.textContent()).toMatch(copy.habits.card.progress("0", "3"));
-  const type = await count.evaluate((el) => {
-    const style = getComputedStyle(el);
-    return { weight: style.fontWeight, nums: style.fontVariantNumeric };
-  });
-  expect(type.weight).toBe("600");
-  expect(type.nums).toContain("tabular-nums");
-  // One bar only: the weekly bar; today's day shows the daily progress (#515)
-  expect(await card.locator('[data-slot="hsegs"]').count()).toBe(0);
-  const todayFill = () =>
-    card.locator('[data-slot="hday"].is-today i').evaluate((el) => (el as HTMLElement).style.width);
-  expect(await todayFill()).toBe("0%");
-  expect(await card.locator('[data-slot="hday"].is-sel').count()).toBe(1);
-  expect(await card.locator('[data-slot="hday"].is-today').count()).toBe(1);
-  const minus = card.locator('[data-slot="hstep"] [data-slot="hminus"]');
-  const plus = card.locator('[data-slot="hplus"]');
-  expect(await minus.isDisabled()).toBe(true);
+  const row = habitRow(STEPS_HABIT);
+  await row.waitFor();
+  const value = row.locator('[data-slot="habit-value"]');
+  const dot = row.locator('[data-slot="week-dots"] i[data-today]');
+  const less = row.getByRole("button", { name: copy.habits.row.less });
+  const more = row.getByRole("button", { name: copy.habits.row.more });
+  const color = () => value.evaluate((el) => getComputedStyle(el).color);
+  const shows = (text: string) => value.filter({ hasText: text }).waitFor();
+  expect(await value.textContent()).toBe("0/3");
+  expect(await less.isDisabled()).toBe(true);
+  const idle = await color();
 
-  await plus.click();
-  await page.waitForFunction(
-    ({ name, expected }) =>
-      [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes(name))
-        ?.querySelector('[data-slot="hcount"]')
-        ?.textContent?.replace(/\s+/g, " ")
-        .includes(expected) === true,
-    { name: STEPS_HABIT, expected: copy.habits.card.progress("1", "3") },
-  );
-  expect(parseFloat(await todayFill())).toBeCloseTo(33.3, 0);
-  expect(await minus.isDisabled()).toBe(false);
-  const progressColor = await count.evaluate((el) => getComputedStyle(el).color);
+  await more.click();
+  await shows("1/3");
+  expect(await dot.getAttribute("data-dot")).toBe("part");
+  expect(await less.isDisabled()).toBe(false);
 
-  await plus.click();
-  await plus.click();
-  await page.waitForFunction(
-    (name) =>
-      [...document.querySelectorAll('[data-slot="card"].habit-card')]
-        .find((el) => el.textContent?.includes(name))
-        ?.classList.contains("is-done") === true,
-    STEPS_HABIT,
-  );
-  expect(await count.textContent()).toMatch(copy.habits.card.progress("3", "3"));
-  const doneColor = await count.evaluate((el) => getComputedStyle(el).color);
-  expect(doneColor).not.toBe(progressColor);
+  await more.click();
+  await more.click();
+  await row.and(page.locator(".met")).waitFor();
+  expect(await value.textContent()).toBe("3/3");
+  expect(await dot.getAttribute("data-dot")).toBe("done");
+  expect(await color()).not.toBe(idle);
 
-  await minus.click();
-  await page.waitForFunction(
-    ({ name, expected }) => {
-      const row = [...document.querySelectorAll('[data-slot="card"].habit-card')].find((el) =>
-        el.textContent?.includes(name),
-      );
-      return (
-        row?.classList.contains("is-done") === false &&
-        row
-          ?.querySelector('[data-slot="hcount"]')
-          ?.textContent?.replace(/\s+/g, " ")
-          .includes(expected) === true
-      );
-    },
-    { name: STEPS_HABIT, expected: copy.habits.card.progress("2", "3") },
-  );
-  expect(parseFloat(await todayFill())).toBeCloseTo(66.7, 0);
+  await less.click();
+  await shows("2/3");
+  expect(await dot.getAttribute("data-dot")).toBe("part");
 }, 60_000);

@@ -166,10 +166,7 @@ test("header stays fixed: list scrolls inside panel, not page", async () => {
 }, 30_000);
 
 test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet", async () => {
-  const card = (await page
-    .locator('[data-slot="twrap"] [data-slot="card"]')
-    .first()
-    .boundingBox())!;
+  const card = (await page.locator('[data-slot="twrap"]').first().boundingBox())!;
   const x = card.x + card.width / 2;
 
   // List at top: drag down opens
@@ -177,7 +174,7 @@ test("touch: list at top drags sheet, middle of list scrolls, filter drags sheet
   await waitOpen();
   // Open summary: drag up on list closes (cards moved below bottom bar,
   // drag by part heading — it is also inside the list), with margin past the initial pullClaim step (-45 px)
-  const head = (await page.locator('[data-slot="parthead"] h2').first().boundingBox())!;
+  const head = (await page.locator('[data-slot="part-name"]').first().boundingBox())!;
   await swipe(head.x + head.width / 2, head.y + head.height / 2, -450);
   await waitClosed();
 
@@ -224,7 +221,7 @@ test("open summary state persists across visits", async () => {
 }, 30_000);
 
 test("dragging a task auto-scrolls the list near edges", async () => {
-  const card = page.locator('[data-slot="twrap"] [data-slot="card"]').first();
+  const card = page.locator('[data-slot="twrap"]').first();
   // Compare order by id: project and minutes on the card load after the title
   const firstId = () => page.locator('[data-slot="twrap"]').first().getAttribute("data-id");
   const before = await firstId();
