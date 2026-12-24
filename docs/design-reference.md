@@ -103,7 +103,7 @@ The panel (the sheet with the list) starts at a **different height on each scree
 
 ## Other screens and sheets
 
-The main screens, the project screen, the common controls, the task sheet, Inbox, Quick add, the floating timer and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
+The main screens, the project screen, the common controls, the task sheet, Inbox, Quick add, the floating timer, the calendar, notes, the photo of the day and the habit page are under [Complete screens](#complete-screens). The rest is here: one approved layout per screen, drawn before the themes with side margins of 16–18. The tables give what each screen contains and the drawn sizes; they are a summary until the screen is measured.
 
 **How each theme dresses these screens.** Positions and sizes are the same in both themes. The parts below differ, and they take the place of the radii and typefaces in the tables that follow.
 
@@ -119,17 +119,6 @@ The main screens, the project screen, the common controls, the task sheet, Inbox
 | Large numbers | Manrope, lining figures | Baskerville, lining figures |
 | Divider between rows | 1 px, fades at both ends | 1 px, full width |
 | List edge while scrolling | the text itself fades (mask), no dark strip | painted fade in the paper color |
-
-**Calendar, day notes, photo of the day**
-
-| Element | Geometry |
-| --- | --- |
-| Calendar header | 48 tall; weekday row 34 tall, text 12 |
-| Month | heading 19, 29 above the first week; week pitch 52; gap 22 between months |
-| Day | circle 36, number 15; plan dot 4, 3 below the circle |
-| Notes list | day heading 19 with the date 14 beside it; time column 48 wide, text 14, gap 10; note 16/23, padding 14 vertical, 1 px rule |
-| Note editor | header 57; text field at least 119 tall, 16/23, padding 12 × 13, r 14 |
-| Photo sheet | photo 354 × 144, r 12; two buttons 40 tall, gap 8; 12 between blocks |
 
 **Habits**
 
@@ -413,6 +402,17 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | `Now` | the card of the theme, 8 wider than the list on each side, padding 12 / 12 / 6, 18 below; scrolls inside when taller than 160; grip of six dots 16 × 18 at the right |
 | `Later` | titles at 69 % |
 
+**Day notes.** The last block of the list in every grouping except Timeline, where notes stand in the stream.
+
+| Element | Geometry |
+| --- | --- |
+| Heading | `DAY NOTES` as a heading of a part, 22 above; `+ Note` 14 at the right edge, accent color, touch area 44 tall |
+| Note | time 13 in a column 46 wide, gap 10; text 15/22 at x 76; 11 above and below, 1 px rule between notes |
+| No notes | `No notes for today yet.` 14/20 in caption color; another day `No notes for this day.` (proposed) |
+
+- Newest first, each note in full with its line breaks. The block is always there, also on an empty day (proposed).
+- Filter `Notes` leaves only this block; `Tasks` and `Habits` hide it.
+
 **States of a row** (from the layout; colors of a done row from the theme)
 
 | State | Look |
@@ -488,10 +488,10 @@ The summary has no frame, no card and no blur of its own. Light, grain, glass, p
 | Action | Result |
 | --- | --- |
 | Handle: pull or tap | the summary opens and closes |
-| Date | the month calendar |
+| Date | the month [calendar](#calendar) |
 | Inbox icon | the Inbox sheet |
 | Day of the strip | that day; a swipe moves by a whole week |
-| Photo or `+ Photo` | the sheet of the photo of the day; the photo is managed only here |
+| Photo or `+ Photo` | the sheet of the [photo of the day](#photo-of-the-day); the photo is managed only here |
 | Mood and energy | the sheet of the day state |
 | Grouping icon | switches at once, the list keeps its place in each grouping |
 | Checkbox | done, the row stays where it is |
@@ -499,6 +499,7 @@ The summary has no frame, no card and no blur of its own. Light, grain, glass, p
 | `Note` / `Hide` | unfolds the note in the row |
 | Timer button | starts the timer; on a running one, pauses it |
 | `−`, `+` | one unit; the value opens the exact amount |
+| `+ Note`; a day note | the [note editor](#note-editor) with a new note for the shown day; the same with this note |
 | `+ Now` / `In Now`, grip | adds to `Now` or takes out of it; the grip also drags |
 | Hold a row | drags it to another part, project or sphere |
 | `Today` in the bottom bar | from another day returns to today (owner, 24 Dec); the header has no button for it. The calendar has its own `Today` |
@@ -1104,6 +1105,125 @@ A panel over the list with the running timer, on every screen with the bottom ba
 | Pause, stop, title | main text | main text |
 
 **Motion.** Appears and leaves as a toast: 260 ms and 200 ms (proposed). The time changes once a second without movement.
+
+### Calendar
+
+The whole-screen month calendar, opened from the date on Today. Tapping a day shows that day on Today. The layout is approved; the theme mockups do not draw this screen, so its look is (proposed).
+
+**Structure, top to bottom:** title, `Today` and `Close` · weekday initials · panel with the months one under another. The header and the initials stay in place, only the months scroll. There is no bottom bar.
+
+| Element | Geometry |
+| --- | --- |
+| Title `Calendar` | x 20, 21/24, in a row 44 tall at y 6 |
+| `Today`, `Close` | 14/20, touch area 44 tall, 16 between the words, the last one ends at x 370 |
+| Weekday initials | y 54, 12/17.5, Monday first, above the columns |
+| Panel | top 82 (proposed), down to the edge of the screen; months start 20 below its top |
+| Month | name 19/21 at x 20, 8 to the first week, 22 after the last one |
+| Columns | seven equal, from x 14 to x 376, pitch 52; week pitch 52 |
+| Day | circle 36, number 15/22; touch area the whole cell, 50 × 46 |
+| Plan dot | 4, 3 below the circle |
+
+**States of a day**
+
+| State | Look |
+| --- | --- |
+| Usual | number without a circle, main text |
+| Has plans | the dot, past days included; 75 %, on the selected day 100 % |
+| Today | ring 1.5 inside the circle, progress color; number w600 in the same color |
+| Selected | as in the day strip: F smoky circle with a light frame, A brass coin with a dark ring; number w600 |
+| Has a photo | the photo fills the circle under a veil `rgba(12,22,36,.47)`; number white w600 with a shadow `0 1 3 rgba(0,0,0,.66)` |
+| Photo, today | the same with a ring 2 |
+| Photo, selected | the veil at 32 %, the frame outside the circle: F 2 px `rgba(255,255,255,.92)`, A `#ffdf9f` 1.5 px after a dark ring 2 px |
+
+- Today that is also selected looks as selected.
+- The name of the current month is in the main text color (F w500), the other names in the accent color (F w300).
+
+**Taps and behavior**
+
+| Action | Result |
+| --- | --- |
+| Day | the calendar closes, Today shows that day |
+| `Today` | selects today and scrolls to it; the calendar stays open |
+| `Close` | closes, the day does not change |
+
+- Opens with the month of the selected day at the top.
+- The months run from the first month with a record to 12 months ahead of today (proposed).
+
+**Look** (proposed). The background and the panel are those of secondary screens in [Materials](#materials): F sky with the window light and mist glass, A night paper without engraving. `Today` is in the accent color, `Close` and the initials in secondary text. The months fade at the edges of the panel: 14 at the top, 18 at the bottom.
+
+**Motion.** Today moves to the right and the calendar comes in from the left, 320 ms, `cubic-bezier(.22, 1, .36, 1)`; closing runs back (proposed). A pressed day shrinks to .93 in 120 ms. With Reduce Motion the screens change at once.
+
+**Phones.** Circles, text and week pitch keep their size, the columns get narrower: pitch 42 at 320, 48 at 360, 54 at 402.
+
+### Notes
+
+All day notes in one list, opened from Menu. Reading and editing only: a new note comes from `+` or from Today.
+
+**Structure, top to bottom:** Back and title in one line · panel with the days · bottom bar with `Menu` active (proposed). Newest first, both the days and the notes of a day.
+
+| Element | Geometry |
+| --- | --- |
+| Back | circle 44 × 44, x 14, y 6, chevron 20 |
+| Title `Notes` | x 70, 32/38, on the middle line of the button |
+| Panel | top 68; the list starts 22 below it |
+| Heading of a day | name 19/24, date 14/20 beside it on the same baseline, gap 9; 24 above, 2 below |
+| Note | time 14 in a column 48 wide, gap 10; text 16/23 at x 78; 14 above and below |
+| Between notes of a day | rule 1 px; none after the heading and between days |
+
+**Labels**
+
+| Day | Heading |
+| --- | --- |
+| Today, yesterday | `Today` `Sat, 19 Dec 2026`; `Yesterday` `Fri, 18 Dec 2026` |
+| Earlier | `Wednesday` `16 Dec 2026` |
+| No notes at all | `No notes yet` 16 and below it `Save one with +, or on Today.` 13 in the middle of the panel (proposed) |
+
+- A note is shown in full with its line breaks. A tap opens the [note editor](#note-editor); after it the list stays at the same place.
+- Names of days are in the accent color, dates and times in secondary text, notes in main text. Background, panel and fades are those of the [calendar](#calendar) (proposed).
+- On narrow phones only the text column gets narrower.
+
+### Note editor
+
+A sheet for one note of a day: time and text, nothing else. Opened by a tap on a note and by `+ Note`. A photo is never part of a note: the photo of the day has its own sheet.
+
+**Structure, top to bottom:** handle · `Cancel`, day and time, `Save` · text · `Delete note` for a saved note.
+
+| Element | Geometry |
+| --- | --- |
+| Header | as in the [task sheet](#task-sheet): `Cancel` 15 on the left, `Save` 40 tall on the right, rule below (proposed); time 15 with an arrow 14 in the middle, 44 tall |
+| Row `Note time` | 58 tall, opens under the header: label 14, field 76 × 44 on the right, text 16 |
+| Text | field 350 wide, at least 119 tall, 14 below the header; 16/23, padding 12 × 13; grows by lines |
+| `Delete note` | 14, attention color, row 44 tall under a rule, 14 below the field |
+
+| Place | Text |
+| --- | --- |
+| Time of a new note | `Today · 16:40`; for another day `Fri 18 Dec · 16:40` (proposed) |
+| Time of a saved note | `16:15` |
+| Placeholder | `What happened or came to mind?` |
+| Toasts | `Note saved`, `Note updated`, `Note deleted` with `Undo`, then `Restored` |
+
+- A new note takes the current time, also on another day (proposed). A tap on the time opens `Note time`; choosing a time closes the row.
+- `Save` cannot be used while the text is empty. `Cancel` drops the changes and returns to the screen the editor was opened from.
+- `Delete note` deletes at once and closes the sheet; `Undo` brings the note back with its time.
+- The keyboard opens with a new note and the sheet stands on it; a saved note opens without the keyboard (proposed).
+
+**Look.** Sheet, field and buttons as in [Bottom sheet and controls](#bottom-sheet-and-controls). **Motion.** The sheet as everywhere; the time row opens in 180 ms (proposed), with Reduce Motion at once.
+
+### Photo of the day
+
+A sheet with the one photo of the selected day, opened from the photo or `+ Photo` in the day summary. This is the only place where the photo is added, replaced or removed.
+
+| Element | Geometry |
+| --- | --- |
+| Title, close button | 22 in a row 44 tall; 32 × 32 (proposed; the layout has the word `Done`) |
+| Photo | whole, in its own proportions, in the middle; at most 350 wide and 45 % of the screen tall (proposed; drawn at most 24 %); 10 below the title row, 12 above the buttons; r F 14 · A 10 |
+| `Replace photo`, `Remove` | two secondary buttons, 171 × 44, gap 8, text 14; the first with a camera icon 18, the second in the attention color |
+| Without a photo | text 14/20, then one button `Choose photo` with the camera icon, 350 × 44, 14 below |
+
+- Text without a photo: `One photo for Sat, 19 Dec. It is shown in the day circle and the day summary.` (proposed; shortened from the layout). The photo has no caption and nothing is read from it.
+- `Choose photo` and `Replace photo` open the photo picker of the phone. After the choice the sheet shows the new photo and a toast says `Photo saved`.
+- `Remove` closes the sheet; toast `Photo removed` with `Undo`, which brings the same photo back.
+- The outline of the photo is that of the photo in the summary, see [Edges and shadows of parts](#edges-and-shadows-of-parts). On phones up to 345 px wide the texts of the two buttons stay in one line.
 
 ### Habit page
 
