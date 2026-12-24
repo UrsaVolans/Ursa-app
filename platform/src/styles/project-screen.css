@@ -591,7 +591,9 @@
 
 /* ── Links ──────────────────────────────────────────────────────────────── */
 [data-slot="pl-list"] {
-  margin-top: var(--pj-inset);
+  margin: var(--pj-inset) 0 0;
+  padding: 0;
+  list-style: none;
 }
 [data-slot="pl-row"] {
   position: relative;
