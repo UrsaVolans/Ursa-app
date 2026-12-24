@@ -11,7 +11,7 @@ import {
   type Row,
   collections,
 } from "~/data/collections";
-import { habitSpheres, habits, projectSpheres, projects } from "~/db/schema";
+import { habitSpheres, habits, projectSpheres, projects, spheres } from "~/db/schema";
 
 export type SaveResult<C extends CollName> =
   | { ok: true; record: Row<C> }
@@ -272,5 +272,26 @@ export async function removeRecord<C extends CollName>(
       .where(eq(table.id, id))
       .returning();
     return { ok: true, record: saved as Row<C> };
+  });
+}
+
+/** Undo of a removal. A sphere keeps its links while it is removed, so clearing deletedAt is enough. */
+export async function restoreSphere(
+  id: string,
+  knownUpdatedAt: Date | null,
+  now = new Date(),
+): Promise<SaveResult<"spheres">> {
+  return appDb().transaction(async (tx) => {
+    const [current] = await tx.select().from(spheres).where(eq(spheres.id, id)).for("update");
+    if (!current) return { ok: false, code: "not_found" };
+    if (isNewer(current.updatedAt, knownUpdatedAt)) {
+      return { ok: false, code: "conflict", record: current };
+    }
+    const [saved] = await tx
+      .update(spheres)
+      .set({ deletedAt: null, updatedAt: now })
+      .where(eq(spheres.id, id))
+      .returning();
+    return { ok: true, record: saved! };
   });
 }

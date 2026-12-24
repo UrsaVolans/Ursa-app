@@ -1,69 +1,158 @@
-// Sphere projects (#5): grouped by year, matching Projects — reuses the same year strip (year-strip)
-// and card list (project-list → project-card). Projects in multiple spheres appear in each. "Add project"
-// starts a new project pre-linked to this sphere. Long-press reordering is disabled here (global across projects).
+// Projects of a sphere by year: the years, the cards in focus, the other projects and
+// "+ New project". Parts and texts are those of Projects.
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Icon } from "~/components/icons/icon";
+import { useProjectActions } from "~/components/projects/project-actions";
+import { ProjectCard, ProjectListRow } from "~/components/projects/project-card";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
-import { ProjectList } from "~/components/projects/project-list";
-import { YearStrip } from "~/components/projects/year-strip";
-import { Round } from "~/components/ui/button";
-import type { Row } from "~/data/collections";
+import { ProjectYears } from "~/components/projects/project-years";
+import { Button } from "~/components/ui/button";
+import type { ProjectRow, Row } from "~/data/collections";
+import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection } from "~/data/use-data";
-import { currentYear, liveProjects, projectAssignedYears, projectInYear } from "~/lib/projects";
-import { sphereProjects } from "~/lib/spheres";
+import { addDays, dayOf, today } from "~/lib/dates";
+import { dayMonth } from "~/lib/format";
+import {
+  continuedFrom,
+  currentYear,
+  liveProjects,
+  mainSphere,
+  PROJECT_STATUSES,
+  projectAssignedYears,
+  projectCaption,
+  projectInFocus,
+  projectInYear,
+  projectStageCount,
+  statusOf,
+} from "~/lib/projects";
+import { FALLBACK_COLOR, sphereProjects } from "~/lib/spheres";
 
 export function SphereProjects({
   sphereId,
   spheres,
+  year: chosen,
+  onYear,
 }: {
   sphereId: string;
   spheres: Row<"spheres">[];
+  /** null until a year is chosen: this one */
+  year: number | null;
+  onYear: (year: number) => void;
 }) {
   const all = useCollection("projects").data ?? [];
-  const projects = sphereProjects(all, sphereId);
+  const tasks = useCollection("tasks").data ?? [];
+  const milestones = useCollection("milestones").data ?? [];
+  const notes = useCollection("projectNotes").data ?? [];
+  const nowDay = today();
+  const entries = useQuery(timeRangeQuery(addDays(nowDay, -29), nowDay)).data ?? [];
+  const { toggleFocus } = useProjectActions();
+  const [edit, setEdit] = useState<ProjectEditTarget>(null);
   const cy = currentYear();
 
-  const [year, setYear] = useState(cy);
-  const [motionNonce, setMotionNonce] = useState(0);
-  const [edit, setEdit] = useState<ProjectEditTarget>(null);
+  const live = liveProjects(sphereProjects(all, sphereId));
+  const years = [...new Set([cy, ...live.flatMap((p) => projectAssignedYears(p, cy))])].sort();
+  // A year that lost its last project is no longer offered
+  const year = chosen !== null && years.includes(chosen) ? chosen : cy;
+  const inYear = live.filter((p) => projectInYear(p, year, cy));
+  const active = inYear.filter((p) => statusOf(p) === "active");
+  const focus = active.filter((p) => projectInFocus(p, year, cy));
+  const others = [
+    ...active.filter((p) => !projectInFocus(p, year, cy)),
+    ...inYear.filter((p) => statusOf(p) !== "active"),
+  ];
 
-  const live = liveProjects(projects);
-  const yearsHint = live.flatMap((p) => projectAssignedYears(p, cy));
-  const inYear = live.filter((p) => projectInYear(p, year, cy)).length;
+  const caption = (p: ProjectRow, inFocus: boolean) =>
+    projectCaption({
+      project: p,
+      tasks,
+      entries,
+      notes,
+      milestones,
+      nowDay,
+      stages: projectStageCount(p.id, milestones, nowDay),
+      sphereTitle: mainSphere(p, spheres)?.title,
+      focus: inFocus,
+    });
 
-  const selectYear = (y: number, opts?: { pop?: boolean }) => {
-    setYear(y);
-    if (opts?.pop) setMotionNonce((n) => n + 1);
+  /** The second line of a row */
+  const line = (p: ProjectRow) => {
+    const status = statusOf(p);
+    if (status !== "active")
+      return [PROJECT_STATUSES[status].t, p.closedAt ? dayMonth(dayOf(p.closedAt)) : ""]
+        .filter(Boolean)
+        .join(" · ");
+    if (year > cy) {
+      const from = continuedFrom(p, year, cy);
+      return from ? `Continued from ${from}` : `New for ${year}`;
+    }
+    const { lead, signal } = caption(p, false);
+    return [lead, signal?.text].filter(Boolean).join(" · ");
   };
 
+  const newProject = (
+    <button type="button" data-slot="sph-new" onClick={() => setEdit("new")}>
+      + New project
+    </button>
+  );
+
   return (
-    <div data-slot="pjsec" className="pjsec" data-sec="projects">
-      <div className="parthead">
-        <h2>
-          PROJECTS
-          {inYear ? <span className="count">{inYear}</span> : null}
-        </h2>
-        {year !== cy ? (
-          <Round size="m" aria-label="Current year" onClick={() => selectYear(cy, { pop: true })}>
-            <Icon name="undo" size={20} stroke={2} />
-          </Round>
-        ) : null}
-      </div>
-
-      <YearStrip
-        selected={year}
-        motionNonce={motionNonce}
-        yearsHint={yearsHint}
-        onSelect={selectYear}
-      />
-
-      <ProjectList
-        projects={projects}
-        spheres={spheres}
-        year={year}
-        reorder={false}
-        onNew={() => setEdit("new")}
-      />
+    <div data-slot="sph-projects">
+      {live.length ? (
+        <>
+          <div data-slot="sph-line">
+            <h2 data-slot="pj-label">In focus</h2>
+            <ProjectYears years={years} selected={year} onSelect={onYear} />
+          </div>
+          {focus.length ? (
+            <div data-slot="pfocus" data-strip="">
+              {focus.map((p) => (
+                <ProjectCard
+                  key={p.id}
+                  project={p}
+                  caption={caption(p, true)}
+                  onToggleStar={() => toggleFocus(p, year)}
+                />
+              ))}
+            </div>
+          ) : null}
+          {!inYear.length ? (
+            <p data-slot="sph-hint">No projects in {year}.</p>
+          ) : !focus.length && active.length ? (
+            <p data-slot="sph-hint">Choose a project from this year to keep it here.</p>
+          ) : null}
+          {others.length ? (
+            <>
+              <div data-slot="sph-label">
+                <h2 data-slot="pj-label">{focus.length ? "Other projects" : "All projects"}</h2>
+                <span>{others.length}</span>
+              </div>
+              {others.map((p) => (
+                <div
+                  key={p.id}
+                  data-slot="sph-row"
+                  data-ended={statusOf(p) === "active" ? undefined : ""}
+                >
+                  <ProjectListRow
+                    project={p}
+                    color={mainSphere(p, spheres)?.color || FALLBACK_COLOR}
+                    sub={line(p)}
+                    onToggleStar={statusOf(p) === "active" ? () => toggleFocus(p, year) : undefined}
+                  />
+                </div>
+              ))}
+            </>
+          ) : null}
+          {newProject}
+        </>
+      ) : (
+        <div data-slot="sph-empty">
+          <h2>No projects yet</h2>
+          <p>Start one here, or choose this sphere in the settings of a project.</p>
+          <Button variant="ghost" onClick={() => setEdit("new")}>
+            + New project
+          </Button>
+        </div>
+      )}
 
       <ProjectEdit
         target={edit}

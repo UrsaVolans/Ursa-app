@@ -194,24 +194,6 @@ export function balanceRhythm(sphereId: string, from: Day, to: Day, data: Balanc
   return balanceActiveDays(sphereId, from, to, data).length;
 }
 
-/**
- * Sphere invested minutes by day (sphere screen, #5): minutes from its tasks and timed habits.
- * Multi-sphere tasks give full minutes to each sphere (same as active days). Omits zero-minute days.
- */
-export function balanceMinutesByDay(
-  sphereId: string,
-  from: Day,
-  to: Day,
-  data: BalanceData,
-): Map<Day, number> {
-  const out = new Map<Day, number>();
-  for (const u of units(from, to, data)) {
-    if (u.minutes > 0 && u.sphereIds.includes(sphereId))
-      out.set(u.day, (out.get(u.day) ?? 0) + u.minutes);
-  }
-  return out;
-}
-
 // ---------- Shares ----------
 
 /** Integer percentages summing to 100 via largest-remainder rounding. */

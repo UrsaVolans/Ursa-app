@@ -1,85 +1,72 @@
-// Sphere habits (#607): active habits linked to a sphere, independent of the Projects year selector.
-// A tap on a row opens the habit page; "···" edits, archives and deletes; "Add habit" pre-links this
-// sphere.
-import { useNavigate } from "@tanstack/react-router";
+// Active habits of a sphere with this week, in the order of All habits. A tap on the mark marks
+// today (a count or time habit opens the sheet of the day), a tap on the name opens the habit.
 import { useMemo, useState } from "react";
-import { HabitRow } from "~/components/habits/habit-list";
-import { Icon } from "~/components/icons/icon";
+import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
+import { HabitWeekRow } from "~/components/habits/habit-week-row";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
-import { AddButton } from "~/components/ui/add-button";
-import type { Row } from "~/data/collections";
+import { Button } from "~/components/ui/button";
 import { useCollection } from "~/data/use-data";
+import { useTodayActions } from "~/data/use-today-board";
 import { today } from "~/lib/dates";
-import { habitListGroups, habitPlanText } from "~/lib/habits";
+import { habitListGroups, habitOnDay } from "~/lib/habits";
+import { periodContaining, periodLabel } from "~/lib/sphere-wheel";
+import { toBoardHabit } from "~/lib/today-board";
 
-export function SphereHabits({
-  sphereId,
-  spheres,
-}: {
-  sphereId: string;
-  spheres: Row<"spheres">[];
-}) {
-  const habitsQ = useCollection("habits");
-  const marksQ = useCollection("habitMarks");
-  const marks = useMemo(() => new Map((marksQ.data ?? []).map((m) => [m.id, m])), [marksQ.data]);
-  const navigate = useNavigate();
+export function SphereHabits({ sphereId }: { sphereId: string }) {
+  const habits = useCollection("habits").data ?? [];
+  const marksRows = useCollection("habitMarks").data;
+  const marks = useMemo(() => new Map((marksRows ?? []).map((m) => [m.id, m])), [marksRows]);
+  const nowDay = today();
+  const actions = useTodayActions(nowDay);
   const [sheet, setSheet] = useState<HabitSheetTarget>(null);
+  const [dayTarget, setDayTarget] = useState<HabitDayTarget>(null);
 
-  const items = useMemo(
-    () =>
-      habitListGroups(habitsQ.data ?? []).active.filter((h) =>
-        (h.sphereIds ?? []).includes(sphereId),
-      ),
-    [habitsQ.data, sphereId],
-  );
-
-  const sphereTitle = (id: string) => {
-    const s = spheres.find((x) => x.id === id && !x.deletedAt);
-    return s ? s.title.trim() || "Untitled" : "";
-  };
+  const rows = habitListGroups(habits)
+    .active.filter((h) => (h.sphereIds ?? []).includes(sphereId))
+    .map((h) => ({ ...toBoardHabit(h, nowDay), off: !habitOnDay(h, nowDay, marksRows ?? []) }));
+  const week = periodContaining("week", nowDay);
+  const newHabit = () => setSheet({ mode: "new", day: nowDay, part: "any", sphereIds: [sphereId] });
 
   return (
-    <div data-slot="pjsec" className="pjsec" data-sec="habits">
-      <div className="parthead">
-        <h2>
-          HABITS
-          {items.length ? <span className="count">{items.length}</span> : null}
-        </h2>
-      </div>
-
-      {items.length ? (
-        <div data-slot="tasks" data-list="sphere-habits" className="flex flex-col">
-          {items.map((h) => {
-            const alsoIn = (h.sphereIds ?? [])
-              .filter((id) => id !== sphereId)
-              .map(sphereTitle)
-              .filter(Boolean);
-            return (
-              <HabitRow
+    <div data-slot="sph-habits">
+      {rows.length ? (
+        <>
+          <div data-slot="sph-line">
+            <h2 data-slot="pj-label">This week</h2>
+            <span>{periodLabel("week", week.from, week.to, nowDay)}</span>
+          </div>
+          <div data-slot="sph-week">
+            {rows.map((h) => (
+              <HabitWeekRow
                 key={h.id}
                 habit={h}
-                plan={[habitPlanText(h), alsoIn.length ? `Also in ${alsoIn.join(", ")}` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
+                day={nowDay}
                 marks={marks}
-                onOpen={() => void navigate({ to: "/habits/$habitId", params: { habitId: h.id } })}
-                onEdit={() => setSheet({ mode: "edit", habitId: h.id, day: today() })}
+                onAmount={setDayTarget}
+                withValue
               />
-            );
-          })}
-        </div>
+            ))}
+          </div>
+          <button type="button" data-slot="sph-new" onClick={newHabit}>
+            + New habit
+          </button>
+        </>
       ) : (
-        <p data-slot="nowhint">No active habits in this sphere</p>
+        <div data-slot="sph-empty">
+          <h2>No habits yet</h2>
+          <p>Habits of this sphere appear here with their week.</p>
+          <Button variant="ghost" onClick={newHabit}>
+            + New habit
+          </Button>
+        </div>
       )}
 
-      <AddButton
-        className="mt-sp-4"
-        icon={<Icon name="plus" size={19} stroke={2.2} />}
-        onClick={() => setSheet({ mode: "new", day: today(), part: "any", sphereIds: [sphereId] })}
-      >
-        Add habit
-      </AddButton>
-
+      <HabitDaySheet
+        target={dayTarget}
+        marks={marks}
+        onSave={actions.setMark}
+        onOpenChange={(open) => !open && setDayTarget(null)}
+      />
       <HabitSheet
         target={sheet}
         onOpenChange={(open) => {

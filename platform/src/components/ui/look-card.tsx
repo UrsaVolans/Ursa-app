@@ -8,6 +8,7 @@ import { ICON_GROUPS, type PickIconName } from "~/components/icons/paths";
 export function LookCard({
   label,
   quick,
+  groups = ICON_GROUPS,
   icon,
   style,
   all,
@@ -18,6 +19,8 @@ export function LookCard({
   label: string;
   /** The twelve icons shown before "All icons" */
   quick: readonly PickIconName[];
+  /** The full set by groups */
+  groups?: typeof ICON_GROUPS;
   icon: string | null;
   /** Carries the color of the chosen icon */
   style: CSSProperties;
@@ -45,7 +48,7 @@ export function LookCard({
   return (
     <div data-slot="hf-look" data-tint="" style={style} role="group" aria-label={label}>
       {all
-        ? ICON_GROUPS.map(([group, keys]) => (
+        ? groups.map(([group, keys]) => (
             <section key={group} aria-label={group}>
               <h5>{group}</h5>
               {icons(keys)}

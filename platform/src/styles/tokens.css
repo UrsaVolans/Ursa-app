@@ -280,14 +280,6 @@
   /* Ring around selected sphere color */
   --swatch-ring: 0 0 0 2px rgba(34, 52, 78, 0.92), 0 0 0 4px var(--white);
 
-  /* Icons (P3.2): glowing sphere/habit orb */
-  --glow-l: 22px;
-  --glow-m: 14px;
-  --glow-s: 10px;
-  --glow-inset: 10px;
-  --glow-inner: rgba(255, 232, 202, 0.45);
-  --glow-icon-filter: drop-shadow(0 0 3px rgba(255, 244, 230, 0.9));
-
   /* Shell and flat bottom bar (#563) */
   --app-pad-bottom: 104px;
   --dock-h: 64px;
@@ -507,7 +499,6 @@
      all three (title row + Projects year and month strips, the tallest of the three). */
   --sky-tab-h: 154px;
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --pic-badge: 22px;
 
   /* ── Rows of tasks and habits ── */
   --fs-row: 16px;
@@ -1270,6 +1261,67 @@
   --hd-num: 30px;
   --hd-num-weight: 300;
   --hd-num-w: 104px;
+  /* Sphere screen and the activity of a sphere */
+  --sphs-pad: 18px;
+  --sphs-icon: 46px;
+  --sphs-icon-r: 50%;
+  --fs-sphs-name: 27px;
+  --sphs-name-lh: 30px;
+  --sphs-name-ls: -0.4px;
+  --sphs-head-gap: 14px;
+  --fs-sphs-vision: 16px;
+  --sphs-vision-style: normal;
+  --sphs-vision-lh: 23px;
+  --sphs-text-lh: 20px;
+  --sphs-empty-y: 48px;
+  --sphs-hab-h: 50px;
+  --sphs-hab-row: 61px;
+  --act-label-lh: 17.5px;
+  --fs-act-number: 32px;
+  --act-number-lh: 36px;
+  --act-week-d: 38px;
+  --act-month-d: 30px;
+  --act-year-x: 14px;
+  --act-year-y: 16px;
+  --act-year-gap: 2.5px;
+  --act-year-line: 0.75px;
+  --act-habit-h: 41px;
+  /* Menu of a sphere */
+  --smenu-b: 14px;
+  --smenu-r: 20px;
+  --smenu-pad: 12px 14px 10px;
+  --smenu-bg: #324a6d;
+  --smenu-edge: rgba(240, 249, 255, 0.3);
+  --smenu-sh: 0 18px 42px rgba(0, 0, 0, 0.48);
+  --smenu-scrim: rgba(6, 14, 26, 0.54);
+  --smenu-rule: rgba(230, 242, 255, 0.14);
+  --smenu-head-h: 41px;
+  --smenu-row-h: 42px;
+  --smenu-close: 28px;
+  --smenu-name-w: 500;
+  /* Sphere form */
+  --sf-preview-h: 66px;
+  --sf-icon: 52px;
+  --sf-icon-r: 50%;
+  --sf-vision-h: 92px;
+  /* First run and the state without spheres */
+  --fr-top: 26px;
+  --fr-chips-y: 18px;
+  --fr-chip-h: 42px;
+  --fr-chip-r: 14px;
+  --fr-chip-pl: 12px;
+  --fr-chip-pr: 14px;
+  --fr-line-lh: 19px;
+  --fr-add-w: 64px;
+  --fr-foot-h: 78px;
+  --fs-fr-title: 25px;
+  --fr-title-lh: 30px;
+  --fr-title-ls: -0.3px;
+  --fr-quiet-y: 120px;
+  --fr-quiet-icon: 72px;
+  --fr-quiet-icon-r: 50%;
+  --fs-fr-quiet: 22px;
+  --fr-quiet-lh: 28px;
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -1736,6 +1788,16 @@
   --hp-ahead: rgba(230, 203, 153, 0.28);
   --hp-today: #f2cd8c;
   --hd-num-weight: 400;
+  --sphs-icon-r: 11.5px 11.5px 11.5px 3px;
+  --fs-sphs-vision: 17px;
+  --sphs-vision-style: italic;
+  --fs-act-number: 33px;
+  --smenu-bg: #18293b;
+  --smenu-edge: rgba(240, 214, 162, 0.33);
+  --smenu-name-w: 400;
+  --sf-icon-r: 13px 13px 13px 3px;
+  --fr-chip-r: 10px;
+  --fr-quiet-icon-r: 18px 18px 18px 3px;
 }
 
 /* Desktop (> 440 px): float the main panel cleanly over the full-viewport sky with rounded
@@ -1835,6 +1897,7 @@
     --fs-today: 36px;
     --fs-projects: 32px;
     --fs-spheres: 30px;
+    --act-week-d: 34px;
     --fs-dock: 13px;
     --feel-stop: 23px;
     --fs-feel-stop: 11.5px;

@@ -2,10 +2,8 @@
 // Reference: the prototype shell.
 // Active screen lives in the URL, so reloads stay on the same screen (#55),
 // while launching from Home Screen opens "Сегодня" (Today, start_url = "/").
-// First-run onboarding sheet (P5.2) runs here across any section, matching boot.js.
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { OnboardGate } from "~/components/spheres/onboard";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
 import { TimerPill } from "~/components/shell/timer";
@@ -64,7 +62,6 @@ function Shell() {
       </main>
       <TimerPill />
       <NavDock />
-      <OnboardGate />
     </>
   );
 }

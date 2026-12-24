@@ -22,7 +22,7 @@ import { useCollection } from "~/data/use-data";
 import { useTodayActions, useTodayBoard } from "~/data/use-today-board";
 import { type Day, today } from "~/lib/dates";
 import { effectiveDayFilter } from "~/lib/day-filter";
-import { onShowToday, takeWantedRow } from "~/lib/show-today";
+import { forgetWantedDay, onShowToday, peekWantedDay, takeWantedRow } from "~/lib/show-today";
 import { type BoardHabit, type BoardTask, habitRecord } from "~/lib/today-board";
 
 // Today: header, day strip (P5.3), groupings & drag (P5.6), task sheet (P5.5),
@@ -35,7 +35,8 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function Today() {
-  const [selected, setSelected] = useState<Day>(() => today());
+  const [selected, setSelected] = useState<Day>(() => peekWantedDay() ?? today());
+  useEffect(forgetWantedDay, []);
   const [motionNonce, setMotionNonce] = useState(0);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const [noteSheet, setNoteSheet] = useState<DayLogTarget>(null);

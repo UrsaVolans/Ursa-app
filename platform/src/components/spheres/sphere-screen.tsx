@@ -1,145 +1,156 @@
-// Sphere screen (#5, #607): header with sphere-colored halo, glowing icon, large title, ‹ › to adjacent
-// spheres in order, muted "includes"; below: vision and three tabs (Projects | Habits | Activity).
-// Editing a sphere is a sheet opened by "…", as with a project (owner decision of 2026-12-11).
-// Design: see the sphere screen in docs/design-spec.md.
-import { Link, useNavigate } from "@tanstack/react-router";
-import { type CSSProperties, useState } from "react";
+// Sphere screen: Back and "···", the icon with the name and context, the vision and the tabs
+// Projects, Habits, Activity. Target: docs/design-reference.md, "Sphere screen"; look:
+// styles/sphere-screen.css.
+import { useRef, useState } from "react";
 import { CloudNotice } from "~/components/cloud-notice";
-import { Glow, Icon } from "~/components/icons/icon";
-import { VisionText } from "~/components/projects/vision-text";
+import { Icon } from "~/components/icons/icon";
+import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
+import { useGoBack } from "~/components/shell/use-go-back";
 import { SphereActivity } from "~/components/spheres/sphere-activity";
-import { SphereEdit, type SphereEditTarget } from "~/components/spheres/sphere-edit";
+import { SphereForm, type SphereFormTarget } from "~/components/spheres/sphere-form";
 import { SphereHabits } from "~/components/spheres/sphere-habits";
+import { SphereMark } from "~/components/spheres/sphere-mark";
+import { SphereMenu } from "~/components/spheres/sphere-menu";
 import { SphereProjects } from "~/components/spheres/sphere-projects";
+import { type SphereTab, useSpherePlaces } from "~/components/spheres/use-sphere-places";
+import { useSphereRemoval } from "~/components/spheres/use-sphere-removal";
 import { Round } from "~/components/ui/button";
 import { Segmented } from "~/components/ui/segmented";
+import type { Row } from "~/data/collections";
 import { useCollection } from "~/data/use-data";
-import { sphereNeighbors } from "~/lib/spheres";
+import { sphereContextLine } from "~/lib/spheres";
 
-type SphereTab = "projects" | "habits" | "activity";
-
-const SPHERE_TABS: { value: SphereTab; label: string }[] = [
+const TABS: { value: SphereTab; label: string }[] = [
   { value: "projects", label: "Projects" },
   { value: "habits", label: "Habits" },
   { value: "activity", label: "Activity" },
 ];
 
 export function SphereScreen({ sphereId }: { sphereId: string }) {
-  const { data } = useCollection("spheres");
-  const spheres = data ?? [];
-  const navigate = useNavigate();
-  const [edit, setEdit] = useState<SphereEditTarget>(null);
-  const [tabState, setTabState] = useState<{ sphereId: string; tab: SphereTab }>({
-    sphereId,
-    tab: "projects",
-  });
-  const activeTab: SphereTab = tabState.sphereId === sphereId ? tabState.tab : "projects";
-
+  const spheres = useCollection("spheres").data ?? [];
+  const goBack = useGoBack("/spheres");
   const sphere = spheres.find((s) => s.id === sphereId && !s.deletedAt);
 
-  const back = (
-    <Round asChild aria-label="Back">
-      <Link to="/spheres">
-        <Icon name="back" stroke={2} />
-      </Link>
-    </Round>
+  return (
+    <section aria-label="Sphere" data-sec-page="sphere">
+      <SecondarySky />
+      {sphere ? (
+        <Screen key={sphere.id} sphere={sphere} spheres={spheres} onBack={goBack} />
+      ) : (
+        <>
+          <div data-slot="sec-head">
+            <Back onBack={goBack} />
+          </div>
+          <div data-slot="sec-panel">
+            <SecondaryScroll>
+              <CloudNotice colls={["spheres"]} />
+            </SecondaryScroll>
+          </div>
+        </>
+      )}
+    </section>
   );
+}
 
-  if (!sphere) {
-    // Sphere missing (deleted / invalid route) — header with Back button, matching project screen.
-    return (
-      <section aria-label="Sphere">
-        <CloudNotice colls={["spheres"]} />
-        <div data-slot="phead">
-          {back}
-          <span data-slot="phtitle" />
-        </div>
-      </section>
-    );
-  }
+function Back({ onBack }: { onBack: () => void }) {
+  return (
+    <button type="button" data-slot="pj-back" onClick={onBack}>
+      ‹ Spheres
+    </button>
+  );
+}
 
-  const { prev, next } = sphereNeighbors(spheres, sphere.id);
-  // Swiping/stepping between spheres does not build history: Back returns straight to the list.
-  const go = (id: string) =>
-    void navigate({ to: "/spheres/$sphereId", params: { sphereId: id }, replace: true });
-  const openEdit = () => setEdit({ id: sphere.id });
+function Screen({
+  sphere,
+  spheres,
+  onBack,
+}: {
+  sphere: Row<"spheres">;
+  spheres: Row<"spheres">[];
+  onBack: () => void;
+}) {
+  const projects = useCollection("projects").data ?? [];
+  const goList = useGoBack("/spheres");
+  const removeSphere = useSphereRemoval();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const places = useSpherePlaces(scrollRef);
+  const [menu, setMenu] = useState(false);
+  const [form, setForm] = useState<SphereFormTarget>(null);
+  const context = sphereContextLine(sphere, projects);
+  const vision = sphere.vision.trim();
 
   return (
-    <section
-      aria-label="Sphere"
-      data-sphere-screen
-      style={{ "--sc": sphere.color } as CSSProperties}
-    >
-      <CloudNotice colls={["spheres", "projects", "habits"]} />
-      {/* sky and panel are theme D hooks (theme-d.css); ordinary blocks in themes A–C */}
-      <div data-slot="sky">
-        <div data-slot="phead">
-          {back}
-          <span data-slot="phtitle" />
-          <Round aria-label="Sphere settings" onClick={openEdit}>
+    <>
+      <div data-slot="sec-head">
+        <Back onBack={onBack} />
+        <div data-slot="pj-head-acts">
+          <Round aria-label="More" aria-haspopup="dialog" onClick={() => setMenu(true)}>
             <Icon name="more" size={20} />
           </Round>
         </div>
-
-        <div data-slot="sphhead">
-          <Glow color={sphere.color} icon={sphere.icon} size="xl" />
-          <div data-slot="sphname">
-            <Round
-              aria-label={prev ? `Previous sphere: ${prev.title}` : "Previous sphere"}
-              disabled={!prev}
-              onClick={() => prev && go(prev.id)}
-            >
-              <Icon name="back" stroke={2} />
-            </Round>
-            <h1>{sphere.title.trim() || "Untitled"}</h1>
-            <Round
-              data-slot="sphnext"
-              aria-label={next ? `Next sphere: ${next.title}` : "Next sphere"}
-              disabled={!next}
-              onClick={() => next && go(next.id)}
-            >
-              <Icon name="back" stroke={2} />
-            </Round>
-          </div>
-          {sphere.includes.trim() ? <p data-slot="sphinc">{sphere.includes}</p> : null}
-        </div>
       </div>
 
-      <div data-slot="panel">
-        {sphere.vision.trim() ? (
-          <VisionText text={sphere.vision} onOpenSettings={openEdit} />
-        ) : (
-          <button type="button" data-slot="pjaddv" onClick={openEdit}>
-            <Icon name="plus" size={18} stroke={2} />
-            Add vision
+      <div data-slot="sec-panel">
+        <SecondaryScroll ref={scrollRef} onScroll={places.onScroll}>
+          <CloudNotice colls={["spheres", "projects", "habits", "habitMarks", "tasks"]} />
+          <header data-slot="sph-head">
+            <SphereMark icon={sphere.icon} color={sphere.color} size={24} />
+            <div>
+              <h1>{sphere.title.trim() || "Untitled"}</h1>
+              {context ? <p data-slot="sph-context">{context}</p> : null}
+            </div>
+          </header>
+          <button
+            type="button"
+            data-slot="sph-vision"
+            data-empty={vision ? undefined : ""}
+            onClick={() => setForm({ id: sphere.id, at: "vision" })}
+          >
+            <span>{vision || "+ Add vision"}</span>
           </button>
-        )}
+          <div data-slot="sph-tabs">
+            <Segmented
+              label="Sphere section"
+              value={places.tab}
+              onChange={(tab) => places.show({ tab })}
+              options={TABS}
+            />
+          </div>
 
-        <Segmented
-          label="Sphere section"
-          className="mt-sp-6"
-          value={activeTab}
-          onChange={(value) => setTabState({ sphereId: sphere.id, tab: value })}
-          options={SPHERE_TABS}
-        />
-
-        {activeTab === "projects" ? (
-          <SphereProjects sphereId={sphere.id} spheres={spheres} />
-        ) : activeTab === "habits" ? (
-          <SphereHabits sphereId={sphere.id} spheres={spheres} />
-        ) : (
-          <SphereActivity sphereId={sphere.id} />
-        )}
+          {places.tab === "projects" ? (
+            <SphereProjects
+              sphereId={sphere.id}
+              spheres={spheres}
+              year={places.year}
+              onYear={(year) => places.show({ year })}
+            />
+          ) : places.tab === "habits" ? (
+            <SphereHabits sphereId={sphere.id} />
+          ) : (
+            <SphereActivity
+              sphere={sphere}
+              anchor={places.anchor}
+              onAnchor={(anchor) => places.show({ anchor })}
+            />
+          )}
+        </SecondaryScroll>
       </div>
 
-      <SphereEdit
-        target={edit}
-        onOpenChange={(open) => {
-          if (!open) setEdit(null);
+      <SphereMenu
+        sphere={menu ? sphere : null}
+        onClose={() => setMenu(false)}
+        onEdit={() => setForm({ id: sphere.id })}
+        onRemove={() => {
+          if (removeSphere(sphere)) goList();
         }}
-        spheres={spheres}
-        onRemoved={() => void navigate({ to: "/spheres" })}
       />
-    </section>
+      <SphereForm
+        target={form}
+        onOpenChange={(open) => !open && setForm(null)}
+        spheres={spheres}
+        projects={projects}
+        onRemoved={goList}
+      />
+    </>
   );
 }
