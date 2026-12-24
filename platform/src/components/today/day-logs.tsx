@@ -1,15 +1,13 @@
-// Notes of a day: the block under the list on Today and the sheet of one note with its time.
-import { Dialog } from "radix-ui";
+// Notes of a day: the block under the list on Today and the note editor, a sheet of one note with
+// its time (also used by Notes). Look of the editor: styles/sheets.css.
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { Button, Round } from "~/components/ui/button";
-import { Textarea } from "~/components/ui/field";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
-import { SheetFrame } from "~/components/ui/sheet";
+import { GrowText } from "~/components/ui/field";
+import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useCollection, useRecords } from "~/data/use-data";
 import { clockTime, type Day, today } from "~/lib/dates";
-import { dayLogsOf } from "~/lib/day-logs";
+import { dayLogsOf, newNoteTime } from "~/lib/day-logs";
 import { newId } from "~/lib/id";
 
 export type DayLogTarget = null | { mode: "new"; day: Day } | { mode: "edit"; id: string };
@@ -56,44 +54,58 @@ export function DayLogSheet({
   target: DayLogTarget;
   onOpenChange: (open: boolean) => void;
 }) {
-  const open = target !== null;
+  // The content stays while the sheet slides away; every opening starts anew
+  const [shown, setShown] = useState<{ target: Target; n: number } | null>(null);
+  if (target && target !== shown?.target) setShown({ target, n: (shown?.n ?? 0) + 1 });
+
   return (
-    <SheetFrame open={open} onOpenChange={onOpenChange}>
-      {target ? (
-        <DayLogForm
-          key={target.mode === "edit" ? `edit:${target.id}` : `new:${target.day}`}
-          target={target}
-          onClose={() => onOpenChange(false)}
-        />
+    <SheetFrame open={target !== null} onOpenChange={onOpenChange} split>
+      {shown ? (
+        <DayLogForm key={shown.n} target={shown.target} onClose={() => onOpenChange(false)} />
       ) : null}
     </SheetFrame>
   );
 }
 
+type Target = Exclude<DayLogTarget, null>;
+type Draft = { time?: string; text?: string };
+
+/** Changes left by a pull down or a tap outside; laid over the note when it is opened again. */
+const drafts = new Map<string, Draft>();
+
 const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function DayLogForm({
-  target,
-  onClose,
-}: {
-  target: Exclude<DayLogTarget, null>;
-  onClose: () => void;
-}) {
+function DayLogForm({ target, onClose }: { target: Target; onClose: () => void }) {
   const rows = useCollection("dayLogs").data ?? [];
   const logs = useRecords("dayLogs");
-  const editing = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
-
-  const [text, setText] = useState(editing?.text ?? "");
-  const [time, setTime] = useState(
-    target.mode === "new" ? clockTime() : (editing?.time ?? clockTime()),
-  );
-
+  const found = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
+  // A deleted note stays in the sheet while it slides away
+  const [known, setKnown] = useState(found);
+  if (found && found !== known) setKnown(found);
+  const editing = found ?? known;
   const isNew = target.mode === "new";
-  const trimmed = text.trim();
-  const safeTime = VALID_TIME.test(time) ? time : (editing?.time ?? clockTime());
-  const canSave = Boolean(trimmed);
 
-  // Focus input once on opening a new note after the sheet slide-in finishes (matches task sheet).
+  const draftKey = target.mode === "new" ? `new:${target.day}` : `edit:${target.id}`;
+  const [changes, setChanges] = useState<Draft>(() => drafts.get(draftKey) ?? {});
+  // A new note takes the current time, also on another day
+  const [openedAt] = useState(() => clockTime());
+  const time = changes.time ?? editing?.time ?? openedAt;
+  const text = changes.text ?? editing?.text ?? "";
+  const [timeOpen, setTimeOpen] = useState(false);
+
+  const finished = useRef(false);
+  useEffect(() => {
+    if (finished.current || !Object.keys(changes).length) drafts.delete(draftKey);
+    else drafts.set(draftKey, changes);
+  }, [draftKey, changes]);
+  /** Saved, cancelled or deleted: nothing is kept for the next opening */
+  const finish = () => {
+    finished.current = true;
+    drafts.delete(draftKey);
+    onClose();
+  };
+
+  // The keyboard opens with a new note once the sheet has come up; a saved note opens without it
   const textRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (!isNew) return;
@@ -101,95 +113,90 @@ function DayLogForm({
     return () => window.clearTimeout(t);
   }, [isNew]);
 
+  const trimmed = text.trim();
   const onSave = () => {
-    if (!canSave) return;
+    if (!trimmed) return;
     if (target.mode === "new") {
-      logs.save({ id: newId(), day: target.day, time: safeTime, text: trimmed });
-      toast("Note added");
-    } else if (editing) {
-      if (trimmed !== editing.text || safeTime !== editing.time) {
-        logs.save({ id: editing.id, text: trimmed, time: safeTime });
-        toast("Saved");
-      }
+      logs.save({ id: newId(), day: target.day, time, text: trimmed });
+      toast("Note saved");
+    } else if (editing && (trimmed !== editing.text || time !== editing.time)) {
+      logs.save({ id: editing.id, text: trimmed, time });
+      toast("Note updated");
     }
-    onClose();
+    finish();
   };
 
-  // Delete immediately with "Restore" in the toast (Variant 2): restores as a copy with the
-  // same day, time, and text — the server does not un-delete day log records.
+  // Deleted at once; "Undo" brings it back as a copy with the same day, time and text — the server
+  // does not un-delete day log records.
   const onDelete = () => {
     if (!editing) return;
-    onClose();
-    const { day, time: wasTime, text: was } = editing;
-    logs.remove(editing.id);
+    const { id, day, time: was, text: wasText } = editing;
+    finish();
+    logs.remove(id);
     toast("Note deleted", {
       action: {
-        label: "Restore",
-        run: () => logs.save({ id: newId(), day, time: wasTime, text: was }),
+        label: "Undo",
+        run: () => {
+          logs.save({ id: newId(), day, time: was, text: wasText });
+          toast("Restored");
+        },
       },
     });
   };
 
+  const label = target.mode === "new" ? newNoteTime(target.day, today(), time) : time;
+
   return (
-    <div data-slot="daylog-ed">
-      <div className="mb-sp-7 flex items-center gap-sp-4">
-        <Dialog.Title asChild>
-          <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
-            {editing ? "Note" : "New note"}
-          </h3>
-        </Dialog.Title>
-        {editing ? (
-          <Menu>
-            <MenuTrigger asChild>
-              <Round size="sm" aria-label="More" aria-haspopup="menu">
-                <Icon name="more" size={20} />
-              </Round>
-            </MenuTrigger>
-            <MenuContent label="More" align="end">
-              <MenuItem danger onSelect={onDelete}>
-                <Icon name="trash" size={20} />
-                <span>Delete</span>
-              </MenuItem>
-            </MenuContent>
-          </Menu>
-        ) : null}
-        <Button
-          type="button"
-          className="min-h-btn-m w-auto px-sp-7"
-          disabled={!canSave}
-          onClick={onSave}
-        >
-          Done
-        </Button>
-        <Dialog.Close asChild>
-          <Round aria-label="Close">
-            <Icon name="close" size={18} stroke={2} />
-          </Round>
-        </Dialog.Close>
-      </div>
-
-      <div data-slot="daylog-meta" className="mb-sp-5 flex items-center gap-sp-4">
-        <label data-slot="daylog-time-wrap">
-          <span className="text-small text-ink3">Time</span>
-          <input
-            type="time"
-            data-slot="daylog-time-input"
-            aria-label="Note time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-          />
-        </label>
-      </div>
-
-      <Textarea
-        ref={textRef}
-        rows={3}
-        placeholder="Note"
-        maxLength={2000}
-        aria-label="Note text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
+    <div data-slot="daylog-ed" className="flex min-h-0 flex-1 flex-col">
+      <FormHead
+        title={
+          <button
+            type="button"
+            data-slot="note-time"
+            aria-expanded={timeOpen}
+            onClick={() => setTimeOpen((open) => !open)}
+          >
+            {label}
+            <Icon name="chevronDown" size={14} stroke={1.8} />
+          </button>
+        }
+        onCancel={finish}
+        onSave={onSave}
+        disabled={!trimmed}
       />
+      <SheetBody className="pt-0">
+        <div data-slot="note-time-fold" data-open={timeOpen ? "" : undefined} inert={!timeOpen}>
+          <label data-slot="note-time-row">
+            <span>Note time</span>
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => {
+                // An emptied field keeps the time it had
+                if (VALID_TIME.test(e.target.value))
+                  setChanges((was) => ({ ...was, time: e.target.value }));
+              }}
+              // The picker is closed: the time is chosen
+              onBlur={() => changes.time !== undefined && setTimeOpen(false)}
+              onKeyDown={(e) => e.key === "Enter" && setTimeOpen(false)}
+            />
+          </label>
+        </div>
+        <GrowText
+          ref={textRef}
+          className="note-field"
+          maxLength={2000}
+          aria-label="Note text"
+          placeholder="What happened or came to mind?"
+          value={text}
+          onChange={(e) => setChanges((was) => ({ ...was, text: e.target.value }))}
+        />
+        {target.mode === "edit" ? (
+          <button type="button" data-slot="note-delete" onClick={onDelete}>
+            Delete note
+          </button>
+        ) : null}
+      </SheetBody>
     </div>
   );
 }

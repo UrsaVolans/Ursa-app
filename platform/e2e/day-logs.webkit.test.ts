@@ -43,7 +43,7 @@ const openNewNote = () => newNote(page);
 async function addNote(text: string) {
   const ed = await openNewNote();
   await ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(text);
-  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).tap();
   await sheetClosed();
   await row(text).waitFor();
 }
@@ -94,35 +94,70 @@ test("tomorrow's note appears only on tomorrow", async () => {
   expect(await row(TOMORROW_TEXT).count()).toBe(0);
 }, 60_000);
 
-test("tap edits in same sheet, … deletes, Undo in toast restores", async () => {
+test("new note: time of now in the header, Save waits for text, Cancel drops it", async () => {
+  const ed = await openNewNote();
+  const time = ed.locator('[data-slot="note-time"]');
+  expect((await time.textContent())!.trim()).toMatch(copy.dayLogs.newTimePattern);
+  const save = ed.getByRole("button", { name: copy.common.save, exact: true });
+  expect(await save.isDisabled()).toBe(true);
+  const box = ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel });
+  expect(await box.getAttribute("placeholder")).toBe(copy.dayLogs.placeholder);
+  await box.fill("Dropped by Cancel");
+  await ed.getByRole("button", { name: copy.common.cancel, exact: true }).tap();
+  await sheetClosed();
+  const again = await openNewNote();
+  expect(await again.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).inputValue()).toBe(
+    "",
+  );
+  await page.keyboard.press("Escape");
+  await sheetClosed();
+}, 60_000);
+
+test("tap edits: the time row opens, the chosen time closes it and is saved", async () => {
   await row(TEXT).tap();
   const ed = page.locator('[data-slot="daylog-ed"]');
   await ed.waitFor();
   await sheetSettled(ed);
   const box = ed.getByRole("textbox", { name: copy.dayLogs.textInputLabel });
   expect(await box.inputValue()).toBe(TEXT);
+  // A saved note opens without the keyboard
+  expect(await box.evaluate((el) => el === document.activeElement)).toBe(false);
+  const fold = ed.locator('[data-slot="note-time-fold"]');
+  expect(await fold.getAttribute("data-open")).toBeNull();
+  await ed.locator('[data-slot="note-time"]').tap();
+  await ed.locator('[data-slot="note-time-fold"][data-open]').waitFor();
+  const input = ed.getByLabel(copy.dayLogs.timeLabel);
+  await input.fill("07:05");
+  await input.blur();
+  await ed.locator('[data-slot="note-time-fold"]:not([data-open])').waitFor({ state: "attached" });
+  expect((await ed.locator('[data-slot="note-time"]').textContent())!.trim()).toBe("07:05");
   await box.fill(EDITED);
-  await ed.getByRole("button", { name: copy.common.done, exact: true }).tap();
+  await ed.getByRole("button", { name: copy.common.save, exact: true }).tap();
   await sheetClosed();
+  await page.getByText(copy.dayLogs.updatedToast, { exact: true }).waitFor();
   await row(EDITED).waitFor();
+  expect(await row(EDITED).locator("time").textContent()).toBe("07:05");
   expect(await row(TEXT).count()).toBe(0);
+}, 60_000);
 
-  await row(EDITED).tap();
-  await ed.waitFor();
-  await sheetSettled(ed);
-  await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
-  await row(EDITED).waitFor({ state: "detached" });
-  // Deleted immediately without confirmation; Restore in toast restores the note with the same time.
-  await page.getByRole("button", { name: copy.common.restore }).tap();
+test("Delete note deletes at once; Undo brings it back with its time", async () => {
+  const ed = page.locator('[data-slot="daylog-ed"]');
+  const remove = async () => {
+    await row(EDITED).tap();
+    await ed.waitFor();
+    await sheetSettled(ed);
+    await ed.getByRole("button", { name: copy.dayLogs.deleteButton }).tap();
+    await sheetClosed();
+    await row(EDITED).waitFor({ state: "detached" });
+    await page.getByText(copy.dayLogs.deletedToast, { exact: true }).waitFor();
+  };
+  await remove();
+  await page.getByRole("button", { name: copy.dayLogs.undo, exact: true }).tap();
+  await page.getByText(copy.dayLogs.restoredToast, { exact: true }).waitFor();
   await row(EDITED).waitFor();
+  expect(await row(EDITED).locator("time").textContent()).toBe("07:05");
 
-  await row(EDITED).tap();
-  await ed.waitFor();
-  await sheetSettled(ed);
-  await ed.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
-  await row(EDITED).waitFor({ state: "detached" });
+  await remove();
   // No notes left today — the block stays and says so.
   await block().getByText(copy.dayLogs.noneToday).waitFor();
 }, 60_000);
@@ -191,8 +226,11 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   await stripCircle.locator("img").waitFor();
   const firstSrc = await stripCircle.locator("img").getAttribute("src");
 
-  // 2. Replace photo by re-tapping selected day circle, and add a pure text note separately.
+  // 2. Replace the photo through the summary; a tap on the selected day only selects it.
   await stripCircle.tap();
+  expect(await page.locator('[data-slot="sheet"]').count()).toBe(0);
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
+  await page.locator('[data-slot="sum-photo"]').click();
   await photoSheet.waitFor();
   await sheetSettled(photoSheet);
   await photoSheet.getByLabel(copy.dayLogs.uploadPhoto).setInputFiles({
@@ -211,10 +249,11 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   );
   await page.keyboard.press("Escape");
   await sheetClosed();
+  await page.getByRole("button", { name: copy.summary.hideButton }).click();
 
   const ed2 = await openNewNote();
   await ed2.getByRole("textbox", { name: copy.dayLogs.textInputLabel }).fill(WITH_PHOTO_TEXT);
-  await ed2.getByRole("button", { name: copy.common.done, exact: true }).tap();
+  await ed2.getByRole("button", { name: copy.common.save, exact: true }).tap();
   await sheetClosed();
   await row(WITH_PHOTO_TEXT).waitFor();
 
@@ -229,8 +268,25 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   await photoSlot.click();
   await photoSheet.waitFor();
   await sheetSettled(photoSheet);
-  await photoSheet.getByRole("button", { name: copy.dayLogs.removeButton, exact: true }).click();
-  await photoSheet.locator('[data-slot="dayphoto-empty"]').waitFor();
+  // Remove closes the sheet; Undo brings the same photo back.
+  const slotSrc = await photoSlot.locator("img").getAttribute("src");
+  const remove = photoSheet.getByRole("button", { name: copy.dayLogs.removeButton, exact: true });
+  await remove.click();
+  await sheetClosed();
+  await page.getByText(copy.dayLogs.photoRemovedToast, { exact: true }).waitFor();
+  await photoSlot.locator("img").waitFor({ state: "detached" });
+  await page.getByRole("button", { name: copy.dayLogs.undo, exact: true }).click();
+  await photoSlot.locator("img").waitFor();
+  expect(await photoSlot.locator("img").getAttribute("src")).toBe(slotSrc);
+  // Removed again, the sheet of a day without a photo says what it is for.
+  await photoSlot.click();
+  await sheetSettled(photoSheet);
+  await remove.click();
+  await sheetClosed();
+  await photoSlot.locator("img").waitFor({ state: "detached" });
+  await photoSlot.click();
+  await sheetSettled(photoSheet);
+  await photoSheet.getByText(copy.dayLogs.choosePhotoPattern).waitFor();
   await page.keyboard.press("Escape");
   await sheetClosed();
   // Close pull-down and delete the test text note so Today returns clean.
@@ -243,8 +299,7 @@ test("photo of the day: separate from Note sheet (169 A), attach/replace/remove 
   const editSheet = page.locator('[data-slot="daylog-ed"]');
   await editSheet.waitFor();
   await sheetSettled(editSheet);
-  await editSheet.getByRole("button", { name: copy.common.more, exact: true }).tap();
-  await page.getByRole("menuitem", { name: copy.forms.delete }).tap();
+  await editSheet.getByRole("button", { name: copy.dayLogs.deleteButton }).tap();
   await row(WITH_PHOTO_TEXT).waitFor({ state: "detached" });
 }, 90_000);
 
@@ -273,6 +328,10 @@ test("Menu Notes lists saved day notes and opens their editor", async () => {
   await page.getByRole("link", { name: copy.menu.notes, exact: true }).click();
   await page.waitForURL(E2E_URL + "/notes");
   expect(await menu.getAttribute("aria-current")).toBe("page");
+  await page
+    .locator('[data-slot="notes-day"] h2')
+    .filter({ hasText: new RegExp(`^${copy.dayLogs.today} `) })
+    .waitFor();
   await page.getByRole("button", { name: new RegExp(text) }).click();
   const editor = page.getByRole("textbox", { name: copy.dayLogs.textInputLabel });
   await editor.waitFor();

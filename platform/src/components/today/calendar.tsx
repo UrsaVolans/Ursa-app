@@ -1,15 +1,12 @@
-// Month calendar (#110): not a sheet — the main screen slides right while the calendar slides in from the left.
-// Tapping a day switches Today to that day; the calendar icon at top right jumps to today.
-// Months form a vertical scroll list like the iOS calendar, opening on the selected day's month.
-// Range runs from the earliest task month (later also diary entries, #158) through +12 months.
-// Days render lazily as you scroll: distant months use an empty placeholder of the exact same height,
-// so the list never jumps on open or load-more. No horizontal gestures.
-import { useQuery } from "@tanstack/react-query";
+// Month calendar (#110): not a sheet — Today moves right while the calendar comes in from the left.
+// A tap on a day shows it on Today; "Today" selects today and stays; "Close" changes nothing.
+// Months form one vertical list opening on the month of the selected day, from the first month with
+// a record to 12 months ahead. Days render as you scroll: distant months keep an empty placeholder
+// of the same height, so the list never jumps.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Icon } from "~/components/icons/icon";
-import { Round } from "~/components/ui/button";
-import { plannedDaysQuery } from "~/data/planned-days";
+import { SecondarySky } from "~/components/shell/secondary-sky";
+import { usePlanDays } from "~/data/planned-days";
 import { useCollection } from "~/data/use-data";
 import { useDayPhotoMap } from "~/data/use-day-photos";
 import { type Month, calendarMonths, earliestDay, monthGrid } from "~/lib/calendar";
@@ -83,6 +80,7 @@ export function Calendar({
       today={today}
       onPick={onPick}
       onToday={onToday}
+      onClose={slide.close}
       onDone={slide.done}
     />,
     document.body,
@@ -95,6 +93,7 @@ function CalendarPanel({
   today,
   onPick,
   onToday,
+  onClose,
   onDone,
 }: {
   phase: Exclude<CalendarPhase, "closed">;
@@ -102,36 +101,40 @@ function CalendarPanel({
   today: Day;
   onPick: (day: Day) => void;
   onToday: () => void;
+  onClose: () => void;
   onDone: () => void;
 }) {
   const tasksQ = useCollection("tasks");
-  const plannedQ = useQuery(plannedDaysQuery);
+  const logsQ = useCollection("dayLogs");
+  const diaryQ = useCollection("diary");
+  const marksQ = useCollection("habitMarks");
   const photoMap = useDayPhotoMap();
-  const earliest = useMemo(
-    () =>
-      earliestDay([
-        ...(tasksQ.data ?? []).filter((t) => !t.deletedAt).map((t) => t.date),
-        ...photoMap.keys(),
-      ]),
-    [tasksQ.data, photoMap],
-  );
+  const earliest = useMemo(() => {
+    const live = <T extends { deletedAt: unknown }>(rows: T[] | undefined) =>
+      (rows ?? []).filter((r) => !r.deletedAt);
+    return earliestDay([
+      ...live(tasksQ.data).map((t) => t.date),
+      ...live(logsQ.data).map((l) => l.day),
+      ...live(diaryQ.data).map((d) => d.day),
+      ...live(marksQ.data).map((m) => m.day),
+    ]);
+  }, [tasksQ.data, logsQ.data, diaryQ.data, marksQ.data]);
   const months = useMemo(
     () => calendarMonths({ earliest, today, selected }),
     [earliest, today, selected],
   );
-  const planned = useMemo(() => new Set(plannedQ.data ?? []), [plannedQ.data]);
+  const planned = usePlanDays(today);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   // Month on which the calendar opened: the selected day updates only when closing.
   const [openMonth] = useState<Month>(() => monthOf(selected));
   const [shown, setShown] = useState<ReadonlySet<Month>>(() => new Set([openMonth]));
-  const [topMonth, setTopMonth] = useState<Month>(openMonth);
   // Month near the top edge and its offset, so adding earlier months at the top does not jump scroll.
   const anchor = useRef<{ month: Month; offset: number } | null>(null);
   const frame = useRef(0);
 
-  /** Months near the viewport (render their days) and top-edge month (header year). */
+  /** Months near the viewport (render their days) and the month at the top edge (scroll anchor). */
   const sync = useCallback(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -150,7 +153,6 @@ function CalendarPanel({
     if (first) {
       const month = first.dataset.month!;
       anchor.current = { month, offset: first.offsetTop - top };
-      setTopMonth(month);
     }
     setShown((prev) => (near.every((m) => prev.has(m)) ? prev : new Set([...prev, ...near])));
   }, []);
@@ -196,6 +198,14 @@ function CalendarPanel({
     };
   }, [queueSync]);
 
+  const showToday = () => {
+    onToday();
+    const box = boxRef.current;
+    const el = box?.querySelector<HTMLElement>(`[data-month="${monthOf(today)}"]`);
+    if (box && el)
+      box.scrollTo({ top: el.offsetTop, behavior: reducedMotion() ? "auto" : "smooth" });
+  };
+
   return (
     <div
       ref={panelRef}
@@ -211,34 +221,37 @@ function CalendarPanel({
           onDone();
       }}
     >
+      <SecondarySky />
       <div data-slot="cal-col">
-        {/* sky is a theme D hook (theme-d.css): header and weekday labels over the night sky */}
-        <div data-slot="sky">
-          <div data-slot="top" data-hero="">
-            <h1>{topMonth.slice(0, 4)}</h1>
-            <Round aria-label="Today" onClick={onToday}>
-              <Icon name="navToday" size={22} />
-            </Round>
-          </div>
-          <div data-slot="cal-wd" aria-hidden="true">
-            {WEEKDAYS_SHORT.map((w) => (
-              <span key={w}>{w}</span>
+        <div data-slot="cal-head">
+          <h1>Calendar</h1>
+          <button type="button" data-slot="cal-today" onClick={showToday}>
+            Today
+          </button>
+          <button type="button" data-slot="cal-close" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <div data-slot="cal-wd" aria-hidden="true">
+          {WEEKDAYS_SHORT.map((w) => (
+            <span key={w}>{w[0]}</span>
+          ))}
+        </div>
+        <div data-slot="sec-panel">
+          <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
+            {months.map((m) => (
+              <MonthBlock
+                key={m}
+                month={m}
+                drawn={shown.has(m)}
+                today={today}
+                selected={monthOf(selected) === m ? selected : null}
+                planned={planned}
+                photoMap={photoMap}
+                onPick={onPick}
+              />
             ))}
           </div>
-        </div>
-        <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
-          {months.map((m) => (
-            <MonthBlock
-              key={m}
-              month={m}
-              drawn={shown.has(m)}
-              today={today}
-              selected={monthOf(selected) === m ? selected : null}
-              planned={planned}
-              photoMap={photoMap}
-              onPick={onPick}
-            />
-          ))}
         </div>
       </div>
     </div>
@@ -265,14 +278,15 @@ const MonthBlock = memo(function MonthBlock({
   onPick: (day: Day) => void;
 }) {
   const { lead, days, rows } = monthGrid(month);
-  const name = MONTHS[Number(month.slice(5, 7)) - 1]!;
+  const name = `${MONTHS[Number(month.slice(5, 7)) - 1]!} ${month.slice(0, 4)}`;
   return (
     <div
       data-slot="cal-month"
       data-month={month}
       data-drawn={drawn ? "" : undefined}
       role="group"
-      aria-label={`${name} ${month.slice(0, 4)}`}
+      data-now={month === monthOf(today) ? "" : undefined}
+      aria-label={name}
     >
       <h2>{name}</h2>
       <div data-slot="cal-grid">

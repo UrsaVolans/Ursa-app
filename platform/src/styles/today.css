@@ -1,105 +1,31 @@
-/* Sheets of Today: photo of the day, task, note. The list itself: rows.css and timeline.css. */
+/* Sheet of the photo of the day and shared bits of Today. The list itself: rows.css and
+   timeline.css; other sheets: sheets.css. */
 @layer components {
-  /* Sheet of the photo of the day (#467) */
-  [data-slot="dayphoto-sheet"] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-5);
-  }
-  [data-slot="dayphoto-date"] {
-    margin: 0;
-    font-size: var(--fs-small);
-    color: var(--ink3);
-  }
+  /* Sheet of the photo of the day (#467): the whole photo in its own proportions */
   [data-slot="dayphoto-frame"] {
-    display: block;
-    width: 100%;
-    max-height: var(--day-photo-sheet-h);
-    padding: 0;
-    border: 1px solid var(--edge);
-    border-radius: var(--r-m);
-    overflow: hidden;
-    background: var(--gray-soft);
-    cursor: pointer;
-  }
-  [data-slot="dayphoto-frame"] img {
-    display: block;
-    width: 100%;
-    max-height: var(--day-photo-sheet-h);
-    object-fit: cover;
-  }
-  [data-slot="dayphoto-empty"] {
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
-    gap: var(--sp-4);
-    width: 100%;
-    height: var(--pjcover-h);
-    border-radius: var(--r-m);
-    border: 1px dashed var(--field-edge);
-    background: var(--gray-soft);
-    color: var(--ink3);
-    font-size: var(--fs-ui);
+    margin: var(--sp-4) 0 var(--sp-6);
+  }
+  [data-slot="dayphoto-sheet"] img {
+    display: block;
+    max-width: 100%;
+    max-height: var(--day-photo-sheet-h);
+    border-radius: var(--r-ctl);
+    box-shadow:
+      0 0 0 1px var(--sum-photo-line),
+      var(--sum-photo-sh);
   }
   [data-slot="dayphoto-actions"] {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-4);
   }
-  [data-slot="dayphoto-upload"] {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-4);
-    width: 100%;
-    min-height: var(--btn-l);
-    padding: var(--sp-5) var(--sp-7);
-    border-radius: var(--r-s);
-    border: 1px solid var(--field-edge);
-    background: var(--gray-soft);
-    color: var(--ink);
+  [data-slot="dayphoto-text"] {
+    margin: var(--sp-2) 0 var(--sp-7);
     font-size: var(--fs-body);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  [data-slot="dayphoto-upload"][data-primary] {
-    border-color: transparent;
-    background: var(--sel-strong);
-    color: var(--sel-ink);
-  }
-  [data-slot="dayphoto-upload"] input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-  }
-  [data-slot="dayphoto-viewer-close"] {
-    position: fixed;
-    top: calc(env(safe-area-inset-top) + var(--sp-7));
-    right: var(--sp-7);
-    z-index: 1;
-  }
-
-  /* Sheet of a day note */
-  [data-slot="daylog-time-wrap"] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-4);
-  }
-  [data-slot="daylog-time-input"] {
-    min-height: var(--btn-m);
-    padding: 0 var(--sp-5);
-    border: 1px solid var(--field-edge);
-    border-radius: var(--r-s);
-    background: var(--gray-soft);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--fs-input);
-    font-variant-numeric: tabular-nums;
+    line-height: var(--sp-8);
+    color: var(--ink2);
   }
   [data-slot="sphere-dot"] {
     width: var(--sphere-chip-dot);
@@ -119,4 +45,24 @@
   100% {
     transform: scale(1);
   }
+}
+
+/* The two buttons under the photo. Outside the layer: they override the utilities of the button */
+[data-slot="dayphoto-sheet"] [data-slot="button"] {
+  position: relative;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-body);
+  white-space: nowrap;
+}
+[data-slot="dayphoto-sheet"] [data-slot="button"][data-danger] {
+  color: var(--danger);
+}
+[data-slot="dayphoto-sheet"] [data-upload] input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }

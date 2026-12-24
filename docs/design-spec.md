@@ -99,8 +99,8 @@ Look, labels and the screen after skipping: [First run](design-reference.md#firs
 ### 3.3 Day strip and Calendar
 
 - **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse.
-- **Photo of the day & dots:** a circle shows the photo of the day under a dark veil, without a badge, and a dot when the day has plans. Mood is not drawn on the circles ("too many dots").
-- **Calendar:** opens from the date line in the header; the main screen slides right and the calendar slides in. Monday-first months run one under another with the same day circles as the strip. A tap on a day closes the calendar and shows that day; its own `Today` selects today and leaves the calendar open. Look and states: [Calendar](design-reference.md#calendar).
+- **Photo of the day & dots:** a circle shows the photo of the day under a dark veil, without a badge, and a dot when the day has plans: an open task, or on a past day also a done one. A repeating task gives no dot. In the strip today has no dot. Mood is not drawn on the circles ("too many dots").
+- **Calendar:** opens from the date line in the header; the main screen slides right and the calendar slides in. Monday-first months run one under another with the same day circles as the strip. A tap on a day closes the calendar and shows that day; its own `Today` selects today and leaves the calendar open, and `Close` returns without changing the day. In the calendar today has a plan dot too. Look and states: [Calendar](design-reference.md#calendar).
 - **Week overview (planned, `Week | Month`):** a quiet segmented switch at the top of the calendar adds a vertically scrollable list of **7 compact day cards** (Mon–Sun, with previous/next week controls) showing each day's scheduled events/trips, tasks, and quiet daily load at a glance so the user can balance a week across multiple visible days at once. Tapping a day card opens that day on Today.
 
 ### 3.4 Day notes, photo of the day, and day state

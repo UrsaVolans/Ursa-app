@@ -78,7 +78,6 @@ export function useTaskSheetActions({
       qc.invalidateQueries({ queryKey: ["day-time"] }),
       qc.invalidateQueries({ queryKey: ["project-time"] }),
       qc.invalidateQueries({ queryKey: ["time-range"] }), // sphere activity minutes (#5)
-      qc.invalidateQueries({ queryKey: ["planned-days"] }),
     ]);
   };
 

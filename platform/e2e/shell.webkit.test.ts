@@ -132,13 +132,21 @@ const list = () => page.locator('[data-slot="panel-scroll"]');
 
 /** Scroll the list down; a short one is made longer first. */
 async function scrollListDown() {
+  // Rows that arrive after the opening put the list back to its top
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="panel-scroll"] button').first().waitFor();
   await list().evaluate((el) => {
     const pad = document.createElement("div");
     pad.style.height = "2000px";
     el.appendChild(pad);
-    el.scrollTop = 99999;
   });
-  expect(await list().evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  await page.waitForFunction(async () => {
+    const el = document.querySelector('[data-slot="panel-scroll"]');
+    if (!el) return false;
+    el.scrollTop = 99999;
+    await new Promise((r) => setTimeout(r, 150));
+    return el.isConnected && el.scrollTop > 100;
+  });
 }
 
 test("bottom bar opens section at top (#253)", async () => {

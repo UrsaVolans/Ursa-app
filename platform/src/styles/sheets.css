@@ -1,6 +1,6 @@
 /* Insides of the task sheet, Inbox and quick add (#655) in both themes. The sheet itself, its
    header, buttons, fields, segmented control, chips and the small menu are shared (parts.css);
-   the sheet "Timers" is in timer.css. Target: docs/design-reference.md. */
+   the sheet "Timers" is in timer.css. Also the note editor (#656). Target: docs/design-reference.md. */
 @layer components {
   /* ── Task sheet ───────────────────────────────────────────────────────── */
   .ts-title {
@@ -599,6 +599,84 @@
     margin-left: auto;
   }
 
+  /* ── Note editor ──────────────────────────────────────────────────────── */
+  [data-slot="note-time-fold"] {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.18s var(--ease),
+      opacity 0.18s;
+  }
+  [data-slot="note-time-fold"][data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  [data-slot="note-time-row"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+    overflow: hidden;
+    font-size: var(--fs-body);
+    color: var(--ink2);
+  }
+  [data-slot="note-time-row"] > span {
+    margin-top: var(--note-field-top);
+  }
+  [data-slot="note-time-row"] input {
+    width: var(--note-time-w);
+    height: var(--btn-l);
+    margin-top: var(--note-field-top);
+    padding: 0;
+    border: 1px solid var(--field-edge);
+    border-radius: var(--r-ctl);
+    appearance: none;
+    background: var(--field-bg);
+    box-shadow: var(--field-sh);
+    font-size: var(--fs-input);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-align: center;
+  }
+  [data-slot="note-time-row"] input::-webkit-date-and-time-value {
+    text-align: center;
+  }
+  [data-slot="note-time-row"] input::-webkit-datetime-edit {
+    margin: 0 auto;
+  }
+  .note-field {
+    min-height: var(--note-field-h);
+    margin-top: var(--note-field-top);
+    padding: calc(var(--note-pad-y) - 1px) calc(var(--note-pad-x) - 1px);
+    border: 1px solid var(--field-edge);
+    border-radius: var(--r-ctl);
+    background: var(--field-bg);
+    box-shadow: var(--field-sh);
+    font-size: var(--fs-input);
+    line-height: var(--note-line);
+    color: var(--ink);
+  }
+  .note-field:focus-within {
+    border-color: var(--accent);
+  }
+  [data-slot="note-delete"] {
+    position: relative;
+    width: 100%;
+    height: var(--btn-l);
+    margin-top: var(--note-field-top);
+    font-size: var(--fs-body);
+    color: var(--danger);
+    text-align: center;
+  }
+  [data-slot="note-delete"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--frost-divider-grad);
+  }
+
   /* ── Quick add ────────────────────────────────────────────────────────── */
   .qa-field {
     min-height: var(--qa-field-h);
@@ -671,4 +749,21 @@
   font-size: var(--fs-input);
   font-weight: 600;
   line-height: 1.25;
+}
+
+/* The time in the header of the note editor: in place of the title, and it can be tapped */
+[data-slot="sheet-title"] > [data-slot="note-time"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--note-arrow-gap);
+  height: var(--btn-l);
+  font-family: var(--font);
+  font-size: var(--fs-act);
+  font-weight: 400;
+  color: var(--ink);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+[data-slot="note-time"] > svg {
+  color: var(--ink2);
 }

@@ -101,8 +101,7 @@ test("note goes to today's day notes", async () => {
   await ed.evaluate((el) =>
     Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
   );
-  await ed.getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
+  await ed.getByRole("button", { name: copy.dayLogs.deleteButton }).click();
   await noteRow.first().waitFor({ state: "detached" });
   expect(app.errors).toEqual([]);
 }, 30_000);
