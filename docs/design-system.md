@@ -84,7 +84,7 @@ Values outside the scale round to the nearest token (3 → 4, 5 → 6, 7 → 8, 
 
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
-| `size-btn-l` | `--btn-l` | 48 | primary: settings gear, `↶ Today`, project icon, quick-add button |
+| `size-btn-l` | `--btn-l` | 48 | primary: settings gear, project icon, quick-add button |
 | `size-btn-m` | `--btn-m` | 40 | secondary: in sheets, part-of-day controls, color swatches |
 | `size-btn-xl` | `--btn-xl` | 60 | picture picker |
 

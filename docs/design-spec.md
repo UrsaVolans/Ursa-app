@@ -50,8 +50,8 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 
 ### 3.1 Parts of the day and view modes
 
-- Default grouping: **Morning / Day / Evening / Any time**, each block with a counter and its own `+`.
-- **Header:** a large light day title (Georgia in Celestial Atlas), the date line `Sat, 19 Dec ⌄` under it, which opens the month calendar, and Inbox on the right. On another day the title reads Yesterday, Tomorrow or the weekday, and a compact `↶` returns to today.
+- Default grouping: **Morning / Day / Evening / Any time** under plain headings. New tasks come from the common `+` of the bottom bar.
+- **Header:** a large light day title (Georgia in Celestial Atlas), the date line `Sat, 19 Dec ⌄` under it, which opens the month calendar, and Inbox on the right. On another day the title reads Yesterday, Tomorrow or the weekday, and a tap on `Today` in the bottom bar returns to today.
 - **Grouping row:** directly under the panel handle, five icons switch the mode in one tap; the current one shows its label. A compact filter icon on the right opens `All / Tasks / Habits / Notes` (hidden in Timeline, which always shows the complete day story). The handle is captioned `Day summary`, and `Back to timeline` or `Back to the day` while the summary is open.
 - **Five modes:**
   1. **Parts of the day** (default every morning)
@@ -59,7 +59,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
   3. **By spheres**
   4. **Now and Later** (ADHD-friendly focus mode)
   5. **Timeline** (chronological constellation flow)
-- **Now and Later:** the user drags 1–3 tasks to "Now" to focus on them (no hard limit in code); "Later" is muted and holds remaining and completed tasks. The hint inside "Now" is plain text without a plate. `"Now"` may sit in a subtle elevated container while `"Later"` remains flat rows with hairline dividers. Unfinished tasks in "Now" move the next day to "Any time".
+- **Now and Later:** the user drags 1–3 tasks to "Now" to focus on them (no hard limit in code); "Later" is muted and holds remaining and completed tasks. Rows carry a grip: a tap moves the task between "Now" and "Later", a pull drags it. In the groupings by project and by sphere a row has `+ Now` / `In Now` instead. "Now" is one card, "Later" stays flat rows. Unfinished tasks in "Now" move the next day to "Any time".
 - **Timeline mode:** a quiet, compressed vertical chronological thread along a thin luminous line (never a rigid empty 24-hour calendar grid):
   - Small subtle star markers anchor **Morning · Day · Evening** transitions without heavy section headers.
   - A slightly brighter glowing star marks the **present moment ("Now")** on the line; scrolling away from `Now` on today reveals a quiet `↑ Now` / `↓ Now` return pill.
@@ -83,8 +83,8 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 ### 3.2 Task row
 
 - A round checkbox on the left, a title, and a time. Completed tasks fade with a soft check mark and struck-through title while keeping spent time visible. Auto-carried tasks show no carry-over count.
-- **Surface:** borderless rows on the single main panel separated by hairline dividers aligned with row text (no nested card borders).
-- **Dragging:** long press grabs the row without handle icons or dashed placeholders; the dragged row lifts above the list and glides smoothly on drop.
+- **Surface:** borderless rows on the single main panel, without dividers and without nested cards.
+- **Dragging:** long press grabs the row without handle icons (only Now and Later has a grip) or dashed placeholders; the dragged row lifts above the list and glides smoothly on drop.
 - **Task note:** a compact marker in the caption unfolds the note smoothly inline beneath the title while keeping the row in place (experimental layout variants remain switchable in Settings while under evaluation).
 - **Active timer indicator and floating pill:** logged minutes appear before the row timer button; multiple tasks/habits can run in parallel, with each active row pausing or resuming independently. The floating timer pill above the bottom bar shows the last-touched timer with Pause/Resume, Stop & save, and quick-complete (`✓`) directly on the panel (no count badges); when multiple timers are active, tapping the title opens a clean switcher. Time covered by several task timers at once counts once in the day total; the expanded total keeps every task’s full duration and adds an `N min in parallel` line. Pauses never count as parallel, and lowering a task’s minutes by hand below its recorded stretches makes them count as separate time.
 - **"…" menu:** icons for rescheduling to tomorrow and deleting; date controls read in words ("with a date", "tomorrow", "no date").
@@ -95,7 +95,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 
 ### 3.3 Day strip and Calendar (`Week | Month`)
 
-- **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse; `↶` in the header returns to today.
+- **Day strip:** compact day circles under single-letter uppercase weekdays (`M T W T F S S`) with circle-ring selection and soft tap pulse.
 - **Photo of the day & dots:** circles display the photo of the day (under a subtle dark veil) and a dot for future days with tasks/events. Any photo badge sits cleanly at the outer bottom-right corner without overlapping the day number. Mood is not drawn on strip circles ("too many dots").
 - **Calendar (`Week | Month`):** opens from the date line in the header (main screen slides right, calendar slides in). A quiet segmented switch at the top will toggle between:
   - **Month view (live):** vertical feed of Monday-first months sharing the same `DayCircle` component as the strip.
@@ -111,7 +111,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 - **Panel height:** the list panel starts at its own fixed height on each screen; it does not follow the header text. The heights are in [Where the panel starts](design-reference.md#where-the-panel-starts).
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
-  - **Frosted Light:** the horizon divides the summary. The photo (`86 px`) and two-line mood/energy sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, quiet daily facts (`tasks done` / `habits`), sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.
+  - **Frosted Light:** the horizon divides the summary. The photo, the mood, the energy and the quiet daily facts (`tasks done` / `habits`) sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.
   - **Celestial Atlas:** the photo and mood/energy sit beside an engraved dial with an arc per sphere and the total in the centre; the list spans the full width below.
 - **Pull-to-refresh:** system-like icon pull refreshes the current section (everywhere except Today, where pull-down opens the day summary while data refreshes automatically).
 - **Bottom bar:** flat and opaque, full column width, down to the screen edge, with a hairline on top; content dissolves into it instead of being cut. Frosted Light: icy active label with a soft glow and a milky "+"; Celestial Atlas: brass active label and "+".
@@ -121,7 +121,7 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 ### 4.1 List
 
 - Quiet list without large pastel cards or a grid view switch. The years sit above the list.
-- **In focus:** starred active projects (toggled via the 1-tap ★ button on any gallery card, the project screen header star, or its `…` menu) render in a horizontal scroll-snap cover gallery (`128 px` covers) above `In progress · year`. Hidden when nothing is starred.
+- **In focus:** starred active projects (toggled via the 1-tap ★ button on any gallery card, the project screen header star, or its `…` menu) render in a horizontal scroll-snap cover gallery above `In progress · year`. Hidden when nothing is starred.
 - **In progress · year:** the remaining active projects in the same 2-column cover-card gallery (cover photo or calm icon plate, title, stages/deadline below, without the star badge). Long press picks a card up to reorder it; the order is shared by every year board, and hidden projects keep their places. When filtered via `Awaiting attention`, rows show the notice (`No next step`, `Quiet N d`, deadline, or recency).
 - **Shelves:** three collapsed summary rows live below active projects: **Frozen**, a warm **Completed** shelf, and **Archive** (holding both `Closed` and `Cancelled` with each row showing its status icon and label). Every shelf row offers a 1-tap `Resume` / `Restore` button with an Undo toast.
 - **Year rollover (`Continue into YYYY`):** any year board with earlier active/frozen projects offers a quiet `Continue into YYYY` chooser (nothing preselected; previous year's Focus leads, followed by other previous-year and earlier-year projects). Continuing a project preserves one shared history without altering past years and without auto-starring Focus on the new year's board. Task and habit sheets offer the project in each of its years. Changing the year in project settings moves only the latest board; earlier ones stay and are listed as `Also in …`. Deadlines that have passed read `Was due 3 Dec` in a neutral tone, without counting overdue days.
@@ -139,13 +139,13 @@ Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing
 ### 4.2 Project screen
 
 - Opens as a detail page with Back, a 1-tap Focus star toggle, and `…` (`Add/Remove from focus`, `Project status`, `Project settings`).
-- **Cover & overlay:** 180 px cover photo with dark bottom scrim (or calm theme-adapted no-cover plate), icon circle at top left, clickable status pill at top right, and title (`text-h2`), sphere dots, and remaining-days label cleanly overlaid along the bottom.
-- **Shared Path strip:** directly below the cover and above the tabs, a thin segmented milestone bar (`N of M stages`) with popover achievement cards on tap (or `+ Add milestones` when empty). Milestones ("Stages") are independent goal checkpoints (not tied to tasks — no sub-tasks) and are edited in a dedicated **Milestones** bottom sheet opened from `+ Add milestones` or `Edit stages` (preserving scroll position; not duplicated inside Project settings).
+- **Head:** the project photo as a cover with the title and the days left on it; without a photo a plate with the project icon, on one of the backgrounds of the theme. The status is changed from `…`. Look and sizes: [Project screen](design-reference.md#project-screen).
+- **Shared Path:** directly below the head and above the tabs, the stages of the project as named marks on one line: reached, current, ahead. With more than five stages only the marks stay, with the name and the place of the current one under them; without stages the path is absent. A tap on a stage shows its name, state and date. Milestones ("Stages") are independent goal checkpoints (not tied to tasks — no sub-tasks) and are edited in a dedicated **Milestones** bottom sheet opened from `+ Add stages` or `Edit stages` (preserving scroll position; not duplicated inside Project settings).
 - **Three tabs (`Project | History | Links`):**
-  - **Project:** calm ended-status strip with 1-tap `Resume` when inactive, Vision text (tap to edit; `+ Add vision` when empty), active linked **Habits**, **Next step** (single top slot filled by long-press drag or `"Make next step"` in `…`; empty hint `"Choose the next step"`), dated and someday tasks, and a two-button footer (`Edit stages` + `+ Add task`).
+  - **Project:** calm ended-status strip with 1-tap `Resume` when inactive, Vision text (tap to edit; `+ Add vision` when empty), the **pinned note** when one is pinned (`Edit`, `Open in history ›`), **Next step** (single top slot filled by long-press drag or `"Make next step"` in `…`; empty hint `"Choose the next step"`), dated and someday tasks, active linked **Habits** with their seven days, and a two-button footer (`Edit stages` + `+ Add task`).
   - **History:** quiet logged-time and completed-count summary line, chronological **Project notes** (date, text, single or multi-photo attachments up to 6 photos per note with 2-column grid for 2+ and full-screen lightbox on tap; `obsidian://` links render by note name), and collapsible **Completed** tasks.
   - **Links** (`Links N` when populated; hides `0` count when empty): inline list of web and `obsidian://` links with `+ Add link`, rename, and delete.
-- **Status sheet:** tapping the status pill (or `… → Project status`) opens a calm bottom sheet for all five statuses (`In progress`, `Completed`, `Frozen`, `Closed`, `Cancelled`) with an Undo toast.
+- **Status sheet:** `… → Project status` opens a calm bottom sheet for all five statuses (`In progress`, `Completed`, `Frozen`, `Closed`, `Cancelled`) with an Undo toast.
 
 ## 5. Spheres
 
@@ -180,8 +180,8 @@ Rules: computed from task/habit `sphereIds`; habits include a `"Count toward bal
 - **Types:** `yes/no` · `time` · `count` · `quantity`. **Direction:** `build` / `quit`.
 - **Editor sheet:** `Done` and `…` (Archive/Delete) in header, circular color+icon orb beside title opening a 10-color tray with `Choose icon`, single-row 4-option segmented controls for tracking type and part of day, 2-column Goal & Step grid, live weekdays rhythm summary, collapsed sphere picker, and Project / `"Count toward balance"` beneath a hairline divider.
 - **All Habits screen:** single `+` button in the sky header; device-remembered `Part of day | Spheres` switch (`Spheres` lists shared habits under every linked sphere with `"Also in …"` caption); active habits list with colored icon orb, plan text, quiet `···` row menu (`Edit habit`, `Open habit`), and right chevron `›` (no streaks), followed by a collapsible `Archive (N)` section.
-- **On Today:** borderless row with colored glowing circular icon (no card border, no streaks), a single weekly progress bar under the row (today highlighted), compact paired `− | +` stepper pill for count/quantity habits, `tabular-nums` counter, and long-tap manual input.
-- **Habit page & unified circular heat maps:** glowing orb header over the sky with a direct `Edit habit` button beside `…`, compact 2-column metrics strip (Week · Month, no streaks), and **Week / Month / Year** heat maps sharing one circular orb language (7 day orbs with progress rings, circular calendar grid, and starry micro-orb year matrix).
+- **On Today:** borderless row with seven day dots under the name (no card border, no streaks). Yes/no is checked on the left; count and quantity have a compact paired `− | +` stepper on the right, `tabular-nums` counter, and long-tap manual input; time starts its timer on the right.
+- **Habit page:** a year map for looking only, a month calendar for past days, and one line about the current week; no streaks, no percentages. Everything about the page is in [Habit page](design-reference.md#habit-page).
 
 ### 6.2 Menu & Life Modules
 
