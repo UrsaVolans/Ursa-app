@@ -1249,7 +1249,7 @@ A sheet opened by `···` → `Project settings`: the same fields for an existi
 | `Spheres` | as in a new project |
 | `Year`, `Status` | two fields 170 × 44 with an arrow, gap 10; each opens its list in place (owner, 24 Dec) |
 | `Also in 2025` | 12/16, caption color, under the year; only for a project of several years |
-| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec) |
+| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec); opens the calendar in place, with `Remove deadline` 14 in secondary text under it while there is a date (owner, 25 Dec) |
 | `Delete project` | 14, attention color, row 44 tall under a rule |
 
 - Title `Project`; `Cancel` and `Save` as in every form. `Save` cannot be used while the name is empty.
@@ -1274,7 +1274,7 @@ How the list of [Projects](#projects) changes from year to year. A new year star
 | Toasts | `Added 2 projects to 2027`; `Removed from 2027 (2026 untouched)`; both with `Undo` |
 
 - The star puts a project in focus of that year; continuing never does it. A project in focus is a card in `In focus`, as this year.
-- `×` takes the project off this year only and stands on boards ahead. On the board of this year the same action is in `···` of the project (owner, 24 Dec).
+- `×` takes the project off this year only and stands on boards ahead. Only a continued project has it: one that is new for that year has no other year to stay in and is removed with `Delete project` in its settings (owner, 25 Dec). On the board of this year the same action is in `···` of the project (owner, 24 Dec).
 - `+ New project` stands under the active projects of this year and of the years ahead; `+ Continue from earlier years` beside it while there is a project to continue (for this year: owner, 24 Dec). A past year has neither.
 
 **Sheet `Continue into 2027`**
