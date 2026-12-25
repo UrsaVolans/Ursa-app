@@ -18,7 +18,6 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAgentsRouteImport } from './routes/_app/agents'
 import { Route as AppDataRouteImport } from './routes/_app/data'
-import { Route as AppDiaryRouteImport } from './routes/_app/diary'
 import { Route as AppMenuRouteImport } from './routes/_app/menu'
 import { Route as AppNotesRouteImport } from './routes/_app/notes'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
@@ -71,11 +70,6 @@ const AppAgentsRoute = AppAgentsRouteImport.update({
 const AppDataRoute = AppDataRouteImport.update({
   id: '/data',
   path: '/data',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDiaryRoute = AppDiaryRouteImport.update({
-  id: '/diary',
-  path: '/diary',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMenuRoute = AppMenuRouteImport.update({
@@ -133,7 +127,6 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/agents': typeof AppAgentsRoute
   '/data': typeof AppDataRoute
-  '/diary': typeof AppDiaryRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -152,7 +145,6 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/agents': typeof AppAgentsRoute
   '/data': typeof AppDataRoute
-  '/diary': typeof AppDiaryRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -174,7 +166,6 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/_app/agents': typeof AppAgentsRoute
   '/_app/data': typeof AppDataRoute
-  '/_app/diary': typeof AppDiaryRoute
   '/_app/menu': typeof AppMenuRoute
   '/_app/notes': typeof AppNotesRoute
   '/oauth/consent': typeof OauthConsentRoute
@@ -197,7 +188,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/agents'
     | '/data'
-    | '/diary'
     | '/menu'
     | '/notes'
     | '/oauth/consent'
@@ -216,7 +206,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/agents'
     | '/data'
-    | '/diary'
     | '/menu'
     | '/notes'
     | '/oauth/consent'
@@ -237,7 +226,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/_app/agents'
     | '/_app/data'
-    | '/_app/diary'
     | '/_app/menu'
     | '/_app/notes'
     | '/oauth/consent'
@@ -325,13 +313,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDataRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/diary': {
-      id: '/_app/diary'
-      path: '/diary'
-      fullPath: '/diary'
-      preLoaderRoute: typeof AppDiaryRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/menu': {
       id: '/_app/menu'
       path: '/menu'
@@ -401,7 +382,6 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAgentsRoute: typeof AppAgentsRoute
   AppDataRoute: typeof AppDataRoute
-  AppDiaryRoute: typeof AppDiaryRoute
   AppMenuRoute: typeof AppMenuRoute
   AppNotesRoute: typeof AppNotesRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -416,7 +396,6 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgentsRoute: AppAgentsRoute,
   AppDataRoute: AppDataRoute,
-  AppDiaryRoute: AppDiaryRoute,
   AppMenuRoute: AppMenuRoute,
   AppNotesRoute: AppNotesRoute,
   AppIndexRoute: AppIndexRoute,

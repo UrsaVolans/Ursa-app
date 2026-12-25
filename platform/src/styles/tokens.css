@@ -299,11 +299,6 @@
   --enter-shift: 4px;
 
   /* Day strip */
-  --daybar-w: 18px;
-  --daybar-h: 4px;
-  --daybar-r: 2px;
-  --daybar-ms: 0.38s;
-  --daypop-ms: 0.42s;
   /* Photo of the day (#467): how far the day strip dims it, its height in the sheet */
   /* The same veil on the small circle of the day strip */
   --day-photo-dim: 0.62;
@@ -478,12 +473,7 @@
   --frost-fallback-chrome: #2d4567;
   --fab-solid: #eaf4fc;
 
-  /* Projects (P5.8): cards, year strip, months */
-  --yrbar-w: 34px;
-  --yrbar-inset: 9px;
-  /* Sky height on the Today, Projects and Spheres tabs: the glass panel starts at the same line on
-     all three (title row + Projects year and month strips, the tallest of the three). */
-  --sky-tab-h: 154px;
+  /* Projects (P5.8): cards */
   --pcard-meta-sh: 0 1px 3px rgba(0, 0, 0, 0.35);
 
   /* ── Rows of tasks and habits ── */

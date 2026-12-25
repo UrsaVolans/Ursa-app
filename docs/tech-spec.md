@@ -87,7 +87,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 - **Habit limits (`At most`):** `slip` is set when `value` exceeds `goal`. A past planned day without a record is kept; today stays open until the day ends.
 - **Habit balance rule:** every habit counts toward the balance of its spheres unless `in_balance = false`. The form has no switch for it; the value `false` only remains on habits that were kept out earlier.
 - **Links (`src/lib/links.ts`):** names derive locally without network calls. A project link given no name takes its host, an `obsidian://` link the note name without `.md`. A link written inside a text shows a short name (e.g. `github.com` → `GitHub`, an `obsidian://` link the note name).
-- **Day notes vs. diary:** `day_logs` never enter `diary`. Photo of the day attaches via `diary.photo_id` without exposing standalone Diary in navigation.
+- **Day notes vs. diary:** `day_logs` never enter `diary`. Photo of the day attaches via `diary.photo_id`. There is no Diary screen; old diary texts stay in the table, in "Download backup" / "Upload from file" and in the encrypted backups.
 
 ## 4. Data Layer and Client Sync
 

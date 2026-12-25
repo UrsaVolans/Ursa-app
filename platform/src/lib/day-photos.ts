@@ -47,7 +47,7 @@ export function dayPhotoChange(previousId: string | null, requestedId: string | 
 
 /**
  * Whether removing a day's photo leaves an otherwise empty diary record that should be soft-deleted
- * so standalone daily photos do not leave ghost empty diary cards behind.
+ * so standalone daily photos do not leave empty diary rows behind.
  */
 export function shouldRetireDiaryRow(entry: Pick<DayPhotoEntry, "text" | "mood" | "fav">): boolean {
   return entry.text.trim() === "" && !entry.fav && entry.mood == null;

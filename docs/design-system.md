@@ -140,7 +140,7 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
 | `ease-spring` | `--spring` | `cubic-bezier(.22,1,.36,1)` | sheet, thumb, menu, toast |
 | — | `--spring-knob`, `--spring-check`, `--press`, `--glide` | see `tokens.css` | knob of the switch, check mark, press, glint |
-| `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | day and year strips |
+| `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | day strip |
 | `bg-scrim` | `--scrim` | token-defined | sheet backdrop dimming |
 | `bg-photo-scrim` | `--photo-scrim` | token-defined | full-screen photo viewer backdrop |
 | `max-h-sheet` | `--sheet-max-h` | 88% of screen height | maximum sheet height |
@@ -150,7 +150,6 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `size-add-dot` | `--add-dot` | 19 px | dashed "Add …" circle |
 | — | `--dock-h`, `--dock-btn`, `--dock-fade-h`, `--app-pad-bottom`, `--enter-shift` | 64, 42, 32, 104, 4 px | bottom bar: height above the safe area, quick-add button, dissolve above the bar; content padding; section enter shift |
 | — | `--dock-bg`, `--dock-line`, `--dock-ink`, `--dock-on`, `--dock-on-glow`, `--dock-fade` | token-defined | bottom bar: fill, hairline, label, active label and glow, dissolve |
-| — | `--daybar-w`, `--daybar-h`, `--daybar-r`, `--daybar-ms`, `--daypop-ms` | 18 × 4, radius 2; 0.38 s, 0.42 s | underline and pulse of the endless year strip |
 | — | `--trow-*`, `--row-mark`, `--row-end`, `--task-ring*`, `--meta-dot` | row at least 58, title 32 from the edge, right column 20; checkbox 19, dot 7 px | row of a task or a habit on Today, in the Inbox and in a project (`src/styles/rows.css`) |
 | — | `--habit-box*`, `--step-h`, `--dot-*` | square 21, stepper 38, dot 7 px | habit in the list of a day: square, stepper, week of dots |
 | — | `--habit-mix*`, `--habit-on`, `--tile*` | tile 38, 46, 52, 72 px | color of a habit softened by the theme (`data-tint` with `--habit-raw` gives `--hc`), and its icon tile |

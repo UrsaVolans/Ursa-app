@@ -1,5 +1,5 @@
-// Shared motion logic for day and year strips (#330): active underline pill, pulse, center snapping (#89),
-// and deferred edge load-more while the strip is moving (#282). Used by day-strip and projects/year-strip.
+// Motion logic of the day strip (#330): center snapping (#89)
+// and deferred edge load-more while the strip is moving (#282). Used by day-strip.
 // Based on prototype (selectDay, scrollSelIntoCenter, extendDays) and prototype (extendYears).
 import {
   type Dispatch,
@@ -9,11 +9,10 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
 } from "react";
 import { scrollSelIntoCenter } from "./scroll-center";
 
-/** Strip window: inclusive from/to bounds (week Mondays or years). */
+/** Strip window: inclusive from/to bounds (week Mondays). */
 export type StripRange<T> = { from: T; to: T };
 
 /** Motion duration after tap or "↶": edge loading waits and snapping stays idle during this window. */
@@ -30,7 +29,7 @@ export function useStripMotion<T extends string | number>({
   edgeGap,
 }: {
   selected: T;
-  /** Increments on tap / "↶" — triggers tap pulse and smooth pill slide */
+  /** Increments on tap / "↶" — the strip then moves smoothly */
   motionNonce: number;
   range: StripRange<T>;
   setRange: Dispatch<SetStateAction<StripRange<T>>>;
@@ -44,36 +43,21 @@ export function useStripMotion<T extends string | number>({
   edgeGap: (box: HTMLElement) => number;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLElement>(null);
   const selRef = useRef<HTMLButtonElement>(null);
   const motionUntil = useRef(0);
   const extendTimer = useRef(0);
   const extendDir = useRef(0);
   const scrollRaf = useRef(0);
-  const [pulse, setPulse] = useState<T | null>(null);
   const paintedMotion = useRef(0);
-
-  const moveBar = useCallback((animate: boolean) => {
-    const bar = barRef.current;
-    const sel = selRef.current;
-    if (!bar || !sel || !sel.offsetWidth) return;
-    if (!animate) bar.style.transition = "none";
-    bar.style.transform = `translateX(${sel.offsetLeft + sel.offsetWidth / 2}px)`;
-    if (!animate) {
-      void bar.offsetWidth;
-      bar.style.transition = "";
-    }
-  }, []);
 
   const paint = useCallback(
     (animate: boolean) => {
-      moveBar(animate);
       const box = boxRef.current;
       const sel = selRef.current;
       const target = (anchor && sel?.closest<HTMLElement>(anchor)) || sel;
       if (box && target) scrollSelIntoCenter(box, target, animate);
     },
-    [anchor, moveBar],
+    [anchor],
   );
 
   // Center the selected item only when the selection changes (or on tap / "↶"), never because
@@ -84,17 +68,16 @@ export function useStripMotion<T extends string | number>({
     if (animate) {
       paintedMotion.current = motionNonce;
       motionUntil.current = Date.now() + MOTION_MS;
-      setPulse(selected);
     }
     const key = `${selected}|${motionNonce}`;
     const id = requestAnimationFrame(() => {
-      if (centeredFor.current === key) return moveBar(false);
+      if (centeredFor.current === key) return;
       paint(animate);
       // Mark as centered only once it really happened (not laid out yet → retry next render)
       if (selRef.current?.offsetWidth) centeredFor.current = key;
     });
     return () => cancelAnimationFrame(id);
-  }, [selected, range.from, range.to, motionNonce, paint, moveBar]);
+  }, [selected, range.from, range.to, motionNonce, paint]);
 
   // Layout changes (fonts, hydration, width) keep the selection centered, as long as the user
   // has not scrolled the strip away from it.
@@ -110,12 +93,6 @@ export function useStripMotion<T extends string | number>({
     ro.observe(box);
     return () => ro.disconnect();
   }, [paint]);
-
-  useEffect(() => {
-    const onResize = () => moveBar(false);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [moveBar]);
 
   // Defer edge loading while the strip is moving: remember direction and retry afterward.
   const extend = useCallback(
@@ -147,12 +124,11 @@ export function useStripMotion<T extends string | number>({
           const el = boxRef.current;
           if (!el) return;
           if (dir < 0) el.scrollLeft = prevLeft + (el.scrollWidth - prevWidth);
-          moveBar(false);
         });
         return next;
       });
     },
-    [moveBar, setRange, step],
+    [setRange, step],
   );
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
@@ -174,10 +150,5 @@ export function useStripMotion<T extends string | number>({
   // After a gesture the strip rests where the user left it: CSS scroll snapping keeps whole
   // items at the edges (#89). It no longer jumps back to the selected item (#500).
 
-  /** Clear pulse once finished if still attached to the same element. */
-  const endPulse = (key: T) => {
-    if (pulse === key) setPulse(null);
-  };
-
-  return { boxRef, barRef, selRef, pulse, endPulse, onScroll };
+  return { boxRef, selRef, onScroll };
 }

@@ -1,5 +1,4 @@
 // Years above the project list (#565): a quiet left-aligned row, scrolling sideways when long.
-// The centred endless strip (year-strip) stays on Diary.
 import { useLayoutEffect, useRef } from "react";
 
 export function ProjectYears({

@@ -35,18 +35,6 @@
   }
 }
 
-@keyframes daypop {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.16);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 /* The two buttons under the photo. Outside the layer: they override the utilities of the button */
 [data-slot="dayphoto-sheet"] [data-slot="button"] {
   position: relative;

@@ -176,16 +176,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   box-shadow: var(--sh);
 }
 
-/* Year strip (Diary, sphere screen) and sphere subtitles over the sky */
-[data-slot="sky"] [data-slot="yrs"] button {
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sky"] [data-slot="yrs"] button[aria-pressed="true"] {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="yrs"] .daybar {
-  background: var(--frost-on-sky-ink);
-}
 /* Bottom spacing of sky header so panel starts cleanly below it */
 [data-slot="sky"] > :last-child {
   margin-bottom: var(--sp-7);
