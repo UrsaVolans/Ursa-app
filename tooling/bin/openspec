@@ -1,0 +1,12 @@
+#!/bin/sh
+# The OpenSpec CLI on Bun. The generated skills call a bare `openspec`, whose own launcher asks for Node,
+# so `.claude/settings.json` puts this directory on PATH; other agents call `./tooling/bin/openspec`.
+# Usage statistics and the check for a new version are off: nothing about the project leaves the machine.
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+cli="$root/platform/node_modules/.bin/openspec"
+if [ ! -e "$cli" ]; then
+  echo "OpenSpec is not installed. Run: cd platform && bun install" >&2
+  exit 1
+fi
+export OPENSPEC_TELEMETRY=0
+exec bun --bun "$cli" "$@"

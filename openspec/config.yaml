@@ -1,0 +1,38 @@
+schema: spec-driven
+skillsScope: project
+
+# Kept short: name the document that decides instead of pasting it here.
+# A rule that contains ": " must be quoted, otherwise OpenSpec drops the rules of that artifact.
+context: |
+  Ursa App: a personal life-management app for one owner. AGENTS.md holds the working rules.
+  The documents in docs/ decide: product-spec.md (what and why), design-spec.md (behavior and flows),
+  design-reference.md (approved look), design-system.md (tokens and components), tech-spec.md (architecture, data, MCP).
+  Read only the sections the change touches, cite them and never contradict them.
+  A decision is the owner's own words with a date. Never present an assumption as a decision: mark a proposed value
+  `(proposed)` and ask an open product or design question in the issue before any code is written.
+  Write formal, concise English. No names of people and no real personal data: examples use fictitious entries.
+
+rules:
+  proposal:
+    - Only an issue that adds a feature or changes documented behavior gets a change. Bug fixes, chores, documentation and dependency updates have none.
+    - Name the GitHub issue (`#<n>`) and the sections of docs/ the change implements.
+    - "Add `x-issue: <n>` to the change's .openspec.yaml. Use exactly that key: OpenSpec ignores `x-` keys, CI verifies `x-issue` is a positive integer, and any other unknown key fails the strict validation."
+    - State what is out of scope.
+    - In Impact, name the sections of docs/ to update, and say whether the change touches the database schema, the backup file (download and upload) or agent access over MCP.
+  specs:
+    - Reuse a capability from openspec/specs/. Name a new one after an area of the product (such as `today`, `projects`, `spheres`, `habits`, `notes`, `inbox`, `agent-access`, `backups`), never after the change.
+    - Start the file of a new capability with a `## Purpose` section of one or two sentences (at least 50 characters). Without it the strict validation fails after the archive.
+    - One behavior per requirement (keep descriptions under 500 characters; add a new requirement instead of growing an existing MODIFIED one). Name in its text the docs/ section it comes from.
+    - Leave the look to design-reference.md and the tokens. A requirement holds no sizes and no colors.
+    - "A scenario that depends on the day states the time: a new day starts at 04:00 in Finland."
+  tasks:
+    - Cover every scenario with a test, a unit test next to the logic or a screen test in platform/e2e/.
+    - Include the update of every docs/ section the proposal names.
+    - For a visible change, include screenshots at 390 px in both themes for the pull request.
+    - Mark every tracked task `- [x]` before archiving; CI runs `openspec validate --archived` and fails on incomplete tasks.
+
+operations:
+  archive:
+    guidance:
+      - "Archive the change in the same pull request that implements it, as its last commit, once the review has no remarks. Never leave an unarchived change on `main` or defer archiving to a follow-up pull request: CI fails while any unarchived directory remains in `openspec/changes/`."
+      - "After archiving, run `bun run check:specs:ci` inside `platform/` to verify strict spec validation, archived task completion, `x-issue` metadata, and that no unarchived change remains."
