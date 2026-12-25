@@ -1,6 +1,6 @@
 // Today day strip (P5.3): whole weeks from Monday to Sunday, a swipe moves by a week, the selected day
-// keeps its place in the week. Edge load-more and centring are shared with the year strip
-// (use-strip-motion.ts, #330). Styles: main-screens.css.
+// keeps its place in the week. Edge load-more and centring are in
+// use-strip-motion.ts (#330). Styles: main-screens.css.
 import { type Ref, useState } from "react";
 import { usePlanDays } from "~/data/planned-days";
 import { useDayPhotoMap, useDayPhotoSrc } from "~/data/use-day-photos";
