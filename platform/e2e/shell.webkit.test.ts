@@ -122,7 +122,7 @@ test("open screen survives reload (#55)", async () => {
 test("the retired Diary has no screen (#684)", async () => {
   const response = await page.goto(E2E_URL + "/diary");
   expect(response?.status()).toBe(404);
-  expect(await page.getByRole("heading", { name: "Diary" }).count()).toBe(0);
+  expect(await page.locator('[data-slot="view"]').count()).toBe(0);
   await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
   errors.length = 0; // the browser reports the 404 itself
