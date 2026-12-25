@@ -69,7 +69,7 @@ section + section > [data-slot="psec-head"] {
   display: block;
   width: 100%;
   overflow: hidden;
-  border: var(--plist-card-line) solid var(--plist-card-edge);
+  border: var(--frame-w) solid var(--plist-card-edge);
   border-top-color: var(--plist-card-top);
   border-radius: var(--r-card);
   background: var(--plist-card);
@@ -127,7 +127,7 @@ section + section > [data-slot="psec-head"] {
   place-items: center;
   width: var(--plist-star);
   height: var(--plist-star);
-  border: var(--plist-card-line) solid var(--plist-card-edge);
+  border: var(--frame-w) solid var(--plist-card-edge);
   border-radius: var(--r-pill);
   background: var(--plist-star-bg);
   box-shadow: var(--plist-star-sh);
@@ -214,7 +214,7 @@ section + section > [data-slot="psec-head"] {
   place-items: center;
   width: var(--plist-tile);
   height: var(--plist-tile);
-  border: var(--plist-card-line) solid var(--plist-card-edge);
+  border: var(--frame-w) solid var(--plist-card-edge);
   border-radius: var(--plist-tile-r);
   background: var(--plist-tile-bg);
   box-shadow: var(--plist-tile-sh);

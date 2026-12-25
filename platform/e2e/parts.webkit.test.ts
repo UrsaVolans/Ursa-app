@@ -32,6 +32,7 @@ type Look = {
   border: string;
   opacity: string;
   font: string;
+  blur: string;
 };
 
 /** Box and computed look of a part; the page is 390 px wide. */
@@ -56,6 +57,8 @@ const look = (target: Locator, pseudo?: string): Promise<Look> =>
       border: s.borderTopColor,
       opacity: s.opacity,
       font: s.fontFamily,
+      blur:
+        s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
     };
   }, pseudo ?? "");
 
@@ -100,6 +103,7 @@ const THEMES = {
     knobOn: "rgb(29, 53, 76)",
     switchOff: "rgba(232, 246, 255, 0.18)",
     sheetFill: /rgba\(56, 80, 114, 0\.94\)/,
+    sheetBlur: "blur(28px)",
     sheetEdge: NONE,
     menuFill: "rgba(56, 80, 114, 0.97)",
     menuEdge: NONE,
@@ -135,6 +139,7 @@ const THEMES = {
     knobOn: "rgb(22, 34, 53)",
     switchOff: "rgb(36, 56, 76)",
     sheetFill: /rgb\(30, 48, 66\)/,
+    sheetBlur: "none",
     sheetEdge: "rgba(240, 214, 162, 0.4)",
     menuFill: "rgb(30, 48, 66)",
     menuEdge: "rgba(240, 214, 162, 0.4)",
@@ -281,6 +286,7 @@ for (const skin of ["frosted", "atlas"] as const) {
         bottom: 844,
         radius: t.sheet,
         border: t.sheetEdge,
+        blur: t.sheetBlur,
       });
       expect(box.image).toMatch(t.sheetFill);
       expect(box.image).toContain("grain.png");

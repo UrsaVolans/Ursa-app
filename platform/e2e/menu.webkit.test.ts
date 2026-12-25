@@ -90,3 +90,37 @@ test("hidden items close up; with all hidden one card opens Settings", async () 
   await page.getByRole("button", { name: copy.menu.openSettings }).click();
   await page.getByRole("dialog", { name: copy.settings.title }).waitFor();
 }, 45_000);
+
+test("tiles blur the lake; the list fades only where there is something to scroll to (#678)", async () => {
+  const look = () =>
+    page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>('[data-slot="menu-sections"]')!;
+      const css = (el: Element, pseudo?: string) =>
+        getComputedStyle(el, pseudo) as CSSStyleDeclaration & {
+          webkitBackdropFilter: string;
+          webkitMaskImage: string;
+        };
+      const tile = css(document.querySelector("[data-menu-tile]")!);
+      const mask = css(list).maskImage || css(list).webkitMaskImage;
+      return {
+        blur: tile.backdropFilter || tile.webkitBackdropFilter,
+        // A mask on the list hides the lake from the blur of the tiles
+        top: mask !== "none",
+        bottom: css(list.parentElement!, "::after").opacity === "1",
+      };
+    });
+  await openMenu(SOON);
+  await page.waitForTimeout(300);
+  expect(await look()).toEqual({ blur: "blur(16px)", top: false, bottom: false });
+
+  await page.setViewportSize({ width: 390, height: 568 });
+  await openMenu();
+  await page.waitForTimeout(300);
+  expect(await look()).toEqual({ blur: "blur(16px)", top: false, bottom: true });
+  await page
+    .locator('[data-slot="menu-sections"]')
+    .evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.waitForTimeout(300);
+  expect(await look()).toEqual({ blur: "blur(16px)", top: true, bottom: false });
+  await page.setViewportSize({ width: 390, height: 844 });
+}, 45_000);

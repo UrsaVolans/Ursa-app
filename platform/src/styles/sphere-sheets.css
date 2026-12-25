@@ -99,7 +99,7 @@
   gap: var(--sphs-head-gap);
   height: var(--sf-preview-h);
   padding: 0 var(--sphs-head-gap);
-  border: 1px solid var(--card-edge);
+  border: var(--frame-w) solid var(--card-edge);
   border-radius: var(--r-card);
   background: var(--card-fill);
   box-shadow: var(--card-sh);
@@ -237,7 +237,7 @@
   max-width: 100%;
   height: var(--fr-chip-h);
   padding: 0 var(--fr-chip-pr) 0 var(--fr-chip-pl);
-  border: 1px solid var(--card-edge);
+  border: var(--frame-w) solid var(--card-edge);
   border-radius: var(--fr-chip-r);
   background: var(--card-fill);
   box-shadow: var(--card-sh);

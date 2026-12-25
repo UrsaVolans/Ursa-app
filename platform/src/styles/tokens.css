@@ -82,6 +82,9 @@
   --edge: rgba(246, 252, 255, 0.18);
   /* Card on the panel, and the dark card: on the sky or under small text */
   --card-fill: var(--card);
+  /* Frame of cards, sheets, menus and secondary buttons: Frosted Light has none, so that the light line
+     of the glass lies on its very edge */
+  --frame-w: 0px;
   --card-edge: transparent;
   --card-sh: inset 0 1px rgba(246, 252, 255, 0.26);
   --dark-card:
@@ -92,7 +95,10 @@
   --chip: rgba(238, 248, 255, 0.16);
   --gray-soft: rgba(28, 44, 68, 0.42);
   --field-edge: transparent;
+  --field-clip: padding-box;
   --field-focus: rgba(238, 248, 255, 0.16);
+  /* A large field that takes the caret by itself when its sheet opens */
+  --field-on: rgba(246, 252, 255, 0.3);
   --sel: rgba(246, 251, 255, 0.94);
   --sel-strong: rgba(246, 251, 255, 0.94);
   --sel-ink: #223854;
@@ -236,13 +242,17 @@
   --toast-sh: 0 12px 30px rgba(4, 12, 24, 0.45), inset 0 1px rgba(246, 252, 255, 0.22);
   /* Sheet and small menu: edges and shadows */
   --sheet-edge: transparent;
-  --sheet-sh: 0 -14px 44px rgba(4, 12, 24, 0.48), inset 0 1px rgba(246, 252, 255, 0.18);
+  /* Nothing sharp shows through the sheet and through the tiles on the sky */
+  --sheet-blur: blur(28px);
+  --tile-blur: blur(16px);
+  --sheet-sh: 0 -14px 44px rgba(4, 12, 24, 0.48);
   --menu-bg: rgba(56, 80, 114, 0.97);
   --menu-edge: transparent;
   --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.5), inset 0 1px rgba(246, 252, 255, 0.16);
   --menu-veil: rgba(5, 14, 25, 0.5);
-  /* Still grain: black and white specks of 1 px, 0-3.5 %, 1.8 % on average */
-  --grain: url("/art/grain.png");
+  /* Still grain: black and white specks of .67 px, 0-3.5 %, 1.8 % on average. The picture is 180 px and
+     is drawn at 120 px: at its own size one speck is a block of 3 x 3 dots on a phone */
+  --grain: url("/art/grain.png") 0 0 / 120px;
   --add-dot: 19px;
   /* Project screen (#658): header, cover, path of the stages, history, links, project note */
   --pj-panel-y: 62px;
@@ -392,11 +402,9 @@
   --frost-specular-inset: inset 0 1px 0.5px rgba(246, 252, 255, 0.18);
 
   /* Tier 1 — Sky & sky controls */
-  --frost-on-sky: rgba(238, 248, 255, 0.14);
   --frost-on-sky-edge: rgba(246, 252, 255, 0.28);
   --frost-on-sky-ink: #ffffff;
   --frost-on-sky-ink2: rgba(228, 240, 251, 0.86);
-  --frost-sky-ctrl-blur: blur(16px) saturate(1.1);
 
   /* Tier 3 — Main glass panel & in-panel controls */
   --frost-panel-fill:
@@ -626,9 +634,16 @@
   --life-aurora-dusk-1: rgba(156, 132, 184, 0.18);
   --life-aurora-dusk-2: rgba(196, 154, 192, 0.2);
   --life-aurora-dusk-3: rgba(182, 148, 186, 0.14);
-  --life-plant-near: rgba(26, 47, 75, 0.85);
   --life-plant-far: rgba(56, 80, 112, 0.58);
+  --life-plant-mid: rgba(35, 57, 86, 0.65);
+  --life-plant-near: rgba(26, 47, 75, 0.85);
   --life-plant-front: rgba(30, 51, 80, 0.72);
+  --plant-front-op: 0.77;
+  --plant-quiet: blur(1px) opacity(0.32);
+  /* The far and the near stems behind the glass of Today; the nearest one stands in front of it */
+  --glass-far-blur: blur(1.65px);
+  --glass-near-blur: blur(0.86px);
+  --glass-near-op: 0.78;
   --life-star: #e6f4ff;
   --life-path: rgba(255, 211, 153, 0.27);
   --life-firefly: #fff4cd;
@@ -773,7 +788,6 @@
   --focus-cover: 119px;
   --card-cover: 105px;
   --plist-card: rgba(238, 248, 255, 0.13);
-  --plist-card-line: 0px;
   --plist-card-edge: transparent;
   --plist-card-top: transparent;
   --plist-card-sh: inset 0 1px rgba(246, 252, 255, 0.28);
@@ -1007,6 +1021,13 @@
   /* Glass of the panels. Today has the pearl edge and the sheen of the window, the lists a warm glow */
   --main-r: var(--r-sheet);
   --main-blur: blur(11px);
+  /* What lies in front of the lake ends at the panel: two corners follow its rounded edge */
+  --air-mask:
+    linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--main-r) + 1px) no-repeat,
+    radial-gradient(circle var(--main-r) at 100% 100%, transparent 97%, #000) 0 100% / var(--main-r)
+      var(--main-r) no-repeat,
+    radial-gradient(circle var(--main-r) at 0 100%, transparent 97%, #000) 100% 100% / var(--main-r)
+      var(--main-r) no-repeat;
   --today-panel:
     linear-gradient(135deg, rgba(244, 251, 255, 0.15), rgba(232, 246, 255, 0.03) 40%, transparent),
     linear-gradient(
@@ -1017,7 +1038,8 @@
       rgba(42, 62, 92, 0.78)
     );
   --today-panel-sh:
-    -3.3px -3px 16px rgba(12, 26, 48, 0.22), -7.1px -8px 13.8px rgba(10, 22, 42, 0.2);
+    inset 0 1px rgba(246, 252, 255, 0.16), -3.3px -3px 16px rgba(12, 26, 48, 0.22),
+    -7.1px -8px 13.8px rgba(10, 22, 42, 0.2);
   --today-sheen: radial-gradient(
     ellipse 68% 24% at var(--wl-source) 0%,
     rgba(255, 244, 228, 0.16),
@@ -1035,10 +1057,11 @@
     rgba(244, 250, 255, 0.46) 322deg,
     rgba(255, 250, 240, 0.92) 360deg
   );
+  /* The even slate lies over the glow and the haze: on top of it they turn the glass milky */
   --lists-panel:
-    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent),
+    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44)),
     radial-gradient(circle 210px at 78% 10%, rgba(255, 222, 192, 0.22), transparent 74%),
-    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44));
+    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent);
   --lists-panel-sh: inset 0 1px rgba(246, 252, 255, 0.46), 0 -4px 18px rgba(18, 32, 54, 0.16);
   /* Finer grain over the whole of Today: specks of .67 px, 0-5.1 %, 2.5 % on average */
   --today-grain: url("/art/grain-fine.png") 0 0 / 120px;
@@ -1050,6 +1073,17 @@
   --fs-spheres: 35px;
   --main-title: #ffffff;
   --title-sh: 0 2px 12px rgba(24, 40, 66, 0.26);
+  /* Soft shade between the bright horizon and the words of the header */
+  --projects-shade: radial-gradient(
+    ellipse 200px 44px at 78px 94px,
+    rgba(32, 50, 78, 0.36),
+    transparent 78%
+  );
+  --spheres-shade: radial-gradient(
+    ellipse 220px 52px at 88px 46px,
+    rgba(32, 50, 78, 0.32),
+    transparent 78%
+  );
   --head-sh: 0 2px 10px rgba(20, 36, 60, 0.36);
   --list-sh: 0 1px 4px rgba(18, 34, 56, 0.34);
   /* Today header: date line, Inbox, day strip */
@@ -1521,7 +1555,6 @@
   --gauge-ink: #faf0e0;
   --gauge-caption: #9fb2c4;
   --plist-card: linear-gradient(165deg, #1d3042, #142434);
-  --plist-card-line: 1px;
   --plist-card-edge: rgba(230, 203, 153, 0.22);
   --plist-card-top: rgba(240, 212, 158, 0.38);
   --plist-card-sh: inset 0 2px 5px rgba(5, 12, 22, 0.45), 0 1px 0 rgba(255, 240, 210, 0.08);
@@ -1621,6 +1654,7 @@
   --card: rgba(26, 44, 61, 0.92);
   --edge: rgba(230, 203, 153, 0.24);
   --card-fill: linear-gradient(155deg, rgba(26, 44, 61, 0.92), rgba(18, 33, 48, 0.94));
+  --frame-w: 1px;
   --card-edge: rgba(230, 203, 153, 0.22);
   --card-sh: inset 0 2px 5px rgba(5, 12, 22, 0.45);
   --dark-card: var(--card-fill);
@@ -1629,8 +1663,10 @@
   --chip: rgba(20, 34, 50, 0.9);
   --gray-soft: #122030;
   --field-edge: rgba(230, 203, 153, 0.28);
+  --field-clip: border-box;
   --field-bg: #122030;
   --field-focus: #1a2d40;
+  --field-on: rgba(230, 203, 153, 0.5);
   --sel: #f2cd8c;
   --sel-strong: #f2cd8c;
   --sel-ink: #162235;
@@ -1653,6 +1689,8 @@
   --sw-knob-off: #faf0e0;
   --sw-knob-on: #162235;
   --sheet-edge: rgba(240, 214, 162, 0.4);
+  --sheet-blur: none;
+  --tile-blur: none;
   --menu-bg: #1e3042;
   --menu-edge: rgba(240, 214, 162, 0.4);
   --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.6), inset 0 1px rgba(246, 252, 255, 0.16);
@@ -1683,7 +1721,7 @@
 
   /* Calibrated brass hairlines & engraved handles */
   --frost-divider: rgba(236, 215, 180, 0.2);
-  --frost-divider-grad: rgba(236, 215, 180, 0.2);
+  --frost-divider-grad: linear-gradient(rgba(236, 215, 180, 0.2), rgba(236, 215, 180, 0.2));
   --frost-track: rgba(236, 215, 180, 0.18);
   --frost-grab: linear-gradient(105deg, #a37846, #ffefc2, #c9985c);
   --frost-rim: linear-gradient(
@@ -1695,11 +1733,9 @@
   --frost-specular-inset: inset 0 1px 0 rgba(240, 214, 162, 0.38);
 
   /* Tier 1 — Sky controls */
-  --frost-on-sky: rgba(20, 34, 50, 0.84);
   --frost-on-sky-edge: rgba(230, 204, 157, 0.3);
   --frost-on-sky-ink: #faf0e0;
   --frost-on-sky-ink2: #b0becb;
-  --frost-sky-ctrl-blur: none;
 
   /* Tier 2 — Engraved folio tiles */
 
@@ -1788,6 +1824,12 @@
   --end-fade: linear-gradient(transparent, rgba(20, 34, 49, 0.88) 55%, #132130);
   --main-r: 16px;
   --main-blur: none;
+  /* Faint engraved lines on the paper of the panels and of the day summary: on top of paper and grain,
+     under everything that is written. In the summary they run around the dial */
+  --lines-today: url("/art/atlas-lines-today.svg") 100% 0 no-repeat;
+  --lines-projects: url("/art/atlas-lines-projects.svg") 0 0 / 100% 100% no-repeat;
+  --lines-spheres: url("/art/atlas-lines-spheres.svg") 0 0 / 100% 100% no-repeat;
+  --lines-summary: url("/art/atlas-lines-summary.svg") calc(78.6% + 286px) 0 no-repeat;
   --today-panel: linear-gradient(115deg, #26394a, #162535 80%);
   --today-panel-sh:
     inset 0 1px rgba(238, 219, 178, 0.59), 0 -2px 3px rgba(1, 15, 29, 0.53),
@@ -1804,6 +1846,8 @@
   --fs-spheres: 36px;
   --main-title: #faecd6;
   --title-sh: 0 1px 8px rgba(8, 18, 34, 0.45);
+  --projects-shade: none;
+  --spheres-shade: none;
   --head-sh: none;
   --list-sh: none;
   --date-y: 69px;
@@ -1948,9 +1992,9 @@
 }
 :root:not([data-skin="atlas"]):has([data-main="spheres"]) {
   --lists-panel:
-    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent),
+    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44)),
     radial-gradient(circle 220px at 78% 10%, rgba(255, 222, 192, 0.22), transparent 74%),
-    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44));
+    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent);
 }
 :root:not([data-skin="atlas"]):has([data-main="today"]) {
   --fab-ink: #273e5c;

@@ -133,7 +133,7 @@
   border-radius: var(--r-sheet);
   background: var(--grain), var(--frost-sheet-fill);
   background-origin: border-box;
-  border: 1px solid var(--sheet-edge);
+  border: var(--frame-w) solid var(--sheet-edge);
   box-shadow: var(--auth-card-sh);
 }
 
@@ -221,7 +221,7 @@
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   background: var(--grain), var(--frost-sheet-fill);
   background-origin: border-box;
-  border-top: 1px solid var(--sheet-edge);
+  border-top: var(--frame-w) solid var(--sheet-edge);
   box-shadow: var(--auth-sheet-sh);
 }
 
@@ -256,7 +256,7 @@
   min-height: var(--consent-choice-h);
   padding: var(--sp-7);
   border-radius: var(--r-card);
-  border: 1px solid var(--card-edge);
+  border: var(--frame-w) solid var(--card-edge);
   background: var(--card-fill);
   background-origin: border-box;
   box-shadow: var(--card-sh);

@@ -7,7 +7,9 @@
 [data-skin="atlas"] [data-main="today"] > [data-slot="summary-box"] {
   --k: clamp(0, var(--pull, 0) / 0.14, 1);
   top: calc(var(--main-top) - var(--today-rise));
-  background: var(--grain), var(--sum-paper);
+  /* The paper goes on behind the rounded corners of the panel */
+  padding-bottom: var(--main-r);
+  background: var(--lines-summary), var(--grain), var(--sum-paper);
   box-shadow: inset 0 1px var(--sum-paper-line);
   transform: translate3d(0, calc((1 - var(--pull, 0)) * var(--today-rise)), 0);
 }

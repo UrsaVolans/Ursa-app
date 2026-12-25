@@ -2,7 +2,7 @@
 // What works is a tile; what is planned is one quiet list below. Settings open from the gear.
 // Target: docs/design-reference.md, "Menu"; styles in styles/menu.css.
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
@@ -22,6 +22,14 @@ const TILE_ICONS: Record<string, UiIconName> = {
   notes: "menuNotes",
 };
 
+/** Fades at the edges of the list: only where there is something to scroll to. */
+function fades(list: HTMLElement) {
+  const pad = parseFloat(getComputedStyle(list).paddingBottom) || 0;
+  const below = list.scrollHeight - list.clientHeight - list.scrollTop - pad;
+  list.toggleAttribute("data-scrolled", list.scrollTop > 0);
+  list.parentElement?.toggleAttribute("data-more", below > 2);
+}
+
 export function MenuScreen({
   initialSettingsOpen = false,
   onSettingsClosed,
@@ -39,6 +47,18 @@ export function MenuScreen({
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const { hidden } = useHiddenMenu();
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const ro = new ResizeObserver(() => fades(list));
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, []);
+  // Items hidden in the settings change the length of the list
+  useEffect(() => {
+    if (listRef.current) fades(listRef.current);
+  }, [hidden]);
   const now = today();
 
   const shown = MENU_ITEM_CATALOG.filter((item) => !hidden.has(item.id));
@@ -58,7 +78,7 @@ export function MenuScreen({
         </Round>
       </div>
 
-      <div data-slot="menu-sections">
+      <div ref={listRef} data-slot="menu-sections" onScroll={(e) => fades(e.currentTarget)}>
         {shown.length === 0 ? (
           <div data-slot="menu-none">
             <p>All items are hidden</p>

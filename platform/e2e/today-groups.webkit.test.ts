@@ -66,16 +66,24 @@ test("grouping row: spheres, projects, Now and Later", async () => {
     page.locator(`[data-slot="part"][data-g="${key}"]`).evaluate((el) => {
       const s = getComputedStyle(el);
       const box = el.getBoundingClientRect();
-      return { bg: s.backgroundColor, border: s.borderTopWidth, x: box.x, width: box.width };
+      return {
+        bg: s.backgroundColor,
+        shadow: s.boxShadow,
+        border: s.borderTopWidth,
+        x: box.x,
+        width: box.width,
+      };
     });
   const now = await look("now");
   expect(now.x).toBe(12);
   expect(now.width).toBe(366);
-  expect(now.border).toBe("1px");
+  // A card of Frosted Light has no frame: its light top line lies on the very edge (#678)
+  expect(now.border).toBe("0px");
+  expect(now.shadow).toContain("inset");
   const later = await look("later");
   expect(later.x).toBe(20);
   expect(later.bg).toBe("rgba(0, 0, 0, 0)");
-  expect(later.border).toBe("0px");
+  expect(later.shadow).toBe("none");
 
   // No day total under the list: time spent lives in the day-summary pull-down (#505)
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
