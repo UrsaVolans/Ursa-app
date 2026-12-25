@@ -324,15 +324,6 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   font-weight: var(--title-weight);
 }
 
-/* Sign-in and OAuth consent card over the calmed night sky */
-[data-slot="auth-card"] {
-  position: relative;
-  background: var(--frost-sheet-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-  border-top-color: var(--frost-panel-top-edge);
-  box-shadow: var(--pop-sh), var(--frost-specular-inset);
-}
-
 /* ── Fallbacks: solid dark-slate when blur or transparency is unavailable ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :is([data-slot="panel"], [data-panel]) {
