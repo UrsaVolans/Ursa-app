@@ -6,10 +6,13 @@ import {
   editFromDay,
   editedSeriesState,
   lastOccurrence,
+  movedRule,
   nextOccurrence,
+  occurrenceAfter,
   occurrencesBetween,
   occursOn,
   planRepeatEdit,
+  presetLabel,
   presetOf,
   presetRule,
   reopenedSeries,
@@ -17,7 +20,7 @@ import {
   repeatLabel,
   seriesOver,
   repeatShownOn,
-  repeatStateOn,
+  repeatDoneOn,
   type RepeatRule,
   type RepeatSeries,
   toggleDay,
@@ -172,12 +175,9 @@ describe("on-screen occurrences", () => {
     expect(repeatShownOn({ date: MON, repeat: null }, MON)).toBe(false);
   });
 
-  test("done / skipped (past undone) / upcoming", () => {
-    const today = "2026-12-10";
-    expect(repeatStateOn(task, "2026-12-08", today)).toBe("done");
-    expect(repeatStateOn(task, MON, today)).toBe("missed");
-    expect(repeatStateOn(task, today, today)).toBe("open");
-    expect(repeatStateOn(task, "2026-12-11", today)).toBe("open");
+  test("only the marked occurrence is done", () => {
+    expect(repeatDoneOn(task, "2026-12-08")).toBe(true);
+    expect(repeatDoneOn(task, MON)).toBe(false);
   });
 
   test("retroactive completion and undo keep sorted order", () => {
@@ -192,14 +192,24 @@ describe("labels and simple repeat presets", () => {
     expect(repeatLabel(daily, MON)).toBe("Every day");
     expect(repeatLabel({ unit: "day", every: 3 }, MON)).toBe("Every 3 days");
     expect(repeatLabel({ unit: "week", every: 1, weekdays: [0, 2, 4] }, MON)).toBe(
-      "Every week: Mon, Wed, Fri",
+      "Every week · Mon, Wed, Fri",
     );
-    expect(repeatLabel({ unit: "month", every: 1 }, MON)).toBe("Every month, on the 7th");
-    expect(repeatLabel({ unit: "year", every: 1 }, MON)).toBe("Every year, December 7");
+    expect(repeatLabel({ unit: "week", every: 1, weekdays: [5] }, MON)).toBe("Every Saturday");
+    expect(repeatLabel({ unit: "week", every: 2, weekdays: [5] }, MON)).toBe("Every 2 weeks · Sat");
+    expect(repeatLabel({ unit: "month", every: 1 }, MON)).toBe("Every month · day 7");
+    expect(repeatLabel({ unit: "year", every: 1 }, MON)).toBe("Every year · 7 Dec");
     expect(repeatLabel({ unit: "day", every: 1, count: 21 }, MON)).toBe("Every day · 21 times");
     expect(repeatLabel({ unit: "day", every: 1, until: "2027-01-01" }, MON)).toBe(
-      "Every day · until January 1",
+      "Every day · until 1 Jan",
     );
+  });
+
+  test("a preset is named for the day of the task", () => {
+    expect(presetLabel("none", MON)).toBe("No repeat");
+    expect(presetLabel("day", MON)).toBe("Every day");
+    expect(presetLabel("week", "2026-12-19")).toBe("Every Saturday");
+    expect(presetLabel("month", "2026-12-19")).toBe("Every month · day 19");
+    expect(presetLabel("year", "2026-12-19")).toBe("Every year · 19 Dec");
   });
 
   test("preset repeat follows selected day", () => {
@@ -344,19 +354,19 @@ describe("series edit edge cases (#327)", () => {
   test("yearly from Feb 29 edited in 2027 stays on Feb 29 in leap years", () => {
     const leap: RepeatSeries = { date: "2024-02-29", repeat: { unit: "year", every: 1 } };
     const plan = planRepeatEdit(leap, leap.repeat, "2027-01-10");
-    if (plan.kind !== "split") throw new Error("ждали деление");
+    if (plan.kind !== "split") throw new Error("expected a split");
     expect(plan.next.date).toBe("2027-02-28");
     const { repeat, date } = plan.next;
     expect(occursOn(repeat!, date, "2027-02-28")).toBe(true);
     expect(occursOn(repeat!, date, "2028-02-29")).toBe(true);
     expect(occursOn(repeat!, date, "2028-02-28")).toBe(false);
-    expect(repeatLabel(repeat!, date)).toContain("February 29");
+    expect(repeatLabel(repeat!, date)).toContain("29 Feb");
   });
 
   test("monthly from 31st without explicit monthDay keeps 31st after edit", () => {
     const m31: RepeatSeries = { date: "2026-10-31", repeat: { unit: "month", every: 1 } };
     const plan = planRepeatEdit(m31, m31.repeat, "2026-11-10");
-    if (plan.kind !== "split") throw new Error("ждали деление");
+    if (plan.kind !== "split") throw new Error("expected a split");
     expect(plan.next.date).toBe("2026-11-30");
     expect(occursOn(plan.next.repeat!, plan.next.date, "2026-12-31")).toBe(true);
   });
@@ -416,4 +426,65 @@ test("edit scope is asked only on a live occurrence of a series with other occur
   expect(asksEditScope({ ...series, repeatSkip: ["2026-12-03"] }, "2026-12-03")).toBe(false);
   const single = { ...series, repeat: { ...series.repeat, until: "2026-12-01" } };
   expect(asksEditScope(single, "2026-12-01")).toBe(false);
+});
+
+describe("moving an occurrence for the whole series (#655)", () => {
+  test("the weekday or the day of the month follows the new day", () => {
+    const weekly: RepeatRule = { unit: "week", every: 1, weekdays: [0, 3] };
+    expect(movedRule(weekly, MON, MON, "2026-12-08").weekdays).toEqual([1, 3]);
+    expect(movedRule({ unit: "week", every: 1 }, MON, MON, "2026-12-08").weekdays).toEqual([1]);
+    const monthly: RepeatRule = { unit: "month", every: 1 };
+    expect(movedRule(monthly, MON, MON, "2026-12-09").monthDay).toBe(9);
+    expect(movedRule(daily, MON, MON, "2026-12-09")).toEqual(daily);
+  });
+
+  test("an end date never falls before the new day", () => {
+    const rule: RepeatRule = { ...daily, until: "2026-12-10" };
+    expect(movedRule(rule, MON, "2026-12-10", "2026-12-12").until).toBe("2026-12-12");
+    expect(movedRule(rule, MON, MON, "2026-12-08").until).toBe("2026-12-10");
+  });
+
+  test("the past keeps its days, the rest goes on from the new day with its marks", () => {
+    const weekly: RepeatRule = { unit: "week", every: 1, weekdays: [0] };
+    const task: RepeatSeries = {
+      date: MON,
+      repeat: weekly,
+      repeatDone: [MON, "2026-12-14"],
+      repeatSkip: ["2026-12-21"],
+    };
+    const plan = planRepeatEdit(task, weekly, "2026-12-14", "2026-12-16");
+    if (plan.kind !== "split") throw new Error("expected a split");
+    expect(plan.old).toEqual({
+      repeat: { ...weekly, until: "2026-12-13" },
+      repeatDone: [MON],
+      repeatSkip: [],
+    });
+    expect(plan.next).toEqual({
+      date: "2026-12-16",
+      repeat: { unit: "week", every: 1, weekdays: [2] },
+      repeatDone: ["2026-12-16"],
+      repeatSkip: ["2026-12-21"],
+    });
+  });
+
+  test("the first occurrence moves in place; the days it passes over are not added", () => {
+    const task: RepeatSeries = { date: MON, repeat: daily };
+    expect(planRepeatEdit(task, daily, MON, "2026-12-09")).toEqual({
+      kind: "inPlace",
+      moved: { date: "2026-12-09", repeat: daily, repeatDone: [], repeatSkip: [] },
+    });
+    const earlier = planRepeatEdit(task, daily, "2026-12-10", "2026-12-08");
+    expect(earlier.kind === "split" && earlier.next).toMatchObject({
+      date: "2026-12-08",
+      repeatSkip: ["2026-12-09"],
+    });
+  });
+});
+
+test("the next date passes over skipped days and ends with the series (#655)", () => {
+  const task = { date: MON, repeat: daily, repeatSkip: ["2026-12-08"] };
+  expect(occurrenceAfter(task, MON)).toBe("2026-12-09");
+  const last: RepeatRule = { ...daily, until: "2026-12-08" };
+  expect(occurrenceAfter({ ...task, repeat: last }, MON)).toBeNull();
+  expect(occurrenceAfter({ date: MON, repeat: null }, MON)).toBeNull();
 });

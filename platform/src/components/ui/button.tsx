@@ -1,4 +1,4 @@
-// Ursa buttons matching the prototype 1:1.
+// Ursa buttons: text button, round icon button, pill.
 // asChild delegates visual styling to another element (e.g. a link), matching shadcn/ui.
 import { type VariantProps, cva } from "class-variance-authority";
 import { Slot } from "radix-ui";
@@ -7,19 +7,14 @@ import { cn } from "~/lib/utils";
 
 type AsChild = { asChild?: boolean };
 
-/** Full-width text button: primary, ghost, or delete. */
+/**
+ * Full-width text button: primary, ghost (secondary) or danger. Fills, frames and shadows are in
+ * parts.css; a class passed from outside still wins.
+ */
 export const buttonVariants = cva(
-  "flex min-h-btn-l w-full items-center justify-center rounded-md px-sp-7 text-ui font-bold disabled:bg-soft disabled:text-ink4",
+  "flex min-h-btn-l w-full items-center justify-center gap-sp-3 rounded-ctl px-sp-7 text-btn font-medium disabled:opacity-[0.34]",
   {
-    variants: {
-      variant: {
-        primary: "bg-sel-strong text-sel-ink",
-        ghost: "bg-gray-soft text-ink",
-        danger: "bg-danger-soft text-danger",
-        // Red fill for destructive confirmation button (.btn.redfill)
-        destructive: "bg-danger-fill text-white",
-      },
-    },
+    variants: { variant: { primary: "", ghost: "", danger: "" } },
     defaultVariants: { variant: "primary" },
   },
 );
@@ -41,7 +36,7 @@ export function Button({
       type={asChild ? undefined : type}
       className={cn(buttonVariants({ variant }), className)}
       onPointerDown={(e) => {
-        // Living Glass (#534): one short glint along the lit edge, restarted by each press
+        // One short glint across the button, restarted by each press
         if (primary) glint(e.currentTarget);
         onPointerDown?.(e as Parameters<NonNullable<typeof onPointerDown>>[0]);
       }}
@@ -59,13 +54,15 @@ function glint(el: HTMLElement) {
 }
 
 /** Round icon button.
- * size="m" — compact size for part-of-day headers (.parthead .round): --soft background, no shadow.
- * size="sm" — .round.sm inside sheets: --gray-soft background. */
+ * size="m" — compact size for part-of-day headers: --soft background, no shadow.
+ * size="sm" — the same size inside sheets: --gray-soft background.
+ * size="s" — 32 px close button of a sheet; its touch area is 44 px. */
 export const roundVariants = cva("grid flex-none place-items-center rounded-pill", {
   variants: {
     size: {
       l: "size-btn-l bg-soft shadow-card aria-pressed:bg-sel aria-pressed:text-sel-ink",
       m: "size-btn-m bg-soft",
+      s: "relative size-btn-s bg-seg-track text-ink2 after:absolute after:-inset-sp-3 after:content-['']",
       sm: "size-btn-m bg-gray-soft aria-expanded:bg-sel aria-expanded:text-sel-ink aria-pressed:bg-sel aria-pressed:text-sel-ink",
     },
   },
@@ -103,7 +100,7 @@ export function Pill({
       data-slot="pill"
       type={asChild ? undefined : type}
       className={cn(
-        "flex h-btn-l items-center gap-sp-4 rounded-pill bg-soft px-sp-7 font-bold shadow-card",
+        "flex h-btn-l items-center gap-sp-4 rounded-pill bg-soft px-sp-7 font-medium shadow-card",
         className,
       )}
       {...props}

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import postgres from "postgres";
 import { currentYear } from "../src/lib/projects";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp } from "./support/session";
+import { type AppSession, E2E_URL, newTask, openApp } from "./support/session";
 
 const CY = currentYear();
 const STAMP = Date.now().toString(36);
@@ -39,7 +39,6 @@ beforeAll(async () => {
   await db`insert into ursa.projects (id, title, year, years, focus_years, starred, "order")
     values (${CONTINUED.id}, ${CONTINUED.title}, ${CY - 1}, ${[CY - 1, CY]}, ${[CY - 1]}, true, 98)`;
   app = await openApp();
-  await app.page.evaluate(() => localStorage.setItem("lifeapp.projectsHint", "1"));
 }, 60_000);
 
 afterAll(async () => {
@@ -47,17 +46,20 @@ afterAll(async () => {
   const ids = (await db`select id from ursa.projects where title like ${"%" + STAMP}`).map(
     (r) => r.id,
   );
+  await db`delete from ursa.tasks where title like ${"%" + STAMP}`;
   await db`delete from ursa.milestones where project_id in ${db(ids)}`;
   await db`delete from ursa.projects where id in ${db(ids)}`;
   await db.end();
 });
 
 test("a continued project is offered in the task sheet of its later year", async () => {
-  await app.page.getByRole("button", { name: copy.today.addToGroup(copy.parts.day) }).click();
-  const sheet = app.page.locator('[data-slot="sheet"]');
-  await sheet.waitFor();
-  await sheet.getByRole("button", { name: copy.today.noProject }).click();
-  await app.page.getByRole("menuitemradio", { name: CONTINUED.title }).waitFor();
+  const project = (await newTask(app.page, `Dummy task ${STAMP}`)).getByRole("region", {
+    name: copy.taskSheet.project,
+    exact: true,
+  });
+  const all = project.getByRole("button", { name: copy.taskSheet.allPattern });
+  if (await all.count()) await all.click();
+  await project.getByRole("button", { name: CONTINUED.title, exact: true }).waitFor();
   // The day carry-over may still be saving: leave the page only after it
   await app.page.waitForTimeout(1000);
 }, 30_000);
@@ -76,9 +78,11 @@ test("settings move only the latest year; the project screen toggles this year's
   await page.getByRole("button", { name: copy.common.more, exact: true }).click();
   await page.getByRole("menuitem", { name: copy.projects.screen.projectSettings }).click();
   await page.getByText(copy.projects.sheet.alsoIn(String(CY - 1))).waitFor();
+  await page.getByRole("button", { name: copy.projects.settings.year(CY), exact: true }).click();
   await page
-    .getByLabel(copy.projects.sheet.yearSelect, { exact: true })
-    .selectOption(String(CY + 1));
+    .getByRole("group", { name: copy.projects.settings.yearList })
+    .getByRole("button", { name: String(CY + 1), exact: true })
+    .click();
   await page.getByRole("button", { name: copy.common.save, exact: true }).click();
   const moved = await until(
     () => row(CONTINUED.title),
@@ -92,19 +96,36 @@ test("New project: stages typed under + Add stages become the Path", async () =>
   const { page } = app;
   await goProjects();
   await page.getByRole("button", { name: copy.projects.addButton }).click();
-  await page.getByPlaceholder(copy.projects.sheet.titlePlaceholder).fill(CREATED);
+  const name = page.getByPlaceholder(copy.projects.sheet.titlePlaceholder);
+  // The form gives the name the focus once, shortly after it opens
+  await page.waitForFunction(
+    (label) => document.activeElement?.getAttribute("placeholder") === label,
+    copy.projects.sheet.titlePlaceholder,
+  );
+  await name.fill(CREATED);
   await page.getByRole("button", { name: copy.projects.sheet.addStages }).click();
   const stage = page.getByRole("textbox", { name: copy.projects.sheet.stageName });
-  await stage.fill("Dummy frame");
+  // Typed at the speed of a person: the focus stays in the field of the stage
+  await stage.pressSequentially("Dummy frame", { delay: 80 });
+  expect(await stage.inputValue()).toBe("Dummy frame");
+  expect(await name.inputValue()).toBe(CREATED);
   await stage.press("Enter");
   await stage.fill("Dummy glass"); // Not added explicitly: saved all the same
-  await page.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await page.getByRole("button", { name: copy.projects.sheet.create, exact: true }).click();
+  await page.getByRole("heading", { level: 1, name: CREATED, exact: true }).waitFor();
   const stages = await until(
     () => db`select m.title from ursa.milestones m join ursa.projects p on p.id = m.project_id
       where p.title = ${CREATED} order by m."order"`,
     (rows) => rows.length === 2,
   );
   expect(stages.map((s) => s.title)).toEqual(["Dummy frame", "Dummy glass"]);
+  // The new project opens with its first stage as current
+  const current = await until(
+    () => db`select m.title from ursa.projects p join ursa.milestones m on m.id = p.current_stage_id
+      where p.title = ${CREATED}`,
+    (rows) => rows.length === 1,
+  );
+  expect(current[0]?.title).toBe("Dummy frame");
 }, 30_000);
 
 test("long press drags a gallery card to another place, and the order is saved", async () => {

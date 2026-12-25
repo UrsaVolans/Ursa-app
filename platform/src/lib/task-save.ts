@@ -1,13 +1,17 @@
-// Pure task-sheet persistence logic (#330): builds records saved on "Готово" (Done),
-// series edits (#84), and moving to tomorrow. Execution and toasts live in task-sheet-actions.ts.
+// Pure task-sheet persistence logic (#330, #655): the records written by "Save", "Move to Inbox"
+// and "Delete", for one task and for a series (#84). Execution and toasts live in
+// components/today/task-sheet-actions.ts.
 import type { Draft, Row } from "~/data/collections";
-import type { Day } from "./dates";
+import { addDays, type Day } from "./dates";
 import {
   cleanRule,
   editedSeriesState,
+  movedRule,
+  occurrencesBetween,
   type RepeatEditPlan,
   type RepeatRule,
   sameRule,
+  type SeriesPart,
   seriesOver,
   toggleDay,
 } from "./repeat";
@@ -38,7 +42,6 @@ export function taskDraft({
   id,
   tasks,
   day,
-  startNow,
 }: {
   editing: Row<"tasks"> | null;
   form: TaskSheetFields;
@@ -46,8 +49,6 @@ export function taskDraft({
   tasks: OrderTasks;
   /** Day on which the sheet was opened. */
   day: Day;
-  /** Create task directly in "Сейчас" (Now mode). */
-  startNow: boolean;
 }): TaskDraft {
   const { date, part: dayPart } = form;
   const needOrder = !editing || editing.dayPart !== dayPart || editing.date !== date;
@@ -67,7 +68,7 @@ export function taskDraft({
     carriedCount: moved ? 0 : editing.carriedCount,
     doneAt: editing?.doneAt ?? null,
     rating: editing?.rating ?? null,
-    nowDay: editing?.nowDay ?? (startNow && date ? date : null),
+    nowDay: editing?.nowDay ?? null,
     orderS: editing?.orderS ?? null,
     orderP: editing?.orderP ?? null,
     orderN: editing?.orderN ?? null,
@@ -87,19 +88,25 @@ export function taskDraft({
   return draft;
 }
 
-/** Fields applied to future occurrences of a repeating series: title, note, dayPart, project. */
+/** Fields of one task that a series edit may change besides its day and rule. */
 export type SeriesFields = Pick<TaskDraft, "title" | "note" | "dayPart" | "projectId">;
 
+type Series = Row<"tasks"> & { repeat: RepeatRule; date: Day };
+
 /**
- * Prepare edits for a repeating series: updated fields, updated rule (null = no repeat),
- * and whether anything actually changed. `sameSpheres` tracks unchanged sphere selection.
+ * Prepare edits for a repeating series: updated fields, updated rule (null = no repeat), the new
+ * day of the opened occurrence, and whether anything actually changed.
  */
 export function seriesEdit(
   task: Row<"tasks">,
-  form: Omit<TaskSheetFields, "date">,
+  form: TaskSheetFields,
+  /** Day of the opened occurrence */
+  day: Day,
+  /** The sphere selection is as it was */
   sameSpheres: boolean,
-): { fields: SeriesFields; rule: RepeatRule | null; changed: boolean } {
+): { fields: SeriesFields; rule: RepeatRule | null; to: Day; changed: boolean } {
   const rule = form.repeat ? cleanRule(form.repeat) : null;
+  const to = form.date ?? day;
   const fields = {
     title: form.title || task.title,
     note: form.note.trim(),
@@ -111,9 +118,10 @@ export function seriesEdit(
     fields.note !== task.note ||
     fields.dayPart !== task.dayPart ||
     fields.projectId !== task.projectId ||
+    to !== day ||
     !sameSpheres ||
     !sameRule(rule, task.repeat);
-  return { fields, rule, changed };
+  return { fields, rule, to, changed };
 }
 
 /** Series without past occurrences: edit in place. Renaming a finished series keeps it closed. */
@@ -122,27 +130,35 @@ export function seriesInPlaceDraft({
   task,
   fields,
   rule,
+  moved,
   tasks,
   today,
   at,
 }: {
   /** Task record stripped of server metadata (draftOf). */
   base: TaskDraft;
-  task: Row<"tasks"> & { repeat: RepeatRule; date: Day };
+  task: Series;
   fields: SeriesFields;
   rule: RepeatRule | null;
+  /** The series starts on another day from now on. */
+  moved?: SeriesPart;
   tasks: OrderTasks;
   today: Day;
   /** Completion timestamp when series has ended. */
   at: Date;
 }): TaskDraft {
   const part = fields.dayPart as PartKey;
+  const next = moved ? { ...task, ...moved, repeat: moved.repeat ?? task.repeat } : task;
   return {
     ...base,
     ...fields,
     repeat: rule,
-    ...editedSeriesState(task, rule, today, at),
-    order: part !== task.dayPart ? nextOrderInPart(tasks, task.date, part, task.id) : task.order,
+    ...(moved ? { ...moved, firstPlannedDate: moved.date, carriedCount: 0 } : {}),
+    ...editedSeriesState(next, moved ? moved.repeat : rule, today, at),
+    order:
+      moved || part !== task.dayPart
+        ? nextOrderInPart(tasks, next.date, part, task.id)
+        : task.order,
   };
 }
 
@@ -201,7 +217,7 @@ export function seriesSplitDrafts({
 }
 
 /**
- * "Only this time" (#619): the series skips `day`, and an edited copy takes its place there.
+ * "Only this time" (#619): the series skips `day`, and an edited copy stands on `to` instead.
  * Today and later the copy is a one-off task. In the past it is a finished series of one
  * occurrence, so a missed day stays missed instead of being carried over to today.
  */
@@ -209,6 +225,7 @@ export function occurrenceEditDrafts({
   base,
   task,
   day,
+  to = day,
   today,
   fields,
   copyId,
@@ -216,9 +233,11 @@ export function occurrenceEditDrafts({
   at,
 }: {
   base: TaskDraft;
-  task: Row<"tasks"> & { repeat: RepeatRule };
+  task: Series;
   /** Day of the edited occurrence. */
   day: Day;
+  /** Its new day, when the edit moves it. */
+  to?: Day;
   today: Day;
   fields: SeriesFields;
   copyId: string;
@@ -226,97 +245,103 @@ export function occurrenceEditDrafts({
   at: Date;
 }): { skip: TaskDraft; copy: TaskDraft } {
   const done = !!task.repeatDone?.includes(day);
-  const past = day < today;
+  const past = to < today;
+  const one = { ...movedRule(task.repeat, task.date, day, to), until: to, count: null };
   return {
-    skip: {
-      ...base,
-      repeatDone: (task.repeatDone ?? []).filter((d) => d !== day),
-      repeatSkip: toggleDay(task.repeatSkip, day),
-    },
+    skip: skipDraft(base, task, day),
     copy: {
       ...base,
       ...fields,
       id: copyId,
-      date: day,
-      repeat: past ? cleanRule({ ...task.repeat, until: day, count: null }) : null,
-      repeatDone: past && done ? [day] : [],
+      date: to,
+      repeat: past ? cleanRule(one) : null,
+      repeatDone: past && done ? [to] : [],
       repeatSkip: [],
       status: past || done ? "done" : "open",
       doneAt: past || done ? at : null,
       rating: null,
-      nowDay: task.nowDay === day ? day : null,
-      firstPlannedDate: day,
+      nowDay: to === day && task.nowDay === day ? day : null,
+      firstPlannedDate: to,
       carriedCount: 0,
       order:
-        fields.dayPart === task.dayPart
+        to === day && fields.dayPart === task.dayPart
           ? task.order
-          : nextOrderInPart(tasks, day, fields.dayPart as PartKey, copyId),
+          : nextOrderInPart(tasks, to, fields.dayPart as PartKey, copyId),
     },
   };
 }
 
-/**
- * Move one occurrence of a repeating task to tomorrow: skips it on its original day (`skip`)
- * and creates a one-off copy `copyId` (`copy`). Server persists `skip` before `copy`.
- */
-export function occurrenceMoveDrafts({
+/** The series passes over `day`: its mark goes, the other days stay. */
+export function skipDraft(base: TaskDraft, task: Row<"tasks">, day: Day): TaskDraft {
+  return {
+    ...base,
+    repeatDone: (task.repeatDone ?? []).filter((d) => d !== day),
+    repeatSkip: task.repeatSkip?.includes(day) ? task.repeatSkip : toggleDay(task.repeatSkip, day),
+  };
+}
+
+/** The series ends the day before `from`; null when nothing of it is left. */
+export function seriesEndDraft(
+  base: TaskDraft,
+  task: Series,
+  from: Day,
+  at: Date,
+): TaskDraft | null {
+  const last = addDays(from, -1);
+  if (!occurrencesBetween(task.repeat, task.date, task.date, last).length) return null;
+  const before = (d: Day) => d < from;
+  return {
+    ...base,
+    repeat: cleanRule({ ...task.repeat, until: last, count: null }),
+    repeatDone: (task.repeatDone ?? []).filter(before),
+    repeatSkip: (task.repeatSkip ?? []).filter(before),
+    status: "done",
+    doneAt: task.doneAt ?? at,
+  };
+}
+
+/** One undated task out of a repeating one: "Move to Inbox" for a day or for the whole series. */
+export function undatedDraft({
   base,
-  task,
-  day,
-  tomorrow,
-  copyId,
+  fields,
+  id,
   tasks,
 }: {
   base: TaskDraft;
-  task: Row<"tasks">;
-  /** Day of the occurrence being moved. */
-  day: Day;
-  tomorrow: Day;
-  copyId: string;
+  fields: SeriesFields;
+  id: string;
   tasks: OrderTasks;
-}): { skip: TaskDraft; copy: TaskDraft } {
+}): TaskDraft {
   return {
-    skip: { ...base, repeatSkip: toggleDay(task.repeatSkip, day) },
-    copy: {
-      ...base,
-      id: copyId,
-      date: tomorrow,
-      repeat: null,
-      repeatDone: [],
-      repeatSkip: [],
-      status: "open",
-      doneAt: null,
-      rating: null,
-      nowDay: null,
-      firstPlannedDate: tomorrow,
-      carriedCount: 0,
-      order: nextOrderInPart(tasks, tomorrow, task.dayPart, copyId),
-    },
+    ...base,
+    ...fields,
+    id,
+    date: null,
+    repeat: null,
+    repeatDone: [],
+    repeatSkip: [],
+    status: "open",
+    doneAt: null,
+    rating: null,
+    nowDay: null,
+    firstPlannedDate: null,
+    carriedCount: 0,
+    order: nextOrderInPart(tasks, null, fields.dayPart as PartKey, id),
   };
 }
 
-/**
- * Move regular task to tomorrow. Matches date-change rules (#331): appends to end of its
- * day part on tomorrow; "сейчас" is specific to today and does not carry over.
- */
-export function tomorrowDraft(task: Row<"tasks">, tomorrow: Day, tasks: OrderTasks): TaskDraft {
+/** "+ Today" in Inbox: the task goes to the end of its part of the day. */
+export function todayPatch(
+  task: { id: string; dayPart: string },
+  tasks: OrderTasks,
+  day: Day,
+): Pick<TaskDraft, "id" | "date" | "firstPlannedDate" | "carriedCount" | "order"> {
   return {
     id: task.id,
-    title: task.title,
-    note: task.note,
-    projectId: task.projectId,
-    dayPart: task.dayPart,
-    date: tomorrow,
-    order: nextOrderInPart(tasks, tomorrow, (task.dayPart as PartKey) || "any", task.id),
-    status: task.status,
-    firstPlannedDate: tomorrow,
+    date: day,
+    firstPlannedDate: day,
     carriedCount: 0,
-    doneAt: task.doneAt,
-    rating: task.rating,
-    nowDay: null,
-    orderS: task.orderS,
-    orderP: task.orderP,
-    orderN: task.orderN,
+    order: nextOrderInPart(tasks, day, (task.dayPart || "any") as PartKey, task.id),
   };
 }
 

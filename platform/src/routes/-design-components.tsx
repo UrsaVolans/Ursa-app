@@ -1,11 +1,12 @@
-// Component samples (P3.1) for the /design page in Night Glass.
+// Component samples for the /design page. e2e/parts.webkit.test.ts measures them in both themes.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { AddButton } from "~/components/ui/add-button";
 import { Button, Pill, Round } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import { Chip } from "~/components/ui/chip";
 import { confirm } from "~/components/ui/confirm";
-import { Input, Textarea } from "~/components/ui/field";
+import { Field, Input, Textarea } from "~/components/ui/field";
 import {
   Menu,
   MenuContent,
@@ -16,7 +17,9 @@ import {
 } from "~/components/ui/menu";
 import { Notice } from "~/components/ui/notice";
 import { Segmented } from "~/components/ui/segmented";
-import { Sheet } from "~/components/ui/sheet";
+import { FormHead, Sheet, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { Stepper } from "~/components/ui/stepper";
+import { Switch } from "~/components/ui/switch";
 import { toast } from "~/components/ui/toast";
 
 type Show = "all" | "tasks" | "habits";
@@ -39,10 +42,20 @@ export function ComponentsDemo() {
   const [sheet, setSheet] = useState(false);
   const [group, setGroup] = useState<string>(GROUPS[0].name);
   const [pressed, setPressed] = useState(true);
+  const [form, setForm] = useState(false);
+  const [name, setName] = useState("");
+  const [chip, setChip] = useState(true);
+  const [count, setCount] = useState(3);
+  const [on, setOn] = useState(true);
 
   return (
     <div className="flex flex-col gap-sp-6">
-      <Notice>The cloud did not respond. You can still browse, but changes will not save.</Notice>
+      <Notice
+        icon="cloudOff"
+        title="No connection"
+        text="Changes will not be saved"
+        action={{ label: "Try again", run: () => toast("Connected") }}
+      />
 
       <Card>
         <div className="text-h3 font-bold">Card</div>
@@ -72,8 +85,28 @@ export function ComponentsDemo() {
 
       <Segmented label="What to show" options={SHOW} value={show} onChange={setShow} />
 
+      <div className="flex flex-wrap items-center gap-sp-4">
+        <Chip on={chip} color="var(--sphere-2)" onClick={() => setChip((v) => !v)}>
+          Chosen
+        </Chip>
+        <Chip on={false} color="var(--sphere-7)">
+          Not chosen
+        </Chip>
+        <Chip disabled>Off</Chip>
+      </div>
+
+      <div className="flex items-center gap-sp-7">
+        <Stepper label="Times a day" value={count} onChange={setCount} min={1} max={9} />
+        <Switch aria-label="Sample switch" checked={on} onChange={setOn} />
+      </div>
+
       <div>
-        <Input placeholder="Input field" aria-label="Input field" />
+        <Field label="Label">
+          <Input placeholder="Input field" />
+        </Field>
+        <Field label="With an error" error="Enter a number">
+          <Input defaultValue="abc" aria-invalid />
+        </Field>
         <Textarea placeholder="Note — link, details…" aria-label="Note" />
       </div>
 
@@ -86,12 +119,12 @@ export function ComponentsDemo() {
         <Button>Primary button</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="danger">Delete</Button>
-        <Button variant="destructive">Delete permanently</Button>
         <Button disabled>Disabled</Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-sp-4">
         <Pill onClick={() => setSheet(true)}>Sheet</Pill>
+        <Pill onClick={() => setForm(true)}>Form</Pill>
         <Menu>
           <MenuTrigger asChild>
             <Pill>Menu</Pill>
@@ -121,6 +154,13 @@ export function ComponentsDemo() {
           Confirm
         </Pill>
         <Pill onClick={() => toast("Saved")}>Toast</Pill>
+        <Pill
+          onClick={() =>
+            toast("Note deleted", { action: { label: "Undo", run: () => toast("Returned") } })
+          }
+        >
+          Toast with an action
+        </Pill>
       </div>
 
       <Sheet
@@ -134,9 +174,9 @@ export function ComponentsDemo() {
                 <Icon name="more" />
               </Round>
             </MenuTrigger>
-            <MenuContent size="s" label="Task actions">
+            <MenuContent label="Task actions">
               <MenuItem onSelect={() => toast("Moved")}>
-                <Icon name="tomorrow" />
+                <Icon name="calendar" />
                 <span>Move to tomorrow</span>
               </MenuItem>
               <MenuItem danger onSelect={() => toast("Deleted")}>
@@ -162,6 +202,36 @@ export function ComponentsDemo() {
           </p>
         ))}
       </Sheet>
+
+      <SheetFrame open={form} onOpenChange={setForm} split>
+        <FormHead title="Form" disabled={!name.trim()} onSave={() => setForm(false)}>
+          <Menu>
+            <MenuTrigger asChild>
+              <Round aria-label="Form actions" className="bg-transparent text-ink2 shadow-none">
+                <Icon name="more" size={20} />
+              </Round>
+            </MenuTrigger>
+            <MenuContent label="Form actions">
+              <MenuItem>
+                <Icon name="calendar" />
+                <span>
+                  Move to tomorrow
+                  <small>Only this one</small>
+                </span>
+              </MenuItem>
+              <MenuItem danger>
+                <Icon name="trash" />
+                <span>Delete</span>
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </FormHead>
+        <SheetBody className="pt-sp-6">
+          <Field label="Name">
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+        </SheetBody>
+      </SheetFrame>
     </div>
   );
 }

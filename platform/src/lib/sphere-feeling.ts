@@ -90,11 +90,18 @@ export function periodNoteFor(
   );
 }
 
-/** Warm glow geometry for a 0–10 rating: 0 still shows a faint distinct halo so it differs from unrated. */
-export function warmGlow(value: number): { r: number; opacity: number } {
-  const clamped = Math.max(0, Math.min(10, value));
-  return {
-    r: Number((14 + clamped * 1.4).toFixed(1)),
-    opacity: Number((0.28 + clamped * 0.057).toFixed(2)),
-  };
+/** Warm glow of a star: it grows and brightens with the rating. A rating of 0 is a ring, not a glow. */
+const WARM = {
+  frosted: { r: [20, 38], opacity: [0.48, 0.98] },
+  atlas: { r: [16, 32], opacity: [0.42, 0.95] },
+} as const;
+
+export function warmGlow(
+  value: number,
+  theme: keyof typeof WARM,
+): { r: number; opacity: number } | null {
+  const k = Math.max(0, Math.min(10, value)) / 10;
+  if (!k) return null;
+  const at = ([from, to]: readonly [number, number]) => Number((from + (to - from) * k).toFixed(2));
+  return { r: at(WARM[theme].r), opacity: at(WARM[theme].opacity) };
 }

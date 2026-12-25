@@ -1,18 +1,17 @@
-// Projects summary (#465, #565): four calm questions right on the sky, without tiles.
-// Frosted Light puts the signals on the left and the halo with both totals on the right;
-// Celestial Atlas shows the totals beside the sextant and rules the signals as a ledger.
+// Projects summary behind the panel: where time goes, the nearest deadline, what waits for attention and
+// the year in one line. Frosted Light puts the signals beside the halo, Celestial Atlas the sextant above
+// a ruled ledger. On another year only its review stands here.
 // Styles: styles/projects-dash.css; calculations: lib/projects-dash.ts.
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Segmented } from "~/components/ui/segmented";
 import { GoalsGauge } from "./goals-gauge";
 import type { ProjectRow } from "~/data/collections";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection } from "~/data/use-data";
 import { useProjectMinutes } from "~/data/use-project-time";
 import { addDays, today } from "~/lib/dates";
-import { dayMonth, fmtMin, plural } from "~/lib/format";
+import { dayMonth, fmtHours, plural } from "~/lib/format";
 import { currentYear } from "~/lib/projects";
 import {
   ATTENTION_QUIET_DAYS,
@@ -22,14 +21,14 @@ import {
   type LatestMilestone,
   type NearestDeadline,
   projectsDash,
-  yearBeads,
-  yearCounts,
-  yearLabel,
+  yearLine,
+  yearReview,
   type YearSummary,
 } from "~/lib/projects-dash";
 
 const STAGE_DOTS = 8; // More stages than this are told in words only
 const YEAR_BEADS = 12;
+const WINDOWS = [7, 30] as const satisfies readonly DashWindow[];
 
 export function ProjectsDash({
   year,
@@ -69,29 +68,43 @@ export function ProjectsDash({
     [projects, tasks, milestones, notes, timeQ.data, minutesByTask, nowDay, cy, year, window],
   );
 
+  const review = yearReview(model.year, cy);
+  if (review)
+    return (
+      <section data-slot="projects-dash" data-review="" aria-label="Projects summary">
+        <h3>{review.title}</h3>
+        <b>{review.lead}</b>
+        {review.sub ? <p>{review.sub}</p> : null}
+        <YearLine year={model.year} currentYear={cy} />
+      </section>
+    );
+
   return (
     <section data-slot="projects-dash" aria-label="Projects summary">
       <div data-slot="pd-time">
         <h3>Where time goes</h3>
-        <Segmented
-          label="Time window"
-          options={[
-            { value: "7", label: <span>7 d</span> },
-            { value: "30", label: <span>30 d</span> },
-          ]}
-          value={String(window)}
-          onChange={(value) => setWindow(value === "30" ? 30 : 7)}
-        />
+        <div data-slot="pd-window" data-quiet="" role="group" aria-label="Time window">
+          {WINDOWS.map((days) => (
+            <button
+              key={days}
+              type="button"
+              aria-pressed={days === window}
+              onClick={() => setWindow(days)}
+            >
+              <span>{days} d</span>
+            </button>
+          ))}
+        </div>
         <GoalsGauge goals={model.goalsMinutes} routine={model.routineMinutes} />
         <div data-slot="pd-totals">
           <p data-k="goals">
-            <b>{fmtMin(model.goalsMinutes)}</b>{" "}
+            <b>{fmtHours(model.goalsMinutes)}</b>{" "}
             <span>
               <em>Toward </em>goals
             </span>
           </p>
           <p data-k="routine">
-            <b>{fmtMin(model.routineMinutes)}</b> <span>Routine</span>
+            <b>{fmtHours(model.routineMinutes)}</b> <span>Routine</span>
           </p>
         </div>
       </div>
@@ -181,14 +194,7 @@ function Awaiting({
   pressed: boolean;
   onClick: () => void;
 }) {
-  if (!rows.length) {
-    return (
-      <div data-slot="pd-row" data-k="awaiting">
-        <h3>Awaiting attention</h3>
-        <span data-slot="pd-sub">Every project has a next step</span>
-      </div>
-    );
-  }
+  if (!rows.length) return null;
   return (
     <button
       type="button"
@@ -207,20 +213,18 @@ function Awaiting({
   );
 }
 
-/** "2026 · 142h · 4 active · 1 frozen · 2 done" with a bead per project. */
+/** "2026 · 142 h · 4 active · 1 frozen · 2 done" with a bead per project. */
 function YearLine({ year, currentYear }: { year: YearSummary; currentYear: number }) {
-  const beads = yearBeads(year.counts);
-  const counts = yearCounts(year.counts);
+  const { text, beads } = yearLine(year, currentYear);
   return (
     <div data-slot="pd-year">
       <p>
-        <b>{yearLabel(year.year, currentYear)}</b> ·{" "}
-        {counts ? `${fmtMin(year.minutes)} · ${counts}` : "no projects yet"}
+        <b>{year.year}</b> · {text}
       </p>
-      {beads.length <= YEAR_BEADS ? (
+      {beads.length && beads.length <= YEAR_BEADS ? (
         <span data-slot="pd-beads" aria-hidden="true">
-          {beads.map((status, i) => (
-            <i key={i} data-status={status} />
+          {beads.map((bead, i) => (
+            <i key={i} data-status={bead} />
           ))}
         </span>
       ) : null}

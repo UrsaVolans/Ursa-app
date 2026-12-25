@@ -11,24 +11,32 @@
 @import "./tokens.css";
 @import "./shell.css";
 @import "./today.css";
+@import "./rows.css";
 @import "./timeline.css";
 @import "./calendar.css";
+@import "./secondary.css";
 @import "./habits.css";
 @import "./habit-page.css";
 @import "./projects.css";
 @import "./sphere-screen.css";
-@import "./project-notes.css";
+@import "./sphere-sheets.css";
+@import "./project-screen.css";
 @import "./diary.css";
 @import "./settings.css";
+@import "./settings-pages.css";
+@import "./menu.css";
+@import "./auth.css";
+@import "./sheets.css";
 @import "./timer.css";
-@import "./summary.css";
-@import "./projects-dash.css";
 @import "./theme-d.css";
+@import "./parts.css";
 @import "./motion.css";
 @import "./sky-art.css";
-@import "./today-skin.css";
+@import "./main-screens.css";
+@import "./projects-list.css";
+@import "./projects-dash.css";
+@import "./project-sheets.css";
 @import "./day-summary.css";
-@import "./projects-skin.css";
 @import "./spheres-skin.css";
 
 @theme {
@@ -73,6 +81,7 @@
   --spacing-sp-8: var(--sp-8);
   --spacing-sp-9: var(--sp-9);
   --spacing-sp-10: var(--sp-10);
+  --spacing-btn-s: var(--btn-s);
   --spacing-btn-m: var(--btn-m);
   --spacing-btn-l: var(--btn-l);
   --spacing-btn-xl: var(--btn-xl);
@@ -83,31 +92,50 @@
   --spacing-login-icon: var(--login-icon);
   --spacing-login-field-pad: var(--login-field-pad);
   --text-login-title: var(--login-title);
+  --text-sheet: var(--fs-sheet);
+  --text-form: var(--fs-form);
+  --text-act: var(--fs-act);
+  --text-btn: var(--fs-btn);
+  --text-toast: var(--fs-toast);
   --spacing-sheet: var(--sheet-max-h);
-  --spacing-sheet-inbox: var(--sheet-inbox-max-h);
-  --spacing-sheet-inbox-min: var(--sheet-inbox-min-h);
+  --spacing-sheet-task: var(--sheet-task-max-h);
+  --spacing-sheet-inbox: var(--sheet-inbox-h);
   --spacing-grab-w: var(--grab-w);
   --spacing-grab-h: var(--grab-h);
   --spacing-menu-w: var(--menu-w);
-  --spacing-menu-w-s: var(--menu-w-s);
-  --spacing-ms-more: var(--ms-more);
-  --spacing-mspop-w: var(--mspop-w);
-  --spacing-mscard-w: var(--mscard-w);
-  --spacing-mspop-offset-x: var(--mspop-offset-x);
-  --spacing-mspop-offset-y: var(--mspop-offset-y);
+  --spacing-grab-zone: var(--grab-zone);
+  --spacing-form-head-h: var(--form-head-h);
+  --spacing-save-px: var(--save-px);
+  --spacing-menu-row-h: var(--menu-row-h);
+  --spacing-menu-row-px: var(--menu-row-px);
+  --spacing-menu-ic: var(--menu-ic);
+  --spacing-notice-h: var(--notice-h);
+  --spacing-field-px: var(--field-px);
+  --spacing-seg-h: var(--seg-h);
+  --spacing-seg-pad: var(--seg-pad);
+  --spacing-chip-h: var(--chip-h);
+  --spacing-chip-dot: var(--chip-dot);
+  --spacing-step-btn: var(--step-btn);
+  --spacing-step-min: var(--step-min);
+  --spacing-toast-px: var(--toast-px);
+  --spacing-toast-py: var(--toast-py);
   --spacing-add-dot: var(--add-dot);
-  --spacing-chk: var(--chk);
   --radius-grab: var(--grab-r);
 
-  /* Prototype easing: ease-soft */
+  /* Easing: ease-soft of the prototype; ease-spring of sheets and thumbs */
   --ease-soft: var(--ease);
+  --ease-spring: var(--spring);
 
-  /* Radii: rounded-xs 10 · sm 14 · md 18 · card 24 · sheet 28 · pill */
+  /* Radii: rounded-xs 10 · sm 14 · md 18 · pill. Of shared parts, by theme (Frosted / Atlas):
+     card 18 / 10 · sheet 26 / 16 · ctl 14 / 10 · thumb 12 / 8 · menu 17 / 10 */
   --radius-xs: var(--r-xs);
   --radius-sm: var(--r-s);
   --radius-md: var(--r-m);
-  --radius-card: var(--r);
-  --radius-sheet: var(--r-l);
+  --radius-card: var(--r-card);
+  --radius-sheet: var(--r-sheet);
+  --radius-ctl: var(--r-ctl);
+  --radius-thumb: var(--r-thumb);
+  --radius-menu: var(--r-menu);
   --radius-pill: var(--r-pill);
 
   /* Shadows: default, task card (slightly raised), popovers, dragging, color ring */
@@ -126,11 +154,13 @@
   --color-chip: var(--chip);
   --color-gray-soft: var(--gray-soft);
   --color-field-edge: var(--field-edge);
+  --color-field: var(--field-bg);
   --color-field-focus: var(--field-focus);
   --color-sel: var(--sel);
   --color-sel-strong: var(--sel-strong);
   --color-sel-ink: var(--sel-ink);
   --color-accent: var(--accent);
+  --color-goal: var(--goal);
   --color-white: var(--white);
   --color-note: var(--note);
   --color-card: var(--card);
@@ -138,7 +168,6 @@
   --color-soft: var(--soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --color-danger-fill: var(--danger-fill);
   --color-late: var(--late);
   --color-st-done: var(--st-done);
   --color-st-done-bg: var(--st-done-bg);
@@ -161,13 +190,14 @@
   --color-sphere-8: var(--sphere-8);
   --color-sphere-9: var(--sphere-9);
   --color-sphere-10: var(--sphere-10);
-  --color-notice-bg: var(--notice-bg);
-  --color-notice-ink: var(--notice-ink);
   --color-login-line: var(--login-line);
   --color-login-field: var(--login-field);
   --color-login-error: var(--login-error);
   --color-scrim: var(--scrim);
   --color-photo-scrim: var(--photo-scrim);
+  --color-grab: var(--grab-ink);
+  --color-seg-track: var(--seg-track);
+  --color-seg-edge: var(--seg-edge);
   --color-seg-on: var(--seg-on);
   --color-seg-ink: var(--seg-ink);
   --color-chip-on-bg: var(--chip-on-bg);
@@ -185,7 +215,7 @@
   --color-popover: var(--card);
   --color-popover-foreground: var(--ink);
   --color-card-foreground: var(--ink);
-  --color-destructive: var(--danger-fill);
+  --color-destructive: var(--danger);
   --color-border: var(--line);
   --color-ring: var(--accent);
 }
@@ -195,11 +225,14 @@
 @theme {
   /* transition-* without custom easing — standard ease, matching prototype CSS */
   --default-transition-timing-function: ease;
-  --animate-sheet-in: sheet-in 0.32s var(--ease);
-  --animate-sheet-out: sheet-out 0.32s var(--ease);
-  --animate-scrim-in: scrim-in 0.25s;
-  --animate-scrim-out: scrim-out 0.25s;
+  --animate-sheet-in: sheet-in 0.32s var(--spring);
+  --animate-sheet-out: sheet-out 0.32s var(--spring);
+  --animate-scrim-in: scrim-in 0.24s;
+  --animate-scrim-out: scrim-out 0.24s;
   --animate-pop-in: pop-in 0.18s ease;
+  --animate-part-in: scrim-in 0.18s;
+  --animate-part-out: scrim-out 0.18s both;
+  --animate-menu-in: menu-in 0.18s var(--spring), menu-fade 0.14s;
 
   @keyframes sheet-in {
     from {
@@ -218,6 +251,16 @@
   }
   @keyframes scrim-out {
     to {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-in {
+    from {
+      transform: scale(0.96);
+    }
+  }
+  @keyframes menu-fade {
+    from {
       opacity: 0;
     }
   }
@@ -241,29 +284,6 @@
 @utility bg-app {
   background: var(--bg);
   background-attachment: fixed;
-}
-
-/* Icon glow in sphere color (glow() in prototype, sample "A + C", design spec).
-   Color is --glow-c, set by <Glow> from sphere data. 28% lighter mixed with white,
-   halo is the same color at 60%. Halo: glow — 22 (sphere in list), glow-m — 14, glow-s — 10. */
-@utility glow {
-  background: radial-gradient(
-    circle at 50% 40%,
-    color-mix(in srgb, var(--glow-c) 72%, white),
-    var(--glow-c) 70%
-  );
-  box-shadow:
-    0 0 var(--glow-r, var(--glow-l)) color-mix(in srgb, var(--glow-c) 60%, transparent),
-    inset 0 0 var(--glow-inset) var(--glow-inner);
-  & svg {
-    filter: var(--glow-icon-filter);
-  }
-}
-@utility glow-m {
-  --glow-r: var(--glow-m);
-}
-@utility glow-s {
-  --glow-r: var(--glow-s);
 }
 
 /* Common rules from the prototype */
@@ -307,7 +327,7 @@
     text-decoration: none;
   }
   button:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: var(--focus-w) solid var(--accent);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {

@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
 import { copy } from "./support/copy";
-import { setMode, signIn, tokenColor } from "./support/session";
+import { setMode, signIn } from "./support/session";
 
 const HOLD_MS = 500;
 
@@ -59,30 +59,31 @@ test("grouping row: spheres, projects, Now and Later", async () => {
       .getByRole("heading", { name: new RegExp(`^${copy.today.laterHeading}`, "i") })
       .count(),
   ).toBe(1);
-  expect(await page.getByText(copy.today.nowEmptyTasksHint).count()).toBe(1);
+  expect(await page.getByText(copy.today.nowEmptyHint).count()).toBe(1);
 
-  // Night Glass: "Now" sits in a single subtle glass container while "Later" stays flat
-  const nowLook = await page.locator('[data-slot="part"][data-g="now"]').evaluate((el) => {
-    const s = getComputedStyle(el);
-    return {
-      bg: s.backgroundColor,
-      border: s.borderTopWidth,
-      radius: s.borderTopLeftRadius,
-      blur:
-        s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
-    };
-  });
-  const laterLook = await page.locator('[data-slot="part"][data-g="later"]').evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { bg: s.backgroundColor, border: s.borderTopWidth };
-  });
-  const cardBg = await tokenColor(page, "--card");
-  expect(nowLook.bg).toBe(cardBg);
-  expect(nowLook.border).toBe("1px");
-  expect(nowLook.radius).toBe("24px");
-  expect(nowLook.blur).toBe("none");
-  expect(laterLook.bg).toBe("rgba(0, 0, 0, 0)");
-  expect(laterLook.border).toBe("0px");
+  // "Now" is the card of the theme, 8 px wider than the list on each side; "Later" stays flat
+  const look = (key: string) =>
+    page.locator(`[data-slot="part"][data-g="${key}"]`).evaluate((el) => {
+      const s = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return {
+        bg: s.backgroundColor,
+        shadow: s.boxShadow,
+        border: s.borderTopWidth,
+        x: box.x,
+        width: box.width,
+      };
+    });
+  const now = await look("now");
+  expect(now.x).toBe(12);
+  expect(now.width).toBe(366);
+  // A card of Frosted Light has no frame: its light top line lies on the very edge (#678)
+  expect(now.border).toBe("0px");
+  expect(now.shadow).toContain("inset");
+  const later = await look("later");
+  expect(later.x).toBe(20);
+  expect(later.bg).toBe("rgba(0, 0, 0, 0)");
+  expect(later.shadow).toBe("none");
 
   // No day total under the list: time spent lives in the day-summary pull-down (#505)
   expect(await page.locator('[data-slot="total"]').count()).toBe(0);
@@ -90,13 +91,34 @@ test("grouping row: spheres, projects, Now and Later", async () => {
   await setMode(page, copy.today.groupModes.parts);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("parts");
 
-  // Outside Now / Later every group gets the same glass box, so neighbours stay apart (#501)
-  const partLooks = await page
+  // Outside Now / Later the groups are flat: headings and air keep them apart
+  const looks = await page
     .locator('[data-slot="part"][data-g]')
-    .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
-  expect(partLooks.length).toBeGreaterThan(1);
-  const partBg = await tokenColor(page, "--card");
-  expect(partLooks.every((bg) => bg === partBg)).toBe(true);
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el)).map((c) => c.backgroundColor));
+  expect(looks.length).toBeGreaterThan(1);
+  expect(new Set(looks)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
+}, 45_000);
+
+test("a part of the day without rows appears only while a row is dragged (owner, 24 Dec)", async () => {
+  await setMode(page, copy.today.groupModes.parts);
+  const empty = page.locator('[data-slot="part"][data-empty]');
+  const row = page.locator('[data-slot="twrap"]').filter({ hasText: copy.seed.tasks.callFriend });
+  const parts = page.locator('[data-slot="part"]');
+  expect(await parts.count()).toBe(4);
+  expect(await empty.count()).toBeLessThan(4);
+  for (const part of await empty.all()) expect(await part.isVisible()).toBe(false);
+
+  const box = (await row.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(HOLD_MS);
+  await page.locator('[data-slot="twrap"].is-drag').waitFor();
+  for (const part of await empty.all()) expect(await part.isVisible()).toBe(true);
+  // The row stays under the pointer although the parts above it opened
+  const held = (await row.boundingBox())!;
+  expect(Math.abs(held.y - box.y)).toBeLessThan(6);
+  await page.mouse.up();
+  await page.locator('[data-slot="twrap"].is-drag').waitFor({ state: "detached" });
 }, 45_000);
 
 test("mouse drag from Later to Now persists", async () => {
@@ -110,7 +132,7 @@ test("mouse drag from Later to Now persists", async () => {
   expect(await card.count()).toBe(1);
   expect(await now.locator('[data-slot="twrap"]').count()).toBe(0);
 
-  const box = await card.locator('[data-slot="card"]').boundingBox();
+  const box = await card.boundingBox();
   const target = await now.boundingBox();
   expect(box && target).toBeTruthy();
 
@@ -154,6 +176,21 @@ test("mouse drag from Later to Now persists", async () => {
       .getByText(copy.seed.tasks.waterSeedlings)
       .count(),
   ).toBe(1);
+
+  // A tap on the grip takes it out, another one puts it back
+  const row = page
+    .locator('[data-slot="twrap"]')
+    .filter({ hasText: copy.seed.tasks.waterSeedlings });
+  await row.getByRole("button", { name: copy.today.outOfNow }).click();
+  await later.filter({ hasText: copy.seed.tasks.waterSeedlings }).waitFor();
+  await row.getByRole("button", { name: copy.today.toNow }).click();
+  await now.filter({ hasText: copy.seed.tasks.waterSeedlings }).waitFor();
+
+  // The same choice stands in the row as a word in Projects and Spheres
+  await setMode(page, copy.today.groupModes.projects);
+  const inNow = row.getByRole("button", { name: copy.today.inNow, exact: true });
+  await inNow.click();
+  await row.getByRole("button", { name: copy.today.addNow, exact: true }).waitFor();
 
   // Restore day parts: otherwise subsequent e2e tests (today-tasks) see "Now/Later" from settings
   await setMode(page, copy.today.groupModes.parts);

@@ -9,6 +9,7 @@ import {
 import { securityHeaders } from "~/server/security-headers";
 import { requestToken, sessionIsValid } from "~/server/auth";
 import { handleConsentRequest, handleOAuth, handleOAuthLogin } from "~/server/oauth";
+import { loginLocation } from "~/lib/auth-redirect";
 
 // Public routes when signed out: login, logout, health check, icons, and manifest —
 // mobile OS fetches icons without cookies (matches prototype).
@@ -79,8 +80,9 @@ const authMiddleware = createMiddleware().server(
     }
 
     if (!isPage) return Response.json({ code: "unauthenticated" }, { status: 401 });
-    if (isRead) return redirect(request, "/login");
-    return new Response("Нужно войти", { status: 401 });
+    if (isRead)
+      return redirect(request, loginLocation(`${pathname}${new URL(request.url).search}`));
+    return new Response("Sign in required", { status: 401 });
   },
 );
 
@@ -95,10 +97,13 @@ function redirect(request: Request, location: string): Response {
   });
 }
 
-// Browser client: if server returns 401 (session expired or signed out elsewhere), redirect to login.
+// Browser client: if server returns 401 (session expired or signed out elsewhere), redirect to login
+// and return to the same screen after signing in.
 const serverFnFetch: CustomFetch = async (input, init) => {
   const res = await fetch(input, init);
-  if (res.status === 401 && typeof window !== "undefined") window.location.assign("/login");
+  if (res.status === 401 && typeof window !== "undefined") {
+    window.location.assign(loginLocation(`${window.location.pathname}${window.location.search}`));
+  }
   return res;
 };
 

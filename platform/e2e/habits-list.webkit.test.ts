@@ -1,26 +1,18 @@
-// 11.3 / #6 / #461: "All habits" and archive — single sky "+" button, streak pill & chevron,
-// compact collapsible Archive (N), archive via sheet "…" menu, and Restore.
-// WebKit, iPhone 390×844. Data from db:seed (fictitious). E2E_SHOTS=<folder> — screenshots.
+// All habits (#657): groups, moving a habit, the "···" menu, archive and restore.
+// WebKit, 390×844. Data from db:seed (fictitious).
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Locator, type Page, webkit } from "playwright";
+import { type Browser, type Page, webkit } from "playwright";
 import { addDays, today } from "../src/lib/dates";
 import { copy } from "./support/copy";
-import { signIn } from "./support/session";
+import { newHabit, saveHabit, showToday, signIn } from "./support/session";
 
 const BASE = process.env.E2E_URL ?? "http://127.0.0.1:3000";
-const SHOTS = process.env.E2E_SHOTS ?? "";
 const NAME = "Dummy stretching e2e";
+const { list: L, plans } = copy.habits;
 
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
-
-/** Wait for sheet to settle: while sliding in, WebKit may miss taps (as in #281). */
-async function sheetSettled(ed: Locator) {
-  await ed.evaluate((el) =>
-    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
-  );
-}
 
 beforeAll(async () => {
   browser = await webkit.launch();
@@ -40,158 +32,153 @@ afterAll(async () => {
   await browser?.close();
 });
 
-async function shot(name: string) {
-  if (!SHOTS) return;
-  await page.waitForTimeout(400); // toast and section transition
-  await page.screenshot({ path: `${SHOTS}/${name}.png` });
-}
-
-const allHabits = () => page.locator('[data-menu-tile="habits"]');
-const habitSheet = () =>
-  page.locator('[data-slot="sheet"]', { has: page.locator('[data-slot="habit-ed"]') });
-// Exact name: seeded water habit without exact could also match another test's habit.
-const title = (name: string) => page.locator('[data-slot="tt"]').getByText(name, { exact: true });
-const row = (list: "active" | "archive", name: string) =>
-  page.locator(`[data-list="${list}"] [data-habit-row]`).filter({ has: title(name) });
-const todayCard = (name: string) =>
-  page.locator('[data-slot="card"].habit-card').filter({ has: title(name) });
+// The name is the first text of the button; the plan stands in <small>
+const row = (name: string) =>
+  page
+    .locator('[data-slot="habit-row"]')
+    .filter({ has: page.locator('[data-slot="habit-name"]').filter({ hasText: name }) });
+const plan = (name: string) => row(name).locator('[data-slot="habit-name"] small').textContent();
+const part = (key: string) => page.locator(`[data-slot="part"][data-g="${key}"]`);
+const todayRow = (name: string) =>
+  page.locator('[data-slot="twrap"][data-habit]').filter({ hasText: name });
+const toast = (text: string) => page.locator('[data-slot="toast"]').filter({ hasText: text });
 
 async function openList() {
-  await page.goto(BASE + "/menu");
-  await page.waitForLoadState("networkidle");
-  await allHabits().click();
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.menu })
+    .click();
+  await page.getByRole("link", { name: copy.menu.habits }).click();
   await page.waitForURL(BASE + "/habits");
   await page.locator('[data-slot="habit-list"]').waitFor();
 }
 
-async function backToToday() {
-  await page.getByRole("link", { name: copy.habits.back }).click();
-  await page.waitForURL(BASE + "/menu");
-  await page
-    .getByRole("navigation", { name: copy.nav.label })
-    .getByRole("link", { name: copy.nav.today })
+async function menuOf(name: string) {
+  await row(name)
+    .getByRole("button", { name: L.actions(name), exact: true })
     .click();
-  await page.waitForURL(BASE + "/");
-  await page.locator('[data-slot="parts"]').waitFor();
+  await page.getByRole("menuitem", { name: L.edit, exact: true }).waitFor();
 }
 
-/** Select tomorrow in the day strip and wait for that day's cards (seeded water habit is daily). */
-async function selectTomorrow() {
+/** Tomorrow on the day strip of Today, with the cards of that day. */
+async function showTomorrow() {
+  await showToday(page);
   const tomorrow = addDays(today(), 1);
-  const btn = page.locator(`[data-slot="days"] [data-slot="day"][data-d="${tomorrow}"]`);
-  await btn.tap();
+  await page.locator(`[data-slot="days"] [data-slot="day"][data-d="${tomorrow}"]`).tap();
   await page.waitForSelector(`[data-slot="days"] [data-d="${tomorrow}"].sel`);
-  await todayCard(copy.seed.habits.water).waitFor();
+  await todayRow(copy.seed.habits.water).waitFor();
 }
 
-test("opens list: decluttered active habits, single sky +, Menu highlighted in bottom bar", async () => {
+test("groups follow the parts of the day; plans, dots and Menu in the bottom bar", async () => {
   await openList();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  expect(await page.getByRole("heading", { name: copy.habits.allTitle }).count()).toBe(1);
-  for (const name of [copy.seed.habits.water, copy.seed.habits.walk, copy.seed.habits.noSugar]) {
-    await row("active", name).waitFor();
-  }
-  expect(
-    await row("active", copy.seed.habits.water).locator('[data-slot="meta"]').textContent(),
-  ).toBe(`${copy.habits.list.timesGoal(8)} · ${copy.habits.days.everyDay}`);
-  expect(
-    await row("active", copy.seed.habits.noSugar).locator('[data-slot="meta"]').textContent(),
-  ).toBe(`${copy.habits.dirs.quit} · ${copy.habits.days.weekdays}`);
-
-  // Single "+" round button lives in the sky header; no duplicate AddButton or heavy ACTIVE sub-header.
-  expect(
-    await page
-      .locator('[data-slot="sky"]')
-      .getByRole("button", { name: copy.habits.addButton })
-      .count(),
-  ).toBe(1);
-  expect(await page.locator('[data-slot="habit-list"] [data-slot="add"]').count()).toBe(0);
-  expect(await page.locator('[data-slot="habit-list"] [data-slot="parthead"]').count()).toBe(0);
-  expect(await page.locator('[data-g="archive"]').count()).toBe(0);
-
+  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(copy.habits.allTitle);
+  expect(await plan(copy.seed.habits.water)).toBe(plans.water);
+  expect(await plan(copy.seed.habits.coffee)).toBe(plans.coffee);
+  expect(await row(copy.seed.habits.water).locator('[data-slot="week-dots"] i').count()).toBe(7);
+  // A part without habits is hidden
+  expect(await part("morning").isVisible()).toBe(false);
+  expect(await part("evening").isVisible()).toBe(true);
+  // The panel slides in, so its place is read without the movement
+  const box = await page.locator('[data-slot="sec-panel"]').evaluate((el) => {
+    const p = el as HTMLElement;
+    return [p.offsetLeft, p.offsetTop, p.offsetWidth];
+  });
+  expect(box).toEqual([0, 116, 390]);
   const nav = page.getByRole("navigation", { name: copy.nav.label });
-  // On /habits, Menu is highlighted in the bottom bar (#332) even when navigated from Today
   expect(await nav.getByRole("link", { name: copy.nav.menu }).getAttribute("aria-current")).toBe(
     "page",
   );
 }, 45_000);
 
-test("add habit from sky header +", async () => {
-  await page
-    .locator('[data-slot="sky"]')
-    .getByRole("button", { name: copy.habits.addButton })
-    .click();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
-  expect(await ed.locator('[data-slot="kindsw"]').count()).toBe(0);
-  await ed.getByPlaceholder(copy.habits.sheet.titlePlaceholder).fill(NAME);
-  await habitSheet().getByRole("button", { name: copy.common.done, exact: true }).click();
-  await ed.waitFor({ state: "detached", timeout: 15_000 });
-  await row("active", NAME).waitFor();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot("2-list-active");
+test("Spheres: the same habits by sphere; the choice stays on the device", async () => {
+  const mode = (name: string) =>
+    page
+      .getByRole("group", { name: L.grouping, exact: true })
+      .getByRole("button", { name, exact: true });
+  await mode(L.bySphere).click();
+  await page.locator('[data-slot="part"]', { hasText: L.noSphere }).waitFor();
+  expect(
+    await page
+      .locator('[data-slot="part"]', { hasText: copy.seed.spheres.health })
+      .locator('[data-slot="habit-row"]')
+      .count(),
+  ).toBe(2);
+  await showToday(page);
+  await openList();
+  expect(await mode(L.bySphere).getAttribute("aria-pressed")).toBe("true");
+  await mode(L.byPart).click();
+  await part("any").waitFor();
 }, 45_000);
 
-test("Archive via sheet … menu moves habit to collapsible Archive (N)", async () => {
-  // Tap row — habit page (11.4); settings — via "…"
-  await row("active", NAME).locator('[data-slot="tbody"]').click();
-  await page.waitForURL(/\/habits\/[^/]+$/);
-  await page.locator("[data-habit-page]").waitFor();
-  await page.getByRole("button", { name: copy.habits.page.settingsButton }).click();
-  const ed = page.locator('[data-slot="habit-ed"]');
-  await ed.waitFor();
-  await sheetSettled(ed);
-  await habitSheet().getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.habits.sheet.archiveItem, exact: true }).click();
-  await ed.waitFor({ state: "detached", timeout: 15_000 });
-  await page.getByRole("button", { name: copy.habits.back }).click();
-  await page.waitForURL(BASE + "/habits");
+test("Archive from ···: the habit ends today and waits under the list", async () => {
+  const form = await newHabit(page);
+  await form.getByRole("textbox", { name: copy.habits.form.name, exact: true }).fill(NAME);
+  await saveHabit(form);
+  await row(NAME).waitFor();
 
-  await row("active", NAME).waitFor({ state: "detached" });
-  const archive = page.locator('[data-g="archive"]');
+  await menuOf(NAME);
+  await page.getByRole("menuitem", { name: L.archive }).click();
+  const archive = page.getByRole("button", { name: L.archiveRow(1), exact: true });
   await archive.waitFor();
-  expect(await archive.locator('[data-slot="count"]').textContent()).toBe("1");
-  // Archive stays collapsed until opened
-  const toggle = archive.locator('[data-slot="part-toggle"]');
-  expect(await toggle.getAttribute("aria-expanded")).toBe("false");
-  expect(await row("archive", NAME).count()).toBe(0);
-  await toggle.click();
-  await row("archive", NAME).waitFor();
-  expect(await row("archive", NAME).locator('[data-slot="meta"]').textContent()).toMatch(
-    copy.habits.list.archivedPrefixPattern,
-  );
-  expect(
-    await page.getByRole("button", { name: copy.habits.list.restoreHabitButton(NAME) }).isVisible(),
-  ).toBe(true);
-  await row("archive", NAME).scrollIntoViewIfNeeded();
-  await shot("3-list-archive");
+  // Closed on every opening
+  expect(await archive.getAttribute("aria-expanded")).toBe("false");
+  await archive.click();
+  expect(await plan(NAME)).toMatch(L.endedPattern);
+  expect(await row(NAME).locator('[data-slot="week-dots"]').count()).toBe(0);
 
-  // On Today, the habit remains visible through the archive day inclusive, then disappears tomorrow
-  await backToToday();
-  await selectTomorrow();
-  expect(await todayCard(NAME).count()).toBe(0);
+  await showTomorrow();
+  expect(await todayRow(NAME).count()).toBe(0);
 }, 60_000);
 
-test("Restore returns habit to list and Today", async () => {
+test("Restore brings it back to the end of its part and to Today", async () => {
   await openList();
-  const archive = page.locator('[data-g="archive"]');
-  await archive.locator('[data-slot="part-toggle"]').click();
-  await page.getByRole("button", { name: copy.habits.list.restoreHabitButton(NAME) }).click();
-
-  await row("active", NAME).waitFor();
-  await archive.waitFor({ state: "detached" });
-  expect(await row("active", NAME).locator('[data-slot="meta"]').textContent()).toBe(
-    copy.habits.days.everyDayCapitalized,
+  await page.getByRole("button", { name: L.archiveRow(1), exact: true }).click();
+  await page.getByRole("button", { name: L.restore(NAME), exact: true }).click();
+  await toast(copy.habits.restored).waitFor();
+  expect(await plan(NAME)).toBe(plans.everyDay);
+  expect(await part("any").locator('[data-slot="habit-name"]').last().textContent()).toContain(
+    NAME,
   );
-
-  await backToToday();
-  await selectTomorrow();
-  await todayCard(NAME).waitFor();
+  await showTomorrow();
+  await todayRow(NAME).waitFor();
 }, 60_000);
+
+test("hold a habit and move it to another part of the day", async () => {
+  await openList();
+  await row(NAME).scrollIntoViewIfNeeded();
+  const from = (await row(NAME).boundingBox())!;
+  const x = from.x + from.width / 2;
+  const y = from.y + from.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.locator('[data-slot="habit-row"][data-lifted]').waitFor();
+  // Now every part of the day is a place for it, also the empty ones
+  expect(await part("morning").isVisible()).toBe(true);
+  const to = (await row(copy.seed.habits.walk).boundingBox())!;
+  const end = to.y + to.height / 2;
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(x, y + ((end - y) * i) / 12);
+    await page.waitForTimeout(16);
+  }
+  await page.mouse.up();
+  const names = part("evening").locator('[data-slot="habit-name"]');
+  await names.nth(1).waitFor();
+  expect(await names.first().textContent()).toContain(NAME);
+  expect(page.url()).toBe(BASE + "/habits");
+}, 45_000);
+
+test("Delete asks first", async () => {
+  await menuOf(NAME);
+  await page.getByRole("menuitem", { name: L.delete, exact: true }).click();
+  await page.getByRole("menuitem", { name: copy.common.cancel, exact: true }).click();
+  expect(await row(NAME).count()).toBe(1);
+  await menuOf(NAME);
+  await page.getByRole("menuitem", { name: L.delete, exact: true }).click();
+  await page.getByRole("menuitem", { name: L.deleteConfirm, exact: true }).click();
+  await row(NAME).waitFor({ state: "detached" });
+}, 45_000);
 
 test("no page errors", () => {
-  // Hydration mismatch from filter sessionStorage is not treated as an error (matching habits.webkit.test.ts).
-  const real = errors.filter((e) => !e.includes("Hydration failed"));
-  expect(real).toEqual([]);
+  // A list opened by address may differ from the server in what the device keeps
+  expect(errors.filter((e) => !e.includes("Hydration failed"))).toEqual([]);
 });

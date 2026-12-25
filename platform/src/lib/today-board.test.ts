@@ -1,18 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import type { HabitMarkRecord } from "./habits";
 import {
   dayTotal,
   dropPatch,
-  groupsFor,
   cardDone,
   isNow,
-  itemDoneForCount,
-  itemDoneOn,
   listCard,
-  partGroups,
   prepareGroups,
+  rowCaption,
   tasksForDay,
-  type BoardHabit,
   type BoardProject,
   type BoardSphere,
   type BoardTask,
@@ -21,7 +16,15 @@ import {
 
 const day = "2026-12-08";
 const projects: BoardProject[] = [
-  { id: "p1", title: "Сад", status: "active", deletedAt: null, icon: "sprout", order: 1 },
+  {
+    id: "p1",
+    title: "Сад",
+    status: "active",
+    deletedAt: null,
+    icon: "sprout",
+    order: 1,
+    color: "#F08A3C",
+  },
   { id: "p-frozen", title: "Стоп", status: "frozen", deletedAt: null, order: 2 },
 ];
 const projectMap = new Map(projects.map((p) => [p.id, p]));
@@ -74,18 +77,16 @@ describe("day task list", () => {
       repeatDone: ["2026-12-07"],
       repeatSkip: ["2026-12-09"],
     });
-    const on = (d: string) => tasksForDay([daily], projectMap, d, day);
-    // Past done occurrence is done; past undone dims; today is open.
+    const on = (d: string) => tasksForDay([daily], projectMap, d);
+    // Past occurrence is done or still open; today is open.
     expect(on("2026-12-07")[0]).toMatchObject({ date: "2026-12-07", status: "done" });
-    expect(on("2026-12-07")[0]!.missed).toBeUndefined();
-    expect(on("2026-12-06")[0]).toMatchObject({ status: "open", missed: true });
+    expect(on("2026-12-06")[0]).toMatchObject({ date: "2026-12-06", status: "open" });
     expect(on(day)[0]).toMatchObject({ date: day, status: "open", repeatDay: day });
-    expect(on(day)[0]!.missed).toBeUndefined();
     // Skipped occurrence hides on its day; nothing before series start.
     expect(on("2026-12-09")).toEqual([]);
     expect(on("2026-11-30")).toEqual([]);
     // Series overall status is ignored: occurrences follow repeatDone marks.
-    expect(tasksForDay([{ ...daily, status: "done" }], projectMap, day, day)).toHaveLength(1);
+    expect(tasksForDay([{ ...daily, status: "done" }], projectMap, day)).toHaveLength(1);
   });
 
   test("repeating occurrence minutes go to the day's sphere total (time_entries by task and day)", () => {
@@ -101,23 +102,31 @@ describe("day task list", () => {
     expect(out.orphans).toEqual([]);
   });
 
-  test("day parts and order", () => {
-    const groups = partGroups([
-      task({ id: "e1", dayPart: "evening", order: 2 }),
-      task({ id: "m1", dayPart: "morning", order: 1 }),
-      task({ id: "a1", dayPart: "any", order: 1 }),
-      task({ id: "e0", dayPart: "evening", order: 1 }),
+  test("day parts and order; an unknown part counts as Any time", () => {
+    const groups = prepareGroups(
+      "parts",
+      [
+        task({ id: "e1", dayPart: "evening", order: 2 }),
+        task({ id: "m1", dayPart: "morning", order: 1 }),
+        task({ id: "a1", dayPart: "", order: 1 }),
+        task({ id: "e0", dayPart: "evening", order: 1 }),
+      ],
+      day,
+      spheres,
+      projectMap,
+    );
+    expect(groups.map((g) => [g.key, g.title, g.items.map((t) => t.id)])).toEqual([
+      ["morning", "Morning", ["m1"]],
+      ["day", "Day", []],
+      ["evening", "Evening", ["e0", "e1"]],
+      ["any", "Any time", ["a1"]],
     ]);
-    expect(groups.map((g) => g.key)).toEqual(["morning", "day", "evening", "any"]);
-    expect(groups[0]!.items.map((t) => t.id)).toEqual(["m1"]);
-    expect(groups[2]!.items.map((t) => t.id)).toEqual(["e0", "e1"]);
-    expect(groups[1]!.items).toEqual([]);
   });
 });
 
 describe("groupings P5.6", () => {
-  test("by spheres: No sphere always present; sphere order preserved", () => {
-    const groups = groupsFor(
+  test("by spheres: order and color of the spheres, No sphere always last", () => {
+    const groups = prepareGroups(
       "spheres",
       [
         task({ id: "a", sphereIds: ["s2"] }),
@@ -128,28 +137,28 @@ describe("groupings P5.6", () => {
       spheres,
       projectMap,
     );
-    expect(groups.map((g) => g.key)).toEqual(["s1", "s2", "none"]);
-    expect(groups.find((g) => g.key === "s1")!.items.map((t) => t.id)).toEqual(["b"]);
-    expect(groups.find((g) => g.key === "none")!.title).toBe("No sphere");
-    expect(groups.find((g) => g.key === "s2")!.add).toEqual({ sphereIds: ["s2"] });
+    expect(groups.map((g) => [g.key, g.title, g.dot, g.items.map((t) => t.id)])).toEqual([
+      ["s1", "Здоровье", "#4CC38A", ["b"]],
+      ["s2", "Дом", "#F08A3C", ["a"]],
+      ["none", "No sphere", undefined, ["c"]],
+    ]);
   });
 
-  test("by projects: No project always present", () => {
-    const groups = groupsFor(
+  test("by projects: No project always last", () => {
+    const groups = prepareGroups(
       "projects",
-      [task({ id: "a", projectId: "p1" }), task({ id: "b" })],
+      [task({ id: "a", projectId: "p1" }), task({ id: "b" }), task({ id: "c", projectId: "gone" })],
       day,
       spheres,
       projectMap,
     );
-    expect(groups.map((g) => [g.key, g.title])).toEqual([
-      ["p1", "Сад"],
-      ["none", "No project"],
+    expect(groups.map((g) => [g.key, g.title, g.dot, g.items.map((t) => t.id)])).toEqual([
+      ["p1", "Сад", "#F08A3C", ["a"]],
+      ["none", "No project", undefined, ["b", "c"]],
     ]);
-    expect(groups[0]!.add).toEqual({ projectId: "p1" });
   });
 
-  test("Now / Later: completed tasks move to end of Later (#126)", () => {
+  test("Now / Later: a completed task stays where it was", () => {
     expect(isNow(task({ id: "x", nowDay: day }))).toBe(true);
     expect(isNow(task({ id: "y", nowDay: "2026-12-07" }))).toBe(false);
 
@@ -165,11 +174,24 @@ describe("groupings P5.6", () => {
       spheres,
       projectMap,
     );
-    expect(groups.map((g) => g.key)).toEqual(["now", "later"]);
-    expect(groups[0]!.items.map((t) => t.id)).toEqual(["now1"]);
-    expect(groups[1]!.dim).toBe(true);
-    // completed tasks sit at the end of Later (#126)
-    expect(groups[1]!.items.map((t) => t.id)).toEqual(["later1", "later2", "now-done"]);
+    expect(groups.map((g) => [g.key, g.items.map((t) => t.id)])).toEqual([
+      ["now", ["now-done", "now1"]],
+      ["later", ["later1", "later2"]],
+    ]);
+  });
+
+  test("caption: project, else sphere; the other one in its own grouping; then the part of day", () => {
+    const both = task({ id: "t", sphereIds: ["s1", "s2"], projectId: "p1", dayPart: "any" });
+    const cap = (mode: Parameters<typeof rowCaption>[1], t = both) =>
+      rowCaption(t, mode, spheres, projectMap);
+    expect(cap("parts")).toEqual({ color: "#4CC38A", name: "Сад", part: "" });
+    expect(cap("now")).toEqual({ color: "#4CC38A", name: "Сад", part: "Any time" });
+    expect(cap("projects")).toEqual({ color: "#4CC38A", name: "Здоровье", part: "Any time" });
+    expect(cap("spheres")).toEqual({ color: "#F08A3C", name: "Сад", part: "Any time" });
+    const home = task({ id: "h", sphereIds: ["s2"] });
+    expect(cap("parts", home)).toEqual({ color: "#F08A3C", name: "Дом", part: "" });
+    expect(cap("spheres", home)).toEqual({ color: null, name: "", part: "Morning" });
+    expect(cap("parts", task({ id: "n" }))).toEqual({ color: null, name: "", part: "" });
   });
 
   test("dropPatch — day parts, now, project, spheres", () => {
@@ -235,71 +257,6 @@ describe("day total and #118", () => {
       ["ghost", "deleted"],
       ["frozen", "project inactive"],
     ]);
-  });
-});
-
-describe("group counter vs itemDoneOn (P5.12 / #200)", () => {
-  function habit(extra: Partial<BoardHabit> & { id: string }): BoardHabit {
-    return {
-      itemKind: "habit",
-      title: "Привычка " + extra.id,
-      habitKind: "yesno",
-      dir: "build",
-      goal: 1,
-      unit: "",
-      step: null,
-      weekdays: [0, 1, 2, 3, 4, 5, 6],
-      dayPart: "any",
-      color: "#7B5CFA",
-      order: 1,
-      nowDay: null,
-      projectId: null,
-      archived: false,
-      deletedAt: null,
-      createdAt: "2026-12-01T00:00:00.000Z",
-      sphereIds: [],
-      ...extra,
-    };
-  }
-
-  const sugar = habit({ id: "sugar", title: "Без сладкого", dir: "quit" });
-  const water = habit({
-    id: "water",
-    title: "Вода",
-    habitKind: "count",
-    goal: 8,
-    step: 1,
-  });
-  const waterMark: HabitMarkRecord = {
-    id: "water_" + day,
-    habitId: "water",
-    day,
-    value: 3,
-    slip: false,
-  };
-  const slipMark: HabitMarkRecord = {
-    id: "sugar_" + day,
-    habitId: "sugar",
-    day,
-    value: 1,
-    slip: true,
-  };
-
-  test("quit habit without slip counts as done in group counter, not itemDoneOn", () => {
-    const marks = [waterMark];
-    expect(itemDoneForCount(sugar, day, marks)).toBe(true);
-    expect(itemDoneOn(sugar, day, marks)).toBe(false);
-    expect(itemDoneForCount(water, day, marks)).toBe(false);
-    // Prototype habit count label "Любое время 1/2" (any-time part, one of two).
-    const items = [sugar, water];
-    expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(1);
-  });
-
-  test("quit habit with slip counts as 0/2 in group counter", () => {
-    const marks = [waterMark, slipMark];
-    expect(itemDoneForCount(sugar, day, marks)).toBe(false);
-    const items = [sugar, water];
-    expect(items.filter((t) => itemDoneForCount(t, day, marks)).length).toBe(0);
   });
 });
 

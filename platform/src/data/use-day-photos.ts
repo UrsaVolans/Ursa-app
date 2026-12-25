@@ -5,7 +5,13 @@ import { useCallback, useMemo } from "react";
 import { toast } from "~/components/ui/toast";
 import type { Row } from "~/data/collections";
 import { getDayPhotoFn, saveDayPhotoFn } from "~/data/day-photo-fns";
-import { collectionQuery, errorCode, useCloud, useCollection } from "~/data/use-data";
+import {
+  collectionQuery,
+  OFFLINE_TEXT,
+  toastNotSaved,
+  useCloud,
+  useCollection,
+} from "~/data/use-data";
 import type { Day } from "~/lib/dates";
 import { dayPhotoIdOf, dayPhotoMap } from "~/lib/day-photos";
 import { newId } from "~/lib/id";
@@ -61,7 +67,7 @@ export function useSaveDayPhoto() {
   const savePhoto = useCallback(
     async (day: Day, data: string | null): Promise<boolean> => {
       if (!cloud.ok) {
-        toast(`Cloud is offline (${cloud.reason}) — not saving`);
+        toast(OFFLINE_TEXT);
         return false;
       }
       const photo = data ? { id: newId(), data } : null;
@@ -78,7 +84,7 @@ export function useSaveDayPhoto() {
         return true;
       } catch (e) {
         console.error("saveDayPhoto:", e);
-        toast(`Could not save photo (code: ${errorCode(e)})`);
+        toastNotSaved("photo");
         return false;
       }
     },

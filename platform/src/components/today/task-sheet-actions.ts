@@ -1,103 +1,76 @@
-// Task sheet actions (#330, extracted from task-sheet.tsx): "Готово" (Done), recurring series
-// editing (#84), "Перенести на завтра" (Move to tomorrow), "Удалить" (Delete), "Следующий шаг" (Next step). Records are built by lib/task-save.ts.
+// What the task sheet writes (#330, #655): "Save" of one task and of a series (#84), "Move to
+// Inbox" and "Delete" of one day or of the series. Records are built by lib/task-save.ts.
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { choose, confirm } from "~/components/ui/confirm";
+import type { EditScope } from "~/components/today/task-sheet-scope";
 import { toast } from "~/components/ui/toast";
 import type { Draft, Row } from "~/data/collections";
 import { saveRecordFn, splitTaskSeriesFn } from "~/data/server-fns";
 import { setTaskSpent, setTaskSphereLinks } from "~/data/today-data";
-import { CONFLICT_TEXT, collectionQuery, draftOf, errorCode, useRecords } from "~/data/use-data";
+import { CONFLICT_TEXT, collectionQuery, draftOf, useRecords } from "~/data/use-data";
 import { dayTimeQuery, taskSpheresQuery } from "~/data/use-today-board";
-import { addDays, type Day } from "~/lib/dates";
+import type { Day } from "~/lib/dates";
 import { newId } from "~/lib/id";
-import { inInboxSheet } from "~/lib/inbox";
-import {
-  asksEditScope,
-  editFromDay,
-  planRepeatEdit,
-  type RepeatRule,
-  sameRule,
-} from "~/lib/repeat";
+import { editFromDay, planRepeatEdit, type RepeatRule } from "~/lib/repeat";
 import {
   occurrenceEditDrafts,
-  occurrenceMoveDrafts,
   seriesEdit,
+  seriesEndDraft,
   seriesInPlaceDraft,
   seriesSplitDrafts,
+  skipDraft,
   spentAfter,
   type TaskSheetFields,
   taskDraft,
-  tomorrowDraft,
+  undatedDraft,
 } from "~/lib/task-save";
 import { sameSphereSet, spentOf } from "~/lib/task-sheet";
-import type { TaskSheetSaveInfo, TaskSheetTarget } from "./task-sheet";
 
 /** Repeating task: has both a rule and a series start date. */
 export type SeriesRow = Row<"tasks"> & { repeat: RepeatRule; date: Day };
 
+/** Everything the sheet edits: the record, its spheres, its time and its place in the project. */
+export type TaskForm = TaskSheetFields & {
+  spheres: string[];
+  /** Next step of its project */
+  next: boolean;
+  /** Minutes added to the total of the day; negative when it was lowered */
+  minutes: number;
+};
+
 export function useTaskSheetActions({
-  target,
   editing,
   series,
   day,
   now,
   form,
-  spheres,
-  initialSelected,
-  delta,
+  base,
   spentDay,
   tasks,
-  projects,
-  live,
-  sphereIdsOf,
   cloud,
-  project,
-  isNextStep,
-  onClose,
-  onSaved,
+  onDone,
 }: {
-  target: Exclude<TaskSheetTarget, null>;
-  editing: Row<"tasks"> | null | undefined;
+  editing: Row<"tasks"> | null;
   series: SeriesRow | null;
   /** Day for which the sheet was opened. */
   day: Day;
   now: Day;
-  form: TaskSheetFields;
-  spheres: ReadonlySet<string>;
-  /** Task spheres when the sheet was opened. */
-  initialSelected: readonly string[];
-  /** Time adjustment delta for the day (−15m / +15m / input). */
-  delta: number;
+  form: TaskForm;
+  /** The task as it is saved now. */
+  base: TaskForm;
   /** Day to which the time is recorded. */
   spentDay: Day;
   tasks: Row<"tasks">[];
-  projects: Row<"projects">[];
-  live: Row<"spheres">[];
-  sphereIdsOf: (taskId: string) => string[];
   cloud: { ok: true } | { ok: false; reason: string };
-  project: Row<"projects"> | null | undefined;
-  isNextStep: boolean;
-  onClose: () => void;
-  onSaved?: (info: TaskSheetSaveInfo) => void;
+  /** Everything is saved: forget the draft and close. */
+  onDone: () => void;
 }) {
   const qc = useQueryClient();
-  const { remove } = useRecords("tasks");
-  const projectsRec = useRecords("projects");
+  const { save, remove } = useRecords("tasks");
+  const projects = useRecords("projects");
   const [busy, setBusy] = useState(false);
-  const fromInbox = target.from === "inbox";
-  const { title: trimmed, note, part, date, projectId } = form;
-
-  const onNextStep = () => {
-    if (!editing || !project || !cloud.ok) return;
-    onClose();
-    if (isNextStep) {
-      projectsRec.save({ id: project.id, nextTaskId: null });
-    } else {
-      projectsRec.save({ id: project.id, nextTaskId: editing.id });
-      toast(`Next step: ${editing.title || ""}`);
-    }
-  };
+  const [saveFailed, setSaveFailed] = useState(false);
+  const fields: TaskSheetFields = { ...form, title: form.title.trim() };
 
   const refreshBoard = async () => {
     await Promise.all([
@@ -106,115 +79,41 @@ export function useTaskSheetActions({
       qc.invalidateQueries({ queryKey: ["day-time"] }),
       qc.invalidateQueries({ queryKey: ["project-time"] }),
       qc.invalidateQueries({ queryKey: ["time-range"] }), // sphere activity minutes (#5)
-      qc.invalidateQueries({ queryKey: ["planned-days"] }),
     ]);
   };
 
-  const onSave = async () => {
-    if (!trimmed && !editing) {
-      onClose();
-      return;
-    }
-    if (!cloud.ok) {
-      toast(`Cloud offline (${cloud.reason}) — not saving`);
-      return;
-    }
+  /** Runs one writing action; the sheet closes only when it says that everything is saved. */
+  const run = async (write: () => Promise<boolean>) => {
     if (busy) return;
-    setBusy(true);
-    if (series) {
-      await saveSeries(series);
+    if (!cloud.ok) {
+      setSaveFailed(true);
       return;
     }
-    const id = editing?.id ?? newId();
-    const draft = taskDraft({
-      editing: editing ?? null,
-      form,
-      id,
-      tasks,
-      day,
-      startNow: target.mode === "new" && !!target.now,
-    });
-
+    setBusy(true);
+    setSaveFailed(false);
     try {
-      const known = editing?.updatedAt ?? null;
-      const res = await saveRecordFn({
-        data: { coll: "tasks", record: draft, knownUpdatedAt: known },
-      });
-      if (!res.ok) {
-        if (res.code === "conflict") toast(CONFLICT_TEXT);
-        else toast(`Could not save: record (code: ${res.code})`);
-        await refreshBoard();
-        return;
-      }
-
-      await setTaskSphereLinks({ data: { taskId: id, sphereIds: [...spheres] } });
-      await saveSpent(id);
+      const saved = await write();
       await refreshBoard();
-
-      const sphereMap = new Map(
-        live.map((s) => [s.id, { id: s.id, deletedAt: s.deletedAt ?? null }]),
-      );
-      const projectMap = new Map(
-        projects.map((p) => [
-          p.id,
-          { id: p.id, title: p.title, status: p.status, deletedAt: p.deletedAt },
-        ]),
-      );
-      const stillInInbox = inInboxSheet(
-        {
-          id,
-          title: trimmed || editing!.title,
-          note: note.trim(),
-          date,
-          dayPart: part,
-          status: editing?.status ?? "open",
-          order: draft.order ?? null,
-          projectId: projectId || null,
-          deletedAt: null,
-          createdAt: editing?.createdAt ?? new Date(),
-          sphereIds: [...spheres],
-        },
-        sphereMap,
-        projectMap,
-      );
-
-      onClose();
-      if (fromInbox) {
-        onSaved?.({ from: "inbox", editing: !!editing, stillInInbox });
-        if (!stillInInbox) toast("Sorted — removed from Inbox");
-      } else {
-        onSaved?.({ editing: !!editing, stillInInbox });
-        if (!editing) toast(date ? "Added" : "Added to Someday");
-      }
+      if (saved) onDone();
     } catch (e) {
       console.error(e);
-      toast(`Could not save: record (code: ${errorCode(e)})`);
+      setSaveFailed(true);
     } finally {
       setBusy(false);
     }
   };
 
-  /** Task minutes for the day fetched directly from server (cache may be stale). */
-  const freshSpent = async (d: Day, taskId: string) =>
-    spentOf(await qc.fetchQuery({ ...dayTimeQuery(d), staleTime: 0 }), taskId);
-
-  /** Persist time: delta is applied on top of server total for the day, never blindly overwritten (#335). */
-  const saveSpent = async (taskId: string) => {
-    if (!delta) return;
-    const had = editing ? await freshSpent(spentDay, taskId) : 0;
-    const minutes = spentAfter(had, delta);
-    await setTaskSpent({ data: { taskId, day: spentDay, minutes } });
+  const answer = (res: { ok: true } | { ok: false; code: string }) => {
+    if (!res.ok) {
+      if (res.code === "conflict") toast(CONFLICT_TEXT);
+      else setSaveFailed(true);
+    }
+    return res.ok;
   };
 
   /** Save task record; returns false on failure (toast already shown). */
-  const put = async (record: Draft<"tasks">, known: Date | null) => {
-    const res = await saveRecordFn({ data: { coll: "tasks", record, knownUpdatedAt: known } });
-    if (res.ok) return true;
-    if (res.code === "conflict") toast(CONFLICT_TEXT);
-    else toast(`Could not save: record (code: ${res.code})`);
-    await refreshBoard();
-    return false;
-  };
+  const put = async (record: Draft<"tasks">, known: Date | null) =>
+    answer(await saveRecordFn({ data: { coll: "tasks", record, knownUpdatedAt: known } }));
 
   /** Save the old series and the new task in one server transaction (#336); false on failure. */
   const split = async (
@@ -222,194 +121,172 @@ export function useTaskSheetActions({
     old: Draft<"tasks">,
     next: Draft<"tasks">,
     moveTime: { from: Day; to: Day | null },
-  ) => {
-    const res = await splitTaskSeriesFn({
-      data: {
-        old,
-        oldKnownUpdatedAt: task.updatedAt,
-        next,
-        nextSphereIds: [...spheres],
-        moveTime,
-      },
-    });
-    if (res.ok) return true;
-    if (res.code === "conflict") toast(CONFLICT_TEXT);
-    else toast(`Could not save: record (code: ${res.code})`);
-    await refreshBoard();
-    return false;
+  ) =>
+    answer(
+      await splitTaskSeriesFn({
+        data: {
+          old,
+          oldKnownUpdatedAt: task.updatedAt,
+          next,
+          nextSphereIds: form.spheres,
+          moveTime,
+        },
+      }),
+    );
+
+  /** Task minutes for the day fetched directly from server (cache may be stale). */
+  const freshSpent = async (d: Day, taskId: string) =>
+    spentOf(await qc.fetchQuery({ ...dayTimeQuery(d), staleTime: 0 }), taskId);
+
+  /** Persist time: delta is applied on top of server total for the day, never blindly overwritten (#335). */
+  const saveSpent = async (taskId: string) => {
+    if (!form.minutes) return;
+    const minutes = spentAfter(await freshSpent(spentDay, taskId), form.minutes);
+    await setTaskSpent({ data: { taskId, day: spentDay, minutes } });
   };
+
+  /** `taskId` is the task of the coming days: the next step of a project follows a split series. */
+  const saveNext = (taskId: string) => {
+    if (base.next && base.projectId && (!form.next || form.projectId !== base.projectId)) {
+      projects.save({ id: base.projectId, nextTaskId: null });
+    }
+    if (form.next && form.projectId && (!base.next || taskId !== editing?.id)) {
+      projects.save({ id: form.projectId, nextTaskId: taskId });
+    }
+  };
+
+  const saveTask = async () => {
+    const id = editing?.id ?? newId();
+    const draft = taskDraft({ editing, form: fields, id, tasks, day });
+    if (!(await put(draft, editing?.updatedAt ?? null))) return false;
+    await setTaskSphereLinks({ data: { taskId: id, sphereIds: form.spheres } });
+    await saveSpent(id);
+    saveNext(id);
+    return true;
+  };
+
+  const edit = series
+    ? seriesEdit(series, fields, day, sameSphereSet(base.spheres, new Set(form.spheres)))
+    : null;
 
   /**
-   * Edit a recurring task (#84, #619). Changed fields ask "Only this time" (the day leaves the
-   * series and becomes its own task) or "This and future" (the series splits at the opened day).
-   * A changed repeat rule never asks and applies from today on. Earlier occurrences stay as they were.
+   * Edit a recurring task (#84, #619). "Only this time": the day leaves the series and becomes its
+   * own task. "This and future": the series splits at the opened day. Without a scope the rule has
+   * changed or there is nothing to choose, and the edit applies from today on. Earlier occurrences
+   * stay as they were.
    */
-  const saveSeries = async (task: SeriesRow) => {
-    try {
-      const { fields, rule, changed } = seriesEdit(
-        task,
-        form,
-        sameSphereSet(initialSelected, spheres),
-      );
+  const saveSeries = async (task: SeriesRow, scope: EditScope | null) => {
+    const { fields: own, rule, to, changed } = edit!;
+    const at = new Date();
+    const nextId = newId();
+    const record = draftOf<"tasks">(task);
+    let timeTask = task.id;
+    let coming = task.id;
 
-      let timeTaskId = task.id;
-      if (changed) {
-        const asks = sameRule(rule, task.repeat) && asksEditScope(task, day);
-        const scope = asks
-          ? await choose({
-              title: "Change repeating task",
-              text: "Earlier occurrences stay as they are.",
-              options: [
-                { value: "once", label: "Only this time" },
-                { value: "future", label: "This and future" },
-              ],
-            })
-          : "future";
-        if (!scope) return; // cancelled: the sheet keeps the edits
-        const base = draftOf<"tasks">(task);
-        const at = new Date();
-        const nextId = newId();
-
-        if (scope === "once") {
-          const drafts = occurrenceEditDrafts({
-            base,
-            task,
-            day,
-            today: now,
-            fields,
-            copyId: nextId,
-            tasks,
-            at,
-          });
-          if (!(await split(task, drafts.skip, drafts.copy, { from: day, to: day }))) return;
-          timeTaskId = nextId;
-        } else {
-          let from = day;
-          if (!asks) {
-            const todayTime = (await freshSpent(now, task.id)) > 0;
-            from = editFromDay(task, now, todayTime || (spentDay === now && delta !== 0));
-          }
-          const plan = planRepeatEdit(task, rule, from);
-          if (plan.kind === "inPlace") {
-            const ok = await put(
-              seriesInPlaceDraft({ base, task, fields, rule, tasks, today: now, at }),
-              task.updatedAt,
-            );
-            if (!ok) return;
-            await setTaskSphereLinks({ data: { taskId: task.id, sphereIds: [...spheres] } });
-          } else {
-            // Past stays on the old task: series ended, old task marked done overall.
-            const drafts = seriesSplitDrafts({
-              base,
-              task,
-              plan,
-              fields,
-              nextId,
-              tasks,
-              today: now,
-              at,
-            });
-            if (!(await split(task, drafts.old, drafts.next, { from: plan.from, to: null })))
-              return;
-            if (spentDay >= plan.from) timeTaskId = nextId;
-          }
-        }
-      }
-      await saveSpent(timeTaskId);
-      await refreshBoard();
-      onClose();
-      onSaved?.({ from: target.from, editing: true, stillInInbox: false });
-    } catch (e) {
-      console.error(e);
-      toast(`Could not save: record (code: ${errorCode(e)})`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  /** "Перенести на завтра" (Move to tomorrow) for one occurrence: removes it from its day and creates a one-off task for tomorrow. */
-  const moveOccurrence = async (task: Row<"tasks">) => {
-    const tom = addDays(now, 1);
-    const copyId = newId();
-    try {
-      const drafts = occurrenceMoveDrafts({
-        base: draftOf<"tasks">(task),
+    if (changed && scope === "once") {
+      const d = occurrenceEditDrafts({
+        base: record,
         task,
         day,
-        tomorrow: tom,
-        copyId,
+        to,
+        today: now,
+        fields: own,
+        copyId: nextId,
         tasks,
+        at,
       });
-      // Remove the occurrence from its day first, then create tomorrow's copy: if another device
-      // modified the series (conflict), no copy is created and the occurrence is not duplicated.
-      const okSkip = await put(drafts.skip, task.updatedAt);
-      if (!okSkip) return;
-      const okCopy = await put(drafts.copy, null);
-      if (!okCopy) return;
-      await setTaskSphereLinks({ data: { taskId: copyId, sphereIds: sphereIdsOf(task.id) } });
-      await refreshBoard();
-      onClose();
-      toast("This occurrence moved to tomorrow");
-    } catch (e) {
-      console.error(e);
-      toast(`Could not move (code: ${errorCode(e)})`);
-    }
-  };
-
-  const onDelete = async () => {
-    if (!editing) return;
-    const snapshot = editing;
-    onClose();
-    // Opened from Inbox: return there whether the deletion is confirmed or cancelled (#517).
-    const backToInbox = () => {
-      if (fromInbox) onSaved?.({ from: "inbox", editing: true, stillInInbox: false });
-    };
-    const ok = await confirm({
-      title: `Delete “${snapshot.title || ""}”?`,
-      text: snapshot.repeat
-        ? "A repeating task will leave every day, including past ones. Restore from backup or a file."
-        : "The task will leave all lists. Restore from backup or a file.",
-      yes: "Delete",
-      danger: true,
-    });
-    if (!ok) {
-      backToInbox();
-      return;
-    }
-    remove(snapshot.id);
-    toast("Deleted");
-    backToInbox();
-  };
-
-  const onTomorrow = async () => {
-    if (!editing || !cloud.ok) return;
-    if (series) {
-      await moveOccurrence(series);
-      return;
-    }
-    const tom = addDays(now, 1);
-    try {
-      const res = await saveRecordFn({
-        data: {
-          coll: "tasks",
-          record: tomorrowDraft(editing, tom, tasks),
-          knownUpdatedAt: editing.updatedAt,
-        },
-      });
-      if (res.ok) {
-        await refreshBoard();
-        onClose();
-        toast("Moved to tomorrow");
-      } else if (res.code === "conflict") {
-        toast(CONFLICT_TEXT);
-      } else {
-        toast(`Could not move (code: ${res.code})`);
+      if (!(await split(task, d.skip, d.copy, { from: day, to: day }))) return false;
+      if (spentDay === day) timeTask = nextId;
+    } else if (changed) {
+      let from = day;
+      if (!scope && to === day) {
+        const touched = (await freshSpent(now, task.id)) > 0;
+        from = editFromDay(task, now, touched || (spentDay === now && form.minutes !== 0));
       }
-    } catch (e) {
-      console.error(e);
-      toast(`Could not move (code: ${errorCode(e)})`);
+      const plan = planRepeatEdit(task, rule, from, to === day ? from : to);
+      if (plan.kind === "inPlace") {
+        const next = seriesInPlaceDraft({
+          base: record,
+          task,
+          fields: own,
+          rule,
+          moved: plan.moved,
+          tasks,
+          today: now,
+          at,
+        });
+        if (!(await put(next, task.updatedAt))) return false;
+        await setTaskSphereLinks({ data: { taskId: task.id, sphereIds: form.spheres } });
+      } else {
+        // Past stays on the old task: series ended, old task marked done overall.
+        const d = seriesSplitDrafts({
+          base: record,
+          task,
+          plan,
+          fields: own,
+          nextId,
+          tasks,
+          today: now,
+          at,
+        });
+        if (!(await split(task, d.old, d.next, { from: plan.from, to: null }))) return false;
+        if (spentDay >= plan.from) timeTask = nextId;
+        coming = nextId;
+      }
     }
+    await saveSpent(timeTask);
+    saveNext(coming);
+    return true;
   };
 
-  return { busy, onSave, onTomorrow, onDelete, onNextStep };
+  /** "Move to Inbox": one undated task instead of this day, or instead of the rest of the series. */
+  const undate = async (task: SeriesRow, scope: EditScope) => {
+    const record = draftOf<"tasks">(task);
+    const own = edit!.fields;
+    const old =
+      scope === "once"
+        ? skipDraft(record, task, day)
+        : seriesEndDraft(record, task, day, new Date());
+    if (!old) {
+      const only = undatedDraft({ base: record, fields: own, id: task.id, tasks });
+      if (!(await put(only, task.updatedAt))) return false;
+      await setTaskSphereLinks({ data: { taskId: task.id, sphereIds: form.spheres } });
+      await saveSpent(task.id);
+      saveNext(task.id);
+      return true;
+    }
+    const id = newId();
+    const copy = undatedDraft({ base: record, fields: own, id, tasks });
+    const days = { from: day, to: scope === "once" ? day : null };
+    if (!(await split(task, old, copy, days))) return false;
+    await saveSpent(spentDay >= day && (scope === "future" || spentDay === day) ? id : task.id);
+    saveNext(scope === "future" ? id : task.id);
+    return true;
+  };
+
+  return {
+    busy,
+    saveFailed,
+    clearSaveFailed: () => setSaveFailed(false),
+    /** The series edit that "Save" would write; null for a one-off task */
+    edit,
+    onSave: (scope: EditScope | null = null) =>
+      run(() => (series ? saveSeries(series, scope) : saveTask())),
+    onUndate: (scope: EditScope) => run(() => undate(series!, scope)),
+    /** "Delete" of one day or of the rest; the past days stay. */
+    onDelete: (scope: EditScope | null = null) => {
+      if (!editing) return;
+      const record = draftOf<"tasks">(editing);
+      const rest =
+        series && scope === "once"
+          ? skipDraft(record, series, day)
+          : series && scope === "future"
+            ? seriesEndDraft(record, series, day, new Date())
+            : null;
+      onDone();
+      if (rest) save(rest);
+      else remove(editing.id);
+      toast("Task deleted");
+    },
+  };
 }

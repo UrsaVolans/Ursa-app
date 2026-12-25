@@ -1,16 +1,15 @@
-// Lightweight Photo of the day sheet (#467): view full-size, attach, replace, or remove.
-// Opened from the Today pull-down quick slot, Day notes thumbnail, or re-tapping a selected day circle with a photo.
-import { Dialog } from "radix-ui";
+// Photo of the day (#467, #656): the one photo of a day, opened from the day summary. The only
+// place where it is added, replaced or removed. Look: styles/today.css.
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { Button, Round } from "~/components/ui/button";
+import { Button } from "~/components/ui/button";
 import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { useDayPhotoId, useDayPhotoSrc, useSaveDayPhoto } from "~/data/use-day-photos";
 import { shrinkCover } from "~/lib/cover";
-import { type Day, today } from "~/lib/dates";
+import type { Day } from "~/lib/dates";
 import { MAX_DAY_PHOTO_DATA } from "~/lib/day-photos";
-import { dayLabel } from "~/lib/format";
+import { dayDateLine } from "~/lib/format";
 
 export function DayPhotoSheet({
   day,
@@ -19,22 +18,22 @@ export function DayPhotoSheet({
   day: Day | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  // The content stays while the sheet slides away
+  const [shown, setShown] = useState(day);
+  if (day && day !== shown) setShown(day);
+
   return (
     <Sheet open={day !== null} onOpenChange={onOpenChange} title="Photo of the day">
-      {day ? <DayPhotoBody key={day} day={day} /> : null}
+      {shown ? <DayPhotoBody key={shown} day={shown} onClose={() => onOpenChange(false)} /> : null}
     </Sheet>
   );
 }
 
-function DayPhotoBody({ day }: { day: Day }) {
-  const now = today();
+function DayPhotoBody({ day, onClose }: { day: Day; onClose: () => void }) {
   const photoId = useDayPhotoId(day);
   const photoSrc = useDayPhotoSrc(photoId);
   const { savePhoto } = useSaveDayPhoto();
   const [saving, setSaving] = useState(false);
-  const [viewerOpen, setViewerOpen] = useState(false);
-
-  const dateText = day === now ? "Today" : dayLabel(day, now);
 
   const onFile = async (file: File | undefined) => {
     if (!file || saving) return;
@@ -52,97 +51,70 @@ function DayPhotoBody({ day }: { day: Day }) {
     }
   };
 
+  // The sheet closes at once; "Undo" saves the same picture again
   const onRemove = async () => {
-    if (saving || !photoId) return;
+    if (saving || !photoSrc) return;
     setSaving(true);
-    try {
-      const ok = await savePhoto(day, null);
-      if (ok) {
-        setViewerOpen(false);
-        toast("Photo removed");
-      }
-    } finally {
-      setSaving(false);
+    onClose();
+    if (await savePhoto(day, null)) {
+      toast("Photo removed", {
+        action: { label: "Undo", run: () => void savePhoto(day, photoSrc) },
+      });
     }
+    setSaving(false);
   };
+
+  const picker = (label: string) => (
+    <Button asChild variant="ghost">
+      <label data-upload="" aria-disabled={saving || undefined}>
+        <Icon name="camera" size={18} />
+        <span>{saving ? "Saving…" : label}</span>
+        <input
+          type="file"
+          accept="image/*"
+          disabled={saving}
+          aria-label="Upload photo of the day"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            void onFile(file);
+          }}
+        />
+      </label>
+    </Button>
+  );
 
   return (
     <div data-slot="dayphoto-sheet" data-day={day}>
-      <p data-slot="dayphoto-date">{dateText}</p>
-
-      {photoSrc ? (
-        <button
-          type="button"
-          data-slot="dayphoto-frame"
-          aria-label="Open full-size photo"
-          onClick={() => setViewerOpen(true)}
-        >
-          <img src={photoSrc} alt="Photo of the day" />
-        </button>
-      ) : (
-        <div data-slot="dayphoto-empty">
-          <Icon name="camera" size={26} />
-          <span>{photoId ? "Loading photo…" : "No photo for this day yet"}</span>
-        </div>
-      )}
-
-      <div data-slot="dayphoto-actions">
-        <label
-          data-slot="dayphoto-upload"
-          data-primary={photoId ? undefined : ""}
-          aria-disabled={saving || undefined}
-        >
-          <Icon name="camera" size={18} />
-          <span>{saving ? "Saving…" : photoId ? "Replace photo" : "Choose photo"}</span>
-          <input
-            type="file"
-            accept="image/*"
-            disabled={saving}
-            aria-label="Upload photo of the day"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              void onFile(file);
-            }}
-          />
-        </label>
-        {photoId ? (
-          <Button variant="danger" disabled={saving} onClick={() => void onRemove()}>
-            Remove
-          </Button>
-        ) : null}
-      </div>
-
-      <Dialog.Root open={viewerOpen && Boolean(photoSrc)} onOpenChange={setViewerOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-10 bg-photo-scrim" />
-          <Dialog.Content
-            data-slot="project-photo-viewer"
-            aria-label="Photo of the day"
-            className="fixed inset-0 z-10 grid place-items-center p-sp-7 outline-none"
-            onClick={() => setViewerOpen(false)}
-          >
-            <Round
-              size="m"
-              data-slot="dayphoto-viewer-close"
-              aria-label="Close"
-              onClick={(event) => {
-                event.stopPropagation();
-                setViewerOpen(false);
-              }}
-            >
-              <Icon name="close" size={20} />
-            </Round>
+      {photoId ? (
+        <>
+          <div data-slot="dayphoto-frame">
             {photoSrc ? (
-              <img
-                src={photoSrc}
-                alt="Photo of the day"
-                onClick={(event) => event.stopPropagation()}
-              />
-            ) : null}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+              <img src={photoSrc} alt="Photo of the day" />
+            ) : (
+              <p role="status">Loading photo…</p>
+            )}
+          </div>
+          <div data-slot="dayphoto-actions">
+            {picker("Replace photo")}
+            <Button
+              variant="ghost"
+              data-danger=""
+              disabled={saving || !photoSrc}
+              onClick={() => void onRemove()}
+            >
+              Remove
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p data-slot="dayphoto-text">
+            One photo for {dayDateLine(day)}. It is shown in the day circle and the day summary.
+          </p>
+          {picker("Choose photo")}
+        </>
+      )}
     </div>
   );
 }

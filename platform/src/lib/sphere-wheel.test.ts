@@ -4,10 +4,8 @@ import {
   constellationScaleDays,
   periodContaining,
   periodLabel,
-  QUIET_RADIUS_RATIO,
   shiftPeriod,
-  sphereListLine,
-  sphereListLines,
+  STAR_QUIET,
   STAR_RADIUS,
   starPoints,
   starOutline,
@@ -50,7 +48,7 @@ describe("sphere wheel", () => {
       active: Array.from({ length: days }, (_, i) => `2026-12-${String(7 + i).padStart(2, "0")}`),
     });
     const [none, some, all] = starPoints([row("a", 0), row("b", 3), row("c", 7)], 7);
-    expect(none!.r / STAR_RADIUS).toBeCloseTo(QUIET_RADIUS_RATIO);
+    expect(none!.r).toBe(STAR_QUIET);
     expect(some!.r).toBeGreaterThan(none!.r);
     expect(all!.r).toBeCloseTo(STAR_RADIUS);
   });
@@ -94,33 +92,12 @@ describe("sphere wheel", () => {
       from: "2026-02-01",
       to: "2026-02-28",
     });
-    expect(periodLabel("2026-12-14", "2026-12-20")).toBe("14–20 Dec");
-    expect(periodLabel("2026-12-28", "2027-01-03")).toBe("28 Dec 2026 – 3 Jan 2027");
-  });
-
-  test("list lines name time, tasks, and habits without a percentage", () => {
-    expect(sphereListLine(30, 2, 0)).toBe("30m · 2 tasks · 0 habits");
-    expect(sphereListLine(0, 1, 1)).toBe("0m · 1 task · 1 habit");
-    expect(sphereListLine(90, 0, 0)).not.toContain("%");
-    const lines = sphereListLines(["s1", "s2"], "2026-12-07", "2026-12-13", {
-      ...data,
-      habits: [
-        {
-          id: "h1",
-          title: "Walk",
-          kind: "yesno",
-          dir: "build",
-          goal: 1,
-          color: "#0f0",
-          sphereIds: ["s1"],
-          inBalance: true,
-          startDate: "2026-12-01",
-        },
-      ],
-      habitMarks: [{ id: "h1_2026-12-10", habitId: "h1", day: "2026-12-10", value: 1 }],
-    });
-    expect(lines.get("s1")).toBe("30m · 2 tasks · 1 habit");
-    expect(lines.get("s2")).toBe("0m · 1 task · 0 habits");
+    const label = (kind: "week" | "month", from: string, to: string) =>
+      periodLabel(kind, from, to, "2026-12-24");
+    expect(label("week", "2026-12-14", "2026-12-20")).toBe("14–20 Dec");
+    expect(label("week", "2026-12-28", "2027-01-03")).toBe("28 Dec – 3 Jan");
+    expect(label("month", "2026-12-01", "2026-12-31")).toBe("December");
+    expect(label("month", "2025-12-01", "2025-12-31")).toBe("December 2025");
   });
 
   test("captions stay gentle and the hairline follows active days", () => {
@@ -157,8 +134,8 @@ describe("constellation outlines", () => {
     const n = starVeil(pts)
       .match(/-?\d+\.\d+/g)!
       .map(Number);
-    // First segment a → b is 2 long: both handles stay within 40% of it
-    expect(Math.hypot(n[2]! - n[0]!, n[3]! - n[1]!)).toBeLessThanOrEqual(0.81);
-    expect(Math.hypot(n[6]! - n[4]!, n[7]! - n[5]!)).toBeLessThanOrEqual(0.81);
+    // First segment a → b is 2 long: both handles stay within half of it
+    expect(Math.hypot(n[2]! - n[0]!, n[3]! - n[1]!)).toBeLessThanOrEqual(1.01);
+    expect(Math.hypot(n[6]! - n[4]!, n[7]! - n[5]!)).toBeLessThanOrEqual(1.01);
   });
 });

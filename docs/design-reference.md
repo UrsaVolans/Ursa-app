@@ -88,6 +88,10 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A failed save keeps the sheet open with its text; without a connection records can be read and not changed; no error codes on the screen |
 | 24 Dec | The small values that the mockups do not show are accepted as written in this document |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
+| 24 Dec | Stars: a period without a note offers `+ Add a note`, and without active days says that there are no records yet; a month of another year is written with its year |
+| 24 Dec | `N active days` on a focus card counts the last 7 days |
+| 25 Dec | Glass of Frosted Light after a check on a phone: nothing sharp shows through sheets and through the tiles of Menu; the pearl edge runs along the top only, the sides have no line; the grain is fine on every screen; a large field that takes the caret by itself has a quiet frame |
+| 25 Dec | The photo of the day stays 88 × 88 in both themes |
 
 ## How to read the tables
 
@@ -210,13 +214,14 @@ Frosted Light has one source, high on the right. Every glow, rim and shadow foll
 | Part of the light | Today | Project screen and other secondary screens |
 | --- | --- | --- |
 | Source | x 80.6 % of the width | same |
+| Lies | over the lake, the shore and the stems behind it, under the nearest stem; ends at the edge of the panel | over the sky; ends at the edge of the panel |
 | Warm pool | ellipse 72 × 44 % at y 14 %: `rgba(255,232,202,.32)`, `rgba(212,238,255,.12)` at 48 %, gone at 76 %. A second one 52 × 38 % at y 46 %: `rgba(255,222,184,.24)`, gone at 70 % | ellipse 72 × 40 % at y 10 %: `rgba(255,232,202,.30)`, `rgba(212,238,255,.10)` at 48 %, gone at 76 % |
 | Beam | 68 % wide, 96 % tall, begins 16 % above the screen, turned −22.4° around its top; `rgba(255,240,218,.18)`, `rgba(214,238,255,.07)` at 44 %, gone at 78 %; blur 16, opacity .85 | same width, turn and blur; 88 % tall, begins 14 % above; `rgba(255,240,218,.15)`, gone at 74 % |
 | Shade on the far side | ellipse 68 × 72 % at x 18.7 %, y 54 %: `rgba(16,30,54,.26)`, gone at 72 % | none |
 | Cloud Shadow | two lobes `rgba(14,28,50,.36)` and `rgba(18,34,58,.28)`; strength by height: .92 at the top, .85 at 48 %, .18 at 68 %, gone at 88 % | none |
 | Shadows | fall 9.5 px to the left at full strength; softness 3.55 % of the width, at least 12: 13.8 at 390 | same |
 
-Projects and Spheres have no beam. Their light is the warm glow inside the glass.
+Projects, Spheres and Menu have no window light and no Cloud Shadow. The light of Projects and Spheres is the warm glow inside the glass. A soft shade lies on their sky behind the words of the header: Projects ellipse 200 × 44 at 78 / 94, `rgba(32,50,78,.36)`; Spheres 220 × 52 at 88 / 46, `rgba(32,50,78,.32)`; both gone at 78 %.
 
 ### Grain
 
@@ -224,7 +229,7 @@ A still texture of equal numbers of black and white specks. It never moves with 
 
 | Theme | Today | Other screens |
 | --- | --- | --- |
-| Frosted Light | over the whole screen; speck .67 px, opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck 1 px, opacity 0–3.5 %, 1.8 % on average; tile 180 × 180 |
+| Frosted Light | over the whole screen; speck .67 px, opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck .67 px (owner, 25 Dec; drawn 1), opacity 0–3.5 %, 1.8 % on average; tile 120 × 120 |
 | Celestial Atlas | on the sky, summary, panel and bottom bar; speck 1 px, opacity up to 6.3 %, 1.8 % on average; tile 260 × 260 | on the panel, bottom sheet and bottom bar; as in Frosted Light |
 
 ### Frosted Light: mist glass
@@ -235,17 +240,19 @@ A still texture of equal numbers of black and white specks. It never moves with 
 | 1 | Sky, Projects | 0 `#2b4366`, 70 `#486990`, 108 `#7fa0be`, dawn 124 `#ecd0b9`, 136 `#7b9ab8`, 240 `#4f7092`, 390 `#3a577a`, 500 `#2c4566` |
 | 1 | Sky, Spheres | 0 `#2b4366`, 62 `#486990`, 98 `#7fa0be`, dawn 111 `#ecd0b9`, 131 `#6c8cab`, 328 `#466688`, 593 `#345072`, 780 `#283f5e` |
 | 1 | Sky, secondary screens | 0 `#2b4366`, 118 `#486990`, 219 `#7898b7`, 464 `#446385`, 844 `#2a4262`; no dawn, no landscape |
-| 2 | Landscape | the same lake on all three screens: shore at y 329 on Today, 128 on Projects, 113 on Spheres; treeline on the waterline, umbel stems at the right edge (blur .48, 1.65 and .86 px from far to near), aurora, faint stars. Aurora, stems and lights move slowly on Today and, by decision (owner, 22 Dec), on Projects and Spheres |
+| 2 | Landscape | the same lake on all three screens: shore at y 329 on Today, 128 on Projects, 113 on Spheres; treeline on the waterline, umbel stems at the right edge, aurora, faint stars. Today has four stems: two far ones (blur 1.65), a near one (.86) and the nearest one (.48). On Projects, Spheres and Menu there are two, faint: 32 %, blur 1. Aurora, stems and lights move slowly on Today and, by decision (owner, 22 Dec), on Projects and Spheres |
 | 3 | Light, Cloud Shadow | see [Light](#light) |
-| 4 | Blur | the picture behind the panel blurred by 11 px once; stems pass from sharp above the edge to blurred under it. Secondary screens have no blur layer |
+| 4 | Blur | the picture behind the panel blurred by 11 px once; on Today three stems are drawn again on the blurred lake: the two far ones, and the near one at 78 %. Secondary screens have no blur layer. Behind a bottom sheet 28 px, behind the tiles of Menu 16 px (owner, 25 Dec) |
 | 5 | Glass body, Today | haze `rgba(244,251,255,.15)` from the top left, `rgba(232,246,255,.03)` at 40 %, over smoky blue: `rgba(46,68,98,.44)`, `rgba(44,66,96,.56)` at 28 %, `rgba(42,62,92,.68)` at 72 %, `rgba(42,62,92,.78)` |
 | 5 | Glass body, secondary screens | haze `rgba(244,251,255,.14)`, `rgba(232,246,255,.03)` at 40 %, over `rgba(48,70,100,.48)`, `rgba(42,62,92,.72)` at 70 %, `rgba(40,58,86,.82)` |
-| 5 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)`; haze from the top `rgba(244,251,255,.20)`, `.04` at 44 %; warm glow `rgba(255,222,192,.22)` at x 78 %, y 10 %, radius 210 (Spheres 220), gone at 74 % |
+| 5 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)` on top of the two others; haze from the top `rgba(244,251,255,.20)`, `.04` at 44 %; warm glow `rgba(255,222,192,.22)` at x 78 %, y 10 %, radius 210 (Spheres 220), gone at 74 % |
+| 6 | Nearest stem, Today | in front of the glass and of the sheen, sharp (.48), 77 %; the text of the list lies over it. The fireflies stay above the panel |
 | 6 | Sheen | under the top edge at the source: Today ellipse 68 × 24 %, `rgba(255,244,228,.16)`, `rgba(212,238,255,.05)` at 55 %, gone at 78 %; secondary screens 68 × 22 %, gone at 76 %. None on Projects and Spheres |
-| 7 | Pearl edge, Today and secondary screens | ring 1.25 px, brightness runs around the panel from 44.9°: warm `rgba(255,250,240,.92)` facing the light, `rgba(244,250,255,.54)` 36° further, `rgba(220,240,255,.06)` at 84°, cool reflection `rgba(182,222,252,.22)` at 178°, `.04` at 232°, `rgba(244,250,255,.46)` at 322°. On secondary screens .50 and .44 instead of .54 and .46 |
+| 7 | Pearl edge, Today and secondary screens | 1.25 px along the top edge, thinning out in the rounded corners; the sides have no line (owner, 25 Dec; drawn as a ring). Brightness runs around the panel from 44.9°: warm `rgba(255,250,240,.92)` facing the light, `rgba(244,250,255,.54)` 36° further, `rgba(220,240,255,.06)` at 84°, cool reflection `rgba(182,222,252,.22)` at 178°, `.04` at 232°, `rgba(244,250,255,.46)` at 322°. On secondary screens .50 and .44 instead of .54 and .46 |
+| 7 | Inner line, Today | 1 px `rgba(246,252,255,.16)` under the top edge |
 | 7 | Edge, Projects and Spheres | even top line 1 px `rgba(246,252,255,.46)`, no ring |
 | 8 | Panel shadow | Today `−3.3 −3 16 rgba(12,26,48,.22)` and `−7.1 −8 13.8 rgba(10,22,42,.20)`; secondary screens .20 and .18; Projects and Spheres even, `0 −4 18 rgba(18,32,54,.16)` |
-| 9 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar (76 while the panel is moved) |
+| 9 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar; on `Timeline` it is 76 tall while the pill `↓ Now` stands on it |
 | 10 | Bottom bar | opaque, top line `rgba(255,255,255,.15)`, Today `.16` |
 
 ### Celestial Atlas: engraved chart paper
@@ -254,7 +261,10 @@ A still texture of equal numbers of black and white specks. It never moves with 
 | --- | --- | --- |
 | 1 | Night paper | diagonal gradient. Today `#101b2c`, `#1c3244`, `#14263c`, `#101a2d`; other screens `#0e1929`, `#192d40` (45 % on Projects, 42 % on Spheres, 50 % on secondary screens), `#101b2b` |
 | 2 | Engraving | Bear on Today, about 189 × 107 at x 130–319, y 35–142; Swift on Projects at x 195–372, y 20–120; star chart on Spheres; gold strokes from `#b88950` to `#f7ddb0`; faint astrolabe arcs; gold dust. Secondary screens have none |
-| 3 | Panel paper | opaque diagonal gradient `#213344` to `#142231`; Today `#26394a` to `#162535` |
+| 3 | Panel paper | opaque diagonal gradient `#213344` to `#142231`; Today `#26394a` to `#162535`. The grain lies on it |
+| 3 | Paper under the day strip | lies over the engraving of the sky and over its grain |
+| 3 | Paper of the day summary | continues behind the rounded corners of the panel |
+| 4 | Lines on the paper | faint engraved lines over the grain. Today: circles of an astrolabe with radii from 99 to 321 around 447 / 278 of the panel, 14 %. Projects: a circle 196 and a dashed one 286 around 328 / 110, and a line across. Spheres: 188 and a dashed 276 around 320 / 120, and a line. Both `#e8cd9a` at 7 %. Day summary: circles around the dial, 42 %. Secondary screens have none |
 | 4 | Brass edge | 1 px on top, `#f0d6a294`; Today `#eedbb297` |
 | 5 | Panel shadow | `0 −2 4 #010e1c99`, `0 −8 18 #020c1840`; Today `0 −2 3 #010f1d88`, `0 −7 16 #020c1833` |
 | 6 | Bottom bar | opaque ink, top line `rgba(255,255,255,.15)`, Today `.14` |
@@ -263,7 +273,7 @@ No blur and no transparency in the Atlas panel.
 
 ### Edges and shadows of parts
 
-Fills are in [Colors](#colors). A top line is 1 px inside the upper edge.
+Fills are in [Colors](#colors). A top line is the first 1 px of the part itself, on its very edge; a part without a frame has nothing outside this line.
 
 | Part | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
@@ -274,6 +284,7 @@ Fills are in [Colors](#colors). A top line is 1 px inside the upper edge.
 | Secondary button | top line `rgba(246,252,255,.18)` | same, with a frame |
 | Card | top line `rgba(246,252,255,.26)`, Projects .28 | pressed in: inner `0 2 5 rgba(5,12,22,.45)`; on Projects also a light upper frame `#f0d49e62` |
 | Field | top line `rgba(246,252,255,.16)` | same, with a frame |
+| Large field that takes the caret by itself: Quick add, note editor | frame 1 px `rgba(246,252,255,.30)` instead of the line of the accent color (owner, 25 Dec) | frame `rgba(230,203,153,.50)` (owner, 25 Dec) |
 | Segmented thumb | top line `rgba(255,255,255,.24)`, shadow `0 2 6 rgba(6,16,30,.22)` | same |
 | Chosen chip | ring 1 px of the progress color | same |
 | Switch | track pressed in `0 1 3 rgba(6,14,26,.34)`; knob `0 2 5 rgba(6,14,26,.35)` | same |
@@ -354,7 +365,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Thread | 1 px, centred at x 34.5; `rgba(232,246,255,.32)` | `#a9c2cf66` |
 | Node, small node | 7 × 7 `#eef6fc`, 4 × 4 `#95afc4` | `#e5e8e7`, `#96aebb` |
 | `Now` | star 19 `#fff5e4`; text 15/20 w500 `#ffebd2`; line `rgba(255,232,202,.52)`, fades to the right | star 18 `#ffe9b5`; `#ffe4ac`; line `#ffdfa987` |
-| Time | 13/20 at x 55, `#dbe8f5` | same, secondary text |
+| Time | 13/20 at x 55, `#dbe8f5` | same, `#dbe3e9` |
 | Note | 18.5/25 w400 ls −0.15, `#ffffff` | Georgia 19/25.5, `#f7f0e5` |
 | Task | 40 tall; checkbox 19 at x 55, text 16/21 at x 84 | same |
 | Completed line | 34 tall, 15/20, `#cde0f0`; time `#cfe0ef`; `✓` 13 `#bdd4e8` | `#b0bec9`, `#b8c5cf`, `#a6bbc9` |
@@ -416,7 +427,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | --- | --- | --- |
 | Lies on | the landscape; shade on the left `rgba(28,46,72,.54)`, `.38` at 48 %, `.14` at 68 %, gone at 82 % | paper `#21384b`, `#172b3c` at 57 %, `#112332`; top line `#e1be795e` |
 | Caption `Day summary` | x 22, y 200, 10.5 w500 ls 1.8 caps, `#e0f0ff` | y 199, 11 ls 2 caps, `#e3cda9` |
-| Photo of the day | x 22, y 222, r 14, 12 to the text; 88 × 88 (owner, 24 Dec); drawn 64 | y 235, r 10; 88 × 88 (owner, 24 Dec); drawn 66 |
+| Photo of the day | x 22, y 222, r 14, 12 to the text; 88 × 88 (owner, 24 and 25 Dec); drawn 64 | y 235, r 10; 88 × 88 (owner, 24 and 25 Dec); drawn 66 |
 | Mood | x 122, 22/24 ls −0.2 | Georgia 22 |
 | Energy `7 / 10` | 13.5/18 `#dceaf7` | 14/19 `#d4dce0` |
 | Facts `4 tasks · 2 habits` (owner, 23 Dec) | third line, 3 below the energy, 13/18, caption color (owner, 24 Dec) | same |
@@ -540,7 +551,7 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | Handle | `Projects summary`, open: `Back to projects` |
 | Headings | `In focus`, `In progress · 2026`, `Awaiting attention`, `Planned for 2027` |
 | Shelves | `Frozen`, `Completed`, `Archive` |
-| Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days` |
+| Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days`, counted over the last 7 days (owner, 24 Dec) |
 | Order of signals | deadline, no next step, quiet for more than 14 days, last activity; one only (owner, 24 Dec) |
 | Caption of a row | `Family · 1 of 3 stages`; note `No next step`, `Quiet 16 d` |
 | Filter | notice `Showing 2 awaiting attention`, button `Show all` |
@@ -677,7 +688,8 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Context of a row | the words of the owner; without them up to two active projects; with neither the line is absent and the name stands in the middle |
 | Legend | `Distance · active days`, `Warm glow · your feeling` |
 | Active days | `5 active days`, `1 active day`, `No days logged` |
-| Quiet week without a note | `No records yet this week.` |
+| Period without a note | `+ Add a note`; without active days `No records yet this week.`, `No records yet this month.` (owner, 24 Dec) |
+| Month of another year | with its year: `December 2025` (owner, 24 Dec) |
 | Feeling, not rated | `How did it feel? ⌄` and `Optional · never carried forward`; unfolded `Optional · this week only` |
 | Feeling, rated | `Felt 9/10 ⌃` and `Tap 9 again to clear` |
 | Ends of the scale | `Rough`, `Great` |
@@ -781,7 +793,7 @@ One sphere: what belongs to it, how it should feel, its projects, habits and act
 | --- | --- |
 | Header | as on the [project screen](#project-screen): 62 tall, `‹ Spheres` 14 at x 14, `···` in a 44 × 44 area at x 332; no star |
 | Panel padding | 18 / 20 / 40 |
-| Icon | 46 × 46, glyph 24; F the circle with a halo, A the seal of the list with r 11.5 and 3 at the lower right corner |
+| Icon | 46 × 46, glyph 24; F the circle with a halo, A the seal of the list with r 11.5 and 3 at the lower left corner |
 | Name | x 80, y 80; 27/30, F Manrope w300 ls −0.4 · A Georgia w400; two lines, then an ellipsis (owner, 24 Dec) |
 | Context | 13/17.5, 4 below the name, secondary text; the same words as in the list. Without it the name stands in the middle of the icon |
 | Vision | 14 below; F Manrope 16/23, A Georgia italic 17/23; main text, two lines, then an ellipsis |
@@ -1246,7 +1258,7 @@ A sheet opened by `···` → `Project settings`: the same fields for an existi
 | `Spheres` | as in a new project |
 | `Year`, `Status` | two fields 170 × 44 with an arrow, gap 10; each opens its list in place (owner, 24 Dec) |
 | `Also in 2025` | 12/16, caption color, under the year; only for a project of several years |
-| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec) |
+| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec); opens the calendar in place, with `Remove deadline` 14 in secondary text under it while there is a date (owner, 25 Dec) |
 | `Delete project` | 14, attention color, row 44 tall under a rule |
 
 - Title `Project`; `Cancel` and `Save` as in every form. `Save` cannot be used while the name is empty.
@@ -1271,7 +1283,7 @@ How the list of [Projects](#projects) changes from year to year. A new year star
 | Toasts | `Added 2 projects to 2027`; `Removed from 2027 (2026 untouched)`; both with `Undo` |
 
 - The star puts a project in focus of that year; continuing never does it. A project in focus is a card in `In focus`, as this year.
-- `×` takes the project off this year only and stands on boards ahead. On the board of this year the same action is in `···` of the project (owner, 24 Dec).
+- `×` takes the project off this year only and stands on boards ahead. Only a continued project has it: one that is new for that year has no other year to stay in and is removed with `Delete project` in its settings (owner, 25 Dec). On the board of this year the same action is in `···` of the project (owner, 24 Dec).
 - `+ New project` stands under the active projects of this year and of the years ahead; `+ Continue from earlier years` beside it while there is a project to continue (for this year: owner, 24 Dec). A past year has neither.
 
 **Sheet `Continue into 2027`**
@@ -1934,7 +1946,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 | Element | Frosted Light | Celestial Atlas |
 | --- | --- | --- |
 | Title | y 14, 36/38 w300 (owner, 24 Dec) | Georgia 37 (owner, 24 Dec) |
-| Settings button | circle 44 × 44, x 332, y 11; gear 21 (owner, 24 Dec) | same |
+| Settings button | circle 44 × 44, x 332, y 11; gear 21 (owner, 24 Dec); fill `rgba(238,248,255,.12)`, no frame | same place; `#1c2e40`, frame `#e6cb9938` |
 | Tiles | first row y 88, second y 194; 170 × 96, gap 10, r 18 | r 10 |
 | In a tile, centred | icon 26, stroke 1.6, progress color; 9 below it the name 16/20 w500 | name Georgia 16/20 |
 | `Coming soon · 7` | 50 tall, 24 below the tiles, a rule above and below; 16, secondary text; no chevron, not a button | same |

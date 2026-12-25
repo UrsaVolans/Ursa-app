@@ -10,8 +10,9 @@ import {
 } from "~/data/today-data";
 import {
   collectionQuery,
-  errorCode,
+  OFFLINE_TEXT,
   RELOAD_MS,
+  toastNotSaved,
   useCloud,
   useCollection,
   useRecords,
@@ -20,10 +21,20 @@ import { toast } from "~/components/ui/toast";
 import { type Day, today } from "~/lib/dates";
 import { reopenedSeries, seriesOver, toggleDay } from "~/lib/repeat";
 import { ORDER_KEY, type GroupMode } from "~/lib/group-mode";
-import { habitMarkId, habitOnDay, liveHabits, markPatch, type HabitMarkRecord } from "~/lib/habits";
+import {
+  addStep,
+  habitMarkId,
+  habitOnDay,
+  liveHabits,
+  markPatch,
+  type HabitMarkRecord,
+} from "~/lib/habits";
+import { mainSphere } from "~/lib/projects";
+import { FALLBACK_COLOR } from "~/lib/spheres";
 import {
   dropPatch,
   isBoardHabit,
+  toBoardHabit,
   type BoardHabit,
   type BoardItem,
   type BoardProject,
@@ -67,6 +78,7 @@ export type TodayBoardView = {
   spheres: BoardSphere[];
   timeEntries: TimeEntry[];
   minutesByTask: Map<string, number>;
+  /** The rows themselves; the minutes of another day come a moment later */
   loading: boolean;
   error: unknown;
 };
@@ -127,33 +139,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
 
     const habits: BoardHabit[] = liveHabits(habitsQ.data ?? [])
       .filter((h) => habitOnDay(h, day, markRows))
-      .map((h) => ({
-        itemKind: "habit" as const,
-        id: h.id,
-        title: h.title,
-        habitKind: h.kind,
-        dir: h.dir,
-        goal: h.goal,
-        unit: h.unit ?? "",
-        step: h.step ?? null,
-        weekdays: h.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
-        dayPart: h.dayPart || "any",
-        color: h.color,
-        icon: h.icon ?? null,
-        order: h.order ?? null,
-        orderS: h.orderS ?? null,
-        orderP: h.orderP ?? null,
-        orderN: h.orderN ?? null,
-        nowDay: h.nowDay ?? null,
-        projectId: h.projectId ?? null,
-        archived: !!h.archived,
-        startDate: h.startDate ?? null,
-        endDate: h.endDate ?? null,
-        deletedAt: h.deletedAt ?? null,
-        createdAt: h.createdAt ?? new Date(0),
-        updatedAt: h.updatedAt ?? null,
-        sphereIds: h.sphereIds ?? [],
-      }));
+      .map((h) => toBoardHabit(h, day));
 
     const projects = new Map<string, BoardProject>(
       (projectsQ.data ?? []).map((p) => [
@@ -165,6 +151,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
           deletedAt: p.deletedAt,
           icon: p.icon,
           order: p.order,
+          color: mainSphere(p, spheresQ.data ?? [])?.color ?? FALLBACK_COLOR,
         },
       ]),
     );
@@ -191,8 +178,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
       marksQ.isLoading ||
       projectsQ.isLoading ||
       spheresQ.isLoading ||
-      linksQ.isLoading ||
-      timeQ.isLoading;
+      linksQ.isLoading;
     const error =
       tasksQ.error ||
       habitsQ.error ||
@@ -235,7 +221,6 @@ export function useTodayBoard(day: Day): TodayBoardView {
     linksQ.isLoading,
     linksQ.error,
     timeQ.data,
-    timeQ.isLoading,
     timeQ.error,
   ]);
 }
@@ -250,7 +235,6 @@ export function useTodayActions(day: Day) {
   const timeKey = dayTimeQuery(day).queryKey;
   const tasksKey = collectionQuery("tasks").queryKey;
   const habitsKey = collectionQuery("habits").queryKey;
-  const marksKey = collectionQuery("habitMarks").queryKey;
 
   const spentM = useMutation({
     mutationFn: (input: { taskId: string; minutes: number }) =>
@@ -270,9 +254,10 @@ export function useTodayActions(day: Day) {
       qc.setQueryData(timeKey, next);
       return { prev };
     },
-    onError: (e, _input, ctx) => {
+    onError: (e, input, ctx) => {
+      console.error("setTaskSpent:", e);
       if (ctx?.prev) qc.setQueryData(timeKey, ctx.prev);
-      toast(`Could not save: time (code: ${errorCode(e)})`);
+      toastNotSaved("time", () => spentM.mutate(input));
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: timeKey });
@@ -313,7 +298,7 @@ export function useTodayActions(day: Day) {
 
   const adjustSpent = (taskId: string, current: number, delta: number) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return;
     }
     const next = Math.max(0, Math.min(24 * 60, current + delta));
@@ -331,7 +316,7 @@ export function useTodayActions(day: Day) {
     boardItems: BoardItem[];
   }) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return;
     }
     const ok = ORDER_KEY[input.mode];
@@ -365,7 +350,8 @@ export function useTodayActions(day: Day) {
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
         },
         (e: unknown) => {
-          toast(`Could not save: spheres (code: ${errorCode(e)})`);
+          console.error("setTaskSphereLinks:", e);
+          toastNotSaved(moved.title, () => applyDrop(input));
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
           void qc.invalidateQueries({ queryKey: tasksKey });
         },
@@ -389,80 +375,56 @@ export function useTodayActions(day: Day) {
     }
   };
 
-  const setMark = (habitId: string, markDay: Day, patch: { value: number; slip: boolean }) => {
+  const setMark = (
+    habitId: string,
+    markDay: Day,
+    patch: { value: number; slip: boolean },
+    label?: string,
+  ) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return false;
     }
     const id = habitMarkId(habitId, markDay);
-    const cur = (qc.getQueryData<Row<"habitMarks">[]>(marksKey) ?? []).find((m) => m.id === id);
-    habitMarks.save({
-      id,
-      habitId,
-      day: markDay,
-      value: patch.value,
-      slip: patch.slip,
-      ...(cur ? {} : {}),
-    });
+    habitMarks.save(
+      {
+        id,
+        habitId,
+        day: markDay,
+        value: patch.value,
+        slip: patch.slip,
+      },
+      label ? { label } : undefined,
+    );
     return true;
   };
 
-  /** Quick tap on habit mark. `markDay` overrides target day (e.g. habit page month cell, 11.4). */
-  const tapHabit = (
+  /** One tap on a yes/no habit. */
+  const tapHabit = (habit: BoardHabit, marks: ReadonlyMap<string, HabitMarkRecord>) => {
+    const mark = marks.get(habitMarkId(habit.id, day));
+    setMark(habit.id, day, { value: mark?.value ? 0 : habit.goal || 1, slip: false }, habit.title);
+  };
+
+  /** "−" and "+" of a counted habit: always one unit, another amount is entered by hand. */
+  const stepHabit = (
     habit: BoardHabit,
+    delta: 1 | -1,
     marks: ReadonlyMap<string, HabitMarkRecord>,
-    markDay: Day = day,
   ) => {
+    const value = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
+    setMark(habit.id, day, markPatch(habit, addStep(value, delta)), habit.title);
+  };
+
+  /** Puts a task or a habit into "Now" of the day or takes it out. */
+  const setNow = (item: BoardItem, on: boolean) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
-      return { openMark: false };
+      toast(OFFLINE_TEXT);
+      return;
     }
-    const h = {
-      id: habit.id,
-      kind: habit.habitKind,
-      dir: habit.dir,
-      goal: habit.goal,
-      step: habit.step,
-    };
-    if (habit.dir === "quit" && habit.habitKind === "yesno") {
-      const slip = !!marks.get(habitMarkId(habit.id, markDay))?.slip;
-      setMark(habit.id, markDay, { value: slip ? 0 : 1, slip: !slip });
-      return { openMark: false };
-    }
-    if (habit.habitKind === "yesno") {
-      const v = marks.get(habitMarkId(habit.id, markDay))?.value ?? 0;
-      setMark(habit.id, markDay, { value: v ? 0 : habit.goal || 1, slip: false });
-      return { openMark: false };
-    }
-    const step =
-      habit.step && habit.step > 0
-        ? habit.step
-        : habit.habitKind === "time"
-          ? 15
-          : habit.habitKind === "count"
-            ? 1
-            : 0;
-    if (!step) return { openMark: true };
-    const cur = marks.get(habitMarkId(habit.id, markDay))?.value ?? 0;
-    setMark(habit.id, markDay, markPatch(h, Math.max(0, Math.round((cur + step) * 1000) / 1000)));
-    return { openMark: false };
+    const patch = { id: item.id, nowDay: on ? (isBoardHabit(item) ? day : item.date) : null };
+    if (isBoardHabit(item)) habits.save(patch, { label: item.title });
+    else tasks.save(patch, { label: item.title });
   };
 
-  const minusHabit = (
-    habit: BoardHabit,
-    step: number,
-    marks: ReadonlyMap<string, HabitMarkRecord>,
-  ) => {
-    const cur = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
-    setMark(
-      habit.id,
-      day,
-      markPatch(
-        { dir: habit.dir, goal: habit.goal },
-        Math.max(0, Math.round((cur - step) * 1000) / 1000),
-      ),
-    );
-  };
-
-  return { toggleDone, adjustSpent, applyDrop, setMark, tapHabit, minusHabit, cloud };
+  return { toggleDone, adjustSpent, applyDrop, setMark, setNow, tapHabit, stepHabit, cloud };
 }

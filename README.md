@@ -20,7 +20,7 @@ The app is in daily production use by its author. It is built by AI coding agent
 - **Today.** The day split into morning, day and evening, with a day strip and month calendar, a timer, a Timeline mode that tells the day as a story, and a pull-down day summary.
 - **Spheres of life.** Every task, habit and project belongs to spheres such as health, career or family. A pull-down "stars" view shows the balance between them as a constellation, without judging.
 - **Projects.** Projects by year with milestones, links, notes and photos, plus a summary of goals, routine, nearest deadlines and what needs attention.
-- **Habits.** "N of M days" and a week, month or year heat map, without streaks.
+- **Habits.** A week of dots on Today, a year map and a month calendar with "N of M days", without streaks.
 - **Agent access over MCP.** One address, OAuth sign-in, and two modes: read only, or read and write. Agents can archive and restore tasks but can never erase anything. See [docs/tech-spec.md](docs/tech-spec.md#6-agent-access-mcp).
 - **Your data stays yours.** "Download everything" and "Upload" export and restore the whole account as one file.
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 110 335 200">
+<!-- Bear constellation stars for Sign in and Agent access. Monochrome mask: color comes from theme tokens. -->
+<path d="M94 222 L144 189 L187 177 L226 186 L260 161 L310 156 L300 195 L264 206" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width=".85"/>
+<path d="M94 214Q94 222 102 222Q94 222 94 230Q94 222 86 222Q94 222 94 214Z" fill="#fff"/><circle cx="94" cy="222" r="2.4" fill="#fff"/>
+<path d="M144 184.4Q144 189 148.6 189Q144 189 144 193.6Q144 189 139.4 189Q144 189 144 184.4Z" fill="#fff"/><circle cx="144" cy="189" r="1.55" fill="#fff"/>
+<path d="M187 172.4Q187 177 191.6 177Q187 177 187 181.6Q187 177 182.4 177Q187 177 187 172.4Z" fill="#fff"/><circle cx="187" cy="177" r="1.55" fill="#fff"/>
+<path d="M226 178Q226 186 234 186Q226 186 226 194Q226 186 218 186Q226 186 226 178Z" fill="#fff"/><circle cx="226" cy="186" r="2.4" fill="#fff"/>
+<path d="M260 156.4Q260 161 264.6 161Q260 161 260 165.6Q260 161 255.4 161Q260 161 260 156.4Z" fill="#fff"/><circle cx="260" cy="161" r="1.55" fill="#fff"/>
+<path d="M310 151.4Q310 156 314.6 156Q310 156 310 160.6Q310 156 305.4 156Q310 156 310 151.4Z" fill="#fff"/><circle cx="310" cy="156" r="1.55" fill="#fff"/>
+<path d="M300 187Q300 195 308 195Q300 195 300 203Q300 195 292 195Q300 195 300 187Z" fill="#fff"/><circle cx="300" cy="195" r="2.4" fill="#fff"/>
+<path d="M264 201.4Q264 206 268.6 206Q264 206 264 210.6Q264 206 259.4 206Q264 206 264 201.4Z" fill="#fff"/><circle cx="264" cy="206" r="1.55" fill="#fff"/>
+<path d="M94 238.4Q94 243 98.6 243Q94 243 94 247.6Q94 243 89.4 243Q94 243 94 238.4Z" fill="#fff"/><circle cx="94" cy="243" r="1.55" fill="#fff"/>
+<path d="M186 236Q186 244 194 244Q186 244 186 252Q186 244 178 244Q186 244 186 236Z" fill="#fff"/><circle cx="186" cy="244" r="2.4" fill="#fff"/>
+<path d="M223 210.4Q223 215 227.6 215Q223 215 223 219.6Q223 215 218.4 215Q223 215 223 210.4Z" fill="#fff"/><circle cx="223" cy="215" r="1.55" fill="#fff"/>
+<path d="M275 162.4Q275 167 279.6 167Q275 167 275 171.6Q275 167 270.4 167Q275 167 275 162.4Z" fill="#fff"/><circle cx="275" cy="167" r="1.55" fill="#fff"/>
+<path d="M247 238Q247 246 255 246Q247 246 247 254Q247 246 239 246Q247 246 247 238Z" fill="#fff"/><circle cx="247" cy="246" r="2.4" fill="#fff"/>
+<path d="M332 272.4Q332 277 336.6 277Q332 277 332 281.6Q332 277 327.4 277Q332 277 332 272.4Z" fill="#fff"/><circle cx="332" cy="277" r="1.55" fill="#fff"/>
+</svg>

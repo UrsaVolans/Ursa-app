@@ -1,0 +1,341 @@
+/* Sign in and Agent access screens (#661). Target: docs/design-reference.md.
+   No @layer: rules win over Tailwind utilities. All sizes and colors come from tokens.css. */
+
+[data-slot="auth-screen"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--ink);
+  font-family: var(--font);
+  overflow-x: clip;
+}
+
+/* Override the generic theme-d calm sky with the approved lake (Frosted) or star chart (Atlas) */
+[data-slot="auth-screen"]::before {
+  display: none;
+}
+
+[data-slot="auth-bg"] {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  margin-inline: auto;
+  width: min(var(--app-width), 100%);
+  pointer-events: none;
+  overflow: hidden;
+  --auth-water: var(--auth-horizon);
+  background:
+    var(--auth-sky-top) 0 0 / 100% calc(env(safe-area-inset-top) + var(--auth-sky-top-h)) no-repeat,
+    url("/art/frosted-lake-spheres.webp") 50%
+      calc(env(safe-area-inset-top) + var(--auth-water) - 274 * var(--art-unit)) / 100% auto
+      no-repeat,
+    var(--auth-lake-bg);
+}
+
+[data-slot="auth-bg"][data-auth-kind="consent"] {
+  --auth-water: var(--art-spheres-horizon);
+  background:
+    url("/art/frosted-lake-spheres.webp") 50%
+      calc(env(safe-area-inset-top) + var(--auth-water) - 274 * var(--art-unit)) / 100% auto
+      no-repeat,
+    var(--auth-lake-bg);
+}
+
+[data-slot="auth-shore"] {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--auth-water) - 26 * var(--art-unit));
+  left: 0;
+  right: 0;
+  height: calc(26 * var(--art-unit));
+  background: var(--art-treeline);
+  -webkit-mask: url("/art/frosted-shore.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/art/frosted-shore.svg") 0 0 / 100% 100% no-repeat;
+}
+
+[data-skin="atlas"] [data-slot="auth-bg"] {
+  background:
+    url("/art/atlas-spheres-sky.webp") center top / 100% auto no-repeat,
+    var(--frost-sky-tint);
+}
+
+[data-skin="atlas"] [data-slot="auth-shore"] {
+  display: none;
+}
+
+@media (min-width: 37.5em) {
+  [data-slot="auth-bg"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
+}
+
+/* ── Sign-in column: Bear mark at y 58, Ursa at y 194, card at y 372 on 390x844 ── */
+[data-slot="auth-col"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(var(--app-width), 100%);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + var(--auth-mark-y)) var(--sp-8)
+    calc(env(safe-area-inset-bottom) + var(--sp-8));
+}
+
+[data-slot="auth-mark"] {
+  position: relative;
+  width: var(--auth-mark-w);
+  height: var(--auth-mark-h);
+  flex: none;
+}
+
+[data-slot="auth-mark"] > i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--auth-mark-bg);
+}
+
+[data-slot="auth-mark"] > [data-slot="auth-mark-bear"] {
+  display: none;
+}
+
+[data-skin="atlas"] [data-slot="auth-mark-bear"] {
+  display: block;
+  opacity: 0.8;
+  -webkit-mask: url("/art/atlas-bear.svg") center / contain no-repeat;
+  mask: url("/art/atlas-bear.svg") center / contain no-repeat;
+}
+
+[data-slot="auth-mark-stars"] {
+  -webkit-mask: url("/art/ursa-constellation.svg") center / contain no-repeat;
+  mask: url("/art/ursa-constellation.svg") center / contain no-repeat;
+}
+
+[data-slot="auth-title"] {
+  margin: var(--auth-title-y) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--auth-title-fs);
+  font-weight: var(--hero-weight);
+  line-height: var(--auth-title-lh);
+  letter-spacing: var(--auth-title-ls);
+  text-align: center;
+  color: var(--ink);
+}
+
+[data-slot="auth-card"] {
+  position: relative;
+  width: 100%;
+  margin-top: var(--auth-card-gap);
+  padding: var(--sp-8);
+  border-radius: var(--r-sheet);
+  background: var(--grain), var(--frost-sheet-fill);
+  background-origin: border-box;
+  border: var(--frame-w) solid var(--sheet-edge);
+  box-shadow: var(--auth-card-sh);
+}
+
+[data-slot="auth-card"] [data-slot="input"] {
+  margin-bottom: 0;
+}
+
+[data-slot="auth-error"] {
+  margin: var(--sp-3) var(--sp-1) 0;
+  font-size: var(--fs-small);
+  line-height: var(--sp-7);
+  color: var(--danger);
+}
+
+[data-slot="auth-card"] [data-slot="button"] {
+  margin-top: var(--sp-6);
+}
+
+/* Low screens and open mobile keyboard: compress top space so card stays visible above keyboard */
+@media (max-height: 43em) {
+  [data-slot="auth-col"] {
+    padding-top: calc(env(safe-area-inset-top) + var(--sp-8));
+  }
+  [data-slot="auth-mark"] {
+    transform: scale(0.84);
+    transform-origin: center top;
+  }
+  [data-slot="auth-title"] {
+    margin-top: 0;
+  }
+  [data-slot="auth-card"] {
+    margin-top: var(--sp-9);
+  }
+  [data-slot="auth-bg"]:not([data-auth-kind="consent"]) {
+    --auth-water: calc(var(--auth-horizon) - var(--sp-10) * 2);
+  }
+}
+
+[data-kb] [data-slot="auth-col"] {
+  min-height: var(--vvh);
+  justify-content: flex-end;
+  padding-top: calc(env(safe-area-inset-top) + var(--sp-6));
+  padding-bottom: var(--sp-7);
+}
+
+[data-kb] [data-slot="auth-card"] {
+  margin-top: calc(var(--sp-10) + var(--sp-7));
+}
+
+/* ── Agent access (OAuth consent) ── */
+[data-slot="consent-wrap"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--app-width), 100%);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-top: env(safe-area-inset-top);
+}
+
+[data-slot="consent-mark-row"] {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--consent-mark-y));
+  left: 0;
+  right: 0;
+  display: none;
+  justify-content: center;
+  pointer-events: none;
+}
+
+[data-skin="atlas"] [data-slot="consent-mark-row"] {
+  display: flex;
+}
+
+[data-slot="consent-mark-row"] [data-slot="auth-mark"] {
+  transform: scale(0.82);
+  transform-origin: center top;
+}
+
+[data-slot="auth-sheet"] {
+  position: relative;
+  flex: 1;
+  margin-top: var(--consent-top);
+  padding: var(--sp-9) var(--sp-8) calc(var(--sp-9) + env(safe-area-inset-bottom));
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--grain), var(--frost-sheet-fill);
+  background-origin: border-box;
+  border-top: var(--frame-w) solid var(--sheet-edge);
+  box-shadow: var(--auth-sheet-sh);
+}
+
+[data-slot="auth-sheet"] h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--consent-title-fs);
+  font-weight: var(--hero-weight);
+  line-height: var(--consent-title-lh);
+  letter-spacing: var(--fr-title-ls);
+  color: var(--ink);
+}
+
+[data-slot="consent-sub"] {
+  margin: var(--sp-3) 0 var(--sp-8);
+  font-size: var(--fs-body);
+  line-height: var(--sp-8);
+  color: var(--ink2);
+}
+
+[data-slot="consent-choices"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+[data-slot="consent-choice"] {
+  position: relative;
+  display: flex;
+  gap: var(--sp-6);
+  width: 100%;
+  min-height: var(--consent-choice-h);
+  padding: var(--sp-7);
+  border-radius: var(--r-card);
+  border: var(--frame-w) solid var(--card-edge);
+  background: var(--card-fill);
+  background-origin: border-box;
+  box-shadow: var(--card-sh);
+  cursor: pointer;
+}
+
+[data-slot="consent-choice"]:has(input:checked) {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--goal);
+}
+
+[data-slot="consent-choice"]:has(input:focus-visible) {
+  outline: var(--focus-w) solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-slot="consent-ring"] {
+  flex: none;
+  width: var(--consent-ring);
+  height: var(--consent-ring);
+  margin-top: 1px;
+  border-radius: 50%;
+  border: var(--pj-check-w) solid var(--task-ring-edge);
+}
+
+[data-slot="consent-choice"]:has(input:checked) [data-slot="consent-ring"] {
+  border-color: var(--goal);
+  background: radial-gradient(
+    circle,
+    var(--goal) 0 var(--consent-ring-dot),
+    transparent var(--consent-ring-dot-out)
+  );
+}
+
+[data-slot="consent-choice-title"] {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-row);
+  font-weight: var(--set-agent-w);
+  line-height: var(--set-gh-lh);
+  color: var(--ink);
+}
+
+[data-slot="consent-choice-desc"] {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-ui);
+  line-height: var(--set-sync-lh);
+  color: var(--ink2);
+}
+
+[data-slot="consent-note"] {
+  margin: var(--sp-7) 0 var(--sp-6);
+  font-size: var(--fs-body);
+  line-height: var(--sp-8);
+  color: var(--ink2);
+}
+
+[data-slot="consent-actions"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+@media (max-height: 41em) {
+  [data-slot="auth-sheet"] {
+    margin-top: var(--fr-quiet-y);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="auth-bg"] {
+    background: var(--frost-sky-tint);
+  }
+  [data-slot="auth-shore"] {
+    display: none;
+  }
+  [data-slot="auth-card"],
+  [data-slot="auth-sheet"] {
+    background: var(--frost-fallback-chrome);
+  }
+}

@@ -48,7 +48,7 @@ function RootComponent() {
 function RootDocument({ children }: { children: ReactNode }) {
   const { skin } = Route.useRouteContext();
   return (
-    <html lang="ru" data-skin={skin}>
+    <html lang="en" data-skin={skin}>
       <head>
         <HeadContent />
       </head>

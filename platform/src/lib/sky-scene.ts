@@ -8,7 +8,10 @@ export type Plant = {
   y: number;
   /** Stem length */
   h: number;
-  tint: "near" | "far" | "front";
+  /** Depth: two far tones, the near one, and the stem in front of everything */
+  tint: "far" | "mid" | "near" | "front";
+  /** Start of its random numbers: a plant keeps its shape */
+  seed: number;
   /** Head size against the largest one */
   size: number;
   /** How far a breeze moves the head, and how late it arrives */
@@ -33,10 +36,10 @@ export const SCENES = {
     aurora: { x: 285, y: 128, wave: 50, reach: 112, power: 0.76, tall: 262 },
     path: { x: 240, spread: 62 },
     plants: [
-      { x: 318, y: 299, h: 155, tint: "near", size: 1, sway: 4, delay: 0.32 },
-      { x: 262, y: 338, h: 180, tint: "far", size: 1, sway: 6, delay: 0.68 },
-      { x: 355, y: 248, h: 204, tint: "near", size: 1, sway: 7, delay: 0 },
-      { x: 367, y: 354, h: 196, tint: "front", size: 1, sway: 0, delay: 0 },
+      { x: 310, y: 297, h: 155, tint: "mid", seed: 1697945151, size: 1, sway: 4, delay: 0.32 },
+      { x: 255, y: 336, h: 180, tint: "far", seed: 29039210, size: 1, sway: 6, delay: 0.68 },
+      { x: 346, y: 246, h: 204, tint: "near", seed: 711279934, size: 1, sway: 7, delay: 0 },
+      { x: 358, y: 352, h: 196, tint: "front", seed: 1600115715, size: 1, sway: 0, delay: 0 },
     ],
     motes: true,
   },
@@ -45,8 +48,8 @@ export const SCENES = {
     aurora: { x: 288, y: 58, wave: 22, reach: 130, power: 0.54, tall: 130 },
     path: { x: 206, spread: 16 },
     plants: [
-      { x: 378, y: 306, h: 170, tint: "far", size: 0.65, sway: 4, delay: 0.32 },
-      { x: 372, y: 356, h: 185, tint: "far", size: 0.72, sway: 5, delay: 0 },
+      { x: 378, y: 306, h: 170, tint: "far", seed: 101, size: 0.65, sway: 4, delay: 0.32 },
+      { x: 372, y: 356, h: 185, tint: "far", seed: 1078, size: 0.72, sway: 5, delay: 0 },
     ],
     motes: false,
   },
@@ -55,8 +58,19 @@ export const SCENES = {
     aurora: { x: 270, y: 44, wave: 16, reach: 140, power: 0.44, tall: 105 },
     path: { x: 206, spread: 16 },
     plants: [
-      { x: 378, y: 270, h: 250, tint: "far", size: 0.7, sway: 4, delay: 0.32 },
-      { x: 372, y: 340, h: 240, tint: "front", size: 0.8, sway: 0, delay: 0 },
+      { x: 378, y: 270, h: 250, tint: "far", seed: 101, size: 0.7, sway: 4, delay: 0.32 },
+      { x: 372, y: 340, h: 240, tint: "front", seed: 1078, size: 0.8, sway: 0, delay: 0 },
+    ],
+    motes: false,
+  },
+  // The lake of Spheres moved up so that the horizon lies between the title and the tiles
+  menu: {
+    water: 80,
+    aurora: { x: 270, y: 10, wave: 16, reach: 140, power: 0.44, tall: 105 },
+    path: { x: 206, spread: 16 },
+    plants: [
+      { x: 378, y: 236, h: 250, tint: "far", seed: 101, size: 0.7, sway: 4, delay: 0.32 },
+      { x: 372, y: 306, h: 240, tint: "front", seed: 1078, size: 0.8, sway: 0, delay: 0 },
     ],
     motes: false,
   },

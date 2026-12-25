@@ -1,19 +1,8 @@
-// "Входящие" (Inbox) and "Когда-нибудь" (Someday) are derived views, never stored (#123, #195).
-// Based on isInbox / isSomeday / inboxGroups in prototype
-import { timeOf } from "./dates";
+// Inbox and Someday are derived views, never stored (#123, #195). The Inbox sheet (#655) lists open
+// tasks without a project that have no date or no sphere, today's catch first.
+import { addDays, type Day, dayOf, timeOf } from "./dates";
+import { dayMonth } from "./format";
 import { isInactiveTask, type BoardProject } from "./today-board";
-
-export const IB_SORTS = [
-  ["new", "Newest first"],
-  ["old", "Oldest first"],
-  ["date", "By date"],
-  ["sphere", "By sphere"],
-  ["project", "By project"],
-] as const;
-
-export type IbSort = (typeof IB_SORTS)[number][0];
-
-export const IB_SORT_KEY = "lifeapp.ibSort";
 
 export type InboxTask = {
   id: string;
@@ -29,24 +18,12 @@ export type InboxTask = {
   sphereIds: string[];
 };
 
-export type InboxSphere = {
-  id: string;
-  title: string;
-  color: string;
-  order?: number | null;
-  deletedAt: Date | string | null;
-  archived?: boolean | null;
-};
-
-export type InboxProject = BoardProject & {
-  title: string;
-  order?: number | null;
-};
+export type InboxSphere = { deletedAt: Date | string | null };
 
 /** Active spheres for Inbox exclusion check: non-deleted only (matches prototype). */
 export function hasLiveSphere(
   task: Pick<InboxTask, "sphereIds">,
-  spheres: ReadonlyMap<string, Pick<InboxSphere, "deletedAt">>,
+  spheres: ReadonlyMap<string, InboxSphere>,
 ): boolean {
   return task.sphereIds.some((id) => {
     const sp = spheres.get(id);
@@ -57,7 +34,7 @@ export function hasLiveSphere(
 /** No project and no active sphere → belongs in Inbox. */
 export function isInboxTask(
   task: Pick<InboxTask, "deletedAt" | "status" | "projectId" | "sphereIds">,
-  spheres: ReadonlyMap<string, Pick<InboxSphere, "deletedAt">>,
+  spheres: ReadonlyMap<string, InboxSphere>,
 ): boolean {
   return (
     !task.deletedAt && task.status === "open" && !task.projectId && !hasLiveSphere(task, spheres)
@@ -72,77 +49,27 @@ export function isSomedayTask(
   return !task.deletedAt && task.status === "open" && !task.date && !isInactiveTask(task, projects);
 }
 
-/** Items shown in the Inbox sheet: inbox ∪ someday (a task may match both). */
+/** Row of the Inbox sheet: an open task without a project that has no date or no sphere. */
 export function inInboxSheet(
-  task: InboxTask,
-  spheres: ReadonlyMap<string, Pick<InboxSphere, "deletedAt">>,
-  projects: ReadonlyMap<string, BoardProject>,
+  task: Pick<InboxTask, "deletedAt" | "status" | "projectId" | "date" | "sphereIds">,
+  spheres: ReadonlyMap<string, InboxSphere>,
 ): boolean {
-  return isInboxTask(task, spheres) || isSomedayTask(task, projects);
+  if (task.deletedAt || task.status !== "open" || task.projectId) return false;
+  return !task.date || !hasLiveSphere(task, spheres);
 }
 
-export function readIbSort(raw: string | null | undefined): IbSort {
-  return IB_SORTS.some(([k]) => k === raw) ? (raw as IbSort) : "new";
+/** Tasks captured today and the rest, the newest first in both. */
+export function inboxGroups<T extends Pick<InboxTask, "createdAt">>(
+  items: readonly T[],
+  now: Day,
+): { added: T[]; earlier: T[] } {
+  const sorted = [...items].sort((a, b) => timeOf(b.createdAt) - timeOf(a.createdAt));
+  const isNew = (t: T) => dayOf(t.createdAt) === now;
+  return { added: sorted.filter(isNew), earlier: sorted.filter((t) => !isNew(t)) };
 }
 
-const newest = (a: InboxTask, b: InboxTask) => timeOf(b.createdAt) - timeOf(a.createdAt);
-
-export type InboxGroup = { title?: string; items: InboxTask[] };
-
-/** Inbox groups ordered by the selected sort mode. */
-export function inboxGroups(
-  items: InboxTask[],
-  sort: IbSort,
-  spheres: readonly InboxSphere[],
-  projects: readonly InboxProject[],
-): InboxGroup[] {
-  const list = items.slice();
-  if (sort === "old") return [{ items: list.sort((a, b) => newest(b, a)) }];
-  if (sort === "date") {
-    return [
-      {
-        items: list.sort(
-          (a, b) =>
-            Number(!a.date) - Number(!b.date) ||
-            String(a.date || "").localeCompare(String(b.date || "")) ||
-            newest(a, b),
-        ),
-      },
-    ];
-  }
-  if (sort === "new") return [{ items: list.sort(newest) }];
-
-  const bySphere = sort === "sphere";
-  const live = bySphere
-    ? spheres
-        .filter((s) => !s.deletedAt && !s.archived)
-        .slice()
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    : projects
-        .filter((p) => !p.deletedAt)
-        .slice()
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-  const of = (t: InboxTask) => {
-    if (bySphere) {
-      const id = t.sphereIds.find((sid) => {
-        const sp = spheres.find((s) => s.id === sid);
-        return sp && !sp.deletedAt && !sp.archived;
-      });
-      return id ? live.find((r) => r.id === id) : undefined;
-    }
-    return t.projectId ? live.find((r) => r.id === t.projectId) : undefined;
-  };
-
-  list.sort(newest);
-  return [
-    ...live.map((r) => ({
-      title: r.title.trim() || "Untitled",
-      items: list.filter((t) => of(t)?.id === r.id),
-    })),
-    {
-      title: bySphere ? "No sphere" : "No project",
-      items: list.filter((t) => !of(t)),
-    },
-  ].filter((g) => g.items.length);
+/** Date at the right edge of a row: "Today", "Tomorrow", "25 Dec". */
+export function inboxDate(date: Day, now: Day): string {
+  if (date === now) return "Today";
+  return date === addDays(now, 1) ? "Tomorrow" : dayMonth(date);
 }

@@ -9,7 +9,6 @@ import {
   pauseTimer,
   resumeTimer,
   startTimer,
-  timerProgress,
   timerSegments,
 } from "./timer";
 
@@ -39,7 +38,6 @@ describe("timer", () => {
     const s = startTimer({ ...task, kind: "habit", leftMin: 20 }, 0);
     expect(leftMs(s, 5 * 60_000)).toBe(15 * 60_000);
     expect(leftMs(s, 30 * 60_000)).toBe(0);
-    expect(timerProgress(s, 10 * 60_000)).toBe(0.5);
     expect(leftMs(startTimer(task, 0), 1)).toBeNull();
   });
 
@@ -127,7 +125,6 @@ describe("parallel timers pool (study 152)", () => {
       removeFromPool,
       startTimer,
       timerKey,
-      timerSegments,
       toggleInPool,
     } = await import("./timer");
 

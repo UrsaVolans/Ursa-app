@@ -14,7 +14,7 @@ export type TimerItem = {
   kind: "task" | "habit";
   id: string;
   title: string;
-  /** Sphere or habit color — used for the dot in the pill */
+  /** Sphere or habit color */
   color: string;
   /** Day to credit the logged minutes (start day) */
   day: Day;
@@ -79,13 +79,6 @@ export function leftMs(s: TimerState, now: number): number | null {
 export function minutesToRecord(ms: number): number {
   if (ms < MIN_RECORD_MS) return 0;
   return Math.max(1, Math.round(ms / 60_000));
-}
-
-/** Ring fill fraction in the pill: goal progress for habits, minute second-hand for tasks. */
-export function timerProgress(s: TimerState, now: number): number {
-  const ms = elapsedMs(s, now);
-  if (s.kind === "habit" && s.leftMin) return Math.min(1, ms / (s.leftMin * 60_000));
-  return (ms % 60_000) / 60_000;
 }
 
 /** «4:05», «12:00», «1:02:03». */

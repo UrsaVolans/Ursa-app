@@ -1,27 +1,72 @@
-/* Day summary on Today (#537) — components/today/day-summary.tsx, sphere-times.tsx.
-   No tiles: text lies on the sky itself. Frosted Light splits it by the horizon (photo above the
-   shore, time on the water); Celestial Atlas puts the photo beside the engraved dial. */
+/* Day summary behind the panel of Today — components/today/day-summary.tsx, sphere-times.tsx.
+   No tiles. Frosted Light: text lies on the landscape, the photo above the shore, the time on the water.
+   Celestial Atlas: a sheet of chart paper that rises together with the strip of days, with an engraved
+   dial. Positions count from the top of the summary; numbers are tokens (--sum-*, --dial-*). */
+
+/* Celestial Atlas: the paper starts under the risen strip and follows it down while the panel closes */
+[data-skin="atlas"] [data-main="today"] > [data-slot="summary-box"] {
+  --k: clamp(0, var(--pull, 0) / 0.14, 1);
+  top: calc(var(--main-top) - var(--today-rise));
+  /* The paper goes on behind the rounded corners of the panel */
+  padding-bottom: var(--main-r);
+  background: var(--lines-summary), var(--grain), var(--sum-paper);
+  box-shadow: inset 0 1px var(--sum-paper-line);
+  transform: translate3d(0, calc((1 - var(--pull, 0)) * var(--today-rise)), 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="atlas"] [data-main="today"] > [data-slot="summary-box"] {
+    --k: clamp(0, var(--pull, 0) * 999, 1);
+  }
+}
+
 [data-slot="day-summary"] {
   position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: var(--sp-6);
-  color: var(--frost-on-sky-ink);
+  padding: var(--sum-main-y) var(--sum-x) var(--sum-end);
+  color: var(--sum-ink);
+  text-shadow: var(--sum-text-sh);
+}
+/* Without rows the summary ends sooner */
+[data-slot="day-summary"]:not(:has([data-slot="sum-rows"])) {
+  padding-bottom: var(--sum-end-empty);
+}
+/* Soft shade on the left: light text over the dawn stays readable, the right side stays open */
+:root:not([data-skin="atlas"]) [data-slot="day-summary"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--sum-veil);
+  -webkit-mask-image: var(--sum-veil-mask);
+  mask-image: var(--sum-veil-mask);
+  pointer-events: none;
 }
 [data-slot="day-summary"] > h2 {
-  grid-column: 1 / -1;
+  position: absolute;
+  top: var(--sum-caps-y);
+  left: var(--sum-x);
   margin: 0;
-  font-size: var(--fs-tiny);
+  font-size: var(--sum-caps-fs);
   font-weight: 500;
   line-height: var(--sp-7);
-  letter-spacing: 0.17em;
+  letter-spacing: var(--sum-caps-ls);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--sum-caps);
 }
-[data-slot="sum-photo"] {
-  grid-column: 1;
+
+/* ── Photo, mood, energy, facts ── */
+[data-slot="sum-top"] {
+  position: absolute;
+  top: var(--sum-top-y);
+  left: var(--sum-x);
   display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  max-width: var(--sum-top-w);
+}
+[data-slot="sum-photo"] {
+  display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -29,22 +74,25 @@
   width: var(--sum-photo);
   height: var(--sum-photo);
   padding: 0;
-  border-radius: var(--sum-photo-r);
   overflow: hidden;
+  border-radius: var(--sum-photo-r);
+  outline: 1px solid var(--sum-photo-line);
   font-size: var(--fs-small);
   line-height: 1.2;
-  color: var(--frost-on-sky-ink);
+  color: var(--sum-photo-ink);
   box-shadow: var(--sum-photo-sh);
 }
 [data-slot="sum-photo"][data-empty] {
+  outline: 0;
   border: 1px dashed var(--sum-photo-dash);
   background: var(--sum-photo-empty);
-  box-shadow: none;
+  box-shadow: var(--sum-photo-empty-sh);
 }
 [data-slot="sum-photo"] b {
-  font-size: var(--fs-h2);
-  font-weight: 300;
+  font-size: var(--sum-plus-fs);
+  font-weight: var(--hero-weight);
   line-height: 1;
+  color: var(--sum-plus);
 }
 [data-slot="sum-photo"] img {
   display: block;
@@ -52,40 +100,270 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* ── Mood & energy beside the photo ── */
 [data-slot="sum-state"] {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: start;
-  justify-self: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--sp-1);
-  min-height: var(--sum-photo);
+  position: relative;
+  min-width: 0;
   padding: 0;
   text-align: left;
-  color: var(--frost-on-sky-ink);
+  color: var(--sum-ink2);
+}
+[data-slot="sum-state"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-4));
+}
+[data-slot="sum-state"] > * {
+  display: block;
 }
 [data-slot="sum-mood"] {
   font-family: var(--font-display);
-  font-size: var(--fs-title);
+  font-size: var(--sum-mood-fs);
   font-weight: 400;
-  line-height: 1.15;
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sum-mood"][data-quiet] {
-  font-size: var(--fs-h2);
-  color: var(--frost-on-sky-ink2);
+  letter-spacing: var(--sum-mood-ls);
+  line-height: 1.1;
+  color: var(--sum-mood);
 }
 [data-slot="sum-energy"] {
-  font-size: var(--fs-ui);
+  margin-top: var(--sum-energy-gap);
+  font-size: var(--sum-energy-fs);
+  line-height: 1.34;
   font-variant-numeric: lining-nums tabular-nums;
-  color: var(--frost-on-sky-ink2);
+  word-spacing: 0.1em;
+  white-space: nowrap;
 }
-[data-slot="sum-energy"][data-quiet] {
-  opacity: 0.84;
+[data-slot="sum-state"][data-empty] {
+  color: var(--sum-quiet2);
+}
+[data-slot="sum-state"][data-empty] [data-slot="sum-mood"] {
+  font-size: var(--sum-quiet-fs);
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: var(--sum-quiet);
+}
+[data-slot="sum-facts"] {
+  margin-top: var(--strip-gap);
+  font-size: var(--fs-ui);
+  line-height: 1.385;
+  color: var(--ink3);
+}
+
+/* ── Total and the bar of light (Frosted Light) ── */
+[data-skin="atlas"] :is([data-slot="sum-total"], [data-slot="sum-light"]),
+:root:not([data-skin="atlas"]) [data-slot="sum-dial"] {
+  display: none;
+}
+[data-slot="sum-main"] {
+  width: var(--sum-main-w);
+}
+[data-slot="sum-total"] {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.05;
+  text-align: left;
+  color: var(--sum-word);
+}
+button[data-slot="sum-total"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-4)) 0;
+}
+[data-slot="sum-total"] b {
+  font-size: var(--sum-total-fs);
+  font-weight: 300;
+  letter-spacing: -0.017em;
+  color: var(--white);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="sum-total"] b[data-empty] {
+  color: var(--ink2);
+}
+[data-slot="sum-light"] {
+  display: flex;
+  gap: var(--sum-light-gap);
+  height: var(--sp-2);
+  margin: var(--sum-light-m);
+}
+[data-slot="sum-light"] i {
+  flex: 1 1 0;
+  min-width: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--c);
+  box-shadow: 0 0 var(--sp-3) var(--c);
+}
+[data-slot="sum-light"] i[data-empty] {
+  background: var(--sum-light-empty);
+  box-shadow: none;
+}
+
+/* ── Rows: spheres, or the tasks behind the total; a stage reached that day ── */
+[data-slot="sum-rows"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sum-row-fs);
+}
+[data-slot="sum-rows"] > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--sum-row-h);
+  color: var(--sum-row-ink);
+}
+[data-slot="sum-rows"] > li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--sum-hairline);
+}
+[data-slot="sum-rows"] span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="sum-rows"] b {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sum-value-fs);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--sum-value-ink);
+}
+[data-slot="sum-rows"] i {
+  flex: none;
+  width: var(--sum-mark);
+  height: var(--sum-mark);
+  background: var(--c);
+  clip-path: var(--sum-mark-shape);
+}
+[data-slot="sum-parallel"] {
+  font-size: var(--sum-more-fs);
+}
+[data-slot="sum-more"] > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font-size: var(--sum-more-fs);
+  text-align: left;
+  color: var(--sum-more);
+}
+/* The row is low: the touch area reaches past it */
+[data-slot="sum-more"] > button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-4)) 0;
+}
+[data-slot="sum-more"] svg {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  vertical-align: middle;
+  color: var(--sum-more-sign);
+}
+[data-slot="sum-more"] b {
+  font-size: var(--sum-more-value-fs);
+  color: var(--sum-more-value);
+}
+[data-slot="sum-more"] em {
+  display: inline-flex;
+  flex: none;
+  gap: var(--sum-light-gap);
+}
+[data-slot="sum-more"] em i {
+  width: var(--sum-mark-s);
+  height: var(--sum-mark-s);
+}
+
+/* ── Dial (Celestial Atlas) ── */
+[data-slot="sum-dial"] {
+  position: absolute;
+  top: var(--dial-y);
+  right: var(--dial-x);
+  width: var(--dial-size);
+  height: var(--dial-size);
+  padding: 0;
+  border-radius: 50%;
+}
+[data-slot="dial"] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  filter: var(--dial-sh);
+}
+[data-ring="face"] {
+  fill: var(--dial-face);
+  stroke: var(--dial-face-line);
+}
+[data-ring="lip"] {
+  stroke: var(--dial-lip);
+}
+[data-ring="rim"] {
+  stroke: var(--dial-rim);
+}
+[data-ring="inner"] {
+  stroke: var(--dial-inner);
+}
+[data-ring="ticks"] {
+  stroke: var(--dial-ticks);
+  stroke-width: 5;
+  stroke-dasharray: 1 4.236;
+}
+[data-ring="track"] {
+  stroke: var(--dial-track);
+  stroke-width: 3.5;
+}
+[data-ring="arc"] {
+  stroke-width: 4.5;
+}
+[data-tone="deep"] {
+  stop-color: color-mix(in srgb, var(--c) 74%, var(--dial-face));
+}
+[data-tone="light"] {
+  stop-color: color-mix(in srgb, var(--c) 52%, var(--white));
+}
+[data-tone="mid"] {
+  stop-color: color-mix(in srgb, var(--c) 92%, var(--dial-face));
+}
+[data-ring="start"] {
+  fill: var(--dial-start);
+}
+[data-slot="dial"] text {
+  text-anchor: middle;
+  fill: var(--dial-ink);
+}
+[data-slot="dial"] [data-ring="total"] {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-slot="dial"][data-empty] [data-ring="star"] {
+  fill: var(--dial-star-empty);
+}
+[data-slot="dial"][data-empty] [data-ring="total"] {
+  fill: var(--dial-total-empty);
+}
+[data-slot="dial"][data-empty] [data-ring="word"] {
+  fill: var(--sum-quiet2);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-skin="atlas"]) [data-slot="day-summary"]::before {
+    background: var(--sum-veil-solid);
+  }
 }
 
 /* ── Day state check-in sheet ── */
@@ -166,246 +444,4 @@
   justify-content: space-between;
   font-size: var(--fs-tiny);
   color: var(--ink3);
-}
-
-/* ── Total and the bar of light (Frosted Light) ── */
-[data-slot="sum-total"] p,
-[data-slot="sum-total-btn"] {
-  margin: 0;
-  font-size: var(--fs-ui);
-  line-height: 1.05;
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sum-total-btn"] {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  padding: 0;
-}
-[data-slot="sum-total"] b {
-  margin-right: var(--sp-2);
-  font-size: var(--fs-title);
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  color: var(--frost-on-sky-ink);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-[data-slot="sum-task-times"] {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  margin: 0 0 var(--sp-3);
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-small);
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sum-task-times"] li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-4);
-}
-[data-slot="sum-task-times"] span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-[data-slot="sum-task-times"] b {
-  margin: 0;
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sum-light"] {
-  display: flex;
-  gap: var(--sp-1);
-  height: var(--sp-2);
-  margin: var(--sp-4) 0 var(--sp-3);
-}
-[data-slot="sum-light"] i {
-  flex: 1 1 0;
-  min-width: var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--c);
-  box-shadow: 0 0 var(--sp-3) color-mix(in srgb, var(--c) 60%, transparent);
-}
-[data-slot="sum-light"] i[data-empty] {
-  background: var(--dial-track);
-  box-shadow: none;
-}
-[data-slot="sum-quiet"],
-[data-slot="sum-facts"] {
-  display: block;
-  font-size: var(--fs-small);
-  color: var(--frost-on-sky-ink2);
-  opacity: 0.78;
-}
-[data-slot="sum-facts"] {
-  grid-column: 1 / -1;
-  margin-bottom: var(--sp-2);
-  opacity: 0.9;
-}
-[data-slot="sum-milestone"] {
-  grid-column: 1 / -1;
-  margin: var(--sp-3) 0 0;
-  font-size: var(--fs-small);
-  color: var(--frost-on-sky-ink);
-  opacity: 0.92;
-}
-[data-slot="sum-milestone"] span {
-  color: var(--accent);
-}
-
-/* ── Spheres of the day ── */
-[data-slot="sphere-times"] {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--sum-row-fs);
-}
-[data-slot="sphere-time"],
-[data-slot="sphere-more"] > button {
-  display: flex;
-  width: 100%;
-  height: var(--sum-row-h);
-  align-items: center;
-  gap: var(--sp-4);
-  padding: 0;
-  text-align: left;
-}
-[data-slot="sphere-times"] > li {
-  border-top: 1px solid transparent;
-  border-image: var(--sum-hairline) 1;
-}
-[data-slot="sphere-times"] span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-[data-slot="sphere-times"] b {
-  flex: none;
-  font-weight: 400;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-[data-slot="sphere-times"] i {
-  flex: none;
-  width: var(--sum-mark);
-  height: var(--sum-mark);
-  background: var(--c);
-  clip-path: var(--sum-mark-shape);
-}
-[data-slot="sphere-more"] > button {
-  position: relative;
-  color: var(--sum-more);
-}
-/* The row is low: the touch area reaches past it */
-[data-slot="sphere-more"] > button::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--sp-4)) 0;
-}
-[data-slot="sphere-more"] span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-[data-slot="sphere-more"] em {
-  display: inline-flex;
-  gap: var(--sp-1);
-}
-
-/* ── Frosted Light: the horizon divides the summary ── */
-:root:not([data-skin="atlas"]) [data-slot="day-summary"] {
-  /* The photo row ends exactly on the waterline, whatever is inside it */
-  grid-template-rows: auto var(--sum-sky) auto auto;
-  text-shadow: var(--art-text-sh);
-}
-/* Soft smoky shade on the left, so light text reads over the dawn; the right side stays open */
-:root:not([data-skin="atlas"]) [data-slot="day-summary"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(-1 * var(--sp-8)) calc(-1 * var(--sp-4));
-  background: var(--sum-veil);
-  -webkit-mask-image: linear-gradient(transparent, black var(--sp-10));
-  mask-image: linear-gradient(transparent, black var(--sp-10));
-  pointer-events: none;
-}
-:root:not([data-skin="atlas"]) [data-slot="sum-photo"],
-:root:not([data-skin="atlas"]) [data-slot="sum-state"] {
-  margin-top: var(--sp-3);
-}
-:root:not([data-skin="atlas"])
-  :is([data-slot="sum-total"], [data-slot="sum-facts"], [data-slot="sphere-times"]) {
-  grid-column: 1 / -1;
-  width: 65%;
-}
-:root:not([data-skin="atlas"]) [data-slot="sum-total"] {
-  padding-top: var(--sp-4);
-}
-:root:not([data-skin="atlas"]) [data-slot="day-summary"] > [data-slot="dial"] {
-  display: none;
-}
-
-/* ── Celestial Atlas: photo + state beside the dial, spheres across the full width ── */
-[data-skin="atlas"] [data-slot="day-summary"] {
-  grid-template-columns: auto 1fr auto;
-  grid-template-rows: auto 1fr auto;
-  row-gap: var(--sp-6);
-}
-[data-skin="atlas"] [data-slot="day-summary"] > h2 {
-  grid-column: 1 / 3;
-}
-[data-skin="atlas"] [data-slot="sum-total"] {
-  display: none;
-}
-[data-skin="atlas"] [data-slot="dial"] {
-  grid-area: 1 / 3 / 3 / 4;
-  justify-self: end;
-}
-[data-skin="atlas"] [data-slot="sphere-times"] {
-  grid-column: 1 / -1;
-}
-[data-slot="dial"] {
-  width: var(--dial-size);
-  height: var(--dial-size);
-}
-[data-slot="dial"] :is(circle, path) {
-  fill: none;
-}
-[data-slot="dial"] [data-ring="face"] {
-  fill: var(--dial-face);
-}
-[data-ring="ticks"] {
-  stroke: var(--dial-ticks);
-  stroke-width: 5;
-  stroke-dasharray: 1 4.236;
-}
-[data-ring="rim"] {
-  stroke: var(--dial-engrave);
-  stroke-width: 1;
-}
-[data-ring="track"] {
-  stroke: var(--dial-track);
-  stroke-width: 3.5;
-}
-[data-ring="arc"] {
-  stroke-width: 4.5;
-}
-[data-slot="dial"] text {
-  text-anchor: middle;
-  fill: var(--now-ink);
-}
-[data-ring="total"] {
-  font-family: var(--font-num);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root:not([data-skin="atlas"]) [data-slot="day-summary"]::before {
-    background: var(--frost-fallback-panel);
-  }
 }

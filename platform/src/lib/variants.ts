@@ -21,14 +21,13 @@ export type VariantDef = {
 export const VARIANTS = {
   taskNotes: {
     key: "lifeapp.v.taskNotes",
-    title: "Notes on tasks",
-    hint: 'As now — tab under the card; A — two lines inside the task; B — "note" in the caption, opens in the card',
+    title: "Task notes",
+    hint: "How the note of a task is shown on Today",
     options: [
-      { value: "tab", label: "As now" },
-      { value: "show", label: "A · inline" },
-      { value: "icon", label: "B · caption" },
+      { value: "icon", label: "Note button" },
+      { value: "show", label: "Two lines" },
     ],
-    fallback: "tab",
+    fallback: "icon",
   },
 } as const satisfies Record<string, VariantDef>;
 

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   closedAtForStatus,
+  continuedFrom,
   currentYear,
-  doneMinutes,
   formatDeadlineChip,
   isEndedStatus,
   lighten,
@@ -11,20 +11,23 @@ import {
   okCover,
   pastelGradient,
   moveProjectYearPatch,
+  projectCaption,
   projectDeadlineText,
-  projectFocusContext,
+  rolloverCaption,
   projectInFocus,
   projectLatestYear,
-  projectRowNotice,
   projectRowSub,
   projectScreenYear,
+  projectSignal,
   projectStageCount,
-  projectStats,
+  projectTaskList,
   projectTaskBuckets,
+  projectWaits,
   projectYear,
   projectYears,
+  removeFromYearPatch,
   reorderWithin,
-  toggleProjectStatus,
+  shelfCaption,
 } from "./projects";
 
 describe("projects: cover and color", () => {
@@ -70,38 +73,6 @@ describe("projects: deadline and list", () => {
     expect(projectStageCount("p3", ms, "2026-12-10")).toEqual({ achieved: 0, total: 0 });
   });
 
-  test("focus context combines stages and deadline, falling back to sphere", () => {
-    expect(
-      projectFocusContext({
-        sphereTitle: "Home",
-        stages: { achieved: 2, total: 4 },
-        deadline: "2026-12-31",
-        status: "active",
-        nowDay: "2026-12-19",
-      }),
-    ).toEqual({ lead: "2 of 4", highlight: { text: "Due Dec 31", past: false } });
-
-    expect(
-      projectFocusContext({
-        sphereTitle: "Health",
-        stages: { achieved: 1, total: 3 },
-        deadline: null,
-        status: "active",
-        nowDay: "2026-12-19",
-      }),
-    ).toEqual({ lead: "Health · 1 of 3 stages", highlight: null });
-
-    expect(
-      projectFocusContext({
-        sphereTitle: "Home",
-        stages: { achieved: 0, total: 0 },
-        deadline: "2026-12-15",
-        status: "active",
-        nowDay: "2026-12-19",
-      }),
-    ).toEqual({ lead: "Home", highlight: { text: "Was due Dec 15", past: true } });
-  });
-
   test("row subtitle joins sphere and stages", () => {
     expect(projectRowSub("Family", { achieved: 1, total: 3 })).toBe("Family · 1 of 3 stages");
     expect(projectRowSub("Family", { achieved: 0, total: 0 })).toBe("Family");
@@ -109,81 +80,89 @@ describe("projects: deadline and list", () => {
     expect(projectRowSub(null, { achieved: 0, total: 0 })).toBe("");
   });
 
-  test("row notice prioritizes a past deadline, missing next step, quiet, deadline, then recency", () => {
-    const base = {
-      id: "p1",
-      title: "Garden",
-      status: "active" as const,
-      nextTaskId: "t1",
-      createdAt: "2026-12-01T10:00:00Z",
-    };
-    const openNext = [{ id: "t1", projectId: "p1", status: "open" }];
+  const next = [{ id: "t1", projectId: "p1", status: "open" }];
+  const garden = {
+    id: "p1",
+    title: "Garden",
+    status: "active" as const,
+    nextTaskId: "t1",
+    createdAt: "2026-12-01T10:00:00Z",
+  };
+  const quiet = { tasks: next, entries: [], notes: [], milestones: [], nowDay: "2026-12-20" };
+  const worked = { ...quiet, entries: [{ taskId: "t1", day: "2026-12-18", minutes: 30 }] };
 
-    expect(
-      projectRowNotice({
-        project: { ...base, deadline: "2026-12-18" },
-        tasks: openNext,
-        entries: [],
-        notes: [],
-        milestones: [],
-        nowDay: "2026-12-20",
-      }),
-    ).toEqual({ text: "Was due Dec 18", tone: "muted" });
+  test("one signal: deadline, then no next step, then quiet, then the last activity", () => {
+    const due = (deadline: string) =>
+      projectSignal({ ...quiet, project: { ...garden, deadline, nextTaskId: null } });
+    expect(due("2026-12-31")).toEqual({ text: "Due 31 Dec", tone: "warn" });
+    expect(due("2026-12-20")).toEqual({ text: "Due today", tone: "warn" });
+    expect(due("2026-12-03")).toEqual({ text: "Was due 3 Dec", tone: "muted" });
+    expect(projectSignal({ ...worked, project: { ...garden, nextTaskId: null } })).toEqual({
+      text: "No next step",
+      tone: "warn",
+    });
+    expect(projectSignal({ ...quiet, project: garden })).toEqual({
+      text: "Quiet 19 d",
+      tone: "muted",
+    });
+    expect(projectSignal({ ...worked, project: garden })).toEqual({
+      text: "2 d ago",
+      tone: "muted",
+    });
+    expect(projectSignal({ ...quiet, project: { ...garden, status: "frozen" } })).toBeNull();
+  });
 
-    expect(
-      projectRowNotice({
-        project: { ...base, nextTaskId: null },
-        tasks: [],
-        entries: [],
-        notes: [],
-        milestones: [],
-        nowDay: "2026-12-05",
-      }),
-    ).toEqual({ text: "No next step", tone: "warn" });
+  test("the filter tells why a project waits, whatever its deadline", () => {
+    const project = { ...garden, deadline: "2026-12-31" };
+    expect(projectWaits({ ...quiet, project })?.text).toBe("Quiet 19 d");
+    expect(projectWaits({ ...worked, project })).toBeNull();
+  });
 
+  test("caption of a card: stages and a signal; without stages only the deadline", () => {
+    const stages = { achieved: 1, total: 3 };
+    const none = { achieved: 0, total: 0 };
+    expect(projectCaption({ ...worked, project: garden, stages })).toEqual({
+      lead: "1 of 3",
+      signal: { text: "2 d ago", tone: "muted" },
+    });
+    expect(projectCaption({ ...worked, project: garden, stages: none })).toEqual({
+      lead: "No stages yet",
+      signal: null,
+    });
+    const focus = { ...worked, stages: none, sphereTitle: "Health", focus: true };
+    expect(projectCaption({ ...focus, project: garden })).toEqual({
+      lead: "Health",
+      signal: { text: "1 active day", tone: "muted" },
+    });
     expect(
-      projectRowNotice({
-        project: base,
-        tasks: openNext,
-        entries: [],
-        notes: [],
-        milestones: [],
-        nowDay: "2026-12-20",
-      }),
-    ).toEqual({ text: "Quiet 19 d", tone: "muted" });
+      projectCaption({ ...focus, project: { ...garden, deadline: "2026-12-31" } }).signal?.text,
+    ).toBe("Due 31 Dec");
+  });
 
-    expect(
-      projectRowNotice({
-        project: { ...base, deadline: "2026-12-31" },
-        tasks: openNext,
-        entries: [{ taskId: "t1", day: "2026-12-18", minutes: 30 }],
-        notes: [],
-        milestones: [],
-        nowDay: "2026-12-20",
-      }),
-    ).toEqual({ text: "Due Dec 31", tone: "muted" });
+  test("row of a shelf: what happened, when and the total time", () => {
+    const closedAt = "2026-11-03T10:00:00Z";
+    const row = (status: "frozen" | "done" | "closed" | "cancelled", o = {}) =>
+      shelfCaption({ project: { status, closedAt }, sphereTitle: "Home", year: 2026, ...o });
+    expect(row("done", { minutes: 190 })).toBe("Home · Finished 3 Nov · 3 h 10 min");
+    expect(row("frozen")).toBe("Home · Paused 3 Nov");
+    expect(row("closed", { minutes: 60 })).toBe("Home · Closed 3 Nov");
+    expect(row("cancelled", { year: 2025 })).toBe("Home · Cancelled 3 Nov 2026");
+    expect(shelfCaption({ project: { status: "frozen", closedAt: null }, year: 2026 })).toBe(
+      "Paused",
+    );
+  });
 
-    expect(
-      projectRowNotice({
-        project: base,
-        tasks: openNext,
-        entries: [{ taskId: "t1", day: "2026-12-18", minutes: 30 }],
-        notes: [],
-        milestones: [],
-        nowDay: "2026-12-20",
-      }),
-    ).toEqual({ text: "2 d ago", tone: "muted" });
-
-    expect(
-      projectRowNotice({
-        project: { ...base, status: "frozen" },
-        tasks: [],
-        entries: [],
-        notes: [],
-        milestones: [],
-        nowDay: "2026-12-20",
-      }),
-    ).toBeNull();
+  test("a project leaves one board and stays on the others", () => {
+    const p = { year: 2026, years: [2026, 2027], focusYears: [2027] };
+    expect(continuedFrom(p, 2027, 2026)).toBe(2026);
+    expect(continuedFrom({ year: 2027 }, 2027, 2026)).toBeNull();
+    expect(removeFromYearPatch(p, 2027, 2026)).toEqual({
+      year: 2026,
+      years: [2026],
+      focusYears: [],
+      starred: false,
+    });
+    expect(removeFromYearPatch({ year: 2027 }, 2027, 2026)).toBeNull();
   });
 
   test("deadline chip caption", () => {
@@ -191,21 +170,11 @@ describe("projects: deadline and list", () => {
   });
 
   test("deadline text on project screen", () => {
-    expect(projectDeadlineText({ deadline: "2026-07-10", status: "active" }, "2026-07-05")).toEqual(
-      {
-        text: "5 days left",
-      },
-    );
-    expect(projectDeadlineText({ deadline: "2026-07-05", status: "active" }, "2026-07-05")).toEqual(
-      {
-        text: "Due today",
-      },
-    );
-    expect(projectDeadlineText({ deadline: "2026-07-01", status: "active" }, "2026-07-05")).toEqual(
-      {
-        text: "Was due Jul 1",
-      },
-    );
+    const text = (deadline: string) =>
+      projectDeadlineText({ deadline, status: "active" }, "2026-07-05");
+    expect(text("2026-07-10")).toEqual({ text: "5 d left · 10 Jul", overdue: false });
+    expect(text("2026-07-05")).toEqual({ text: "Due today", overdue: false });
+    expect(text("2026-07-01")).toEqual({ text: "Was due 1 Jul", overdue: true });
     expect(
       projectDeadlineText({ deadline: "2026-07-10", status: "done" }, "2026-07-05"),
     ).toBeNull();
@@ -213,25 +182,6 @@ describe("projects: deadline and list", () => {
       projectDeadlineText({ deadline: "2026-07-10", status: "cancelled" }, "2026-07-05"),
     ).toBeNull();
     expect(projectDeadlineText({ deadline: null, status: "active" }, "2026-07-05")).toBeNull();
-  });
-
-  test("English day labels in deadline text", () => {
-    expect(
-      projectDeadlineText({ deadline: "2026-07-06", status: "active" }, "2026-07-05")!.text,
-    ).toBe("1 day left");
-    expect(
-      projectDeadlineText({ deadline: "2026-07-07", status: "active" }, "2026-07-05")!.text,
-    ).toBe("2 days left");
-    expect(
-      projectDeadlineText({ deadline: "2026-07-26", status: "active" }, "2026-07-05")!.text,
-    ).toBe("21 days left");
-  });
-
-  test("status: tapping active status reverts to open", () => {
-    expect(toggleProjectStatus("active", "done")).toBe("done");
-    expect(toggleProjectStatus("done", "done")).toBe("active");
-    expect(toggleProjectStatus("frozen", "cancelled")).toBe("cancelled");
-    expect(toggleProjectStatus("frozen", "frozen")).toBe("active");
   });
 
   test("closedAt on status changes", () => {
@@ -248,9 +198,10 @@ describe("projects: deadline and list", () => {
     expect(closedAtForStatus("closed", { status: "done", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("cancelled", { status: "closed", closedAt: kept })).toEqual(kept);
     expect(closedAtForStatus("active", { status: "closed", closedAt: kept })).toBeNull();
-    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).toBeNull();
-    expect(toggleProjectStatus("active", "closed")).toBe("closed");
-    expect(toggleProjectStatus("closed", "closed")).toBe("active");
+    // Frozen has a day of its own; one frozen before the day was stored does not get a made-up one
+    expect(closedAtForStatus("frozen", { status: "closed", closedAt: kept })).not.toEqual(kept);
+    expect(closedAtForStatus("frozen", { status: "frozen", closedAt: kept })).toEqual(kept);
+    expect(closedAtForStatus("frozen", { status: "frozen", closedAt: null })).toBeNull();
   });
 
   test("closed (#76) without deadline hides deadline text", () => {
@@ -324,19 +275,27 @@ describe("projects: deadline and list", () => {
     expect(b.done.map((t) => t.id)).toEqual(["done"]);
   });
 
-  test("project counters and completed minutes", () => {
+  test("tasks of the screen: done today stay in place, older ones leave", () => {
+    const task = (id: string, o: Partial<{ status: string; date: string | null }> = {}) => ({
+      id,
+      status: "open",
+      date: null as string | null,
+      order: null,
+      createdAt: new Date("2026-07-01T10:00:00Z"),
+      ...o,
+    });
     const tasks = [
-      { id: "a", projectId: "p1", status: "open", deletedAt: null },
-      { id: "b", projectId: "p1", status: "done", deletedAt: null },
-      { id: "c", projectId: "p2", status: "done", deletedAt: null },
+      task("undated"),
+      task("later", { date: "2026-07-09" }),
+      task("done-today", { date: "2026-07-05", status: "done" }),
+      task("done-before", { status: "done" }),
+      task("next", { status: "done" }),
     ];
-    const mins = new Map([
-      ["a", 30],
-      ["b", 15],
-      ["c", 100],
-    ]);
-    expect(projectStats("p1", tasks, mins)).toEqual({ min: 45, done: 1 });
-    expect(doneMinutes(["b"], mins)).toBe(15);
+    const list = projectTaskList({ nextTaskId: "next" }, tasks, (t) =>
+      ["done-today", "next"].includes(t.id),
+    );
+    expect(list.next).toBe(tasks[4]!);
+    expect(list.rows.map((t) => t.id)).toEqual(["done-today", "later", "undated"]);
   });
 
   test("liveProjects filters deleted and sorts", () => {
@@ -357,6 +316,8 @@ describe("projects: deadline and list", () => {
         deadline: null,
         status: "active",
         nextTaskId: null,
+        currentStageId: null,
+        pinnedNoteId: null,
         links: [],
         obsidianNote: "",
         starred: false,
@@ -379,6 +340,8 @@ describe("projects: deadline and list", () => {
         deadline: null,
         status: "active",
         nextTaskId: null,
+        currentStageId: null,
+        pinnedNoteId: null,
         links: [],
         obsidianNote: "",
         starred: false,
@@ -401,6 +364,8 @@ describe("projects: deadline and list", () => {
         deadline: null,
         status: "active",
         nextTaskId: null,
+        currentStageId: null,
+        pinnedNoteId: null,
         links: [],
         obsidianNote: "",
         starred: false,
@@ -415,6 +380,7 @@ describe("projects: deadline and list", () => {
 describe("year rollover and per-year Focus (study 165 A)", () => {
   test("rolloverCandidates orders previous year Focus first, then other prev year, then earlier", async () => {
     const {
+      canContinue,
       continueProjectIntoYearPatch,
       projectInFocus,
       projectInYear,
@@ -428,11 +394,16 @@ describe("year rollover and per-year Focus (study 165 A)", () => {
       { id: "p-old", year: 2025, status: "frozen" as const, starred: false, deletedAt: null },
       { id: "p-done", year: 2026, status: "done" as const, starred: false, deletedAt: null },
       { id: "p-next", year: 2027, status: "active" as const, starred: false, deletedAt: null },
+      { id: "p-there", years: [2025, 2027], status: "active" as const, deletedAt: null },
     ];
     const groups = rolloverCandidates(list, 2027, 2026);
     expect(groups.prevFocus.map((p) => p.id)).toEqual(["p-focus"]);
     expect(groups.prevOther.map((p) => p.id)).toEqual(["p-other"]);
-    expect(groups.earlier.map((p) => p.id)).toEqual(["p-old"]);
+    // One that is on the board already stays listed, not choosable
+    expect(groups.earlier.map((p) => p.id)).toEqual(["p-old", "p-there"]);
+    expect(canContinue(groups, 2027, 2026)).toBe(true);
+    const there = { prevFocus: [], prevOther: [], earlier: [list.at(-1)!] };
+    expect(canContinue(there, 2027, 2026)).toBe(false);
 
     // Continuing into 2027 keeps 2026 Focus intact and does NOT auto-star 2027
     const continued = { ...list[0]!, ...continueProjectIntoYearPatch(list[0]!, 2027, 2026) };
@@ -445,6 +416,21 @@ describe("year rollover and per-year Focus (study 165 A)", () => {
     const focused2027 = { ...continued, ...toggleProjectFocusPatch(continued, 2027, 2026) };
     expect(projectInFocus(focused2027, 2026, 2026)).toBe(true);
     expect(projectInFocus(focused2027, 2027, 2026)).toBe(true);
+  });
+});
+
+describe("caption of a project in the chooser", () => {
+  test("stages with the current one, else the status; frozen says so", () => {
+    const path = [
+      { title: "Yarn", state: "reached" as const },
+      { title: "Sleeves", state: "current" as const },
+    ];
+    const text = (status: "active" | "frozen", stages = path) =>
+      rolloverCaption({ status, sphereTitle: "Creativity", path: stages });
+    expect(text("active")).toBe("Creativity · Sleeves · 1 of 2");
+    expect(text("active", [path[0]!])).toBe("Creativity · 1 of 1");
+    expect(text("active", [])).toBe("Creativity · In progress");
+    expect(text("frozen")).toBe("Creativity · Frozen");
   });
 });
 

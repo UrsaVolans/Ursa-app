@@ -14,7 +14,3 @@ export function normalizeEnergy(value: unknown): number | null {
     ? value
     : null;
 }
-
-export function formatEnergy(energy: number | null | undefined): string {
-  return energy != null ? `Energy  ${energy} / 10` : "";
-}

@@ -1,9 +1,11 @@
 // Living layers of the Frosted Light landscape (#558), each on its own canvas and rhythm:
-// SkyAurora — slow ribbons behind the shore; SkyLife — plants (a rare breeze, and the nearest stem
-// leaning with the panel) and small lights (twinkling stars, water shimmer; fireflies and motes only
-// above the glass). Slow frames, no work while hidden or covered, one still frame with reduced motion.
+// SkyAurora — slow ribbons behind the shore; SkyLife — small lights (twinkling stars, water shimmer) and
+// the stems a rare breeze moves; SkyFront — the nearest stem, which leans with the panel, fireflies and
+// motes; GlassPlants — the same stems where the panel of Today covers them. Slow frames, no work while
+// hidden or covered, one still frame with reduced motion.
 // The maths is in lib/sky-scene.ts, the colors in tokens.css (--life-*).
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { MOVING_LIGHT_EVENT } from "~/lib/skin";
 import {
   GUST_S,
   type Plant,
@@ -24,6 +26,8 @@ type Box = { x: number; y: number; w: number; h: number; scale: number };
 
 const AURORA: Box = { x: 0, y: -160, w: 390, h: 500, scale: 1 / 3 };
 const PLANTS: Box = { x: 190, y: 160, w: 200, h: 440, scale: 2 };
+/** Behind the glass the stems are blurred: half the points are enough */
+const PLANTS_SOFT: Box = { ...PLANTS, scale: 1 };
 const LIGHTS: Box = { x: 0, y: -160, w: 390, h: 640, scale: 2 };
 const AURORA_MS = 80;
 const LIFE_MS = 48;
@@ -66,18 +70,20 @@ function useSlowFrames(
     const draw = el && setup(el);
     if (!draw) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const isStill = () => reduce.matches || document.documentElement.dataset.cloud === "off";
     let timer = 0;
     let raf = 0;
     let last = 0;
     const frame = (ms: number) => {
       const dt = last ? Math.min(0.08, (ms - last) / 1000) : 0;
       let wait = IDLE_MS;
+      const still = isStill();
       // Not displayed in Atlas and with reduced transparency
       if (el.getClientRects().length && !(last && covered())) {
         last = ms;
-        wait = draw(reduce.matches ? 0 : ms / 1000, dt, reduce.matches);
+        wait = draw(still ? 0 : ms / 1000, dt, still);
         el.dataset.ready = "";
-        if (reduce.matches) return;
+        if (still) return;
       }
       timer = window.setTimeout(() => (raf = requestAnimationFrame(frame)), wait);
     };
@@ -89,11 +95,13 @@ function useSlowFrames(
     start();
     document.addEventListener("visibilitychange", start);
     reduce.addEventListener("change", start);
+    window.addEventListener(MOVING_LIGHT_EVENT, start);
     return () => {
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", start);
       reduce.removeEventListener("change", start);
+      window.removeEventListener(MOVING_LIGHT_EVENT, start);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the scene never changes within a screen
   }, []);
@@ -144,8 +152,8 @@ export function SkyAurora({ screen }: { screen: SceneName }) {
   return <canvas ref={ref} data-slot="sky-aurora" style={place(AURORA, scene)} />;
 }
 
-function stalk(c: Ctx, p: Plant, color: string, bend: number, seed: number) {
-  const rand = seeded(seed);
+function stalk(c: Ctx, p: Plant, color: string, bend: number) {
+  const rand = seeded(p.seed);
   const k = p.size;
   c.save();
   c.translate(p.x, p.y);
@@ -188,6 +196,7 @@ function dot(c: Ctx, x: number, y: number, r: number) {
   c.fill();
 }
 
+/** Stars and the path of light on the water */
 function lights(scene: Scene) {
   const rand = seeded(23);
   const stars = Array.from({ length: 48 }, () => ({
@@ -196,28 +205,8 @@ function lights(scene: Scene) {
     r: (rand() ** 3 + 0.35) * 0.9,
     phase: rand() * TURN,
   }));
-  const flies = Array.from({ length: 14 }, (_, i) => ({
-    x: 322 + rand() * 54,
-    y: 288 + rand() * 86,
-    r: 0.3 + rand() * 0.62,
-    phase: i * 2.4,
-    pace: 1.12 + 0.05 * (i % 6),
-  }));
-  const motes = Array.from({ length: 150 }, () => {
-    const x = 262 + rand() * 128;
-    const y = 200 + rand() * 200;
-    const off = ((x - 330 + (y - 294) * 0.45) / 48) ** 2 + ((y - 294) / 102) ** 2;
-    return { x, y, r: rand() * 0.86, a: exp(-off) };
-  }).filter((m) => m.a > 0.08);
-  const color = {
-    star: token("--life-star"),
-    path: token("--life-path"),
-    glow: token("--life-firefly-glow"),
-    fly: token("--life-firefly"),
-    mote: token("--life-mote"),
-  };
-  /** open — how far the panel is pulled down, glass — its top edge; both in art units */
-  return (c: Ctx, t: number, open: number, glass: number) => {
+  const color = { star: token("--life-star"), path: token("--life-path") };
+  return (c: Ctx, t: number) => {
     c.globalAlpha = 1;
     clear(c, LIGHTS);
     c.fillStyle = color.star;
@@ -236,12 +225,31 @@ function lights(scene: Scene) {
       c.lineTo(x + 14 + 8 * sin(i + t * 0.8), y);
       c.stroke();
     }
-    const seen = clamp(open / 80);
-    if (!scene.motes || !seen) return;
-    c.save();
-    c.beginPath();
-    c.rect(0, LIGHTS.y, 390, glass - LIGHTS.y);
-    c.clip();
+  };
+}
+
+/** Fireflies and warm motes over the dawn, all inside the box of the stems */
+function fireflies() {
+  const rand = seeded(29);
+  const flies = Array.from({ length: 14 }, (_, i) => ({
+    x: 322 + rand() * 54,
+    y: 288 + rand() * 86,
+    r: 0.3 + rand() * 0.62,
+    phase: i * 2.4,
+    pace: 1.12 + 0.05 * (i % 6),
+  }));
+  const motes = Array.from({ length: 150 }, () => {
+    const x = 262 + rand() * 128;
+    const y = 200 + rand() * 200;
+    const off = ((x - 330 + (y - 294) * 0.45) / 48) ** 2 + ((y - 294) / 102) ** 2;
+    return { x, y, r: rand() * 0.86, a: exp(-off) };
+  }).filter((m) => m.a > 0.08);
+  const color = {
+    glow: token("--life-firefly-glow"),
+    fly: token("--life-firefly"),
+    mote: token("--life-mote"),
+  };
+  return (c: Ctx, t: number, seen: number) => {
     const pulse = 0.5 + 0.36 * sin(0.56 * t + 0.6) + 0.14 * sin(0.98 * t - 0.2);
     c.fillStyle = color.mote;
     for (const m of motes) {
@@ -264,36 +272,96 @@ function lights(scene: Scene) {
       c.fillStyle = color.fly;
       dot(c, x, y, f.r * (0.75 + 0.72 * light));
     }
-    c.restore();
+    c.globalAlpha = 1;
   };
 }
 
-export function SkyLife({ screen }: { screen: SceneName }) {
+/** Before the light of the window: the nearest stem, fireflies and motes. SkyLife draws it. */
+export function SkyFront({
+  screen,
+  canvas,
+}: {
+  screen: SceneName;
+  canvas: RefObject<HTMLCanvasElement | null>;
+}) {
+  return <canvas ref={canvas} data-slot="sky-front" style={place(PLANTS, SCENES[screen])} />;
+}
+
+/**
+ * The stems where the panel of Today covers them (Pulldown `glass`), from back to front: the far and the
+ * near ones behind the glass, the body of the glass, the nearest stem in front of it. SkyLife draws them.
+ */
+export function GlassPlants() {
+  const style = place(PLANTS, SCENES.today);
+  return (
+    <>
+      <div>
+        <canvas data-slot="glass-far" style={style} />
+        <canvas data-slot="glass-near" style={style} />
+      </div>
+      <i data-slot="glass-body" />
+      <div>
+        <canvas data-slot="glass-front" style={style} />
+      </div>
+    </>
+  );
+}
+
+const DEPTHS = {
+  "sky-plants": { box: PLANTS, tints: ["far", "mid", "near"] },
+  "sky-front": { box: PLANTS, tints: ["front"] },
+  "glass-far": { box: PLANTS_SOFT, tints: ["far", "mid"] },
+  "glass-near": { box: PLANTS_SOFT, tints: ["near"] },
+  "glass-front": { box: PLANTS, tints: ["front"] },
+} as const satisfies Record<string, { box: Box; tints: Plant["tint"][] }>;
+type Depth = keyof typeof DEPTHS;
+type Layer = { el: HTMLCanvasElement; c: Ctx; drawn: string };
+
+export function SkyLife({
+  screen,
+  front,
+}: {
+  screen: SceneName;
+  front: RefObject<HTMLCanvasElement | null>;
+}) {
   const lightsRef = useRef<HTMLCanvasElement>(null);
   const plantsRef = useRef<HTMLCanvasElement>(null);
   const scene: Scene = SCENES[screen];
   useSlowFrames(lightsRef, (el) => {
     const lc = context(el, LIGHTS);
-    const plantsEl = plantsRef.current;
-    const pc = plantsEl && context(plantsEl, PLANTS);
-    if (!lc || !pc) return null;
+    if (!lc) return null;
     const drawLights = lights(scene);
+    const drawFlies = scene.motes ? fireflies() : null;
     const tint = {
-      near: token("--life-plant-near"),
       far: token("--life-plant-far"),
+      mid: token("--life-plant-mid"),
+      near: token("--life-plant-near"),
       front: token("--life-plant-front"),
+    };
+    const layers: Partial<Record<Depth, Layer>> = {};
+    /** The canvas of a depth; the panel with its glass may appear later than the sky */
+    const layer = (name: Depth): Layer | null => {
+      const known = layers[name];
+      if (known?.el.isConnected) return known;
+      const at =
+        name === "sky-plants"
+          ? plantsRef.current
+          : name === "sky-front"
+            ? front.current
+            : document.querySelector<HTMLCanvasElement>(`[data-slot="${name}"]`);
+      const c = at && context(at, DEPTHS[name].box);
+      if (!c) return null;
+      return (layers[name] = { el: at, c, drawn: "" });
     };
     let stem: Stem = { bend: 0, push: 0 };
     let gustAt = 0;
     let rest = Infinity;
     let prev: number | null = null;
-    let drawn = "";
     return (t, dt, still) => {
       // Panel position without the page scroll: scrolling a list must not move the plants
       const panel = document.querySelector('[data-slot="panel"]');
       const unit = el.getBoundingClientRect().width / 390 || 1;
-      const seenTop = panel ? panel.getBoundingClientRect().top : innerHeight;
-      const top = (seenTop + scrollY) / unit;
+      const top = ((panel ? panel.getBoundingClientRect().top : innerHeight) + scrollY) / unit;
       rest = Math.min(rest, top);
       const moved = prev === null || still ? 0 : top - prev;
       prev = top;
@@ -301,26 +369,33 @@ export function SkyLife({ screen }: { screen: SceneName }) {
       gustAt ||= t + 3.5;
       if (t > gustAt + GUST_S) gustAt = nextGust(t);
       const age = still ? -1 : t - gustAt;
+      const seen = still || !drawFlies ? 0 : clamp((top - rest) / 80);
 
-      const bends = scene.plants.map((p) =>
-        p.tint === "front" ? stem.bend : p.sway * breeze(age, p.delay),
-      );
-      const pose = bends.map((b) => b.toFixed(2)).join();
-      if (pose !== drawn) {
-        drawn = pose;
-        plantsEl.dataset.ready = "";
-        clear(pc, PLANTS);
-        scene.plants.forEach((p, i) => stalk(pc, p, tint[p.tint], bends[i]!, 101 + i * 977));
+      for (const name of Object.keys(DEPTHS) as Depth[]) {
+        const to = layer(name);
+        if (!to) continue;
+        const { box, tints } = DEPTHS[name];
+        const mine = scene.plants.filter((p) => (tints as readonly string[]).includes(p.tint));
+        const bends = mine.map((p) =>
+          p.tint === "front" ? stem.bend : p.sway * breeze(age, p.delay),
+        );
+        const alive = name === "sky-front" && seen > 0;
+        const pose = `${alive} ${bends.map((b) => b.toFixed(2)).join()}`;
+        if (pose === to.drawn && !alive) continue;
+        to.drawn = pose;
+        to.el.dataset.ready = "";
+        clear(to.c, box);
+        mine.forEach((p, i) => stalk(to.c, p, tint[p.tint], bends[i]!));
+        if (alive) drawFlies!(to.c, t, seen);
       }
-      const glass = (seenTop - el.getBoundingClientRect().top) / unit + LIGHTS.y;
-      drawLights(lc, t, still ? 0 : top - rest, glass);
+      drawLights(lc, t);
       return moved || stem.bend || stem.push ? STEM_MS : LIFE_MS;
     };
   });
   return (
     <>
-      <canvas ref={plantsRef} data-slot="sky-plants" style={place(PLANTS, scene)} />
       <canvas ref={lightsRef} data-slot="sky-lights" style={place(LIGHTS, scene)} />
+      <canvas ref={plantsRef} data-slot="sky-plants" style={place(PLANTS, scene)} />
     </>
   );
 }

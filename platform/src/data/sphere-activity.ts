@@ -2,14 +2,14 @@
 // a collection, so it has its own server function) and collections → BalanceData for lib/balance.ts.
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
-import { and, gte, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { useMemo } from "react";
 import { z } from "zod";
 import { RELOAD_MS, useCollection } from "~/data/use-data";
 import { taskSpheresQuery } from "~/data/use-today-board";
 import { appDb } from "~/db/client";
-import { timeEntries } from "~/db/schema";
-import type { BalanceData } from "~/lib/balance";
+import { tasks, taskSpheres, timeEntries } from "~/db/schema";
+import { ACTIVE_MINUTES, type BalanceData } from "~/lib/balance";
 import { type Day, isDay, today } from "~/lib/dates";
 import type { TimeEntry } from "~/lib/today-board";
 
@@ -51,6 +51,43 @@ export const listTimeEntriesRange = createServerFn({ method: "GET" })
           isNull(timeEntries.deletedAt),
         ),
       );
+  });
+
+/** First day with enough logged minutes on the tasks of a sphere to count as active by time alone. */
+export const firstTimedDay = createServerFn({ method: "GET" })
+  .middleware([shortErrors])
+  .validator(z.object({ sphereId: z.string().max(100) }).strict())
+  .handler(async ({ data }): Promise<Day | null> => {
+    const [row] = await appDb()
+      .select({ day: timeEntries.day })
+      .from(timeEntries)
+      .innerJoin(taskSpheres, eq(taskSpheres.taskId, timeEntries.taskId))
+      .innerJoin(tasks, eq(tasks.id, timeEntries.taskId))
+      .where(
+        and(
+          eq(taskSpheres.sphereId, data.sphereId),
+          isNull(timeEntries.deletedAt),
+          isNull(tasks.deletedAt),
+        ),
+      )
+      .groupBy(timeEntries.day)
+      .having(sql`sum(${timeEntries.minutes}) >= ${ACTIVE_MINUTES}`)
+      .orderBy(timeEntries.day)
+      .limit(1);
+    return row?.day ?? null;
+  });
+
+export const firstTimedDayQuery = (sphereId: string) =>
+  queryOptions({
+    queryKey: ["time-first", sphereId] as const,
+    queryFn: ({ signal }) =>
+      firstTimedDay({
+        data: { sphereId },
+        signal: AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]),
+      }),
+    staleTime: RELOAD_MS,
+    refetchOnWindowFocus: true,
+    retry: false,
   });
 
 export const timeRangeQuery = (from: Day, to: Day) =>

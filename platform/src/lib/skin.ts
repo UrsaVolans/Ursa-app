@@ -44,9 +44,10 @@ export function applySkin(skin: Skin) {
 }
 
 export const CLOUD_SHADOW_KEY = "ursa.cloudShadow";
+export const MOVING_LIGHT_EVENT = "ursa:moving-light";
 
-/** Device preference for the slow Frosted Light cloud shadow drift (defaults to enabled). */
-export function readCloudShadow(): boolean {
+/** Device preference for all slow ambient movement of the theme (defaults to enabled). */
+export function readMovingLight(): boolean {
   try {
     if (typeof localStorage === "undefined") return true;
     return localStorage.getItem(CLOUD_SHADOW_KEY) !== "off";
@@ -55,8 +56,8 @@ export function readCloudShadow(): boolean {
   }
 }
 
-/** Apply and persist the Frosted Light cloud shadow preference on this device. */
-export function applyCloudShadow(enabled: boolean) {
+/** Apply and persist the slow ambient movement preference on this device. */
+export function applyMovingLight(enabled: boolean) {
   if (typeof document !== "undefined") {
     document.documentElement.dataset.cloud = enabled ? "on" : "off";
   }
@@ -67,4 +68,11 @@ export function applyCloudShadow(enabled: boolean) {
   } catch {
     /* Private browsing may block localStorage */
   }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(MOVING_LIGHT_EVENT));
+  }
 }
+
+/** Alias kept for callers that predate the unified Moving light switch. */
+export const readCloudShadow = readMovingLight;
+export const applyCloudShadow = applyMovingLight;

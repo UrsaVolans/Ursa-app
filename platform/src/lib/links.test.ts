@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { linkAutoTitle, linkParse, linkSegments, linksInText } from "./links";
+import {
+  linkAutoTitle,
+  linkDefaultTitle,
+  linkParse,
+  linkSegments,
+  linkSite,
+  linksInText,
+} from "./links";
 
 const title = (raw: string) => {
   const u = linkParse(raw);
@@ -75,4 +82,11 @@ test("linksInText extracts mixed links in order", () => {
   expect(
     linksInText("https://gitlab.com/a и https://GitLab.com/a, и https://ya.ru").map((u) => u.href),
   ).toEqual(["https://gitlab.com/a", "https://ya.ru/"]);
+});
+
+test("a link row names the host, and a nameless link takes it as its name", () => {
+  expect(linkSite("https://www.example.com/cardigan")).toBe("example.com");
+  expect(linkSite("obsidian://open?vault=v&file=Notes%2FYarn.md")).toBe("Obsidian");
+  expect(linkDefaultTitle(new URL("https://www.example.com/a"))).toBe("example.com");
+  expect(linkDefaultTitle(new URL("obsidian://open?vault=v&file=Notes%2FYarn.md"))).toBe("Yarn");
 });

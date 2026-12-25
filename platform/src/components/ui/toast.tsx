@@ -1,11 +1,11 @@
-// Toast — brief bottom-of-screen message shown for 2.4 s, matching toast() in prototype
-// Callable anywhere: toast("Текст").
-// With undo action: toast("Заметка удалена", { action: { label: "Вернуть", run } }) — stays longer.
+// Toast — a message above the bottom bar. It slides in, stays 3.2 s and fades.
+// Callable anywhere: toast("Text").
+// With an action: toast("Note deleted", { action: { label: "Undo", run } }); the action closes it.
+// ms changes how long it stays (a message with "Try again" stays 6 s).
 import { useSyncExternalStore } from "react";
 import { cn } from "~/lib/utils";
 
-const SHOW_MS = 2400;
-const ACTION_MS = 4800;
+const SHOW_MS = 3200;
 
 type ToastAction = { label: string; run: () => void };
 type State = { text: string; on: boolean; action?: ToastAction };
@@ -18,10 +18,10 @@ function set(next: State) {
   for (const l of listeners) l();
 }
 
-export function toast(text: string, opts?: { action?: ToastAction }) {
+export function toast(text: string, opts?: { action?: ToastAction; ms?: number }) {
   set({ text, on: true, action: opts?.action });
   clearTimeout(timer);
-  timer = setTimeout(() => set({ ...state, on: false }), opts?.action ? ACTION_MS : SHOW_MS);
+  timer = setTimeout(() => set({ ...state, on: false }), opts?.ms ?? SHOW_MS);
 }
 
 function runAction() {
@@ -48,18 +48,22 @@ export function Toaster() {
       role="status"
       aria-live="polite"
       data-slot="toast"
+      {...(s.on ? { "data-on": "" } : {})}
       className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+var(--toast-lift))] z-11 mx-auto w-fit max-w-[calc(100%-var(--sp-8)*2)] rounded-pill px-sp-7 py-sp-6 text-center text-ui text-ink transition-all duration-250",
+        "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+var(--toast-lift))] z-11 mx-auto flex w-[calc(min(var(--app-width),100%)-var(--sp-8)*2)] items-center gap-sp-6 rounded-card px-toast-px py-toast-py text-toast leading-[1.4] text-ink",
         s.on ? "opacity-100" : "translate-y-sp-8 opacity-0",
       )}
     >
-      {s.text}
+      <span className="line-clamp-2 flex-1">{s.text}</span>
       {s.action ? (
         <button
           type="button"
           data-slot="toast-action"
           tabIndex={s.on ? 0 : -1}
-          className={cn("ml-sp-6 font-bold text-ink underline", s.on && "pointer-events-auto")}
+          className={cn(
+            "relative flex-none font-semibold text-accent after:absolute after:-inset-sp-6 after:content-['']",
+            s.on && "pointer-events-auto",
+          )}
           onClick={runAction}
         >
           {s.action.label}

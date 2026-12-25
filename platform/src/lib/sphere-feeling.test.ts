@@ -53,12 +53,13 @@ describe("sphere feeling ratings (#155) and period notes (#545)", () => {
     expect(periodNoteFor(notes, "sp1", "2026-12-14", "2026-12-20")).toBeNull();
   });
 
-  test("warmGlow gives 0 a visible halo distinct from unrated and grows up to 10", () => {
-    const zero = warmGlow(0);
-    const ten = warmGlow(10);
-    expect(zero.opacity).toBeGreaterThan(0);
-    expect(ten.r).toBeGreaterThan(zero.r);
-    expect(ten.opacity).toBeGreaterThan(zero.opacity);
+  test("the warm glow grows with the rating; 0 has none, it is a ring", () => {
+    for (const theme of ["frosted", "atlas"] as const) {
+      expect(warmGlow(0, theme)).toBeNull();
+      expect(warmGlow(9, theme)!.r).toBeGreaterThan(warmGlow(3, theme)!.r);
+    }
+    expect(warmGlow(10, "frosted")).toEqual({ r: 38, opacity: 0.98 });
+    expect(warmGlow(10, "atlas")).toEqual({ r: 32, opacity: 0.95 });
   });
 });
 

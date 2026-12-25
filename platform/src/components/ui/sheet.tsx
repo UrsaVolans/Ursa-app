@@ -1,12 +1,15 @@
-// Bottom sheet (.sheet in prototype) — built on Radix Dialog like shadcn/ui Sheet.
-// Close via "Закрыть" (Close), backdrop tap, Escape, or dragging downward.
-// Drag physics match prototype: follows finger down, rubber-bands upward;
-// releasing past threshold dismisses, otherwise springs back smoothly.
+// Bottom sheet, built on Radix Dialog like shadcn/ui Sheet.
+// Parts from top to bottom: drag zone with the handle, header (stays in place), body (scrolls).
+// Closes with the close button, a tap on the backdrop, Escape, a pull down or a flick.
+// The sheet follows the finger down and resists upward; a short pull springs back.
+// With the keyboard open it stands on the keyboard (use-keyboard.ts).
 import { Dialog } from "radix-ui";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
+import { useOffline } from "~/data/use-data";
 import { cn } from "~/lib/utils";
-import { Round } from "./button";
+import { Button, Round } from "./button";
+import { useKeyboard } from "./use-keyboard";
 
 type SheetProps = {
   open: boolean;
@@ -16,7 +19,10 @@ type SheetProps = {
   /** Extra header buttons before Close (e.g. sort in Inbox) */
   actions?: ReactNode;
   children?: ReactNode;
+  /** Stays under the scrolling body */
+  foot?: ReactNode;
   className?: string;
+  bodyClassName?: string;
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>["onEscapeKeyDown"];
   scrim?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
@@ -28,7 +34,9 @@ export function Sheet({
   title,
   actions,
   children,
+  foot,
   className,
+  bodyClassName,
   onEscapeKeyDown,
   scrim,
   onPointerDownOutside,
@@ -41,22 +49,134 @@ export function Sheet({
       onEscapeKeyDown={onEscapeKeyDown}
       scrim={scrim}
       onPointerDownOutside={onPointerDownOutside}
+      split
     >
-      <div className="mb-sp-7 flex items-center gap-sp-5">
-        <Dialog.Title asChild>
-          <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
-            {title}
-          </h3>
-        </Dialog.Title>
-        {actions}
-        <Dialog.Close asChild>
-          <Round aria-label="Close">
-            <Icon name="close" size={18} stroke={2} />
-          </Round>
-        </Dialog.Close>
-      </div>
-      {children}
+      <SheetHead title={title} actions={actions} />
+      <SheetBody className={bodyClassName}>{children}</SheetBody>
+      {foot}
     </SheetFrame>
+  );
+}
+
+/** Title of a sheet that is not a form, with the close button at the right edge. */
+export function SheetHead({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
+  return (
+    <div
+      data-grab
+      data-slot="sheet-head"
+      className="flex h-btn-l flex-none items-center gap-sp-5 px-sp-8"
+    >
+      <Dialog.Title asChild>
+        <h3 data-slot="sheet-title" className="m-0 flex-1 truncate text-sheet">
+          {title}
+        </h3>
+      </Dialog.Title>
+      {actions}
+      <Dialog.Close asChild>
+        <Round size="s" aria-label="Close">
+          <Icon name="close" size={16} stroke={2} />
+        </Round>
+      </Dialog.Close>
+    </div>
+  );
+}
+
+/**
+ * Header of a sheet with a form: Cancel, title in the middle, optional "···", then Save.
+ * Goes above SheetBody in a SheetFrame with `split`; stays in place while the body scrolls.
+ */
+export function FormHead({
+  title,
+  cancel = "Cancel",
+  onCancel,
+  save = "Save",
+  onSave,
+  quiet,
+  disabled: blocked,
+  local,
+  children,
+}: {
+  title: ReactNode;
+  /** The button writes no records (a choice inside a form, a message): it works without a connection */
+  local?: boolean;
+  /** Label of the button that closes the form without saving */
+  cancel?: string;
+  /** Instead of closing the sheet: forget a draft, or go back to another content */
+  onCancel?: () => void;
+  /** Label of the button that saves */
+  save?: string;
+  onSave: () => void;
+  /** Text instead of a filled button: nothing is saved yet */
+  quiet?: boolean;
+  disabled?: boolean;
+  /** The "···" menu */
+  children?: ReactNode;
+}) {
+  const offline = useOffline();
+  const disabled = blocked || (offline && !local);
+  const left = (
+    <button
+      type="button"
+      data-slot="form-cancel"
+      className="h-btn-l text-act text-ink2"
+      onClick={onCancel}
+    >
+      {cancel}
+    </button>
+  );
+  return (
+    <div
+      data-grab
+      data-slot="form-head"
+      className="relative flex h-form-head-h flex-none items-center px-sp-8 pb-sp-4"
+    >
+      {onCancel ? left : <Dialog.Close asChild>{left}</Dialog.Close>}
+      <Dialog.Title asChild>
+        <h3 data-slot="sheet-title" className="m-0 text-form">
+          {title}
+        </h3>
+      </Dialog.Title>
+      <div className="ml-auto flex items-center gap-sp-2">
+        {children}
+        {quiet ? (
+          <button
+            type="button"
+            data-save=""
+            className="h-btn-l text-act font-semibold text-accent disabled:opacity-[0.34]"
+            disabled={disabled}
+            onClick={onSave}
+          >
+            {save}
+          </button>
+        ) : (
+          <Button
+            data-save=""
+            className="min-h-btn-m w-auto px-save-px text-act font-semibold"
+            disabled={disabled}
+            onClick={onSave}
+          >
+            {save}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Scrolling part of a sheet. Text fades under the header once the body is scrolled. */
+export function SheetBody({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-body"
+      onScroll={(e) =>
+        e.currentTarget.toggleAttribute("data-scrolled", e.currentTarget.scrollTop > 0)
+      }
+      className={cn(
+        "min-h-0 flex-1 touch-pan-y overflow-auto overscroll-contain px-sp-8 pt-sp-1 pb-[calc(var(--sheet-foot)+var(--sp-9))]",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -71,6 +191,7 @@ export function SheetFrame({
   onEscapeKeyDown,
   scrim = true,
   onTop = false,
+  split = false,
   onPointerDownOutside,
 }: {
   open: boolean;
@@ -85,11 +206,14 @@ export function SheetFrame({
   scrim?: boolean;
   /** The scrim also covers a sheet that is already open underneath */
   onTop?: boolean;
+  /** Children bring their own fixed header and SheetBody; otherwise everything scrolls together */
+  split?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useSheetDrag(el, () => onOpenChange(false));
   const closingTap = useClosingTap(el, open);
+  useKeyboard(open);
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -119,16 +243,19 @@ export function SheetFrame({
             el?.focus();
           }}
           className={cn(
-            "fixed inset-x-0 bottom-[calc(-1*var(--screen-gap))] z-9 mx-auto max-h-sheet w-[min(var(--app-width),100%)] touch-pan-y overflow-auto overscroll-contain rounded-t-sheet bg-card px-sp-8 pt-sp-7 pb-[calc(env(safe-area-inset-bottom)+var(--sp-9)+var(--screen-gap))] outline-none transition-transform duration-320 ease-soft data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
+            "fixed inset-x-0 bottom-(--sheet-bottom) z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet outline-none transition-[transform,bottom] duration-320 ease-spring data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
             className,
           )}
         >
           <div
             data-grab
+            data-slot="sheet-grab"
             aria-hidden="true"
-            className="mx-auto mt-0 mb-sp-7 h-grab-h w-grab-w cursor-grab rounded-grab bg-chip"
-          />
-          {children}
+            className="grid h-grab-zone flex-none cursor-grab place-items-center"
+          >
+            <i className="h-grab-h w-grab-w rounded-grab bg-grab" />
+          </div>
+          {split ? children : <SheetBody>{children}</SheetBody>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -152,16 +279,18 @@ function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
   return tap;
 }
 
-// Dismiss threshold: 160 px or 28% of sheet height, whichever is smaller (matching prototype).
-const CLOSE_AT = 160;
-const CLOSE_PART = 0.28;
+// Released further down than this, in px, the sheet closes
+const CLOSE_AT = 110;
 const SLOP = 6;
 // A fast downward flick dismisses even when short (#534): px per ms, and a minimal travel
 const FLICK_SPEED = 0.35;
 const FLICK_MIN = 40;
 
-/** Vertical drag dismissal via touch (or mouse via handle/header). */
-function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
+/**
+ * Vertical drag dismissal via touch (or mouse via handle/header). A pull that starts in the body
+ * scrolls it first; a pull that starts on the handle or the header always moves the sheet.
+ */
+export function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
   // Latest onClose callback without re-binding listeners mid-gesture
   const closeRef = useRef(onClose);
   useEffect(() => {
@@ -172,6 +301,8 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
     if (!sh) return;
     const close = () => closeRef.current();
     let y0: number | null = null;
+    // The body when the gesture began inside it
+    let scroller: Element | null = null;
     let dragging = false;
     let lastT = 0;
     // Release velocity: offset and time of the previous move sample
@@ -179,8 +310,9 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
     let prevAt = 0;
     let speed = 0;
 
-    const start = (y: number) => {
+    const start = (y: number, from: Element | null) => {
       y0 = y;
+      scroller = from?.closest('[data-slot="sheet-body"]') ?? null;
       dragging = false;
       lastT = prevT = prevAt = speed = 0;
     };
@@ -190,16 +322,17 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
       if (!dragging) {
         if (Math.abs(dy) < SLOP) return;
         // Scroll inner content before dragging the sheet itself
-        if (dy > 0 && sh.scrollTop > 0) return void (y0 = null);
+        if (dy > 0 && scroller && scroller.scrollTop > 0) return void (y0 = null);
         const scrollsDown =
-          sh.scrollHeight > sh.clientHeight + 2 &&
-          sh.scrollTop + sh.clientHeight < sh.scrollHeight - 1;
+          scroller !== null &&
+          scroller.scrollHeight > scroller.clientHeight + 2 &&
+          scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
         if (dy < 0 && scrollsDown) return void (y0 = null);
         dragging = true;
         sh.style.transition = "none";
       }
       prevT = lastT;
-      lastT = dy > 0 ? dy * 0.85 : dy * 0.3; // Rubber-band resistance upward
+      lastT = dy > 0 ? dy : dy * 0.3; // Rubber-band resistance upward
       const now = performance.now();
       if (prevAt) speed = (lastT - prevT) / Math.max(1, now - prevAt);
       prevAt = now;
@@ -210,7 +343,7 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
       if (dragging) {
         sh.style.transition = "";
         const flick = speed > FLICK_SPEED && lastT > FLICK_MIN;
-        if (flick || lastT > Math.min(CLOSE_AT, sh.offsetHeight * CLOSE_PART)) {
+        if (flick || lastT > CLOSE_AT) {
           // Slides out from the release offset (close animation has no starting keyframe)
           close();
           requestAnimationFrame(() => {
@@ -228,17 +361,20 @@ function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
     // Touches inside a text field place the caret, select or scroll the field: never drag the sheet
     // from there, or the caret jumps while typing (#500).
     const onTouchStart = (e: TouchEvent) => {
-      if ((e.target as Element | null)?.closest("textarea, input, [contenteditable]")) {
+      const from = e.target as Element | null;
+      if (from?.closest("textarea, input, [contenteditable]")) {
         y0 = null;
         return;
       }
-      start(e.touches[0]!.clientY);
+      start(e.touches[0]!.clientY, from);
     };
     const onTouchMove = (e: TouchEvent) => move(e.touches[0]!.clientY, e);
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      if (!(e.target as Element).closest("[data-grab]")) return;
-      start(e.clientY);
+      const from = e.target as Element;
+      // A captured pointer would take the click away from a button in the header
+      if (!from.closest("[data-grab]") || from.closest("button, a")) return;
+      start(e.clientY, from);
       sh.setPointerCapture(e.pointerId);
     };
     const onPointerMove = (e: PointerEvent) => {

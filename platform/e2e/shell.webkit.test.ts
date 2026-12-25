@@ -62,7 +62,7 @@ test("all sections open from bottom bar", async () => {
   await nav.getByRole("link", { name: copy.nav.spheres }).click();
   await page.waitForURL(E2E_URL + "/spheres");
   await shown(copy.spheres.title);
-  // After seed — classic sphere cards and "Add sphere" button (P5.2)
+  // After seed — the list of spheres and one button for a new one
   expect(await page.getByRole("button", { name: copy.spheres.addButton }).count()).toBe(1);
   expect(await page.getByText(copy.seed.spheres.family, { exact: true }).count()).toBeGreaterThan(
     0,
@@ -104,7 +104,7 @@ test("project screen: Projects highlighted in bar, Back returns to list", async 
   await page.goto(E2E_URL + "/projects/demo");
   await page.waitForLoadState("networkidle");
   expect(await current()).toBe(copy.nav.projects);
-  await page.getByRole("link", { name: copy.projects.back }).click();
+  await page.getByRole("button", { name: copy.projects.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/projects");
   await shown(copy.projects.title);
 }, 30_000);
@@ -127,65 +127,46 @@ test("diary stays accessible by URL (#332)", async () => {
   expect(await page.locator('[data-slot="nav"] a[aria-current="page"]').count()).toBe(0);
 }, 30_000);
 
-/** Scroll down: when content is short, temporarily extend the page to verify scroll reset. */
-async function scrollPageDown() {
-  await page.evaluate(() => {
+/** The list of the open section scrolls inside its panel; the page itself does not (#253). */
+const list = () => page.locator('[data-slot="panel-scroll"]');
+
+/** Scroll the list down; a short one is made longer first. */
+async function scrollListDown() {
+  // Rows that arrive after the opening put the list back to its top
+  await page.waitForLoadState("networkidle");
+  await page.locator('[data-slot="panel-scroll"] button').first().waitFor();
+  await list().evaluate((el) => {
     const pad = document.createElement("div");
-    pad.setAttribute("data-e2e-scroll-pad", "");
     pad.style.height = "2000px";
-    document.querySelector('[data-slot="view"]')?.appendChild(pad);
-    window.scrollTo(0, 99999);
+    el.appendChild(pad);
   });
-  await page.waitForFunction(() => window.scrollY > 100);
+  await page.waitForFunction(async () => {
+    const el = document.querySelector('[data-slot="panel-scroll"]');
+    if (!el) return false;
+    el.scrollTop = 99999;
+    await new Promise((r) => setTimeout(r, 150));
+    return el.isConnected && el.scrollTop > 100;
+  });
 }
 
 test("bottom bar opens section at top (#253)", async () => {
   const nav = page.getByRole("navigation", { name: copy.nav.label });
-  const todayList = page.locator('[data-slot="today-scroll"]');
-
-  // Today: page does not scroll; list scrolls inside the panel (summary pull-down).
-  // Scroll list down → another section → Today again — list is at top
-  await nav.getByRole("link", { name: copy.nav.today }).click();
-  await page.waitForURL(E2E_URL + "/");
-  await shown(copy.today.title);
-  await todayList.evaluate((el) => {
-    const pad = document.createElement("div");
-    pad.style.height = "2000px";
-    el.appendChild(pad);
-    el.scrollTop = 99999;
-  });
-  expect(await todayList.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
-  await nav.getByRole("link", { name: copy.nav.projects }).click();
-  await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.projects.title);
-  await nav.getByRole("link", { name: copy.nav.today }).click();
-  await page.waitForURL(E2E_URL + "/");
-  await shown(copy.today.title);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  expect(await todayList.evaluate((el) => el.scrollTop)).toBe(0);
-
-  // Projects: scroll down → leave → return — at top
-  await nav.getByRole("link", { name: copy.nav.projects }).click();
-  await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.projects.title);
-  await scrollPageDown();
-  await nav.getByRole("link", { name: copy.nav.spheres }).click();
-  await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.spheres.title);
-  await nav.getByRole("link", { name: copy.nav.projects }).click();
-  await page.waitForURL(E2E_URL + "/projects");
-  await shown(copy.projects.title);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-
-  // Spheres: scroll down → leave → return — at top
-  await nav.getByRole("link", { name: copy.nav.spheres }).click();
-  await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.spheres.title);
-  await scrollPageDown();
-  await nav.getByRole("link", { name: copy.nav.today }).click();
-  await page.waitForURL(E2E_URL + "/");
-  await nav.getByRole("link", { name: copy.nav.spheres }).click();
-  await page.waitForURL(E2E_URL + "/spheres");
-  await shown(copy.spheres.title);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  const go = async (section: "today" | "projects" | "spheres", path: string) => {
+    await nav.getByRole("link", { name: copy.nav[section] }).click();
+    await page.waitForURL(E2E_URL + path);
+    await shown(copy[section].title);
+  };
+  const sections = [
+    ["today", "/", "projects", "/projects"],
+    ["projects", "/projects", "spheres", "/spheres"],
+    ["spheres", "/spheres", "today", "/"],
+  ] as const;
+  for (const [section, path, other, otherPath] of sections) {
+    await go(section, path);
+    await scrollListDown();
+    await go(other, otherPath);
+    await go(section, path);
+    expect(await list().evaluate((el) => el.scrollTop)).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
 }, 60_000);

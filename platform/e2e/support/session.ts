@@ -3,6 +3,7 @@ import {
   type Browser,
   type BrowserContext,
   type BrowserContextOptions,
+  type Locator,
   type Page,
   webkit,
 } from "playwright";
@@ -138,6 +139,132 @@ export async function openSettings(page: Page): Promise<void> {
     await page.getByRole("button", { name: copy.settings.openButton }).click();
     await sheet.waitFor({ timeout: 1000 }).catch(() => {});
   }
+}
+
+/** A sheet slides in for 0.32 s; taps and measurements wait until it stands in its place (#281). */
+export async function sheetSettled(inner: Locator): Promise<void> {
+  await inner.evaluate((el) =>
+    Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
+  );
+}
+
+/** Opens the sheet of a new note for the day shown on Today and returns its form. */
+export async function newNote(page: Page): Promise<Locator> {
+  await page.getByRole("button", { name: copy.dayLogs.newButton, exact: true }).click();
+  const form = page.locator('[data-slot="daylog-ed"]');
+  await form.waitFor();
+  await sheetSettled(form);
+  return form;
+}
+
+/** Opens the form of a new habit from All habits; after "Save" go back with `showToday`. */
+export async function newHabit(page: Page): Promise<Locator> {
+  // Through the Menu, not by address: a new page load would abort requests that are still running
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.menu })
+    .click();
+  await page.getByRole("link", { name: copy.menu.habits }).click();
+  await page.waitForURL(E2E_URL + "/habits");
+  await page.getByRole("button", { name: copy.habits.newButton, exact: true }).first().click();
+  const form = habitForm(page);
+  await form.waitFor();
+  await sheetSettled(form);
+  return form;
+}
+
+/** Form of a habit: the open one. */
+export const habitForm = (page: Page): Locator => page.locator('[data-slot="habit-form"]');
+
+/** "Save" of the habit form; waits until the sheet is gone. */
+export async function saveHabit(form: Locator): Promise<void> {
+  await form.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await form.waitFor({ state: "detached", timeout: 15_000 });
+}
+
+/** Task sheet: the open one. */
+export const taskForm = (page: Page): Locator => page.locator('[data-slot="task-ed"]');
+
+/** Text of a task saved with "+": it lands in Inbox. */
+export async function quickTask(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: copy.nav.quickAddButton, exact: true }).click();
+  await page.getByLabel(copy.quickAdd.text, { exact: true }).fill(title);
+  await page.getByRole("button", { name: copy.quickAdd.saveTaskPattern }).click();
+  await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
+}
+
+/** Row of the open Inbox. */
+export const inboxRow = (page: Page, title: string): Locator =>
+  page.locator('[data-slot="ib-row"]').filter({ hasText: title });
+
+/** Opens Inbox from the header of Today and waits until it stands in its place. */
+export async function openInbox(page: Page): Promise<Locator> {
+  await page.locator('[data-slot="inbox-btn"]').click();
+  const inbox = page.getByRole("dialog", { name: copy.inbox.title });
+  await inbox.waitFor();
+  await sheetSettled(inbox);
+  return inbox;
+}
+
+/**
+ * A new task the way it is made by hand on Today: "+" puts it into Inbox, "Edit" opens its sheet
+ * over Inbox. Returns the form; `saveTask` closes it, `closeInbox` leaves Inbox.
+ */
+export async function newTask(page: Page, title: string): Promise<Locator> {
+  await quickTask(page, title);
+  await openInbox(page);
+  const row = inboxRow(page, title);
+  await row.locator('[data-slot="ib-title"]').click();
+  await row.getByRole("button", { name: copy.inbox.edit, exact: true }).click();
+  const form = taskForm(page);
+  await form.waitFor();
+  await sheetSettled(form);
+  return form;
+}
+
+/** Chooses a day in the month that "Date" opens in the task sheet. */
+export async function pickDate(page: Page, day: string): Promise<void> {
+  const form = taskForm(page);
+  await form
+    .getByRole("group", { name: copy.taskSheet.dateGroup, exact: true })
+    .getByRole("button", { name: copy.taskSheet.when.date, exact: true })
+    .click();
+  const month = form.locator('[data-slot="month-pick"]');
+  await month.waitFor();
+  const shown = (await month.locator("[data-day]").first().getAttribute("data-day"))!.slice(0, 7);
+  if (shown !== day.slice(0, 7)) {
+    const { next, previous } = copy.taskSheet.month;
+    const name = shown < day.slice(0, 7) ? next : previous;
+    await month.getByRole("button", { name, exact: true }).click();
+  }
+  await month.locator(`[data-day="${day}"]`).click();
+  await month.waitFor({ state: "detached" });
+}
+
+/** "Save" of the task sheet; waits until the sheet is gone. */
+export async function saveTask(page: Page): Promise<void> {
+  const form = taskForm(page);
+  await form.getByRole("button", { name: copy.common.save, exact: true }).click();
+  await form.waitFor({ state: "detached" });
+  await page.waitForLoadState("networkidle");
+}
+
+/** Closes Inbox. */
+export async function closeInbox(page: Page): Promise<void> {
+  await page
+    .getByRole("dialog", { name: copy.inbox.title })
+    .getByRole("button", { name: copy.common.close, exact: true })
+    .click();
+  await page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
+}
+
+/** From another day the "Today" tab of the bottom bar returns to today. */
+export async function showToday(page: Page): Promise<void> {
+  await page
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.today })
+    .click();
+  await page.locator('[data-slot="days"] [data-slot="day"].today.sel').waitFor();
 }
 
 /** Switches the Today grouping with one tap in the row under the panel handle. */

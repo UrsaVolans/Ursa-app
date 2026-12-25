@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp, openSettings } from "./support/session";
+import { type AppSession, E2E_URL, openApp, openSettings, pickTheme } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -15,7 +15,12 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  await session?.close();
+  // The theme is stored in the database: restore Frosted Light for the test files that follow
+  try {
+    await pickTheme(page, copy.settings.themeFrosted);
+  } finally {
+    await session?.close();
+  }
 });
 
 test("Frosted Light is the default theme with blue-hour status-bar chrome", async () => {
@@ -35,11 +40,11 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
 
   const look = await panel.evaluate((el) => {
     const s = getComputedStyle(el);
-    const card = el.querySelector('[data-slot="twrap"] [data-slot="card"]');
+    const row = el.querySelector('[data-slot="twrap"]');
     const title = el.querySelector('[data-slot="twrap"] [data-slot="tt"]');
     const sky = getComputedStyle(document.querySelector('[data-slot="app"]')!, "::before");
     const h1 = document.querySelector('[data-slot="sky"] h1');
-    const scroll = document.querySelector('[data-slot="today-scroll"]');
+    const scroll = document.querySelector('[data-slot="panel-scroll"]');
     const wl = document.querySelector('[data-slot="window-light"]');
     return {
       blur:
@@ -47,7 +52,7 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
       radius: s.borderTopLeftRadius,
       borderLeft: s.borderLeftWidth,
       borderRight: s.borderRightWidth,
-      cardBg: card ? getComputedStyle(card).backgroundColor : null,
+      rowBg: row ? getComputedStyle(row).backgroundColor : null,
       rowSize: title ? getComputedStyle(title).fontSize : null,
       rowWeight: title ? getComputedStyle(title).fontWeight : null,
       h1Size: h1 ? getComputedStyle(h1).fontSize : null,
@@ -62,12 +67,12 @@ test("Frosted Light: lighter mist sky, full-width glass panel without side seams
     };
   });
   expect(look.blur).toContain("blur");
-  expect(look.radius).toBe("28px");
+  expect(look.radius).toBe("26px");
   expect(look.borderLeft).toBe("0px");
   expect(look.borderRight).toBe("0px");
-  expect(look.cardBg).toBe("rgba(0, 0, 0, 0)");
-  expect(look.rowSize).toBe("14px");
-  expect(look.rowWeight).toBe("500");
+  expect(look.rowBg).toBe("rgba(0, 0, 0, 0)");
+  expect(look.rowSize).toBe("16px");
+  expect(look.rowWeight).toBe("400");
   expect(look.h1Size).toBe("38px");
   expect(look.h1Weight).toBe("300");
   expect(look.sky).toContain("linear-gradient");
@@ -83,18 +88,20 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
   await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
+  // The crossfade applies the theme a frame later
+  await page.locator('html[data-skin="atlas"]').waitFor();
   expect(await page.locator("html").getAttribute("data-skin")).toBe("atlas");
   expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#101B2B");
 
-  // Cloud shadow toggle updates data-cloud attribute immediately
-  const cloudSwitch = page.getByRole("switch", { name: /Cloud shadow/ });
+  // "Moving light" updates the data-cloud attribute immediately
+  const cloudSwitch = page.getByRole("switch", { name: copy.settings.movingLight });
   expect(await cloudSwitch.getAttribute("aria-checked")).toBe("true");
   await cloudSwitch.click();
   expect(await page.locator("html").getAttribute("data-cloud")).toBe("off");
   await cloudSwitch.click();
   expect(await page.locator("html").getAttribute("data-cloud")).toBe("on");
 
-  await page.getByRole("button", { name: copy.common.close }).click();
+  await page.getByRole("button", { name: copy.common.done, exact: true }).click();
   await page.waitForTimeout(500);
   await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
@@ -117,21 +124,21 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
       };
     });
   expect(atlasLook.blur).toBe("none");
-  expect(atlasLook.radius).toBe("16px");
+  expect(atlasLook.radius).toBe("17px");
   expect(atlasLook.h1Font.toLowerCase()).toContain("georgia");
   expect(atlasLook.h1Weight).toBe("400");
-  expect(atlasLook.page).toBe("rgb(16, 27, 43)");
+  expect(atlasLook.page).toBe("rgb(18, 29, 46)");
   expect(atlasLook.windowLightDisplay).toBe("none");
 
   // Restore Frosted Light so subsequent tests see the default skin
   await openSettings(page);
   await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
-  await page.getByRole("button", { name: copy.common.close }).click();
-  expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");
+  await page.locator('html[data-skin="frosted"]').waitFor();
+  await page.getByRole("button", { name: copy.common.done, exact: true }).click();
 });
 
-test("Night Glass: Projects, Spheres, All habits, and Diary have sky and full-width glass panel", async () => {
-  for (const path of ["/projects", "/spheres", "/habits", "/diary"]) {
+test("Night Glass: Projects, Spheres, and Diary have sky and full-width glass panel", async () => {
+  for (const path of ["/projects", "/spheres", "/diary"]) {
     await page.goto(E2E_URL + path);
     const panel = page.locator('[data-slot="panel"]');
     await panel.waitFor();
@@ -143,7 +150,7 @@ test("Night Glass: Projects, Spheres, All habits, and Diary have sky and full-wi
   await page.waitForLoadState("networkidle");
 });
 
-test("Night Glass: Sign-in uses calmed sky and frosted glass card", async () => {
+test("Night Glass: Sign-in uses calmed sky and the fill of a sheet for the card", async () => {
   const anon = await session.browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const loginPage = await anon.newPage();
@@ -158,13 +165,14 @@ test("Night Glass: Sign-in uses calmed sky and frosted glass card", async () => 
         "::before",
       );
       return {
-        blur:
-          s.backdropFilter ||
-          (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
+        fill: s.backgroundImage,
+        frame: s.borderLeftWidth,
         sky: sky.backgroundImage,
       };
     });
-    expect(look.blur).toContain("blur");
+    // The material of a bottom sheet: grain over the fill, no frame in Frosted Light (#680)
+    expect(look.fill).toMatch(/grain\.png.*linear-gradient/);
+    expect(look.frame).toBe("0px");
     expect(look.sky).toContain("linear-gradient");
     expect(look.sky).not.toContain("url(");
   } finally {
@@ -187,8 +195,10 @@ test("Night Glass: section enters smoothly without opacity cutting off sky from 
 });
 
 test("Night Glass: desktop (> 440 px) floats the glass panel with rounded corners on all sides", async () => {
+  // The main screens end at the bottom bar instead, as on the phone
+  await page.goto(E2E_URL + "/diary");
   await page.setViewportSize({ width: 900, height: 800 });
-  const panel = page.locator('[data-slot="today-screen"] [data-slot="panel"]');
+  const panel = page.locator('[data-slot="panel"]');
   const style = await panel.evaluate((el) => {
     const s = getComputedStyle(el);
     return {
@@ -197,7 +207,7 @@ test("Night Glass: desktop (> 440 px) floats the glass panel with rounded corner
       borderBottom: s.borderBottomWidth,
     };
   });
-  expect(style.bottomRadius).toBe("28px");
+  expect(style.bottomRadius).toBe("26px");
   expect(style.borderLeft).toBe("1px");
   expect(style.borderBottom).toBe("1px");
   await page.setViewportSize({ width: 390, height: 844 });

@@ -1,0 +1,279 @@
+/* Look of the shared parts in both themes: fills, frames, shadows, movement.
+   Sizes and radii are utilities in src/components/ui/. The rules sit in the components layer,
+   so a class passed to a part still wins. Values: tokens.css; target: docs/design-reference.md. */
+@layer components {
+  /* ── Buttons ──────────────────────────────────────────────────────────── */
+  [data-slot="button"] {
+    position: relative;
+    overflow: clip;
+    border: var(--frame-w) solid transparent;
+    text-decoration: none;
+  }
+  [data-slot="button"][data-variant="primary"] {
+    background: var(--btn-pri) border-box;
+    color: var(--btn-pri-ink);
+    box-shadow: var(--btn-pri-sh);
+  }
+  [data-slot="button"][data-variant="ghost"] {
+    background: var(--btn-sec);
+    border-color: var(--btn-sec-edge);
+    color: var(--btn-sec-ink);
+    box-shadow: var(--btn-sec-sh);
+  }
+  [data-slot="button"][data-variant="danger"] {
+    background: var(--danger-soft);
+    /* Its frame is the same 1 px in both themes, and it stays as wide as the button beside it */
+    border-color: var(--danger-edge);
+    box-shadow: inset 0 0 0 calc(1px - var(--frame-w)) var(--danger-edge);
+    color: var(--danger);
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────────────── */
+  [data-slot="card"] {
+    border: var(--frame-w) solid var(--card-edge);
+    background: var(--card-fill);
+    background-origin: border-box;
+    box-shadow: var(--card-sh);
+  }
+
+  /* ── Field ────────────────────────────────────────────────────────────── */
+  :is([data-slot="input"], [data-slot="textarea"]) {
+    background-clip: var(--field-clip);
+    box-shadow: var(--field-sh);
+  }
+
+  /* Growing text: the mirror below the textarea holds the same words and gives the height */
+  [data-slot="grow"] {
+    display: grid;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  [data-slot="grow"]::after {
+    content: attr(data-value);
+    visibility: hidden;
+  }
+  [data-slot="grow"] > textarea {
+    overflow: hidden;
+    border: 0;
+    outline: none;
+    background: none;
+    resize: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  [data-slot="grow"]::after,
+  [data-slot="grow"] > textarea {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  [data-slot="grow"] > textarea::placeholder {
+    color: var(--ink3);
+    opacity: 1;
+  }
+
+  /* ── Segmented control: the thumb slides under the selected option ────── */
+  [data-slot="seg-thumb"] {
+    position: absolute;
+    top: var(--seg-pad);
+    bottom: var(--seg-pad);
+    left: 0;
+    border-radius: var(--r-thumb);
+    background: var(--seg-on);
+    box-shadow: var(--seg-sh);
+    transition:
+      transform 0.26s var(--spring),
+      width 0.26s var(--spring);
+    pointer-events: none;
+  }
+  [data-slot="segmented"] > button {
+    transition: color 0.18s;
+  }
+  /* Before the thumb is measured the chosen button carries the fill itself */
+  [data-slot="segmented"]:not([data-thumb]) > button[aria-pressed="true"] {
+    background: var(--seg-on);
+    box-shadow: var(--seg-sh);
+  }
+
+  /* ── Chip ─────────────────────────────────────────────────────────────── */
+  [data-slot="chip"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    max-width: 100%;
+    min-height: var(--chip-h);
+    padding: 0 calc(var(--sp-6) - 1px);
+    border: 1px solid var(--seg-edge);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-ui);
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    background: var(--seg-track);
+    color: var(--ink2);
+    transition:
+      scale 0.12s var(--press),
+      color 0.18s,
+      background-color 0.18s;
+  }
+  [data-slot="chip"]:is([aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"]) {
+    border-color: var(--chip-on-edge);
+    background: var(--chip-on-bg);
+    color: var(--chip-on-ink);
+  }
+  [data-slot="chip"]:disabled {
+    opacity: 0.34;
+  }
+  /* Colored dot of a sphere */
+  [data-slot="chip"] > i {
+    flex: none;
+    width: var(--chip-dot);
+    height: var(--chip-dot);
+    border-radius: 50%;
+  }
+  /* The finger gets a little more than the pill */
+  [data-slot="chip"]::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--sp-2)) 0;
+  }
+  [data-slot="chip"]:active:not(:disabled) {
+    scale: 0.94;
+  }
+
+  /* ── Stepper ──────────────────────────────────────────────────────────── */
+  [data-slot="stepper"] {
+    border: 1px solid var(--seg-edge);
+    background: var(--seg-track);
+  }
+  [data-slot="stepper"] > button {
+    background: var(--seg-on);
+    color: var(--ink);
+    transition: scale 0.12s var(--press);
+  }
+  [data-slot="stepper"] > button:active:not(:disabled) {
+    scale: 0.88;
+  }
+
+  /* ── Switch: 46 × 26 track, 20 px knob ────────────────────────────────── */
+  [data-slot="sw"] {
+    position: relative;
+    flex: none;
+    width: var(--sw-w);
+    height: var(--sw-h);
+    border-radius: var(--r-pill);
+    background: var(--sw-off);
+    box-shadow: var(--sw-sh);
+    transition: background-color 0.22s;
+  }
+  [data-slot="sw"]::after {
+    content: "";
+    position: absolute;
+    top: var(--sw-inset);
+    left: var(--sw-inset);
+    width: var(--sw-knob);
+    height: var(--sw-knob);
+    border-radius: 50%;
+    background: var(--sw-knob-off);
+    box-shadow: var(--sw-knob-sh);
+    transition:
+      transform 0.26s var(--spring-knob),
+      background-color 0.22s;
+  }
+  [aria-checked="true"] > [data-slot="sw"],
+  [data-slot="sw"][aria-checked="true"] {
+    background: var(--goal);
+  }
+  [aria-checked="true"] > [data-slot="sw"]::after,
+  [data-slot="sw"][aria-checked="true"]::after {
+    transform: translateX(var(--sw-shift));
+    background: var(--sw-knob-on);
+  }
+
+  /* ── Bottom sheet ─────────────────────────────────────────────────────── */
+  [data-slot="sheet"] {
+    border-top: var(--frame-w) solid var(--sheet-edge);
+    background: var(--grain), var(--frost-sheet-fill);
+    background-origin: border-box;
+    box-shadow: var(--sheet-sh);
+    -webkit-backdrop-filter: var(--sheet-blur);
+    backdrop-filter: var(--sheet-blur);
+  }
+  [data-slot="sheet-title"] {
+    font-family: var(--font-display);
+    font-weight: var(--hero-weight);
+  }
+  /* The title of a form is centred on the sheet, not between the buttons */
+  [data-slot="form-head"] > [data-slot="sheet-title"] {
+    position: absolute;
+    inset: 0 var(--form-title-end) auto 0;
+    line-height: var(--btn-l);
+    text-align: center;
+    pointer-events: none;
+  }
+  [data-slot="form-head"]::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--sp-8) 0;
+    height: 1px;
+    background: var(--frost-divider-grad);
+  }
+  /* The scrolled text itself fades under the header */
+  [data-slot="sheet-body"][data-scrolled] {
+    -webkit-mask-image: var(--edge-mask);
+    mask-image: var(--edge-mask);
+  }
+  /* A small menu darkens the sheet it belongs to; on a page nothing is darkened */
+  [data-slot="sheet"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--menu-veil);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s;
+  }
+  [data-slot="sheet"]:has([aria-haspopup="menu"][data-state="open"])::after {
+    opacity: 1;
+  }
+
+  /* ── Small menu ───────────────────────────────────────────────────────── */
+  [data-slot="menu"] {
+    border: var(--frame-w) solid var(--menu-edge);
+    background: var(--menu-bg);
+    box-shadow: var(--menu-sh);
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  }
+  [data-slot="menu-item"][data-danger]:not(:first-child) {
+    border-top: 1px solid var(--frost-divider);
+  }
+
+  /* ── Toast ────────────────────────────────────────────────────────────── */
+  [data-slot="toast"] {
+    border: 1px solid var(--toast-edge);
+    background: var(--frost-toast-fill);
+    box-shadow: var(--toast-sh);
+    /* Leaves: fades where it stands, then waits below for the next text */
+    transition:
+      opacity 0.2s,
+      transform 0s 0.2s;
+  }
+  [data-slot="toast"][data-on] {
+    transition:
+      opacity 0.2s,
+      transform 0.26s var(--spring);
+  }
+
+  /* ── Notice: a dark card in the list ──────────────────────────────────── */
+  [data-slot="notice"] {
+    border: var(--frame-w) solid var(--card-edge);
+    background: var(--dark-card);
+    background-origin: border-box;
+    box-shadow: var(--card-sh);
+  }
+}

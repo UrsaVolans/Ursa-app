@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
+import { waitPanel } from "./support/pulldown";
 import { type AppSession, E2E_URL, openApp, pickTheme } from "./support/session";
 
 let session: AppSession;
@@ -14,6 +15,7 @@ beforeAll(async () => {
   page = session.page;
   await page.goto(E2E_URL + "/projects");
   await page.getByRole("heading", { name: copy.projects.title }).first().waitFor();
+  await page.waitForLoadState("networkidle");
 }, 60_000);
 
 afterAll(async () => {
@@ -37,7 +39,7 @@ async function shown(selector: string, key: string) {
 }
 
 test("Frosted Light shows the treeline on Projects", async () => {
-  expect(await shown('[data-slot="sky-art"][data-screen="projects"] > i', "art")).toEqual([
+  expect(await shown('[data-slot="sky-art"][data-screen="projects"] > [data-art]', "art")).toEqual([
     "treeline",
   ]);
   // The lake picture hangs on the same waterline as the shore (#558)
@@ -56,7 +58,8 @@ test("Frosted Light shows the treeline on Projects", async () => {
 });
 
 test("the summary shows totals beside the Halo, without tiles (#565)", async () => {
-  await page.getByRole("button", { name: copy.projects.showSummary }).click({ force: true });
+  await page.getByRole("button", { name: copy.projects.showSummary }).click();
+  await waitPanel(page, true);
   const gauge = page.locator('[data-slot="goals-gauge"]');
   await gauge.waitFor();
   expect(await gauge.getAttribute("aria-label")).toMatch(/on goals$|^No time/);
@@ -66,14 +69,19 @@ test("the summary shows totals beside the Halo, without tiles (#565)", async () 
 });
 
 test("Celestial Atlas shows the swift and the Sextant instead", async () => {
-  await page.getByRole("button", { name: copy.projects.hideSummary }).click({ force: true });
+  await page.getByRole("button", { name: copy.projects.hideSummary }).click();
   await pickTheme(page, copy.settings.themeAtlas);
   await page.goto(E2E_URL + "/projects");
   await page.getByRole("heading", { name: copy.projects.title }).first().waitFor();
-  expect(await shown('[data-slot="sky-art"][data-screen="projects"] > i', "art")).toEqual([
-    "swift",
+  await page.waitForLoadState("networkidle");
+  expect(await shown('[data-slot="sky-art"][data-screen="projects"] > [data-art]', "art")).toEqual([
+    "chart",
   ]);
-  await page.getByRole("button", { name: copy.projects.showSummary }).click({ force: true });
+  expect(
+    await page.locator('[data-slot="sky-art"][data-screen="projects"] [data-art="swift"]').count(),
+  ).toBe(1);
+  await page.getByRole("button", { name: copy.projects.showSummary }).click();
+  await waitPanel(page, true);
   await page.locator('[data-slot="goals-gauge"]').waitFor();
   expect(await shown('[data-slot="goals-gauge"] > svg', "gauge")).toEqual(["sextant"]);
   // Deadline and attention are ruled ledger rows with small-caps labels (#551)

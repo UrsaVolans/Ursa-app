@@ -46,50 +46,29 @@ test("Idea or bug tile in Menu opens sheet; inputs and toggle match prototype", 
   expect(await title.getAttribute("maxlength")).toBe("120");
   expect(await text.getAttribute("maxlength")).toBe("4000");
   expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
-  const layout = await page.evaluate(() => {
-    const sheet = document.querySelector('[data-slot="sheet"][data-state="open"]')!;
-    const box = (el: Element | null) => {
-      const rect = el!.getBoundingClientRect();
-      return { top: rect.top, height: rect.height };
-    };
-    const titleInput = sheet.querySelector<HTMLInputElement>('[data-slot="input"]')!;
-    const textArea = sheet.querySelector<HTMLTextAreaElement>('[data-slot="textarea"]')!;
-    return {
-      sheet: box(sheet),
-      segment: box(sheet.querySelector('[data-slot="segmented"]')),
-      titleLabel: box(sheet.querySelector(`label[for="${CSS.escape(titleInput.id)}"]`)),
-      title: box(titleInput),
-      textLabel: box(sheet.querySelector(`label[for="${CSS.escape(textArea.id)}"]`)),
-      text: box(textArea),
-      send: box(sheet.querySelector('[type="submit"]')),
-    };
-  });
-  // Refined Night Glass typography scale (18 px h2, 12 px small, 1 px field border)
-  expect(layout.sheet.top).toBeGreaterThan(350);
-  expect(layout.sheet.top).toBeLessThan(390);
-  expect(layout.sheet.height).toBeGreaterThan(455);
-  expect(layout.sheet.height).toBeLessThan(490);
-  expect(layout.segment.top).toBeLessThan(layout.titleLabel.top);
-  expect(layout.titleLabel.top).toBeLessThan(layout.title.top);
-  expect(layout.title.top).toBeLessThan(layout.textLabel.top);
-  expect(layout.textLabel.top).toBeLessThan(layout.text.top);
-  expect(layout.text.top).toBeLessThan(layout.send.top);
+  // The header holds "Cancel" and "Send"; with an empty title nothing can be sent
+  const send = page.getByRole("button", { name: copy.feedback.send, exact: true });
+  const cancel = page.getByRole("button", { name: copy.common.cancel, exact: true });
+  expect(await send.isDisabled()).toBe(true);
 
   await title.fill(TEST_TITLE);
   await text.fill(TEST_DETAILS);
-  await page.getByRole("button", { name: copy.common.close }).click();
+  await cancel.click();
 
-  // Sheet closed, yet text is preserved — matching the prototype
+  // Sheet closed, yet text is preserved
   await launch.click();
   await page.getByRole("heading", { level: 3, name: copy.feedback.title }).waitFor();
   expect(await title.inputValue()).toBe(TEST_TITLE);
   expect(await text.inputValue()).toBe(TEST_DETAILS);
 
-  // Empty title is not submitted; focus returns to the input
-  await title.fill("");
-  await page.getByRole("button", { name: copy.feedback.send }).click();
-  expect(await title.evaluate((el) => el === document.activeElement)).toBe(true);
+  // A failed send keeps the sheet with its text and says so without a code
+  await page.route("**/_serverFn/**", (route) => route.abort());
+  await send.click();
+  await page.getByText(copy.states.notSent).waitFor();
+  expect(await title.inputValue()).toBe(TEST_TITLE);
+  expect(await page.getByText(copy.states.errorCodePattern).count()).toBe(0);
+  await page.unroute("**/_serverFn/**");
 
-  await page.getByRole("button", { name: copy.common.close }).click();
+  await cancel.click();
   expect(errors).toEqual([]);
 }, 45_000);

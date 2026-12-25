@@ -52,9 +52,9 @@
    - **Day state:** **Photo of the day**, timestamped **Day notes**, and a lightweight **Mood & energy** check-in (calm word + `1–10` energy) are live inside Today (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.
    - **Inbox:** quick triage sheet for tasks without a project that have no date or no sphere. Undated tasks of a project wait in the project.
-   - **Timer** on tasks with a floating pill (progress ring, elapsed time, pause/resume, quick-complete).
+   - **Timer** on tasks with a floating panel (elapsed time, pause/resume, stop, quick-complete).
 2. **Projects** — goal execution across years:
-   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a chronological **Notes + Photo** feed.
+   - Projects organized by year, spanning one or more spheres, with covers, vision, deadlines, **Next step**, tasks, habits, **Milestones** (independent of tasks), links (`obsidian://` and web), and a **History** by day of notes with photos, reached stages and finished work, with one note pinned to the project.
    - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
 3. **Spheres** — life balance and long-term perspective:
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
@@ -77,7 +77,7 @@
 
 ### 3.2 Cross-cutting workflows
 
-- **A typical day:** open Today → gauge energy and adjust flexible tasks → use "Now and Later" or Parts of day and run the timer → mark habits along the way → jot day notes or attach a photo of the day → switch to Timeline in the evening to see the flow of the day → unfinished tasks auto-carry to tomorrow at 04:00 (and move to "Someday" after 7 carry-overs).
+- **A typical day:** open Today → gauge energy and adjust flexible tasks → use "Now and Later" or Parts of day and run the timer → mark habits along the way → jot day notes or attach a photo of the day → switch to Timeline in the evening to see the flow of the day → unfinished tasks auto-carry to tomorrow at 04:00 (and the date clears after 7 carry-overs).
 - **Weekly Review (planned):** a calm 3-step guided flow connecting all three horizons — triage Inbox/carried-over tasks → check active projects missing a Next step → glance at the week load and sphere balance/feelings.
 - **Global Search (planned):** fast search across tasks, projects, project notes, day notes, habits, and Menu modules.
 
@@ -85,7 +85,7 @@
 
 Live progress and priorities are tracked in [GitHub Issues](../../../issues) and [Milestones](../../../milestone/2), not duplicated here.
 
-- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox/Someday), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
+- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
   - **Today & Planning:** Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, project lifetime mode and retrospective, expanded sphere/habit color palette.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
@@ -96,7 +96,7 @@ Live progress and priorities are tracked in [GitHub Issues](../../../issues) and
 - One relational database where modular tables connect cleanly to core records (tasks, habits, projects, spheres, calendar dates).
 - The number of spheres is flexible; starting set is the classic 8 spheres of the wheel of life, freely editable.
 - A project or task may belong to multiple spheres.
-- Data safety: personal entries and state records stay private; JSON **"Download everything"** and **"Upload from file"** merge safely without overwriting existing data; automated encrypted off-server backups are live (details in [tech-spec.md](tech-spec.md#5-portability-and-backups)).
+- Data safety: personal entries and state records stay private; JSON **"Download backup"** and **"Upload from file"** merge safely without overwriting existing data; automated encrypted off-server backups are live (details in [tech-spec.md](tech-spec.md#5-portability-and-backups)).
 
 ## 6. Connections with the outside world
 

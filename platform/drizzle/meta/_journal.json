@@ -99,6 +99,27 @@
       "when": 1798056785259,
       "tag": "0013_breezy_tomorrow_man",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798144485644,
+      "tag": "0014_habit_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798144485794,
+      "tag": "0015_convert_habits",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798146832789,
+      "tag": "0016_project_picks",
+      "breakpoints": true
     }
   ]
 }

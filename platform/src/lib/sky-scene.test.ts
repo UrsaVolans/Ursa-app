@@ -18,6 +18,13 @@ test("a breeze starts and ends at rest, reaches far plants later", () => {
   expect(nextGust(100, 1)).toBe(138);
 });
 
+test("one stem of Today stands in front of the glass, three behind it", () => {
+  const tints = SCENES.today.plants.map((p) => p.tint);
+  expect(tints).toEqual(["mid", "far", "near", "front"]);
+  const [, , near, front] = SCENES.today.plants;
+  expect(front!.y).toBeGreaterThan(near!.y);
+});
+
 test("the nearest stem follows the panel, stays within its limit and settles", () => {
   let s = stemStep({ bend: 0, push: 0 }, 5000, 0.03);
   expect(s.bend).toBeGreaterThan(0);
