@@ -242,7 +242,7 @@ A still texture of equal numbers of black and white specks. It never moves with 
 | 1 | Sky, secondary screens | 0 `#2b4366`, 118 `#486990`, 219 `#7898b7`, 464 `#446385`, 844 `#2a4262`; no dawn, no landscape |
 | 2 | Landscape | the same lake on all three screens: shore at y 329 on Today, 128 on Projects, 113 on Spheres; treeline on the waterline, umbel stems at the right edge, aurora, faint stars. Today has four stems: two far ones (blur 1.65), a near one (.86) and the nearest one (.48). On Projects, Spheres and Menu there are two, faint: 32 %, blur 1. Aurora, stems and lights move slowly on Today and, by decision (owner, 22 Dec), on Projects and Spheres |
 | 3 | Light, Cloud Shadow | see [Light](#light) |
-| 4 | Blur | the picture behind the panel blurred by 11 px once; on Today three stems are drawn again on the blurred lake: the two far ones, and the near one at 78 %. Secondary screens have no blur layer. Behind a bottom sheet 28 px, behind the tiles of Menu 16 px (proposed) |
+| 4 | Blur | the picture behind the panel blurred by 11 px once; on Today three stems are drawn again on the blurred lake: the two far ones, and the near one at 78 %. Secondary screens have no blur layer. Behind a bottom sheet 28 px, behind the tiles of Menu 16 px (owner, 25 Dec) |
 | 5 | Glass body, Today | haze `rgba(244,251,255,.15)` from the top left, `rgba(232,246,255,.03)` at 40 %, over smoky blue: `rgba(46,68,98,.44)`, `rgba(44,66,96,.56)` at 28 %, `rgba(42,62,92,.68)` at 72 %, `rgba(42,62,92,.78)` |
 | 5 | Glass body, secondary screens | haze `rgba(244,251,255,.14)`, `rgba(232,246,255,.03)` at 40 %, over `rgba(48,70,100,.48)`, `rgba(42,62,92,.72)` at 70 %, `rgba(40,58,86,.82)` |
 | 5 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)` on top of the two others; haze from the top `rgba(244,251,255,.20)`, `.04` at 44 %; warm glow `rgba(255,222,192,.22)` at x 78 %, y 10 %, radius 210 (Spheres 220), gone at 74 % |
@@ -284,7 +284,7 @@ Fills are in [Colors](#colors). A top line is the first 1 px of the part itself,
 | Secondary button | top line `rgba(246,252,255,.18)` | same, with a frame |
 | Card | top line `rgba(246,252,255,.26)`, Projects .28 | pressed in: inner `0 2 5 rgba(5,12,22,.45)`; on Projects also a light upper frame `#f0d49e62` |
 | Field | top line `rgba(246,252,255,.16)` | same, with a frame |
-| Large field that takes the caret by itself: Quick add, note editor | frame 1 px `rgba(246,252,255,.30)` (proposed) instead of the line of the accent color (owner, 25 Dec) | frame `rgba(230,203,153,.50)` (proposed) |
+| Large field that takes the caret by itself: Quick add, note editor | frame 1 px `rgba(246,252,255,.30)` instead of the line of the accent color (owner, 25 Dec) | frame `rgba(230,203,153,.50)` (owner, 25 Dec) |
 | Segmented thumb | top line `rgba(255,255,255,.24)`, shadow `0 2 6 rgba(6,16,30,.22)` | same |
 | Chosen chip | ring 1 px of the progress color | same |
 | Switch | track pressed in `0 1 3 rgba(6,14,26,.34)`; knob `0 2 5 rgba(6,14,26,.35)` | same |
