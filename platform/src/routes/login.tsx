@@ -1,4 +1,12 @@
+// Sign-in screen (#661): Bear constellation over the lake (Frosted) or engraved Bear (Atlas),
+// one password field, plain HTML POST so password managers and non-JS clients work cleanly.
 import { createFileRoute } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { useEffect, useRef } from "react";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/field";
+import { useKeyboard } from "~/components/ui/use-keyboard";
+import { safeNext } from "~/lib/auth-redirect";
 import {
   configuredPassword,
   createSession,
@@ -8,13 +16,10 @@ import {
 } from "~/server/auth";
 import { clientIp, loginGuard } from "~/server/login-guard";
 
-// Sign-in page matching prototype 1:1.
-// Plain HTML form without JavaScript: browser submits password directly via POST.
-
 const MESSAGES = {
   wrong: "Incorrect password.",
   many: "Too many attempts. Wait 15 minutes.",
-  fail: "Something went wrong.",
+  fail: "Something went wrong. Try again.",
   off: "Sign-in is not configured: no password on the server.",
 } as const;
 type MessageCode = keyof typeof MESSAGES;
@@ -22,10 +27,6 @@ type MessageCode = keyof typeof MESSAGES;
 const MAX_BODY = 10_000;
 const FAIL_PAUSE_MS = 800;
 
-// Post-login redirect target: allowed only for agent OAuth flow (#177), never arbitrary URLs.
-const NEXT = /^\/oauth\/login\?[\x21-\x7e]*$/;
-const safeNext = (value: unknown): string | undefined =>
-  typeof value === "string" && NEXT.test(value) ? value : undefined;
 const nextParam = (next: string | undefined) => (next ? `next=${encodeURIComponent(next)}` : "");
 
 function back(code: MessageCode, next: string | undefined): Response {
@@ -46,13 +47,19 @@ async function readPassword(request: Request): Promise<string | null> {
   }
 }
 
+// Runs directly during SSR without calling a protected serverFn endpoint.
+const isSignInConfigured = createIsomorphicFn()
+  .server(async () => Boolean((await import("~/server/auth")).configuredPassword()))
+  .client(() => true);
+
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { e?: MessageCode; next?: string } => ({
     e: typeof search.e === "string" && search.e in MESSAGES ? (search.e as MessageCode) : undefined,
     next: safeNext(search.next),
   }),
+  loader: async () => ({ configured: await isSignInConfigured() }),
   head: () => ({
-    meta: [{ title: "Ursa App" }],
+    meta: [{ title: "Ursa" }],
   }),
   server: {
     handlers: {
@@ -96,36 +103,58 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { e, next } = Route.useSearch();
+  const { configured } = Route.useLoaderData();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const disabled = !configured || e === "off";
+  const code: MessageCode | undefined = !configured ? "off" : e;
+
+  useKeyboard(true);
+
+  // Open keyboard automatically only on desktop pointers; on phones wait for a tap.
+  useEffect(() => {
+    if (disabled) return;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      inputRef.current?.focus();
+    }
+  }, [disabled]);
+
   return (
-    <main
-      data-slot="auth-screen"
-      className="grid min-h-screen place-items-center p-sp-9 font-login text-input text-ink"
-    >
-      <form
-        method="post"
-        action={next ? `/login?${nextParam(next)}` : "/login"}
-        data-slot="auth-card"
-        className="w-full max-w-login-width rounded-card px-sp-9 py-login-pad text-center"
-      >
-        <img src="/icon-192.png?v=5" alt="" className="size-login-icon rounded-md" />
-        <h1 className="mt-sp-6 mb-sp-8 text-login-title font-bold tracking-[-0.015em]">Ursa App</h1>
-        {e ? <p className="mt-0 mb-sp-6 text-body text-login-error">{MESSAGES[e]}</p> : null}
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          autoComplete="current-password"
-          autoFocus
-          required
-          className="w-full rounded-sm border border-login-line bg-login-field px-sp-7 py-login-field-pad text-ink outline-none [font:inherit] placeholder:text-ink3 focus:border-accent focus:bg-field-focus"
-        />
-        <button
-          type="submit"
-          className="mt-sp-6 w-full rounded-sm bg-sel-strong p-login-field-pad font-semibold text-sel-ink"
+    <main data-slot="auth-screen">
+      <div data-slot="auth-bg" aria-hidden="true">
+        <i data-slot="auth-shore" />
+      </div>
+      <div data-slot="auth-col">
+        <div data-slot="auth-mark" aria-hidden="true">
+          <i data-slot="auth-mark-bear" />
+          <i data-slot="auth-mark-stars" />
+        </div>
+        <h1 data-slot="auth-title">Ursa</h1>
+        <form
+          method="post"
+          action={next ? `/login?${nextParam(next)}` : "/login"}
+          data-slot="auth-card"
         >
-          Sign in
-        </button>
-      </form>
+          <Input
+            ref={inputRef}
+            type="password"
+            name="password"
+            placeholder="Password"
+            aria-label="Password"
+            autoComplete="current-password"
+            aria-invalid={code ? true : undefined}
+            disabled={disabled}
+            required
+          />
+          {code ? (
+            <p data-slot="auth-error" role="alert">
+              {MESSAGES[code]}
+            </p>
+          ) : null}
+          <Button type="submit" disabled={disabled}>
+            Sign in
+          </Button>
+        </form>
+      </div>
     </main>
   );
 }

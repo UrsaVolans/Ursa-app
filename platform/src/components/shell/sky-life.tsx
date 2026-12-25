@@ -4,6 +4,7 @@
 // above the glass). Slow frames, no work while hidden or covered, one still frame with reduced motion.
 // The maths is in lib/sky-scene.ts, the colors in tokens.css (--life-*).
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { MOVING_LIGHT_EVENT } from "~/lib/skin";
 import {
   GUST_S,
   type Plant,
@@ -66,18 +67,20 @@ function useSlowFrames(
     const draw = el && setup(el);
     if (!draw) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const isStill = () => reduce.matches || document.documentElement.dataset.cloud === "off";
     let timer = 0;
     let raf = 0;
     let last = 0;
     const frame = (ms: number) => {
       const dt = last ? Math.min(0.08, (ms - last) / 1000) : 0;
       let wait = IDLE_MS;
+      const still = isStill();
       // Not displayed in Atlas and with reduced transparency
       if (el.getClientRects().length && !(last && covered())) {
         last = ms;
-        wait = draw(reduce.matches ? 0 : ms / 1000, dt, reduce.matches);
+        wait = draw(still ? 0 : ms / 1000, dt, still);
         el.dataset.ready = "";
-        if (reduce.matches) return;
+        if (still) return;
       }
       timer = window.setTimeout(() => (raf = requestAnimationFrame(frame)), wait);
     };
@@ -89,11 +92,13 @@ function useSlowFrames(
     start();
     document.addEventListener("visibilitychange", start);
     reduce.addEventListener("change", start);
+    window.addEventListener(MOVING_LIGHT_EVENT, start);
     return () => {
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", start);
       reduce.removeEventListener("change", start);
+      window.removeEventListener(MOVING_LIGHT_EVENT, start);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the scene never changes within a screen
   }, []);

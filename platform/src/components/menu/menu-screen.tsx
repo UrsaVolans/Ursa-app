@@ -97,8 +97,14 @@ function TileIcon({ icon }: { icon: MenuIcon }) {
   return <PickIcon name={icon.name} size={28} stroke={1.8} />;
 }
 
-export function MenuScreen() {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+export function MenuScreen({
+  initialSettingsOpen = false,
+  onSettingsClosed,
+}: {
+  initialSettingsOpen?: boolean;
+  onSettingsClosed?: () => void;
+} = {}) {
+  const [settingsOpen, setSettingsOpen] = useState(initialSettingsOpen);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
@@ -215,7 +221,13 @@ export function MenuScreen() {
         ))}
       </div>
 
-      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <SettingsSheet
+        open={settingsOpen}
+        onOpenChange={(open) => {
+          setSettingsOpen(open);
+          if (!open) onSettingsClosed?.();
+        }}
+      />
       <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />

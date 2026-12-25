@@ -13,7 +13,7 @@ export const Route = createFileRoute("/logout")({
         return new Response(null, {
           status: 303,
           headers: {
-            Location: "/",
+            Location: "/login",
             "Set-Cookie": clearedCookie(isHttps(request)),
             "Cache-Control": "no-store",
           },

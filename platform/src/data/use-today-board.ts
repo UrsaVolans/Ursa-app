@@ -10,8 +10,9 @@ import {
 } from "~/data/today-data";
 import {
   collectionQuery,
-  errorCode,
+  OFFLINE_TEXT,
   RELOAD_MS,
+  toastNotSaved,
   useCloud,
   useCollection,
   useRecords,
@@ -253,9 +254,10 @@ export function useTodayActions(day: Day) {
       qc.setQueryData(timeKey, next);
       return { prev };
     },
-    onError: (e, _input, ctx) => {
+    onError: (e, input, ctx) => {
+      console.error("setTaskSpent:", e);
       if (ctx?.prev) qc.setQueryData(timeKey, ctx.prev);
-      toast(`Could not save: time (code: ${errorCode(e)})`);
+      toastNotSaved("time", () => spentM.mutate(input));
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: timeKey });
@@ -296,7 +298,7 @@ export function useTodayActions(day: Day) {
 
   const adjustSpent = (taskId: string, current: number, delta: number) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return;
     }
     const next = Math.max(0, Math.min(24 * 60, current + delta));
@@ -314,7 +316,7 @@ export function useTodayActions(day: Day) {
     boardItems: BoardItem[];
   }) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return;
     }
     const ok = ORDER_KEY[input.mode];
@@ -348,7 +350,8 @@ export function useTodayActions(day: Day) {
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
         },
         (e: unknown) => {
-          toast(`Could not save: spheres (code: ${errorCode(e)})`);
+          console.error("setTaskSphereLinks:", e);
+          toastNotSaved(moved.title, () => applyDrop(input));
           void qc.invalidateQueries({ queryKey: taskSpheresQuery.queryKey });
           void qc.invalidateQueries({ queryKey: tasksKey });
         },
@@ -372,26 +375,34 @@ export function useTodayActions(day: Day) {
     }
   };
 
-  const setMark = (habitId: string, markDay: Day, patch: { value: number; slip: boolean }) => {
+  const setMark = (
+    habitId: string,
+    markDay: Day,
+    patch: { value: number; slip: boolean },
+    label?: string,
+  ) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return false;
     }
     const id = habitMarkId(habitId, markDay);
-    habitMarks.save({
-      id,
-      habitId,
-      day: markDay,
-      value: patch.value,
-      slip: patch.slip,
-    });
+    habitMarks.save(
+      {
+        id,
+        habitId,
+        day: markDay,
+        value: patch.value,
+        slip: patch.slip,
+      },
+      label ? { label } : undefined,
+    );
     return true;
   };
 
   /** One tap on a yes/no habit. */
   const tapHabit = (habit: BoardHabit, marks: ReadonlyMap<string, HabitMarkRecord>) => {
     const mark = marks.get(habitMarkId(habit.id, day));
-    setMark(habit.id, day, { value: mark?.value ? 0 : habit.goal || 1, slip: false });
+    setMark(habit.id, day, { value: mark?.value ? 0 : habit.goal || 1, slip: false }, habit.title);
   };
 
   /** "−" and "+" of a counted habit: always one unit, another amount is entered by hand. */
@@ -401,18 +412,18 @@ export function useTodayActions(day: Day) {
     marks: ReadonlyMap<string, HabitMarkRecord>,
   ) => {
     const value = marks.get(habitMarkId(habit.id, day))?.value ?? 0;
-    setMark(habit.id, day, markPatch(habit, addStep(value, delta)));
+    setMark(habit.id, day, markPatch(habit, addStep(value, delta)), habit.title);
   };
 
   /** Puts a task or a habit into "Now" of the day or takes it out. */
   const setNow = (item: BoardItem, on: boolean) => {
     if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — not saving`);
+      toast(OFFLINE_TEXT);
       return;
     }
     const patch = { id: item.id, nowDay: on ? (isBoardHabit(item) ? day : item.date) : null };
-    if (isBoardHabit(item)) habits.save(patch);
-    else tasks.save(patch);
+    if (isBoardHabit(item)) habits.save(patch, { label: item.title });
+    else tasks.save(patch, { label: item.title });
   };
 
   return { toggleDone, adjustSpent, applyDrop, setMark, setNow, tapHabit, stepHabit, cloud };

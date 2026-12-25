@@ -563,7 +563,9 @@ export const copy = {
     connect: "Connect",
     connectHeading: (client: string) => `${client} wants to connect to Ursa`,
     readOnlyPattern: /Read only/,
-    readWritePattern: /Read and write/,
+    readWritePattern: /Read & write/,
+    expiredHeading: "This request has expired",
+    openUrsa: "Open Ursa",
   },
   /** Samples of /design */
   design: {

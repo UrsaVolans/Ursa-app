@@ -1322,6 +1322,78 @@
   --fr-quiet-icon-r: 50%;
   --fs-fr-quiet: 22px;
   --fr-quiet-lh: 28px;
+  /* Auth screens (Sign in, Agent access) */
+  --auth-sky-top: linear-gradient(#22395c, #2e4669);
+  --auth-sky-top-h: 218px;
+  --auth-lake-bg: #2a4362;
+  --auth-horizon: 338px;
+  --auth-mark-y: 58px;
+  --auth-mark-w: 216px;
+  --auth-mark-h: 129px;
+  --auth-mark-bg: #f2f9ff;
+  --auth-title-y: 7px;
+  --auth-title-fs: 38px;
+  --auth-title-lh: 42px;
+  --auth-title-ls: -0.6px;
+  --auth-card-gap: 136px;
+  --auth-card-sh: 0 18px 44px rgba(4, 12, 24, 0.34), inset 0 1px rgba(246, 252, 255, 0.18);
+  --auth-sheet-sh: 0 -14px 44px rgba(4, 12, 24, 0.34);
+  --consent-top: 182px;
+  --consent-mark-y: 30px;
+  --consent-title-fs: 25px;
+  --consent-title-lh: 31px;
+  --consent-choice-h: 88px;
+  --consent-ring: 21px;
+  --consent-ring-dot: 5px;
+  --consent-ring-dot-out: 5.6px;
+  /* Agents & Data screens */
+  --set-gh-fs: 17px;
+  --set-gh-lh: 22px;
+  --set-gh-w: 500;
+  --set-gh-color: var(--ink);
+  --set-card-pad: 15px;
+  --set-url-h: 50px;
+  --set-copy-h: 32px;
+  --set-copy-px: 13px;
+  --set-agent-h: 66px;
+  --set-agent-fs: 15px;
+  --set-agent-lh: 19px;
+  --set-agent-w: 500;
+  --set-agent-sub-fs: 12.5px;
+  --set-agent-sub-lh: 16px;
+  --set-pill-py: 2.5px;
+  --set-pill-lh: 14px;
+  --set-ok-bg: rgba(156, 238, 226, 0.05);
+  --set-ok-edge: rgba(156, 238, 226, 0.34);
+  --set-perm-py: 10px;
+  --set-perm-px: 13px;
+  --set-perm-fs: 15px;
+  --set-perm-lh: 20px;
+  --set-sync-fs: 12.5px;
+  --set-sync-lh: 18px;
+  --set-tot-fs: 26px;
+  --set-tot-lh: 30px;
+  --set-tot-w: 300;
+  --set-diff-h: 64px;
+  --set-diff-fs: 24px;
+  --set-diff-lh: 28px;
+  --set-diff-w: 300;
+  --set-diff-sub-lh: 15px;
+  /* Common loading / error states */
+  --skel-bg: rgba(238, 248, 255, 0.16);
+  --skel-row-h: 58px;
+  --skel-gap: 13px;
+  --skel-ring: 19px;
+  --skel-line-1: 13px;
+  --skel-line-2: 9px;
+  --skel-r: 7px;
+  --skel-head-w: 74px;
+  --skel-head-w2: 46px;
+  --skel-head-r: 5px;
+  --skel-head-gap: 22px;
+  --err-strip-py: 10px;
+  --err-strip-px: 13px;
+  --err-empty-pt: 84px;
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -1798,6 +1870,20 @@
   --sf-icon-r: 13px 13px 13px 3px;
   --fr-chip-r: 10px;
   --fr-quiet-icon-r: 18px 18px 18px 3px;
+  /* Auth screens (Atlas) */
+  --auth-mark-bg: linear-gradient(120deg, #c0935a, #f7ddb0 50%, #b88950);
+  /* Agents & Data screens (Atlas) */
+  --set-gh-fs: 18px;
+  --set-gh-w: 400;
+  --set-gh-color: var(--accent);
+  --set-agent-w: 400;
+  --set-ok-bg: rgba(242, 205, 140, 0.1);
+  --set-ok-edge: rgba(242, 205, 140, 0.33);
+  --set-tot-fs: 28px;
+  --set-tot-w: 400;
+  --set-diff-fs: 25px;
+  --set-diff-w: 400;
+  --skel-bg: #2f475d;
 }
 
 /* Desktop (> 440 px): float the main panel cleanly over the full-viewport sky with rounded

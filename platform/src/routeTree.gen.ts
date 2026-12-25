@@ -16,6 +16,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAgentsRouteImport } from './routes/_app/agents'
+import { Route as AppDataRouteImport } from './routes/_app/data'
 import { Route as AppDiaryRouteImport } from './routes/_app/diary'
 import { Route as AppMenuRouteImport } from './routes/_app/menu'
 import { Route as AppNotesRouteImport } from './routes/_app/notes'
@@ -59,6 +61,16 @@ const McpRoute = McpRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsRoute = AppAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDataRoute = AppDataRouteImport.update({
+  id: '/data',
+  path: '/data',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDiaryRoute = AppDiaryRouteImport.update({
@@ -119,6 +131,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
+  '/agents': typeof AppAgentsRoute
+  '/data': typeof AppDataRoute
   '/diary': typeof AppDiaryRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
@@ -136,6 +150,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
+  '/agents': typeof AppAgentsRoute
+  '/data': typeof AppDataRoute
   '/diary': typeof AppDiaryRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
@@ -156,6 +172,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/logout': typeof LogoutRoute
   '/mcp': typeof McpRoute
+  '/_app/agents': typeof AppAgentsRoute
+  '/_app/data': typeof AppDataRoute
   '/_app/diary': typeof AppDiaryRoute
   '/_app/menu': typeof AppMenuRoute
   '/_app/notes': typeof AppNotesRoute
@@ -177,6 +195,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/logout'
     | '/mcp'
+    | '/agents'
+    | '/data'
     | '/diary'
     | '/menu'
     | '/notes'
@@ -194,6 +214,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/logout'
     | '/mcp'
+    | '/agents'
+    | '/data'
     | '/diary'
     | '/menu'
     | '/notes'
@@ -213,6 +235,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/logout'
     | '/mcp'
+    | '/_app/agents'
+    | '/_app/data'
     | '/_app/diary'
     | '/_app/menu'
     | '/_app/notes'
@@ -285,6 +309,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents': {
+      id: '/_app/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AppAgentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/data': {
+      id: '/_app/data'
+      path: '/data'
+      fullPath: '/data'
+      preLoaderRoute: typeof AppDataRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/diary': {
@@ -361,6 +399,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAgentsRoute: typeof AppAgentsRoute
+  AppDataRoute: typeof AppDataRoute
   AppDiaryRoute: typeof AppDiaryRoute
   AppMenuRoute: typeof AppMenuRoute
   AppNotesRoute: typeof AppNotesRoute
@@ -374,6 +414,8 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAgentsRoute: AppAgentsRoute,
+  AppDataRoute: AppDataRoute,
   AppDiaryRoute: AppDiaryRoute,
   AppMenuRoute: AppMenuRoute,
   AppNotesRoute: AppNotesRoute,

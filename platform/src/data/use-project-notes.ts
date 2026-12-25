@@ -8,7 +8,7 @@ import {
   restoreProjectNoteFn,
   saveProjectNoteFn,
 } from "~/data/project-note-fns";
-import { CONFLICT_TEXT, RELOAD_MS } from "~/data/use-data";
+import { CONFLICT_TEXT, RELOAD_MS, toastNotSaved } from "~/data/use-data";
 import { sortProjectNotes, type ProjectNote, type ProjectNoteDraft } from "~/lib/project-notes";
 
 export type SaveNoteInput = {
@@ -41,8 +41,8 @@ export function useProjectNotes(projectId: string) {
       sortProjectNotes([...(rows ?? []).filter((r) => r.id !== record.id), record], projectId),
     );
 
-  /** false: nothing was saved, and the reason has been told */
-  const save = async (input: SaveNoteInput): Promise<boolean> => {
+  /** false: nothing was saved; caller may show an inline failed-save strip when `silent` is true. */
+  const save = async (input: SaveNoteInput, opts?: { silent?: boolean }): Promise<boolean> => {
     try {
       const result = await saveProjectNoteFn({ data: input });
       if (result.ok) {
@@ -52,10 +52,10 @@ export function useProjectNotes(projectId: string) {
       if (result.code === "conflict") {
         put(result.record);
         toast(CONFLICT_TEXT);
-      } else toast("Could not save note");
+      } else if (!opts?.silent) toastNotSaved("note");
     } catch (error) {
       console.error("Project note:", error);
-      toast("Could not save note");
+      if (!opts?.silent) toastNotSaved("note");
     }
     return false;
   };

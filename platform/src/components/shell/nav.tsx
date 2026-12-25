@@ -20,7 +20,11 @@ export function NavDock() {
   const glintFrame = useRef<number | null>(null);
   // Keep Menu highlighted on its linked list and detail screens.
   const inMenuSection = useLocation({
-    select: (l) => l.pathname.startsWith("/habits") || l.pathname === "/notes",
+    select: (l) =>
+      l.pathname.startsWith("/habits") ||
+      l.pathname === "/notes" ||
+      l.pathname === "/agents" ||
+      l.pathname === "/data",
   });
 
   useEffect(() => {

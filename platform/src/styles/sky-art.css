@@ -95,9 +95,12 @@
     transform: translateX(48%);
   }
 }
-/* Nothing moves under a sheet, a menu or the calendar */
+/* Nothing moves under a sheet, a menu or the calendar, or when Moving light is off */
 body:has([data-slot="sheet"], [data-slot="cal"], [data-slot="menu"]) [data-art="foil"] > i::after {
   animation-play-state: paused;
+}
+html[data-cloud="off"] [data-art="foil"] > i::after {
+  animation: none;
 }
 /* Paper under the strip of days hides the coast; it rises with the strip */
 [data-art="chart"] [data-art="paper"] {

@@ -93,6 +93,8 @@ export const UI_ICONS = {
   check: '<path d="m5 12 5 5 9-10"/>',
   chevronUp: '<path d="m6 15 6-6 6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  chevronRight: '<path d="m9 6 6 6-6 6"/>',
+  warn: '<path d="M12 4 21 19.5H3ZM12 10v4.5M12 17.2v.1"/>',
   none: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.2"/>',
   now: '<path d="M8.5 5.5v13l10-6.5z"/>',
   later: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
