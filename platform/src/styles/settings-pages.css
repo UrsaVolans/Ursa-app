@@ -33,7 +33,7 @@
 
 [data-slot="set-box"] {
   border-radius: var(--r-card);
-  border: 1px solid var(--card-edge);
+  border: var(--frame-w) solid var(--card-edge);
   background: var(--dark-card);
   background-origin: border-box;
   box-shadow: var(--card-sh);
@@ -169,7 +169,7 @@
   height: var(--set-copy-h);
   padding: 0 var(--set-copy-px);
   border-radius: var(--r-thumb);
-  border: 1px solid var(--btn-sec-edge);
+  border: var(--frame-w) solid var(--btn-sec-edge);
   background: var(--btn-sec);
   box-shadow: var(--btn-sec-sh);
   font-family: var(--font);

@@ -353,8 +353,8 @@
     margin-top: var(--sp-2);
   }
   [data-slot="hf-today"] {
-    padding: calc(var(--sp-1) - 1px) calc(var(--sp-6) - 1px);
-    border: 1px solid var(--card-edge);
+    padding: calc(var(--sp-1) - var(--frame-w)) calc(var(--sp-6) - var(--frame-w));
+    border: var(--frame-w) solid var(--card-edge);
     border-radius: var(--r-card);
     background: var(--card-fill);
     background-origin: border-box;
@@ -364,8 +364,8 @@
   /* Icon and color */
   [data-slot="hf-look"] {
     margin-top: var(--sp-5);
-    padding: calc(var(--sp-5) - 1px);
-    border: 1px solid var(--card-edge);
+    padding: calc(var(--sp-5) - var(--frame-w));
+    border: var(--frame-w) solid var(--card-edge);
     border-radius: var(--r-card);
     background: var(--card-fill);
     background-origin: border-box;
@@ -513,7 +513,7 @@
   [data-slot="hday-pair"] > button {
     flex: 1;
     height: var(--btn-l);
-    border: 1px solid var(--btn-sec-edge);
+    border: var(--frame-w) solid var(--btn-sec-edge);
     border-radius: var(--r-ctl);
     background: var(--btn-sec);
     box-shadow: var(--btn-sec-sh);
@@ -556,7 +556,7 @@
   width: auto;
   height: var(--hab-restore-h);
   min-height: 0;
-  padding: 0 calc(var(--sp-6) - 1px);
+  padding: 0 calc(var(--sp-6) - var(--frame-w));
   font-size: var(--fs-body);
   font-weight: 400;
 }

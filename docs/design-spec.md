@@ -97,7 +97,7 @@ Open: habits, `History`, Now and Later, Timeline, Spheres and Menu on a large sc
 - **The world breathes, quietly:** the landscape is built of separate layers, each with its own slow rhythm, so nothing pulls the eye away from a task:
   - **Picture** — sky, dawn, sparks and lake; never moves.
   - **Aurora** — muted sea-green and violet ribbons behind the shore, drifting slowly; no neon and no constellation figures.
-  - **Plants** — umbel stems at the right edge, sharp above the panel and soft behind its glass. A breeze passes every 20–38 seconds and reaches farther stems later; in between they are still. The nearest stem leans a little with the moving panel and settles when it stops; scrolling a list never moves it.
+  - **Plants** — umbel stems at the right edge, soft behind the glass of the panel; on Today the nearest one stands sharp in front of the glass and under the text. A breeze passes every 20–38 seconds and reaches farther stems later; in between they are still. The nearest stem leans a little with the moving panel and settles when it stops; scrolling a list never moves it.
   - **Lights** — faintly twinkling stars and a shimmering light path on the water; on Today also fireflies near the plants and warm motes in the dawn, only above the glass and only while the panel is pulled down.
   - Layers pause while the app is hidden or a sheet, menu or calendar covers them; Reduce Motion shows one still frame; Reduce Transparency removes the scene.
 - **Day boundary at 04:00:** actions before 04:00 count as the previous day; automatic carry-over runs after 04:00.

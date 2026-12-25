@@ -42,6 +42,15 @@ html:has([data-main]) {
   --main-panel-sh: var(--lists-panel-sh);
   --main-end: var(--list-end);
 }
+[data-skin="atlas"] [data-main="today"] {
+  --main-lines: var(--lines-today);
+}
+[data-skin="atlas"] [data-main="projects"] {
+  --main-lines: var(--lines-projects);
+}
+[data-skin="atlas"] [data-main="spheres"] {
+  --main-lines: var(--lines-spheres);
+}
 /* Until the bar is measured: its own height above the edge of the screen */
 [data-main] {
   --bar: var(--under-dock, calc(var(--dock-h) + env(safe-area-inset-bottom)));
@@ -67,6 +76,12 @@ html:has([data-main]) {
   inset: 0 0 auto;
   height: var(--main-top);
   pointer-events: none;
+}
+[data-main="projects"] > [data-slot="sky"] {
+  background: var(--projects-shade);
+}
+[data-main="spheres"] > [data-slot="sky"] {
+  background: var(--spheres-shade);
 }
 [data-main] > [data-slot="sky"] > * {
   margin: 0;
@@ -108,7 +123,7 @@ html:has([data-main]) {
   padding: 0;
   border: 0;
   border-radius: var(--main-r) var(--main-r) 0 0;
-  background: var(--main-grain), var(--main-panel);
+  background: var(--main-lines, none), var(--main-grain), var(--main-panel);
   box-shadow: var(--main-panel-sh);
   -webkit-backdrop-filter: var(--main-blur);
   backdrop-filter: var(--main-blur);
@@ -153,7 +168,9 @@ html:has([data-main]) {
 [data-main] > [data-slot="panel"] > * {
   margin: 0;
 }
-/* What is seen through the glass of Today: the stems, behind the text (components/shell/sky-life.tsx) */
+/* Glass of Today in Frosted Light, from back to front: the blurred lake, the far and the near stems,
+   the body of the glass, the nearest stem; then sheen, text and pearl edge. The stems stand still while
+   the panel moves (components/shell/sky-life.tsx) */
 [data-slot="panel-glass"] {
   position: absolute;
   z-index: -1;
@@ -162,18 +179,42 @@ html:has([data-main]) {
   border-radius: inherit;
   pointer-events: none;
 }
-[data-slot="glass-plants"] {
+:root:not([data-skin="atlas"]) [data-main="today"] > [data-slot="panel"] {
+  background: none;
+}
+[data-slot="glass-body"] {
+  position: absolute;
+  inset: 0;
+  background: var(--today-panel);
+}
+[data-slot="panel-glass"] > div {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(-1 * var(--pull-y, 0px)), 0);
+}
+:is([data-slot="glass-far"], [data-slot="glass-near"], [data-slot="glass-front"]) {
   position: absolute;
   top: calc(var(--art-horizon) - var(--main-top) + var(--by) * var(--art-unit));
   left: calc(var(--bx) * var(--art-unit));
   width: calc(var(--bw) * var(--art-unit));
   height: calc(var(--bh) * var(--art-unit));
-  filter: var(--glass-plants-blur);
   opacity: 0;
   transition: opacity 1.2s ease;
 }
-[data-slot="glass-plants"][data-ready] {
-  opacity: var(--glass-plants-op);
+[data-slot="glass-far"] {
+  filter: var(--glass-far-blur);
+}
+[data-slot="glass-near"] {
+  filter: var(--glass-near-blur);
+}
+[data-slot="glass-far"][data-ready] {
+  opacity: 1;
+}
+[data-slot="glass-near"][data-ready] {
+  opacity: var(--glass-near-op);
+}
+[data-slot="glass-front"][data-ready] {
+  opacity: var(--plant-front-op);
 }
 [data-skin="atlas"] [data-slot="panel-glass"] {
   display: none;
@@ -591,6 +632,9 @@ html:has([data-main]) [data-slot="navdock"]::before {
     background: var(--frost-fallback-panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  :root:not([data-skin="atlas"]) [data-main="today"] > [data-slot="panel"] {
+    background: var(--frost-fallback-panel);
   }
   :root:not([data-skin="atlas"]) [data-main] > [data-slot="panel"]::before,
   :root:not([data-skin="atlas"]) [data-main] > [data-slot="panel"]::after {

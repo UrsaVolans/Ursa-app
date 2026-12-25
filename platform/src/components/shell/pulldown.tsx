@@ -2,7 +2,8 @@
 // the handle and the list, which scrolls inside it ([data-slot="panel-scroll"]). The handle, the
 // grouping row and a list that stands at its top pull the panel down over the summary; a tap on the
 // handle does the same. Only the panel moves (translate3d): everything that answers to the movement
-// (caption, summary, day strip, sky) carries data-pull and gets the progress 0–1 as --pull.
+// (caption, summary, day strip, sky) carries data-pull and gets the progress 0–1 as --pull and the way in
+// px as --pull-y.
 // Geometry and look: styles/main-screens.css, timing and gestures: lib/pulldown.ts.
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -60,7 +61,7 @@ export function Pulldown({
   names: { closed: ReactNode; open: ReactNode; show: string; hide: string };
   /** Row under the handle that does not scroll; it also pulls the panel */
   bar?: ReactNode;
-  /** Part of the picture seen through the panel: stands still while the panel moves */
+  /** Layers of the panel itself, back to front; a <div> among them stands still while the panel moves */
   glass?: ReactNode;
   /** Remembers an open summary on the device */
   storageKey?: string;
@@ -73,7 +74,6 @@ export function Pulldown({
   const panelRef = useRef<HTMLDivElement>(null);
   const gripRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const glassRef = useRef<HTMLDivElement>(null);
   /** Progress, where it goes, full travel in px, free space under the list */
   const at = useRef(0);
   const goal = useRef<0 | 1>(0);
@@ -109,12 +109,12 @@ export function Pulldown({
       if (!panel || !scroll) return;
       const y = p * span.current;
       panel.style.transform = p ? `translate3d(0,${y.toFixed(1)}px,0)` : "";
-      if (glassRef.current)
-        glassRef.current.style.transform = p ? `translate3d(0,${(-y).toFixed(1)}px,0)` : "";
       panel.parentElement?.toggleAttribute("data-pulled", p > 0);
       boxRef.current?.style.setProperty("--shown", `${(above.current + y).toFixed(1)}px`);
-      for (const el of document.querySelectorAll<HTMLElement>("[data-pull]"))
+      for (const el of document.querySelectorAll<HTMLElement>("[data-pull]")) {
         el.style.setProperty("--pull", p.toFixed(4));
+        el.style.setProperty("--pull-y", `${y.toFixed(1)}px`);
+      }
       // The list reaches under the bottom bar by the way the panel went: let its end scroll into view
       if (!whole) {
         if (p) scroll.style.setProperty("--reach", `${span.current}px`);
@@ -338,8 +338,8 @@ export function Pulldown({
       ) : null}
       <div ref={panelRef} data-slot="panel">
         {glass ? (
-          <div data-slot="panel-glass" aria-hidden="true">
-            <div ref={glassRef}>{glass}</div>
+          <div data-slot="panel-glass" data-pull="" aria-hidden="true">
+            {glass}
           </div>
         ) : null}
         {has ? (

@@ -180,7 +180,7 @@
     padding: 0 calc(var(--field-px) - 1px);
     border: 1px solid var(--field-edge);
     border-radius: var(--r-ctl);
-    background: var(--field-bg);
+    background: var(--field-bg) var(--field-clip);
     box-shadow: var(--field-sh);
     color: var(--ink);
   }
@@ -378,8 +378,9 @@
   [data-slot="choice"] {
     position: relative;
     min-height: var(--choice-h);
-    padding: var(--sp-5) calc(var(--sp-10) + var(--sp-2)) var(--sp-5) calc(var(--sp-7) - 1px);
-    border: 1px solid var(--card-edge);
+    padding: var(--sp-5) calc(var(--sp-10) + var(--sp-2)) var(--sp-5)
+      calc(var(--sp-7) - var(--frame-w));
+    border: var(--frame-w) solid var(--card-edge);
     border-radius: var(--r-card);
     background: var(--card-fill);
     background-origin: border-box;
@@ -635,7 +636,7 @@
     border: 1px solid var(--field-edge);
     border-radius: var(--r-ctl);
     appearance: none;
-    background: var(--field-bg);
+    background: var(--field-bg) var(--field-clip);
     box-shadow: var(--field-sh);
     font-size: var(--fs-input);
     font-variant-numeric: tabular-nums;
@@ -654,7 +655,7 @@
     padding: calc(var(--note-pad-y) - 1px) calc(var(--note-pad-x) - 1px);
     border: 1px solid var(--field-edge);
     border-radius: var(--r-ctl);
-    background: var(--field-bg);
+    background: var(--field-bg) var(--field-clip);
     box-shadow: var(--field-sh);
     font-size: var(--fs-input);
     line-height: var(--note-line);
@@ -687,7 +688,7 @@
     padding: calc(var(--qa-pad) - 1px);
     border: 1px solid var(--field-edge);
     border-radius: var(--r-ctl);
-    background: var(--field-bg);
+    background: var(--field-bg) var(--field-clip);
     box-shadow: var(--field-sh);
     font-size: var(--fs-input);
     line-height: 1.5;

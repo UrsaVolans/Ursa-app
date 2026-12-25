@@ -57,14 +57,6 @@ function Shell() {
     <>
       <PullRefresh enabled={PULL_VIEWS.has(view)} />
       <main data-slot="app">
-        <div data-slot="window-light" aria-hidden="true">
-          <i data-slot="wl-pool" />
-          <i data-slot="wl-beam" />
-          <i data-slot="wl-shade" />
-        </div>
-        <div data-slot="cloud-shadow" aria-hidden="true">
-          <i data-slot="cloud-lobe" />
-        </div>
         <div key={view} data-slot="view" {...(moved ? { "data-enter": "" } : {})}>
           <Outlet />
         </div>

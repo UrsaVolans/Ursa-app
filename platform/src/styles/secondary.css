@@ -73,9 +73,6 @@
   :is([data-slot="sec-head"], [data-slot="sec-panel"]) {
   animation: view-enter 0.25s ease;
 }
-[data-slot="app"]:has([data-sec-page]) :is([data-slot="window-light"], [data-slot="cloud-shadow"]) {
-  display: none;
-}
 html:has([data-sec-page]) [data-slot="navdock"]::before {
   display: none;
 }

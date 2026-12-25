@@ -131,7 +131,11 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--card-fill`, `--card-edge`, `--card-sh` | token-defined | material of a card on the panel |
 | — | `--grain` | 120 × 120 px tile | still grain of the panel, sheets and the bottom bar (`public/art/grain.png`, 180 px drawn at 120: a speck is .67 px); Today in Frosted Light has a stronger one over the whole screen (`--today-grain`, `grain-fine.png`) |
 | — | `--sheet-blur`, `--tile-blur` | 28, 16 px · Atlas none | blur behind a bottom sheet and behind the tiles of Menu |
-| — | `--glass-plants-blur`, `--glass-plants-op` | 1.1 px, 50 % | stems of the landscape seen through the panel of Today (`GlassPlants` in `shell/sky-life`) |
+| — | `--glass-far-blur`, `--glass-near-blur`, `--glass-near-op`, `--plant-front-op` | 1.65, .86 px, 78, 77 % | stems of Today behind and in front of the glass (`GlassPlants` and `SkyFront` in `shell/sky-life`) |
+| — | `--plant-quiet` | 1 px, 32 % | stems of Projects, Spheres and Menu |
+| — | `--air-mask` | token-defined | cuts the light and the nearest stem at the rounded edge of the panel |
+| — | `--frame-w`, `--field-clip` | 0 px · Atlas 1 px | frame of cards, buttons, menus and sheets. Frosted Light has none, so the light top line lies on the very edge; a transparent frame would push it 1 px down |
+| — | `--lines-today`, `--lines-projects`, `--lines-spheres`, `--lines-summary` | Atlas only | engraved lines on the paper (`public/art/atlas-lines-*.svg`), listed before `--grain` in `background` |
 | — | `--field-on` | token-defined | frame of a large field that takes the caret when its sheet opens |
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
 | `ease-spring` | `--spring` | `cubic-bezier(.22,1,.36,1)` | sheet, thumb, menu, toast |
@@ -173,7 +177,7 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 ### Frosted Light (`frosted`, default)
 
 - **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and slow ambient light and landscape motion (aurora, breeze, lights, and Cloud Shadow drift) controlled per device via `data-cloud="on|off"` (Settings → Moving light).
-- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, bottom sheets, Menu tiles, sky buttons, timer pill), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
+- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, bottom sheets, Menu tiles), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
 - **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion disables cleanly under `prefers-reduced-motion: reduce` and when Moving light is switched off.
 
 ### Celestial Atlas (`atlas`)
@@ -183,9 +187,9 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 
 ### Sky artwork
 
-- `platform/src/components/shell/sky-art.tsx` (`src/styles/sky-art.css`) renders per-screen artwork from `platform/public/art/` behind the panel:
+- `platform/src/components/shell/sky-art.tsx` (`src/styles/sky-art.css`) renders per-screen artwork from `platform/public/art/` behind the panel. Layers from back to front: `landscape` (still picture, aurora), `sky-art` (chart or shore, stars, stems), `sky-air` (window light and Cloud Shadow of Today, nearest stem, fireflies; cut at the edge of the panel), then the header and the panel. The panel of Today holds its own copies of the stems around the glass: `glass-far`, `glass-near`, `glass-body`, `glass-front`:
   - Frosted Light: a still picture per screen (`frosted-landscape.webp`, `frosted-lake-projects.webp`, `frosted-lake-spheres.webp`) and shore masks (`frosted-treeline.svg`, `frosted-shore.svg`). Aurora, plants and lights are never painted into a picture: they are canvases in `sky-life.tsx`, with the motion maths in `src/lib/sky-scene.ts` and colors in the `--life-*` tokens.
-  - Celestial Atlas: a night sky per screen with an engraved figure (`atlas-today-*.webp`, `atlas-projects-*.webp`, `atlas-spheres-sky.webp`).
+  - Celestial Atlas: a night sky per screen with an engraved figure (`atlas-today-*.webp`, `atlas-projects-*.webp`, `atlas-spheres-sky.webp`), and faint lines on the paper of the panels (`atlas-lines-*.svg`).
 - **Plates of projects without a photo:** `plate-frosted-1.svg` … `-4` and `plate-atlas-1.svg` … `-4`, chosen by `src/lib/project-plate.ts`.
 - All pieces of a screen are placed from its waterline (`--art-horizon`, `--art-projects-horizon`, `--art-spheres-horizon`) in `--art-unit`, 1/390 of the column.
 - **Motion budget of living layers:** aurora about 12 frames per second at a third of the resolution, lights about 20, plants redrawn only while they move; full frame rate only while the nearest stem settles.

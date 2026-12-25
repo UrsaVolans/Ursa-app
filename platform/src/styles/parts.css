@@ -6,7 +6,7 @@
   [data-slot="button"] {
     position: relative;
     overflow: clip;
-    border: 1px solid transparent;
+    border: var(--frame-w) solid transparent;
     text-decoration: none;
   }
   [data-slot="button"][data-variant="primary"] {
@@ -22,13 +22,15 @@
   }
   [data-slot="button"][data-variant="danger"] {
     background: var(--danger-soft);
+    /* Its frame is the same 1 px in both themes, and it stays as wide as the button beside it */
     border-color: var(--danger-edge);
+    box-shadow: inset 0 0 0 calc(1px - var(--frame-w)) var(--danger-edge);
     color: var(--danger);
   }
 
   /* ── Card ─────────────────────────────────────────────────────────────── */
   [data-slot="card"] {
-    border: 1px solid var(--card-edge);
+    border: var(--frame-w) solid var(--card-edge);
     background: var(--card-fill);
     background-origin: border-box;
     box-shadow: var(--card-sh);
@@ -36,6 +38,7 @@
 
   /* ── Field ────────────────────────────────────────────────────────────── */
   :is([data-slot="input"], [data-slot="textarea"]) {
+    background-clip: var(--field-clip);
     box-shadow: var(--field-sh);
   }
 
@@ -193,7 +196,7 @@
 
   /* ── Bottom sheet ─────────────────────────────────────────────────────── */
   [data-slot="sheet"] {
-    border-top: 1px solid var(--sheet-edge);
+    border-top: var(--frame-w) solid var(--sheet-edge);
     background: var(--grain), var(--frost-sheet-fill);
     background-origin: border-box;
     box-shadow: var(--sheet-sh);
@@ -241,7 +244,7 @@
 
   /* ── Small menu ───────────────────────────────────────────────────────── */
   [data-slot="menu"] {
-    border: 1px solid var(--menu-edge);
+    border: var(--frame-w) solid var(--menu-edge);
     background: var(--menu-bg);
     box-shadow: var(--menu-sh);
     transform-origin: var(--radix-dropdown-menu-content-transform-origin);
@@ -268,7 +271,7 @@
 
   /* ── Notice: a dark card in the list ──────────────────────────────────── */
   [data-slot="notice"] {
-    border: 1px solid var(--card-edge);
+    border: var(--frame-w) solid var(--card-edge);
     background: var(--dark-card);
     background-origin: border-box;
     box-shadow: var(--card-sh);

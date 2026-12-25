@@ -78,7 +78,7 @@ const drawn = (slot: string, on: Page = page) =>
     return sum;
   });
 const ready = async (on: Page = page) => {
-  for (const slot of ["sky-aurora", "sky-plants", "sky-lights"])
+  for (const slot of ["sky-aurora", "sky-plants", "sky-lights", "sky-front"])
     await on.locator(`[data-slot="${slot}"][data-ready]`).waitFor({ state: "attached" });
 };
 
@@ -115,6 +115,52 @@ test("reduced motion keeps one still frame of the landscape (#558)", async () =>
   await page.waitForLoadState("networkidle");
 });
 
+/** Slots of the picture in the order they are painted: later ones lie on top. */
+const painted = (names: string[]) =>
+  page.evaluate((slots) => {
+    const depth = (el: Element) => {
+      let z = 0;
+      for (let at: Element | null = el; at; at = at.parentElement)
+        z = Number.parseInt(getComputedStyle(at).zIndex, 10) || z;
+      return z;
+    };
+    return slots
+      .map((name) => ({ name, el: document.querySelector(`[data-slot="${name}"]`) }))
+      .filter((s): s is { name: string; el: Element } => s.el !== null)
+      .sort(
+        (a, b) =>
+          depth(a.el) - depth(b.el) ||
+          (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1),
+      )
+      .map((s) => s.name);
+  }, names);
+
+test("Frosted layers of Today: light over the landscape, the nearest stem before the glass (#678)", async () => {
+  const sky = [
+    "sky-front",
+    "cloud-shadow",
+    "window-light",
+    "sky-plants",
+    "sky-lights",
+    "sky-aurora",
+  ];
+  expect(await painted(sky)).toEqual([...sky].reverse());
+  const glass = ["glass-front", "glass-body", "glass-near", "glass-far"];
+  expect(await painted(glass)).toEqual([...glass].reverse());
+});
+
+test("the light of the window and the cloud shadow belong to Today only (#678)", async () => {
+  for (const path of ["/projects", "/spheres", "/menu", "/habits"]) {
+    await page.goto(E2E_URL + path);
+    await page.waitForLoadState("networkidle");
+    for (const slot of ["window-light", "cloud-shadow"])
+      expect(await page.locator(`[data-slot="${slot}"]`).count()).toBe(0);
+  }
+  await page.goto(E2E_URL + "/");
+  await page.waitForLoadState("networkidle");
+  expect(await page.locator('[data-slot="window-light"]').isVisible()).toBe(true);
+});
+
 test("day strip puts the weekday above the number", async () => {
   const order = await page.locator('[data-slot="sky"] .day.today').evaluate((el) => {
     const b = el.querySelector("b")!.getBoundingClientRect();
@@ -141,8 +187,25 @@ test("Celestial Atlas shows the Bear over the night coast instead", async () => 
   expect(await shownArt()).toEqual(["chart"]);
   for (const art of ["bear", "coast"])
     expect(await page.locator(`[data-slot="sky-art"] [data-art="${art}"]`).isVisible()).toBe(true);
-  for (const slot of ["landscape", "sky-plants", "sky-lights"])
+  for (const slot of ["landscape", "sky-plants", "sky-lights", "sky-front", "window-light"])
     expect(await page.locator(`[data-slot="${slot}"]`).isVisible()).toBe(false);
+  // Engraved lines lie on the grain of the paper, the grain lies on the paper (#678)
+  for (const [path, name] of [
+    ["/", "today"],
+    ["/projects", "projects"],
+    ["/spheres", "spheres"],
+  ]) {
+    await page.goto(E2E_URL + path);
+    await page.waitForLoadState("networkidle");
+    const layers = await page
+      .locator('[data-main] > [data-slot="panel"]')
+      .evaluate((el) => getComputedStyle(el).backgroundImage);
+    const order = [`atlas-lines-${name}.svg`, "/art/grain.png", "linear-gradient"].map((layer) =>
+      layers.indexOf(layer),
+    );
+    expect(order[0]).toBeGreaterThanOrEqual(0);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  }
   await pickTheme(page, copy.settings.themeFrosted);
   await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");

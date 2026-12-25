@@ -58,7 +58,7 @@
   gap: var(--mn-tile-gap);
   height: var(--mn-tile-h);
   border-radius: var(--r-card);
-  border: 1px solid var(--card-edge);
+  border: var(--frame-w) solid var(--card-edge);
   background: var(--dark-card);
   background-origin: border-box;
   box-shadow: var(--card-sh);
@@ -117,7 +117,7 @@
 [data-slot="menu-none"] {
   padding: var(--mn-none-pt) var(--sp-9) var(--mn-none-pb);
   border-radius: var(--r-card);
-  border: 1px solid var(--card-edge);
+  border: var(--frame-w) solid var(--card-edge);
   background: var(--dark-card);
   box-shadow: var(--card-sh);
   text-align: center;

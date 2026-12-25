@@ -72,13 +72,12 @@ body {
   pointer-events: none;
 }
 
-/* ── Window Light & Cloud Shadow (Frosted Light ambient backdrop layers, #532) ── */
+/* ── Window Light & Cloud Shadow (Frosted Light, Today only, #532) ──
+   They lie over the lake, the shore and the stems, and under the glass: components/shell/sky-art.tsx */
 [data-slot="window-light"],
 [data-slot="cloud-shadow"] {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: -1;
-  pointer-events: none;
   overflow: hidden;
 }
 [data-slot="wl-pool"],
@@ -105,10 +104,6 @@ body {
 }
 [data-slot="wl-shade"] {
   background: var(--wl-shade-bg);
-}
-/* The window light belongs to Today: elsewhere the warm pool would only grey the sky */
-[data-slot="app"]:not(:has([data-main="today"])) :is([data-slot="wl-pool"], [data-slot="wl-beam"]) {
-  display: none;
 }
 [data-slot="cloud-shadow"] {
   -webkit-mask-image: var(--wl-cloud-mask);
@@ -167,14 +162,12 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
-/* Round buttons over the sky — translucent white frost */
+/* Round buttons over the sky: the same as in the header of secondary screens */
 [data-slot="sky"] [data-slot="round"] {
-  background: var(--frost-on-sky);
-  border: 1px solid var(--frost-on-sky-edge);
+  background: var(--sec-round-bg);
+  border: var(--sec-round-border);
   color: var(--frost-on-sky-ink);
-  box-shadow: var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-sky-ctrl-blur);
-  backdrop-filter: var(--frost-sky-ctrl-blur);
+  box-shadow: none;
 }
 [data-slot="sky"] [data-slot="round"][aria-pressed="true"] {
   background: var(--sel-strong);

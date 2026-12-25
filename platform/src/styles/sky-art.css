@@ -11,6 +11,50 @@
   pointer-events: none;
   overflow: hidden;
 }
+/* In front of the lake, the shore and the stems: light of the window, cloud shadow, the nearest stem,
+   fireflies. All of it ends at the edge of the panel, with its rounded corners, and nothing of it is seen
+   through the glass. The box follows the panel (--pull-y) and what is inside stands still, so that only
+   the compositor works while the panel moves. */
+[data-slot="sky-air"] {
+  --cut: 100vh;
+  position: fixed;
+  z-index: -1;
+  top: calc(-1 * var(--cut));
+  right: 0;
+  left: 0;
+  margin-inline: auto;
+  width: min(var(--app-width), 100%);
+  height: calc(var(--cut) + env(safe-area-inset-top) + var(--air-end) + var(--main-r));
+  -webkit-mask: var(--air-mask);
+  mask: var(--air-mask);
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate3d(0, var(--pull-y, 0px), 0);
+}
+[data-slot="sky-air"] > div {
+  position: absolute;
+  top: var(--cut);
+  left: 0;
+  width: 100%;
+  height: 100dvh;
+  transform: translate3d(0, calc(-1 * var(--pull-y, 0px)), 0);
+}
+[data-slot="sky-air"][data-screen="today"] {
+  --air-end: var(--today-top);
+}
+[data-slot="sky-air"][data-screen="projects"] {
+  --air-end: var(--projects-top);
+}
+[data-slot="sky-air"][data-screen="spheres"] {
+  --air-end: var(--spheres-top);
+}
+/* Menu has no panel */
+[data-slot="sky-air"][data-screen="menu"] {
+  --cut: 0px;
+  height: 100dvh;
+  -webkit-mask: none;
+  mask: none;
+}
 /* Everything starts below the status bar */
 [data-art="chart"] {
   display: none;
@@ -105,7 +149,7 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
 /* Paper under the strip of days hides the coast; it rises with the strip */
 [data-art="chart"] [data-art="paper"] {
   height: var(--chart-paper-h);
-  background: var(--grain), var(--chart-paper);
+  background: var(--chart-paper), var(--grain);
   transform: translate3d(0, calc(var(--chart-paper-y) - var(--pull, 0) * var(--today-rise)), 0);
 }
 
@@ -181,7 +225,12 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
   --art-src: url("/art/frosted-shore.svg");
 }
 /* Living layers: the component gives the box (--bx … --bh) in art units from the waterline */
-:is([data-slot="sky-aurora"], [data-slot="sky-plants"], [data-slot="sky-lights"]) {
+:is(
+  [data-slot="sky-aurora"],
+  [data-slot="sky-plants"],
+  [data-slot="sky-lights"],
+  [data-slot="sky-front"]
+) {
   position: absolute;
   top: calc(env(safe-area-inset-top) + var(--water) + var(--by) * var(--art-unit));
   left: calc(var(--bx) * var(--art-unit));
@@ -193,6 +242,13 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
 :is([data-slot="sky-aurora"], [data-slot="sky-plants"], [data-slot="sky-lights"])[data-ready] {
   opacity: 1;
 }
+[data-slot="sky-front"][data-ready] {
+  opacity: var(--plant-front-op);
+}
+/* On the calm lake of Spheres and Menu the nearest stem is as faint and soft as the others */
+:is([data-screen="spheres"], [data-screen="menu"]) [data-slot="sky-front"] {
+  filter: var(--plant-quiet);
+}
 [data-slot="sky-aurora"] {
   mix-blend-mode: plus-lighter;
 }
@@ -203,6 +259,7 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
 [data-skin="atlas"]
   :is(
     [data-slot="landscape"],
+    [data-slot="sky-air"],
     [data-slot="sky-aurora"],
     [data-slot="sky-plants"],
     [data-slot="sky-lights"],
@@ -212,7 +269,7 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
 }
 /* Wider than the phone column: soft sides instead of a visible edge */
 @media (min-width: 37.5em) {
-  :is([data-slot="landscape"], [data-art="chart"]) {
+  :is([data-slot="landscape"], [data-slot="sky-air"] > div, [data-art="chart"]) {
     -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
     mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
   }
@@ -235,6 +292,7 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
 }
 @media (prefers-reduced-transparency: reduce) {
   [data-slot="sky-art"],
+  [data-slot="sky-air"],
   [data-slot="landscape"] {
     display: none;
   }
