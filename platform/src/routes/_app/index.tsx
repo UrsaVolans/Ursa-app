@@ -237,6 +237,8 @@ function Today() {
           slide={calendar}
           selected={selected}
           today={now}
+          tasks={board.tasks}
+          projects={board.projects}
           onPick={pickCalendarDay}
           onToday={() => selectDay(now, { pop: true })}
         />
