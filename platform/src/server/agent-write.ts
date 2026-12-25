@@ -11,6 +11,7 @@ import { habitMarkId, habitPlanOn, markPatch } from "~/lib/habits";
 import { newId } from "~/lib/id";
 import { repeatShownOn, seriesOver, toggleDay } from "~/lib/repeat";
 import { nextOrderInPart } from "~/lib/task-sheet";
+import { partOfTime } from "~/lib/task-time";
 import type { PartKey } from "~/lib/today-board";
 import { listRecords, removeRecord, saveRecord } from "~/server/records";
 import { replaceTaskSpheres } from "~/server/task-spheres";
@@ -59,11 +60,34 @@ function draftOf(row: Row<"tasks">): Draft<"tasks"> {
   return draft;
 }
 
+/**
+ * Part and time of a task as in the task sheet (#665): the time chooses the part, a part named
+ * without a time clears it. A contradiction is refused, so that no time is lost silently.
+ */
+function placeInDay(
+  date: Day | null,
+  { part, time }: { part?: PartKey; time?: string | null },
+  was: { dayPart: PartKey; time: string | null } = { dayPart: "any", time: null },
+): { dayPart: PartKey; time: string | null } {
+  if (time) {
+    if (!date) throw new Refusal("A time needs a date: pass date as well.");
+    const own = partOfTime(time);
+    if (part && part !== own) {
+      throw new Refusal(`${time} is in the part "${own}": pass that part or only the time.`);
+    }
+    return { dayPart: own, time };
+  }
+  const keeps = date && time === undefined && part === undefined;
+  return { dayPart: part ?? was.dayPart, time: keeps ? was.time : null };
+}
+
 export type NewTask = {
   title: string;
   note?: string;
   date?: Day | null;
   part?: PartKey;
+  /** HH:MM */
+  time?: string;
   projectId?: string | null;
   sphereIds?: string[];
 };
@@ -73,7 +97,7 @@ export async function addTask(input: NewTask): Promise<string> {
   await checkSpheres(input.sphereIds);
   const id = newId();
   const date = input.date ?? null;
-  const dayPart = input.part ?? "any";
+  const { dayPart, time } = placeInDay(date, input);
   await save(
     "tasks",
     {
@@ -83,6 +107,7 @@ export async function addTask(input: NewTask): Promise<string> {
       projectId: input.projectId ?? null,
       date,
       dayPart,
+      time,
       order: nextOrderInPart(await listRecords("tasks"), date, dayPart, id),
       status: "open",
       firstPlannedDate: date,
@@ -122,11 +147,13 @@ async function setRepeatDoneToday(row: Row<"tasks">, done: boolean, now: Date) {
 export type TaskMove = {
   date?: Day | null;
   part?: PartKey;
+  /** HH:MM; null clears it */
+  time?: string | null;
   projectId?: string | null;
   sphereIds?: string[];
 };
 
-/** Reschedule or move: change date/dayPart, projectId, or sphereIds. */
+/** Reschedule or move: change date/dayPart/time, projectId, or sphereIds. */
 export async function moveTask(id: string, move: TaskMove) {
   const row = await liveTask(id);
   if (row.repeat) {
@@ -138,7 +165,7 @@ export async function moveTask(id: string, move: TaskMove) {
   await checkSpheres(move.sphereIds);
 
   const date = move.date === undefined ? row.date : move.date;
-  const dayPart = move.part ?? row.dayPart;
+  const { dayPart, time } = placeInDay(date, move, row);
   const newDay = date !== row.date;
   const newPlace = newDay || dayPart !== row.dayPart;
   await save(
@@ -147,6 +174,7 @@ export async function moveTask(id: string, move: TaskMove) {
       ...draftOf(row),
       date,
       dayPart,
+      time,
       projectId: move.projectId === undefined ? row.projectId : move.projectId,
       order: newPlace ? nextOrderInPart(await listRecords("tasks"), date, dayPart, id) : row.order,
       // Manual reschedule resets autoshift counter — matching task sheet behavior.

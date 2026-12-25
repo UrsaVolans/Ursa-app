@@ -87,7 +87,7 @@ Live progress and priorities are tracked in the [Roadmap](https://github.com/use
 
 - **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
-  - **Today & Planning:** Week overview in Calendar (`Week | Month`), tasks with a time in Timeline, Weekly Review flow, Global Search, subjective task rating, optional project retrospective.
+  - **Today & Planning:** Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, optional project retrospective.
   - **Spheres:** shares of time and actions, weekly rhythm.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
   - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, access for other people, daytime appearances, and a large-screen layout for iPad and desktop.

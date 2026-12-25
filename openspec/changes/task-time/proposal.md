@@ -9,10 +9,10 @@ Timeline is approved with appointments at their time (`docs/design-reference.md`
 - A task may have a time of day. It is set in the task sheet with a fifth segment of `Part of day` (owner, 25 Dec 2026: draft C).
 - The time chooses the part of the day; a tap on any other segment clears the time and sets that part (owner, 25 Dec 2026).
 - Timeline places an open task with a time by its time, ahead of the other open tasks of its part.
-- (proposed) The caption of a task row names the time in the place of the part of the day, in every grouping.
-- (proposed) A task without a date has no time: a time chosen on it also sets today, and removing the date removes the time.
-- (proposed) An unfinished task carried over to the next day keeps its part of the day and loses its time.
-- (proposed) A task whose time has passed today stays below `Now` with its time until it is done.
+- The caption of a task row names the time in the place of the part of the day, in every grouping. (owner, 25 Dec 2026)
+- A task without a date has no time: a time chosen on it also sets today, and removing the date removes the time. (owner, 25 Dec 2026)
+- An unfinished task carried over to the next day keeps its part of the day and loses its time. (owner, 25 Dec 2026)
+- A task whose time has passed today stays below `Now` with its time until it is done. (owner, 25 Dec 2026)
 - Agents read the time and may set or clear it; the backup file carries it.
 
 **Out of scope:** duration and end of an appointment, reminders and notifications, calendar import, a time of a habit, sorting of the other groupings by time.

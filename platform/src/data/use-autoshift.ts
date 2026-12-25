@@ -45,6 +45,7 @@ export function useAutoshift() {
         carriedCount: p.carriedCount,
         nowDay: p.nowDay,
         dayPart: p.dayPart as "morning" | "day" | "evening" | "any",
+        time: p.time,
       });
     }
     const text = autoshiftToast(patches);

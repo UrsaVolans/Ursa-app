@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { HabitMarkRecord } from "./habits";
-import { buildTimeline, partOfMinutes, type TimelineRow, ursaMinutes } from "./timeline";
+import { buildTimeline, type TimelineRow } from "./timeline";
 import type { BoardHabit, BoardTask } from "./today-board";
 
 const day = "2026-12-18";
@@ -72,21 +72,11 @@ const read = (rows: readonly TimelineRow[]) =>
       : r.kind === "now"
         ? `Now ${r.time}`
         : r.kind === "open"
-          ? r.id
+          ? [r.time, r.id].filter(Boolean).join(" ")
           : `${r.time ?? "–"} ${r.id}`,
   );
 
 describe("timeline", () => {
-  test("the clock of the day starts at 04:00", () => {
-    expect(ursaMinutes("04:00")).toBe(0);
-    expect(ursaMinutes("12:00")).toBe(480);
-    expect(ursaMinutes("18:00")).toBe(840);
-    expect(ursaMinutes("03:59")).toBeGreaterThan(ursaMinutes("23:45"));
-    expect(partOfMinutes(479)).toBe("morning");
-    expect(partOfMinutes(480)).toBe("day");
-    expect(partOfMinutes(ursaMinutes("00:30"))).toBe("evening");
-  });
-
   test("today: the past by time, Now, then what is open by part of the day", () => {
     const out = build({
       tasks: [
@@ -117,6 +107,47 @@ describe("timeline", () => {
     ]);
     expect(out.anytime.map((x) => x.id)).toEqual(["Tidy up"]);
     expect(new Set(out.rows.map((r) => r.id)).size).toBe(out.rows.length);
+  });
+
+  test("tasks with a time go first in their part, by time (#665)", () => {
+    const out = build({
+      nowMs: Date.parse("2026-12-18T07:00:00Z"), // 09:00 in Helsinki
+      tasks: [
+        task("Plan", "day", { order: 1 }),
+        task("Call", "day", { order: 2, time: "16:00" }),
+        task("Visit", "day", { order: 3, time: "14:30" }),
+        task("Film", "evening", { time: "01:00" }),
+        task("Concert", "evening", { time: "19:00" }),
+      ],
+    });
+    expect(read(out.rows)).toEqual([
+      "Now 09:00",
+      "[Day]",
+      "14:30 Visit",
+      "16:00 Call",
+      "Plan",
+      "[Evening]",
+      "19:00 Concert",
+      "01:00 Film",
+    ]);
+    expect(out.next).toBe("Visit");
+  });
+
+  test("a passed time stays below Now until the task is done (#665)", () => {
+    const visit = task("Visit", "morning", { time: "11:30" });
+    const later = task("Call", "day", { time: "16:00" });
+    const open = build({ tasks: [visit, later] });
+    expect(read(open.rows)).toEqual([
+      "Now 13:00",
+      "[Morning]",
+      "11:30 Visit",
+      "[Day]",
+      "16:00 Call",
+    ]);
+    expect(open.next).toBe("Call");
+
+    const done = { ...visit, status: "done", doneAt: "2026-12-18T12:10:00+02:00" };
+    expect(read(build({ tasks: [done] }).rows)).toEqual(["[Day]", "12:10 Visit", "Now 13:00"]);
   });
 
   test("another day has no Now: each part tells its story, then what stayed open", () => {

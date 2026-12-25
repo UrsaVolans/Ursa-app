@@ -7,8 +7,11 @@ import type { GroupMode } from "~/lib/group-mode";
 /** From the top of the list to "Now" when Timeline opens, and the room for "Now" with the row after it */
 const NOW_AT = 104;
 const NOW_ROOM = 111;
+/** Under the next appointment, above the bar */
+const NEXT_ROOM = 8;
 
-/** Puts "Now" where Timeline opens; higher when a pulled panel leaves little of the list above the bar. */
+/** Puts "Now" where Timeline opens; higher when a pulled panel leaves little of the list above the bar
+ *  or when the next appointment stands far below. */
 export function showNow(scroll: HTMLElement, behavior: ScrollBehavior = "instant") {
   const now = scroll.querySelector('[data-slot="tl-now"]');
   if (!now) return;
@@ -16,7 +19,11 @@ export function showNow(scroll: HTMLElement, behavior: ScrollBehavior = "instant
   const dock = document.querySelector('[data-slot="navdock"]')?.getBoundingClientRect();
   const shown = Math.min(box.bottom, dock?.top ?? box.bottom) - box.top;
   const at = Math.min(NOW_AT, Math.max(8, shown - NOW_ROOM));
-  const top = scroll.scrollTop + now.getBoundingClientRect().top - box.top - at;
+  const from = now.getBoundingClientRect().top;
+  // The next appointment stays in view too, as long as "Now" does (#665)
+  const next = scroll.querySelector("[data-next]")?.getBoundingClientRect().bottom ?? from;
+  const below = next - from + at + NEXT_ROOM - shown;
+  const top = scroll.scrollTop + from - box.top - Math.max(8, Math.min(at, at - below));
   scroll.scrollTo({ top, behavior });
 }
 

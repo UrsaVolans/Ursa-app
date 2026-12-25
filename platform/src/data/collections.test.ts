@@ -88,6 +88,14 @@ describe("project record validation", () => {
 describe("task record validation", () => {
   const task = collections.tasks.record;
 
+  test("task: a time stays only with a date and inside its part of the day (#665)", () => {
+    const visit = { id: "x", title: "Fictitious visit", date: "2026-12-18", dayPart: "day" };
+    expect(task.parse({ ...visit, time: "14:30" }).time).toBe("14:30");
+    expect(task.parse({ ...visit, dayPart: "evening", time: "14:30" }).time).toBeNull();
+    expect(task.parse({ ...visit, date: null, time: "14:30" }).time).toBeNull();
+    expect(task.safeParse({ ...visit, time: "25:00" }).success).toBe(false);
+  });
+
   test("task: status and day part", () => {
     expect(
       task.parse({

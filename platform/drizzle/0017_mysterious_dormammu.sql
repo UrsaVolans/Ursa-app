@@ -1,0 +1,1 @@
+ALTER TABLE "ursa"."tasks" ADD COLUMN "time" text;

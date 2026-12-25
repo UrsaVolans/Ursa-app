@@ -108,6 +108,7 @@ export function useTodayBoard(day: Day): TodayBoardView {
       note: t.note,
       date: t.date,
       dayPart: t.dayPart,
+      time: t.time,
       status: t.status,
       order: t.order,
       orderS: t.orderS,
@@ -336,6 +337,7 @@ export function useTodayActions(day: Day) {
         ...(isMoved && patch.dayPart !== undefined
           ? { dayPart: patch.dayPart as Row<"tasks">["dayPart"] }
           : {}),
+        ...(isMoved && !movedIsHabit && "time" in patch ? { time: patch.time } : {}),
         ...(isMoved && "nowDay" in patch ? { nowDay: patch.nowDay ?? null } : {}),
         ...(isMoved && "projectId" in patch ? { projectId: patch.projectId ?? null } : {}),
         ...(isMoved && isBoardHabit(t) && patch.sphereIds ? { sphereIds: patch.sphereIds } : {}),

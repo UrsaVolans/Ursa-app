@@ -194,6 +194,22 @@ describe("groupings P5.6", () => {
     expect(cap("parts", task({ id: "n" }))).toEqual({ color: null, name: "", part: "" });
   });
 
+  test("caption: a time stands in the place of the part, in every grouping (#665)", () => {
+    const visit = task({ id: "v", sphereIds: ["s2"], dayPart: "day", time: "14:30" });
+    for (const mode of ["parts", "projects", "spheres", "now"] as const)
+      expect(rowCaption(visit, mode, spheres, projectMap).part).toBe("14:30");
+  });
+
+  test("dropPatch: another part of the day clears the time, the same one keeps it (#665)", () => {
+    const visit = task({ id: "v", dayPart: "day", time: "14:30" });
+    expect(dropPatch("parts", "morning", "day", visit, day)).toEqual({
+      dayPart: "morning",
+      time: null,
+    });
+    expect(dropPatch("parts", "day", "day", visit, day)).toEqual({ dayPart: "day" });
+    expect(dropPatch("now", "now", "later", { ...visit, date: day }, day)).toEqual({ nowDay: day });
+  });
+
   test("dropPatch — day parts, now, project, spheres", () => {
     const t = task({ id: "t", sphereIds: ["s1", "s2"], projectId: "p1", date: day });
     expect(dropPatch("parts", "evening", "morning", t, day)).toEqual({ dayPart: "evening" });

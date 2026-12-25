@@ -156,6 +156,46 @@ test("Date opens a month in place; a chosen day closes it and names the group", 
   await cancel();
 }, 45_000);
 
+test("a time chooses the part of the day and gives an undated task today (#665)", async () => {
+  const part = group(taskSheet.partGroup);
+  const heading = part.locator("h4");
+  const at = field(taskSheet.at);
+  const visit = `Dummy visit ${STAMP}`;
+  await newTask(page, visit);
+  expect(
+    await at.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(16);
+  await at.fill("14:30");
+  expect(await heading.textContent()).toBe(`${copy.parts.day} · 14:30`);
+  expect(await part.locator('button[aria-pressed="true"]').count()).toBe(0);
+  await group(taskSheet.dateGroup).getByText(taskSheet.todayHeadingPattern).waitFor();
+  // Without a date there is no time; the part stays
+  await button(copy.common.more).tap();
+  await page.getByRole("menuitem", { name: taskSheet.menu.moveToInboxPattern }).tap();
+  await group(taskSheet.dateGroup).getByText(taskSheet.noDate).waitFor();
+  await page.getByRole("menu").waitFor({ state: "detached" });
+  expect(await at.inputValue()).toBe("");
+  expect(await button(copy.parts.day).getAttribute("aria-pressed")).toBe("true");
+  await at.fill("14:30");
+  await saveTask(page);
+  await closeInbox(page);
+  const caption = wrap(visit).locator('[data-slot="meta"]');
+  expect(await caption.textContent()).toContain("14:30");
+
+  // Another part takes the place of the time; Cancel leaves the saved one
+  await openCard(visit);
+  expect(await at.inputValue()).toBe("14:30");
+  await button(copy.parts.evening).tap();
+  expect(await at.inputValue()).toBe("");
+  expect(await heading.textContent()).toBe(taskSheet.partGroup);
+  await cancel();
+  expect(await caption.textContent()).toContain("14:30");
+  await openCard(visit);
+  await button(copy.parts.day).tap();
+  await saveTask(page);
+  await wrap(visit).filter({ hasNotText: "14:30" }).waitFor();
+}, 60_000);
+
 test("a project brings its spheres; the full list opens in place", async () => {
   await openCard(NEW_TASK);
   const project = group(taskSheet.project);

@@ -82,8 +82,16 @@ describe("autoshift on stubbed dates (day starts at 04:00)", () => {
         carriedCount: 3,
         nowDay: null,
         dayPart: "evening",
+        time: null,
         toSomeday: false,
       },
+    ]);
+  });
+
+  test("a carried task keeps its part of the day and loses its time (#665)", () => {
+    const missed = { ...task({ id: "visit", date: "2026-12-07", dayPart: "day" }), time: "14:30" };
+    expect(planAutoshift([missed], projects, "2026-12-08")).toMatchObject([
+      { id: "visit", date: "2026-12-08", dayPart: "day", time: null },
     ]);
   });
 
@@ -151,6 +159,7 @@ describe("autoshift on stubbed dates (day starts at 04:00)", () => {
       date: "2026-12-08",
       nowDay: null,
       dayPart: "any",
+      time: null,
       toSomeday: false,
     });
   });
@@ -182,6 +191,7 @@ describe("autoshift on stubbed dates (day starts at 04:00)", () => {
           carriedCount: 1,
           nowDay: null,
           dayPart: "any",
+          time: null,
           toSomeday: false,
         },
         {
@@ -191,6 +201,7 @@ describe("autoshift on stubbed dates (day starts at 04:00)", () => {
           carriedCount: 7,
           nowDay: null,
           dayPart: "any",
+          time: null,
           toSomeday: true,
         },
       ]),

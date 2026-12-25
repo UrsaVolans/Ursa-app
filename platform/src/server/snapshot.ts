@@ -192,6 +192,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         projectId: r.projectId,
         date: r.date,
         dayPart: r.dayPart,
+        time: r.time,
         order: r.order,
         orderS: r.orderS,
         orderP: r.orderP,

@@ -20,6 +20,7 @@ import {
   spheresView,
   taskView,
 } from "~/lib/agent-view";
+import { CLOCK_TIME } from "~/lib/task-time";
 import { PART_KEYS } from "~/lib/today-board";
 import { loadAgentData } from "~/server/agent-data";
 import {
@@ -56,6 +57,10 @@ const day = z.string().refine(isDay, "Date must be YYYY-MM-DD");
 
 const id = z.string().max(120);
 const part = z.enum(PART_KEYS).describe("Day part: morning, day, evening, or anytime");
+const time = z
+  .string()
+  .regex(CLOCK_TIME, "Time must be HH:MM")
+  .describe("HH:MM, 24-hour, on the task's date; it sets the day part by itself");
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
 const WRITES = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
@@ -104,6 +109,7 @@ function registerWriteTools(server: McpServer, agent: string) {
         note: z.string().max(10_000).optional(),
         date: day.optional(),
         part: part.optional(),
+        time: time.optional(),
         project_id: id.optional().describe("id from list_projects"),
         sphere_ids: z.array(id).max(40).optional().describe("ids from list_spheres"),
       }),
@@ -140,13 +146,15 @@ function registerWriteTools(server: McpServer, agent: string) {
     {
       title: "Move task",
       description:
-        "Move a task to another day or day part, project, or spheres. " +
-        "Only passed fields change. date: null clears the date; project_id: null removes the project. " +
+        "Move a task to another day, day part or time, project, or spheres. " +
+        "Only passed fields change. date: null clears the date and the time; " +
+        "time: null, or a part without a time, clears the time; project_id: null removes the project. " +
         "sphere_ids replaces all spheres on the task.",
       inputSchema: z.object({
         id,
         date: day.nullable().optional(),
         part: part.optional(),
+        time: time.nullable().optional(),
         project_id: id.nullable().optional(),
         sphere_ids: z.array(id).max(40).optional(),
       }),

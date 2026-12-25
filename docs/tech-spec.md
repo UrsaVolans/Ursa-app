@@ -61,7 +61,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 | `spheres` | Life spheres (title, description, vision, color, icon, order, archived) |
 | `projects`, `project_spheres` | Annual projects with cover, vision, deadline, status, `next_step`, `links` (jsonb), Obsidian note link, the current stage and the pinned note (`current_stage_id`, `pinned_note_id`: one of each or none; a deleted record or a finished stage does not count); many-to-many ordered sphere links |
 | `milestones` | Independent project checkpoints (`reached` date or null); not linked to tasks |
-| `tasks`, `task_spheres` | Flat tasks with day part, status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
+| `tasks`, `task_spheres` | Flat tasks with day part, optional `time` (`HH:MM`), status, optional rating, carry-over tracking, per-grouping orders, `now_day`, and repeat rules; many-to-many sphere links |
 | `time_entries` | One row per task per day (minutes); written by the Hours and Minutes fields of the task sheet and by the live floating timer, which also records its running stretches (`segments`) so parallel tasks count once in the day total |
 | `habits`, `habit_spheres` | Habits (`yesno` / `count` / `time`; `dir` `build` is "At least", `quit` is "At most" and exists for `count` and `time` only; goal, free unit, weekdays, `past_plans`, `in_balance`, start/end dates, per-grouping orders, `now_day`); many-to-many sphere links |
 | `habit_marks` | One row per habit per day with deterministic id `<habit>_<day>`, `value`, and `slip` flag (the limit of the day was exceeded) |
@@ -81,7 +81,8 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 ### 3.3 Domain invariants not visible from column types
 
 - **Computed views (never duplicated as tables):** the **Inbox** sheet lists open tasks without a project that have no date or no sphere (`src/lib/inbox.ts`); undated tasks of a project wait inside that project. For MCP (`get_inbox`), `inbox` lists open tasks without spheres or project and `someday` lists undated open tasks.
-- **Auto-carry-over (client-side on first open of a new day, `src/lib/autoshift.ts` / `src/data/use-autoshift.ts`):** open non-repeating past-dated tasks move to today, increment carry-over count, and move from "Now" to "Any time". Seven or more days after the first planned date, the date is cleared and the task waits in Inbox, or in its project. Setting a date manually resets the first planned date.
+- **Time of a task (`src/lib/task-time.ts`):** `time` exists only together with `date` and only inside `day_part`, which is stored and follows the time (Morning until 12:00, Day until 18:00, Evening until 04:00). The record schema and "Upload from file" drop a time that breaks the rule and keep the part; agents get a refusal instead.
+- **Auto-carry-over (client-side on first open of a new day, `src/lib/autoshift.ts` / `src/data/use-autoshift.ts`):** open non-repeating past-dated tasks move to today, increment carry-over count, lose their `time` and keep their part of the day; those in "Now" move to "Any time". Seven or more days after the first planned date, the date is cleared and the task waits in Inbox, or in its project. Setting a date manually resets the first planned date.
 - **Repeating tasks (`src/lib/repeat.ts`):** future occurrences are computed from `date` and `repeat` (`unit`, `every`, `weekdays`, `monthDay`, `until` or `count`), not materialized as copies. `repeatDone` and `repeatSkip` store completed/moved days. Missed occurrences stay on their own day and skip auto-carry-over; repeating tasks do not light future-day dots. Editing a series with past history closes the old task the day before (`until`, status `done`) and creates a new task: from the opened day for "This and future", and for a changed rule from today (or tomorrow if today already has a mark, skip, or time entry).
 - **Habit plans (`src/lib/habits.ts`):** kind, direction, goal, unit and weekdays of a habit are its plan of today. When they change, the plan used until then goes to `past_plans` with the last day it was used (`until`), so past days keep what they had. Everything that reads a day of a habit goes through `habitPlanOn(habit, day)`.
 - **Habit limits (`At most`):** `slip` is set when `value` exceeds `goal`. A past planned day without a record is kept; today stays open until the day ends.
@@ -133,14 +134,14 @@ Ursa exposes a single OAuth-protected MCP endpoint at `https://<your-domain>/mcp
 
 | Tool | Mode | Purpose |
 | --- | --- | --- |
-| `get_day` | read / write | Tasks and habits for a day; a habit has `done`, its progress and goal, and `atMost` for a limit |
+| `get_day` | read / write | Tasks and habits for a day; a task has its `time` when it is set; a habit has `done`, its progress and goal, and `atMost` for a limit |
 | `get_inbox` | read / write | Inbox and Someday |
 | `search_tasks` | read / write | Search by words, period, and status (up to 100); `archived: true` queries archived tasks |
 | `list_projects`, `get_project` | read / write | All projects, or one project in full |
 | `list_spheres` | read / write | Spheres of life |
-| `add_task` | read and write | Create a task |
+| `add_task` | read and write | Create a task; an optional `time` needs a date and chooses the part of the day |
 | `set_task_done` | read and write | Mark a task done or reopen it |
-| `move_task` | read and write | Move to another day, project, or sphere |
+| `move_task` | read and write | Move to another day, part of the day, time, project, or sphere; a part without a time clears the time |
 | `mark_habit` | read and write | Mark a habit for a day |
 | `archive_task` | read and write | Soft-delete (archive) a task |
 | `restore_task` | read and write | Restore an archived task |

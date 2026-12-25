@@ -22,6 +22,7 @@ import {
 import { isDay } from "~/lib/dates";
 import { MOOD_WORDS } from "~/lib/day-state";
 import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
+import { CLOCK_TIME, keptTime } from "~/lib/task-time";
 
 // Record ID format — matches okId in prototype.
 export const recordId = z
@@ -92,6 +93,7 @@ const taskRecord = createInsertSchema(tasks, {
   projectId: recordId.nullable().optional(),
   date: dayStr,
   dayPart: z.enum(["morning", "day", "evening", "any"]).optional(),
+  time: z.string().regex(CLOCK_TIME).nullable().optional(),
   order: z.number().finite().nullable().optional(),
   orderS: z.number().finite().nullable().optional(),
   orderP: z.number().finite().nullable().optional(),
@@ -107,7 +109,9 @@ const taskRecord = createInsertSchema(tasks, {
   repeatSkip: dayList,
 })
   .omit(SERVER_FIELDS)
-  .strict();
+  .strict()
+  // A time without a date or outside its part of the day is dropped, whoever writes it (#665).
+  .transform((r): typeof r => ({ ...r, time: keptTime(r.date, r.dayPart ?? "any", r.time) }));
 
 // Cover — compressed mobile data URL (up to ~160 KB in prototype) or covers/… path.
 const COVER_MAX = 200_000;
@@ -162,7 +166,7 @@ const projectNoteRecord = createInsertSchema(projectNotes, {
 const dayLogRecord = createInsertSchema(dayLogs, {
   id: recordId,
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  time: z.string().regex(CLOCK_TIME),
   text: z.string().trim().min(1).max(10_000),
 })
   .omit(SERVER_FIELDS)

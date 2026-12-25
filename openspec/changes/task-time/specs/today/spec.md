@@ -48,7 +48,7 @@ Choosing `Morning`, `Day`, `Evening` or `Any time` for a task with a time SHALL 
 - **THEN** it keeps the time 14:30
 
 ### Requirement: A time needs a date
-(proposed) A task without a date SHALL have no time. Source: `docs/design-reference.md`, Task sheet.
+A task without a date SHALL have no time. Source: `docs/design-reference.md`, Task sheet.
 
 #### Scenario: A time on an undated task
 - **GIVEN** a task without a date
@@ -61,7 +61,7 @@ Choosing `Morning`, `Day`, `Evening` or `Any time` for a task with a time SHALL 
 - **THEN** it has no time and keeps its part of the day
 
 ### Requirement: Carry-over drops the time
-(proposed) An unfinished task carried over to a new day SHALL keep its part of the day and lose its time. Source: `docs/tech-spec.md` 3.3, auto-carry-over.
+An unfinished task carried over to a new day SHALL keep its part of the day and lose its time. Source: `docs/tech-spec.md` 3.3, auto-carry-over.
 
 #### Scenario: A missed appointment
 - **GIVEN** an open task of yesterday at 14:30
@@ -94,7 +94,7 @@ Timeline SHALL show an open task with a time on the thread with its time, in its
 - **THEN** it stands above `Now` at 15:10
 
 ### Requirement: A passed time stays ahead until done
-(proposed) On today, an open task whose time has passed SHALL stay below `Now` with its time. Source: `docs/design-spec.md` 3.1, Below "Now".
+On today, an open task whose time has passed SHALL stay below `Now` with its time. Source: `docs/design-spec.md` 3.1, Below "Now".
 
 #### Scenario: An appointment not marked
 - **GIVEN** it is 15:00 in Finland and an open task has the time 14:30
@@ -110,7 +110,7 @@ On today, Timeline SHALL open with `Now` and, where the screen has room for both
 - **THEN** `Now` and the task at 14:30 are both visible
 
 ### Requirement: The row names the time
-(proposed) The caption of a task with a time SHALL name the time in the place of the part of the day, in every grouping. Source: `docs/design-reference.md`, Today, Caption.
+The caption of a task with a time SHALL name the time in the place of the part of the day, in every grouping. Source: `docs/design-reference.md`, Today, Caption.
 
 #### Scenario: Parts of the day
 - **GIVEN** a task of the sphere `Home` at 14:30
