@@ -28,7 +28,7 @@ The app is in daily production use by its author. It is built by AI coding agent
 
 Ursa is an experiment in building a real product with AI coding agents while the author acts as product owner and reviewer.
 
-- **Specifications first.** Three authoritative specs (product, design + design system, technical) live in [`docs/`](docs) and are the source of truth. Work outside the current scope goes to the backlog.
+- **Specifications first.** Three authoritative specs (product, design + design system, technical) live in [`docs/`](docs) and are the source of truth. Work outside the current scope goes to the backlog. A new feature is first agreed as an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change in [`openspec/`](openspec).
 - **Issues as the work queue.** Every task is a GitHub issue with status and priority labels. Agents pick up issues labeled `status: ready` and follow [AGENTS.md](AGENTS.md): branch, checks, pull request, review, merge.
 - **Small, reviewed steps.** Since the end of November 2026 the project has gone through about 300 merged pull requests and 185 closed issues. Nothing reaches `main` without a pull request and green CI.
 - **Checks on every change.** oxlint, oxfmt, TypeScript, unit tests next to every logic module in `src/lib/`, and screen tests in WebKit at phone width.
@@ -44,6 +44,7 @@ Ursa is an experiment in building a real product with AI coding agents while the
 | [docs/design-reference.md](docs/design-reference.md) | The approved design of every screen in both themes: geometry, colors, materials, motion |
 | [docs/design-system.md](docs/design-system.md) | Design-system appendix: tokens, surfaces, shared components, and icons |
 | [docs/tech-spec.md](docs/tech-spec.md) | Technical specification: stack, ADRs, data invariants, backups, and MCP |
+| [openspec/](openspec) | OpenSpec: testable requirements of each capability and planned changes |
 | [docs/guides/local-setup.md](docs/guides/local-setup.md) | Running the application locally on a Mac |
 | [docs/guides/deploy.md](docs/guides/deploy.md) | Deployment guide: Docker, PostgreSQL, HTTPS proxy, R2 backups, and rollback |
 | [docs/archive/retired-specs.md](docs/archive/retired-specs.md) | Archived history (retired Themes A–C, Night Glass, standalone Diary, prototype migration) |

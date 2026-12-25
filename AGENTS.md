@@ -26,6 +26,7 @@ Tasks live in **Issues** (status, priority, and owner involvement are expressed 
 | Behavior, flows, UX | [docs/design-spec.md](docs/design-spec.md) | Screen states, interactions, voice |
 | Tokens and components | [docs/design-system.md](docs/design-system.md) | How the design is built in code: token rules, scales, shared components, icons |
 | Architecture, DB, sync, MCP, bridge, backups | [docs/tech-spec.md](docs/tech-spec.md) | Stack, ADRs, schema invariants, data layer, snapshot/backups, MCP, vault bridge |
+| Requirements of a capability, planned changes | [openspec/](openspec) | Testable requirements in `openspec/specs/`, changes in progress in `openspec/changes/`. Workflow: [Planning a feature with OpenSpec](#planning-a-feature-with-openspec) |
 | Local setup and deployment | [docs/guides/local-setup.md](docs/guides/local-setup.md) · [docs/guides/deploy.md](docs/guides/deploy.md) | Operational runbooks (macOS dev, Docker deploy, R2 backup CLI) |
 
 If a specification and an issue disagree, ask in the issue; do not choose on your own.
@@ -35,6 +36,7 @@ If a specification and an issue disagree, ask in the issue; do not choose on you
 - **One owner per fact:** do not copy themes into `product-spec.md`, raw HEX tables into `design-spec.md`, or issue progress checklists into `docs/`. Live task status belongs only in GitHub Issues and Milestones.
 - **Overwrite in place:** specs keep one version, the valid one (and clearly marked *Planned* items). Replace superseded decisions in place instead of stacking historical caveats; move retired context to [docs/archive/retired-specs.md](docs/archive/retired-specs.md).
 - **Design reference:** [docs/design-reference.md](docs/design-reference.md) holds the approved design of every screen and is the only target for design work. It wins over the application, the tokens and the other documents. It changes only by the owner's decision or to correct a misread mockup. A difference found in the application becomes an issue, never an edit of the reference.
+- **OpenSpec cites, it does not decide:** `docs/` says what and why, how a screen looks and how the system is built. `openspec/specs/` turns a documented behavior into testable requirements, each naming the section it comes from. When they disagree, the document wins and the requirement is corrected. The specifications grow with each change; do not convert the documents in bulk.
 - **What a decision is:** the owner's own words with a date. A commit, a merge, a contributor's report or silence is not a decision. A value the mockups do not show is marked `(proposed)` and shown to the owner before it is built.
 - **No description of the shipped state:** documents say how the application must be; the code shows how it is. Do not keep "before / after" or "as shipped" lists.
 - **Skip the archive:** do not read `docs/archive/` unless a task explicitly asks for historical context.
@@ -97,7 +99,7 @@ The code is in `platform/` (TanStack Start + React, Bun, PostgreSQL through Driz
 
 ### Checks before a pull request
 
-`bun run check` (`lint`, `format --check`, `typecheck`, and unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/guides/local-setup.md](docs/guides/local-setup.md).
+`bun run check` (`lint`, `format --check`, `typecheck`, `check:specs`, and unit tests) · `bun run test:e2e` (screen tests; run those that touch your area). Local setup: [docs/guides/local-setup.md](docs/guides/local-setup.md).
 
 ### Naming
 
@@ -121,6 +123,19 @@ Every task that is ready for work carries a status label and a priority label.
 2. Check what is currently `status: in progress`. Do not take a task from the same zone (see below); pick another.
 3. Right away set the label `status: in progress` and comment "Taking this — <your tool or model name>", so that it is visible who is working on it.
 4. Read the issue and the related specifications completely. If something is unclear, do not guess: comment with the question, replace `status: in progress` with `needs owner`, and stop. The owner restores `status: ready` after answering.
+
+## Planning a feature with OpenSpec
+
+An issue that adds a feature or changes documented behavior gets exactly one [OpenSpec](https://github.com/Fission-AI/OpenSpec) change, in the same branch and pull request as the code. Bug fixes (including a return to the approved design), chores, documentation and dependency updates get none.
+
+1. **Propose** (skill `openspec-propose`): creates `openspec/changes/<name>/` with the proposal, the requirements, the design and the tasks. Add `x-issue: <number>` to its `.openspec.yaml`.
+2. **Settle the questions.** Code starts when the change has no open product or design question. Ask an open question in the issue, as in step 4 of [Picking up a task](#picking-up-a-task).
+3. **Apply** (`openspec-apply-change`): implement the tasks and update the matching documents in `docs/`. If the plan changes on the way, correct it with `openspec-update-change`.
+4. **Archive** (`openspec-archive-change`): the last commit of the pull request, once the review has no remarks. It merges the requirements into `openspec/specs/` and moves the change to `openspec/changes/archive/`.
+
+- The rules for the content of a change are in [openspec/config.yaml](openspec/config.yaml). `bun run check:specs` validates specifications and changes, also in CI.
+- The skills are in `.agents/skills/`; `.claude/skills/` and `.grok/skills/` link to them. They call `openspec`: where it is not on `PATH`, run `./tooling/bin/openspec` from the root of the repository.
+- The skills are generated, so do not edit them by hand. After an update of `@fission-ai/openspec`, run `./tooling/bin/openspec update` and commit the result.
 
 ## Several tasks at once
 
@@ -155,6 +170,7 @@ The owner may switch between contributors at any moment. Leave every task in a s
   - names do not start with `ad…` and do not contain `banner`;
   - there are no secrets and no real personal data of the owner;
   - if behavior, UI, or schema changed, the matching specification in `docs/` was updated in place (no duplicate facts, historical caveats, extra files in `docs/`, or reference images in git);
+  - a feature or a change of documented behavior has its OpenSpec change, archived in the last commit;
   - `bun run lint`, `bun run typecheck`, the unit tests and CI pass.
 - Put remarks in a single pull-request comment, as a list. The author fixes them in the same branch; the reviewer then looks again.
 - With no remarks and green CI, merge the pull request and set the issue's label accordingly (a merged pull request with `Closes #<number>` closes the issue by itself).

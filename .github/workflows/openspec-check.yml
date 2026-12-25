@@ -1,0 +1,52 @@
+name: openspec-check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "openspec/**"
+      - "tooling/bin/openspec"
+      - "platform/package.json"
+      - "platform/bun.lock"
+      - ".github/workflows/openspec-check.yml"
+  pull_request:
+    paths:
+      - "openspec/**"
+      - "tooling/bin/openspec"
+      - "platform/package.json"
+      - "platform/bun.lock"
+      - ".github/workflows/openspec-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: platform/.bun-version
+
+      - name: Cache bun install
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('platform/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Validate specifications and changes
+        run: bun run check:specs
