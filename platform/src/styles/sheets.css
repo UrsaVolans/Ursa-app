@@ -780,7 +780,7 @@
 }
 
 /* The time in the header of the note editor: in place of the title, and it can be tapped */
-[data-slot="sheet-title"] > [data-slot="note-time"] {
+[data-slot="note-time"] {
   display: inline-flex;
   align-items: center;
   gap: var(--note-arrow-gap);
@@ -791,6 +791,24 @@
   color: var(--ink);
   pointer-events: auto;
   white-space: nowrap;
+}
+/* Under the title of an existing note, which names the kind */
+[data-slot="sheet-body"] > [data-slot="note-time"] {
+  font-size: var(--fs-body);
+  color: var(--ink2);
+}
+
+/* Kind of an existing entry in the title: Task, Habit or Note */
+[data-slot="kind"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--btn-l);
+  color: inherit;
+  pointer-events: auto;
+}
+[data-slot="kind"] > svg {
+  color: var(--ink2);
 }
 [data-slot="note-time"] > svg {
   color: var(--ink2);

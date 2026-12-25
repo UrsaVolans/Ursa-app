@@ -22,7 +22,8 @@ import { type ProjectTabName, useKeptPlaces } from "~/components/projects/use-ke
 import { useProjectTaskDrag } from "~/components/projects/use-project-task-drag";
 import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
-import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
+import { TaskSheet } from "~/components/today/entry-sheet";
+import type { TaskSheetTarget } from "~/components/today/task-sheet";
 import { Round } from "~/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";

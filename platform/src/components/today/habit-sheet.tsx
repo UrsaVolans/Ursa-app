@@ -7,18 +7,21 @@ import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useMemo, useRef, useState } from "react";
 import { HabitTile, habitTint } from "~/components/habits/habit-tile";
 import { Icon } from "~/components/icons/icon";
+import { useTimerPool } from "~/components/shell/timer";
 import { HabitDayRow } from "~/components/today/habit-day-row";
 import { HabitLook } from "~/components/today/habit-sheet-look";
 import { ChipGroup, type ChipItem } from "~/components/today/task-sheet-chips";
+import { KindSwitch, type TurnProps, useTurnInto } from "~/components/today/turn-into";
 import type { SheetGroup } from "~/components/today/task-sheet-when";
 import { Chip } from "~/components/ui/chip";
 import { Input } from "~/components/ui/field";
+import { Notice } from "~/components/ui/notice";
 import { Segmented } from "~/components/ui/segmented";
-import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
 import { useSheetGrow } from "~/components/ui/sheet-motion";
 import { toast } from "~/components/ui/toast";
-import type { Draft } from "~/data/collections";
-import { useCollection, useRecords } from "~/data/use-data";
+import type { Draft, Row } from "~/data/collections";
+import { draftOf, useCollection, useRecords } from "~/data/use-data";
 import { type Day, today } from "~/lib/dates";
 import { fmtNum, WEEKDAYS_LONG } from "~/lib/format";
 import {
@@ -48,6 +51,7 @@ import {
   sheetProjects,
 } from "~/lib/task-sheet";
 import { partOf, type PartKey, toBoardHabit } from "~/lib/today-board";
+import { type EntryKind, type EntrySeed, HABIT_TITLE_MAX, habitLosesText } from "~/lib/turn-into";
 
 /** What a new habit starts with, when it is not empty. */
 type HabitStarter = {
@@ -70,39 +74,14 @@ export type HabitSheetTarget =
     }
   | { mode: "edit"; habitId: string; day: Day };
 
-type Target = Exclude<HabitSheetTarget, null>;
+export type HabitTarget = Exclude<HabitSheetTarget, null>;
+type Target = HabitTarget;
 
-export function HabitSheet({
-  target,
-  onOpenChange,
-}: {
-  target: HabitSheetTarget;
-  onOpenChange: (open: boolean) => void;
-}) {
-  // The content stays while the sheet slides away; every opening starts anew
-  const [shown, setShown] = useState<{ target: Target; n: number } | null>(null);
-  if (target && target !== shown?.target) setShown({ target, n: (shown?.n ?? 0) + 1 });
-
-  return (
-    <SheetFrame
-      open={target !== null}
-      onOpenChange={onOpenChange}
-      split
-      className="max-h-sheet-task"
-    >
-      {shown ? (
-        <HabitForm key={shown.n} target={shown.target} onClose={() => onOpenChange(false)} />
-      ) : null}
-    </SheetFrame>
-  );
-}
-
-const TITLE_MAX = 80;
 const UNIT_MAX = 20;
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 const NO_MARKS: ReadonlyMap<string, HabitMarkRecord> = new Map();
 
-type Form = {
+export type HabitFormState = {
   title: string;
   icon: string | null;
   color: string;
@@ -117,10 +96,15 @@ type Form = {
   projectId: string | null;
 };
 
-const goalOf = (form: Form): number =>
+const goalOf = (form: HabitFormState): number =>
   form.kind === "yesno" ? 1 : Number(form.goal.replace(",", ".")) || 0;
 
-function savedForm(target: Target, editing: HabitRecord | null, color: string): Form {
+function savedForm(
+  target: Target,
+  editing: HabitRecord | null,
+  color: string,
+  seed?: EntrySeed,
+): HabitFormState {
   if (editing) {
     return {
       title: editing.title,
@@ -138,7 +122,7 @@ function savedForm(target: Target, editing: HabitRecord | null, color: string): 
   }
   const start = target.mode === "new" ? target : null;
   const idea = start?.idea;
-  return {
+  const empty: HabitFormState = {
     title: idea?.title ?? "",
     icon: idea?.icon ?? "leaf",
     color,
@@ -151,9 +135,27 @@ function savedForm(target: Target, editing: HabitRecord | null, color: string): 
     spheres: start?.sphereIds ?? [],
     projectId: start?.projectId ?? null,
   };
+  if (!seed) return empty;
+  return {
+    ...empty,
+    title: seed.title.slice(0, HABIT_TITLE_MAX).trim(),
+    weekdays: seed.weekdays ?? EVERY_DAY,
+    part: seed.part,
+    spheres: seed.spheres,
+    projectId: seed.projectId,
+  };
 }
 
-function HabitForm({ target, onClose }: { target: Target; onClose: () => void }) {
+export function HabitForm({
+  target,
+  turn,
+  onClose,
+}: {
+  target: Target;
+  turn: TurnProps;
+  onClose: () => void;
+}) {
+  const { source, seed } = turn;
   const habits = useCollection("habits").data ?? [];
   const marks = useCollection("habitMarks").data ?? [];
   const projectRows = useCollection("projects").data ?? [];
@@ -167,8 +169,10 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
       ? (habits.find((h) => h.id === target.habitId && !h.deletedAt) ?? null)
       : null,
   );
-  const [form, setForm] = useState<Form>(() => savedForm(target, editing, nextHabitColor(habits)));
-  const set = (patch: Partial<Form>) => setForm((was) => ({ ...was, ...patch }));
+  const [form, setForm] = useState<HabitFormState>(
+    () => (editing && turn.kept) || savedForm(target, editing, nextHabitColor(habits), seed),
+  );
+  const set = (patch: Partial<HabitFormState>) => setForm((was) => ({ ...was, ...patch }));
   const [id] = useState(() => editing?.id ?? newId());
 
   // ── What opens in place ──
@@ -261,10 +265,49 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
     [editing, marks],
   );
 
+  // ── Another kind of entry ──
+
+  const turnInto = useTurnInto(source);
+  const timing = useTimerPool().sessions.some((s) => s.kind === "habit" && s.id === editing?.id);
+  /** The other form takes what this one holds; the habit itself is not touched yet. */
+  const turnTo = (kind: EntryKind) =>
+    turn.onTurn(
+      kind,
+      {
+        // A name that was only cut to fit goes on in full
+        title:
+          seed && form.title === seed.title.slice(0, HABIT_TITLE_MAX).trim()
+            ? seed.title
+            : form.title.trim(),
+        note: seed?.note ?? "",
+        part: form.part,
+        spheres: chosen,
+        projectId: form.projectId,
+        weekdays: form.weekdays,
+      },
+      source ??
+        (editing && {
+          kind: "habit",
+          entry: { coll: "habits", record: draftOf<"habits">(editing as Row<"habits">) },
+          knownUpdatedAt: (editing as Row<"habits">).updatedAt,
+          kept: form,
+          forget: () => {},
+        }),
+    );
+  /** "Cancel" and "Save" also forget the changes of the entry it comes from. */
+  const finish = () => {
+    source?.forget();
+    onClose();
+  };
+
   const sheetSave = useSheetSave();
   const canSave = !!draft.title && goal > 0 && !sheetSave.busy;
   const save = async () => {
     if (!canSave) return;
+    if (turnInto) {
+      if (await sheetSave.run(() => turnInto({ coll: "habits", record: draft }))) finish();
+      return;
+    }
     if (!(await sheetSave.run(() => habitRecords.saveAsync(draft, { silent: true })))) return;
     // The mark of today is measured by the new goal
     const mark = ownMarks.get(habitMarkId(id, now));
@@ -285,13 +328,24 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
       className="flex min-h-0 flex-1 flex-col"
     >
       <FormHead
-        title={editing ? "Habit" : "New habit"}
-        onCancel={onClose}
+        title={
+          editing || source ? (
+            <KindSwitch kind="habit" timing={timing} onKind={turnTo} />
+          ) : (
+            "New habit"
+          )
+        }
+        onCancel={finish}
         onSave={() => void save()}
         disabled={!canSave}
       />
       <SheetBody className="pt-0">
         {sheetSave.failed ? <SaveErrorStrip /> : null}
+        {source && seed && habitLosesText(seed) ? (
+          <div className="pt-sp-5">
+            <Notice title="The rest of the text will not be kept" text="A habit has only a name." />
+          </div>
+        ) : null}
         <div data-slot="hf-name">
           <button
             type="button"
@@ -304,7 +358,7 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
           <Input
             aria-label="Name"
             placeholder="Habit name"
-            maxLength={TITLE_MAX}
+            maxLength={HABIT_TITLE_MAX}
             autoComplete="off"
             enterKeyHint="done"
             value={form.title}

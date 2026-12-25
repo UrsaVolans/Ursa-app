@@ -1,13 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Calendar, useCalendarSlide } from "~/components/today/calendar";
-import { DayLogSheet, DayLogs, type DayLogTarget } from "~/components/today/day-logs";
+import { DayLogSheet, TaskSheet } from "~/components/today/entry-sheet";
+import { DayLogs, type DayLogTarget } from "~/components/today/day-logs";
 import { DayPhotoSheet } from "~/components/today/day-photo-sheet";
 import { DayStrip } from "~/components/today/day-strip";
 import { DaySummary } from "~/components/today/day-summary";
 import { GroupModes, useDayFilter } from "~/components/today/group-modes";
 import { InboxSheet } from "~/components/today/inbox-sheet";
-import { TaskSheet, type TaskSheetTarget } from "~/components/today/task-sheet";
+import type { TaskSheetTarget } from "~/components/today/task-sheet";
 import { type DayRowActions, TodayGroups } from "~/components/today/today-groups";
 import { TodayTimeline } from "~/components/today/today-timeline";
 import { Pulldown } from "~/components/shell/pulldown";

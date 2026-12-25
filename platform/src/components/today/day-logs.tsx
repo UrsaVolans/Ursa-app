@@ -4,13 +4,15 @@ import { SaveErrorStrip } from "~/components/ui/state";
 import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
+import { KindSwitch, type TurnProps, useTurnInto } from "~/components/today/turn-into";
 import { GrowText } from "~/components/ui/field";
-import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
-import { useCollection, useRecords } from "~/data/use-data";
+import { draftOf, useCollection, useRecords } from "~/data/use-data";
 import { clockTime, type Day, today } from "~/lib/dates";
 import { dayLogsOf, newNoteTime } from "~/lib/day-logs";
 import { newId } from "~/lib/id";
+import { EMPTY_SEED, type EntryKind, seedText, textSeed } from "~/lib/turn-into";
 
 export type DayLogTarget = null | { mode: "new"; day: Day } | { mode: "edit"; id: string };
 
@@ -49,27 +51,7 @@ export function DayLogs({
   );
 }
 
-export function DayLogSheet({
-  target,
-  onOpenChange,
-}: {
-  target: DayLogTarget;
-  onOpenChange: (open: boolean) => void;
-}) {
-  // The content stays while the sheet slides away; every opening starts anew
-  const [shown, setShown] = useState<{ target: Target; n: number } | null>(null);
-  if (target && target !== shown?.target) setShown({ target, n: (shown?.n ?? 0) + 1 });
-
-  return (
-    <SheetFrame open={target !== null} onOpenChange={onOpenChange} split>
-      {shown ? (
-        <DayLogForm key={shown.n} target={shown.target} onClose={() => onOpenChange(false)} />
-      ) : null}
-    </SheetFrame>
-  );
-}
-
-type Target = Exclude<DayLogTarget, null>;
+export type NoteTarget = Exclude<DayLogTarget, null>;
 type Draft = { time?: string; text?: string };
 
 /** Changes left by a pull down or a tap outside; laid over the note when it is opened again. */
@@ -77,7 +59,16 @@ const drafts = new Map<string, Draft>();
 
 const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function DayLogForm({ target, onClose }: { target: Target; onClose: () => void }) {
+export function DayLogForm({
+  target,
+  turn,
+  onClose,
+}: {
+  target: NoteTarget;
+  turn: TurnProps;
+  onClose: () => void;
+}) {
+  const { source, seed } = turn;
   const rows = useCollection("dayLogs").data ?? [];
   const logs = useRecords("dayLogs");
   const found = target.mode === "edit" ? rows.find((r) => r.id === target.id) : undefined;
@@ -87,40 +78,53 @@ function DayLogForm({ target, onClose }: { target: Target; onClose: () => void }
   const editing = found ?? known;
   const isNew = target.mode === "new";
 
-  const draftKey = target.mode === "new" ? `new:${target.day}` : `edit:${target.id}`;
-  const [changes, setChanges] = useState<Draft>(() => drafts.get(draftKey) ?? {});
+  // Not kept for a note out of another entry: that entry is still what it was
+  const draftKey = source
+    ? null
+    : target.mode === "new"
+      ? `new:${target.day}`
+      : `edit:${target.id}`;
+  const [changes, setChanges] = useState<Draft>(() => (draftKey && drafts.get(draftKey)) || {});
   // A new note takes the current time, also on another day
   const [openedAt] = useState(() => clockTime());
   const time = changes.time ?? editing?.time ?? openedAt;
-  const text = changes.text ?? editing?.text ?? "";
+  const text = changes.text ?? editing?.text ?? (seed ? seedText(seed) : "");
   const [timeOpen, setTimeOpen] = useState(false);
 
   const finished = useRef(false);
   useEffect(() => {
+    if (!draftKey) return;
     if (finished.current || !Object.keys(changes).length) drafts.delete(draftKey);
     else drafts.set(draftKey, changes);
   }, [draftKey, changes]);
   /** Saved, cancelled or deleted: nothing is kept for the next opening */
   const finish = () => {
     finished.current = true;
-    drafts.delete(draftKey);
+    if (draftKey) drafts.delete(draftKey);
+    source?.forget();
     onClose();
   };
 
   // The keyboard opens with a new note once the sheet has come up; a saved note opens without it
   const textRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (!isNew) return;
+    if (!isNew || source) return;
     const t = window.setTimeout(() => textRef.current?.focus(), 320);
     return () => window.clearTimeout(t);
-  }, [isNew]);
+  }, [isNew, source]);
 
   const trimmed = text.trim();
   const sheetSave = useSheetSave();
   // One id for the whole sheet: trying again cannot make a second note
   const [madeId] = useState(newId);
+  const turnInto = useTurnInto(source);
   const onSave = async () => {
     if (!trimmed) return;
+    if (turnInto && target.mode === "new") {
+      const record = { id: madeId, day: target.day, time, text: trimmed };
+      if (await sheetSave.run(() => turnInto({ coll: "dayLogs", record }))) finish();
+      return;
+    }
     const changed = editing && (trimmed !== editing.text || time !== editing.time);
     const patch =
       target.mode === "new"
@@ -153,28 +157,47 @@ function DayLogForm({ target, onClose }: { target: Target; onClose: () => void }
     });
   };
 
+  /** The other form takes the text; the note itself is not touched yet. */
+  const turnTo = (kind: EntryKind) =>
+    turn.onTurn(
+      kind,
+      { ...(seed ?? EMPTY_SEED), ...textSeed(text) },
+      source ??
+        (editing && {
+          kind: "note",
+          entry: { coll: "dayLogs", record: draftOf<"dayLogs">(editing) },
+          knownUpdatedAt: editing.updatedAt,
+          forget: () => void (draftKey && drafts.delete(draftKey)),
+        }),
+    );
+
   const label = target.mode === "new" ? newNoteTime(target.day, today(), time) : time;
+
+  // The title of an entry that exists names its kind; the time stands on a line below it
+  const existing = !isNew || !!source;
+  const timeButton = (
+    <button
+      type="button"
+      data-slot="note-time"
+      aria-expanded={timeOpen}
+      onClick={() => setTimeOpen((open) => !open)}
+    >
+      {label}
+      <Icon name="chevronDown" size={14} stroke={1.8} />
+    </button>
+  );
 
   return (
     <div data-slot="daylog-ed" className="flex min-h-0 flex-1 flex-col">
       <FormHead
-        title={
-          <button
-            type="button"
-            data-slot="note-time"
-            aria-expanded={timeOpen}
-            onClick={() => setTimeOpen((open) => !open)}
-          >
-            {label}
-            <Icon name="chevronDown" size={14} stroke={1.8} />
-          </button>
-        }
+        title={existing ? <KindSwitch kind="note" onKind={turnTo} /> : timeButton}
         onCancel={finish}
         onSave={() => void onSave()}
         disabled={!trimmed || sheetSave.busy}
       />
       <SheetBody className="pt-0">
         {sheetSave.failed ? <SaveErrorStrip /> : null}
+        {existing ? timeButton : null}
         <div data-slot="note-time-fold" data-open={timeOpen ? "" : undefined} inert={!timeOpen}>
           <label data-slot="note-time-row">
             <span>Note time</span>

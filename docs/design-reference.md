@@ -93,6 +93,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 25 Dec | Glass of Frosted Light after a check on a phone: nothing sharp shows through sheets and through the tiles of Menu; the pearl edge runs along the top only, the sides have no line; the grain is fine on every screen; a large field that takes the caret by itself has a quiet frame |
 | 25 Dec | The photo of the day stays 88 × 88 in both themes |
 | 25 Dec | A task may have a time: the fifth segment of `Part of day` in the task sheet. The time chooses the part of the day and stands in the row on Today |
+| 25 Dec | A task, a habit and a day note turn into each other: the title of the sheet of an existing entry is the switch, with its own icon |
 
 ## How to read the tables
 
@@ -1389,6 +1390,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | Element | Geometry |
 | --- | --- |
 | Header | 52 tall under the 26 px handle zone; `Cancel` 15 at x 20, 44 tall; title 19 centred; `···` 44 × 44 at x 251; `Save` 71 × 40, right edge at x 370, r as a primary button, text 15 w600 |
+| Switch of the kind | the title of an existing task, habit or note, with an icon of two arrows 16 (owner, 25 Dec), 8 after the text; 44 tall |
 | Task title | y 78, 21/26.5 w500, padding 17 above and 4 below; grows by lines |
 | Note | 16/22.7, padding 6 above and 14 below; grows by lines |
 | Time spent | row 54 tall: label 14, value 16 w500, chevron, then the timer button 40 tall with icon 15 and text 14 |
@@ -1405,7 +1407,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 
 | Place | Text |
 | --- | --- |
-| Header | `Task`; a new one `New task` |
+| Header | `Task` with the icon of the switch; a new one `New task` |
 | Empty title, empty note | `What needs doing?`, `Add a note` |
 | Time | `Time spent`, `18m`, `Start`; open: `Hours`, `Minutes` |
 | Timer running | `Running`, `00:42`, `Stop`; below `18m before this session · Stop saves the timer` |
@@ -1428,6 +1430,16 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 - **Mutual filter.** Chosen spheres narrow the suggested projects to those of any of them, more matches first; a chosen project narrows the suggested spheres to its own. Unrelated suggestions never fill empty places. A chosen project adds its spheres; a cleared project leaves them.
 - **New task** (owner, 24 Dec). The same sheet with an empty title and the keyboard open, without `···` and `Time spent`. From a project the project and its spheres are already chosen and there is no date.
 - With the keyboard open the sheet stands on it and the edited line stays visible (owner, 24 Dec).
+
+**Task, habit or note** (owner, 25 Dec). The title of the sheet of an existing task, habit or day note is a switch; a new entry has a plain title. A tap opens the [small menu](#bottom-sheet-and-controls) under the title with `Task`, `Habit`, `Note`, the present kind marked. Another kind opens its own form in the same sheet, filled in with what both kinds have; the first kind chosen again brings its form back with its changes.
+
+| Place | Text |
+| --- | --- |
+| Toast after `Save` | `Task turned into a habit`, in the same way for the other kinds, with `Undo`, then `Restored` |
+| A habit out of a longer text | notice above the name: `The rest of the text will not be kept`, `A habit has only a name.` |
+| While the timer runs | the other kinds cannot be used and say `Stop the timer first` |
+
+- Nothing changes before `Save`; `Cancel` leaves the entry as it was. What passes on and what stays in the past: `docs/design-spec.md` 3.2.
 
 **`···` menu.** The [small menu](#bottom-sheet-and-controls), right edge at x 370, 2 below the header buttons.
 
@@ -1672,12 +1684,13 @@ All day notes in one list, opened from Menu. Reading and editing only: a new not
 
 A sheet for one note of a day: time and text, nothing else. Opened by a tap on a note and by `+ Note`. A photo is never part of a note: the photo of the day has its own sheet.
 
-**Structure, top to bottom:** handle · `Cancel`, day and time, `Save` · text · `Delete note` for a saved note.
+**Structure, top to bottom:** handle · `Cancel`, day and time, `Save` · text · `Delete note` for a saved note. A saved note has the switch `Note` in the header and its time on a line below (owner, 25 Dec).
 
 | Element | Geometry |
 | --- | --- |
-| Header | as in the [task sheet](#task-sheet): `Cancel` 15 on the left, `Save` 40 tall on the right, rule below (owner, 24 Dec); time 15 with an arrow 14 in the middle, 44 tall |
-| Row `Note time` | 58 tall, opens under the header: label 14, field 76 × 44 on the right, text 16 |
+| Header | as in the [task sheet](#task-sheet): `Cancel` 15 on the left, `Save` 40 tall on the right, rule below (owner, 24 Dec); in the middle the time of a new note 15 with an arrow 14, 44 tall, or the [switch of the kind](#task-sheet) of a saved one (owner, 25 Dec) |
+| Time of a saved note | under the header at x 20: 14 with an arrow 14, 44 tall (owner, 25 Dec) |
+| Row `Note time` | 58 tall, opens under the header, for a saved note under its time: label 14, field 76 × 44 on the right, text 16 |
 | Text | field 350 wide, at least 119 tall, 14 below the header; 16/23, padding 12 × 13; grows by lines |
 | `Delete note` | 14, attention color, row 44 tall under a rule, 14 below the field |
 
@@ -1799,7 +1812,7 @@ A sheet for a new habit and for an existing one, opened by `+` and by `Edit habi
 
 | Place | Text |
 | --- | --- |
-| Title | `New habit`; an existing one `Habit` |
+| Title | `New habit`; an existing one `Habit` with the [switch of the kind](#task-sheet) (owner, 25 Dec) |
 | Name | placeholder `Habit name` |
 | `Track` | `Yes / no`, `Count`, `Time` |
 | Under `Yes / no` | `Mark it when it is done. For something to avoid, name what you want instead: “Phone-free breakfast”.` |

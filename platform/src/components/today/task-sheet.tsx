@@ -14,17 +14,18 @@ import {
 } from "~/components/today/task-sheet-actions";
 import { ChipGroup, type ChipItem } from "~/components/today/task-sheet-chips";
 import { TaskSheetMenu } from "~/components/today/task-sheet-menu";
+import { KindSwitch, type TurnProps, useTurnInto } from "~/components/today/turn-into";
 import { ScopeChoice } from "~/components/today/task-sheet-scope";
 import { TimeSpent } from "~/components/today/task-sheet-time";
 import { DateGroup, PartGroup } from "~/components/today/task-sheet-when";
 import { useTimerPool } from "~/components/shell/timer";
 import { GrowText } from "~/components/ui/field";
-import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
 import { SheetViews, useSheetGrow } from "~/components/ui/sheet-motion";
 import type { Row } from "~/data/collections";
-import { useCloud, useCollection } from "~/data/use-data";
+import { draftOf, useCloud, useCollection } from "~/data/use-data";
 import { dayTimeQuery, taskSpheresQuery } from "~/data/use-today-board";
-import { addDays, type Day, today } from "~/lib/dates";
+import { addDays, type Day, today, weekday } from "~/lib/dates";
 import { dayShort } from "~/lib/format";
 import {
   asksEditScope,
@@ -49,6 +50,7 @@ import {
 } from "~/lib/task-sheet";
 import { partOfTime } from "~/lib/task-time";
 import { partOf } from "~/lib/today-board";
+import { type EntryKind, type EntrySeed, ruleWeekdays } from "~/lib/turn-into";
 
 export type TaskSheetTarget =
   | null
@@ -61,42 +63,14 @@ export type TaskSheetTarget =
     }
   | { mode: "edit"; taskId: string; day: Day };
 
-type Target = Exclude<TaskSheetTarget, null>;
+export type TaskTarget = Exclude<TaskSheetTarget, null>;
+type Target = TaskTarget;
 type View = "form" | "repeat" | "scope";
 /** What the choice between one day and the series is about. */
 type Ask = "save" | "undate" | "delete";
 
 /** Changes left by a pull down or a tap outside; laid over the task when it is opened again. */
 const drafts = new Map<string, Partial<TaskForm>>();
-
-export function TaskSheet({
-  target,
-  onOpenChange,
-  onTop,
-}: {
-  target: TaskSheetTarget;
-  onOpenChange: (open: boolean) => void;
-  /** Opened over another sheet, which stays under it */
-  onTop?: boolean;
-}) {
-  // The content stays while the sheet slides away; every opening starts anew
-  const [shown, setShown] = useState<{ target: Target; n: number } | null>(null);
-  if (target && target !== shown?.target) setShown({ target, n: (shown?.n ?? 0) + 1 });
-
-  return (
-    <SheetFrame
-      open={target !== null}
-      onOpenChange={onOpenChange}
-      onTop={onTop}
-      split
-      className="max-h-sheet-task"
-    >
-      {shown ? (
-        <TaskSheetForm key={shown.n} target={shown.target} onClose={() => onOpenChange(false)} />
-      ) : null}
-    </SheetFrame>
-  );
-}
 
 const EMPTY: TaskForm = {
   title: "",
@@ -111,7 +85,16 @@ const EMPTY: TaskForm = {
   minutes: 0,
 };
 
-function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => void }) {
+export function TaskSheetForm({
+  target,
+  turn,
+  onClose,
+}: {
+  target: Target;
+  turn: TurnProps;
+  onClose: () => void;
+}) {
+  const { source } = turn;
   const tasksQ = useCollection("tasks");
   const projectsQ = useCollection("projects");
   const spheresQ = useCollection("spheres");
@@ -142,25 +125,30 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
 
   // ── The form: the saved task with the changes of this sheet over it ──
 
-  const base = savedForm(target, editing, series, sphereIdsOf, allProjects);
-  const draftKey =
-    target.mode === "new"
+  const base = savedForm(target, editing, series, sphereIdsOf, allProjects, turn.seed);
+  const draftKey = source
+    ? null // Not kept: the entry it comes from is still what it was
+    : target.mode === "new"
       ? `new:${target.projectId ?? ""}`
       : `edit:${target.taskId}${series ? `:${day}` : ""}`;
-  const [changes, setChanges] = useState<Partial<TaskForm>>(() => drafts.get(draftKey) ?? {});
+  const [changes, setChanges] = useState<Partial<TaskForm>>(
+    () => (draftKey && drafts.get(draftKey)) || {},
+  );
   const form: TaskForm = { ...base, ...changes };
   const set = (patch: Partial<TaskForm>) =>
     setChanges((was) => changedFields(base, { ...base, ...was, ...patch }));
 
   const finished = useRef(false);
   useEffect(() => {
+    if (!draftKey) return;
     if (finished.current || !Object.keys(changes).length) drafts.delete(draftKey);
     else drafts.set(draftKey, changes);
   }, [draftKey, changes]);
   /** Saved, cancelled or deleted: nothing is kept for the next opening */
   const finish = () => {
     finished.current = true;
-    drafts.delete(draftKey);
+    if (draftKey) drafts.delete(draftKey);
+    source?.forget();
     onClose();
   };
 
@@ -282,8 +270,33 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
     spentDay,
     tasks,
     cloud,
+    turnInto: useTurnInto(source),
     onDone: finish,
   });
+  /** Another kind of entry takes what this form holds; the task itself is not touched yet. */
+  const turnTo = (kind: EntryKind) => {
+    const seed: EntrySeed = {
+      title: form.title.trim(),
+      note: form.note,
+      part: form.part,
+      spheres: chosenSpheres,
+      projectId: form.projectId,
+      weekdays: source
+        ? (turn.seed?.weekdays ?? null)
+        : ruleWeekdays(form.repeat, weekday(series?.date ?? form.date ?? day)),
+    };
+    turn.onTurn(
+      kind,
+      seed,
+      source ??
+        (editing && {
+          kind: "task",
+          entry: { coll: "tasks", record: draftOf<"tasks">(editing) },
+          knownUpdatedAt: editing.updatedAt,
+          forget: () => void (draftKey && drafts.delete(draftKey)),
+        }),
+    );
+  };
 
   const choose = (what: Ask) => {
     setAsk(what);
@@ -310,10 +323,10 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const isNew = target.mode === "new";
   useEffect(() => {
-    if (!isNew) return;
+    if (!isNew || source) return;
     const t = window.setTimeout(() => titleRef.current?.focus(), 320);
     return () => window.clearTimeout(t);
-  }, [isNew]);
+  }, [isNew, source]);
 
   useSheetGrow(
     body,
@@ -362,7 +375,13 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
     return (
       <>
         <FormHead
-          title={isNew ? "New task" : "Task"}
+          title={
+            isNew && !source ? (
+              "New task"
+            ) : (
+              <KindSwitch kind="task" timing={!!session} onKind={turnTo} />
+            )
+          }
           onCancel={finish}
           onSave={save}
           disabled={!canSave}
@@ -498,6 +517,7 @@ function savedForm(
   series: SeriesRow | null,
   sphereIdsOf: (taskId: string) => string[],
   projects: readonly Row<"projects">[],
+  seed?: EntrySeed,
 ): TaskForm {
   if (!editing) {
     if (target.mode === "edit") return EMPTY;
@@ -506,6 +526,15 @@ function savedForm(
       date: target.date ?? null,
       projectId: target.projectId ?? null,
       spheres: target.sphereIds ?? [],
+      ...(seed
+        ? {
+            title: seed.title,
+            note: seed.note,
+            part: seed.part,
+            projectId: seed.projectId,
+            spheres: seed.spheres,
+          }
+        : {}),
     };
   }
   const project = projects.find((p) => p.id === editing.projectId);

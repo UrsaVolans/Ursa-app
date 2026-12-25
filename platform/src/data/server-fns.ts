@@ -6,6 +6,7 @@ import { COLL_NAMES, collections, recordId } from "~/data/collections";
 import { isDay } from "~/lib/dates";
 import { listRecords, removeRecord, restoreSphere, saveRecord } from "~/server/records";
 import { splitTaskSeries } from "~/server/task-series";
+import { turnBack, turnInto } from "~/server/turn-into";
 
 const coll = z.enum(COLL_NAMES);
 const dayInput = z.string().refine(isDay, "Not a day");
@@ -74,4 +75,39 @@ export const splitTaskSeriesFn = createServerFn({ method: "POST" })
   )
   .handler(({ data }) =>
     splitTaskSeries(data.old, data.oldKnownUpdatedAt, data.next, data.nextSphereIds, data.moveTime),
+  );
+
+const entryRef = z
+  .object({
+    coll: z.enum(["tasks", "habits", "dayLogs"]),
+    id: recordId,
+    knownUpdatedAt: z.date().nullable(),
+  })
+  .strict();
+const entryRecord = z.discriminatedUnion("coll", [
+  z.object({ coll: z.literal("tasks"), record: collections.tasks.record }),
+  z.object({ coll: z.literal("habits"), record: collections.habits.record }),
+  z.object({ coll: z.literal("dayLogs"), record: collections.dayLogs.record }),
+]);
+
+/** Turn a task, a habit or a day note into another kind (#694): make the new one, leave the old. */
+export const turnIntoFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(
+    z
+      .object({ from: entryRef, made: entryRecord, taskSphereIds: z.array(recordId).max(40) })
+      .strict(),
+  )
+  .handler(({ data }) => turnInto(data.from, data.made, data.taskSphereIds));
+
+/** "Undo" of turnIntoFn. */
+export const turnBackFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(
+    z
+      .object({ made: entryRef, back: entryRecord, backKnownUpdatedAt: z.date().nullable() })
+      .strict(),
+  )
+  .handler(({ data }) =>
+    turnBack(data.made, { ...data.back, knownUpdatedAt: data.backKnownUpdatedAt }),
   );

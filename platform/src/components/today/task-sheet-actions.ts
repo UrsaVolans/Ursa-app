@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { EditScope } from "~/components/today/task-sheet-scope";
+import type { TurnWrite } from "~/components/today/turn-into";
 import { toast } from "~/components/ui/toast";
 import type { Draft, Row } from "~/data/collections";
 import { saveRecordFn, splitTaskSeriesFn } from "~/data/server-fns";
@@ -48,6 +49,7 @@ export function useTaskSheetActions({
   spentDay,
   tasks,
   cloud,
+  turnInto,
   onDone,
 }: {
   editing: Row<"tasks"> | null;
@@ -62,6 +64,8 @@ export function useTaskSheetActions({
   spentDay: Day;
   tasks: Row<"tasks">[];
   cloud: { ok: true } | { ok: false; reason: string };
+  /** The task comes out of another entry (#694): both are written together */
+  turnInto: TurnWrite | null;
   /** Everything is saved: forget the draft and close. */
   onDone: () => void;
 }) {
@@ -158,6 +162,7 @@ export function useTaskSheetActions({
   const saveTask = async () => {
     const id = editing?.id ?? newId();
     const draft = taskDraft({ editing, form: fields, id, tasks, day });
+    if (turnInto) return turnInto({ coll: "tasks", record: draft }, form.spheres);
     if (!(await put(draft, editing?.updatedAt ?? null))) return false;
     await setTaskSphereLinks({ data: { taskId: id, sphereIds: form.spheres } });
     await saveSpent(id);
