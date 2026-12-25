@@ -51,13 +51,12 @@ Ursa is an experiment in building a real product with AI coding agents while the
 | [docs/screenshots/](docs/screenshots) | README overview collage with fictitious seed data |
 | [AGENTS.md](AGENTS.md) | Guide for contributors and agents: picking up tasks, delivering work, review and merge |
 | [SECURITY.md](SECURITY.md) | Security policy |
+| [Roadmap](https://github.com/users/ursavolans/projects/1) | Public roadmap: `Now` / `Next` / `Later` across `Core`, `Life Modules`, and `Beyond` |
 | [Issues](../../issues) | Tasks; status and priority are expressed by labels |
 
 ## Status
 
-The prototype was replaced on 2026-12-10 and removed from the repository ([#434](../../issues/434), reachable in git history).
-
-The migration is finished; its milestone, [Migration to TanStack Start](../../milestone/1), holds only the removal of the stopped prototype deployment ([#267](../../issues/267)). New features and ideas belong to [After migration](../../milestone/2).
+The legacy prototype was replaced on 2026-12-10, removed from the repository ([#434](../../issues/434)), and its deployment was deleted ([#267](../../issues/267)). The migration milestones are closed.
 
 - [x] **Skeleton and local setup** — TanStack Start, Bun, PostgreSQL ([#171](../../issues/171))
 - [x] **Foundation** — tests (#183), tables (#172), dates and links (#184), sign-in (#185), data layer (#186)
@@ -71,7 +70,7 @@ The migration is finished; its milestone, [Migration to TanStack Start](../../mi
 - [x] **Wave 1 themes: Frosted Light and Celestial Atlas** (2026-12-25) — every screen rebuilt to the approved [design reference](docs/design-reference.md) (#627)
 - [x] **Backups to object storage** — nightly encrypted `pg_dump` to Cloudflare R2, 14 copies ([#266](../../issues/266), [deploy guide](docs/guides/deploy.md#7-backups))
 
-Live progress and upcoming work: [GitHub Issues](../../issues) and [Milestones](../../milestone/2).
+Live progress and upcoming work: [Roadmap](https://github.com/users/ursavolans/projects/1) and [GitHub Issues](../../issues).
 
 ## Running locally
 
