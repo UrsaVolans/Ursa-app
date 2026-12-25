@@ -86,6 +86,11 @@ export const copy = {
   calendar: {
     dialogLabel: "Calendar",
     closeButton: "Close",
+    week: "Week",
+    month: "Month",
+    previousWeek: "Previous week",
+    nextWeek: "Next week",
+    more: (n: number) => `+${n} more`,
   },
   summary: {
     showButton: "Show day summary",

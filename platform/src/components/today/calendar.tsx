@@ -1,18 +1,26 @@
 // Month calendar (#110): not a sheet — Today moves right while the calendar comes in from the left.
 // A tap on a day shows it on Today; "Today" selects today and stays; "Close" changes nothing.
+// Two views: Month, below, and Week (week-overview.tsx, #474).
 // Months form one vertical list opening on the month of the selected day, from the first month with
 // a record to 12 months ahead. Days render as you scroll: distant months keep an empty placeholder
 // of the same height, so the list never jumps.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SecondarySky } from "~/components/shell/secondary-sky";
+import { Segmented } from "~/components/ui/segmented";
 import { usePlanDays } from "~/data/planned-days";
 import { useCollection } from "~/data/use-data";
 import { useDayPhotoMap } from "~/data/use-day-photos";
-import { type Month, calendarMonths, earliestDay, monthGrid } from "~/lib/calendar";
-import { type Day, monthOf } from "~/lib/dates";
+import { addMonths, type Month, calendarMonths, earliestDay, monthGrid } from "~/lib/calendar";
+import { addDays, type Day, monthOf } from "~/lib/dates";
 import { MONTHS, WEEKDAYS_SHORT } from "~/lib/format";
+import type { BoardProject, BoardTask } from "~/lib/today-board";
 import { DayCircle } from "./day-circle";
+import { WeekOverview } from "./week-overview";
+
+type CalendarView = "week" | "month";
+/** The view chosen last; the calendar opens with it until the application is reloaded. */
+let lastView: CalendarView = "month";
 
 /** closed → enter (calendar off left edge) → open → leave (slides out) → closed. */
 export type CalendarPhase = "closed" | "enter" | "open" | "leave";
@@ -63,12 +71,16 @@ export function Calendar({
   slide,
   selected,
   today,
+  tasks,
+  projects,
   onPick,
   onToday,
 }: {
   slide: CalendarSlide;
   selected: Day;
   today: Day;
+  tasks: readonly BoardTask[];
+  projects: ReadonlyMap<string, BoardProject>;
   onPick: (day: Day) => void;
   onToday: () => void;
 }) {
@@ -78,6 +90,8 @@ export function Calendar({
       phase={slide.phase}
       selected={selected}
       today={today}
+      tasks={tasks}
+      projects={projects}
       onPick={onPick}
       onToday={onToday}
       onClose={slide.close}
@@ -91,6 +105,8 @@ function CalendarPanel({
   phase,
   selected,
   today,
+  tasks,
+  projects,
   onPick,
   onToday,
   onClose,
@@ -99,6 +115,8 @@ function CalendarPanel({
   phase: Exclude<CalendarPhase, "closed">;
   selected: Day;
   today: Day;
+  tasks: readonly BoardTask[];
+  projects: ReadonlyMap<string, BoardProject>;
   onPick: (day: Day) => void;
   onToday: () => void;
   onClose: () => void;
@@ -124,6 +142,13 @@ function CalendarPanel({
     [earliest, today, selected],
   );
   const planned = usePlanDays(today);
+
+  const [view, setView] = useState<CalendarView>(lastView);
+  const [week, setWeek] = useState<Day>(selected);
+  const changeView = (next: CalendarView) => {
+    lastView = next;
+    setView(next);
+  };
 
   const panelRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -164,8 +189,9 @@ function CalendarPanel({
     const el = box.querySelector<HTMLElement>(`[data-month="${openMonth}"]`);
     if (el) box.scrollTop = el.offsetTop;
     sync();
-    panelRef.current?.focus({ preventScroll: true });
-  }, [openMonth, sync]);
+  }, [openMonth, sync, view]);
+
+  useLayoutEffect(() => panelRef.current?.focus({ preventScroll: true }), []);
 
   // Months were prepended (an earlier task arrived) — keep the same anchor month in place.
   const firstMonth = months[0];
@@ -200,6 +226,7 @@ function CalendarPanel({
 
   const showToday = () => {
     onToday();
+    setWeek(today);
     const box = boxRef.current;
     const el = box?.querySelector<HTMLElement>(`[data-month="${monthOf(today)}"]`);
     if (box && el)
@@ -232,27 +259,54 @@ function CalendarPanel({
             Close
           </button>
         </div>
-        <div data-slot="cal-wd" aria-hidden="true">
-          {WEEKDAYS_SHORT.map((w) => (
-            <span key={w}>{w[0]}</span>
-          ))}
+        <div data-slot="cal-view">
+          <Segmented
+            label="View"
+            options={[
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" },
+            ]}
+            value={view}
+            onChange={changeView}
+          />
         </div>
-        <div data-slot="sec-panel">
-          <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
-            {months.map((m) => (
-              <MonthBlock
-                key={m}
-                month={m}
-                drawn={shown.has(m)}
-                today={today}
-                selected={monthOf(selected) === m ? selected : null}
-                planned={planned}
-                photoMap={photoMap}
-                onPick={onPick}
-              />
-            ))}
-          </div>
-        </div>
+        {view === "week" ? (
+          <WeekOverview
+            week={week}
+            first={`${months[0]!}-01`}
+            last={addDays(`${addMonths(months.at(-1)!, 1)}-01`, -1)}
+            selected={selected}
+            today={today}
+            tasks={tasks}
+            projects={projects}
+            onWeek={setWeek}
+            onPick={onPick}
+          />
+        ) : (
+          <>
+            <div data-slot="cal-wd" aria-hidden="true">
+              {WEEKDAYS_SHORT.map((w) => (
+                <span key={w}>{w[0]}</span>
+              ))}
+            </div>
+            <div data-slot="sec-panel">
+              <div ref={boxRef} data-slot="cal-scroll" onScroll={queueSync}>
+                {months.map((m) => (
+                  <MonthBlock
+                    key={m}
+                    month={m}
+                    drawn={shown.has(m)}
+                    today={today}
+                    selected={monthOf(selected) === m ? selected : null}
+                    planned={planned}
+                    photoMap={photoMap}
+                    onPick={onPick}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
