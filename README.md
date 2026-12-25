@@ -7,13 +7,13 @@
 ![PostgreSQL](https://img.shields.io/badge/DB-PostgreSQL-4169e1?logo=postgresql&logoColor=white)
 ![MCP](https://img.shields.io/badge/agents-MCP-8a63d2)
 
-**A personal life-management app that AI agents can work with.** Tasks, projects, spheres of life, habits, and day notes live in one mobile-first app. Any AI agent that speaks MCP can read the day and, with permission, add tasks, mark habits, or reschedule work. Tasks and daily plans can also be synced to a markdown notes vault such as Obsidian.
+**A personal life-management app that AI agents can work with.** Tasks, projects, spheres of life, habits, and day notes live in one mobile-first app. Any AI agent that speaks MCP can read the day and, with permission, add tasks, mark habits, or reschedule work.
 
 The app is in daily production use by its author. It is built by AI coding agents working from written specifications, with every change reviewed by the author.
 
-![Ursa screens: Today, Spheres, Projects, Menu (fictitious seed data)](docs/screenshots/overview.webp)
+![Ursa screens: Today, Projects, Spheres, Menu (fictitious seed data)](docs/screenshots/overview.webp)
 
-<sub>Screens at phone width with fictitious seed data: Today, Spheres, Projects, Menu.</sub>
+<sub>Screens at phone width with fictitious seed data: Today, Projects, Spheres, Menu.</sub>
 
 ## What it does
 
@@ -22,7 +22,6 @@ The app is in daily production use by its author. It is built by AI coding agent
 - **Projects.** Projects by year with milestones, links, notes and photos, plus a summary of goals, routine, nearest deadlines and what needs attention.
 - **Habits.** A week of dots on Today, a year map and a month calendar with "N of M days", without streaks.
 - **Agent access over MCP.** One address, OAuth sign-in, and two modes: read only, or read and write. Agents can archive and restore tasks but can never erase anything. See [docs/tech-spec.md](docs/tech-spec.md#6-agent-access-mcp).
-- **Vault bridge.** A vault-agnostic contract for syncing tasks, project logs and daily plans with markdown notes ([docs/tech-spec.md](docs/tech-spec.md#7-obsidian-vault-bridge)).
 - **Your data stays yours.** "Download everything" and "Upload" export and restore the whole account as one file.
 
 ## How it is built
@@ -44,7 +43,7 @@ Ursa is an experiment in building a real product with AI coding agents while the
 | [docs/design-spec.md](docs/design-spec.md) | Design specification: Wave 1 themes, screens, states, and interactions |
 | [docs/design-reference.md](docs/design-reference.md) | The approved design of every screen in both themes: geometry, colors, materials, motion |
 | [docs/design-system.md](docs/design-system.md) | Design-system appendix: tokens, surfaces, shared components, and icons |
-| [docs/tech-spec.md](docs/tech-spec.md) | Technical specification: stack, ADRs, data invariants, backups, MCP, and vault bridge |
+| [docs/tech-spec.md](docs/tech-spec.md) | Technical specification: stack, ADRs, data invariants, backups, and MCP |
 | [docs/guides/local-setup.md](docs/guides/local-setup.md) | Running the application locally on a Mac |
 | [docs/guides/deploy.md](docs/guides/deploy.md) | Deployment guide: Docker, PostgreSQL, HTTPS proxy, R2 backups, and rollback |
 | [docs/archive/retired-specs.md](docs/archive/retired-specs.md) | Archived history (retired Themes A–C, Night Glass, standalone Diary, prototype migration) |
