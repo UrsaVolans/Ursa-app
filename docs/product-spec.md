@@ -58,11 +58,11 @@
    - Pull-down dashboard contrasting time spent **toward goals vs routine**, upcoming deadlines, projects awaiting a Next step, and annual summaries.
 3. **Spheres** — life balance and long-term perspective:
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
-   - Pull-down balance view with three separate, non-judgmental layers: time/activity shares, weekly rhythm, and 0–10 personal feeling with period notes — visualized via the Ursa constellation (**Stars**).
+   - Pull-down balance view, the Ursa constellation (**Stars**), with three separate, non-judgmental layers: 0–10 personal feeling with period notes, time/activity shares (planned), and weekly rhythm (planned).
 4. **Menu** — life modules and cross-cutting utilities:
    - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** across tasks, projects, notes, and modules is planned.
    - **Mind & Time (planned):**
-     - **Idea catcher** — non-actionable sparks (project ideas, gifts, creative ideas, places to try) kept cleanly separate from task Inbox, with a one-tap **"Promote to Task / Project"** action when an idea matures.
+     - **Idea catcher** — one inbox for everything that is not a task: sparks (project ideas, gifts, creative ideas, places to try) and things saved from the iPhone Share sheet (a text, a link, a picture). It is kept cleanly separate from task Inbox. An idea that matures becomes a task or a project with one tap (**"Promote to Task / Project"**); an agent moves the rest into the Obsidian vault over MCP.
      - **Events & Trips** — one unified chronological feed of upcoming events and trips that moves automatically to a **Past / Archive** memory folder once completed:
        - Supports **one-off** events/trips and **yearly recurring** events (birthdays, anniversaries). A recurring event is one persistent card containing yearly editions so past gifts, venues, and notes stay together across years.
        - Events stay lightweight (date, place, prep tasks that stop auto-carrying on the event day, notes).
@@ -87,9 +87,15 @@ Live progress and priorities are tracked in [GitHub Issues](../../../issues) and
 
 - **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
-  - **Today & Planning:** Week overview in Calendar (`Week | Month`), Weekly Review flow, Global Search, subjective task rating, project lifetime mode and retrospective, expanded sphere/habit color palette.
+  - **Today & Planning:** Week overview in Calendar (`Week | Month`), tasks with a time in Timeline, Weekly Review flow, Global Search, subjective task rating, optional project retrospective.
+  - **Spheres:** shares of time and actions, weekly rhythm.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
-  - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, "Toward goals vs routine" deeper analysis, Harada goal-setting method, health-habit correlations, limited family access, daytime themes, and a large-screen layout for iPad and desktop.
+  - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, access for other people, daytime appearances, and a large-screen layout for iPad and desktop.
+- **Ideas, not scheduled.** They were only thought about: there is no issue and no promise. An idea leaves this list when the owner decides to plan it (it gets an issue) or to drop it.
+  - Project lifetime mode.
+  - Harada goal-setting method.
+  - Deeper analysis of time toward goals vs routine.
+  - Links between health records and habits.
 
 ## 5. Data and Portability
 
@@ -123,7 +129,6 @@ Two weeks of living without the previous task tool, with no desire to go back.
 
 ## 9. Open questions
 
-- Balance wheel / constellation: baseline satisfaction and deficit per sector alongside activity statistics.
 - What counts as a "good day": volume completed vs evenness across spheres.
 - What happens to the ratings and period notes of a removed sphere.
 - Progress ring on projects: how to compute completion percentage cleanly when tasks are added mid-project.
