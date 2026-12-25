@@ -165,6 +165,16 @@
   html[data-timing] [data-slot="app"] {
     padding-bottom: calc(env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--timer-room));
   }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="timer-pill"],
+    [data-slot="timer-pill"][data-leaving] {
+      animation: none;
+      transition: none;
+    }
+    [data-slot="timer-btn"] {
+      transition: none;
+    }
+  }
 }
 
 /* A toast stands above the panel. Outside the layer: overrides the utility of the toast. */

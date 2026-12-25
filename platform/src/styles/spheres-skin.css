@@ -550,7 +550,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="sphere-hairline"] i {
+  [data-slot="sphere-hairline"] i,
+  [data-slot="star-feel-row"] button,
+  [data-slot="star-lb"] {
     transition: none;
   }
 }

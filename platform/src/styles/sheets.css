@@ -770,3 +770,17 @@
 [data-slot="note-time"] > svg {
   color: var(--ink2);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="month-pick"],
+  [data-slot="ib-row"][data-leaving],
+  [data-slot="ib-acts"][data-state="open"],
+  [data-slot="ib-acts"][data-state="closed"] {
+    animation: none;
+  }
+  [data-slot="choice"],
+  [data-slot="ib-row"],
+  [data-slot="note-time-fold"] {
+    transition: none;
+  }
+}

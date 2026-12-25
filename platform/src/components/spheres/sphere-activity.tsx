@@ -98,7 +98,7 @@ export function SphereActivity({
   if (failed)
     return (
       <Notice
-        icon="statusCancelled"
+        icon="cloudOff"
         title="Activity did not load"
         action={{
           label: "Try again",
