@@ -19,8 +19,6 @@ test("open section name maps routes to English screen titles", () => {
     ["/notes", "Notes"],
     ["/agents", "Agents"],
     ["/data", "Data & backups"],
-    ["/diary", "Diary"],
-    ["/diary/", "Diary"],
     ["/unknown", "Today"],
   ];
   for (const [path, title] of cases) expect(screenForPath(path)).toBe(title);

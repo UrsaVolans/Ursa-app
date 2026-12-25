@@ -12,6 +12,8 @@ const hasDb = !!process.env.DATABASE_URL;
 const T = "2026-12-08T10:00:00.000Z";
 const stamps = { createdAt: T, updatedAt: T, deletedAt: null };
 
+const OLD_DIARY_TEXT = "Fictitious long evening.\n\n".repeat(1_000);
+
 /** Fictitious data in the "Download everything" format: two spheres, a project, two tasks, monthly time. */
 const FIXTURE: SnapshotFile = {
   app: "Ursa App",
@@ -113,9 +115,21 @@ const FIXTURE: SnapshotFile = {
       },
       { id: "fx-log-2", day: "2026-12-08", time: "25:00", text: "Битое время", ...stamps },
     ],
+    photos: [{ id: "fx-photo-1", data: "data:image/jpeg;base64,AA==", ...stamps }],
     // Diary (#158): record id is the day itself; an entry with a mismatched id is not imported.
     diary: [
       { id: "2026-12-07", day: "2026-12-07", text: "Выдуманный вечер", fav: true, ...stamps },
+      // Text of the retired Diary screen (#684): longer than the application accepts now, with line breaks.
+      {
+        id: "2026-12-05",
+        day: "2026-12-05",
+        text: OLD_DIARY_TEXT,
+        mood: 4,
+        moodLabel: "Calm",
+        energy: 7,
+        photoId: "fx-photo-1",
+        ...stamps,
+      },
       { id: "fx-diary-bad", day: "2026-12-06", text: "Чужой номер", ...stamps },
     ],
   },
@@ -191,8 +205,16 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
           repeatDone: [],
         });
         // Diary (#158): the day entry round-trips completely; the mismatched-id entry was not imported.
-        expect(ids(after, "diary")).toEqual(["2026-12-07"]);
-        expect(after.data.diary?.[0]).toMatchObject({
+        expect(ids(after, "diary")).toEqual(["2026-12-05", "2026-12-07"]);
+        expect(after.data.diary?.find((d) => d.id === "2026-12-05")).toMatchObject({
+          day: "2026-12-05",
+          text: OLD_DIARY_TEXT,
+          mood: 4,
+          moodLabel: "Calm",
+          energy: 7,
+          photoId: "fx-photo-1",
+        });
+        expect(after.data.diary?.find((d) => d.id === "2026-12-07")).toMatchObject({
           day: "2026-12-07",
           text: "Выдуманный вечер",
           fav: true,

@@ -176,7 +176,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   box-shadow: var(--sh);
 }
 
-/* Year strip (Diary, sphere screen) and sphere subtitles over the sky */
+/* Year strip and sphere subtitles over the sky */
 [data-slot="sky"] [data-slot="yrs"] button {
   color: var(--frost-on-sky-ink2);
 }

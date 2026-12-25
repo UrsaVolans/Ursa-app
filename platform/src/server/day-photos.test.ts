@@ -42,7 +42,7 @@ describe.skipIf(!hasDb)("day photos in Postgres (#467)", () => {
 
     const removed = await saveDayPhoto(DAY_STANDALONE, null, t3);
     expect(removed.record?.photoId).toBeNull();
-    // Standalone photo row with no diary text/mood/fav is soft-deleted so no ghost diary card stays.
+    // Standalone photo row with no diary text/mood/fav is soft-deleted so no empty diary row stays.
     expect(removed.record?.deletedAt?.getTime()).toBe(t3.getTime());
     expect(await getDayPhoto(idB)).toBeNull();
   });

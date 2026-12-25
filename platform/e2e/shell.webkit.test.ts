@@ -119,12 +119,13 @@ test("open screen survives reload (#55)", async () => {
   expect(errors).toEqual([]);
 }, 30_000);
 
-test("diary stays accessible by URL (#332)", async () => {
-  await page.goto(E2E_URL + "/diary");
+test("the retired Diary has no screen (#684)", async () => {
+  const response = await page.goto(E2E_URL + "/diary");
+  expect(response?.status()).toBe(404);
+  expect(await page.getByRole("heading", { name: "Diary" }).count()).toBe(0);
+  await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
-  expect(await h1()).toBe(copy.diary.title);
-  // Diary tab was removed — no section is highlighted
-  expect(await page.locator('[data-slot="nav"] a[aria-current="page"]').count()).toBe(0);
+  errors.length = 0; // the browser reports the 404 itself
 }, 30_000);
 
 /** The list of the open section scrolls inside its panel; the page itself does not (#253). */

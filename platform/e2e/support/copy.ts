@@ -25,7 +25,7 @@ export const copy = {
     restore: "Restore",
     more: "More",
   },
-  // Save and Delete on the task, habit, day-note, and diary sheets. common.save / common.delete stay for legacy tests.
+  // Save and Delete on the task, habit, and day-note sheets. common.save / common.delete stay for legacy tests.
   forms: {
     save: "Save",
     delete: "Delete",
@@ -517,15 +517,6 @@ export const copy = {
     photoSheetTitle: "Photo of the day",
     openPhoto: "Open photo of the day",
     removeButton: "Remove",
-  },
-  diary: {
-    title: "Diary",
-    todayLabel: "Today",
-    favoriteDay: "Favorite day",
-    entryField: "Day entry",
-    entryActions: "Entry actions",
-    edit: "Edit",
-    emptyYear: (year: string) => `No entries in ${year}.`,
   },
   settings: {
     openButton: "Settings",

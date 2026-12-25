@@ -1,4 +1,4 @@
-/* Year strip (bordered with overflow, exactly 5 years inside, #89) and the "soon" line of Diary. */
+/* Year strip (bordered with overflow, exactly 5 years inside, #89). */
 @layer components {
   /* Like .yrs in the prototype: full column width (−sp-8), clipped at padding edge (#89, #258). */
   [data-slot="yrs-frame"] {
@@ -47,11 +47,5 @@
   }
   [data-slot="yrs"] button.dpulse {
     animation: daypop var(--daypop-ms) var(--ease);
-  }
-
-  [data-slot="soon"] {
-    font-size: var(--fs-small);
-    color: var(--ink3);
-    margin: calc(-1 * var(--sp-2)) var(--sp-1) var(--sp-2);
   }
 }

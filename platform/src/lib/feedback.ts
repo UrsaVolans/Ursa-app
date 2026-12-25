@@ -11,6 +11,5 @@ export function screenForPath(pathname: string): string {
   if (pathname === "/notes" || pathname === "/notes/") return "Notes";
   if (pathname === "/agents" || pathname === "/agents/") return "Agents";
   if (pathname === "/data" || pathname === "/data/") return "Data & backups";
-  if (pathname === "/diary" || pathname === "/diary/") return "Diary";
   return "Today";
 }

@@ -27,7 +27,7 @@ function useView(): string {
   return matches.at(-1)?.staticData?.view ?? "today";
 }
 
-// Pull-to-refresh, except on Diary and on the three main screens: there a pull opens the summary
+// Pull-to-refresh, except on the three main screens: there a pull opens the summary
 // (components/shell/pulldown.tsx) and data refreshes by itself.
 const PULL_VIEWS = new Set(["notes", "habits", "habit", "project", "sphere", "agents", "data"]);
 
@@ -81,7 +81,6 @@ declare module "@tanstack/react-router" {
       | "spheres"
       | "sphere"
       | "agents"
-      | "data"
-      | "diary";
+      | "data";
   }
 }
