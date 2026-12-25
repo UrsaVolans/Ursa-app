@@ -2,7 +2,7 @@
 
 > **About this document**
 > Specification of **how** Ursa App behaves: visual direction, screens, states, flows, interactions, and voice.
-> - **Layout and appearance of every screen:** [design-reference.md](design-reference.md), the approved design and the target of all design work. **Where this document disagrees with it, the reference wins.** The text here is corrected in the pull request that builds the screen; the places are listed in [#627](../../../issues/627).
+> - **Layout and appearance of every screen:** [design-reference.md](design-reference.md), the approved design and the target of all design work. **Where this document disagrees with it, the reference wins.**
 > - Product scope, principles, and module map: [product-spec.md](product-spec.md).
 > - Tokens, surface rules, shared components, and icons: [design-system.md](design-system.md).
 > - Retired concepts (legacy Themes A–C, Night Glass, standalone Diary, prototype notes): [archive/retired-specs.md](archive/retired-specs.md).
@@ -25,8 +25,8 @@
   - **Menu** houses live utilities (**Habits**, **Inbox**, **Notes**, **Idea or bug**) plus planned specialized life modules (`Idea catcher`, `Events & Trips`, `Shopping`, `Subscriptions`, `Medicine`, `Pets`, `Breathing`). Modules store their own domain data in Menu without duplicating the task/habit engine, surfacing gently on Today only when relevant on that day.
 - **Top bar of Today:** the day title with the date line and Inbox, then the day strip; the grouping row sits under the panel handle (§3.1). Settings opens from the gear in the Menu header.
 - **Global Search (planned):** a quiet search entry point in the Menu (or Today) header searching across tasks, projects, project notes, day notes, habits, and Menu modules.
-- **Project:** a switch between "data" mode and "notes only" mode. A "lifetime" mode is deferred.
-- **Large screens** (a desktop browser): for now a centered phone-width column floating over the full-viewport sky. A dedicated multi-column layout comes later.
+- **Project:** three tabs (`Project`, `History`, `Links`), with a `Notes only` filter inside `History`. A "lifetime" mode is deferred.
+- **Large screens** (iPad, desktop browser): a layout of their own, see [Large screens](#24-large-screens-planned). Until it is built, a centered phone-width column floats over the full-viewport sky.
 
 ### 2.1 Inbox
 
@@ -47,6 +47,25 @@
 Offers the eight classic wheel-of-life spheres as tap-to-pick chips with nothing preselected, an inline `Add your own…` input, and `Skip for now`.
 
 Look, labels and the screen after skipping: [First run](design-reference.md#first-run).
+
+### 2.4 Large screens (planned)
+
+The same application and the same data on an iPad and in a desktop browser. The phone layout does not change. Decided by the owner on 24 December 2026 ("Стоят на месте"): the columns stay in place.
+
+- **Landscape:** two columns. The left one is a constant list: Today, then the projects. The right one is the only working surface and shows what is chosen in the list: the day or a project. **Columns never change their width or place**; only the content of the right one changes.
+- **Portrait:** one wide working surface, and under it a constant shelf of cards: Today first, then the projects.
+
+Details shown in the mockup, to be confirmed in its section of the design reference before building:
+
+- Tasks and projects come first and take about 80 % of the screen; spheres and the imprint of the day (photo, time, mood, energy, note) take the remaining 20 % `(proposed)`.
+- Landscape columns are about 30 / 70 `(proposed)`.
+- Today in the list shows how many tasks are left and which one is next `(proposed)`.
+- On the wide surface one menu beside the panel title replaces the row of mode icons; all five modes of [§3.1](#31-parts-of-the-day-and-view-modes) stay available `(proposed)`.
+- A task of a project has `→ Today` and a choice of another day; both answer with an `Undo` toast. `Next step` stands above the tasks; stages, notes and links stand beside them `(proposed)`.
+- The imprint of the day and the time by sphere lie on the water below the columns, without a panel. Every sphere has its name and minutes in text, so color is never the only sign `(proposed)`.
+- Reduce Motion replaces the content of the working surface without a transition `(proposed)`.
+
+Open: habits, `History`, Now and Later, Timeline, Spheres and Menu on a large screen, Celestial Atlas, and the width at which the layout begins.
 
 ## 3. Today
 
@@ -222,6 +241,6 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 - **Themes:** two paired Wave 1 themes (**Frosted Light**, default, and **Celestial Atlas**), switched in Settings; stored legacy values (A–D) resolve to Frosted Light.
 - **Screen consistency:** all active screens — Today, Projects, Spheres, Menu, Habits, Notes, detail views, and Sign-in — share one cohesive sky-and-panel framing appropriate to the active theme (mist glass over sky artwork in Frosted Light; opaque engraved chart paper over navy artwork in Celestial Atlas). On wide desktop viewports (`> 440 px`), the panel floats cleanly with rounded corners on all sides; on Today, Projects and Spheres it ends at the bottom bar, as on the phone.
 - **Sphere & habit colors:** color lives in icons, dots, progress segments, and accents rather than heavy card backgrounds. Palette values live in `platform/src/styles/tokens.css`.
-- **Icons:** Lucide and matched SVG icons (`paths.ts`, `lucide.ts`), never hand-drawn.
+- **Icons:** Lucide and matched SVG icons (`paths.ts`, `lucide.ts`), never hand-drawn, except the ten pictograms of the spheres.
 - **Motion:** calm and short, the same in both themes; the values are in [design-reference.md](design-reference.md#motion). Always disabled under `prefers-reduced-motion: reduce`.
 - **Week and calendar label:** the month label has no star.
