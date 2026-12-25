@@ -6,7 +6,6 @@ import {
   balanceActiveDay,
   balanceActiveDays,
   balanceGrown,
-  balanceMinutesByDay,
   balanceRhythm,
   balanceShares,
   habitInBalance,
@@ -191,24 +190,24 @@ describe("repeating task (#337)", () => {
   });
 });
 
-describe("quit habits", () => {
-  test("excluded from active days and shares by default", () => {
-    const quit = habit("сладкое", { kind: "yesno", dir: "quit", goal: 1 });
-    expect(habitInBalance(quit)).toBe(false);
-    const d = data({ habits: [quit] });
+describe("limits and habits kept out of the balance", () => {
+  test("a limit counts every past day within it", () => {
+    const cups = habit("coffee", { kind: "count", dir: "quit", goal: 2 });
+    expect(habitInBalance(cups)).toBe(true);
+    const d = data({ habits: [cups], habitMarks: [mark("coffee", TUE, 3, true)], today: WED });
+    // Mon and today are within the limit, Tue is above it, Thu…Sun are in the future.
+    expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([MON, WED]);
+  });
+
+  test("a habit with inBalance: false stays out", () => {
+    const h = habit("вода", { inBalance: false });
+    expect(habitInBalance(h)).toBe(false);
+    const d = data({ habits: [h], habitMarks: [mark("вода", TUE, 1)] });
     expect(balanceRhythm("здоровье", MON, SUN, d)).toBe(0);
     expect(balanceShares(MON, SUN, d)).toEqual([]);
   });
 
-  test("with explicit inBalance: true, counts every past day without a slip", () => {
-    const quit = habit("сладкое", { kind: "yesno", dir: "quit", goal: 1, inBalance: true });
-    expect(habitInBalance(quit)).toBe(true);
-    const d = data({ habits: [quit], habitMarks: [mark("сладкое", TUE, 1, true)], today: WED });
-    // Mon and Wed are clean, Tue had a slip, Thu…Sun are in the future.
-    expect(balanceActiveDays("здоровье", MON, SUN, d)).toEqual([MON, WED]);
-  });
-
-  test("build habits count without inBalance (added in #151)", () => {
+  test("without inBalance a habit counts (added in #151)", () => {
     expect(habitInBalance(habit("вода"))).toBe(true);
     expect(habitInBalance(habit("вода", { inBalance: null }))).toBe(true);
   });
@@ -270,7 +269,7 @@ describe("shares", () => {
   test("count habit contributes 1 item per day; timed habit adds minutes and 1 item", () => {
     const d = data({
       habits: [
-        habit("шаги", { kind: "amount", goal: 10000, sphereIds: ["здоровье"] }),
+        habit("шаги", { kind: "count", goal: 10000, sphereIds: ["здоровье"] }),
         habit("уборка", { kind: "time", goal: 30, sphereIds: ["дом"] }),
       ],
       habitMarks: [mark("шаги", MON, 8000), mark("шаги", TUE, 12000), mark("уборка", MON, 45)],
@@ -366,39 +365,5 @@ describe("grown sphere", () => {
     const d = data({ tasks: [task({ sphereIds: ["старая"], date: MON })] });
     expect(balanceGrown(MON, d)).toBeNull();
     expect(balanceGrown(MON, data())).toBeNull();
-  });
-});
-
-describe("invested minutes by day (sphere screen, #5)", () => {
-  test("minutes of sphere tasks and timed habits; multi-sphere task gives full minutes to each", () => {
-    const a = task({ id: "a", status: "open", date: null });
-    const both = task({ id: "both", status: "open", sphereIds: ["здоровье", "дом"] });
-    const other = task({ id: "other", status: "open", sphereIds: ["работа"] });
-    const zen = habit("дзен", { kind: "time", goal: 30 });
-    const d = data({
-      tasks: [a, both, other],
-      timeEntries: [
-        time("a", MON, 10),
-        time("a", TUE, 5),
-        time("both", TUE, 20),
-        time("other", TUE, 40),
-      ],
-      habits: [zen],
-      habitMarks: [mark("дзен", WED, 25)],
-    });
-    const health = balanceMinutesByDay("здоровье", MON, SUN, d);
-    expect([...health].sort()).toEqual([
-      [MON, 10],
-      [TUE, 25],
-      [WED, 25],
-    ]);
-    expect(balanceMinutesByDay("дом", MON, SUN, d).get(TUE)).toBe(20);
-    expect(balanceMinutesByDay("здоровье", TUE, TUE, d).size).toBe(1);
-  });
-
-  test("habit excluded from balance (#151) contributes zero minutes", () => {
-    const pills = habit("таблетки", { kind: "time", goal: 5, inBalance: false });
-    const d = data({ habits: [pills], habitMarks: [mark("таблетки", MON, 5)] });
-    expect(balanceMinutesByDay("здоровье", MON, SUN, d).size).toBe(0);
   });
 });

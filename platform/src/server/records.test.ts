@@ -3,8 +3,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { eq, like } from "drizzle-orm";
 import { appDb } from "~/db/client";
-import { diary, spheres } from "~/db/schema";
-import { listRecords, removeRecord, saveRecord } from "./records";
+import { diary, projectSpheres, projects, spheres } from "~/db/schema";
+import { listRecords, removeRecord, restoreSphere, saveRecord } from "./records";
 
 const hasDb = !!process.env.DATABASE_URL;
 const id = `test-p23-${Date.now().toString(36)}`;
@@ -12,6 +12,8 @@ const draft = { id, title: "Выдуманная сфера", color: "#7B5CFA", 
 
 describe.skipIf(!hasDb)("records in Postgres", () => {
   afterAll(async () => {
+    await appDb().delete(projectSpheres).where(like(projectSpheres.projectId, "test-p23-%"));
+    await appDb().delete(projects).where(like(projects.id, "test-p23-%"));
     await appDb().delete(spheres).where(like(spheres.id, "test-p23-%"));
   });
 
@@ -62,6 +64,29 @@ describe.skipIf(!hasDb)("records in Postgres", () => {
     const [after] = (await listRecords("spheres")).filter((s) => s.id === id);
     expect(after!.deletedAt?.getTime()).toBe(at.getTime());
     expect(after!.updatedAt.getTime()).toBe(at.getTime());
+  });
+
+  test("restore brings the sphere back with its links; a stale copy does not", async () => {
+    await appDb()
+      .insert(projects)
+      .values({
+        id: `${id}-p`,
+        title: "Test project",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    await appDb()
+      .insert(projectSpheres)
+      .values({ projectId: `${id}-p`, sphereId: id, position: 0 });
+    const [row] = (await listRecords("spheres")).filter((s) => s.id === id);
+    const stale = await restoreSphere(id, new Date("2026-12-06T10:00:00.000Z"));
+    expect(stale.ok).toBe(false);
+    const res = await restoreSphere(id, row!.updatedAt, new Date("2026-12-06T13:00:00.000Z"));
+    if (!res.ok) throw new Error(res.code);
+    expect(res.record.deletedAt).toBeNull();
+    expect(res.record.title).toBe(row!.title);
+    const project = (await listRecords("projects")).find((p) => p.id === `${id}-p`);
+    expect(project?.sphereIds).toEqual([id]);
   });
 
   test("deleting a nonexistent record returns not_found", async () => {

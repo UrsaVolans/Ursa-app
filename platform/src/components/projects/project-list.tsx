@@ -1,63 +1,81 @@
-// Year project list (#567): starred In focus cards, quiet In progress rows, and folded shelves.
+// Projects of a year: focus gallery, active cards, one line of actions and the shelves. A year ahead lists
+// rows instead of cards, the filter of the summary shows only the projects that wait.
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { Icon } from "~/components/icons/icon";
-import { ProjectFocusCard, ProjectListRow } from "~/components/projects/project-card";
+import { useProjectActions } from "~/components/projects/project-actions";
+import { ProjectCard, ProjectListRow, ProjectShelfRow } from "~/components/projects/project-card";
+import { useProjectStatus } from "~/components/projects/project-status-sheet";
 import { useLongPressReorder } from "~/components/spheres/use-long-press-reorder";
-import { toast } from "~/components/ui/toast";
+import { Button } from "~/components/ui/button";
 import type { ProjectRow, Row } from "~/data/collections";
 import { timeRangeQuery } from "~/data/sphere-activity";
 import { useCollection, useRecords } from "~/data/use-data";
-import { addDays, today } from "~/lib/dates";
+import { useProjectMinutes } from "~/data/use-project-time";
+import { addDays, timeOf, today } from "~/lib/dates";
 import {
   PROJECT_SHELVES,
   type ProjectShelfKey,
+  continuedFrom,
   currentYear,
   liveProjects,
+  mainSphere,
+  projectCaption,
   projectInFocus,
   projectInYear,
-  projectRowNotice,
+  projectRowSub,
   projectStageCount,
+  projectStats,
+  projectWaits,
   reorderWithin,
+  shelfCaption,
   statusOf,
-  toggleProjectFocusPatch,
 } from "~/lib/projects";
+import { FALLBACK_COLOR } from "~/lib/spheres";
 
 export function ProjectList({
   projects,
   spheres,
   year,
-  afterActive,
-  onlyIds = null,
+  onNew,
+  onContinue,
+  waiting = null,
+  onShowAll,
   reorder = true,
 }: {
   projects: ProjectRow[];
   spheres: Row<"spheres">[];
   year: number;
-  /** Rendered between active projects and the folded status shelves ("Add project"). */
-  afterActive?: ReactNode;
-  /** When set, the list shows these projects as rows and ignores the year strip. */
-  onlyIds?: ReadonlySet<string> | null;
-  /** Long press reorders the In progress gallery; disabled on the sphere screen (subset of projects, #5). */
+  onNew: () => void;
+  /** Absent while no earlier project can continue into this year */
+  onContinue?: () => void;
+  /** Filter of the summary: only these projects, whatever the year */
+  waiting?: ReadonlySet<string> | null;
+  onShowAll?: () => void;
+  /** Hold a card of In progress to reorder; off on the sphere screen, the order is common to all projects */
   reorder?: boolean;
 }) {
   const { save } = useRecords("projects");
+  const { toggleFocus, removeFromYear } = useProjectActions();
+  const setStatus = useProjectStatus();
   const tasks = useCollection("tasks").data ?? [];
   const milestones = useCollection("milestones").data ?? [];
   const notes = useCollection("projectNotes").data ?? [];
+  const minutes = useProjectMinutes();
   const cy = currentYear();
   const nowDay = today();
-  const timeQ = useQuery(timeRangeQuery(addDays(nowDay, -29), nowDay));
-  const entries = timeQ.data ?? [];
+  const entries = useQuery(timeRangeQuery(addDays(nowDay, -29), nowDay)).data ?? [];
 
-  const pool = liveProjects(projects).filter((p) => !onlyIds || onlyIds.has(p.id));
-  const inYear = onlyIds ? pool : pool.filter((p) => projectInYear(p, year, cy));
+  const live = liveProjects(projects);
+  const inYear = live.filter((p) => projectInYear(p, year, cy));
   const active = inYear.filter((p) => statusOf(p) === "active");
-  const inFocus = onlyIds ? [] : active.filter((p) => projectInFocus(p, year, cy));
-  const restActive = onlyIds ? active : active.filter((p) => !projectInFocus(p, year, cy));
+  const inFocus = active.filter((p) => projectInFocus(p, year, cy));
+  const rest = active.filter((p) => !projectInFocus(p, year, cy));
+  const ahead = year > cy;
+  const past = year < cy;
 
   const listRef = useRef<HTMLDivElement>(null);
-  const [openSecs, setOpenSecs] = useState<Set<ProjectShelfKey>>(() => new Set());
+  // What the user turned by hand; without that only the Completed shelf of a past year is open
+  const [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(() => new Map());
 
   const onReorder = useCallback(
     (ids: string[]) => {
@@ -65,140 +83,228 @@ export function ProjectList({
     },
     [projects, save],
   );
-
   useLongPressReorder({
     listRef,
     itemSelector: '[data-slot="pfocus-wrap"]',
-    enabled: reorder && !onlyIds && restActive.length > 1,
+    enabled: reorder && !waiting && !ahead && rest.length > 1,
     onReorder,
   });
 
-  const restoreProject = (p: ProjectRow) => {
-    const prevStatus = statusOf(p);
-    const prevClosedAt = p.closedAt ?? null;
-    const label = p.title.trim() || "Project";
-    const verb = prevStatus === "frozen" ? "resumed" : "restored";
-    save({ id: p.id, status: "active", closedAt: null });
-    toast(`${label} — ${verb}`, {
-      action: {
-        label: "Undo",
-        run: () => save({ id: p.id, status: prevStatus, closedAt: prevClosedAt }),
-      },
-    });
-  };
+  const sphereOf = (p: ProjectRow) => mainSphere(p, spheres);
+  const activity = (project: ProjectRow) => ({
+    project,
+    tasks,
+    entries,
+    notes,
+    milestones,
+    nowDay,
+  });
+  const stagesOf = (p: ProjectRow) => projectStageCount(p.id, milestones, nowDay);
 
-  const renderRow = (p: ProjectRow, opts?: { shelf?: ProjectShelfKey }) => (
-    <ProjectListRow
+  const card = (p: ProjectRow, focus: boolean) => (
+    <ProjectCard
       key={p.id}
       project={p}
-      spheres={spheres}
-      stages={projectStageCount(p.id, milestones, nowDay)}
-      notice={projectRowNotice({
-        project: p,
-        tasks,
-        entries,
-        notes,
-        milestones,
-        nowDay,
+      caption={projectCaption({
+        ...activity(p),
+        stages: stagesOf(p),
+        sphereTitle: sphereOf(p)?.title,
+        focus,
       })}
-      showStatus={opts?.shelf === "archive"}
-      onRestore={opts?.shelf ? () => restoreProject(p) : undefined}
-      restoreLabel={opts?.shelf === "frozen" ? "Resume" : opts?.shelf ? "Restore" : undefined}
+      onToggleStar={focus ? () => toggleFocus(p, year) : undefined}
     />
   );
+  const color = (p: ProjectRow) => sphereOf(p)?.color || FALLBACK_COLOR;
 
-  const toggleStar = (p: ProjectRow) => {
-    save({ id: p.id, ...toggleProjectFocusPatch(p, year, cy) });
-  };
+  if (waiting) {
+    const rows = live.filter((p) => waiting.has(p.id));
+    return (
+      <div data-slot="projects-list">
+        <div data-slot="pnotice" role="status">
+          <span>Showing {rows.length} awaiting attention</span>
+          <button type="button" onClick={onShowAll}>
+            Show all
+          </button>
+        </div>
+        <Section title="Awaiting attention" count={rows.length} slot="pactive-sec">
+          {rows.map((p) => (
+            <ProjectListRow
+              key={p.id}
+              project={p}
+              color={color(p)}
+              sub={projectRowSub(sphereOf(p)?.title, stagesOf(p))}
+              note={projectWaits(activity(p))}
+            />
+          ))}
+        </Section>
+      </div>
+    );
+  }
+
+  if (ahead && !inYear.length)
+    return (
+      <div data-slot="projects-list">
+        <div data-slot="pempty-year">
+          <h2>{year} is open</h2>
+          <p>
+            Choose projects to continue from earlier years, or start a new one. Nothing from{" "}
+            {year - 1} moves by itself.
+          </p>
+          {onContinue ? <Button onClick={onContinue}>Continue from earlier years</Button> : null}
+          <Button variant="ghost" onClick={onNew}>
+            + New project for {year}
+          </Button>
+        </div>
+      </div>
+    );
 
   return (
-    <>
+    <div data-slot="projects-list">
       {inFocus.length ? (
-        <div data-slot="pfocus-sec">
-          <div data-slot="psec-head">
-            <h2>In focus</h2>
-            <span>{inFocus.length}</span>
+        <Section title="In focus" count={inFocus.length} slot="pfocus-sec">
+          <div data-slot="pfocus" data-strip="">
+            {inFocus.map((p) => card(p, true))}
           </div>
-          <div data-slot="pfocus" data-strip={inFocus.length > 1 ? "multi" : "single"}>
-            {inFocus.map((p) => (
-              <ProjectFocusCard
+        </Section>
+      ) : null}
+
+      {ahead && rest.length ? (
+        <Section title={`Planned for ${year}`} count={rest.length} slot="pactive-sec">
+          {rest.map((p) => {
+            const from = continuedFrom(p, year, cy);
+            const sphere = sphereOf(p)?.title;
+            return (
+              <ProjectListRow
                 key={p.id}
                 project={p}
-                spheres={spheres}
-                stages={projectStageCount(p.id, milestones, nowDay)}
-                starred
-                onToggleStar={() => toggleStar(p)}
+                color={color(p)}
+                sub={
+                  from ? (
+                    <>
+                      <em>Continued from {from}</em>
+                      {sphere ? ` · ${sphere}` : null}
+                    </>
+                  ) : (
+                    [sphere, `New for ${year}`].filter(Boolean).join(" · ")
+                  )
+                }
+                onToggleStar={() => toggleFocus(p, year)}
+                onRemove={from ? () => removeFromYear(p, year) : undefined}
+                removeLabel={`Remove from ${year}`}
               />
-            ))}
-          </div>
-        </div>
+            );
+          })}
+        </Section>
       ) : null}
-
-      {restActive.length || !inFocus.length ? (
-        <div data-slot="pactive-sec">
-          <div data-slot="psec-head">
-            <h2>{onlyIds ? "Awaiting attention" : `In progress · ${year}`}</h2>
-            {restActive.length ? <span>{restActive.length}</span> : null}
-          </div>
-          {onlyIds ? (
-            <div data-slot="plist">
-              {restActive.map((p) => renderRow(p))}
-              {!restActive.length ? <p data-slot="nowhint">No projects in this view</p> : null}
-            </div>
-          ) : restActive.length ? (
-            <div ref={listRef} data-slot="pfocus" data-gallery="">
-              {restActive.map((p) => (
-                <ProjectFocusCard
-                  key={p.id}
-                  project={p}
-                  spheres={spheres}
-                  stages={projectStageCount(p.id, milestones, nowDay)}
-                  starred={false}
-                  onToggleStar={() => toggleStar(p)}
-                />
-              ))}
+      {!ahead && (rest.length || (!past && !inFocus.length)) ? (
+        <Section title={`In progress · ${year}`} count={rest.length} slot="pactive-sec">
+          {rest.length ? (
+            <div ref={listRef} data-slot="pfocus">
+              {rest.map((p) => card(p, false))}
             </div>
           ) : (
-            <p data-slot="nowhint">{`No active projects in ${year}`}</p>
+            <p data-slot="pempty">No active projects this year.</p>
           )}
-        </div>
+        </Section>
       ) : null}
 
-      {afterActive}
+      {past ? null : (
+        <div data-slot="pactions" data-rule={ahead ? "" : undefined}>
+          {onContinue ? (
+            <button type="button" onClick={onContinue}>
+              + Continue from earlier years
+            </button>
+          ) : null}
+          <button type="button" onClick={onNew}>
+            + New project
+          </button>
+        </div>
+      )}
 
       <div data-slot="pshelves">
         {PROJECT_SHELVES.map(({ key, name, statuses }) => {
-          const items = inYear.filter((p) => statuses.includes(statusOf(p)));
+          const items = inYear
+            .filter((p) => statuses.includes(statusOf(p)))
+            .sort((a, b) => timeOf(b.closedAt) - timeOf(a.closedAt));
           if (!items.length) return null;
-          const open = openSecs.has(key);
+          const id = `${year}-${key}`;
+          const open = turned.get(id) ?? (past && key === "done");
           return (
-            <div key={key} data-slot="psec" data-shelf={key}>
-              <button
-                type="button"
-                data-slot="pshelf"
-                aria-expanded={open}
-                onClick={() => {
-                  setOpenSecs((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(key)) next.delete(key);
-                    else next.add(key);
-                    return next;
-                  });
-                }}
-              >
-                <Icon name="chevronDown" size={14} stroke={2} />
-                <h2>{name}</h2>
-                <span className="count">{items.length}</span>
-              </button>
-              {open ? (
-                <div data-slot="plist" data-shelf-list="">
-                  {items.map((p) => renderRow(p, { shelf: key }))}
-                </div>
-              ) : null}
-            </div>
+            <Shelf
+              key={key}
+              shelf={key}
+              name={name}
+              count={items.length}
+              open={open}
+              onTurn={() => setTurned((prev) => new Map(prev).set(id, !open))}
+            >
+              {items.map((p) => (
+                <ProjectShelfRow
+                  key={p.id}
+                  project={p}
+                  sub={shelfCaption({
+                    project: p,
+                    sphereTitle: sphereOf(p)?.title,
+                    minutes: projectStats(p.id, tasks, minutes).min,
+                    year,
+                  })}
+                  action={key === "frozen" ? "Resume" : "Restore"}
+                  onAction={() => setStatus(p, "active")}
+                />
+              ))}
+            </Shelf>
           );
         })}
       </div>
-    </>
+    </div>
+  );
+}
+
+function Section({
+  title,
+  count,
+  slot,
+  children,
+}: {
+  title: string;
+  count: number;
+  slot: string;
+  children: ReactNode;
+}) {
+  return (
+    <section data-slot={slot}>
+      <div data-slot="psec-head">
+        <h2>{title}</h2>
+        {count ? <span>{count}</span> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Shelf({
+  shelf,
+  name,
+  count,
+  open,
+  onTurn,
+  children,
+}: {
+  shelf: ProjectShelfKey;
+  name: string;
+  count: number;
+  open: boolean;
+  onTurn: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div data-slot="psec" data-shelf={shelf}>
+      <button type="button" data-slot="pshelf" aria-expanded={open} onClick={onTurn}>
+        <i aria-hidden="true">›</i>
+        <h2>{name}</h2>
+        <span className="count">{count}</span>
+      </button>
+      {open ? <div data-slot="pshelf-list">{children}</div> : null}
+    </div>
   );
 }

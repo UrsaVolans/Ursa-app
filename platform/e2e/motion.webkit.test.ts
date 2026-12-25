@@ -17,8 +17,17 @@ afterAll(async () => {
   await session?.close();
 });
 
-/** Task / Note switch of the Quick add sheet: a segmented control with a sliding thumb. */
+/** Bug / Idea switch of the feedback sheet: a segmented control with a sliding thumb. */
 const kindSwitch = () => page.locator('[data-slot="sheet"] [data-slot="segmented"]');
+/** Opens that sheet from its Menu tile. Nothing is ever sent from here. */
+async function openKindSwitch(on: Page) {
+  await on
+    .getByRole("navigation", { name: copy.nav.label })
+    .getByRole("link", { name: copy.nav.menu })
+    .click();
+  await on.locator('[data-menu-tile="feedback"]').click();
+  await on.locator('[data-slot="sheet"] [data-slot="segmented"]').waitFor();
+}
 const openSheet = () => page.locator('[data-slot="sheet"][data-state="open"]');
 
 /** Thumb offset and the selected button offset inside the switch. */
@@ -37,8 +46,7 @@ async function thumbAndPressed() {
 }
 
 test("segmented thumb slides under the selected option and carries the fill", async () => {
-  await page.getByRole("button", { name: copy.nav.quickAddButton }).click();
-  await kindSwitch().waitFor();
+  await openKindSwitch(page);
   expect(await kindSwitch().getAttribute("data-thumb")).toBe("");
   await kindSwitch().getByRole("button").last().click();
   // Wait for the spring to settle on the new option
@@ -102,7 +110,7 @@ test("primary button glints once on press and clears afterwards", async () => {
 test("reduced motion: thumb and switches change instantly", async () => {
   const calm = await openApp({ reducedMotion: "reduce" });
   try {
-    await calm.page.getByRole("button", { name: copy.nav.quickAddButton }).click();
+    await openKindSwitch(calm.page);
     await calm.page.locator('[data-slot="seg-thumb"]').first().waitFor();
     const durations = await calm.page.evaluate(() => {
       const thumb = document.querySelector('[data-slot="seg-thumb"]')!;

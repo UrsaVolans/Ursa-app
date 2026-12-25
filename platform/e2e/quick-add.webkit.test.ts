@@ -1,33 +1,41 @@
-// #494: Quick-add round button beside the bottom bar. WebKit, iPhone 390 width.
-// A task goes to the Inbox; a note goes to today's day notes.
+// #494, #655: Quick-add round button beside the bottom bar. WebKit, iPhone 390 width.
+// One field; the button decides: a task goes to Inbox, a note to today's day notes.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Page } from "playwright";
+import type { Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, openApp } from "./support/session";
+import { type AppSession, closeInbox, inboxRow, openApp, openInbox } from "./support/session";
 
-const QUICK_TASK = "Fictitious quick task";
-const QUICK_TASK_NOTE = "second line goes to the note";
+const STAMP = Date.now().toString(36);
+const QUICK_TASK = `Fictitious quick task ${STAMP}`;
+const QUICK_TASK_NOTE = "second line goes to the description";
+const LINES = [`Fictitious line one ${STAMP}`, `Fictitious line two ${STAMP}`];
 const QUICK_NOTE = "Fictitious quick note";
 
-let session: AppSession;
+let app: AppSession;
 let page: Page;
-let errors: string[];
 
 beforeAll(async () => {
-  session = await openApp();
-  page = session.page;
-  errors = session.errors;
+  app = await openApp();
+  page = app.page;
 }, 60_000);
 
 afterAll(async () => {
-  await session?.close();
+  await app?.close();
 });
 
-const sheet = () => page.locator('[data-slot="sheet"][data-state="open"]');
+const sheet = () => page.getByRole("dialog", { name: copy.quickAdd.title });
+const field = () => sheet().getByLabel(copy.quickAdd.text, { exact: true });
+const task = () => sheet().getByRole("button", { name: copy.quickAdd.saveTaskPattern });
+const note = () => sheet().getByRole("button", { name: copy.quickAdd.saveNotePattern });
+const split = () => sheet().getByRole("switch", { name: copy.quickAdd.split });
 
-test("round button is square, fits the screen, and opens the sheet with Task selected", async () => {
-  const launch = page.getByRole("button", { name: copy.nav.quickAddButton });
-  expect(await launch.isVisible()).toBe(true);
+async function openSheet() {
+  await page.getByRole("button", { name: copy.nav.quickAddButton, exact: true }).click();
+  await sheet().waitFor();
+}
+const gone = () => page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
+
+test("round button is square, fits the screen, and opens one empty field", async () => {
   const r = await page.evaluate(() => {
     const b = document.querySelector('[data-slot="quick-launch"]')!.getBoundingClientRect();
     return { left: b.left, right: b.right, width: b.width, height: b.height };
@@ -36,39 +44,54 @@ test("round button is square, fits the screen, and opens the sheet with Task sel
   expect(r.left).toBeGreaterThanOrEqual(0);
   expect(r.right).toBeLessThanOrEqual(390);
 
-  await launch.click();
-  await page.getByRole("heading", { level: 3, name: copy.quickAdd.title }).waitFor();
-  const task = sheet().getByRole("button", { name: copy.quickAdd.task, exact: true });
-  expect(await task.getAttribute("aria-pressed")).toBe("true");
-  const field = page.getByLabel(copy.quickAdd.taskText);
-  expect(await field.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
-  expect(await sheet().getByRole("button", { name: copy.quickAdd.add }).isDisabled()).toBe(true);
+  await openSheet();
+  expect(
+    await field().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(16);
+  expect(await task().isDisabled()).toBe(true);
+  expect(await note().isDisabled()).toBe(true);
+  expect(await split().count()).toBe(0);
 }, 30_000);
 
-test("task goes to the Inbox with the first line as title", async () => {
-  await page.getByLabel(copy.quickAdd.taskText).fill(`${QUICK_TASK}\n${QUICK_TASK_NOTE}`);
-  await sheet().getByRole("button", { name: copy.quickAdd.add }).click();
-  await page.getByText(copy.quickAdd.addedTask).waitFor();
-  await page
-    .getByRole("heading", { level: 3, name: copy.quickAdd.title })
-    .waitFor({ state: "detached" });
+test("closing keeps the text; the first line becomes the title of a task in Inbox", async () => {
+  const text = `${QUICK_TASK}\n${QUICK_TASK_NOTE}`;
+  await field().fill(text);
+  await page.keyboard.press("Escape");
+  await gone();
+  await openSheet();
+  expect(await field().inputValue()).toBe(text);
 
-  await page.locator('[data-slot="inbox-btn"]').click();
-  await page.getByRole("heading", { name: copy.inbox.title }).waitFor();
-  await sheet().getByText(QUICK_TASK, { exact: true }).waitFor();
-  await page.getByRole("button", { name: copy.common.close }).click();
-  await page.getByRole("heading", { name: copy.inbox.title }).waitFor({ state: "detached" });
+  await task().click();
+  await page.getByText(copy.quickAdd.savedTask).waitFor();
+  await gone();
+  await openInbox(page);
+  await inboxRow(page, QUICK_TASK).waitFor();
+  expect(await inboxRow(page, QUICK_TASK_NOTE).count()).toBe(0);
+  await closeInbox(page);
+}, 30_000);
+
+test("the switch makes one task of every line", async () => {
+  await openSheet();
+  expect(await field().inputValue()).toBe("");
+  await field().fill(LINES.join("\n\n"));
+  expect(await split().getAttribute("aria-checked")).toBe("false");
+  await split().click();
+  await sheet()
+    .getByRole("button", { name: copy.quickAdd.saveTasksPattern(2) })
+    .click();
+  await page.getByText(copy.quickAdd.savedTasks(2)).waitFor();
+  await gone();
+  await openInbox(page);
+  for (const line of LINES) await inboxRow(page, line).waitFor();
+  await closeInbox(page);
 }, 30_000);
 
 test("note goes to today's day notes", async () => {
-  await page.getByRole("button", { name: copy.nav.quickAddButton }).click();
-  await page.getByRole("heading", { level: 3, name: copy.quickAdd.title }).waitFor();
-  await sheet().getByRole("button", { name: copy.quickAdd.note, exact: true }).click();
-  await page.getByLabel(copy.quickAdd.noteText).fill(QUICK_NOTE);
-  await sheet().getByRole("button", { name: copy.quickAdd.add }).click();
-  await page.getByText(copy.quickAdd.addedNote).waitFor();
-  await page.getByText(copy.dayLogs.sectionTitle).first().waitFor();
-  await page.getByText(QUICK_NOTE).first().waitFor();
+  await openSheet();
+  await field().fill(QUICK_NOTE);
+  await note().click();
+  await page.getByText(copy.quickAdd.savedNote).waitFor();
+  await gone();
 
   // Clean up: day-logs tests expect today without notes, and test files run in random order.
   const noteRow = page.locator('[data-slot="daylog"]').filter({ hasText: QUICK_NOTE });
@@ -78,8 +101,7 @@ test("note goes to today's day notes", async () => {
   await ed.evaluate((el) =>
     Promise.all((el.closest('[data-slot="sheet"]')?.getAnimations() ?? []).map((a) => a.finished)),
   );
-  await ed.getByRole("button", { name: copy.common.more, exact: true }).click();
-  await page.getByRole("menuitem", { name: copy.forms.delete }).click();
+  await ed.getByRole("button", { name: copy.dayLogs.deleteButton }).click();
   await noteRow.first().waitFor({ state: "detached" });
-  expect(errors).toEqual([]);
+  expect(app.errors).toEqual([]);
 }, 30_000);

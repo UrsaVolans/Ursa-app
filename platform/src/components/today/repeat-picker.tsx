@@ -1,258 +1,344 @@
-// "Repeat task" (#84) — inside task sheet via "Repeat" in the "…" menu.
-// Design: full-width pills with an icon on the left and a check mark on the selected one,
-// plus "Done". Below simple presets is "Custom…": every N, weekdays, month day, end.
-// Selection is not persisted immediately; it returns to the task sheet and saves with its "Done" button.
-import { useState } from "react";
+// Repeat settings (#84, #655): replace the content of the task sheet. Presets follow the date of
+// the task; "Custom" sets the interval, the days and the end. "Apply" hands the rule back to the
+// sheet, where "Save" keeps it.
+import { type ReactNode, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import type { UiIconName } from "~/components/icons/paths";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/field";
 import { Segmented } from "~/components/ui/segmented";
-import { type Day, weekday } from "~/lib/dates";
+import { FormHead, SheetBody } from "~/components/ui/sheet";
+import { useSheetGrow } from "~/components/ui/sheet-motion";
+import { addDays, type Day, isDay, weekday } from "~/lib/dates";
+import { dayShort } from "~/lib/format";
 import {
   cleanRule,
+  nextOccurrence,
+  presetLabel,
   presetOf,
   presetRule,
   REPEAT_MAX_COUNT,
   REPEAT_MAX_EVERY,
   REPEAT_PRESETS,
-  type RepeatPreset,
   type RepeatRule,
   type RepeatUnit,
-  WEEKDAYS_SHORT,
 } from "~/lib/repeat";
+import { WEEKDAYS_TWO } from "~/lib/task-sheet";
 import { cn } from "~/lib/utils";
 
 type End = "never" | "until" | "count";
 
 const UNITS: { value: RepeatUnit; label: string }[] = [
-  { value: "day", label: "Days" },
-  { value: "week", label: "Weeks" },
-  { value: "month", label: "Months" },
-  { value: "year", label: "Years" },
+  { value: "day", label: "days" },
+  { value: "week", label: "weeks" },
+  { value: "month", label: "months" },
+  { value: "year", label: "years" },
 ];
 
 const ENDS: { value: End; label: string }[] = [
   { value: "never", label: "Never" },
-  { value: "until", label: "Until date" },
-  { value: "count", label: "N times" },
+  { value: "until", label: "On date" },
+  { value: "count", label: "After" },
 ];
 
-const PRESET_ICONS: Record<RepeatPreset, UiIconName> = {
-  none: "whenNone",
-  day: "repeat",
-  week: "repeat",
-  month: "repeat",
-  year: "repeat",
+/** Numbers stay as typed text, so a field can be cleared and typed again. */
+type Custom = {
+  every: string;
+  unit: RepeatUnit;
+  weekdays: number[];
+  monthDay: string;
+  end: End;
+  until: string;
+  count: string;
 };
 
-const row =
-  "flex min-h-btn-l w-full items-center gap-sp-5 rounded-pill bg-gray-soft px-sp-7 text-left text-ui font-semibold";
+const customOf = (rule: RepeatRule | null, day: Day): Custom => ({
+  every: String(rule?.every ?? 1),
+  unit: rule?.unit ?? "day",
+  weekdays: rule?.weekdays?.length ? rule.weekdays : [weekday(day)],
+  monthDay: String(rule?.monthDay ?? Number(day.slice(8))),
+  end: rule?.until ? "until" : rule?.count ? "count" : "never",
+  until: rule?.until ?? addDays(day, 30),
+  count: String(rule?.count ?? 10),
+});
 
-/** Parse numeric input: integer within bounds, or null when empty. */
-function intIn(value: string, min: number, max: number): number | null {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : null;
+const whole = (text: string, max: number): number | null => {
+  const n = /^\d+$/.test(text.trim()) ? Number(text) : 0;
+  return n >= 1 && n <= max ? n : null;
+};
+
+/** The rule of the custom fields; null while a number or the end date is missing. */
+function ruleOf(c: Custom): RepeatRule | null {
+  const every = whole(c.every, REPEAT_MAX_EVERY);
+  const monthDay = c.unit === "month" ? whole(c.monthDay, 31) : 1;
+  const count = c.end === "count" ? whole(c.count, REPEAT_MAX_COUNT) : 1;
+  if (!every || !monthDay || !count || (c.end === "until" && !isDay(c.until))) return null;
+  return cleanRule({
+    unit: c.unit,
+    every,
+    weekdays: c.unit === "week" ? c.weekdays : null,
+    monthDay: c.unit === "month" ? monthDay : null,
+    until: c.end === "until" ? c.until : null,
+    count: c.end === "count" ? count : null,
+  });
+}
+
+/** The next three dates of a rule that starts on `day`. */
+function upcoming(rule: RepeatRule, day: Day): Day[] {
+  const out: Day[] = [];
+  let next = nextOccurrence(rule, day, day);
+  while (next && out.length < 3) {
+    out.push(next);
+    next = nextOccurrence(rule, day, addDays(next, 1));
+  }
+  return out;
 }
 
 export function RepeatPicker({
   value,
   day,
-  onDone,
+  onApply,
+  onCancel,
 }: {
   /** Current rule (null = no repeat). */
   value: RepeatRule | null;
-  /** Anchor day for simple presets: weekly uses its weekday, monthly uses its day of month. */
+  /** Date of the task: presets follow it. */
   day: Day;
-  onDone: (rule: RepeatRule | null) => void;
+  onApply: (rule: RepeatRule | null) => void;
+  onCancel: () => void;
 }) {
   const [rule, setRule] = useState<RepeatRule | null>(value);
-  const [custom, setCustom] = useState(() => presetOf(value, day) === null);
-  const preset = custom ? null : presetOf(rule, day);
-  // Custom inputs stay strings so the user can clear and retype them freely.
-  const [every, setEvery] = useState(String(value?.every ?? 1));
-  const [monthDay, setMonthDay] = useState(String(value?.monthDay ?? +day.slice(8, 10)));
-  const [count, setCount] = useState(String(value?.count ?? 10));
-  const end: End = rule?.until ? "until" : rule?.count ? "count" : "never";
+  const [custom, setCustom] = useState<Custom>(() => customOf(value, day));
+  const [open, setOpen] = useState(() => presetOf(value, day) === null);
+  const body = useRef<HTMLDivElement>(null);
 
-  const base = rule ?? { unit: "day" as const, every: 1 };
-  const weekdays = base.weekdays?.length ? base.weekdays : [weekday(day)];
+  const chosen = open ? ruleOf(custom) : rule;
+  const broken = open && !chosen;
+  const dates = chosen ? upcoming(chosen, day) : [];
+  const empty = !!chosen && !dates.length;
+  const preset = presetOf(rule, day);
+  const patch = (next: Partial<Custom>) => setCustom((c) => ({ ...c, ...next }));
 
-  const pick = (p: RepeatPreset) => {
-    setCustom(false);
-    setRule(presetRule(p, day));
-  };
+  useSheetGrow(body, `${open}:${custom.unit}:${custom.end}:${dates.length}`);
 
-  const openCustom = () => {
-    setCustom(true);
-    if (!rule) setRule({ unit: "day", every: 1 });
-  };
-
-  const patch = (next: Partial<RepeatRule>) => setRule({ ...base, ...next });
-
-  const setUnit = (unit: RepeatUnit) =>
-    patch({
-      unit,
-      weekdays: unit === "week" ? weekdays : null,
-      monthDay: unit === "month" ? (intIn(monthDay, 1, 31) ?? +day.slice(8, 10)) : null,
-    });
-
-  const toggleWeekday = (d: number) => {
-    const set = new Set(weekdays);
-    if (set.has(d)) set.delete(d);
-    else set.add(d);
-    // Always keep at least one weekday selected.
-    if (set.size) patch({ weekdays: [...set].sort() });
-  };
-
-  const setEnd = (e: End) =>
-    patch({
-      until: e === "until" ? (base.until ?? day) : null,
-      count: e === "count" ? (intIn(count, 1, REPEAT_MAX_COUNT) ?? 10) : null,
-    });
+  const line = broken
+    ? "Check the interval and end date."
+    : empty
+      ? "No dates before the end."
+      : "One-time task";
 
   return (
-    <div data-slot="repeat-ed">
-      <div className="mb-sp-7 flex items-center gap-sp-5">
-        <h3 data-grab className="m-0 flex-1 text-h2 font-bold tracking-[-0.015em]">
-          Repeat task
-        </h3>
-        <Button
-          type="button"
-          className="min-h-btn-m w-auto bg-sel px-sp-7 text-sel-ink"
-          onClick={() => onDone(rule ? cleanRule(rule) : null)}
-        >
-          Done
-        </Button>
-      </div>
-
-      <div role="radiogroup" aria-label="How to repeat" className="flex flex-col gap-sp-4">
-        {REPEAT_PRESETS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="radio"
-            aria-checked={preset === key}
-            className={cn(row, preset === key && "bg-sel text-sel-ink")}
-            onClick={() => pick(key)}
-          >
-            <Icon name={PRESET_ICONS[key]} size={20} />
-            <span className="flex-1">{label}</span>
-            {preset === key ? <Icon name="check" size={18} stroke={2.4} /> : null}
-          </button>
-        ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={custom}
-          className={cn(row, custom && "bg-sel text-sel-ink")}
-          onClick={openCustom}
-        >
-          <Icon name="settings" size={20} />
-          <span className="flex-1">Custom…</span>
-          {custom ? <Icon name="check" size={18} stroke={2.4} /> : null}
-        </button>
-      </div>
-
-      {custom ? (
-        <div data-slot="repeat-custom" className="mt-sp-7">
-          <p className="mb-sp-5 text-small text-ink2">Every</p>
-          <div data-slot="hm-row">
-            <input
-              data-slot="hbnum"
-              className="hbnum"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={REPEAT_MAX_EVERY}
-              aria-label="Every"
-              value={every}
-              onChange={(e) => {
-                setEvery(e.target.value);
-                const n = intIn(e.target.value, 1, REPEAT_MAX_EVERY);
-                if (n) patch({ every: n });
+    <>
+      <FormHead
+        title="Repeat"
+        onCancel={onCancel}
+        save="Apply"
+        quiet
+        disabled={broken || empty}
+        onSave={() => onApply(chosen)}
+      />
+      <SheetBody className="pt-0">
+        <div ref={body} data-slot="repeat-ed">
+          {open ? (
+            <CustomFields
+              custom={custom}
+              patch={patch}
+              day={day}
+              onPresets={() => {
+                setRule(ruleOf(custom));
+                setOpen(false);
               }}
             />
+          ) : (
+            <div role="radiogroup" aria-label="How to repeat">
+              {REPEAT_PRESETS.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={preset === key}
+                  data-slot="repeat-option"
+                  onClick={() => setRule(presetRule(key, day))}
+                >
+                  <span>{presetLabel(key, day)}</span>
+                  {preset === key ? <Icon name="check" size={17} stroke={1.8} /> : null}
+                </button>
+              ))}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={preset === null}
+                data-slot="repeat-option"
+                onClick={() => {
+                  setCustom(customOf(rule, day));
+                  setOpen(true);
+                }}
+              >
+                <span>Custom</span>
+                <b aria-hidden="true">›</b>
+              </button>
+            </div>
+          )}
+          <div data-slot="repeat-next" aria-live="polite">
+            {dates.length ? (
+              <>
+                <h4>Upcoming dates</h4>
+                <p>{dates.map(dayShort).join("  ·  ")}</p>
+              </>
+            ) : (
+              <h4>{line}</h4>
+            )}
           </div>
-          <Segmented label="Repeat unit" value={base.unit} onChange={setUnit} options={UNITS} />
-
-          {base.unit === "week" ? (
-            <>
-              <p className="mt-sp-6 mb-sp-5 text-small text-ink2">Weekdays</p>
-              <div className="grid grid-cols-7 gap-sp-3" role="group" aria-label="Weekdays">
-                {WEEKDAYS_SHORT.map((n, i) => (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-pressed={weekdays.includes(i)}
-                    className={cn(
-                      "h-btn-m rounded-pill bg-gray-soft text-small font-semibold text-ink2",
-                      weekdays.includes(i) && "bg-sel text-sel-ink",
-                    )}
-                    onClick={() => toggleWeekday(i)}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : null}
-
-          {base.unit === "month" ? (
-            <div data-slot="hm-row" className="mt-sp-6">
-              <span data-slot="hml">Day of month</span>
-              <input
-                data-slot="hbnum"
-                className="hbnum"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={31}
-                aria-label="Day of month"
-                value={monthDay}
-                onChange={(e) => {
-                  setMonthDay(e.target.value);
-                  const n = intIn(e.target.value, 1, 31);
-                  if (n) patch({ monthDay: n });
-                }}
-              />
-            </div>
-          ) : null}
-
-          <p className="mt-sp-6 mb-sp-5 text-small text-ink2">End repeat</p>
-          <Segmented label="End repeat" value={end} onChange={setEnd} options={ENDS} />
-          {end === "until" ? (
-            <Input
-              type="date"
-              className="mt-sp-5"
-              aria-label="Until date"
-              min={day}
-              value={base.until ?? ""}
-              onChange={(e) => patch({ until: e.target.value || day, count: null })}
-            />
-          ) : null}
-          {end === "count" ? (
-            <div data-slot="hm-row" className="mt-sp-5">
-              <span data-slot="hml">How many times</span>
-              <input
-                data-slot="hbnum"
-                className="hbnum"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={REPEAT_MAX_COUNT}
-                aria-label="How many times"
-                value={count}
-                onChange={(e) => {
-                  setCount(e.target.value);
-                  const n = intIn(e.target.value, 1, REPEAT_MAX_COUNT);
-                  if (n) patch({ count: n, until: null });
-                }}
-              />
-            </div>
-          ) : null}
         </div>
+      </SheetBody>
+    </>
+  );
+}
+
+function CustomFields({
+  custom,
+  patch,
+  day,
+  onPresets,
+}: {
+  custom: Custom;
+  patch: (next: Partial<Custom>) => void;
+  day: Day;
+  onPresets: () => void;
+}) {
+  const { unit, weekdays, end } = custom;
+
+  const toggleDay = (d: number) => {
+    const next = weekdays.includes(d) ? weekdays.filter((x) => x !== d) : [...weekdays, d];
+    // At least one weekday stays chosen
+    if (next.length) patch({ weekdays: next.sort() });
+  };
+
+  return (
+    <div data-slot="repeat-custom" className="animate-part-in">
+      <button type="button" data-slot="repeat-presets" onClick={onPresets}>
+        ‹ Presets
+      </button>
+      <Line label="Every">
+        <NumberInput
+          label="Every"
+          value={custom.every}
+          onChange={(every) => patch({ every })}
+          max={REPEAT_MAX_EVERY}
+        />
+        <span data-slot="unit-field">
+          <select
+            aria-label="Repeat unit"
+            value={unit}
+            onChange={(e) => patch({ unit: e.target.value as RepeatUnit })}
+          >
+            {UNITS.map((u) => (
+              <option key={u.value} value={u.value}>
+                {u.label}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevronDown" size={16} stroke={1.55} />
+        </span>
+      </Line>
+
+      {unit === "week" ? (
+        <>
+          <h4>Repeat on</h4>
+          <div data-slot="repeat-days" role="group" aria-label="Repeat on">
+            {WEEKDAYS_TWO.map((name, i) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={weekdays.includes(i)}
+                onClick={() => toggleDay(i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {unit === "month" ? (
+        <Line label="Day of month" className="mt-sp-5">
+          <NumberInput
+            label="Day of month"
+            value={custom.monthDay}
+            onChange={(monthDay) => patch({ monthDay })}
+            max={31}
+          />
+        </Line>
+      ) : null}
+
+      <h4>Ends</h4>
+      <Segmented label="Ends" value={end} onChange={(e) => patch({ end: e })} options={ENDS} />
+      {end === "until" ? (
+        <Line label="Until" className="mt-sp-5 animate-part-in">
+          <span data-slot="unit-field">
+            <input
+              type="date"
+              aria-label="Until"
+              min={day}
+              value={custom.until}
+              onChange={(e) => patch({ until: e.target.value })}
+            />
+          </span>
+        </Line>
+      ) : null}
+      {end === "count" ? (
+        <Line label="After" after="occurrences" className="mt-sp-5 animate-part-in">
+          <NumberInput
+            label="Occurrences"
+            value={custom.count}
+            onChange={(count) => patch({ count })}
+            max={REPEAT_MAX_COUNT}
+          />
+        </Line>
       ) : null}
     </div>
+  );
+}
+
+function Line({
+  label,
+  after,
+  className,
+  children,
+}: {
+  label: string;
+  after?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div data-slot="repeat-line" className={cn(className)}>
+      <span>{label}</span>
+      {children}
+      {after ? <span>{after}</span> : null}
+    </div>
+  );
+}
+
+function NumberInput({
+  label,
+  value,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  max: number;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <span data-slot="unit-field" data-narrow="">
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={String(max).length}
+        aria-label={label}
+        value={value}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
+      />
+    </span>
   );
 }

@@ -1,9 +1,13 @@
-// Menu screen (#332, #445): grouped module tiles over sky; "soon" tiles are recessed and inert;
-// /habits highlights Menu.
+// Menu (#332, #661): tiles of what works and a list of what is planned, directly on the sky;
+// hidden items close up, and with everything hidden one card leads to Settings.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, E2E_URL, openApp, tokenColor } from "./support/session";
+import { type AppSession, E2E_URL, openApp } from "./support/session";
+
+const HIDDEN_KEY = "ursa.menu-hidden";
+const SOON = ["ideas", "events", "shopping", "subscriptions", "medicine", "pets", "breathing"];
+const ALL = ["habits", "inbox", "feedback", "notes", ...SOON];
 
 let session: AppSession;
 let page: Page;
@@ -14,56 +18,43 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
+  await page?.evaluate((key) => localStorage.removeItem(key), HIDDEN_KEY);
   await session?.close();
 });
 
-test("Menu tab: grouped tiles over sky, recessed soon tiles, and navigation to habits", async () => {
+async function openMenu(hidden: string[] = []) {
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
+    key: HIDDEN_KEY,
+    value: JSON.stringify(hidden),
+  });
+  await page.goto(E2E_URL + "/menu");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("heading", { level: 1, name: copy.menu.title }).waitFor();
+}
+
+const tiles = () => page.locator('[data-slot="menu-grid"] > [data-menu-tile]');
+
+test("Menu has no panel: four tiles, the planned list, and navigation to habits", async () => {
   const nav = page.getByRole("navigation", { name: copy.nav.label });
   await nav.getByRole("link", { name: copy.nav.menu }).click();
   await page.waitForURL(E2E_URL + "/menu");
   await page.getByRole("heading", { level: 1, name: copy.menu.title }).waitFor();
   await page.waitForLoadState("networkidle");
+  await openMenu();
 
-  // Tiles float directly over the starry sky without an outer glass panel
   expect(await page.locator('[data-slot="panel"]').count()).toBe(0);
-
-  // 4 active + 7 upcoming modules across grouped sections; retired Diary tile is absent
-  expect(await page.locator("[data-menu-tile]").count()).toBe(11);
-  expect(await page.locator("[data-menu-tile][data-soon]").count()).toBe(7);
-  expect(await page.locator('[data-menu-tile="diary"]').count()).toBe(0);
-
-  const headings = await page.locator('[data-slot="menu-group-label"]').allTextContents();
-  expect(headings).toEqual([
+  expect(await tiles().count()).toBe(4);
+  expect(await page.locator("[data-menu-tile][data-soon]").count()).toBe(SOON.length);
+  expect(await page.getByText(copy.menu.soonPattern).isVisible()).toBe(true);
+  expect(await page.locator('[data-slot="menu-group-label"]').allTextContents()).toEqual([
     copy.menu.groups.mindTime,
     copy.menu.groups.moneyStuff,
     copy.menu.groups.careCalm,
   ]);
-
-  // The only round button in the header is the Settings gear (#536)
-  const gear = page.locator('[data-slot="top"] [data-slot="round"]');
-  expect(await gear.count()).toBe(1);
+  const gear = page.locator('[data-slot="sky"] [data-slot="round"]');
   expect(await gear.getAttribute("aria-label")).toBe(copy.settings.openButton);
-
-  // Active tiles use bright white-frost sky glass; upcoming tiles recede with dashed border and no shadow
-  const look = await page.evaluate(() => {
-    const active = document.querySelector('[data-menu-tile="habits"]')!;
-    const soon = document.querySelector('[data-menu-tile="ideas"]')!;
-    const a = getComputedStyle(active);
-    const s = getComputedStyle(soon);
-    return {
-      activeBg: a.backgroundImage,
-      activeBlur:
-        a.backdropFilter || (a as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter,
-      soonBorderStyle: s.borderTopStyle,
-      soonShadow: s.boxShadow,
-      soonBg: s.backgroundColor,
-    };
-  });
-  expect(look.activeBg).toContain("linear-gradient");
-  expect(look.activeBlur).toContain("blur");
-  expect(look.soonBorderStyle).toBe("dashed");
-  expect(look.soonShadow).toBe("none");
-  expect(look.soonBg).toBe(await tokenColor(page, "--frost-tile-soon"));
+  const box = (await tiles().first().boundingBox())!;
+  expect([box.y, box.width, box.height]).toEqual([88, 170, 96]);
 
   await page.getByRole("link", { name: copy.menu.habits }).click();
   await page.waitForURL(E2E_URL + "/habits");
@@ -71,35 +62,31 @@ test("Menu tab: grouped tiles over sky, recessed soon tiles, and navigation to h
   expect(await nav.getByRole("link", { name: copy.nav.menu }).getAttribute("aria-current")).toBe(
     "page",
   );
-
-  // Back returns where we came from
-  await page.getByRole("link", { name: copy.habits.back }).click();
+  await page.getByRole("button", { name: copy.common.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/menu");
 }, 45_000);
 
-test("Inbox opens sheet; soon tiles are inert", async () => {
-  await page.goto(E2E_URL + "/menu");
-  await page.waitForURL(E2E_URL + "/menu");
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("heading", { level: 1, name: copy.menu.title }).waitFor();
-
+test("Inbox opens a sheet; planned items are not buttons", async () => {
+  await openMenu();
   await page.getByRole("button", { name: copy.menu.inbox }).click();
   await page.getByRole("dialog", { name: copy.inbox.title }).waitFor();
   await page.getByRole("button", { name: copy.common.close }).click();
   await page.getByRole("dialog", { name: copy.inbox.title }).waitFor({ state: "detached" });
 
-  for (const id of [
-    "ideas",
-    "events",
-    "shopping",
-    "subscriptions",
-    "medicine",
-    "pets",
-    "breathing",
-  ]) {
-    const tile = page.locator(`[data-menu-tile="${id}"]`);
-    expect(await tile.getAttribute("aria-disabled")).toBe("true");
-  }
+  expect(await page.locator("[data-soon]:is(a, button, [tabindex])").count()).toBe(0);
   await page.locator('[data-menu-tile="ideas"]').click();
   expect(page.url()).toEndWith("/menu");
+}, 45_000);
+
+test("hidden items close up; with all hidden one card opens Settings", async () => {
+  await openMenu(["inbox", ...SOON]);
+  expect(await tiles().count()).toBe(3);
+  expect(await page.getByText(copy.menu.soonPattern).count()).toBe(0);
+  expect(await page.locator('[data-slot="menu-group-label"]').count()).toBe(0);
+
+  await openMenu(ALL);
+  expect(await page.locator("[data-menu-tile]").count()).toBe(0);
+  await page.getByText(copy.menu.allHidden).waitFor();
+  await page.getByRole("button", { name: copy.menu.openSettings }).click();
+  await page.getByRole("dialog", { name: copy.settings.title }).waitFor();
 }, 45_000);

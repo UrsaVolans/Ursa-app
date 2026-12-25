@@ -1,50 +1,50 @@
 import { describe, expect, test } from "bun:test";
 import {
   addStep,
+  groupHabitsByPart,
+  groupHabitsBySphere,
+  habitAmount,
   habitArchiveFields,
-  habitStartToSave,
   habitArchivedText,
   habitCell,
-  habitCellDone,
   habitCellMap,
-  habitCount,
+  habitDaysCount,
   habitDaysText,
+  habitDone,
   habitGoalText,
   habitListGroups,
-  habitPlanText,
-  habitDayPercent,
-  habitDone,
   habitMarkId,
-  habitMonthPeriod,
   habitMonths,
+  habitMonthText,
+  habitMove,
   habitOnDay,
-  habitOrbLight,
+  habitPageText,
   habitPeriod,
-  habitSlip,
-  habitStep,
+  habitPlanOn,
+  habitPlansToSave,
+  habitPlanText,
+  habitStartToSave,
   habitValue,
   habitWeek,
-  habitWeekDays,
-  habitWeekdaysSummary,
+  habitWeekDots,
   habitWeekPeriod,
-  habitWeekSummary,
-  heatPercent,
-  heatYearWeeks,
+  lastHabitOrder,
   liveHabits,
   markPatch,
   monthDays,
   nextHabitColor,
-  nextMonth,
   periodText,
   projectHabits,
   type HabitMarkRecord,
+  type HabitPlanFields,
   type HabitRecord,
 } from "./habits";
-import { dayLabelShort, fmtNum } from "./format";
 import { SPHERE_COLORS } from "./spheres";
 
 const day = "2026-12-07"; // Mon
+const now = "2026-12-10"; // Thu
 const stamp = "2026-11-01T09:00:00.000Z";
+const EVERY = [0, 1, 2, 3, 4, 5, 6];
 
 const H = (id: string, title: string, extra: Partial<HabitRecord> = {}): HabitRecord => ({
   id,
@@ -53,7 +53,7 @@ const H = (id: string, title: string, extra: Partial<HabitRecord> = {}): HabitRe
   dir: "build",
   goal: 1,
   unit: "",
-  weekdays: [0, 1, 2, 3, 4, 5, 6],
+  weekdays: EVERY,
   dayPart: "any",
   color: "#7B5CFA",
   sphereIds: [],
@@ -66,43 +66,55 @@ const H = (id: string, title: string, extra: Partial<HabitRecord> = {}): HabitRe
 });
 
 const marks = (list: HabitMarkRecord[]) => new Map(list.map((m) => [m.id, m]));
+const mk = (habitId: string, d: string, value = 1, slip = false): HabitMarkRecord => ({
+  id: habitMarkId(habitId, d),
+  habitId,
+  day: d,
+  value,
+  slip,
+});
 
-describe("habits: step and mark", () => {
-  test("default step and addStep", () => {
-    expect(habitStep({ kind: "time", step: null })).toBe(15);
-    expect(habitStep({ kind: "count", step: null })).toBe(1);
-    expect(habitStep({ kind: "amount", step: null })).toBe(0);
-    expect(habitStep({ kind: "time", step: 10 })).toBe(10);
+describe("marks and the goal of a day", () => {
+  test("addStep never goes below 0", () => {
     expect(addStep(15, -15)).toBe(0);
+    expect(addStep(3, -5)).toBe(0);
     expect(addStep(0.1, 0.2)).toBe(0.3);
   });
 
-  test("markPatch: slip only when exceeding goal for quit habits", () => {
+  test("markPatch: only a limit can be exceeded", () => {
     expect(markPatch({ dir: "build", goal: 3 }, 5)).toEqual({ value: 5, slip: false });
     expect(markPatch({ dir: "quit", goal: 3 }, 3)).toEqual({ value: 3, slip: false });
     expect(markPatch({ dir: "quit", goal: 3 }, 4)).toEqual({ value: 4, slip: true });
   });
+
+  test("done, value and amount", () => {
+    const h = H("c", "C", { kind: "count", goal: 3 });
+    const m = marks([mk("c", day, 3)]);
+    expect(habitDone(h, day, m, now)).toBe(true);
+    expect(habitDone({ ...h, goal: 4 }, day, m, now)).toBe(false);
+    expect(habitValue(m, "c", day)).toBe(3);
+    expect(habitAmount(h, day, m)).toBe("3/3");
+    expect(habitAmount({ ...h, kind: "time", goal: 20 }, day, m)).toBe("3 / 20");
+  });
+
+  test("a limit is kept when its day is over, with a record or without one", () => {
+    const h = H("q", "Q", { dir: "quit", kind: "count", goal: 2 });
+    expect(habitDone(h, day, [], now)).toBe(true);
+    expect(habitDone(h, day, [mk("q", day, 2)], now)).toBe(true);
+    expect(habitDone(h, day, [mk("q", day, 3, true)], now)).toBe(false);
+    expect(habitDone(h, now, [], now)).toBe(false);
+  });
 });
 
-describe("habits: active range and weekdays", () => {
-  test("habitOnDay: start/end and weekdays", () => {
+describe("days of a habit", () => {
+  test("habitOnDay: start, end and weekdays", () => {
     const a = H("a", "A", { startDate: "2026-11-10", weekdays: [] });
     expect(habitOnDay(a, "2026-11-09")).toBe(false);
     expect(habitOnDay(a, "2026-11-10")).toBe(true);
-    const b = H("b", "B", {
-      startDate: "2026-11-10",
-      archived: true,
-      endDate: "2026-11-20",
-      weekdays: [],
-    });
-    expect(habitOnDay(b, "2026-11-15")).toBe(true);
+    const b = H("b", "B", { startDate: "2026-11-10", archived: true, endDate: "2026-11-20" });
     expect(habitOnDay(b, "2026-11-20")).toBe(true);
     expect(habitOnDay(b, "2026-11-21")).toBe(false);
-    const old = H("old", "Old", {
-      createdAt: "2026-11-10T12:00:00",
-      weekdays: [],
-      startDate: null,
-    });
+    const old = H("old", "Old", { createdAt: "2026-11-10T12:00:00", startDate: null });
     expect(habitOnDay(old, "2026-11-09")).toBe(false);
     expect(habitOnDay(old, "2026-11-10")).toBe(true);
     const mon = H("mon", "Mon", { weekdays: [0] });
@@ -111,44 +123,89 @@ describe("habits: active range and weekdays", () => {
   });
 
   test("habitWeek starts on Monday", () => {
-    expect(habitWeek("2026-12-10")[0]).toBe("2026-12-07");
-    expect(habitWeek("2026-12-10")).toHaveLength(7);
+    expect(habitWeek(now)[0]).toBe("2026-12-07");
+    expect(habitWeek(now)).toHaveLength(7);
   });
 });
 
-describe("habits: counter and progress", () => {
-  test("counter labels", () => {
-    const m = marks([
-      { id: habitMarkId("t", day), habitId: "t", day, value: 15 },
-      { id: habitMarkId("q", day), habitId: "q", day, value: 1, slip: true },
+describe("plans: a change counts from today on", () => {
+  const water = H("w", "Water", {
+    kind: "count",
+    goal: 6,
+    unit: "glasses",
+    startDate: "2026-12-01",
+  });
+  const plan = (extra: Partial<HabitPlanFields> = {}): HabitPlanFields => ({
+    kind: "count",
+    dir: "build",
+    goal: 6,
+    unit: "glasses",
+    weekdays: EVERY,
+    ...extra,
+  });
+
+  test("a changed goal keeps the earlier one for the days before today", () => {
+    const past = habitPlansToSave(water, plan({ goal: 8 }), "2026-12-01", now);
+    expect(past).toEqual([{ until: "2026-12-09", ...plan() }]);
+    const h = { ...water, goal: 8, pastPlans: past };
+    expect(habitPlanOn(h, "2026-12-09").goal).toBe(6);
+    expect(habitPlanOn(h, now).goal).toBe(8);
+    const m = [mk("w", "2026-12-09", 6), mk("w", now, 6)];
+    expect(habitDone(h, "2026-12-09", m, now)).toBe(true);
+    expect(habitDone(h, now, m, now)).toBe(false);
+  });
+
+  test("the habit of an earlier day can be asked about any other day", () => {
+    const past = habitPlansToSave(water, plan({ goal: 8 }), "2026-12-01", now);
+    const then = habitPlanOn({ ...water, goal: 8, pastPlans: past }, "2026-12-05");
+    expect(then.goal).toBe(6);
+    expect(habitPlanOn(then, now).goal).toBe(8);
+    expect(habitPlanOn(then, "2027-05-01").goal).toBe(8);
+  });
+
+  test("changed days: past days stay planned", () => {
+    const past = habitPlansToSave(water, plan({ weekdays: [0] }), "2026-12-01", now);
+    const h = { ...water, weekdays: [0], pastPlans: past };
+    expect(habitOnDay(h, "2026-12-08")).toBe(true); // Tue, under the earlier plan
+    expect(habitOnDay(h, "2026-12-15")).toBe(false); // Tue, under the new one
+  });
+
+  test("nothing changed, or the habit began today: no earlier plan", () => {
+    expect(habitPlansToSave(water, plan(), "2026-12-01", now)).toBeNull();
+    expect(habitPlansToSave(water, plan({ goal: 8 }), now, now)).toBeNull();
+  });
+
+  test("a second change on the same day adds nothing; going back removes the first", () => {
+    const once = habitPlansToSave(water, plan({ goal: 8 }), "2026-12-01", now);
+    const h = { ...water, goal: 8, pastPlans: once };
+    expect(habitPlansToSave(h, plan({ goal: 9 }), "2026-12-01", now)).toEqual(once);
+    expect(habitPlansToSave(h, plan(), "2026-12-01", now)).toEqual([]);
+  });
+});
+
+describe("seven dots of the week", () => {
+  const dots = (h: HabitRecord, m: HabitMarkRecord[]) =>
+    habitWeekDots(h, now, m, now).map((x) => x.dot);
+
+  test("done, part, nothing and ahead; a day off is nothing, the future is always ahead", () => {
+    const h = H("w", "W", { kind: "count", goal: 4, weekdays: [0, 1, 3], startDate: "2026-12-01" });
+    const m = [mk("w", "2026-12-07", 4), mk("w", "2026-12-08", 1)];
+    expect(dots(h, m)).toEqual(["done", "part", "none", "none", "ahead", "ahead", "ahead"]);
+    expect(habitWeekDots(h, now, m, now)[0]!.day).toBe("2026-12-07");
+  });
+
+  test("a limit: past days without a record are kept, a day above it is not, today stays open", () => {
+    const h = H("q", "Q", { dir: "quit", kind: "count", goal: 2, startDate: "2026-12-01" });
+    expect(dots(h, [mk("q", "2026-12-08", 3, true)]).slice(0, 4)).toEqual([
+      "done",
+      "none",
+      "done",
+      "none",
     ]);
-    expect(habitCount(H("y", "Y"), day, m)).toBe("not done");
-    expect(habitCount(H("t", "T", { kind: "time", goal: 30 }), day, m)).toBe("15m of 30m");
-    expect(
-      habitCount(H("a", "A", { kind: "amount", goal: 10000, unit: "шагов" }), day, m).replace(
-        /\u00a0/g,
-        " ",
-      ),
-    ).toBe("0 of 10,000 шагов");
-    expect(habitCount(H("q", "Q", { dir: "quit" }), day, m)).toBe("slip");
-    expect(habitCount(H("q2", "Q2", { dir: "quit" }), day, m)).toBe("clear");
-  });
-
-  test("done / slip / percent", () => {
-    const h = H("c", "C", { kind: "count", goal: 3 });
-    const m = marks([{ id: habitMarkId("c", day), habitId: "c", day, value: 3 }]);
-    expect(habitDone(h, day, m)).toBe(true);
-    expect(habitValue(m, "c", day)).toBe(3);
-    expect(habitDayPercent(h, day, m, day)).toBe(100);
-    const quit = H("q", "Q", { dir: "quit", kind: "count", goal: 2 });
-    const slipM = marks([{ id: habitMarkId("q", day), habitId: "q", day, value: 3, slip: true }]);
-    expect(habitSlip(slipM, "q", day)).toBe(true);
-    expect(habitDone(quit, day, slipM)).toBe(false);
-    expect(habitDayPercent(quit, day, slipM, day)).toBe(100);
   });
 });
 
-describe("habits: list and color", () => {
+describe("lists", () => {
   test("liveHabits sorts and hides deleted", () => {
     const list = liveHabits([
       H("b", "B", { order: 2 }),
@@ -156,12 +213,13 @@ describe("habits: list and color", () => {
       H("a", "A", { order: 1 }),
     ]);
     expect(list.map((h) => h.id)).toEqual(["a", "b"]);
+    expect(lastHabitOrder(list)).toBe(3);
+    expect(lastHabitOrder([])).toBe(1);
   });
 
   test("nextHabitColor and projectHabits", () => {
     expect(nextHabitColor([])).toBe(SPHERE_COLORS[0]);
-    const used = [H("1", "1", { color: SPHERE_COLORS[0] })];
-    expect(nextHabitColor(used)).toBe(SPHERE_COLORS[1]);
+    expect(nextHabitColor([H("1", "1", { color: SPHERE_COLORS[0] })])).toBe(SPHERE_COLORS[1]);
     const habits = [
       H("p1", "P1", { projectId: "proj", order: 2 }),
       H("p2", "P2", { projectId: "proj", archived: true, order: 1 }),
@@ -173,46 +231,8 @@ describe("habits: list and color", () => {
       "p1",
     ]);
   });
-});
 
-describe("habits: archive and All habits (11.3)", () => {
-  test("habitArchiveFields: archive ends today or startDate if later", () => {
-    const h = H("a", "A");
-    expect(habitArchiveFields(h, true, "2026-11-20", day)).toEqual({
-      archived: true,
-      endDate: day,
-    });
-    // Future start: end matches startDate so habit does not end before it begins.
-    expect(habitArchiveFields(h, true, "2026-12-20", day)).toEqual({
-      archived: true,
-      endDate: "2026-12-20",
-    });
-    // New unsaved habit cannot be archived from sheet, but helper handles null safely.
-    expect(habitArchiveFields(null, true, null, day)).toEqual({ archived: true, endDate: day });
-  });
-
-  test("habitArchiveFields: already archived habit keeps its endDate", () => {
-    const h = H("a", "A", { archived: true, endDate: "2026-12-01" });
-    expect(habitArchiveFields(h, true, "2026-11-01", day)).toEqual({
-      archived: true,
-      endDate: "2026-12-01",
-    });
-    // Legacy record without endDate falls back to updatedAt day.
-    const old = H("o", "O", { archived: true, endDate: null, updatedAt: "2026-12-03T10:00:00Z" });
-    expect(habitArchiveFields(old, true, null, day).endDate).toBe("2026-12-03");
-  });
-
-  test("habitArchiveFields: Restore matches toggling Archive off in sheet", () => {
-    const h = H("a", "A", { archived: true, endDate: "2026-12-01" });
-    const back = habitArchiveFields(h, false, h.startDate, day);
-    expect(back).toEqual({ archived: false, endDate: null });
-    // After restoring, habit is visible again after its former endDate.
-    const restored = { ...h, ...back };
-    expect(habitOnDay(h, "2026-12-08")).toBe(false);
-    expect(habitOnDay(restored, "2026-12-08")).toBe(true);
-  });
-
-  test("habitListGroups: active sorted by order, archived newest first, deleted excluded", () => {
+  test("habitListGroups: active by order, archived newest first, deleted excluded", () => {
     const groups = habitListGroups([
       H("b", "B", { order: 2 }),
       H("old", "Old", { archived: true, endDate: "2026-10-01", order: 1 }),
@@ -224,275 +244,244 @@ describe("habits: archive and All habits (11.3)", () => {
     expect(groups.archived.map((h) => h.id)).toEqual(["new", "old"]);
   });
 
-  test("habitDaysText", () => {
-    expect(habitDaysText([0, 1, 2, 3, 4, 5, 6])).toBe("every day");
-    expect(habitDaysText([])).toBe("every day");
-    expect(habitDaysText(null)).toBe("every day");
-    expect(habitDaysText([4, 3, 2, 1, 0])).toBe("weekdays");
-    expect(habitDaysText([6, 5])).toBe("weekends");
-    expect(habitDaysText([0, 2, 4])).toBe("Mon, Wed, Fri");
+  test("by part of day: all four parts in the order of Today", () => {
+    const sections = groupHabitsByPart([
+      H("h1", "Stretch", { dayPart: "morning" }),
+      H("h2", "Walk", { dayPart: "evening" }),
+      H("h3", "Water", { dayPart: "any" }),
+    ]);
+    expect(sections.map((s) => [s.key, s.items.length])).toEqual([
+      ["morning", 1],
+      ["day", 0],
+      ["evening", 1],
+      ["any", 1],
+    ]);
   });
 
-  test("habitWeekdaysSummary", () => {
-    expect(habitWeekdaysSummary([0, 1, 2, 3, 4, 5, 6])).toBe("Every day");
-    expect(habitWeekdaysSummary(new Set([0, 1, 2, 3, 4]))).toBe("Weekdays");
-    expect(habitWeekdaysSummary([5, 6])).toBe("Weekends");
-    expect(habitWeekdaysSummary([0, 2, 4])).toBe("3 d/wk");
-    expect(habitWeekdaysSummary([1])).toBe("1 d/wk");
-    expect(habitWeekdaysSummary([])).toBe("None");
+  test("by sphere: a shared habit under each of its spheres, the rest in No sphere", () => {
+    const spheres = [
+      { id: "s1", title: "Health", color: "#55aa77", order: 1 },
+      { id: "s2", title: "Family", color: "#ddaa55", order: 2 },
+    ];
+    const sections = groupHabitsBySphere(
+      [H("h1", "Family breakfast", { sphereIds: ["s1", "s2"] }), H("h2", "Water")],
+      spheres,
+    );
+    expect(sections.map((s) => s.title)).toEqual(["Health", "Family", "No sphere"]);
+    expect(sections[0]!.items[0]!.alsoIn).toEqual(["Family"]);
+    expect(sections[1]!.items[0]!.alsoIn).toEqual(["Health"]);
+    expect(sections[2]!.items[0]!.habit.id).toBe("h2");
+  });
+});
+
+describe("moving a habit in the list", () => {
+  const list = [
+    H("a", "A", { dayPart: "morning", order: 1 }),
+    H("b", "B", { dayPart: "morning", order: 2 }),
+    H("c", "C", { dayPart: "morning", order: 3 }),
+    H("d", "D", { dayPart: "evening", order: 7 }),
+  ];
+
+  test("inside a part it stands between its neighbours", () => {
+    expect(habitMove(list, "a", "morning", 1)).toEqual([{ id: "a", order: 2.5 }]);
+    expect(habitMove(list, "c", "morning", 0)).toEqual([{ id: "c", order: 0 }]);
+    expect(habitMove(list, "a", "morning", 2)).toEqual([{ id: "a", order: 4 }]);
   });
 
-  test("habitGoalText and habitPlanText", () => {
-    expect(habitGoalText({ kind: "yesno", dir: "build", goal: 1 })).toBe("");
-    expect(habitGoalText({ kind: "count", dir: "build", goal: 1 })).toBe("1 time");
-    expect(habitGoalText({ kind: "count", dir: "build", goal: 3 })).toBe("3 times");
-    expect(habitGoalText({ kind: "count", dir: "build", goal: 8 })).toBe("8 times");
-    expect(habitGoalText({ kind: "count", dir: "quit", goal: 1 })).toBe("at most 1 time");
-    expect(habitGoalText({ kind: "count", dir: "quit", goal: 3 })).toBe("at most 3 times");
-    expect(habitGoalText({ kind: "time", dir: "build", goal: 90 })).toBe("1h 30m");
-    expect(habitGoalText({ kind: "amount", dir: "build", goal: 10000, unit: "шагов" })).toBe(
-      fmtNum(10000) + " шагов",
-    );
+  test("the same place changes nothing", () => {
+    expect(habitMove(list, "b", "morning", 1)).toEqual([]);
+    expect(habitMove(list, "gone", "morning", 1)).toEqual([]);
+  });
 
-    expect(habitPlanText(H("w", "W", { kind: "count", goal: 8 }))).toBe("8 times · every day");
-    expect(habitPlanText(H("y", "Y"))).toBe("Every day");
-    expect(habitPlanText(H("q", "Q", { dir: "quit", weekdays: [0, 1, 2, 3, 4] }))).toBe(
-      "Quit · weekdays",
-    );
-    expect(habitPlanText(H("qc", "QC", { dir: "quit", kind: "count", goal: 2 }))).toBe(
-      "At most 2 times · every day",
-    );
+  test("another part of the day, also an empty one", () => {
+    expect(habitMove(list, "a", "evening", 1)).toEqual([{ id: "a", order: 8, dayPart: "evening" }]);
+    expect(habitMove(list, "a", "day", 0)).toEqual([{ id: "a", order: 1, dayPart: "day" }]);
+  });
+
+  test("no room between the neighbours: the part is numbered anew", () => {
+    const same = list.map((h) => ({ ...h, order: 1 }));
+    expect(habitMove(same, "d", "morning", 1)).toEqual([
+      { id: "a", order: 2 },
+      { id: "d", order: 3, dayPart: "morning" },
+      { id: "b", order: 4 },
+      { id: "c", order: 5 },
+    ]);
+  });
+});
+
+describe("archive", () => {
+  test("ends today, or on the first day of a habit that has not begun", () => {
+    const h = H("a", "A");
+    expect(habitArchiveFields(h, true, "2026-11-20", day)).toEqual({
+      archived: true,
+      endDate: day,
+    });
+    expect(habitArchiveFields(h, true, "2026-12-20", day).endDate).toBe("2026-12-20");
+  });
+
+  test("an archived habit keeps its last day", () => {
+    const h = H("a", "A", { archived: true, endDate: "2026-12-01" });
+    expect(habitArchiveFields(h, true, "2026-11-01", day).endDate).toBe("2026-12-01");
+    const old = H("o", "O", { archived: true, endDate: null, updatedAt: "2026-12-03T10:00:00Z" });
+    expect(habitArchiveFields(old, true, null, day).endDate).toBe("2026-12-03");
+  });
+
+  test("restored: it is on its days again", () => {
+    const h = H("a", "A", { archived: true, endDate: "2026-12-01" });
+    const back = habitArchiveFields(h, false, h.startDate, day);
+    expect(back).toEqual({ archived: false, endDate: null });
+    expect(habitOnDay(h, "2026-12-08")).toBe(false);
+    expect(habitOnDay({ ...h, ...back }, "2026-12-08")).toBe(true);
   });
 
   test("habitArchivedText", () => {
-    const h = H("a", "A", { archived: true, endDate: "2026-12-05" });
-    expect(habitArchivedText(h)).toBe(`Ended ${dayLabelShort("2026-12-05")}`);
+    expect(habitArchivedText(H("a", "A", { archived: true, endDate: "2026-12-05" }))).toBe(
+      "Ended 5 Dec",
+    );
     expect(habitArchivedText(H("b", "B"))).toBe("Archived");
   });
 });
 
-// ── 11.4: habit page ──
+describe("texts of a plan", () => {
+  test("days", () => {
+    expect(habitDaysText(EVERY)).toBe("Every day");
+    expect(habitDaysText([])).toBe("Every day");
+    expect(habitDaysText(null)).toBe("Every day");
+    expect(habitDaysText([4, 3, 2, 1, 0])).toBe("Weekdays");
+    expect(habitDaysText([6, 5])).toBe("Weekends");
+    expect(habitDaysText([0, 2, 4])).toBe("Mon, Wed, Fri");
+    expect(habitDaysText([6])).toBe("Sundays");
+  });
 
-const mk = (habitId: string, d: string, value = 1, slip = false): HabitMarkRecord => ({
-  id: habitMarkId(habitId, d),
-  habitId,
-  day: d,
-  value,
-  slip,
+  test("under the days of the form", () => {
+    expect(habitDaysCount(EVERY)).toBe("Every day");
+    expect(habitDaysCount([0, 1, 2, 3, 4])).toBe("Weekdays");
+    expect(habitDaysCount([0, 2, 4])).toBe("3 days a week");
+    expect(habitDaysCount([1])).toBe("1 day a week");
+  });
+
+  test("goal", () => {
+    const goal = (
+      kind: HabitRecord["kind"],
+      n: number,
+      unit = "",
+      dir: "build" | "quit" = "build",
+    ) => habitGoalText({ kind, dir, goal: n, unit });
+    expect(goal("yesno", 1)).toBe("");
+    expect(goal("count", 6, "glasses")).toBe("6 glasses");
+    expect(goal("count", 1)).toBe("1 time");
+    expect(goal("count", 3)).toBe("3 times");
+    expect(goal("count", 2, "cups", "quit")).toBe("At most 2 cups");
+    expect(goal("time", 15)).toBe("15 min");
+  });
+
+  test("in the list and on the page", () => {
+    const water = H("w", "Water", { kind: "count", goal: 6, unit: "glasses" });
+    expect(habitPlanText(water)).toBe("Every day · 6 glasses");
+    expect(habitPageText(water)).toBe("Every day · 6 glasses");
+    const walk = H("y", "Walk", { dayPart: "morning" });
+    expect(habitPlanText(walk)).toBe("Every day");
+    expect(habitPageText(walk)).toBe("Every day · Morning");
+  });
 });
 
-describe("habits: heat-map cells", () => {
-  const now = "2026-12-10"; // Thu
-
-  test("goal share, future days, and unscheduled days", () => {
-    const h = H("c", "C", { kind: "count", goal: 4, startDate: "2026-12-01", weekdays: [0, 2] });
-    const m = marks([mk("c", "2026-12-07", 1), mk("c", "2026-12-09", 4)]);
-    expect(habitCell(h, "2026-12-07", m, now)).toEqual({ state: "fill", share: 0.25 }); // Mon
-    expect(habitCell(h, "2026-12-09", m, now)).toEqual({ state: "fill", share: 1 }); // Wed
-    expect(habitCell(h, "2026-12-08", m, now).state).toBe("off"); // Tue — unscheduled
-    expect(habitCell(h, "2026-11-30", m, now).state).toBe("off"); // before start
+describe("days of the habit page", () => {
+  test("goal, a share of it, nothing, ahead and off", () => {
+    const h = H("c", "C", { kind: "count", goal: 4, startDate: "2026-12-01", weekdays: [0, 2, 3] });
+    const m = marks([mk("c", "2026-12-07", 1), mk("c", "2026-12-09", 5)]);
+    expect(habitCell(h, "2026-12-07", m, now)).toEqual({ state: "part", share: 0.25 });
+    expect(habitCell(h, "2026-12-09", m, now)).toEqual({ state: "done", share: 1 });
+    expect(habitCell(h, now, m, now)).toEqual({ state: "none", share: 0 });
+    expect(habitCell(h, "2026-12-08", m, now).state).toBe("off"); // Tue is not planned
+    expect(habitCell(h, "2026-11-30", m, now).state).toBe("off"); // before the start
     expect(habitCell(h, "2026-12-14", m, now).state).toBe("future");
-    expect(habitCellDone(habitCell(h, "2026-12-09", m, now))).toBe(true);
-    expect(habitCellDone(habitCell(h, "2026-12-07", m, now))).toBe(false);
   });
 
-  test("exceeding goal caps at 1; array and map inputs match", () => {
-    const h = H("t", "T", { kind: "time", goal: 30, startDate: "2026-12-01" });
-    const list = [mk("t", "2026-12-08", 45)];
-    expect(habitCell(h, "2026-12-08", list, now)).toEqual({ state: "fill", share: 1 });
-    expect(habitCell(h, "2026-12-08", marks(list), now)).toEqual({ state: "fill", share: 1 });
+  test("a limit: kept, exceeded, and the used part of it today", () => {
+    const h = H("q", "Q", { dir: "quit", kind: "count", goal: 2, startDate: "2026-12-01" });
+    const m = marks([mk("q", "2026-12-08", 3, true), mk("q", now, 1)]);
+    expect(habitCell(h, "2026-12-07", m, now).state).toBe("done");
+    expect(habitCell(h, "2026-12-08", m, now).state).toBe("none");
+    expect(habitCell(h, now, m, now)).toEqual({ state: "used", share: 0.5 });
+    expect(habitCell(h, now, [], now).state).toBe("none");
   });
 
-  test("quit habit: slip, clean past day, and today", () => {
-    const q = H("q", "Q", { dir: "quit", startDate: "2026-12-01" });
-    const m = marks([mk("q", "2026-12-08", 1, true)]);
-    expect(habitCell(q, "2026-12-08", m, now)).toEqual({ state: "slip", share: 0 });
-    expect(habitCell(q, "2026-12-09", m, now)).toEqual({ state: "fill", share: 1 });
-    expect(habitCell(q, now, m, now)).toEqual({ state: "fill", share: 0 });
-    // Count-based quit habit: within limit is clean, exceeding is a slip
-    const qc = H("qc", "QC", { dir: "quit", kind: "count", goal: 2, startDate: "2026-12-01" });
-    const mc = marks([mk("qc", "2026-12-08", 2), mk("qc", "2026-12-09", 3, true)]);
-    expect(habitCell(qc, "2026-12-08", mc, now).state).toBe("fill");
-    expect(habitCell(qc, "2026-12-09", mc, now).state).toBe("slip");
-  });
-
-  test("cells across many days match per-day evaluation", () => {
+  test("many days at once are the same as one by one", () => {
     const h = H("c", "C", { kind: "count", goal: 2, startDate: "2026-12-07" });
     const list = [mk("c", "2026-12-07", 1), mk("c", "2026-12-08", 2)];
     const days = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-11"];
     const map = habitCellMap(h, days, list, now);
     for (const d of days) expect(map.get(d)).toEqual(habitCell(h, d, list, now));
-    expect(map.get("2026-12-07")).toEqual({ state: "fill", share: 0.5 });
   });
 
-  test("archived habit stays off after endDate", () => {
+  test("an archived habit is off after its last day", () => {
     const h = H("a", "A", { startDate: "2026-12-01", archived: true, endDate: "2026-12-05" });
-    expect(habitCell(h, "2026-12-05", [], now).state).toBe("fill");
+    expect(habitCell(h, "2026-12-05", [], now).state).toBe("none");
     expect(habitCell(h, "2026-12-06", [], now).state).toBe("off");
   });
-
-  test("fill percentage", () => {
-    expect(heatPercent({ state: "off", share: 0 })).toBe(0);
-    expect(heatPercent({ state: "slip", share: 0 })).toBe(0);
-    expect(heatPercent({ state: "future", share: 0 })).toBe(0);
-    expect(heatPercent({ state: "fill", share: 0 })).toBe(0);
-    expect(heatPercent({ state: "fill", share: 0.5 })).toBe(50);
-    expect(heatPercent({ state: "fill", share: 0.01 })).toBe(26);
-    expect(heatPercent({ state: "fill", share: 1 })).toBe(100);
-  });
 });
 
-describe("habits: period labels", () => {
-  test("N of M days", () => {
+describe("N of M days", () => {
+  test("text", () => {
     expect(periodText({ done: 5, total: 7 })).toBe("5 of 7 days");
-    expect(periodText({ done: 20, total: 31 })).toBe("20 of 31 days");
-    expect(periodText({ done: 1, total: 3 })).toBe("1 of 3 days");
+    expect(periodText({ done: 1, total: 1 })).toBe("1 of 1 day");
   });
-});
 
-describe("habits: N of M days", () => {
-  const now = "2026-12-10"; // Thu
-
-  test("week: all scheduled weekdays including future days count in M", () => {
+  test("M is the planned days up to today; today joins only when its goal is reached", () => {
     const h = H("y", "Y", { startDate: "2026-11-01" });
-    const m = marks(["2026-12-07", "2026-12-08", "2026-12-10"].map((d) => mk("y", d)));
-    expect(habitWeekPeriod(h, m, now)).toEqual({ done: 3, total: 7 });
+    const two = [mk("y", "2026-12-07"), mk("y", "2026-12-08")];
+    expect(habitWeekPeriod(h, marks(two), now)).toEqual({ done: 2, total: 3 });
+    expect(habitWeekPeriod(h, marks([...two, mk("y", now)]), now)).toEqual({ done: 3, total: 4 });
   });
 
-  test("week: only scheduled weekdays within habit range", () => {
+  test("days before the start and days off are not counted", () => {
     const h = H("w", "W", { startDate: "2026-12-09", weekdays: [0, 2, 4, 6] });
-    // Mon Dec 7 is before start; Wed Dec 9, Fri Dec 11, Sun Dec 13 are in M
-    const m = marks([mk("w", "2026-12-09")]);
-    expect(habitWeekPeriod(h, m, now)).toEqual({ done: 1, total: 3 });
+    expect(habitWeekPeriod(h, [mk("w", "2026-12-09")], now)).toEqual({ done: 1, total: 1 });
   });
 
-  test("month and custom range; quit habit", () => {
-    const h = H("y", "Y", { startDate: "2026-11-01" });
-    const m = marks(["2026-12-01", "2026-12-02", "2026-11-30"].map((d) => mk("y", d)));
-    expect(habitMonthPeriod(h, m, now)).toEqual({ done: 2, total: 31 });
-    expect(habitPeriod(h, "2026-11-30", "2026-12-02", m, now)).toEqual({ done: 3, total: 3 });
-    const q = H("q", "Q", { dir: "quit", startDate: "2026-12-01" });
-    const qm = marks([mk("q", "2026-12-03", 1, true)]);
-    // Dec 1–9 elapsed with slip on the 3rd → 8 clean; today & future stay in M only
-    expect(habitMonthPeriod(q, qm, now)).toEqual({ done: 8, total: 31 });
+  test("a limit", () => {
+    const h = H("q", "Q", { dir: "quit", kind: "count", goal: 1, startDate: "2026-12-01" });
+    const m = [mk("q", "2026-12-03", 2, true)];
+    expect(habitPeriod(h, "2026-12-01", "2026-12-31", m, now)).toEqual({ done: 8, total: 9 });
+  });
+
+  test("beside the month", () => {
+    const h = H("y", "Y", { startDate: "2026-11-20", weekdays: [0, 1, 2, 3, 4] });
+    expect(habitMonthText(h, "2026-12", [mk("y", "2026-12-01")], now)).toBe("1 of 7 days");
+    expect(habitMonthText(h, "2026-10", [], now)).toBe("No planned days");
+    const fresh = H("n", "N", { startDate: now });
+    expect(habitMonthText(fresh, "2026-12", [], now)).toBe("Starts today");
+    expect(habitMonthText(fresh, "2026-12", [mk("n", now)], now)).toBe("1 of 1 day");
   });
 });
 
-describe("habits: heat-map calendar", () => {
-  test("months and days of month", () => {
-    expect(nextMonth("2026-12")).toBe("2027-01");
-    expect(nextMonth("2027-01")).toBe("2027-02");
+describe("months", () => {
+  test("days of a month", () => {
     expect(monthDays("2027-02")).toHaveLength(28);
     expect(monthDays("2028-02").at(-1)).toBe("2028-02-29");
     expect(monthDays("2026-12")[0]).toBe("2026-12-01");
   });
 
-  test("paging: from start month to current month", () => {
-    const h = H("y", "Y", { startDate: "2026-10-15" });
-    expect(habitMonths(h, [], "2026-12-10")).toEqual(["2026-10", "2026-11", "2026-12"]);
-    expect(habitMonths(H("n", "N", { startDate: "2026-12-03" }), [], "2026-12-10")).toEqual([
-      "2026-12",
-    ]);
-    // Future start extends through the start month
-    expect(habitMonths(H("f", "F", { startDate: "2027-01-05" }), [], "2026-12-10")).toEqual([
-      "2026-12",
-      "2027-01",
-    ]);
-  });
-
-  test("year: 53 Monday-start weeks ending on current week", () => {
-    const weeks = heatYearWeeks("2026-12-10");
-    expect(weeks).toHaveLength(53);
-    expect(weeks.at(-1)).toBe("2026-12-07");
-    expect(weeks[0]).toBe("2025-12-08");
+  test("from the month of the start to the current one", () => {
+    const from = (startDate: string) => habitMonths(H("y", "Y", { startDate }), [], now);
+    expect(from("2026-10-15")).toEqual(["2026-10", "2026-11", "2026-12"]);
+    expect(from("2026-12-03")).toEqual(["2026-12"]);
+    expect(from("2027-01-05")).toEqual(["2026-12", "2027-01"]);
   });
 });
 
 describe("startDate on save (#305)", () => {
   const old = { id: "h1", startDate: null, createdAt: new Date("2026-12-05T10:00:00Z") };
-  const marks = [
-    { id: "m1", habitId: "h1", day: "2026-12-03", value: 1, slip: false, deletedAt: null },
-    { id: "m2", habitId: "h2", day: "2026-11-01", value: 1, slip: false, deletedAt: null },
-  ];
-  test("missing startDate preserves earliest mark or createdAt day, not today", () => {
-    expect(habitStartToSave(old, marks, "2026-12-13")).toBe("2026-12-03");
+  const list = [mk("h1", "2026-12-03"), mk("h2", "2026-11-01")];
+
+  test("without a start it is the first mark or the day of creation, not today", () => {
+    expect(habitStartToSave(old, list, "2026-12-13")).toBe("2026-12-03");
     expect(habitStartToSave(old, [], "2026-12-13")).toBe("2026-12-05");
   });
-  test("existing startDate is kept", () => {
-    expect(habitStartToSave({ ...old, startDate: "2026-12-01" }, marks, "2026-12-13")).toBe(
+  test("a known start stays; a new habit starts on the day it is made", () => {
+    expect(habitStartToSave({ ...old, startDate: "2026-12-01" }, list, "2026-12-13")).toBe(
       "2026-12-01",
     );
-  });
-  test("new habit defaults to sheet creation day", () => {
-    expect(habitStartToSave(null, marks, "2026-12-13")).toBe("2026-12-13");
-  });
-});
-
-describe("circular heat-map helpers (#463)", () => {
-  test("habitWeekDays returns Monday through Sunday", () => {
-    const days = habitWeekDays("2026-12-10");
-    expect(days).toHaveLength(7);
-    expect(days[0]).toBe("2026-12-07");
-    expect(days[6]).toBe("2026-12-13");
-  });
-
-  test("habitOrbLight picks dark ink for bright palette hues and white for deep ones", () => {
-    expect(habitOrbLight("#f2b730")).toBe(true); // yellow
-    expect(habitOrbLight("#9bcb3c")).toBe(true); // lime
-    expect(habitOrbLight("#3cc4e8")).toBe(true); // cyan
-    expect(habitOrbLight("#4cc38a")).toBe(true); // mint green
-    expect(habitOrbLight("#8b6cf0")).toBe(false); // purple
-    expect(habitOrbLight("#4c8df0")).toBe(false); // blue
-    expect(habitOrbLight("#f0605a")).toBe(false); // red
-    expect(habitOrbLight("invalid")).toBe(false);
-  });
-
-  test("habitWeekSummary formats yes/no, quit, count, and time habits", () => {
-    const now = "2026-12-10";
-    const yn = H("y", "Y", { startDate: "2026-12-01" });
-    expect(habitWeekSummary(yn, marks([mk("y", "2026-12-07"), mk("y", now)]), now)).toBe(
-      "2 of 7 days this week",
-    );
-    const quit = H("q", "Q", { dir: "quit", startDate: "2026-12-01" });
-    expect(habitWeekSummary(quit, [], now)).toBe("3 of 7 days clean");
-    const count = H("c", "C", { kind: "count", goal: 8, startDate: "2026-12-01" });
-    expect(habitWeekSummary(count, marks([mk("c", "2026-12-08", 8), mk("c", now, 4)]), now)).toBe(
-      "1 of 7 days · avg 6",
-    );
-    const timed = H("t", "T", { kind: "time", goal: 30, startDate: "2026-12-01" });
-    expect(habitWeekSummary(timed, marks([mk("t", "2026-12-08", 30), mk("t", now, 15)]), now)).toBe(
-      "1 of 7 days · avg 23m",
-    );
-  });
-});
-
-describe("All habits grouping (studies 133, 135 A)", () => {
-  test("groupHabitsByPart groups active habits into Morning / Day / Evening / Anytime", async () => {
-    const { groupHabitsByPart } = await import("./habits");
-    const list = [
-      H("h1", "Stretch", { dayPart: "morning" }),
-      H("h2", "Walk", { dayPart: "evening" }),
-      H("h3", "Water", { dayPart: "any" }),
-    ];
-    const sections = groupHabitsByPart(list);
-    expect(sections.map((s) => s.key)).toEqual(["morning", "evening", "any"]);
-    expect(sections[0]!.items.map((x) => x.habit.id)).toEqual(["h1"]);
-  });
-
-  test("groupHabitsBySphere lists shared habits under every linked sphere with alsoIn", async () => {
-    const { groupHabitsBySphere } = await import("./habits");
-    const spheres = [
-      { id: "s1", title: "Health", color: "#55aa77", order: 1 },
-      { id: "s2", title: "Family", color: "#ddaa55", order: 2 },
-    ];
-    const list = [
-      H("h1", "Family breakfast", { sphereIds: ["s1", "s2"] }),
-      H("h2", "Water", { sphereIds: [] }),
-    ];
-    const sections = groupHabitsBySphere(list, spheres);
-    expect(sections.map((s) => s.title)).toEqual(["Health", "Family", "No sphere"]);
-    expect(sections[0]!.items[0]!.alsoIn).toEqual(["Family"]);
-    expect(sections[1]!.items[0]!.alsoIn).toEqual(["Health"]);
-    expect(sections[2]!.items[0]!.habit.id).toBe("h2");
+    expect(habitStartToSave(null, list, "2026-12-13")).toBe("2026-12-13");
   });
 });

@@ -1,5 +1,5 @@
 // Years above the project list (#565): a quiet left-aligned row, scrolling sideways when long.
-// The centred endless strip (year-strip) stays on Diary and the sphere screen.
+// The centred endless strip (year-strip) stays on Diary.
 import { useLayoutEffect, useRef } from "react";
 
 export function ProjectYears({
@@ -20,7 +20,7 @@ export function ProjectYears({
   }, [selected, years.length]);
 
   return (
-    <div ref={box} data-slot="years" role="group" aria-label="Year">
+    <div ref={box} data-slot="years" data-quiet="" role="group" aria-label="Year">
       {years.map((y) => (
         <button
           key={y}

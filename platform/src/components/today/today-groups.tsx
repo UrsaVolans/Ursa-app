@@ -1,28 +1,37 @@
-// Today blocks across all grouping modes — fillTasks() in prototype (P5.6 / P5.12).
-import { useCallback, useRef, useState } from "react";
-import { Glow, Icon, PickIcon } from "~/components/icons/icon";
-import { Round, roundVariants } from "~/components/ui/button";
-import { HabitCard } from "~/components/today/habit-card";
-import { TaskCard } from "~/components/today/task-card";
+// The list of a day in four groupings: parts of the day, projects, spheres, Now and Later
+// (docs/design-reference.md, Today). A part without rows appears only while a row is dragged.
+import { useRef } from "react";
+import { Icon } from "~/components/icons/icon";
+import { HabitDayRow } from "~/components/today/habit-day-row";
+import { TaskRow } from "~/components/today/task-row";
 import { useTaskDrag, type TaskDropResult } from "~/components/today/use-task-drag";
 import type { Day } from "~/lib/dates";
 import type { DayFilter } from "~/lib/day-filter";
 import type { GroupMode } from "~/lib/group-mode";
 import type { HabitMarkRecord } from "~/lib/habits";
 import {
-  isBoardHabit,
-  itemDoneForCount,
-  prepareGroups,
-  tasksForDay,
-  type BoardGroupAdd,
   type BoardHabit,
   type BoardItem,
   type BoardProject,
   type BoardSphere,
   type BoardTask,
-  type PartKey,
+  cardDone,
+  isBoardHabit,
+  itemNowOn,
+  prepareGroups,
+  rowCaption,
+  tasksForDay,
 } from "~/lib/today-board";
-import { cn } from "~/lib/utils";
+
+/** What a row of the day does; shared by the groupings and Timeline. */
+export type DayRowActions = {
+  onToggleDone: (task: BoardTask) => void;
+  onOpenTask: (task: BoardTask) => void;
+  onOpenHabit: (habit: BoardHabit) => void;
+  onHabitTap: (habit: BoardHabit) => void;
+  onHabitStep: (habit: BoardHabit, delta: 1 | -1) => void;
+  onHabitMark: (habit: BoardHabit) => void;
+};
 
 export function TodayGroups({
   day,
@@ -35,197 +44,117 @@ export function TodayGroups({
   spheres,
   minutesByTask,
   dragEnabled,
-  onToggleDone,
-  onOpenTask,
-  onOpenHabit,
-  onHabitTap,
-  onHabitMinus,
-  onHabitMark,
-  onNewTask,
+  onNow,
   onDrop,
-}: {
+  ...on
+}: DayRowActions & {
   day: Day;
   mode: GroupMode;
   filter?: DayFilter;
   tasks: BoardTask[];
   habits: BoardHabit[];
-  habitMarks: ReadonlyMap<string, HabitMarkRecord> | readonly HabitMarkRecord[];
+  habitMarks: ReadonlyMap<string, HabitMarkRecord>;
   projects: Map<string, BoardProject>;
   spheres: BoardSphere[];
   minutesByTask: Map<string, number>;
   dragEnabled: boolean;
-  onToggleDone: (task: BoardTask) => void;
-  onOpenTask: (task: BoardTask) => void;
-  onOpenHabit: (habit: BoardHabit) => void;
-  onHabitTap: (habit: BoardHabit) => void;
-  onHabitMinus: (habit: BoardHabit, step: number) => void;
-  onHabitMark: (habit: BoardHabit) => void;
-  onNewTask: (add: BoardGroupAdd) => void;
+  onNow: (item: BoardItem, on: boolean) => void;
   onDrop: (result: TaskDropResult) => void;
 }) {
-  const [closed, setClosed] = useState<Partial<Record<string, boolean>>>({});
   const boxRef = useRef<HTMLDivElement>(null);
+  useTaskDrag({ boxRef, enabled: dragEnabled, onDrop });
 
-  const items: BoardItem[] =
-    filter === "tasks"
-      ? tasksForDay(tasks, projects, day)
-      : filter === "habits"
-        ? habits
-        : [...tasksForDay(tasks, projects, day), ...habits];
-  const groups = prepareGroups(mode, items, day, spheres, projects, habitMarks);
+  const items: BoardItem[] = [
+    ...(filter === "habits" ? [] : tasksForDay(tasks, projects, day)),
+    ...(filter === "tasks" ? [] : habits),
+  ];
 
-  const sphereOf = (id: string) => spheres.find((s) => s.id === id && !s.deletedAt && !s.archived);
+  /** Right edge of a row: the grip in Now / Later, "+ Now" in Projects and Spheres. */
+  const end = (item: BoardItem) => {
+    const inNow = itemNowOn(item, day);
+    if (mode === "now")
+      return (
+        <button
+          type="button"
+          data-slot="grip"
+          aria-label={inNow ? "Take out of Now" : "Move to Now"}
+          onClick={() => onNow(item, !inNow)}
+        >
+          <Icon name="grip" size={18} />
+        </button>
+      );
+    if (mode === "parts" || isBoardHabit(item) || cardDone(item)) return undefined;
+    return (
+      <button
+        type="button"
+        data-slot="now-btn"
+        aria-pressed={inNow}
+        onClick={() => onNow(item, !inNow)}
+      >
+        <span>{inNow ? "In Now" : "+ Now"}</span>
+      </button>
+    );
+  };
 
-  const handleDrop = useCallback(
-    (result: TaskDropResult) => {
-      onDrop(result);
-    },
-    [onDrop],
-  );
-
-  useTaskDrag({ boxRef, enabled: dragEnabled, onDrop: handleDrop });
+  const row = (item: BoardItem) =>
+    isBoardHabit(item) ? (
+      <HabitDayRow
+        key={item.id}
+        habit={item}
+        day={day}
+        marks={habitMarks}
+        end={end(item)}
+        onOpen={() => on.onOpenHabit(item)}
+        onTap={() => on.onHabitTap(item)}
+        onStep={(delta) => on.onHabitStep(item, delta)}
+        onOpenMark={() => on.onHabitMark(item)}
+      />
+    ) : (
+      <TaskRow
+        key={item.id}
+        task={item}
+        minutes={minutesByTask.get(item.id) ?? 0}
+        caption={rowCaption(item, mode, spheres, projects)}
+        end={end(item)}
+        onToggleDone={() => on.onToggleDone(item)}
+        onOpen={() => on.onOpenTask(item)}
+      />
+    );
 
   return (
     <div ref={boxRef} data-slot="parts" data-mode={mode}>
-      {groups.map((g) => {
-        const total = g.items.length;
-        const doneTotal = g.items.filter((t) => itemDoneForCount(t, day, habitMarks)).length;
-        const isClosed = !!closed[g.key];
-        const canCollapse = !!g.chev;
-
-        return (
-          <div
+      {items.length ? (
+        prepareGroups(mode, items, day, spheres, projects).map((g) => (
+          <section
             key={g.key}
             data-slot="part"
             data-g={g.key}
-            data-boxed={mode !== "now" || g.key === "now" ? "" : undefined}
-            className={cn(g.dim && "is-later")}
+            data-empty={g.items.length ? undefined : ""}
+            data-inner-scroll={g.key === "now" ? "" : undefined}
+            aria-label={g.title}
           >
-            <div data-slot="parthead">
-              {canCollapse ? (
-                <button
-                  type="button"
-                  data-slot="part-toggle"
-                  className="flex min-w-0 flex-1 items-center gap-sp-5 text-left"
-                  aria-expanded={!isClosed}
-                  onClick={() => setClosed((c) => ({ ...c, [g.key]: !c[g.key] }))}
-                >
-                  <GroupIcon g={g} closed={isClosed} />
-                  <h2>
-                    {g.title.toUpperCase()}
-                    <span data-slot="count">{total ? `${doneTotal}/${total}` : ""}</span>
-                  </h2>
-                </button>
-              ) : (
-                <>
-                  <GroupIcon g={g} closed={false} />
-                  <h2>
-                    {g.title.toUpperCase()}
-                    <span data-slot="count">{total ? `${doneTotal}/${total}` : ""}</span>
-                  </h2>
-                </>
-              )}
-              {/* Add only via this "+" button (#145): Round M 40 px, matching the guide */}
-              <Round
-                size="m"
-                data-slot="part-new"
-                aria-label={`Add to “${g.title}”`}
-                onClick={() => onNewTask(g.add)}
-              >
-                <Icon name="plus" size={18} stroke={2} />
-              </Round>
-            </div>
-            {!isClosed ? (
-              <>
-                <div data-slot="tasks" data-list={g.key}>
-                  {g.items.map((t) => {
-                    if (isBoardHabit(t)) {
-                      const project = t.projectId ? projects.get(t.projectId) : undefined;
-                      const liveProject = project && !project.deletedAt ? project : undefined;
-                      return (
-                        <HabitCard
-                          key={t.id}
-                          habit={t}
-                          day={day}
-                          marks={habitMarks}
-                          project={liveProject}
-                          onOpen={() => onOpenHabit(t)}
-                          onTap={() => onHabitTap(t)}
-                          onMinus={(step) => onHabitMinus(t, step)}
-                          onOpenMark={() => onHabitMark(t)}
-                        />
-                      );
-                    }
-                    const sps = t.sphereIds.map(sphereOf).filter((s): s is BoardSphere => !!s);
-                    const project = t.projectId ? projects.get(t.projectId) : undefined;
-                    const liveProject = project && !project.deletedAt ? project : undefined;
-                    const mins = minutesByTask.get(t.id) ?? 0;
-                    return (
-                      <TaskCard
-                        key={t.id}
-                        task={t}
-                        minutes={mins}
-                        spheres={sps}
-                        project={liveProject}
-                        groupMode={mode}
-                        groupKey={g.key}
-                        onToggleDone={() => onToggleDone(t)}
-                        onOpen={() => onOpenTask(t)}
-                      />
-                    );
-                  })}
-                </div>
-                {g.key === "now" && !g.items.length ? (
-                  <p data-slot="nowhint">Drag 1–3 tasks here from “Later”</p>
-                ) : null}
-              </>
+            <h2 data-slot="part-name">
+              {g.dot ? <i style={{ background: g.dot }} aria-hidden="true" /> : null}
+              {g.title}
+            </h2>
+            {g.items.map(row)}
+            {g.key === "now" && !g.items.length ? (
+              <p data-slot="now-hint">Drag here from Later</p>
             ) : null}
-          </div>
-        );
-      })}
+          </section>
+        ))
+      ) : (
+        <EmptyDay />
+      )}
     </div>
   );
 }
 
-function GroupIcon({
-  g,
-  closed,
-}: {
-  g: {
-    sphere?: BoardSphere | null;
-    icon?: "chevron" | "none" | "now" | "later" | "project";
-    projectIcon?: string | null;
-    chev?: boolean;
-  };
-  closed: boolean;
-}) {
-  if (g.sphere) {
-    return (
-      <span data-slot="part-ic" aria-hidden="true">
-        <Glow color={g.sphere.color} icon={g.sphere.icon} size="s" />
-      </span>
-    );
-  }
-  if (g.icon === "project") {
-    return (
-      <span data-slot="part-ic" aria-hidden="true">
-        <PickIcon name={g.projectIcon} size={18} />
-      </span>
-    );
-  }
-  const soft = roundVariants({ size: "m" });
-  if (g.icon === "none" || g.icon === "now" || g.icon === "later") {
-    return (
-      <span data-slot="part-ic" className={soft} aria-hidden="true">
-        <Icon name={g.icon} size={18} />
-      </span>
-    );
-  }
+export function EmptyDay() {
   return (
-    <span data-slot="part-ic" className={soft} aria-hidden="true">
-      <Icon name={closed ? "chevronDown" : "chevronUp"} size={16} stroke={2.2} />
-    </span>
+    <div data-slot="day-empty">
+      <p>Nothing planned for this day.</p>
+      <small>Add a task with +, or pull one from Inbox.</small>
+    </div>
   );
 }
-
-export type { BoardGroupAdd, PartKey };

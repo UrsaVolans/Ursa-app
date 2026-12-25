@@ -1,75 +1,71 @@
-// Browse day notes from Menu and open them in the shared note editor.
+// Notes: every day note, opened from Menu; reading and editing only. Look: styles/secondary.css.
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CloudNotice } from "~/components/cloud-notice";
+import { ListGate } from "~/components/cloud-notice";
 import { Icon } from "~/components/icons/icon";
+import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
 import { DayLogSheet, type DayLogTarget } from "~/components/today/day-logs";
 import { Round } from "~/components/ui/button";
-import { collectionQuery, useCollection } from "~/data/use-data";
-import { dayLabelLong } from "~/lib/format";
+import { collectionQuery, useCollection, waitOnServer } from "~/data/use-data";
+import { today } from "~/lib/dates";
+import { noteDays, noteHeading } from "~/lib/day-logs";
 
 export const Route = createFileRoute("/_app/notes")({
   staticData: { view: "notes" },
-  loader: ({ context }) => context.queryClient.prefetchQuery(collectionQuery("dayLogs")),
+  loader: ({ context }) =>
+    waitOnServer(context.queryClient.prefetchQuery(collectionQuery("dayLogs"))),
   component: Notes,
 });
 
 function Notes() {
-  const { data, isPending } = useCollection("dayLogs");
+  const { data } = useCollection("dayLogs");
   const [target, setTarget] = useState<DayLogTarget>(null);
-  const notes = (data ?? [])
-    .filter((note) => !note.deletedAt)
-    .sort(
-      (a, b) =>
-        b.day.localeCompare(a.day) ||
-        b.time.localeCompare(a.time) ||
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-  const byDay = new Map<string, typeof notes>();
-  for (const note of notes) {
-    const group = byDay.get(note.day);
-    if (group) group.push(note);
-    else byDay.set(note.day, [note]);
-  }
+  const days = noteDays(data ?? []);
+  const now = today();
 
   return (
-    <section aria-label="Notes">
-      <CloudNotice colls={["dayLogs"]} />
-      <div data-slot="sky">
-        <div data-slot="top">
-          <Round asChild aria-label="Back">
-            <Link to="/menu">
-              <Icon name="back" stroke={2} />
-            </Link>
-          </Round>
-          <h1>Notes</h1>
-        </div>
+    <section aria-label="Notes" data-sec-page="notes">
+      <SecondarySky />
+      <div data-slot="sec-head">
+        <Round asChild aria-label="Back">
+          <Link to="/menu">
+            <Icon name="back" size={20} stroke={1.9} />
+          </Link>
+        </Round>
+        <h1>Notes</h1>
       </div>
-      <div data-slot="panel" className="flex flex-col gap-sp-7">
-        {isPending && <p role="status">Loading notes…</p>}
-        {data && notes.length === 0 && <p>No day notes yet.</p>}
-        {Array.from(byDay, ([day, dayNotes]) => (
-          <section key={day} className="flex flex-col gap-sp-3">
-            <h2 className="text-ui font-bold text-ink">
-              <time dateTime={day}>
-                {dayLabelLong(day)}, {day.slice(0, 4)}
-              </time>
-            </h2>
-            <div data-slot="daynotes">
-              {dayNotes.map((note) => (
-                <button
-                  key={note.id}
-                  type="button"
-                  data-slot="daynote"
-                  onClick={() => setTarget({ mode: "edit", id: note.id })}
-                >
-                  <span data-slot="daylog-time">{note.time}</span>
-                  <span data-slot="daynote-text">{note.text}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
+      <div data-slot="sec-panel">
+        <SecondaryScroll>
+          <ListGate colls={["dayLogs"]} what="notes">
+            {data && days.length === 0 && (
+              <div data-slot="notes-empty">
+                <p>No notes yet</p>
+                <small>Save one with +, or on Today.</small>
+              </div>
+            )}
+            {days.map(({ day, notes }) => {
+              const { name, date } = noteHeading(day, now);
+              return (
+                <section key={day} data-slot="notes-day">
+                  <h2>
+                    {name} <time dateTime={day}>{date}</time>
+                  </h2>
+                  {notes.map((note) => (
+                    <button
+                      key={note.id}
+                      type="button"
+                      data-slot="note-row"
+                      onClick={() => setTarget({ mode: "edit", id: note.id })}
+                    >
+                      <time>{note.time}</time>
+                      <span>{note.text}</span>
+                    </button>
+                  ))}
+                </section>
+              );
+            })}
+          </ListGate>
+        </SecondaryScroll>
       </div>
       <DayLogSheet target={target} onOpenChange={(open) => !open && setTarget(null)} />
     </section>

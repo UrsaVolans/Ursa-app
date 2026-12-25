@@ -1,7 +1,7 @@
 // "Upload from file" (#201): merge the import plan into the database — applyPlan (#330: extracted from snapshot.ts).
 // Each record runs in its own savepoint: if the database rejects an invalid one, the rest remain.
 // Values from the file are converted to column values by functions in snapshot-values.ts.
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { appDb } from "~/db/client";
 import * as t from "~/db/schema";
 import { isMoodWord, normalizeEnergy } from "~/lib/day-state";
@@ -9,6 +9,7 @@ import { type Coll, type PlanItem, entriesFromTimeLog, okId } from "~/lib/snapsh
 import {
   HABIT_DIRS,
   HABIT_KINDS,
+  habitPlansOf,
   INT_MAX,
   OUTBOX_KINDS,
   PARTS,
@@ -203,6 +204,13 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
   }
 
   const nextTasks: { id: string; nextTaskId: string; updatedAt: Date }[] = [];
+  // The current stage and the pinned note point at records written after the projects.
+  const projectPicks: {
+    id: string;
+    updatedAt: Date;
+    currentStageId: string | null;
+    pinnedNoteId: string | null;
+  }[] = [];
   for (const { record } of by("projects")) {
     const title = str(record.title);
     if (title == null) continue;
@@ -241,6 +249,12 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       await putLinks(sp, record.id, sphereIdsOf(record.sphereIds), have.spheres, "projectId");
     });
     if (!ok) continue;
+    projectPicks.push({
+      id: record.id,
+      updatedAt: when.updatedAt,
+      currentStageId: okId(record.currentStageId) ? record.currentStageId : null,
+      pinnedNoteId: okId(record.pinnedNoteId) ? record.pinnedNoteId : null,
+    });
     have.projects.add(record.id);
     done++;
   }
@@ -327,12 +341,12 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
       unit: str(record.unit) ?? "",
       step: num(record.step),
       weekdays: weekdaysOf(record.weekdays),
+      pastPlans: habitPlansOf(record.pastPlans),
       dayPart: oneOf<Part>(record.dayPart, PARTS, "any"),
       color,
       icon: str(record.icon),
       projectId: ref(record.projectId, have.projects),
       archived: bool(record.archived, false),
-      // "Include in balance" (#151): empty means default by habit type; do not invent a value
       inBalance: typeof record.inBalance === "boolean" ? record.inBalance : null,
       order: num(record.order),
       orderS: num(record.orderS),
@@ -403,6 +417,28 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     });
     if (!ok) continue;
     done++;
+  }
+
+  for (const { id, updatedAt, currentStageId, pinnedNoteId } of projectPicks) {
+    // Only a stage and a note of the same project; anything else leaves the field empty.
+    const [stage] = currentStageId
+      ? await tx
+          .select({ id: t.milestones.id })
+          .from(t.milestones)
+          .where(and(eq(t.milestones.id, currentStageId), eq(t.milestones.projectId, id)))
+      : [];
+    const [note] = pinnedNoteId
+      ? await tx
+          .select({ id: t.projectNotes.id })
+          .from(t.projectNotes)
+          .where(and(eq(t.projectNotes.id, pinnedNoteId), eq(t.projectNotes.projectId, id)))
+      : [];
+    await keep((sp) =>
+      sp
+        .update(t.projects)
+        .set({ currentStageId: stage?.id ?? null, pinnedNoteId: note?.id ?? null, updatedAt })
+        .where(eq(t.projects.id, id)),
+    );
   }
 
   for (const { record } of by("outbox")) {

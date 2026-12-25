@@ -5,7 +5,7 @@ import { type Day, today } from "./dates";
 import {
   habitDone,
   habitOnDay,
-  habitSlip,
+  habitPlanOn,
   habitValue,
   liveHabits,
   type HabitMarkRecord,
@@ -110,20 +110,21 @@ export function dayView(data: AgentData, day: Day, nowDay: Day = today()) {
   const marks: HabitMarkRecord[] = data.habitMarks;
   const habits = (liveHabits(data.habits) as HabitRow[])
     .filter((h) => habitOnDay(h, day, marks))
+    .map((h) => habitPlanOn(h, day))
     .map((h) => ({
       id: h.id,
       title: h.title,
       part: partName(h.dayPart),
-      // "Бросить" (Quit): never done, tracks slips instead.
-      ...(h.dir === "quit"
-        ? { quitting: true, slipped: habitSlip(marks, h.id, day) }
-        : { done: habitDone(h, day, marks) }),
+      // The goal is reached; a limit counts as kept when its day is over
+      done: habitDone(h, day, marks, nowDay),
       ...(h.kind === "yesno"
         ? {}
         : {
             value: habitValue(marks, h.id, day),
             goal: h.goal,
-            unit: h.kind === "time" ? "мин" : h.unit || undefined,
+            // The goal is the most for the day, not the least
+            atMost: h.dir === "quit" || undefined,
+            unit: h.kind === "time" ? "min" : h.unit || undefined,
           }),
       project: ix.projectTitle(h.projectId),
       spheres: ix.sphereTitles(h.sphereIds),
@@ -226,12 +227,22 @@ export function projectView(data: AgentData, id: string) {
     milestones: data.milestones
       .filter((m) => !m.deletedAt && m.projectId === p.id)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((m) => ({ title: m.title, achieved: m.achieved ?? undefined })),
+      .map((m) => ({
+        title: m.title,
+        achieved: m.achieved ?? undefined,
+        current: (m.id === p.currentStageId && !m.achieved) || undefined,
+      })),
+    // The pinned note is always included, even when it is older than the latest ones.
     notes: data.notes
       .filter((n) => !n.deletedAt && n.projectId === p.id)
       .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, PROJECT_LIST_LIMIT)
-      .map((n) => ({ date: n.date, text: n.text, hasPhoto: !!n.photoId || undefined })),
+      .filter((n, i) => i < PROJECT_LIST_LIMIT || n.id === p.pinnedNoteId)
+      .map((n) => ({
+        date: n.date,
+        text: n.text,
+        hasPhoto: !!n.photoId || undefined,
+        pinned: n.id === p.pinnedNoteId || undefined,
+      })),
     habits: liveHabits(data.habits)
       .filter((h) => h.projectId === p.id && !h.archived)
       .map((h) => h.title),

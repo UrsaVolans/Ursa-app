@@ -5,6 +5,7 @@ import {
   dayLabelLong,
   fmtMin,
   fmtNum,
+  fmtRecentTime,
   fmtTime,
   dayTitle,
   plural,
@@ -61,5 +62,13 @@ describe("labels match prototype", () => {
     expect(fmtTime("2026-06-30T22:30:00Z")).toBe("July 1, 01:30");
     expect(fmtTime(null)).toBe("");
     expect(fmtTime("не время")).toBe("");
+  });
+  test("fmtRecentTime uses today, day-month, and year when different", () => {
+    const now = new Date("2026-12-19T18:00:00.000Z"); // 20:00 in Finland
+    expect(fmtRecentTime("2026-12-19T16:15:00.000Z", now)).toBe("today, 18:15");
+    expect(fmtRecentTime("2026-12-14T18:10:00.000Z", now)).toBe("14 Dec, 20:10");
+    expect(fmtRecentTime("2025-12-17T19:40:00.000Z", now)).toBe("17 Dec 2025, 21:40");
+    expect(fmtRecentTime(null, now)).toBe("");
+    expect(fmtRecentTime("bad", now)).toBe("");
   });
 });

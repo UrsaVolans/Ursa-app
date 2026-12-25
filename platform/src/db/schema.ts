@@ -13,6 +13,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { HabitDir, HabitKind, HabitPlan } from "~/lib/habits";
 import type { RepeatRule } from "~/lib/repeat";
 import { stamp, ursa } from "./pg";
 
@@ -44,8 +45,6 @@ const orders = {
 export type DayPart = "morning" | "day" | "evening" | "any";
 export type ProjectStatus = "active" | "frozen" | "done" | "closed" | "cancelled";
 export type TaskStatus = "open" | "done" | "cancelled";
-export type HabitKind = "yesno" | "time" | "count" | "amount";
-export type HabitDir = "build" | "quit";
 export type ProjectLink = { url: string; title: string };
 
 export const spheres = ursa.table("spheres", {
@@ -75,6 +74,10 @@ export const projects = ursa.table(
     deadline: day(),
     status: text().$type<ProjectStatus>().notNull().default("active"),
     nextTaskId: text().references((): AnyPgColumn => tasks.id, { onDelete: "set null" }),
+    // The one stage chosen as current, or none (#658). A finished or deleted stage does not count.
+    currentStageId: text().references((): AnyPgColumn => milestones.id, { onDelete: "set null" }),
+    // The one note shown on the Project tab, or none (#658). A deleted note does not count.
+    pinnedNoteId: text().references((): AnyPgColumn => projectNotes.id, { onDelete: "set null" }),
     links: jsonb().$type<ProjectLink[]>().notNull().default([]),
     obsidianNote: text().notNull().default(""),
     order: doublePrecision(),
@@ -181,19 +184,21 @@ export const habits = ursa.table("habits", {
   title: text().notNull(),
   kind: text().$type<HabitKind>().notNull(),
   dir: text().$type<HabitDir>().notNull().default("build"),
-  // Daily target: minutes / count / amount; 1 for yes/no. Count-based quit habits use "at most".
+  // Daily target: count or minutes; 1 for yes/no. "build" is "At least", "quit" is "At most" (count, time).
   goal: doublePrecision().notNull().default(1),
   unit: text().notNull().default(""),
-  // Tap step increment; empty uses defaults (15 min, 1 count, manual input for amount).
+  // Step recorded by earlier versions; kept, but the application always steps by 1.
   step: doublePrecision(),
   // 0 = Mon … 6 = Sun
   weekdays: smallint().array().notNull().default([0, 1, 2, 3, 4, 5, 6]),
+  // Earlier plans with their last day, oldest first: a changed goal or days count from today on (#657).
+  pastPlans: jsonb().$type<HabitPlan[]>(),
   dayPart: text().$type<DayPart>().notNull().default("any"),
   color: text().notNull(),
   icon: text(),
   projectId: text().references(() => projects.id),
   archived: boolean().notNull().default(false),
-  // "Учитывать в балансе" (Include in balance, #151). Null defaults by direction: yes for build, no for quit.
+  // Counts toward the balance of its spheres unless false; false is kept from earlier versions (#657).
   inBalance: boolean(),
   ...orders,
   nowDay: day(),
@@ -226,7 +231,7 @@ export const habitMarks = ursa.table(
       .references(() => habits.id),
     day: day().notNull(),
     value: doublePrecision().notNull().default(0),
-    // Slip flag for quit habits.
+    // The limit of the day ("At most") is exceeded.
     slip: boolean().notNull().default(false),
   },
   (t) => [uniqueIndex().on(t.habitId, t.day), index().on(t.day)],

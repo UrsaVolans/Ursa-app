@@ -1,10 +1,8 @@
-/* Month calendar (#110): full-screen panel slides in from the left, Today slides right.
-   Transition uses transform only, matching sheet duration and easing (0.32 s, --ease);
-   app.css disables transitions under prefers-reduced-motion. Day circle is in today.css (.day). */
+/* Month calendar (#110, #656): a whole screen that comes in from the left while Today moves right.
+   Sky and panel: secondary.css. Target: docs/design-reference.md, "Calendar". */
 @layer components {
-  /* Today slides right by the screen width while the calendar is open */
   [data-slot="today-screen"][data-cal] {
-    transition: transform 0.32s var(--ease);
+    transition: transform 0.32s var(--spring);
     will-change: transform;
   }
   [data-slot="today-screen"][data-cal="open"] {
@@ -18,103 +16,226 @@
     overflow-x: clip;
   }
 
-  /* Below bottom bar (z 5) and sheets; background matches the screen, same gradient in theme C */
+  /* Above the bottom bar (z 5): the calendar has none. Sheets (z 8) lie above it */
   [data-slot="cal"] {
     position: fixed;
-    inset: 0;
-    z-index: 4;
-    background: var(--bg);
+    inset: 0 0 calc(-1 * var(--screen-gap));
+    z-index: 6;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--ink);
     transform: translate3d(-100%, 0, 0);
-    transition: transform 0.32s var(--ease);
+    transition: transform 0.32s var(--spring);
     will-change: transform;
     outline: none;
   }
   [data-slot="cal"][data-state="open"] {
     transform: translate3d(0, 0, 0);
   }
-
   [data-slot="cal-col"] {
-    display: flex;
-    flex-direction: column;
+    position: relative;
     height: 100%;
     max-width: var(--app-width);
     margin: 0 auto;
-    padding-top: calc(env(safe-area-inset-top) + var(--sp-8));
-  }
-  /* Header and labels do not scroll: dragging on them must not scroll the page under the calendar */
-  [data-slot="cal-col"] [data-slot="top"] {
-    padding: 0 var(--sp-8);
-    touch-action: none;
   }
 
-  /* Weekday labels in the same 7 columns as the month grid */
+  /* Header and initials stay; dragging on them must not scroll the page under the calendar */
+  [data-slot="cal-head"] {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + var(--sec-head-y));
+    right: calc(var(--sp-8) - var(--cal-word-px));
+    left: var(--sp-8);
+    display: flex;
+    align-items: center;
+    height: var(--btn-l);
+    touch-action: none;
+  }
+  [data-slot="cal-head"] h1 {
+    margin: 0 auto 0 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-task);
+    font-weight: var(--hero-weight);
+    letter-spacing: -0.01em;
+    line-height: var(--cal-title-line);
+  }
+  [data-slot="cal-head"] button {
+    height: var(--btn-l);
+    padding: 0 var(--cal-word-px);
+    font-size: var(--fs-body);
+    color: var(--ink2);
+  }
+  [data-slot="cal-head"] [data-slot="cal-today"] {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
   [data-slot="cal-wd"],
   [data-slot="cal-grid"] {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    column-gap: var(--sp-3);
   }
   [data-slot="cal-wd"] {
-    margin-top: var(--sp-7);
-    padding: 0 var(--sp-8) var(--sp-4);
-    font-size: var(--fs-tiny);
-    color: var(--ink3);
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + var(--cal-wd-y));
+    right: var(--cal-side);
+    left: var(--cal-side);
+    font-size: var(--fs-small);
+    line-height: var(--cal-wd-line);
+    color: var(--ink2);
     text-align: center;
     touch-action: none;
   }
 
+  [data-slot="cal-col"] > [data-slot="sec-panel"] {
+    position: absolute;
+    inset: calc(env(safe-area-inset-top) + var(--cal-panel-y)) 0 0;
+  }
   /* Month feed. position so month offsetTop is measured from the top of the feed */
   [data-slot="cal-scroll"] {
     position: relative;
-    flex: 1;
-    min-height: 0;
+    height: 100%;
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-9));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 0 var(--sp-8) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
+    -webkit-mask-image: var(--sec-fade);
+    mask-image: var(--sec-fade);
   }
   [data-slot="cal-scroll"]::-webkit-scrollbar {
     display: none;
   }
 
-  /* Top spacing via padding rather than heading margin: identical for the first month
-     and a month scrolled to the top */
+  /* 20 above the name and 22 after the last week, as padding: a month scrolled to the top looks
+     like the first one */
   [data-slot="cal-month"] {
-    padding-top: var(--sp-7);
+    padding: var(--sp-8) 0 var(--sp-1);
   }
   [data-slot="cal-month"] h2 {
-    margin: 0 0 var(--sp-5);
-    font-size: var(--fs-h2);
-    font-weight: 700;
-    letter-spacing: var(--tracking-title);
-    line-height: 1.1;
+    margin: 0 0 var(--sp-4);
+    padding: 0 var(--sp-8);
+    font-family: var(--font-display);
+    font-size: var(--fs-form);
+    font-weight: var(--hero-weight);
+    line-height: var(--cal-month-line);
+    color: var(--accent);
   }
-
-  /* Space between rows for the selected-day underline */
+  [data-slot="cal-month"][data-now] h2 {
+    font-weight: var(--cal-now-weight);
+    color: var(--ink);
+  }
   [data-slot="cal-grid"] {
-    row-gap: var(--sp-7);
+    grid-auto-rows: var(--cal-cell-h);
+    gap: var(--sp-3) var(--sp-1);
+    padding: 0 var(--cal-side);
   }
-  [data-slot="cal-grid"] > * {
-    width: 100%;
-  }
-  /* Month placeholder: one empty cell per row — same height as the day circle */
+  /* Month placeholder: one empty cell per row */
   [data-slot="cal-gap"] {
     grid-column: 1;
-    aspect-ratio: 1;
   }
 
-  /* Selected day: underline below the circle, matching the indicator in the day strip */
-  [data-slot="cal"] .day.sel::after {
+  [data-slot="cal"] .day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    color: var(--ink);
+  }
+  [data-slot="cal-disc"] {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--cal-day);
+    height: var(--cal-day);
+    border-radius: 50%;
+    transition: transform 0.12s var(--press);
+  }
+  [data-slot="cal"] .day:active [data-slot="cal-disc"] {
+    transform: scale(0.93);
+  }
+  [data-slot="cal-disc"] b {
+    position: relative;
+    z-index: 1;
+    font-size: var(--fs-act);
+    font-weight: 400;
+    line-height: var(--cal-num-line);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="cal-dot"] {
+    flex: none;
+    width: var(--cal-dot);
+    height: var(--cal-dot);
+    margin-top: var(--cal-dot-gap);
+    border-radius: 50%;
+    background: var(--strip-dot-bg);
+    opacity: 0;
+  }
+  [data-slot="cal"] .day.planned [data-slot="cal-dot"] {
+    opacity: 0.75;
+  }
+  [data-slot="cal"] .day.planned.sel [data-slot="cal-dot"] {
+    opacity: 1;
+  }
+
+  /* Today, then the selected day over it, as in the day strip */
+  [data-slot="cal"] .day.today [data-slot="cal-disc"] {
+    box-shadow: var(--cal-today-sh);
+    color: var(--goal);
+  }
+  [data-slot="cal"] .day.today b,
+  [data-slot="cal"] .day.sel b,
+  [data-slot="cal"] .day.has-photo b {
+    font-weight: 600;
+  }
+  [data-slot="cal"] .day.sel [data-slot="cal-disc"] {
+    background: var(--strip-sel-bg);
+    box-shadow: var(--cal-sel-sh);
+    color: var(--strip-sel-ink);
+  }
+
+  [data-slot="day-photo"] {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  [data-slot="day-photo"] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-slot="day-photo"]::after {
     content: "";
     position: absolute;
-    top: calc(100% + var(--sp-3));
-    left: 50%;
-    width: var(--daybar-w);
-    height: var(--daybar-h);
-    margin-left: calc(var(--daybar-w) / -2);
-    border-radius: var(--daybar-r);
-    background: var(--sel-strong);
-    pointer-events: none;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--cal-veil);
+  }
+  [data-slot="cal"] .day.has-photo [data-slot="cal-disc"] {
+    color: var(--white);
+    text-shadow: var(--cal-photo-num-sh);
+  }
+  [data-slot="cal"] .day.has-photo.today [data-slot="day-photo"]::after {
+    box-shadow: var(--cal-today-photo-sh);
+  }
+  [data-slot="cal"] .day.has-photo.sel [data-slot="cal-disc"] {
+    background: none;
+    box-shadow: var(--cal-sel-photo-sh);
+  }
+  /* The selected day looks selected also when it is today: no ring of today */
+  [data-slot="cal"] .day.has-photo.sel [data-slot="day-photo"]::after {
+    background: var(--cal-veil-sel);
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="cal"] .day:active [data-slot="cal-disc"] {
+      transform: none;
+    }
   }
 }

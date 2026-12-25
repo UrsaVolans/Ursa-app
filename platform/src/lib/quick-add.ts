@@ -4,8 +4,6 @@ import type { Draft } from "~/data/collections";
 import type { Day } from "./dates";
 import { taskDraft } from "./task-save";
 
-export type QuickKind = "task" | "note";
-
 /** Longest title a task record accepts; longer text keeps the rest in the task note. */
 export const QUICK_TITLE_MAX = 200;
 
@@ -42,11 +40,10 @@ export function quickTaskDraft({
     id,
     tasks,
     day,
-    startNow: false,
   });
 }
 
-/** Non-empty trimmed lines in Quick add input (study 141: 2+ reveals "One task per line"). */
+/** Non-empty trimmed lines in Quick add input (two or more reveal "One task per line"). */
 export function quickTaskLines(text: string): string[] {
   return text
     .split(/\r?\n/)
@@ -56,7 +53,7 @@ export function quickTaskLines(text: string): string[] {
 
 /**
  * Builds one Inbox task (first line = title, rest = note) or, when `splitLines` is enabled with
- * 2+ non-empty lines, one Inbox task per line with sequential order values (study 141).
+ * 2+ non-empty lines, one Inbox task per line with sequential order values.
  */
 export function quickTaskDrafts({
   text,

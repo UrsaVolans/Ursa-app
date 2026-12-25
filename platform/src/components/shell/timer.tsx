@@ -1,20 +1,19 @@
-// Task and timed-habit timer (#521, studies 151 A, 152, #603):
-// Supports independent parallel task/habit timers. ▶ in idle row collapses to a compact pulsing
-// dot + elapsed time badge while active; Pause/Resume, Stop & save, and quick-complete (✓) live
-// in the floating pill above the bottom bar across all screens (no count badges on the pill).
+// Timers of tasks and timed habits (#521, #603, #655). Every task can have its own. The triangle of
+// a row becomes a small pill with the running time; the floating panel above the bottom bar shows
+// the timer touched last with Pause, Stop and "done", on every screen.
 // State persists in localStorage (lib/timer.ts) across navigation and reloads.
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Icon } from "~/components/icons/icon";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
+import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import { setTaskSpent } from "~/data/today-data";
 import { dayTimeQuery } from "~/data/use-today-board";
 import { collectionQuery, useRecords } from "~/data/use-data";
 import { today } from "~/lib/dates";
-import { fmtMin } from "~/lib/format";
-import { habitMarkId, markPatch } from "~/lib/habits";
+import { habitMarkId, habitPlanOn, markPatch } from "~/lib/habits";
+import { showToday } from "~/lib/show-today";
 import { spentAfter } from "~/lib/task-save";
 import {
   EMPTY_POOL,
@@ -32,11 +31,9 @@ import {
   parseTimerPool,
   removeFromPool,
   timerKey,
-  timerProgress,
   timerSegments,
   toggleInPool,
 } from "~/lib/timer";
-import { cn } from "~/lib/utils";
 
 // ── Shared state: parallel timer pool per browser, synced across tabs via storage ──
 
@@ -156,9 +153,14 @@ function useRecorder() {
         if (!h) return { ok: false, min: 0 };
         const id = habitMarkId(s.id, s.day);
         const cur = list.find((m) => m.id === id && !m.deletedAt)?.value ?? 0;
-        marks.save({ id, habitId: s.id, day: s.day, ...markPatch(h, cur + min) });
+        marks.save({
+          id,
+          habitId: s.id,
+          day: s.day,
+          ...markPatch(habitPlanOn(h, s.day), cur + min),
+        });
       }
-      if (!quiet) toast(`${s.title || "Timer"}: logged +${fmtMin(min)}`);
+      if (!quiet) toast(s.kind === "task" ? "Time saved · Task still open" : "Time saved");
       return { ok: true, min };
     } catch (e) {
       console.error(e);
@@ -168,7 +170,7 @@ function useRecorder() {
   };
 }
 
-/** Timer actions shared between row buttons and floating pill. */
+/** Timer actions shared between rows, the task sheet and the floating panel. */
 export function useTimerControls() {
   const qc = useQueryClient();
   const tasks = useRecords("tasks");
@@ -183,14 +185,13 @@ export function useTimerControls() {
   };
 
   return {
-    /** Row ▶ action: pause/resume this item, or start it in parallel without stopping others (study 152). */
+    /** Row ▶ action: pause/resume this item, or start it in parallel without stopping others. */
     toggle: async (item: TimerItem) => {
       const now = Date.now();
       const key = timerKey(item);
       const existed = pool.sessions.some((s) => timerKey(s) === key);
       if (!existed && item.kind === "habit") askNotify();
       setPool(toggleInPool(pool, item, now));
-      if (!existed) toast(`Timer: ${item.title || "Untitled"}`);
     },
     pauseResume: (target?: TimerState) => {
       const s = target ?? focusedTimer(pool);
@@ -201,7 +202,7 @@ export function useTimerControls() {
       setPool(focusInPool(pool, key, Date.now()));
     },
     stop,
-    /** Quick-complete from floating pill: stop focused timer, log elapsed minutes, and mark task done. */
+    /** The check of the panel: stop focused timer, log elapsed minutes, and mark task done. */
     complete: async () => {
       const s = focusedTimer(pool);
       if (!s || s.kind !== "task") return;
@@ -215,10 +216,7 @@ export function useTimerControls() {
           const patch = completeTimedTaskPatch(task, s.day, today(), new Date());
           if (patch) tasks.save({ id: task.id, ...patch });
         }
-        const name = s.title || "Task";
-        if (recorded.ok) {
-          toast(recorded.min > 0 ? `${name}: done · +${fmtMin(recorded.min)}` : `${name}: done`);
-        }
+        if (recorded.ok) toast(recorded.min ? "Task completed · Time saved" : "Task completed");
       } catch (e) {
         console.error(e);
         toast("Could not complete task");
@@ -264,48 +262,41 @@ function notifyGoal(s: TimerState) {
 
 // ── Row button ──
 
-/** ▶ trigger on open tasks and timed habits; when active, a compact glowing badge whose tap pauses or resumes (#521, #603). */
-export function RowTimerButton({ item, className }: { item: TimerItem; className?: string }) {
+/** Whole minutes on the clock of a task or habit; null when it has no timer. */
+export function useTimedMinutes(kind: TimerItem["kind"], id: string): number | null {
+  const s = useTimerPool().sessions.find((x) => x.kind === kind && x.id === id);
+  const now = useNow(!!s && s.runningSince !== null);
+  return s ? Math.floor(elapsedMs(s, now) / 60_000) : null;
+}
+
+/** Clock of one timer, ticking while it runs; `two` keeps two digits for the minutes: "00:42". */
+export function useTimerClock(s: TimerState | null, two = false): string {
+  const now = useNow(!!s && s.runningSince !== null);
+  const text = s ? clockText(elapsedMs(s, now)) : "";
+  return two && text.length === 4 ? `0${text}` : text;
+}
+
+/** Triangle in the row of a task or a timed habit. With a timer it becomes a pill with the time
+    that has passed; a tap pauses and resumes it (#521, #603). */
+export function RowTimerButton({ item }: { item: TimerItem }) {
   const timerPool = useTimerPool();
   const { toggle } = useTimerControls();
   const key = timerKey(item);
-  const s = timerPool.sessions.find((x) => timerKey(x) === key) ?? null;
+  const s = timerPool.sessions.find((x) => timerKey(x) === key);
   const running = !!s && s.runningSince !== null;
   const now = useNow(running);
+  const clock = s ? clockText(elapsedMs(s, now)) : "";
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
-
-  if (s) {
-    const clock = clockText(s.kind === "habit" ? (leftMs(s, now) ?? 0) : elapsedMs(s, now));
-    return (
-      <button
-        type="button"
-        data-slot="row-timer"
-        data-state={running ? "running" : "paused"}
-        aria-label={running ? `Pause timer: ${clock}` : `Resume timer: ${clock}`}
-        className={className}
-        style={{ ["--tc" as string]: s.color || "var(--accent)" }}
-        onClick={(e) => {
-          e.stopPropagation();
-          void toggle(item);
-        }}
-        onPointerDown={stop}
-        onKeyDown={stop}
-      >
-        <span data-slot="row-timer-icon" aria-hidden="true">
-          <Icon name={running ? "pause" : "play"} size={14} stroke={2.4} />
-        </span>
-        <span data-slot="row-timer-clock">{clock}</span>
-      </button>
-    );
-  }
 
   return (
     <button
       type="button"
       data-slot="row-timer"
-      data-state="idle"
-      aria-label={`Timer: ${item.title || "Untitled"}`}
-      className={cn("glass", className)}
+      data-state={s ? (running ? "running" : "paused") : "idle"}
+      aria-label={
+        s ? `${running ? "Pause" : "Resume"} timer: ${clock}` : `Timer: ${item.title || "Untitled"}`
+      }
+      style={item.kind === "habit" ? { ["--tc" as string]: item.color } : undefined}
       onClick={(e) => {
         e.stopPropagation();
         void toggle(item);
@@ -313,135 +304,140 @@ export function RowTimerButton({ item, className }: { item: TimerItem; className
       onPointerDown={stop}
       onKeyDown={stop}
     >
-      <Icon name="play" size={16} stroke={2.2} />
+      {s ? (
+        <>
+          <Icon name={running ? "pause" : "play"} size={12} stroke={2.4} />
+          <span data-slot="row-timer-clock">{clock}</span>
+        </>
+      ) : (
+        <Icon name="play" size={20} stroke={1.55} />
+      )}
     </button>
   );
 }
 
-// ── Floating pill above bottom bar ──
+// ── Floating panel above the bottom bar ──
 
-const RING = 2 * Math.PI * 15;
+/** It fades out for so long before it goes */
+const LEAVE_MS = 200;
 
 export function TimerPill() {
-  const timerPool = useTimerPool();
-  const s = focusedTimer(timerPool);
+  const { sessions } = useTimerPool();
+  const s = useTimer();
   const { pauseResume, stop, complete, finish, focus } = useTimerControls();
   const navigate = useNavigate();
-  const anyRunning = timerPool.sessions.some((x) => x.runningSince !== null);
-  const running = !!s && s.runningSince !== null;
-  const now = useNow(anyRunning);
+  const [choosing, setChoosing] = useState(false);
+  const now = useNow(sessions.some((x) => x.runningSince !== null));
 
   // Auto-finish any running habit timer in the pool that reached its daily goal.
-  const finishedHabit = timerPool.sessions.find((x) => {
-    const rem = leftMs(x, now);
-    return rem !== null && rem <= 0;
-  });
-
+  const finishedHabit = sessions.find((x) => leftMs(x, now) === 0);
   useEffect(() => {
     if (finishedHabit) void finish(finishedHabit);
   }, [finishedHabit, finish]);
 
-  // Flag <html> for bottom spacing so toasts clear the pill (including on initial mount)
+  // Flag <html> for bottom spacing so toasts clear the panel (including on initial mount)
   useEffect(() => {
     if (s) document.documentElement.dataset.timing = "";
     else delete document.documentElement.dataset.timing;
   }, [s]);
 
-  if (!s) return null;
-  const left = leftMs(s, now);
-  const clock = clockText(left ?? elapsedMs(s, now));
-  const sub = s.kind === "habit" ? "left to goal" : running ? "running" : "paused";
-  const p = timerProgress(s, now);
-  const multi = timerPool.sessions.length > 1;
+  // The last timer stays on the panel while it fades out
+  const [last, setLast] = useState(s);
+  if (s && s !== last) setLast(s);
+  useEffect(() => {
+    if (s || !last) return;
+    const t = window.setTimeout(() => setLast(null), LEAVE_MS);
+    return () => window.clearTimeout(t);
+  }, [s, last]);
 
-  const titleButton = (
-    <button
-      type="button"
-      data-slot="timer-go"
-      aria-label={multi ? `Switch timer: ${s.title}` : `Open Today: ${s.title}`}
-      onClick={multi ? undefined : () => void navigate({ to: "/" })}
-    >
-      <svg data-slot="timer-ring" viewBox="0 0 36 36" aria-hidden="true">
-        <circle cx="18" cy="18" r="15" />
-        <circle cx="18" cy="18" r="15" strokeDasharray={`${(p * RING).toFixed(1)} ${RING}`} />
-      </svg>
-      <span data-slot="timer-text">
-        <b>{s.title || "Untitled"}</b>
-        <small data-slot="timer-sub">
-          <span data-slot="timer-clock" aria-live="off">
-            {clock}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{sub}</span>
-        </small>
-      </span>
-    </button>
-  );
+  const on = s ?? last;
+  if (!on) return null;
+  const running = on.runningSince !== null;
+  const several = sessions.length > 1;
+  const name = on.title || "Untitled";
 
   return (
-    <div
-      data-slot="timer-pill"
-      data-state={running ? "running" : "paused"}
-      role="region"
-      aria-label="Timer"
-      className="glass-pop"
-      style={{ ["--tc" as string]: s.color || "var(--accent)" }}
-    >
-      {multi ? (
-        <Menu>
-          <MenuTrigger asChild>{titleButton}</MenuTrigger>
-          <MenuContent label="Active timers" size="s" align="start">
-            {timerPool.sessions.map((item) => {
-              const k = timerKey(item);
-              const itemLeft = leftMs(item, now);
-              const itemClock = clockText(itemLeft ?? elapsedMs(item, now));
-              const isFocused = k === timerKey(s);
-              return (
-                <MenuItem key={k} onSelect={() => focus(k)}>
-                  <span className="flex-1 truncate">{item.title || "Untitled"}</span>
-                  <small className="text-small text-ink3">
-                    {itemClock} {item.runningSince === null ? "· paused" : ""}
-                  </small>
-                  {isFocused ? <Icon name="check" size={14} stroke={2.4} /> : null}
-                </MenuItem>
-              );
-            })}
-            <MenuItem onSelect={() => void navigate({ to: "/" })}>
-              <span>Open Today</span>
-            </MenuItem>
-          </MenuContent>
-        </Menu>
-      ) : (
-        titleButton
-      )}
-      <div data-slot="timer-acts">
+    <>
+      <div
+        data-slot="timer-pill"
+        data-state={running ? "running" : "paused"}
+        data-leaving={s ? undefined : ""}
+        inert={!s}
+        role="region"
+        aria-label="Timer"
+      >
+        <button
+          type="button"
+          data-slot="timer-go"
+          aria-label={several ? `Choose a timer: ${name}` : `Show on Today: ${name}`}
+          onClick={() => {
+            if (several) return setChoosing(true);
+            showToday(on.id);
+            void navigate({ to: "/" });
+          }}
+        >
+          <b>
+            <span data-slot="timer-clock">{clockText(elapsedMs(on, now))}</span>
+            {several ? <Icon name="chevronUp" size={13} stroke={1.55} /> : null}
+          </b>
+          <span data-slot="timer-title">{name}</span>
+        </button>
         <button
           type="button"
           data-slot="timer-btn"
           aria-label={running ? "Pause" : "Resume"}
-          onClick={() => pauseResume(s)}
+          onClick={() => pauseResume(on)}
         >
-          <Icon name={running ? "pause" : "play"} size={18} stroke={2.2} />
+          <Icon name={running ? "pause" : "play"} size={20} stroke={1.55} />
         </button>
         <button
           type="button"
           data-slot="timer-btn"
           aria-label="Stop and save"
-          onClick={() => void stop(s)}
+          onClick={() => void stop(on)}
         >
-          <Icon name="stop" size={16} stroke={2.2} />
+          <Icon name="stop" size={19} />
         </button>
-        {s.kind === "task" ? (
+        {on.kind === "task" ? (
           <button
             type="button"
             data-slot="timer-btn"
+            data-kind="complete"
             aria-label="Complete task"
             onClick={() => void complete()}
           >
-            <Icon name="check" size={18} stroke={2.4} />
+            <Icon name="check" size={21} stroke={1.55} />
           </button>
         ) : null}
       </div>
-    </div>
+
+      <Sheet open={choosing && several} onOpenChange={setChoosing} title="Timers">
+        <p data-slot="timers-hint">Choose the timer to show on the panel.</p>
+        <div role="radiogroup" aria-label="Timers">
+          {sessions.map((x) => {
+            const shown = timerKey(x) === timerKey(on);
+            return (
+              <button
+                key={timerKey(x)}
+                type="button"
+                role="radio"
+                aria-checked={shown}
+                data-slot="timers-row"
+                onClick={() => {
+                  focus(timerKey(x));
+                  setChoosing(false);
+                }}
+              >
+                <span>{x.title || "Untitled"}</span>
+                <small>
+                  {x.runningSince === null ? "Paused" : "Running"} · {clockText(elapsedMs(x, now))}
+                </small>
+                {shown ? <Icon name="check" size={18} stroke={1.55} /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
+    </>
   );
 }

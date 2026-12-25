@@ -23,14 +23,39 @@ function post(path: string, body: Record<string, string>, cookie = "", ip = "e2e
 const sessionFrom = (res: Response) => (res.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
 
 describe("login", () => {
-  test("unauthenticated request shows login page", async () => {
+  test("unauthenticated request shows login page in English (#651)", async () => {
     const res = await get("/");
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toEndWith("/login");
 
     const page = await (await get("/login")).text();
-    expect(page).toContain(">Ursa App</h1>");
+    expect(page).toContain('<html lang="en"');
+    expect(page).toContain(">Ursa</h1>");
     expect(page).toContain('name="password"');
+  });
+
+  test("unauthenticated request preserves target screen and ignores external redirects", async () => {
+    const res = await get("/projects");
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/login?next=%2Fprojects");
+
+    const login = await post("/login?next=%2Fprojects", { password: E2E_PASSWORD }, "", "e2e-next");
+    expect(login.status).toBe(303);
+    expect(login.headers.get("location")).toBe("/projects");
+    const cookie = sessionFrom(login);
+    const appHtml = await (await get("/", cookie)).text();
+    expect(appHtml).toContain('<html lang="en"');
+    await post("/logout", {}, cookie);
+
+    const evil = await post(
+      "/login?next=%2F%2Fevil.example%2Fp",
+      { password: E2E_PASSWORD },
+      "",
+      "e2e-evil",
+    );
+    expect(evil.status).toBe(303);
+    expect(evil.headers.get("location")).toBe("/");
+    await post("/logout", {}, sessionFrom(evil));
   });
 
   test("wrong password shows error message", async () => {

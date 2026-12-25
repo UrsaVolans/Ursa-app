@@ -1,8 +1,8 @@
 // Projects: statuses, live list, cover tint, deadline ring — prototype
 import type { UiIconName } from "~/components/icons/paths";
 import type { ProjectRow, ProjectStatus, Row } from "~/data/collections";
-import { type Day, addDays, diffDays, timeOf, today } from "~/lib/dates";
-import { MONTHS, dayLabelShort } from "~/lib/format";
+import { type Day, addDays, dayOf, diffDays, timeOf, today } from "~/lib/dates";
+import { MONTHS, dayMonth, fmtHours } from "~/lib/format";
 import {
   ATTENTION_QUIET_DAYS,
   type DashEntry,
@@ -10,6 +10,7 @@ import {
   type DashNote,
   type DashProject,
   type DashTask,
+  activityDays,
   hasOpenNext,
   isQuiet,
   lastActivity,
@@ -179,8 +180,8 @@ export type RolloverGroup<T> = {
 };
 
 /**
- * Projects eligible to continue into `targetYear` (study 165 A): active or frozen projects
- * present in an earlier year and not yet in `targetYear`. Previous year's Focus leads.
+ * Projects of earlier years that are in progress or frozen, for the chooser of `targetYear`. Those
+ * already on that board stay listed (`projectInYear` tells). Previous year's Focus leads.
  */
 export function rolloverCandidates<
   T extends {
@@ -203,7 +204,6 @@ export function rolloverCandidates<
     const st = statusOf(p);
     if (st !== "active" && st !== "frozen") continue;
     const ys = projectAssignedYears(p, cy);
-    if (ys.includes(targetYear)) continue;
     if (ys.includes(prevYear)) {
       if (projectInFocus(p, prevYear, cy)) prevFocus.push(p);
       else prevOther.push(p);
@@ -212,6 +212,36 @@ export function rolloverCandidates<
     }
   }
   return { prevFocus, prevOther, earlier };
+}
+
+/** Whether anything in the chooser of `year` can still be picked. */
+export function canContinue<T extends Parameters<typeof projectInYear>[0]>(
+  groups: RolloverGroup<T>,
+  year: number,
+  cy = currentYear(),
+): boolean {
+  return [...groups.prevFocus, ...groups.prevOther, ...groups.earlier].some(
+    (p) => !projectInYear(p, year, cy),
+  );
+}
+
+/** "Creativity · Sleeves · 2 of 4", "Health · In progress", "Creativity · Frozen". */
+export function rolloverCaption(o: {
+  status: ProjectStatus;
+  sphereTitle?: string | null;
+  path: readonly { title: string; state: "reached" | "current" | "ahead" }[];
+}): string {
+  const current = o.path.find((s) => s.state === "current")?.title;
+  const count = o.path.length
+    ? `${o.path.filter((s) => s.state === "reached").length} of ${o.path.length}`
+    : "";
+  const rest =
+    o.status === "frozen"
+      ? [PROJECT_STATUSES.frozen.t]
+      : count
+        ? [current, count]
+        : [PROJECT_STATUSES[o.status].t];
+  return [o.sphereTitle, ...rest].filter(Boolean).join(" · ");
 }
 
 export function currentYear(now: Date | number = Date.now()): number {
@@ -303,42 +333,76 @@ export function projectStageCount(
   return { achieved, total };
 }
 
-function formatDueDate(deadline: Day): string {
-  return dayLabelShort(deadline).replace(/\.$/, "");
-}
+export type ProjectSignal = { text: string; tone: "warn" | "muted" };
 
-export type FocusContext = {
-  lead: string;
-  highlight: { text: string; past: boolean } | null;
+type ActivityOf = {
+  project: DashProject;
+  tasks: readonly DashTask[];
+  entries: readonly DashEntry[];
+  notes: readonly DashNote[];
+  milestones: readonly DashMilestone[];
+  nowDay?: Day;
 };
 
-/** One line of context for a starred In focus card: stages and/or deadline, falling back to sphere. */
-export function projectFocusContext(opts: {
-  sphereTitle?: string | null;
-  stages: ProjectStages;
-  deadline?: Day | null;
-  status?: ProjectStatus | null;
-  nowDay?: Day;
-}): FocusContext {
-  const nowDay = opts.nowDay ?? today();
-  const hasDeadline = !!opts.deadline && !isEndedStatus(opts.status);
-  let highlight: { text: string; past: boolean } | null = null;
-  if (hasDeadline && opts.deadline) {
-    const n = diffDays(nowDay, opts.deadline);
-    const date = formatDueDate(opts.deadline);
-    if (n < 0) highlight = { text: `Was due ${date}`, past: true };
-    else highlight = { text: n === 0 ? "Due today" : `Due ${date}`, past: false };
-  }
+/** "Due 31 Dec", "Due today", or without any alarm "Was due 3 Dec". */
+function dueSignal(project: DashProject, nowDay: Day): ProjectSignal | null {
+  if (!project.deadline || isEndedStatus(project.status)) return null;
+  const n = diffDays(nowDay, project.deadline);
+  if (n < 0) return { text: `Was due ${dayMonth(project.deadline)}`, tone: "muted" };
+  return { text: n === 0 ? "Due today" : `Due ${dayMonth(project.deadline)}`, tone: "warn" };
+}
 
-  if (opts.stages.total > 0) {
-    const stageStr = highlight
-      ? `${opts.stages.achieved} of ${opts.stages.total}`
-      : `${opts.stages.achieved} of ${opts.stages.total} ${opts.stages.total === 1 ? "stage" : "stages"}`;
-    const lead = !highlight && opts.sphereTitle ? `${opts.sphereTitle} · ${stageStr}` : stageStr;
-    return { lead, highlight };
-  }
+/** Why the project waits for attention: no next step, or quiet for too long. */
+export function projectWaits(o: ActivityOf): ProjectSignal | null {
+  if (statusOf(o.project) !== "active") return null;
+  if (!hasOpenNext(o.project, o.tasks)) return { text: "No next step", tone: "warn" };
+  const quiet = quietDays(o);
+  if (!isQuiet(quiet)) return null;
+  return { text: `Quiet ${quiet ?? `>${ATTENTION_QUIET_DAYS}`} d`, tone: "muted" };
+}
 
-  return { lead: opts.sphereTitle ?? "", highlight };
+function quietDays(o: ActivityOf): number | null {
+  const nowDay = o.nowDay ?? today();
+  const last = lastActivity(o.project, o.tasks, o.entries, o.notes, o.milestones, nowDay);
+  return last ? diffDays(last, nowDay) : null;
+}
+
+/** One signal of an active project: deadline → no next step → quiet → last activity. */
+export function projectSignal(o: ActivityOf): ProjectSignal | null {
+  if (statusOf(o.project) !== "active") return null;
+  const first = dueSignal(o.project, o.nowDay ?? today()) ?? projectWaits(o);
+  if (first) return first;
+  const quiet = quietDays(o);
+  return quiet == null ? null : { text: quiet ? `${quiet} d ago` : "Today", tone: "muted" };
+}
+
+export type ProjectCaption = { lead: string; signal: ProjectSignal | null };
+
+/** Active days of a focus card are counted over the last week. */
+const FOCUS_DAYS = 7;
+
+/**
+ * Line under the title of a card: stages, then one signal ("2 of 4 · Due 31 Dec"). Without stages a card
+ * says so and keeps only its deadline; a focus card names its sphere and the active days of the week.
+ */
+export function projectCaption(
+  o: ActivityOf & { stages: ProjectStages; sphereTitle?: string | null; focus?: boolean },
+): ProjectCaption {
+  const nowDay = o.nowDay ?? today();
+  const signal = projectSignal({ ...o, nowDay });
+  if (o.stages.total) return { lead: `${o.stages.achieved} of ${o.stages.total}`, signal };
+  if (!o.focus) return { lead: "No stages yet", signal: dueSignal(o.project, nowDay) };
+  const due = dueSignal(o.project, nowDay) ?? projectWaits({ ...o, nowDay });
+  const from = addDays(nowDay, 1 - FOCUS_DAYS);
+  const days = new Set(
+    activityDays(o.project, o.tasks, o.entries, o.notes, o.milestones).filter(
+      (d) => d >= from && d <= nowDay,
+    ),
+  ).size;
+  const active: ProjectSignal | null = days
+    ? { text: `${days} active ${days === 1 ? "day" : "days"}`, tone: "muted" }
+    : signal;
+  return { lead: o.sphereTitle ?? "", signal: due ?? active };
 }
 
 /** Quiet second line under a project row title: sphere and stages. */
@@ -346,83 +410,83 @@ export function projectRowSub(
   sphereTitle: string | null | undefined,
   stages: ProjectStages,
 ): string {
-  const parts: string[] = [];
-  if (sphereTitle) parts.push(sphereTitle);
-  if (stages.total > 0) {
-    parts.push(`${stages.achieved} of ${stages.total} ${stages.total === 1 ? "stage" : "stages"}`);
-  }
-  return parts.join(" · ");
+  const { achieved, total } = stages;
+  const count = total ? `${achieved} of ${total} ${total === 1 ? "stage" : "stages"}` : "";
+  return [sphereTitle, count].filter(Boolean).join(" · ");
 }
 
-export type ProjectRowNotice = { text: string; tone: "warn" | "muted" };
+const SHELF_WORDS = {
+  frozen: "Paused",
+  done: "Finished",
+  closed: "Closed",
+  cancelled: "Cancelled",
+  active: "",
+} as const satisfies Record<ProjectStatus, string>;
 
-/** The one thing worth noticing on the right of an active project row:
- * past deadline → No next step → Quiet N d → upcoming deadline → N d ago. */
-export function projectRowNotice(opts: {
-  project: DashProject;
-  tasks: readonly DashTask[];
-  entries: readonly DashEntry[];
-  notes: readonly DashNote[];
-  milestones: readonly DashMilestone[];
-  nowDay?: Day;
-}): ProjectRowNotice | null {
-  if (statusOf(opts.project) !== "active") return null;
-  const nowDay = opts.nowDay ?? today();
+/** Row of a shelf: "Home · Finished 3 Nov · 3 h 10 min". The year is told only when it is another one. */
+export function shelfCaption(o: {
+  project: { status?: ProjectStatus | null; closedAt?: Date | string | null };
+  sphereTitle?: string | null;
+  minutes?: number;
+  year: number;
+}): string {
+  const status = statusOf(o.project);
+  const day = o.project.closedAt ? dayOf(o.project.closedAt) : null;
+  const date = day
+    ? dayMonth(day) + (day.startsWith(`${o.year}-`) ? "" : ` ${day.slice(0, 4)}`)
+    : "";
+  return [
+    o.sphereTitle,
+    [SHELF_WORDS[status], date].filter(Boolean).join(" "),
+    status === "done" && o.minutes ? fmtHours(o.minutes) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
-  if (opts.project.deadline) {
-    const n = diffDays(nowDay, opts.project.deadline);
-    if (n < 0) return { text: `Was due ${formatDueDate(opts.project.deadline)}`, tone: "muted" };
-  }
-
-  if (!hasOpenNext(opts.project, opts.tasks)) {
-    return { text: "No next step", tone: "warn" };
-  }
-
-  const last = lastActivity(
-    opts.project,
-    opts.tasks,
-    opts.entries,
-    opts.notes,
-    opts.milestones,
-    nowDay,
+/** The latest earlier year of a project that continues on the board of `year`; null for a new one. */
+export function continuedFrom(
+  p: { year?: number | null; years?: readonly number[] | null },
+  year: number,
+  cy = currentYear(),
+): number | null {
+  return (
+    projectAssignedYears(p, cy)
+      .filter((y) => y < year)
+      .at(-1) ?? null
   );
-  const quietDays = last ? diffDays(last, nowDay) : null;
-  if (isQuiet(quietDays)) {
-    return {
-      text: quietDays == null ? `Quiet >${ATTENTION_QUIET_DAYS} d` : `Quiet ${quietDays} d`,
-      tone: "muted",
-    };
-  }
+}
 
-  if (opts.project.deadline) {
-    const n = diffDays(nowDay, opts.project.deadline);
-    return {
-      text: n === 0 ? "Due today" : `Due ${formatDueDate(opts.project.deadline)}`,
-      tone: n === 0 ? "warn" : "muted",
-    };
-  }
-
-  if (quietDays != null) {
-    return { text: quietDays === 0 ? "Today" : `${quietDays} d ago`, tone: "muted" };
-  }
-
-  return null;
+/** Patch taking a project off the board of `year`; null when that is its only year. */
+export function removeFromYearPatch(
+  p: {
+    year?: number | null;
+    years?: readonly number[] | null;
+    starred?: boolean | null;
+    focusYears?: readonly number[] | null;
+  },
+  year: number,
+  cy = currentYear(),
+): { year: number; years: number[]; focusYears: number[]; starred: boolean } | null {
+  const years = projectAssignedYears(p, cy).filter((y) => y !== year);
+  if (!years.length) return null;
+  const focusYears = projectFocusYears(p, cy).filter((y) => y !== year);
+  return { year: years[0]!, years, focusYears, starred: focusYears.length > 0 };
 }
 
 /**
- * Deadline caption on the project screen:
- * "N days left" / "Due today" / "Was due 3 Dec" (no late state or warning color).
- * Hidden for done, closed, and cancelled projects.
+ * Deadline on the head of the project screen: "12 d left · 31 Dec", "Due today", or
+ * "Was due 3 Dec" (overdue, quieter). Hidden for done, closed, and cancelled projects.
  */
 export function projectDeadlineText(
   p: { deadline: Day | null; status?: ProjectStatus | null },
   nowDay: Day = today(),
-): { text: string } | null {
+): { text: string; overdue: boolean } | null {
   if (!p.deadline || isEndedStatus(p.status)) return null;
   const n = diffDays(nowDay, p.deadline);
-  if (n === 0) return { text: "Due today" };
-  if (n > 0) return { text: `${n} ${n === 1 ? "day" : "days"} left` };
-  return { text: `Was due ${formatDueDate(p.deadline)}` };
+  if (n === 0) return { text: "Due today", overdue: false };
+  if (n > 0) return { text: `${n} d left · ${dayMonth(p.deadline)}`, overdue: false };
+  return { text: `Was due ${dayMonth(p.deadline)}`, overdue: true };
 }
 
 /** "Затрачено / Сделано" (Spent / Done) counters for a project (projStats in prototype). */
@@ -489,20 +553,14 @@ export function projectTaskBuckets<T extends ProjectTaskLike>(
   return { next, dated, someday, done };
 }
 
-/** Tapping the active status button reverts status to open ("В процессе"). */
-export function toggleProjectStatus(
-  current: ProjectStatus,
-  pressed: "done" | "frozen" | "closed" | "cancelled",
-): ProjectStatus {
-  return current === pressed ? "active" : pressed;
-}
-
-/** closedAt: set when project reaches a closed state (done, closed, cancelled), cleared
- * when reopened or frozen. Switching among closed states preserves the original timestamp. */
+/** closedAt: the day a project was ended or frozen, cleared when it is active again. Switching among
+ * ended states keeps the first day; a project frozen before the day was stored stays without one. */
 export function closedAtForStatus(
   status: ProjectStatus,
   previous?: { status?: ProjectStatus | null; closedAt?: Date | null },
 ): Date | null {
+  if (status === "frozen")
+    return previous?.status === "frozen" ? (previous.closedAt ?? null) : new Date();
   if (isEndedStatus(status)) {
     if (previous?.closedAt && isEndedStatus(previous.status)) {
       return previous.closedAt;
@@ -512,12 +570,19 @@ export function closedAtForStatus(
   return null;
 }
 
-/** Minutes across completed tasks only (for "Завершено · 15м" caption). */
-export function doneMinutes(
-  doneIds: readonly string[],
-  minutesByTask: ReadonlyMap<string, number>,
-): number {
-  let sum = 0;
-  for (const id of doneIds) sum += minutesByTask.get(id) ?? 0;
-  return sum;
+/**
+ * "Next step" and "Tasks" of the project screen: the open ones and those finished today, which stay
+ * in their places as on Today. Dated first, then the undated ones.
+ */
+export function projectTaskList<T extends ProjectTaskLike>(
+  project: { nextTaskId?: string | null },
+  tasks: readonly T[],
+  finishedToday: (task: T) => boolean,
+): { next: T | null; rows: T[] } {
+  const shown = tasks.filter((t) => t.status !== "done" || finishedToday(t));
+  const { next, dated, someday } = projectTaskBuckets(
+    project,
+    shown.map((t) => ({ ...t, status: t.status === "done" ? "open" : t.status, of: t })),
+  );
+  return { next: next?.of ?? null, rows: [...dated, ...someday].map((t) => t.of) };
 }

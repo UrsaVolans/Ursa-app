@@ -1,403 +1,489 @@
-/* Spheres (#543, #568): the period beside the title, the activity hairline, the Stars summary and the
-   list look of the Wave 1 themes. Same geometry and data in both themes. Celestial Atlas draws an
-   engraved brass star chart; Frosted Light a soft light veil along a smooth curve, with no rings or
-   rays. Warm light is reserved for the future 0–10 feeling rating (#155). Sky art: sky-art.css. */
+/* Spheres (docs/design-reference.md, "Spheres"): the period and the activity hairline in the header, the
+   rows of the list, and the Stars summary, which takes the whole screen above the handle. Frosted Light
+   draws the map as a light veil, Celestial Atlas as a star chart. Frame: main-screens.css. */
 
-/* ── Header ── */
-[data-slot="sky"]:has(> [data-slot="sphere-hairline"]) {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: calc(var(--sph-head) - var(--sp-8));
-}
-[data-slot="sky"] > [data-slot="sphere-hairline"] {
-  margin-bottom: var(--sp-4);
-}
-[data-slot="sphere-period"] {
-  display: flex;
-  flex: none;
-  align-items: center;
-  font-size: var(--fs-body);
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--frost-on-sky-ink);
-  text-shadow: var(--art-text-sh);
-}
-[data-slot="sphere-period"] button {
-  position: relative;
-  min-width: var(--sp-9);
-  height: var(--sp-9);
-  white-space: nowrap;
-}
-/* Low controls: the touch area reaches past them */
-[data-slot="sphere-period"] button::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-2));
-}
-[data-slot="sphere-period"] button:not([data-slot="sphere-range"]) {
-  font-size: var(--fs-h2);
-  line-height: 1;
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sphere-period"] button:disabled {
-  opacity: 0.35;
-}
-[data-slot="sphere-range"] {
-  padding: 0 var(--sp-3);
-}
-[data-skin="atlas"] [data-slot="sphere-period"] {
-  padding: var(--sp-1) var(--sp-3);
-  border: 1px solid var(--quiet-line);
-  border-radius: var(--r-xs);
-  background: var(--quiet-bg);
-}
-[data-slot="sphere-hairline"] {
-  display: flex;
-  flex: none;
-  gap: var(--sp-1);
-  height: var(--sph-hairline-h);
-  border-radius: var(--r-pill);
-  background: var(--star-mark-off);
-}
-/* The track shows only in a period without activity */
-[data-slot="sphere-hairline"]:has(i) {
-  background: none;
-}
-[data-slot="sphere-hairline"] i {
-  min-width: var(--sph-hairline-h);
-  border-radius: inherit;
-}
-:root:not([data-skin="atlas"]) [data-slot="sphere-hairline"] {
-  filter: drop-shadow(0 0 var(--sp-2) var(--star-halo));
-}
-:root:not([data-skin="atlas"]) [data-slot="sphere-hairline"] i {
-  opacity: 0.78;
-}
-
-/* ── Handle: the caption names what the pull opens, in the words of the theme ── */
-[data-slot="summary-grip-label"] em {
-  font-style: normal;
-}
+/* Words and layers that belong to one theme */
 [data-skin="atlas"] [data-theme-name="frosted"],
 :root:not([data-skin="atlas"]) [data-theme-name="atlas"] {
   display: none;
 }
 
-/* ── Stars summary: fills the screen from the header to the handle ── */
-[data-slot="sphere-dash"] {
+/* ── Header ─────────────────────────────────────────────────────────────── */
+[data-slot="sphere-period"] {
+  position: absolute;
+  top: var(--sph-period-y);
+  right: var(--sph-pad);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--sph-period-h);
+  padding: 0 var(--sph-period-pad);
+  border-radius: var(--sph-period-r);
+  background: var(--sph-period-bg);
+  box-shadow: inset 0 0 0 1px var(--sph-period-line);
+  font-size: var(--fs-sph-period);
+  line-height: 1.35;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  text-shadow: var(--sph-text-sh);
+}
+[data-slot="sphere-period"] button {
+  position: relative;
+  padding: 0;
+  white-space: nowrap;
+}
+/* The line is low: the touch areas reach past it */
+[data-slot="sphere-period"] button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-1));
+}
+[data-slot="sphere-period"] button:not([data-slot="sphere-range"]) {
+  display: grid;
+  place-items: center;
+  width: var(--sph-arrow);
+  height: var(--sph-arrow);
+  font-size: var(--fs-sph-arrow);
+  line-height: 1;
+  color: var(--ink2);
+}
+[data-slot="sphere-period"] button:first-child::after {
+  left: calc(-1 * var(--sp-6));
+}
+[data-slot="sphere-period"] button:last-child::after {
+  right: calc(-1 * var(--sp-6));
+}
+[data-slot="sphere-period"] button:disabled {
+  opacity: 0.34;
+}
+[data-slot="sphere-hairline"] {
+  position: absolute;
+  right: var(--sph-pad);
+  bottom: var(--sp-4);
+  left: var(--sph-pad);
+  display: flex;
+  gap: var(--sph-hairline-gap);
+  height: var(--sph-hairline-h);
+  padding: var(--sph-hairline-pad);
+  border-radius: var(--sph-hairline-h);
+  background: var(--sph-hairline-bg);
+  box-shadow: var(--sph-hairline-sh);
+  overflow: hidden;
+}
+[data-slot="sphere-hairline"]:empty::before {
+  content: "";
+  flex: 1;
+  background: var(--sph-hairline-none);
+}
+[data-slot="sphere-hairline"] i {
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: var(--sph-hairline-glow);
+  transition: flex-grow 0.26s ease;
+}
+
+/* ── List ───────────────────────────────────────────────────────────────── */
+[data-slot="slist"] {
+  padding-top: var(--sp-4);
+}
+[data-slot="slist-meta"] {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-5);
+  font-size: var(--fs-small);
+  line-height: var(--sp-7);
+  color: var(--ink3);
+}
+[data-sphere-card],
+[data-slot="sphere-new"] {
+  position: relative;
+  border-top: 1px solid transparent;
+}
+[data-sphere-card] {
+  display: flex;
+  align-items: center;
+  gap: var(--sph-row-gap);
+}
+[data-sphere-card]::before,
+[data-slot="sphere-new"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto var(--sph-rule-x);
+  height: 1px;
+  margin-top: -1px;
+  background: var(--sph-rule);
+  pointer-events: none;
+}
+[data-slot="sphere-open"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sph-row-gap);
+  min-width: 0;
+  padding: var(--sph-row-pad) 0;
+  text-align: left;
+  color: var(--ink);
+}
+[data-slot="sphere-icon"] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sph-icon);
+  height: var(--sph-icon);
+  border: var(--sph-icon-w) solid var(--sph-icon-line);
+  border-radius: var(--sph-icon-r);
+  background: var(--sph-icon-bg);
+  box-shadow: var(--sph-icon-sh);
+  /* Colors of spheres are deep; on the glass and on the seal the glyph takes a lighter tint */
+  color: color-mix(in srgb, var(--c) 55%, var(--ink));
+}
+[data-slot="sphere-icon"] svg {
+  filter: var(--sph-icon-glow);
+}
+[data-slot="sphere-mid"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+[data-slot="sphere-mid"] > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="sphere-mid"] b {
+  font-family: var(--font-display);
+  font-size: var(--fs-sph-name);
+  font-weight: 400;
+  letter-spacing: var(--sph-name-ls);
+  line-height: 1.22;
+}
+[data-slot="sphere-context"] {
+  margin-top: var(--sph-name-gap);
+  font-size: var(--fs-ui);
+  line-height: 1.35;
+  color: var(--ink2);
+}
+[data-slot="sphere-more"] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sph-more-w);
+  height: var(--sph-more-h);
+  color: var(--ink3);
+}
+[data-slot="sphere-more"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--sp-6));
+  bottom: 0;
+  width: calc(var(--sph-more-w) + var(--sp-8));
+}
+[data-slot="sphere-new"] {
+  display: block;
+  width: 100%;
+  height: var(--btn-l);
+  font-size: var(--fs-body);
+  text-align: left;
+  color: var(--accent);
+}
+
+/* ── Stars summary ──────────────────────────────────────────────────────── */
+[data-main="spheres"] > [data-slot="summary-box"] {
+  top: calc(var(--main-top) - var(--sph-over));
+  bottom: calc(var(--bar) + var(--grip-box));
+  padding-top: var(--sph-over);
+}
+[data-main="spheres"] [data-slot="summary-inner"] {
   position: relative;
   display: flex;
-  flex-direction: column;
-  min-height: calc(
-    100dvh - env(safe-area-inset-top) - var(--sph-head) - var(--sp-6) - var(--sph-lip) -
-      var(--dock-h) - env(safe-area-inset-bottom)
-  );
-  color: var(--frost-on-sky-ink);
-  text-shadow: var(--art-text-sh);
+  min-height: 100%;
 }
-[data-slot="sphere-dash"]::before {
+[data-main="spheres"] [data-slot="summary-inner"]::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 calc(-1 * var(--sp-8)) calc(-1 * var(--sp-6));
+  inset: calc(-1 * var(--sph-over)) 0 0;
   background: var(--sph-veil);
-  /* Dissolves at both ends: no seam under the header or beside the rounded corners of the handle */
-  --veil-mask: linear-gradient(
-    transparent,
-    black var(--sp-10) calc(100% - var(--sp-10)),
-    transparent
-  );
-  -webkit-mask-image: var(--veil-mask);
-  mask-image: var(--veil-mask);
+  -webkit-mask-image: var(--sph-veil-mask);
+  mask-image: var(--sph-veil-mask);
   pointer-events: none;
 }
-/* Fully open: the list keeps only its handle above the bottom bar, the page does not scroll */
-[data-slot="dash-box"][data-full]:has([data-slot="sphere-dash"]) + [data-slot="panel"] {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: clip;
-}
-/* Nothing dissolves into the bottom bar then: its fade would dim the handle caption */
-:root:has([data-slot="dash-box"][data-full] [data-slot="sphere-dash"])
-  [data-slot="navdock"]::before {
-  opacity: 0;
+[data-slot="sphere-dash"] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--sph-dash-pad);
+  color: var(--ink);
+  text-shadow: var(--sph-dash-sh);
 }
 [data-slot="stars"] {
-  flex: 1;
-  display: grid;
-  align-items: center;
+  flex: 1 0 var(--stars-min);
+  min-height: 0;
+  max-height: var(--stars-max);
 }
 [data-slot="stars"] svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
 [data-slot="star-legend"] {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--sp-2) var(--sp-6);
-  margin: 0 0 var(--sp-5);
-  font-size: var(--fs-small);
-  text-align: center;
-  color: var(--frost-on-sky-ink2);
+  gap: 0 var(--sph-row-gap);
+  margin: var(--legend-m);
+  font-size: var(--fs-legend);
+  line-height: 1.35;
+  color: var(--ink3);
 }
-[data-slot="star-legend-warm"] {
-  color: var(--warn);
+[data-slot="star-legend"] em {
+  font-style: normal;
+  color: var(--feel);
 }
 [data-slot="star-detail"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--sp-5);
-  padding: var(--sp-7) var(--sp-1) var(--sp-6);
+  position: relative;
+  padding: var(--star-box-pad);
+  border: var(--star-box-w) solid var(--star-box-line);
+  border-radius: var(--star-box-r);
+  background: var(--star-box-bg);
+  box-shadow: var(--star-box-sh);
 }
-[data-slot="star-detail"] h2 {
+[data-slot="star-detail"]::before,
+[data-slot="star-feel"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--star-box-rule);
+  pointer-events: none;
+}
+[data-slot="star-head"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  margin-bottom: var(--star-head-gap);
+}
+[data-slot="star-head"] h2 {
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-display);
-  font-size: var(--fs-title);
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: var(--fs-star-title);
+  font-weight: var(--star-title-w);
+  line-height: 1.15;
+  color: var(--star-title);
 }
 [data-slot="star-days"] {
-  font-size: var(--fs-ui);
-  color: var(--frost-on-sky-ink2);
+  flex: none;
+  font-size: var(--fs-star-days);
+  line-height: 1.35;
+  color: var(--ink2);
 }
 [data-slot="star-marks"] {
-  grid-column: 1 / -1;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--sp-3);
-}
-[data-slot="star-marks"][data-kind="month"] {
-  gap: var(--sp-1);
+  margin-bottom: var(--star-marks-gap);
 }
 [data-slot="star-marks"] > span {
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--star-mark-gap);
   font-size: var(--fs-tiny);
-  line-height: 1.3;
-  color: var(--frost-on-sky-ink2);
+  line-height: 1.35;
+  font-variant-numeric: lining-nums;
+  color: var(--ink3);
 }
 [data-slot="star-marks"] > span[data-on] {
-  color: var(--frost-on-sky-ink);
+  color: var(--ink);
 }
 [data-slot="star-marks"] em {
-  height: 1lh;
   font-style: normal;
 }
 [data-slot="star-marks"] i {
-  width: var(--star-mark);
-  height: var(--star-mark);
-  border-radius: var(--r-pill);
+  width: var(--star-mark-w);
+  height: var(--star-mark-h);
+  border-radius: var(--star-mark-r);
   background: var(--star-mark-off);
 }
 [data-slot="star-marks"] [data-on] i {
   background: var(--c);
+  box-shadow: var(--star-mark-sh);
 }
 [data-slot="star-note"] {
-  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  margin-bottom: var(--sp-6);
   padding: 0;
+  font: var(--star-note);
   text-align: left;
-  font-size: var(--fs-small);
-  line-height: 1.4;
-  color: var(--frost-on-sky-ink);
+  color: var(--star-note-ink);
 }
 [data-slot="star-note"][data-empty] {
-  color: var(--frost-on-sky-ink2);
-  opacity: 0.72;
-}
-[data-skin="atlas"] [data-slot="star-note"]:not([data-empty]) {
-  font-family: var(--font-display);
-  font-style: italic;
-}
-[data-slot="star-note-edit"] {
-  grid-column: 1 / -1;
+  color: var(--ink3);
 }
 [data-slot="star-note-input"] {
+  display: block;
   width: 100%;
-  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-6);
+  padding: var(--sp-3) var(--sp-5);
   border: 1px solid var(--field-edge);
   border-radius: var(--r-xs);
   background: var(--field-focus);
-  font-size: var(--fs-body);
+  font-size: var(--fs-input);
   line-height: 1.35;
   color: var(--ink);
   resize: none;
 }
+
+/* ── Feeling ────────────────────────────────────────────────────────────── */
 [data-slot="star-feel"] {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding-top: var(--sp-3);
-  border-top: 1px solid transparent;
-  border-image: var(--modes-hairline) 1;
+  position: relative;
+  padding-top: var(--sp-5);
+}
+[data-slot="star-feel"]::before {
+  background: var(--feel-rule);
 }
 [data-slot="star-feel-head"] {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  font-size: var(--fs-small);
-  color: var(--warn);
+}
+[data-slot="star-feel-head"] button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--feel);
+}
+[data-slot="star-feel-head"] button:disabled {
+  opacity: 1;
+}
+[data-slot="star-feel-head"] button:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-10)) calc(-1 * var(--sp-6))
+    calc(-1 * var(--sp-6));
 }
 [data-slot="star-feel-head"] small {
-  font-size: var(--fs-tiny);
-  color: var(--frost-on-sky-ink2);
+  font-size: var(--fs-legend);
+  line-height: 1.35;
+  color: var(--ink3);
 }
 [data-slot="star-feel-row"] {
-  display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  margin-top: var(--feel-gap);
+  padding: var(--sp-1) 0;
 }
 [data-slot="star-feel-row"] button {
+  position: relative;
   display: grid;
   place-items: center;
-  height: var(--sp-9);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-small);
-  font-variant-numeric: tabular-nums;
-  color: var(--frost-on-sky-ink2);
+  width: var(--feel-stop);
+  height: var(--feel-stop);
+  padding: 0;
+  border-radius: 50%;
+  font-size: var(--fs-feel-stop);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--ink2);
+  transition:
+    background 0.14s,
+    color 0.14s,
+    box-shadow 0.14s;
+}
+[data-slot="star-feel-row"] button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-1));
 }
 [data-slot="star-feel-row"] button[aria-pressed="true"] {
-  background: var(--warn);
-  color: var(--sel-ink);
-  font-weight: 700;
+  background: var(--feel);
+  box-shadow: 0 0 var(--sph-over) var(--feel-halo);
+  font-weight: 600;
+  color: var(--feel-ink);
+  text-shadow: none;
+}
+[data-slot="star-feel-row"] button[data-zero][aria-pressed="true"] {
+  background: none;
+  box-shadow:
+    inset 0 0 0 var(--feel-zero-w) var(--feel),
+    0 0 var(--sp-4) var(--feel-halo);
+  color: var(--feel);
 }
 [data-slot="star-feel-ends"] {
   display: flex;
   justify-content: space-between;
-  font-size: var(--fs-tiny);
-  color: var(--frost-on-sky-ink2);
-}
-:root:not([data-skin="atlas"]) [data-slot="star-marks"] [data-on] i {
-  box-shadow: 0 0 var(--sp-4) var(--c);
-}
-:root:not([data-skin="atlas"]) [data-slot="star-detail"] {
-  border-top: 1px solid transparent;
-  border-image: var(--modes-hairline) 1;
-}
-:root:not([data-skin="atlas"]) [data-slot="star-detail"] h2 {
-  font-size: var(--fs-h2);
-  font-weight: 400;
-}
-[data-skin="atlas"] [data-slot="star-detail"] {
-  padding: var(--sp-6) var(--sp-7) var(--sp-7);
-  border: 1px solid var(--quiet-line);
-  border-radius: var(--r-xs);
-  background: var(--quiet-bg);
-}
-[data-skin="atlas"] [data-slot="star-detail"] h2 {
-  font-weight: 400;
-}
-[data-skin="atlas"] [data-slot="star-marks"] i {
-  width: 100%;
-  height: var(--star-rule);
+  margin-top: var(--feel-ends-gap);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-feel-ends);
+  line-height: 1.35;
+  color: var(--ink3);
 }
 
-/* ── Constellation: shared ── */
+/* ── Map: shared ────────────────────────────────────────────────────────── */
 [data-slot="star"] {
   cursor: pointer;
   outline: none;
-  opacity: var(--reveal, 1);
 }
 [data-slot="star-hit"] {
   fill: transparent;
 }
+[data-slot="star-pole"] {
+  fill: var(--star-pole);
+}
 [data-slot="star-sel"] {
   fill: none;
   stroke: var(--star-sel-ring);
-  stroke-width: 1px;
+}
+[data-slot="star-zero"] {
+  fill: var(--star-zero-bg);
+  stroke: var(--feel);
 }
 [data-slot="star"]:focus-visible [data-slot="star-core"] {
   stroke: var(--accent);
   stroke-width: 2px;
 }
-[data-slot="star-pole"] {
-  fill: var(--star-pole);
-}
 [data-slot="star-lb"] {
   font-family: var(--font-display);
-  font-size: var(--fs-small);
-  fill: var(--frost-on-sky-ink2);
+  font-size: var(--fs-star);
+  fill: var(--ink2);
+  transition: fill 0.14s;
 }
 [data-slot="star"][data-on] [data-slot="star-lb"] {
-  fill: var(--frost-on-sky-ink);
-  font-weight: 600;
+  font-weight: var(--star-lb-w);
+  fill: var(--star-lb-on);
+}
+[data-slot="warm-stop"] {
+  stop-color: var(--star-warm-1);
+}
+[data-slot="warm-stop"][data-n="2"] {
+  stop-color: var(--star-warm-2);
+}
+[data-slot="warm-stop"][data-n="3"] {
+  stop-color: var(--star-warm-3);
 }
 
-/* ── Celestial Atlas: engraved chart ── */
-[data-skin="atlas"]
-  :is(
-    [data-slot="star-disc"],
-    [data-slot="star-halo"],
-    [data-slot="star-veil"],
-    [data-slot="star-curve"]
-  ) {
-  display: none;
-}
-[data-skin="atlas"] :is([data-slot="star-sel"], [data-slot="star-spark"]) {
-  filter: none;
-}
-[data-slot="star-ring"] {
-  fill: none;
-  stroke: var(--chart-ring-faint);
-  stroke-width: 1px;
-}
-[data-slot="star-ring"][data-mid] {
-  stroke-dasharray: var(--sp-1) var(--sp-2);
-}
-[data-slot="star-ring"][data-outer] {
-  stroke: var(--chart-ring);
-}
-[data-slot="star-ticks"] {
-  fill: none;
-  stroke: var(--chart-tick-faint);
-  stroke-width: 1px;
-}
-[data-slot="star-ticks"][data-major] {
-  stroke: var(--chart-tick);
-}
-[data-slot="star-guide"] {
-  stroke: var(--chart-guide);
-  stroke-width: 1px;
-}
-[data-slot="star-outline"] {
-  fill: var(--chart-fill);
-  stroke: var(--chart-line);
-  stroke-width: 1px;
-  stroke-linejoin: round;
-}
-[data-skin="atlas"] [data-slot="star-spark"] {
-  fill: var(--chart-star);
-}
-[data-skin="atlas"] [data-slot="star-core"] {
-  fill: var(--white);
-}
-[data-skin="atlas"] [data-slot="star"][data-on] [data-slot="star-lb"] {
-  fill: var(--accent);
-  font-weight: 400;
-}
-
-/* ── Frosted Light: light veil ── */
-:root:not([data-skin="atlas"])
-  :is(
-    [data-slot="star-ring"],
-    [data-slot="star-ticks"],
-    [data-slot="star-guide"],
-    [data-slot="star-outline"]
-  ) {
-  display: none;
-}
-[data-slot="disc-stop"] {
-  stop-color: var(--veil-disc);
+/* ── Map: light veil of Frosted Light ───────────────────────────────────── */
+[data-slot="star-disc"] {
+  fill: var(--veil-disc);
 }
 [data-slot="veil-stop"] {
   stop-color: var(--veil-fill-1);
@@ -410,128 +496,63 @@
 }
 [data-slot="star-veil"] {
   fill: var(--veil-outer);
-  stroke: none;
 }
 [data-slot="star-curve"] {
   stroke: var(--veil-line);
-  stroke-width: var(--veil-stroke);
-  stroke-linejoin: round;
 }
-[data-slot="halo-stop"] {
-  stop-color: var(--star-halo);
+[data-slot="cool-stop"] {
+  stop-color: var(--star-cool-1);
 }
-[data-slot="halo-stop"][data-n="2"] {
-  stop-color: var(--star-halo-mid);
-}
-[data-slot="warm-stop"] {
-  stop-color: var(--star-warm);
-}
-[data-slot="warm-stop"][data-n="2"] {
-  stop-color: var(--star-warm-mid);
-}
-[data-slot="star-warm"] {
-  pointer-events: none;
-}
-[data-slot="star-warm"][data-zero] {
-  fill: none;
-  stroke: var(--star-warm);
-  stroke-width: 1px;
-  opacity: 0.72;
-}
-[data-slot="star-halo"] {
-  animation: star-breathe 9s ease-in-out infinite;
+[data-slot="cool-stop"]:last-child {
+  stop-color: var(--star-cool-2);
 }
 [data-slot="star-spark"] {
-  fill: var(--white);
+  fill: var(--star-spark);
 }
 [data-slot="star-core"] {
-  fill: color-mix(in srgb, var(--c) 72%, white);
+  fill: color-mix(in srgb, var(--c) 55%, var(--ink));
 }
 [data-slot="star"][data-rated] [data-slot="star-core"] {
-  fill: var(--star-warm);
-}
-@keyframes star-breathe {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 1;
-  }
+  fill: var(--star-core-warm);
 }
 
-/* ── Sphere list ── */
-[data-slot="slist-meta"] {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding: 0 var(--sp-6);
-  font-size: var(--fs-small);
-  color: var(--ink3);
+/* ── Map: star chart of Celestial Atlas ─────────────────────────────────── */
+[data-slot="star-ring"] {
+  fill: none;
+  stroke: var(--chart-ring-faint);
 }
-[data-slot="sphere-more"] {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--btn-m);
-  height: var(--btn-m);
-  margin-right: calc(-1 * var(--sp-3));
-  border-radius: var(--r-pill);
-  color: var(--ink3);
+[data-slot="star-ring"][data-outer] {
+  stroke: var(--chart-ring);
 }
-[data-slot="sphere-more"]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+[data-slot="star-ticks"] {
+  fill: none;
+  stroke: var(--chart-tick-faint);
 }
-
-/* Atlas: engraved relief seals, serif names, full hairline dividers */
-[data-skin="atlas"] [data-sphere-card] [data-slot="glow"] {
-  border-radius: var(--seal-r);
-  background: color-mix(in srgb, var(--glow-c) 18%, var(--seal-paper));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--glow-c) 62%, transparent),
-    var(--seal-relief);
-  color: color-mix(in srgb, var(--glow-c) 55%, var(--ink));
+[data-slot="star-ticks"][data-major] {
+  stroke: var(--chart-tick);
 }
-[data-skin="atlas"] [data-sphere-card] [data-slot="glow"] > * {
-  filter: none;
+[data-slot="star-guide"] {
+  stroke: var(--chart-guide);
 }
-[data-skin="atlas"] [data-sphere-card] b {
-  font-family: var(--font-display);
-  font-weight: var(--title-weight);
+[data-slot="star-outline"] {
+  fill: var(--chart-fill);
+  stroke: var(--chart-line);
 }
-[data-skin="atlas"]
-  :is([data-slot="panel"], [data-panel])
-  [data-sphere-card]:not(:last-child)::after {
-  left: var(--sp-6);
-  background: var(--line);
+[data-skin="atlas"] [data-slot="star-spark"] {
+  fill: var(--chart-star);
+  stroke: var(--chart-star-edge);
 }
-/* Frosted: bare glowing icons in a soft mist halo, no box */
-:root:not([data-skin="atlas"]) [data-sphere-card] [data-slot="glow"] {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--glow-c) 38%, transparent) 0%,
-    color-mix(in srgb, var(--glow-c) 14%, transparent) 46%,
-    transparent 72%
-  );
-  box-shadow: none;
-  color: color-mix(in srgb, var(--glow-c) 35%, white);
+[data-skin="atlas"] [data-slot="star"][data-rated] [data-slot="star-spark"] {
+  fill: var(--chart-star-warm);
 }
-:root:not([data-skin="atlas"]) [data-sphere-card] b {
-  font-weight: 500;
-}
-:root:not([data-skin="atlas"]) [data-sphere-card] [data-slot="glow"] > * {
-  filter: drop-shadow(0 0 var(--sp-2) var(--glow-c));
+[data-skin="atlas"] [data-slot="star"] [data-slot="star-core"] {
+  fill: var(--chart-star-core);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="star-halo"] {
-    animation: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  [data-slot="star-veil"] {
-    display: none;
+  [data-slot="sphere-hairline"] i,
+  [data-slot="star-feel-row"] button,
+  [data-slot="star-lb"] {
+    transition: none;
   }
 }

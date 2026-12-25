@@ -88,6 +88,8 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A failed save keeps the sheet open with its text; without a connection records can be read and not changed; no error codes on the screen |
 | 24 Dec | The small values that the mockups do not show are accepted as written in this document |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
+| 24 Dec | Stars: a period without a note offers `+ Add a note`, and without active days says that there are no records yet; a month of another year is written with its year |
+| 24 Dec | `N active days` on a focus card counts the last 7 days |
 
 ## How to read the tables
 
@@ -245,7 +247,7 @@ A still texture of equal numbers of black and white specks. It never moves with 
 | 7 | Pearl edge, Today and secondary screens | ring 1.25 px, brightness runs around the panel from 44.9°: warm `rgba(255,250,240,.92)` facing the light, `rgba(244,250,255,.54)` 36° further, `rgba(220,240,255,.06)` at 84°, cool reflection `rgba(182,222,252,.22)` at 178°, `.04` at 232°, `rgba(244,250,255,.46)` at 322°. On secondary screens .50 and .44 instead of .54 and .46 |
 | 7 | Edge, Projects and Spheres | even top line 1 px `rgba(246,252,255,.46)`, no ring |
 | 8 | Panel shadow | Today `−3.3 −3 16 rgba(12,26,48,.22)` and `−7.1 −8 13.8 rgba(10,22,42,.20)`; secondary screens .20 and .18; Projects and Spheres even, `0 −4 18 rgba(18,32,54,.16)` |
-| 9 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar (76 while the panel is moved) |
+| 9 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar; on `Timeline` it is 76 tall while the pill `↓ Now` stands on it |
 | 10 | Bottom bar | opaque, top line `rgba(255,255,255,.15)`, Today `.16` |
 
 ### Celestial Atlas: engraved chart paper
@@ -354,7 +356,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Thread | 1 px, centred at x 34.5; `rgba(232,246,255,.32)` | `#a9c2cf66` |
 | Node, small node | 7 × 7 `#eef6fc`, 4 × 4 `#95afc4` | `#e5e8e7`, `#96aebb` |
 | `Now` | star 19 `#fff5e4`; text 15/20 w500 `#ffebd2`; line `rgba(255,232,202,.52)`, fades to the right | star 18 `#ffe9b5`; `#ffe4ac`; line `#ffdfa987` |
-| Time | 13/20 at x 55, `#dbe8f5` | same, secondary text |
+| Time | 13/20 at x 55, `#dbe8f5` | same, `#dbe3e9` |
 | Note | 18.5/25 w400 ls −0.15, `#ffffff` | Georgia 19/25.5, `#f7f0e5` |
 | Task | 40 tall; checkbox 19 at x 55, text 16/21 at x 84 | same |
 | Completed line | 34 tall, 15/20, `#cde0f0`; time `#cfe0ef`; `✓` 13 `#bdd4e8` | `#b0bec9`, `#b8c5cf`, `#a6bbc9` |
@@ -540,7 +542,7 @@ All projects of a year: the ones in focus as large covers, the active ones as ca
 | Handle | `Projects summary`, open: `Back to projects` |
 | Headings | `In focus`, `In progress · 2026`, `Awaiting attention`, `Planned for 2027` |
 | Shelves | `Frozen`, `Completed`, `Archive` |
-| Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days` |
+| Caption of a card | stages, then one signal: `2 of 4 · Due 31 Dec`, `1 of 3 · No next step`, `1 of 3 · Quiet 16 d`, `2 of 4 · 2 d ago`; `No stages yet`; a focus card without stages `Health · 4 active days`, counted over the last 7 days (owner, 24 Dec) |
 | Order of signals | deadline, no next step, quiet for more than 14 days, last activity; one only (owner, 24 Dec) |
 | Caption of a row | `Family · 1 of 3 stages`; note `No next step`, `Quiet 16 d` |
 | Filter | notice `Showing 2 awaiting attention`, button `Show all` |
@@ -677,7 +679,8 @@ The list of life spheres with a full-screen summary behind it, Stars: how many a
 | Context of a row | the words of the owner; without them up to two active projects; with neither the line is absent and the name stands in the middle |
 | Legend | `Distance · active days`, `Warm glow · your feeling` |
 | Active days | `5 active days`, `1 active day`, `No days logged` |
-| Quiet week without a note | `No records yet this week.` |
+| Period without a note | `+ Add a note`; without active days `No records yet this week.`, `No records yet this month.` (owner, 24 Dec) |
+| Month of another year | with its year: `December 2025` (owner, 24 Dec) |
 | Feeling, not rated | `How did it feel? ⌄` and `Optional · never carried forward`; unfolded `Optional · this week only` |
 | Feeling, rated | `Felt 9/10 ⌃` and `Tap 9 again to clear` |
 | Ends of the scale | `Rough`, `Great` |
@@ -781,7 +784,7 @@ One sphere: what belongs to it, how it should feel, its projects, habits and act
 | --- | --- |
 | Header | as on the [project screen](#project-screen): 62 tall, `‹ Spheres` 14 at x 14, `···` in a 44 × 44 area at x 332; no star |
 | Panel padding | 18 / 20 / 40 |
-| Icon | 46 × 46, glyph 24; F the circle with a halo, A the seal of the list with r 11.5 and 3 at the lower right corner |
+| Icon | 46 × 46, glyph 24; F the circle with a halo, A the seal of the list with r 11.5 and 3 at the lower left corner |
 | Name | x 80, y 80; 27/30, F Manrope w300 ls −0.4 · A Georgia w400; two lines, then an ellipsis (owner, 24 Dec) |
 | Context | 13/17.5, 4 below the name, secondary text; the same words as in the list. Without it the name stands in the middle of the icon |
 | Vision | 14 below; F Manrope 16/23, A Georgia italic 17/23; main text, two lines, then an ellipsis |
@@ -1246,7 +1249,7 @@ A sheet opened by `···` → `Project settings`: the same fields for an existi
 | `Spheres` | as in a new project |
 | `Year`, `Status` | two fields 170 × 44 with an arrow, gap 10; each opens its list in place (owner, 24 Dec) |
 | `Also in 2025` | 12/16, caption color, under the year; only for a project of several years |
-| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec) |
+| `Deadline` | row 55 tall under a rule, 16; value 14 and a chevron; without a date `None` (owner, 24 Dec); opens the calendar in place, with `Remove deadline` 14 in secondary text under it while there is a date (owner, 25 Dec) |
 | `Delete project` | 14, attention color, row 44 tall under a rule |
 
 - Title `Project`; `Cancel` and `Save` as in every form. `Save` cannot be used while the name is empty.
@@ -1271,7 +1274,7 @@ How the list of [Projects](#projects) changes from year to year. A new year star
 | Toasts | `Added 2 projects to 2027`; `Removed from 2027 (2026 untouched)`; both with `Undo` |
 
 - The star puts a project in focus of that year; continuing never does it. A project in focus is a card in `In focus`, as this year.
-- `×` takes the project off this year only and stands on boards ahead. On the board of this year the same action is in `···` of the project (owner, 24 Dec).
+- `×` takes the project off this year only and stands on boards ahead. Only a continued project has it: one that is new for that year has no other year to stay in and is removed with `Delete project` in its settings (owner, 25 Dec). On the board of this year the same action is in `···` of the project (owner, 24 Dec).
 - `+ New project` stands under the active projects of this year and of the years ahead; `+ Continue from earlier years` beside it while there is a project to continue (for this year: owner, 24 Dec). A past year has neither.
 
 **Sheet `Continue into 2027`**

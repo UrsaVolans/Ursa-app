@@ -1,18 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CloudNotice } from "~/components/cloud-notice";
-import { Icon } from "~/components/icons/icon";
+import { ListGate } from "~/components/cloud-notice";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectList } from "~/components/projects/project-list";
 import { ProjectRolloverSheet } from "~/components/projects/project-rollover-sheet";
 import { ProjectYears } from "~/components/projects/project-years";
 import { ProjectsDash } from "~/components/projects/projects-dash";
-import { ProjectsPulldown } from "~/components/projects/projects-pulldown";
+import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
-import { AddButton } from "~/components/ui/add-button";
-import { Button } from "~/components/ui/button";
-import { collectionQuery, useCollection } from "~/data/use-data";
+import { collectionQuery, useCollection, waitOnServer } from "~/data/use-data";
 import {
+  canContinue,
   currentYear,
   liveProjects,
   projectAssignedYears,
@@ -20,17 +18,19 @@ import {
   rolloverCandidates,
 } from "~/lib/projects";
 
-// Projects: years, summary, quiet Wave 1 list, settings sheet (#565, #567).
+// Projects: years, the summary behind the panel, the list of a year, settings and year sheets.
 export const Route = createFileRoute("/_app/projects/")({
   staticData: { view: "projects" },
   loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.prefetchQuery(collectionQuery("projects")),
-      context.queryClient.prefetchQuery(collectionQuery("spheres")),
-      context.queryClient.prefetchQuery(collectionQuery("tasks")),
-      context.queryClient.prefetchQuery(collectionQuery("milestones")),
-      context.queryClient.prefetchQuery(collectionQuery("projectNotes")),
-    ]),
+    waitOnServer(
+      Promise.all([
+        context.queryClient.prefetchQuery(collectionQuery("projects")),
+        context.queryClient.prefetchQuery(collectionQuery("spheres")),
+        context.queryClient.prefetchQuery(collectionQuery("tasks")),
+        context.queryClient.prefetchQuery(collectionQuery("milestones")),
+        context.queryClient.prefetchQuery(collectionQuery("projectNotes")),
+      ]),
+    ),
   component: Projects,
 });
 
@@ -51,9 +51,7 @@ function Projects() {
     year,
     cy,
   );
-  const rollover = rolloverCandidates(projects, year, cy);
-  const hasRollover =
-    rollover.prevFocus.length + rollover.prevOther.length + rollover.earlier.length > 0;
+  const hasRollover = canContinue(rolloverCandidates(projects, year, cy), year, cy);
 
   const selectYear = (y: number) => {
     setYear(y);
@@ -61,19 +59,22 @@ function Projects() {
   };
 
   return (
-    <section aria-label="Projects">
-      <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
+    <section aria-label="Projects" data-main="projects">
       <SkyArt screen="projects" />
       <div data-slot="sky">
-        <div data-slot="top" data-hero="">
-          <h1>Projects</h1>
-        </div>
-
+        <h1>Projects</h1>
         <ProjectYears years={years} selected={year} onSelect={selectYear} />
       </div>
 
-      <ProjectsPulldown
-        dash={
+      <Pulldown
+        screen="projects"
+        names={{
+          closed: "Projects summary",
+          open: "Back to projects",
+          show: "Show projects summary",
+          hide: "Hide projects summary",
+        }}
+        summary={
           <ProjectsDash
             year={year}
             projects={projects}
@@ -82,37 +83,21 @@ function Projects() {
           />
         }
       >
-        {focusIds ? (
-          <button type="button" data-slot="pd-focus" onClick={() => setFocusIds(null)}>
-            Awaiting attention · Show all
-          </button>
-        ) : null}
-        <ProjectList
-          projects={projects}
-          spheres={spheres}
-          year={year}
-          onlyIds={focusIds ? new Set(focusIds) : null}
-          afterActive={
-            <div className="mt-sp-4 flex flex-col gap-sp-4">
-              <AddButton
-                icon={<Icon name="plus" size={19} stroke={2.2} />}
-                onClick={() => setEdit("new")}
-              >
-                Add project
-              </AddButton>
-              {hasRollover ? (
-                <Button
-                  variant="ghost"
-                  data-slot="continue-year-btn"
-                  onClick={() => setRolloverOpen(true)}
-                >
-                  Continue into {year}
-                </Button>
-              ) : null}
-            </div>
-          }
-        />
-      </ProjectsPulldown>
+        <ListGate
+          colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]}
+          what="projects"
+        >
+          <ProjectList
+            projects={projects}
+            spheres={spheres}
+            year={year}
+            waiting={focusIds ? new Set(focusIds) : null}
+            onShowAll={() => setFocusIds(null)}
+            onNew={() => setEdit("new")}
+            onContinue={hasRollover && year >= cy ? () => setRolloverOpen(true) : undefined}
+          />
+        </ListGate>
+      </Pulldown>
 
       <ProjectRolloverSheet
         open={rolloverOpen}
@@ -130,7 +115,6 @@ function Projects() {
         projects={projects}
         spheres={spheres}
         defaultYear={year}
-        onSavedYear={(y) => selectYear(y)}
       />
     </section>
   );

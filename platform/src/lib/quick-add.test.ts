@@ -56,7 +56,7 @@ describe("quickTaskDraft", () => {
   });
 });
 
-describe("quickTaskDrafts (study 141)", () => {
+describe("quickTaskDrafts", () => {
   test("counts non-empty lines cleanly", () => {
     expect(quickTaskLines("  Buy milk \n\n Call Mira \n  ")).toEqual(["Buy milk", "Call Mira"]);
   });

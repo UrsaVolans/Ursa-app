@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ENERGY_STOPS, MOOD_WORDS, formatEnergy, isMoodWord, normalizeEnergy } from "./day-state";
+import { ENERGY_STOPS, MOOD_WORDS, isMoodWord, normalizeEnergy } from "./day-state";
 
 describe("day state (#537)", () => {
   test("validates calm mood words", () => {
@@ -17,10 +17,5 @@ describe("day state (#537)", () => {
     expect(normalizeEnergy(11)).toBeNull();
     expect(normalizeEnergy(5.5)).toBeNull();
     expect(normalizeEnergy("7")).toBeNull();
-  });
-
-  test("formats energy caption", () => {
-    expect(formatEnergy(7)).toBe("Energy  7 / 10");
-    expect(formatEnergy(null)).toBe("");
   });
 });

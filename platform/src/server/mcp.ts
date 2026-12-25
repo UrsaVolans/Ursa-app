@@ -215,7 +215,7 @@ function registerWriteTools(server: McpServer, agent: string) {
       title: "Mark habit",
       description:
         "Mark a habit for a day (no date means today). Habit id comes from get_day. " +
-        "For yes/no habits pass done: true when it succeeded (done or no slip). " +
+        "For yes/no habits pass done. " +
         "For counted habits pass value — the total for that day.",
       inputSchema: z.object({
         habit_id: id,
@@ -305,7 +305,8 @@ function buildServer(agent: string, mode: AccessMode) {
     "get_project",
     {
       title: "One project",
-      description: "Full project: vision, next step, tasks, milestones, and notes.",
+      description:
+        "Full project: vision, next step, tasks, milestones (one may be current), and notes (one may be pinned).",
       inputSchema: z.object({ id: z.string().max(120).describe("id from list_projects") }),
       annotations: READ_ONLY,
     },

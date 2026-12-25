@@ -1,166 +1,183 @@
-/* Timer: idle row trigger, compact active row badge (pause/play icon + elapsed time,
-   tap to pause or resume), and floating pill above the bottom bar (Pause/Resume, Stop & save, Quick-complete). */
+/* Timer: triangle in a row, which turns into a pill with the time that has passed; the floating
+   panel above the bottom bar (Pause, Stop, "done") and the sheet that chooses its timer. */
 @layer components {
   [data-slot="row-timer"] {
+    position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    gap: var(--sp-2);
-    min-width: var(--btn-m);
-    height: var(--btn-m);
-    padding: 0 var(--sp-3);
-    border-radius: var(--r-pill);
-    color: var(--ink3);
-    font-size: var(--fs-small);
-    font-variant-numeric: tabular-nums;
+    width: var(--row-end);
+    height: var(--btn-l);
+    padding: 0;
+    color: var(--ink2);
   }
-  /* Compact active indicator on the task/habit row — no full playback controls */
-  [data-slot="row-timer"]:is([data-state="running"], [data-state="paused"]) {
-    min-width: 0;
-    height: auto;
-    gap: var(--sp-3);
-    padding: var(--sp-2) var(--sp-4);
-    background: var(--frost-ctrl-fill);
-    border: 1px solid var(--frost-divider);
-    color: var(--ink);
-    font-weight: 600;
-    line-height: 1.2;
+  [data-slot="row-timer"]:not([data-state="idle"]) {
+    --c: var(--tc, var(--goal));
+    gap: var(--trow-pad);
+    width: auto;
+    height: var(--btn-s);
+    padding: 0 var(--sp-6);
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--c) 17%, transparent);
+    font-size: var(--fs-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--c);
   }
   [data-slot="row-timer"][data-state="paused"] {
-    color: var(--ink3);
+    color: var(--ink2);
   }
-  /* Pause / play icon in the timer color: tapping the badge pauses or resumes (#521) */
-  [data-slot="row-timer-icon"] {
-    display: grid;
-    flex: none;
-    place-items: center;
-    color: var(--tc, var(--accent));
-    filter: drop-shadow(0 0 var(--glow-s) var(--tc, var(--accent)));
-  }
-  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
-    animation: timer-dot-pulse 2.2s ease-in-out infinite;
-  }
-  [data-slot="row-timer"][data-state="paused"] [data-slot="row-timer-icon"] {
-    filter: none;
+  [data-slot="row-timer"]:not([data-state="idle"])::after {
+    inset: calc(-1 * var(--sp-3)) 0;
   }
 
+  /* ── Floating panel ───────────────────────────────────────────────────── */
   [data-slot="timer-pill"] {
     position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift));
-    width: calc(min(var(--app-width), 100%) - var(--sp-8) * 2);
-    min-height: var(--btn-l);
+    z-index: 6;
+    right: 0;
+    bottom: calc(env(safe-area-inset-bottom) + var(--dock-h) + var(--sp-3));
+    left: 0;
     display: flex;
     align-items: center;
-    gap: var(--sp-3);
-    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
-    border-radius: var(--r-pill);
-    background: var(--card);
-    box-shadow: var(--pop-sh);
-    z-index: 6;
+    width: calc(min(var(--app-width), 100%) - var(--sp-5) * 2);
+    height: var(--tp-h);
+    margin: 0 auto;
+    padding: 0 var(--sp-3) 0 var(--tp-pad);
+    border: 1px solid var(--toast-edge);
+    border-radius: var(--r-tp);
+    background: var(--frost-timer-fill);
+    box-shadow: var(--toast-sh);
+    animation: timer-in 0.26s var(--spring);
+    transition: opacity 0.2s;
+  }
+  [data-slot="timer-pill"][data-leaving] {
+    opacity: 0;
+  }
+  /* The calendar and the opened summary cover the panel; sheets lie above it anyway */
+  body:has([data-main][data-pulled], [data-cal="enter"], [data-cal="open"])
+    [data-slot="timer-pill"] {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+  }
+  @keyframes timer-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--sp-8));
+    }
   }
   [data-slot="timer-go"] {
-    display: flex;
     flex: 1;
     min-width: 0;
-    align-items: center;
-    gap: var(--sp-4);
+    height: 100%;
+    color: var(--ink);
     text-align: left;
   }
-  [data-slot="timer-ring"] {
-    flex: none;
-    width: calc(var(--btn-m) - var(--sp-3));
-    height: calc(var(--btn-m) - var(--sp-3));
-    transform: rotate(-90deg);
-  }
-  [data-slot="timer-ring"] circle {
-    fill: none;
-    stroke-width: 4;
-    stroke: var(--soft);
-  }
-  [data-slot="timer-ring"] circle + circle {
-    stroke: var(--tc);
-    stroke-linecap: round;
-  }
-  [data-slot="timer-text"] {
+  [data-slot="timer-go"] b {
     display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--sp-1);
+    align-items: center;
+    gap: calc(var(--sp-2) + 1px);
+    font-size: var(--fs-act);
+    font-weight: 500;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--goal);
   }
-  [data-slot="timer-text"] b {
+  [data-slot="timer-pill"][data-state="paused"] b {
+    color: var(--ink2);
+  }
+  [data-slot="timer-title"] {
+    display: block;
     overflow: hidden;
+    font-size: var(--fs-body);
+    line-height: 1.36;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--fs-ui);
-    line-height: 1.2;
-    color: var(--ink);
-  }
-  [data-slot="timer-sub"] {
-    display: flex;
-    align-items: baseline;
-    gap: var(--sp-2);
-    font-size: var(--fs-tiny);
-    line-height: 1.2;
-    color: var(--ink3);
-    white-space: nowrap;
-  }
-  [data-slot="timer-clock"] {
-    flex: none;
-    font-size: var(--fs-small);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-  [data-slot="timer-acts"] {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--sp-2);
   }
   [data-slot="timer-btn"] {
     display: grid;
     flex: none;
     place-items: center;
-    width: var(--btn-m);
-    height: var(--btn-m);
-    border-radius: var(--r-pill);
-    background: var(--soft);
+    width: var(--btn-l);
+    height: var(--tp-btn-h);
     color: var(--ink);
+    transition: scale 0.12s var(--press);
   }
-  [data-slot="timer-pill"][data-state="paused"] [data-slot="timer-clock"] {
-    color: var(--ink3);
+  [data-slot="timer-btn"][data-kind="complete"] {
+    color: var(--goal);
+  }
+  [data-slot="timer-btn"]:active {
+    scale: 0.88;
   }
 
-  /* While timer is running — space for the pill at the bottom of the page */
+  /* ── Sheet "Timers" ───────────────────────────────────────────────────── */
+  [data-slot="timers-hint"] {
+    margin: 0 0 var(--sp-6);
+    font-size: var(--fs-body);
+    line-height: 1.36;
+    color: var(--ink2);
+  }
+  [data-slot="timers-row"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: var(--tp-row-h);
+    padding-right: var(--sp-10);
+    font-size: var(--fs-input);
+    line-height: 1.3125;
+    color: var(--ink);
+    text-align: left;
+  }
+  [data-slot="timers-row"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--frost-divider-grad);
+  }
+  [data-slot="timers-row"] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="timers-row"] > small {
+    font-size: var(--fs-ui);
+    line-height: 1.385;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink2);
+  }
+  [data-slot="timers-row"] > svg {
+    position: absolute;
+    right: 0;
+    color: var(--goal);
+  }
+
+  /* The page gets as much more room at its end as the panel takes */
+  html[data-timing] {
+    --timer-room: calc(var(--tp-h) + var(--sp-3));
+  }
   html[data-timing] [data-slot="app"] {
-    padding-bottom: calc(
-      env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
-    );
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--timer-room));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="timer-pill"],
+    [data-slot="timer-pill"][data-leaving] {
+      animation: none;
+      transition: none;
+    }
+    [data-slot="timer-btn"] {
+      transition: none;
+    }
   }
 }
 
-/* Toast above the pill. Outside layer: overrides toast Tailwind utility. */
+/* A toast stands above the panel. Outside the layer: overrides the utility of the toast. */
 html[data-timing] [data-slot="toast"] {
-  bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift) + var(--btn-l) + var(--sp-4));
-}
-
-@keyframes timer-dot-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    transform: scale(0.82);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="row-timer"][data-state="running"] [data-slot="row-timer-icon"] {
-    animation: none;
-  }
+  bottom: calc(env(safe-area-inset-bottom) + var(--toast-lift) + var(--timer-room));
 }

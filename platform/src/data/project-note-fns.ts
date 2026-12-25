@@ -8,6 +8,7 @@ import {
   deleteProjectNote,
   getProjectPhoto,
   listProjectNotes,
+  restoreProjectNote,
   saveProjectNote,
 } from "~/server/project-notes";
 
@@ -80,3 +81,8 @@ export const deleteProjectNoteFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(z.object({ id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
   .handler(({ data }) => deleteProjectNote(data.id, data.knownUpdatedAt));
+
+export const restoreProjectNoteFn = createServerFn({ method: "POST" })
+  .middleware([shortErrors])
+  .validator(z.object({ id: recordId, knownUpdatedAt: z.date().nullable() }).strict())
+  .handler(({ data }) => restoreProjectNote(data.id, data.knownUpdatedAt));

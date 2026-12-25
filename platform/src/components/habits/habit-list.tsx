@@ -1,255 +1,216 @@
-// All habits list (#461, #593, #595): Part of day / Spheres grouping (studies 133, 135 A),
-// habit icons (119, 132), and a collapsible Archive (N) section with Restore.
-import { startTransition, useEffect, useMemo, useState } from "react";
-import { Icon, PickIcon } from "~/components/icons/icon";
-import { Card } from "~/components/ui/card";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
-import { Segmented } from "~/components/ui/segmented";
+// All habits (#657): active habits by part of the day or by sphere, then the archive. In "Part of
+// day" a held row moves (use-habit-drag). HabitRow is also a row of the habits of a sphere.
+// Target: docs/design-reference.md, "All habits". Look: styles/habits.css.
+import { useRef, useState } from "react";
+import { HabitMenu } from "~/components/habits/habit-menu";
+import { HabitTile, habitTint } from "~/components/habits/habit-tile";
+import { useHabitDrag } from "~/components/habits/use-habit-drag";
+import { Icon } from "~/components/icons/icon";
+import { WeekDots } from "~/components/today/week-dots";
+import { Button } from "~/components/ui/button";
+import { Chip } from "~/components/ui/chip";
+import { today } from "~/lib/dates";
 import {
   groupHabitsByPart,
   groupHabitsBySphere,
   habitArchivedText,
+  habitGoalText,
   habitListGroups,
-  habitPlanText,
   type HabitListGroupMode,
   type HabitMarkRecord,
+  type HabitMove,
+  habitMove,
+  habitPlanText,
   type HabitRecord,
   type HabitSphereLite,
 } from "~/lib/habits";
+import { SPHERE_COLORS } from "~/lib/spheres";
 
-type ProjectLite = { id: string; title: string; deletedAt?: Date | string | null };
+type Marks = ReadonlyMap<string, HabitMarkRecord>;
 
-const GROUP_KEY = "ursa.habits-group";
+/** Offered while there are no habits: name, icon and how it is marked. */
+export const HABIT_IDEAS = [
+  { title: "Morning walk", icon: "walk", kind: "yesno", goal: 1, unit: "" },
+  { title: "Water", icon: "droplet", kind: "count", goal: 6, unit: "glasses" },
+  { title: "Read 20 min", icon: "read", kind: "time", goal: 20, unit: "" },
+] as const;
 
-const GROUP_OPTIONS: { value: HabitListGroupMode; label: string }[] = [
-  { value: "part", label: "Part of day" },
-  { value: "spheres", label: "Spheres" },
-];
-
-function readHabitGroup(): HabitListGroupMode {
-  try {
-    return typeof localStorage !== "undefined" && localStorage.getItem(GROUP_KEY) === "spheres"
-      ? "spheres"
-      : "part";
-  } catch {
-    return "part";
-  }
-}
+export type HabitIdea = (typeof HABIT_IDEAS)[number];
 
 export function HabitList({
   habits,
-  projects,
-  spheres = [],
+  marks,
+  spheres,
+  mode,
+  canMove,
   onOpen,
   onEdit,
+  onNew,
+  onMove,
   onRestore,
 }: {
   habits: readonly HabitRecord[];
-  marks?: readonly HabitMarkRecord[];
-  projects: readonly ProjectLite[];
-  spheres?: readonly HabitSphereLite[];
+  marks: Marks;
+  spheres: readonly HabitSphereLite[];
+  mode: HabitListGroupMode;
+  canMove: boolean;
   onOpen: (habit: HabitRecord) => void;
-  onEdit?: (habit: HabitRecord) => void;
+  onEdit: (habit: HabitRecord) => void;
+  onNew: (idea?: HabitIdea) => void;
+  onMove: (moves: HabitMove[]) => void;
   onRestore: (habit: HabitRecord) => void;
 }) {
-  const { active, archived } = useMemo(() => habitListGroups(habits), [habits]);
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const [groupMode, setGroupMode] = useState<HabitListGroupMode>("part");
+  const boxRef = useRef<HTMLDivElement>(null);
+  const { active, archived } = habitListGroups(habits);
+  const byPart = mode === "part";
+  useHabitDrag({
+    boxRef,
+    enabled: canMove && byPart && active.length > 0,
+    onDrop: ({ id, part, index }) => onMove(habitMove(active, id, part, index)),
+  });
 
-  useEffect(() => {
-    startTransition(() => setGroupMode(readHabitGroup()));
-  }, []);
-
-  const changeGroup = (next: HabitListGroupMode) => {
-    setGroupMode(next);
-    try {
-      if (typeof localStorage !== "undefined") localStorage.setItem(GROUP_KEY, next);
-    } catch {
-      // private browsing
-    }
-  };
-
-  const sections = useMemo(
-    () =>
-      groupMode === "spheres" ? groupHabitsBySphere(active, spheres) : groupHabitsByPart(active),
-    [active, spheres, groupMode],
-  );
-
-  const projectTitle = (id: string | null | undefined) => {
-    const p = id ? projects.find((x) => x.id === id && !x.deletedAt) : undefined;
-    return p ? p.title.trim() || "Untitled" : "";
-  };
+  const sections = byPart ? groupHabitsByPart(active) : groupHabitsBySphere(active, spheres);
 
   return (
-    <div data-slot="habit-list">
+    <>
       {active.length ? (
-        <>
-          <div className="mb-sp-6">
-            <Segmented
-              label="Habit grouping"
-              options={GROUP_OPTIONS}
-              value={groupMode}
-              onChange={changeGroup}
-            />
-          </div>
-          <div data-slot="tasks" data-list="active" className="flex flex-col gap-sp-6">
-            {sections.map((sec) => (
-              <div key={sec.key} data-slot="habit-group" data-group={sec.key}>
-                <p
-                  data-slot="habit-group-head"
-                  className="mb-sp-3 flex items-center gap-sp-3 text-tiny font-semibold tracking-[0.08em] uppercase text-ink3"
-                >
-                  {sec.color ? (
-                    <i
-                      className="inline-block size-sp-3 rounded-pill"
-                      style={{ background: sec.color }}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  {sec.title}
-                </p>
-                <div className="flex flex-col">
-                  {sec.items.map(({ habit: h, alsoIn }) => (
-                    <HabitRow
-                      key={`${sec.key}:${h.id}`}
-                      habit={h}
-                      meta={[
-                        habitPlanText(h),
-                        alsoIn.length ? `Also in ${alsoIn.join(", ")}` : "",
-                        projectTitle(h.projectId),
-                      ]}
-                      onOpen={() => onOpen(h)}
-                      onEdit={onEdit ? () => onEdit(h) : undefined}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </>
+        <div ref={boxRef} data-slot="habit-list">
+          <i data-slot="habit-gap" aria-hidden="true" />
+          {sections.map((sec) => (
+            <section
+              key={sec.key}
+              data-slot="part"
+              data-g={sec.key}
+              data-empty={sec.items.length ? undefined : ""}
+              aria-label={sec.title}
+            >
+              <h2 data-slot="part-name">
+                {sec.color ? <i style={{ background: sec.color }} aria-hidden="true" /> : null}
+                {sec.title}
+              </h2>
+              {sec.items.map(({ habit, alsoIn }) => (
+                <HabitRow
+                  key={habit.id}
+                  habit={habit}
+                  plan={
+                    alsoIn.length
+                      ? `${habitPlanText(habit)} · Also in ${alsoIn.join(", ")}`
+                      : habitPlanText(habit)
+                  }
+                  marks={marks}
+                  onOpen={() => onOpen(habit)}
+                  onEdit={() => onEdit(habit)}
+                />
+              ))}
+            </section>
+          ))}
+          <p data-slot="habit-hint">
+            {byPart
+              ? "Order here is the order in Today. Hold a habit to move it."
+              : "Order in Today is set in Part of day."}
+          </p>
+        </div>
       ) : (
-        <p data-slot="nowhint">No active habits</p>
+        <NoHabits onNew={onNew} />
       )}
 
       {archived.length ? (
-        <div data-slot="habit-archive" data-g="archive">
+        <section data-slot="habit-archive" aria-label="Archive">
           <button
             type="button"
-            data-slot="part-toggle"
             aria-expanded={archiveOpen}
             onClick={() => setArchiveOpen((o) => !o)}
           >
-            <Icon name={archiveOpen ? "chevronUp" : "chevronDown"} size={14} stroke={2.2} />
-            <span>
-              Archive (<span data-slot="count">{archived.length}</span>)
-            </span>
+            Archive · {archived.length}
+            <Icon name={archiveOpen ? "chevronUp" : "chevronDown"} size={16} stroke={1.55} />
           </button>
-          {archiveOpen ? (
-            <div data-slot="tasks" data-list="archive">
-              {archived.map((h) => (
+          <div data-slot="habit-ended" data-open={archiveOpen ? "" : undefined}>
+            <div inert={!archiveOpen}>
+              {archived.map((habit) => (
                 <HabitRow
-                  key={h.id}
-                  habit={h}
-                  meta={[habitArchivedText(h), habitPlanText(h)]}
-                  onOpen={() => onOpen(h)}
-                  onRestore={() => onRestore(h)}
+                  key={habit.id}
+                  habit={habit}
+                  plan={[habitArchivedText(habit), habitGoalText(habit)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  onOpen={() => onOpen(habit)}
+                  onRestore={() => onRestore(habit)}
                 />
               ))}
             </div>
-          ) : null}
-        </div>
+          </div>
+        </section>
       ) : null}
-    </div>
+    </>
   );
 }
 
-/** Borderless list row in All habits and Sphere → Habits: colored icon orb, title & plan, chevron, or Restore. */
+/** A habit in a list: icon, name with the plan, the week and "···"; an ended one has "Restore". */
 export function HabitRow({
   habit,
-  meta,
+  plan,
+  marks,
   onOpen,
   onEdit,
   onRestore,
 }: {
   habit: HabitRecord;
-  meta: string[];
+  plan: string;
+  marks?: Marks;
   onOpen: () => void;
   onEdit?: () => void;
   onRestore?: () => void;
 }) {
   const title = habit.title.trim() || "Untitled";
   return (
-    <Card
-      kind="task"
-      data-habit-row=""
+    <div
+      data-slot="habit-row"
       data-id={habit.id}
-      className="habit-card flex cursor-pointer items-center gap-sp-6 px-sp-7 py-sp-4"
-      style={{ borderColor: habit.color, ["--hc" as string]: habit.color }}
-      onClick={onOpen}
+      data-ended={onRestore ? "" : undefined}
+      data-tint=""
+      style={habitTint(habit.color)}
     >
-      <span data-slot="hic" aria-hidden="true">
-        {habit.icon ? (
-          <PickIcon name={habit.icon} size={14} />
-        ) : (
-          <Icon name="repeat" size={13} stroke={2.4} />
-        )}
-      </span>
-      <button
-        type="button"
-        data-slot="tbody"
-        className="min-w-0 flex-1"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen();
-        }}
-      >
-        <span data-slot="tt">{title}</span>
-        <span data-slot="meta">{meta.filter(Boolean).join(" · ")}</span>
+      <HabitTile icon={habit.icon} />
+      <button type="button" data-slot="habit-name" onClick={onOpen}>
+        {title}
+        <small>{plan}</small>
       </button>
+      {marks && !onRestore ? <WeekDots habit={habit} day={today()} marks={marks} /> : null}
       {onRestore ? (
-        <button
-          type="button"
-          data-slot="chip"
-          aria-label={`Restore “${title}” from archive`}
-          className="flex min-h-btn-m flex-none items-center gap-sp-3 rounded-pill bg-gray-soft px-sp-6 text-ui font-semibold"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRestore();
-          }}
+        <Button
+          variant="ghost"
+          data-restore=""
+          aria-label={`Restore “${title}”`}
+          onClick={onRestore}
         >
-          <Icon name="undo" size={16} stroke={2} />
           Restore
-        </button>
-      ) : (
-        <span data-slot="habit-trail">
-          {onEdit ? (
-            <Menu>
-              <MenuTrigger asChild>
-                <button
-                  type="button"
-                  data-slot="habit-more"
-                  aria-label={`Actions for ${title}`}
-                  className="grid size-btn-m place-items-center rounded-pill text-ink3"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Icon name="moreThin" size={18} stroke={2} />
-                </button>
-              </MenuTrigger>
-              <MenuContent label="Habit actions" size="s" align="end">
-                <MenuItem onSelect={onEdit}>
-                  <Icon name="edit" size={18} stroke={1.9} />
-                  <span>Edit habit</span>
-                </MenuItem>
-                <MenuItem onSelect={onOpen}>
-                  <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90" />
-                  <span>Open habit</span>
-                </MenuItem>
-              </MenuContent>
-            </Menu>
-          ) : null}
-          <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90 text-ink3" />
-        </span>
-      )}
-    </Card>
+        </Button>
+      ) : onEdit ? (
+        <HabitMenu habit={habit} onEdit={onEdit} className="mr-sp-6">
+          <button type="button" data-slot="habit-more" aria-label={`Actions for ${title}`}>
+            <Icon name="more" size={20} />
+          </button>
+        </HabitMenu>
+      ) : null}
+    </div>
+  );
+}
+
+function NoHabits({ onNew }: { onNew: (idea?: HabitIdea) => void }) {
+  return (
+    <div data-slot="habits-empty" data-tint="" style={habitTint(SPHERE_COLORS[1])}>
+      <HabitTile icon="leaf" size={34} stroke={1.6} />
+      <h2>No habits yet</h2>
+      <p>Small things you want to come back to. They appear in Today with a week of dots.</p>
+      <Button onClick={() => onNew()}>New habit</Button>
+      <div data-slot="habit-ideas">
+        {HABIT_IDEAS.map((idea) => (
+          <Chip key={idea.title} onClick={() => onNew(idea)}>
+            {idea.title}
+          </Chip>
+        ))}
+      </div>
+    </div>
   );
 }

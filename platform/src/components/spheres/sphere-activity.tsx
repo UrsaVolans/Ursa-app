@@ -1,184 +1,282 @@
-// Sphere activity on the sphere screen (#5): large "N of M days", week/month/year periods, chart.
-// Bar height and line point represent invested minutes; color is the solid sphere color (--sc).
-// The chart view is a TEMPORARY switch (bars · line · heat map) for every period:
-// the owner will choose on live data and the surplus views will be removed; see ACTIVITY_VIEWS in lib/sphere-activity.ts.
-import { type CSSProperties, useMemo, useState } from "react";
-import { Card } from "~/components/ui/card";
-import { Segmented } from "~/components/ui/segmented";
-import { useBalanceData } from "~/data/sphere-activity";
-import { type Day, today, weekday } from "~/lib/dates";
-import { dayLabelShort, fmtMin, WEEKDAYS_SHORT } from "~/lib/format";
+// Activity of a sphere: on how many days of a week, month or year it was alive, and which habits
+// were kept. Target: docs/design-reference.md, "Activity of a sphere". Days and limits:
+// lib/sphere-activity.ts; look: styles/sphere-screen.css.
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { type CSSProperties, useState } from "react";
+import { Icon } from "~/components/icons/icon";
+import { Notice } from "~/components/ui/notice";
+import type { Row } from "~/data/collections";
+import { firstTimedDayQuery, timeRangeQuery, useBalanceData } from "~/data/sphere-activity";
+import { useCloud, useCollection } from "~/data/use-data";
+import { taskSpheresQuery } from "~/data/use-today-board";
+import { type Day, isDay, today, weekday } from "~/lib/dates";
+import { dayFull, MONTHS, plural, WEEKDAYS_SHORT } from "~/lib/format";
+import { wantDay } from "~/lib/show-today";
 import {
   ACTIVITY_PERIODS,
-  ACTIVITY_VIEWS,
   type ActivityDay,
+  activityLabel,
   type ActivityPeriod,
-  type ActivityView,
-  activityLoadRange,
-  activityText,
-  type SphereActivity as Activity,
+  activityRange,
+  firstActiveDay,
+  habitCheckIns,
+  passedText,
+  shiftActivity,
   sphereActivity,
 } from "~/lib/sphere-activity";
 
-export function SphereActivity({ sphereId }: { sphereId: string }) {
-  const range = activityLoadRange(today());
+const PERIOD_KEY = "ursa-sphere-period";
+const storedPeriod = (): ActivityPeriod => {
+  const v = typeof window === "undefined" ? null : window.localStorage.getItem(PERIOD_KEY);
+  return v === "month" || v === "year" ? v : "week";
+};
+
+export function SphereActivity({
+  sphere,
+  anchor: kept,
+  onAnchor,
+}: {
+  sphere: Row<"spheres">;
+  /** A day of the period on the screen; null: the current one */
+  anchor: string | null;
+  onAnchor: (anchor: Day | null) => void;
+}) {
+  const navigate = useNavigate();
+  const nowDay = today();
+  const [period, setPeriod] = useState(storedPeriod);
+  /** The side the next map comes from; 0 while nothing was stepped */
+  const [step, setStep] = useState<-1 | 0 | 1>(0);
+  const anchor = kept && isDay(kept) ? kept : nowDay;
+  const range = activityRange(period, anchor);
+
   const data = useBalanceData(range.from, range.to);
-  const [period, setPeriod] = useState<ActivityPeriod>("week");
-  // Temporary view selection — per period (#5)
-  const [views, setViews] = useState<Record<ActivityPeriod, ActivityView>>({
-    week: "bars",
-    month: "bars",
-    year: "bars",
-  });
-  const view = views[period];
-  const activity = useMemo(() => sphereActivity(sphereId, period, data), [sphereId, period, data]);
-  const text = activityText(activity.active, activity.total);
+  const timeQ = useQuery(timeRangeQuery(range.from, range.to));
+  const firstQ = useQuery(firstTimedDayQuery(sphere.id));
+  const linksQ = useQuery(taskSpheresQuery);
+  const habits = useCollection("habits").data ?? [];
+  const cloud = useCloud(["tasks", "habits", "habitMarks", "spheres"]);
+  const failed =
+    !cloud.ok || [timeQ, firstQ, linksQ].some((q) => q.isError && q.data === undefined);
+  const ready =
+    cloud.ok && timeQ.data !== undefined && linksQ.data !== undefined && !timeQ.isPlaceholderData;
+
+  const view = ready
+    ? {
+        period,
+        ...sphereActivity(sphere.id, range, data),
+        habits: habitCheckIns(sphere.id, range, habits, data.habitMarks, nowDay),
+      }
+    : null;
+  // The previous map stays while the minutes of another period are on their way
+  const [last, setLast] = useState(view);
+  const seen = view && `${view.period}:${view.from}:${view.active}:${view.passed}`;
+  if (view && seen !== (last && `${last.period}:${last.from}:${last.active}:${last.passed}`))
+    setLast(view);
+  const shown = view ?? last;
+
+  const first = firstActiveDay(sphere.id, data, firstQ.data ?? null);
+  const canBack = !!first && first < range.from;
+  const canNext = range.to < nowDay;
+
+  const choose = (next: ActivityPeriod, day: Day | null = null) => {
+    window.localStorage.setItem(PERIOD_KEY, next);
+    setStep(0);
+    setPeriod(next);
+    onAnchor(day);
+  };
+  const go = (delta: -1 | 1) => {
+    setStep(delta);
+    onAnchor(shiftActivity(period, anchor, delta).from);
+  };
+  const openDay = (day: Day) => {
+    if (day > nowDay) return;
+    wantDay(day);
+    void navigate({ to: "/" });
+  };
+
+  if (failed)
+    return (
+      <Notice
+        icon="cloudOff"
+        title="Activity did not load"
+        action={{
+          label: "Try again",
+          run: () => {
+            if (!cloud.ok) cloud.retry();
+            for (const q of [timeQ, firstQ, linksQ]) if (q.isError) void q.refetch();
+          },
+        }}
+      />
+    );
 
   return (
-    <Card data-slot="sphact" className="mt-sp-7">
-      <p data-slot="sphnum" aria-label={text}>
-        <b>{activity.active}</b>
-        {text.slice(String(activity.active).length)}
-      </p>
-      <Segmented
-        label="Activity period"
-        value={period}
-        onChange={setPeriod}
-        options={ACTIVITY_PERIODS}
-      />
-      <ActivityChart activity={activity} period={period} view={view} />
-      {/* TEMPORARY (#5): chart view switch, remove after the owner chooses */}
-      <Segmented
-        label="Chart view"
-        className="mt-sp-6"
-        value={view}
-        onChange={(v) => setViews((s) => ({ ...s, [period]: v }))}
-        options={ACTIVITY_VIEWS}
-      />
-    </Card>
-  );
-}
-
-const dayTitle = (d: ActivityDay) =>
-  `${dayLabelShort(d.day)}: ${d.minutes ? fmtMin(d.minutes) : "no minutes"}${d.active ? " · active day" : ""}`;
-
-/** Day flags for styles and tests: active, ahead, today. */
-const dayAttrs = (d: ActivityDay, todayDay?: Day) => ({
-  "data-day": d.day,
-  "data-active": d.active ? "" : undefined,
-  "data-future": d.future ? "" : undefined,
-  "data-today": todayDay && d.day === todayDay ? "" : undefined,
-  title: dayTitle(d),
-});
-
-function ActivityChart({
-  activity,
-  period,
-  view,
-}: {
-  activity: Activity;
-  period: ActivityPeriod;
-  view: ActivityView;
-}) {
-  const label = `Activity: ${activityText(activity.active, activity.total)}`;
-  if (view === "map") return <ActivityMap activity={activity} period={period} label={label} />;
-  return (
-    <div data-slot="actchart" data-period={period}>
-      {view === "line" ? (
-        <ActivityLine activity={activity} period={period} label={label} />
-      ) : (
-        <ActivityBars activity={activity} label={label} />
-      )}
-      {period === "week" ? (
-        <div data-slot="actlabels" aria-hidden="true">
-          {WEEKDAYS_SHORT.map((w) => (
-            <span key={w}>{w}</span>
+    <div data-slot="act" data-tint="" style={{ "--habit-raw": sphere.color } as CSSProperties}>
+      <div data-slot="act-line">
+        <div data-slot="years" data-quiet="" role="group" aria-label="Period">
+          {ACTIVITY_PERIODS.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              aria-pressed={p.value === period}
+              onClick={() => p.value !== period && choose(p.value)}
+            >
+              {p.label}
+            </button>
           ))}
         </div>
+        <div data-slot="act-arrows">
+          <button
+            type="button"
+            aria-label="Previous period"
+            disabled={!canBack}
+            onClick={() => go(-1)}
+          >
+            <Icon name="back" size={20} />
+          </button>
+          <button type="button" aria-label="Next period" disabled={!canNext} onClick={() => go(1)}>
+            <Icon name="back" size={20} />
+          </button>
+        </div>
+      </div>
+
+      {shown ? (
+        <>
+          <p data-slot="act-label">{activityLabel(shown.period, shown, nowDay)}</p>
+          {shown.active ? (
+            <p data-slot="act-number">
+              <b>{shown.active}</b> <span>{passedText(shown.passed)}</span>
+            </p>
+          ) : (
+            <p data-slot="act-none">No days logged</p>
+          )}
+          <div
+            key={`${shown.period}:${shown.from}`}
+            data-slot="act-map"
+            data-step={step === 0 ? undefined : step < 0 ? "back" : "next"}
+          >
+            {shown.period === "year" ? (
+              <Year days={shown.days} nowDay={nowDay} onMonth={(day) => choose("month", day)} />
+            ) : (
+              <Grid days={shown.days} period={shown.period} nowDay={nowDay} onDay={openDay} />
+            )}
+          </div>
+          {first === null && firstQ.data !== undefined ? (
+            <p data-slot="act-hint">
+              A day counts when you finish a task, mark a habit or log 15 minutes in this sphere.
+            </p>
+          ) : null}
+          {shown.habits.length ? (
+            <div data-slot="act-habits">
+              <h2 data-slot="pj-label">Habit check-ins</h2>
+              {shown.habits.map(({ habit, days }) => (
+                <div key={habit.id}>
+                  <span>{habit.title.trim() || "Untitled"}</span>
+                  <span>
+                    {days} {plural(days, ["day", "days", "days"])}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </>
       ) : null}
     </div>
   );
 }
 
-/** Share of the day relative to the max — bar height and point position (0…1). */
-const ratio = (d: ActivityDay, max: number) => (max > 0 ? d.minutes / max : 0);
+const Initials = () => (
+  <div data-slot="act-initials" aria-hidden="true">
+    {WEEKDAYS_SHORT.map((d) => (
+      <span key={d}>{d[0]}</span>
+    ))}
+  </div>
+);
 
-function ActivityBars({ activity, label }: { activity: Activity; label: string }) {
-  return (
-    <div data-slot="actbars" role="img" aria-label={label}>
-      {activity.days.map((d) => (
-        <span
-          key={d.day}
-          {...dayAttrs(d)}
-          style={{ "--h": ratio(d, activity.maxMinutes) } as CSSProperties}
-        />
-      ))}
-    </div>
-  );
-}
+const stateOf = (d: ActivityDay) => (d.active ? "on" : d.future ? "ahead" : "off");
 
-function ActivityLine({
-  activity,
+/** A week or a month: circles under the initials, Monday first. */
+function Grid({
+  days,
   period,
-  label,
+  nowDay,
+  onDay,
 }: {
-  activity: Activity;
-  period: ActivityPeriod;
-  label: string;
+  days: ActivityDay[];
+  period: "week" | "month";
+  nowDay: Day;
+  onDay: (day: Day) => void;
 }) {
-  const n = activity.days.length;
-  const x = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 50);
-  const y = (d: ActivityDay) => 100 - ratio(d, activity.maxMinutes) * 100;
-  const points = activity.days.map((d, i) => `${x(i)},${y(d)}`).join(" ");
   return (
-    <div data-slot="actline" role="img" aria-label={label}>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points={points} />
-      </svg>
-      {/* Dots for week and month; 365 points for year merge into a continuous line */}
-      {period !== "year"
-        ? activity.days.map((d, i) => (
-            <span
-              key={d.day}
-              {...dayAttrs(d)}
-              style={{ "--x": x(i) / 100, "--y": 1 - y(d) / 100 } as CSSProperties}
-            />
-          ))
-        : null}
-    </div>
-  );
-}
-
-/** Unified circular orb heat map (#463): 7 tactile week orbs, circular month grid, or year micro-orbs. */
-function ActivityMap({
-  activity,
-  period,
-  label,
-}: {
-  activity: Activity;
-  period: ActivityPeriod;
-  label: string;
-}) {
-  const todayDay = today();
-  // Leading empty cells before the first day so days align with their weekday rows
-  const lead = period === "week" ? 0 : weekday(activity.from as Day);
-  return (
-    <div data-slot="actmap-wrap" data-period={period}>
-      {period === "week" ? (
-        <div data-slot="actlabels" aria-hidden="true">
-          {WEEKDAYS_SHORT.map((w) => (
-            <span key={w}>{w[0]}</span>
-          ))}
-        </div>
-      ) : null}
-      <div data-slot="actmap" data-period={period} role="img" aria-label={label}>
-        {Array.from({ length: lead }, (_, i) => (
-          <i key={`lead-${i}`} aria-hidden="true" />
-        ))}
-        {activity.days.map((d) => (
-          <span key={d.day} {...dayAttrs(d, todayDay)} />
+    <div data-slot={period === "week" ? "act-week" : "act-month"}>
+      <Initials />
+      <div data-slot="act-days">
+        {days.map((d, i) => (
+          <button
+            key={d.day}
+            type="button"
+            data-day={d.day}
+            data-state={stateOf(d)}
+            data-today={d.day === nowDay ? "" : undefined}
+            aria-label={`${dayFull(d.day)}${d.active ? ", active" : ""}`}
+            aria-disabled={d.future}
+            style={i === 0 ? { gridColumnStart: weekday(d.day) + 1 } : undefined}
+            onClick={() => onDay(d.day)}
+          >
+            <i>{Number(d.day.slice(8))}</i>
+          </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Twelve small months; a tap on one that has begun opens it. */
+function Year({
+  days,
+  nowDay,
+  onMonth,
+}: {
+  days: ActivityDay[];
+  nowDay: Day;
+  onMonth: (day: Day) => void;
+}) {
+  const year = days[0]!.day.slice(0, 4);
+  return (
+    <div data-slot="act-year">
+      {MONTHS.map((name, m) => {
+        const month = `${year}-${String(m + 1).padStart(2, "0")}`;
+        const own = days.filter((d) => d.day.startsWith(month));
+        const active = own.filter((d) => d.active).length;
+        const state =
+          month === nowDay.slice(0, 7) ? "now" : month > nowDay.slice(0, 7) ? "ahead" : "past";
+        return (
+          <button
+            key={month}
+            type="button"
+            data-month={month}
+            data-state={state}
+            aria-label={`${name}: ${active} active ${plural(active, ["day", "days", "days"])}`}
+            aria-disabled={state === "ahead"}
+            onClick={() => state !== "ahead" && onMonth(`${month}-01`)}
+          >
+            <span>
+              <b>{name.slice(0, 3)}</b>
+              {state === "ahead" ? null : <em>{active}</em>}
+            </span>
+            <span data-slot="act-dots">
+              {own.map((d, i) => (
+                <i
+                  key={d.day}
+                  data-state={stateOf(d)}
+                  data-today={d.day === nowDay ? "" : undefined}
+                  style={i === 0 ? { gridColumnStart: weekday(d.day) + 1 } : undefined}
+                />
+              ))}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

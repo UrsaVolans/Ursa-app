@@ -1,0 +1,451 @@
+/* List of projects (docs/design-reference.md, "Projects"): focus gallery, cards in two columns, rows with
+   an icon tile, one line of actions, shelves. Components: components/projects/project-list.tsx and
+   project-card.tsx. No @layer, like main-screens.css. */
+
+[data-slot="psec-head"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 var(--psec-gap);
+}
+[data-main] [data-slot="projects-list"] {
+  padding-top: var(--sp-4);
+}
+section + section > [data-slot="psec-head"] {
+  margin-top: var(--sp-7);
+}
+[data-slot="psec-head"] h2 {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-tiny);
+  font-weight: 500;
+  line-height: var(--sp-7);
+  letter-spacing: 0.145em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.92;
+}
+[data-slot="psec-head"] span {
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+[data-slot="pfocus"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+/* In focus: one card per swipe, the next one looks in from the right edge */
+[data-slot="pfocus"][data-strip] {
+  display: flex;
+  margin: 0 calc(-1 * var(--sp-8));
+  padding: 0 var(--sp-8);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--sp-8);
+  scrollbar-width: none;
+}
+[data-slot="pfocus"][data-strip]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="pfocus-wrap"] {
+  position: relative;
+  min-width: 0;
+}
+[data-strip] [data-slot="pfocus-wrap"] {
+  flex: 0 0 min(var(--focus-card-w), 100%);
+  scroll-snap-align: start;
+}
+[data-slot="pfocus-wrap"].is-drag {
+  z-index: 3;
+  transition: none;
+}
+[data-slot="pfocus-wrap"].is-shifting {
+  transition: transform 0.22s var(--ease);
+}
+[data-slot="pfocus-card"] {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: var(--plist-card-line) solid var(--plist-card-edge);
+  border-top-color: var(--plist-card-top);
+  border-radius: var(--r-card);
+  background: var(--plist-card);
+  box-shadow: var(--plist-card-sh);
+  text-align: left;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-slot="pfocus-media"] {
+  position: relative;
+  display: block;
+  height: var(--card-cover);
+  overflow: hidden;
+}
+[data-strip] [data-slot="pfocus-media"] {
+  height: var(--focus-cover);
+}
+[data-slot="pfocus-cover"] {
+  position: absolute;
+  inset: 0;
+  background-position: 50% 62%;
+  background-size: cover;
+}
+/* Without a photo: one of the four drawings of the theme, its right part */
+[data-plate] {
+  background-position: 100% 50%;
+  background-size: cover;
+  color: var(--plate-ink);
+}
+[data-plate="1"] {
+  background-image: var(--plate-1);
+}
+[data-plate="2"] {
+  background-image: var(--plate-2);
+}
+[data-plate="3"] {
+  background-image: var(--plate-3);
+}
+[data-plate="4"] {
+  background-image: var(--plate-4);
+}
+[data-plate] > svg {
+  position: absolute;
+  top: var(--sp-5);
+  left: var(--sp-5);
+  filter: var(--plate-ink-sh);
+}
+[data-slot="pfocus-star"] {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-4);
+  display: grid;
+  place-items: center;
+  width: var(--plist-star);
+  height: var(--plist-star);
+  border: var(--plist-card-line) solid var(--plist-card-edge);
+  border-radius: var(--r-pill);
+  background: var(--plist-star-bg);
+  box-shadow: var(--plist-star-sh);
+}
+[data-slot="pfocus-star"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-6));
+}
+[data-slot="pfocus-star"] i {
+  width: var(--plist-star-mark);
+  height: var(--plist-star-mark);
+  background: var(--accent);
+  clip-path: var(--star-shape);
+}
+[data-slot="pfocus-body"] {
+  display: block;
+  padding: var(--sp-4) var(--sp-5) var(--card-end);
+}
+:is(
+  [data-slot="pfocus-title"],
+  [data-slot="pfocus-ctx"],
+  [data-slot="prow-title"],
+  [data-slot="prow-sub"]
+) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-slot="pfocus-title"], [data-slot="prow-title"]) {
+  font-family: var(--font-display);
+  font-size: var(--fs-act);
+  font-weight: var(--plist-title-weight);
+  line-height: 1.25;
+  letter-spacing: var(--plist-title-ls);
+}
+[data-slot="pfocus-ctx"] {
+  margin-top: var(--row-gap-s);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--ink2);
+}
+:is([data-slot="pfocus-ctx"], [data-slot="prow-sub"]) em {
+  font-style: normal;
+}
+[data-slot="pfocus-ctx"] em[data-tone="warn"],
+[data-slot="prow-note"][data-tone="warn"] {
+  color: var(--warn);
+}
+
+/* ── Rows with an icon tile: the filter and a year ahead ────────────────── */
+[data-slot="prow-wrap"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+:is(
+  [data-slot="prow-wrap"],
+  [data-slot="pactions"][data-rule],
+  [data-slot="psec"],
+  [data-slot="pshelf-row"]
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--plist-rule);
+  pointer-events: none;
+}
+[data-slot="prow"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-6);
+  min-width: 0;
+  padding: var(--row-pad) 0 var(--sp-5);
+  text-align: left;
+  color: var(--ink);
+}
+[data-slot="prow-icon"] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--plist-tile);
+  height: var(--plist-tile);
+  border: var(--plist-card-line) solid var(--plist-card-edge);
+  border-radius: var(--plist-tile-r);
+  background: var(--plist-tile-bg);
+  box-shadow: var(--plist-tile-sh);
+  /* Colors of spheres are deep; on the glass the glyph takes a lighter tint */
+  color: color-mix(in srgb, var(--p-c) 55%, var(--ink));
+}
+[data-skin="atlas"] [data-slot="prow-icon"] {
+  color: var(--accent);
+}
+/* On the board of a year ahead the tile has the color of the sphere, like the tile of a habit */
+[data-slot="prow-wrap"] [data-slot="prow-icon"][data-tint] {
+  --hc: color-mix(in srgb, var(--p-c) var(--habit-mix), var(--habit-mix-with));
+  border: 1px solid var(--tile-edge);
+  background: color-mix(in srgb, var(--hc) var(--tile-mix), var(--tile-bg));
+  box-shadow: var(--tile-sh);
+  color: var(--hc);
+}
+[data-slot="prow-mid"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-slot="prow-sub"] {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-row-sub);
+  line-height: 1.36;
+  color: var(--ink2);
+}
+[data-slot="prow-sub"] em {
+  color: var(--goal);
+}
+[data-slot="prow-note"] {
+  flex: none;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink3);
+}
+[data-slot="prow-act"] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--btn-l) - var(--sp-5));
+  height: var(--btn-l);
+  color: var(--ink3);
+}
+[data-slot="prow-act"]:last-child {
+  margin-right: calc(-1 * var(--sp-5));
+}
+
+/* ── Filter of the summary ──────────────────────────────────────────────── */
+[data-slot="pnotice"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-6);
+  padding: var(--notice-pad) var(--row-pad);
+  border-radius: var(--r-card);
+  background: var(--card-fill);
+  box-shadow: inset 0 0 0 1px var(--warn);
+  font-size: var(--fs-row-sub);
+  line-height: 1.36;
+  color: var(--warn);
+}
+[data-slot="pnotice"] button {
+  position: relative;
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: var(--row-gap-s);
+  color: var(--ink);
+}
+[data-slot="pnotice"] button::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-6));
+}
+
+/* ── Actions, empty states ──────────────────────────────────────────────── */
+[data-slot="pactions"] {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--actions-gap);
+  margin-top: var(--sp-3);
+}
+[data-slot="pactions"][data-rule] {
+  margin-top: 0;
+}
+[data-slot="pactions"] button {
+  height: var(--btn-l);
+  font-size: var(--fs-body);
+  color: var(--accent);
+}
+[data-slot="pempty"] {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.43;
+  color: var(--ink2);
+}
+[data-slot="pempty-year"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-top: var(--empty-year-y);
+}
+[data-slot="pempty-year"] h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-empty-year);
+  font-weight: var(--hero-weight);
+  line-height: 1.2;
+}
+[data-slot="pempty-year"] p {
+  margin: var(--sp-1) 0 var(--sp-5);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+/* ── Shelves ────────────────────────────────────────────────────────────── */
+[data-slot="pactive-sec"] + [data-slot="pshelves"],
+[data-slot="pfocus-sec"] + [data-slot="pshelves"] {
+  margin-top: var(--pd-gap);
+}
+[data-slot="pshelves"]:not(:empty) {
+  position: relative;
+  padding-bottom: 1px;
+}
+[data-slot="pshelves"]:not(:empty)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--plist-rule);
+}
+[data-slot="psec"],
+[data-slot="pshelf-row"] {
+  position: relative;
+}
+[data-slot="pshelf"] {
+  display: flex;
+  align-items: center;
+  gap: var(--shelf-gap);
+  width: 100%;
+  height: var(--shelf-h);
+  text-align: left;
+  color: var(--ink2);
+}
+[data-slot="pshelf"] i {
+  width: var(--sp-6);
+  font-size: var(--fs-ui);
+  font-style: normal;
+  text-align: center;
+  color: var(--ink3);
+  transition: transform 0.16s ease;
+}
+[data-slot="pshelf"][aria-expanded="true"] i {
+  transform: rotate(90deg);
+}
+[data-slot="pshelf"] h2 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+[data-shelf="done"] > [data-slot="pshelf"] {
+  color: var(--ink);
+}
+[data-slot="pshelf"] .count {
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+[data-slot="pshelf-list"] {
+  padding: 0 0 var(--sp-4) var(--shelf-inset);
+}
+[data-slot="pshelf-row"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+[data-slot="pshelf-row"]:first-child::before {
+  display: none;
+}
+[data-slot="pshelf-row"] [data-project-card] {
+  flex: 1;
+  min-width: 0;
+  padding: var(--row-pad-s) 0;
+  text-align: left;
+}
+[data-slot="pshelf-row"] :is(b, span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="pshelf-row"] b {
+  font-size: var(--fs-toast);
+  font-weight: 400;
+  line-height: 1.34;
+  color: var(--ink2);
+}
+[data-slot="pshelf-row"] span {
+  margin-top: 1px;
+  font-size: var(--fs-small);
+  line-height: 1.34;
+  color: var(--ink3);
+}
+[data-slot="prow-restore"] {
+  position: relative;
+  flex: none;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-xs);
+  background: var(--plist-act-bg);
+  font-size: var(--fs-row-sub);
+  line-height: 1.36;
+  color: var(--goal);
+}
+[data-slot="prow-restore"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="pshelf"] i {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-skin="atlas"]) [data-slot="pfocus-card"] {
+    background: var(--plist-card-solid);
+  }
+}

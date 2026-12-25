@@ -2,22 +2,22 @@
 // Reference: the prototype shell.
 // Active screen lives in the URL, so reloads stay on the same screen (#55),
 // while launching from Home Screen opens "Сегодня" (Today, start_url = "/").
-// First-run onboarding sheet (P5.2) runs here across any section, matching boot.js.
 import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { OnboardGate } from "~/components/spheres/onboard";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
 import { TimerPill } from "~/components/shell/timer";
-import { collectionQuery } from "~/data/use-data";
+import { collectionQuery, useOffline, waitOnServer } from "~/data/use-data";
 import { applyCloudShadow, readCloudShadow } from "~/lib/skin";
 
 export const Route = createFileRoute("/_app")({
   loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.prefetchQuery(collectionQuery("spheres")),
-      context.queryClient.prefetchQuery(collectionQuery("settings")),
-    ]),
+    waitOnServer(
+      Promise.all([
+        context.queryClient.prefetchQuery(collectionQuery("spheres")),
+        context.queryClient.prefetchQuery(collectionQuery("settings")),
+      ]),
+    ),
   component: Shell,
 });
 
@@ -27,18 +27,9 @@ function useView(): string {
   return matches.at(-1)?.staticData?.view ?? "today";
 }
 
-// Pull-to-refresh applies everywhere except Diary (matching PTR_VIEWS in prototype) and Today:
-// on Today, pulling down opens the day summary while data refreshes automatically.
-const PULL_VIEWS = new Set([
-  "menu",
-  "notes",
-  "habits",
-  "habit",
-  "projects",
-  "project",
-  "spheres",
-  "sphere",
-]);
+// Pull-to-refresh, except on Diary and on the three main screens: there a pull opens the summary
+// (components/shell/pulldown.tsx) and data refreshes by itself.
+const PULL_VIEWS = new Set(["notes", "habits", "habit", "project", "sphere", "agents", "data"]);
 
 function Shell() {
   const view = useView();
@@ -54,6 +45,13 @@ function Shell() {
   useEffect(() => {
     applyCloudShadow(readCloudShadow());
   }, []);
+
+  // Without a connection "+", checkboxes and Save are dimmed (styles in settings-pages.css)
+  const offline = useOffline();
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-offline", offline);
+    return () => document.documentElement.removeAttribute("data-offline");
+  }, [offline]);
 
   return (
     <>
@@ -73,7 +71,6 @@ function Shell() {
       </main>
       <TimerPill />
       <NavDock />
-      <OnboardGate />
     </>
   );
 }
@@ -91,6 +88,8 @@ declare module "@tanstack/react-router" {
       | "project"
       | "spheres"
       | "sphere"
+      | "agents"
+      | "data"
       | "diary";
   }
 }

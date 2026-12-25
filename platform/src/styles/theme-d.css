@@ -6,13 +6,13 @@
 
    5-tier elevation ladder:
    1. Sky & sky controls ([data-slot="sky"]) — directly over the calmed night aurora sky;
-   2. Sky tiles (active [data-menu-tile]) — pure white-frost crystal tiles;
-   3. Main panel ([data-slot="panel"], [data-panel], [data-slot="cal-scroll"]) — full-width
+   2. Menu tiles and planned blocks on the sky — styles/menu.css;
+   3. Main panel ([data-slot="panel"], [data-panel]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
    4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
-      button; the timer pill floats above it in smoked crystal;
-   5. Frosted sheets & menus ([data-slot="sheet"], [data-slot="menu"], .glass-pop) — smoked
-      glass with lifted crisp form fields.
+      button;
+   5. Sheets, small menus and the toast (parts.css), the floating timer (timer.css) — almost
+      opaque, so they need no blur.
 
    Blur budget: backdrop-filter is applied only on large chrome surfaces, always writing
    -webkit-backdrop-filter before backdrop-filter for iOS Safari. Never on scrolling list rows. */
@@ -26,9 +26,6 @@ body {
 [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) {
   display: flex;
   flex-direction: column;
-  padding-bottom: var(--panel-margin-bottom);
-}
-[data-slot="app"]:has(> [data-slot="view"] > [data-slot="today-screen"]) {
   padding-bottom: var(--panel-margin-bottom);
 }
 [data-slot="app"]:has(:is([data-slot="panel"], [data-panel])) > [data-slot="view"],
@@ -47,13 +44,7 @@ body {
   animation: none;
 }
 [data-slot="view"][data-enter]
-  :is(
-    [data-slot="sky"],
-    [data-slot="panel"],
-    [data-panel],
-    [data-slot="menu-group-label"],
-    [data-menu-tile]
-  ) {
+  :is([data-slot="sky"], [data-slot="panel"], [data-panel], [data-slot="menu-sections"]) {
   animation: glass-enter 0.25s ease;
 }
 @keyframes glass-enter {
@@ -116,8 +107,7 @@ body {
   background: var(--wl-shade-bg);
 }
 /* The window light belongs to Today: elsewhere the warm pool would only grey the sky */
-[data-slot="app"]:not(:has([data-slot="today-screen"]))
-  :is([data-slot="wl-pool"], [data-slot="wl-beam"]) {
+[data-slot="app"]:not(:has([data-main="today"])) :is([data-slot="wl-pool"], [data-slot="wl-beam"]) {
   display: none;
 }
 [data-slot="cloud-shadow"] {
@@ -171,6 +161,12 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   font-weight: var(--title-weight);
   color: var(--frost-on-sky-ink);
 }
+[data-slot="top"][data-hero] h1 {
+  font-size: var(--fs-hero);
+  font-weight: var(--hero-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
 /* Round buttons over the sky — translucent white frost */
 [data-slot="sky"] [data-slot="round"] {
   background: var(--frost-on-sky);
@@ -187,41 +183,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   box-shadow: var(--sh);
 }
 
-/* Day strip over the sky */
-[data-slot="sky"] [data-slot="days"] .day {
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="sky"] [data-slot="days"] .day b {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.past {
-  background: var(--frost-on-sky);
-  box-shadow: inset 0 0 0 1px var(--frost-on-sky-edge);
-}
-[data-slot="sky"] [data-slot="days"] .day.today {
-  background: var(--sel-strong);
-  color: var(--sel-ink-muted);
-}
-[data-slot="sky"] [data-slot="days"] .day.today b {
-  color: var(--sel-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.has-photo {
-  background: transparent;
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.has-photo b,
-[data-slot="sky"] [data-slot="days"] .day.has-photo small {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="sky"] [data-slot="days"] .day.today.has-photo {
-  box-shadow: var(--day-photo-ring);
-}
-[data-slot="sky"] [data-slot="days"] .daybar,
-[data-slot="sky"] [data-slot="days"] .day.planned::before {
-  background: var(--frost-on-sky-ink);
-}
-
-/* Year strip (Diary, sphere screen), sphere and habit subtitles over the sky */
+/* Year strip (Diary, sphere screen) and sphere subtitles over the sky */
 [data-slot="sky"] [data-slot="yrs"] button {
   color: var(--frost-on-sky-ink2);
 }
@@ -231,89 +193,9 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 [data-slot="sky"] [data-slot="yrs"] .daybar {
   background: var(--frost-on-sky-ink);
 }
-[data-slot="sky"] :is([data-slot="sphinc"], [data-slot="pjsph"], [data-slot="hpproj"]) {
-  color: var(--frost-on-sky-ink2);
-}
 /* Bottom spacing of sky header so panel starts cleanly below it */
 [data-slot="sky"] > :last-child {
   margin-bottom: var(--sp-7);
-}
-
-/* Calendar slides over Today: calmed sky layer + glass month scroll */
-[data-slot="cal"] {
-  background: var(--frost-sky-tint);
-  isolation: isolate;
-}
-[data-slot="cal"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--frost-sky-img) center / cover no-repeat var(--frost-sky-tint);
-  filter: var(--frost-sky-filter);
-  pointer-events: none;
-}
-[data-slot="sky"] [data-slot="cal-wd"] {
-  color: var(--frost-on-sky-ink2);
-}
-[data-slot="cal"] [data-slot="cal-scroll"] {
-  border-radius: var(--panel-radius);
-  margin-bottom: var(--panel-margin-bottom);
-  background: var(--frost-panel-fill);
-  border-style: solid;
-  border-color: var(--frost-panel-edge);
-  border-top-color: var(--frost-panel-top-edge);
-  border-width: 1px var(--panel-side-border) var(--panel-bottom-border);
-  box-shadow: var(--frost-panel-sh);
-  -webkit-backdrop-filter: var(--frost-panel-blur);
-  backdrop-filter: var(--frost-panel-blur);
-}
-[data-skin="atlas"] :is([data-slot="panel"], [data-panel], [data-slot="navdock"]) {
-  background-image: var(--atlas-grain);
-}
-[data-slot="cal"] .day.past {
-  background: var(--frost-ctrl-fill);
-  color: var(--ink2);
-}
-[data-slot="cal"] .day.has-photo {
-  background: transparent;
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="cal"] .day.has-photo b {
-  color: var(--frost-on-sky-ink);
-}
-[data-slot="cal"] .day.today.has-photo {
-  box-shadow: var(--day-photo-ring);
-}
-
-/* ── Tier 2: Menu tiles over the sky (no outer panel) ──────────────────── */
-[data-menu-tile] {
-  position: relative;
-}
-[data-menu-tile]:not([data-soon]) {
-  background: var(--frost-tile-fill);
-  border: 0;
-  box-shadow: var(--frost-tile-sh);
-  -webkit-backdrop-filter: var(--frost-tile-blur);
-  backdrop-filter: var(--frost-tile-blur);
-}
-[data-menu-tile]:not([data-soon])::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--frost-tile-rim);
-  -webkit-mask: var(--frost-rim-mask);
-  -webkit-mask-composite: xor;
-  mask: var(--frost-rim-mask);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-[data-menu-tile][data-soon] {
-  background: var(--frost-tile-soon);
-  border: 1px dashed var(--frost-tile-soon-edge);
-  box-shadow: none;
 }
 
 /* ── Tier 3: Main glass panel (Frosted Light) / opaque engraved sheet (Atlas) ── */
@@ -323,7 +205,7 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   margin: 0 var(--panel-margin-x) var(--panel-margin-bottom);
   padding: var(--sp-6) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--app-pad-bottom));
   border-radius: var(--panel-radius);
-  background: var(--frost-panel-fill);
+  background: var(--grain), var(--frost-panel-fill);
   border-style: solid;
   border-color: var(--frost-panel-edge);
   border-top-color: var(--frost-panel-top-edge);
@@ -369,54 +251,13 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
 :is([data-slot="panel"], [data-panel]) > :first-child {
   margin-top: 0;
 }
-/* While timer is running (timer.css), reserve space for the floating pill */
-html[data-timing] :is([data-slot="panel"], [data-panel]) {
-  padding-bottom: calc(
-    env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--btn-l) + var(--sp-4)
-  );
+/* While a timer is running (timer.css), reserve space for the floating panel. The main screens reserve it
+   inside their own list (main-screens.css) */
+html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--app-pad-bottom) + var(--timer-room));
 }
-/* Project cover is 100% wide — prevent overflowing panel horizontal padding */
-[data-panel] > [data-slot="pjcover"] {
-  width: auto;
-}
-/* Sphere color halo is replaced by the night aurora sky */
-[data-sphere-screen]::before {
-  display: none;
-}
-/* Today: pull-down handle provides top padding, list provides bottom padding */
-[data-slot="today-screen"] > [data-slot="panel"],
-html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-[data-slot="panel"] [data-slot="summary-grip"] {
-  margin: 0;
-}
-[data-slot="panel"]:has(> [data-slot="summary-grip"]) {
-  padding-top: 0;
-}
-[data-slot="panel"] [data-slot="today-scroll"] {
-  margin: 0 calc(-1 * var(--sp-4));
-  padding-top: var(--sp-4);
-  padding-left: var(--sp-4);
-  padding-right: var(--sp-4);
-  -webkit-mask-image: var(--scroll-mask);
-  mask-image: var(--scroll-mask);
-}
-/* Inside panel: filter, part headings, etc. — 12 px side inset (text edge 20 px from screen) */
-[data-slot="today-scroll"] > :not([data-slot="parts"]),
-:is([data-slot="panel"], [data-panel]) [data-slot="modes"],
-:is([data-slot="panel"], [data-panel]) [data-slot="parthead"],
-:is([data-slot="panel"], [data-panel]) [data-slot="nowhint"],
-:is([data-slot="panel"], [data-panel])
-  > :not(
-    [data-slot="modes"],
-    [data-slot="parts"],
-    [data-slot="habit-list"],
-    [data-slot="summary-grip"],
-    [data-slot="today-scroll"],
-    :has([data-sphere-card])
-  ) {
+/* Blocks inside the panel stand 12 px further in (text edge 20 px from the screen) */
+:is([data-slot="panel"], [data-panel]) > * {
   margin-left: var(--sp-6);
   margin-right: var(--sp-6);
 }
@@ -425,188 +266,21 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   width: calc(100% - 2 * var(--sp-6));
 }
 
-/* Framed frosted container (no blur — panel is beneath): the "Now" group in Now / Later mode
-   and every group in the other modes, so neighbouring groups stay apart (#501) */
-[data-slot="part"][data-boxed] {
-  margin-left: var(--sp-3);
-  margin-right: var(--sp-3);
-  padding: var(--sp-5) var(--sp-2) var(--sp-3);
-  border-radius: var(--r);
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--part-box-edge);
-  box-shadow: var(--frost-specular-inset);
-}
-[data-slot="part"][data-boxed] [data-slot="parthead"] {
-  margin-left: var(--sp-4);
-  margin-right: var(--sp-4);
-}
-[data-slot="part"][data-boxed] [data-slot="tasks"]:empty {
-  margin-bottom: 0;
-}
-[data-slot="part"][data-boxed] [data-slot="nowhint"] {
-  margin: 0 var(--sp-4) var(--sp-2);
-  padding: var(--sp-2) 0;
-}
-[data-slot="part"][data-boxed] [data-slot="twrap"] [data-slot="card"] {
-  padding-left: var(--sp-4);
-  padding-right: var(--sp-4);
-}
-[data-slot="part"][data-boxed] [data-slot="twrap"]::after {
-  left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
-  right: var(--sp-4);
-}
-[data-slot="part"][data-boxed] [data-slot="tnote"] {
-  margin-left: calc(var(--sp-4) + var(--chk) + var(--sp-6));
-  margin-right: var(--sp-4);
-}
-
-/* Controls on panel: filter pill, Inbox, "+", pills, habit stepper.
+/* Controls on panel: Inbox, "+", pills. Segmented controls: parts.css.
    No blur of their own — the main panel already blurs the sky underneath. */
 .glass,
-:is([data-slot="panel"], [data-panel]) [data-slot="segmented"],
-:is([data-slot="panel"], [data-panel]) [data-slot="inbox-btn"],
-[data-slot="panel"]
-  [data-slot="parthead"]
-  :is([data-slot="part-new"], [data-slot="part-ic"].bg-soft),
 :is([data-slot="panel"], [data-panel]) [data-slot="pill"] {
   background: var(--frost-ctrl-fill);
   border: 1px solid var(--frost-ctrl-edge);
   box-shadow: none;
 }
-:is([data-slot="panel"], [data-panel]) [data-slot="segmented"] [aria-pressed="true"] {
-  background: var(--seg-on);
-  color: var(--seg-ink);
-  box-shadow: var(--seg-sh);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hminus"] i {
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-}
-
-/* ── Borderless rows inside panel: tasks, habits, spheres ──────────────── */
-:is([data-slot="panel"], [data-panel]) [data-slot="tasks"] {
-  gap: 0;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"] [data-slot="card"] {
-  padding: var(--sp-5) var(--sp-6);
-  gap: var(--sp-6);
-  border-radius: var(--r-m);
-  border: 1px solid transparent;
-  background: transparent;
-  box-shadow: none;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].hasnote [data-slot="card"],
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag [data-slot="card"] {
-  box-shadow: none;
-}
-/* Hairline divider aligned with row text (22 px circle + gaps); omitted on last row */
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"]::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--sp-6) + var(--chk) + var(--sp-6));
-  right: var(--sp-6);
-  bottom: 0;
-  height: 1px;
-  background: var(--frost-divider-grad);
-  pointer-events: none;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"]:last-child::after,
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag::after {
-  display: none;
-}
-/* Dragged row lifts into denser frosted glass without per-row backdrop-filter */
-:is([data-slot="panel"], [data-panel]) [data-slot="twrap"].is-drag {
-  border-radius: var(--r-m);
-  background: var(--frost-drag-fill);
-  box-shadow:
-    var(--pop-sh),
-    inset 0 0 0 1px var(--frost-on-sky-edge);
-}
-/* Inline task note directly beneath the row title */
-:is([data-slot="panel"], [data-panel]) [data-slot="tnote"] {
-  margin: calc(-1 * var(--sp-4)) var(--sp-6) 0 calc(var(--sp-6) + var(--chk) + var(--sp-6));
-  padding: 0 0 var(--sp-5);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--ink3);
-}
-
-/* Habits on Today: colored circular icon with glow, no card border, hairline progress track */
-:is([data-slot="panel"], [data-panel]) [data-slot="card"].habit-card {
-  border-color: transparent !important; /* habit-colored border comes from style={…} */
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hic"] {
-  width: var(--chk);
-  height: var(--chk);
-  background: var(--hc);
-  color: var(--white);
-  box-shadow: 0 0 var(--glow-s) color-mix(in srgb, var(--hc) 55%, transparent);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hweek"] {
-  margin-top: calc(-1 * var(--sp-4));
-  flex-basis: calc(100% - var(--chk) - var(--sp-6));
-  margin-left: calc(var(--chk) + var(--sp-6));
-  gap: var(--sp-2);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hday"] {
-  height: var(--sp-2);
-  background: var(--frost-track);
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hday"].is-today {
-  height: var(--sp-4);
-  outline: 1px solid var(--ink2);
-  outline-offset: 1px;
-}
-:is([data-slot="panel"], [data-panel]) [data-slot="hday"].is-sel {
-  height: var(--sp-4);
-  outline: 2px solid var(--hc);
-  outline-offset: 1px;
-  background: color-mix(in srgb, var(--hc) 32%, var(--frost-track));
-}
-
-/* Sphere and habit list rows: borderless rows with hairline dividers aligned to text */
-:is([data-slot="panel"], [data-panel]) :is([data-sphere-card], [data-habit-row]) {
-  position: relative;
-  padding: var(--sp-5) var(--sp-6);
-  border-radius: var(--r-m);
-  border: 1px solid transparent !important; /* habit border color comes from style={…} */
-  background: transparent;
-  box-shadow: none;
-  --row-text: calc(var(--sp-6) + var(--chk) + var(--sp-6));
-}
-:is([data-slot="panel"], [data-panel]) [data-sphere-card] {
-  /* 48 px sphere orb with 4 px padding and 16 px gap to text */
-  --row-text: calc(var(--sp-6) + var(--sp-2) + var(--btn-l) + var(--sp-2) + var(--sp-7));
-}
-:is([data-slot="panel"], [data-panel])
-  :is([data-sphere-card], [data-habit-row]):not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: var(--row-text);
-  right: var(--sp-6);
-  bottom: 0;
-  height: 1px;
-  background: var(--frost-divider-grad);
-  pointer-events: none;
-}
-:is([data-slot="panel"], [data-panel]) div:has(> [data-sphere-card]) {
-  gap: 0;
-}
-:is([data-slot="panel"], [data-panel]) [data-sphere-card].is-drag {
-  background: var(--frost-drag-fill);
-  box-shadow:
-    var(--pop-sh),
-    inset 0 0 0 1px var(--frost-on-sky-edge);
-}
-
-/* ── Tier 4: Quick-add rim and glint, timer pill (the bar itself: shell.css) ── */
+/* ── Tier 4: Quick-add rim and glint (the bar itself: shell.css) ────────── */
 [data-slot="quick-launch"]::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: var(--fab-rim-w);
   background: var(--fab-rim);
   -webkit-mask: var(--frost-rim-mask);
   -webkit-mask-composite: xor;
@@ -645,101 +319,14 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   }
 }
 
-/* Floating timer pill — smoked crystal above the bottom dock */
-[data-slot="timer-pill"] {
-  background: var(--frost-timer-fill);
-  border: 0;
-  box-shadow: var(--pop-sh), var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-timer-blur);
-  backdrop-filter: var(--frost-timer-blur);
-}
-[data-slot="timer-pill"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--frost-rim);
-  -webkit-mask: var(--frost-rim-mask);
-  -webkit-mask-composite: xor;
-  mask: var(--frost-rim-mask);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-[data-slot="timer-btn"] {
-  background: var(--frost-ctrl-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-}
-[data-slot="timer-btn"][data-kind="complete"] {
-  background: var(--sel-strong);
-  border-color: var(--sel-strong);
-  color: var(--sel-ink);
-  box-shadow: var(--sh);
-}
-
-/* ── Tier 5: Frosted sheets, pop-over menus, auth card, toast ──────────── */
-[data-slot="menu"],
+/* ── Tier 5: sheets, small menus and the toast are in parts.css ─────────── */
 .glass-pop {
   background: var(--frost-sheet-fill);
   border: 1px solid var(--frost-ctrl-edge);
   border-top-color: var(--frost-panel-top-edge);
   box-shadow: var(--pop-sh), var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-sheet-blur);
-  backdrop-filter: var(--frost-sheet-blur);
 }
-[data-slot="menu"] > * {
-  border-color: var(--frost-divider);
-}
-
-[data-slot="sheet"] {
-  background: var(--frost-sheet-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-  border-top-color: var(--frost-panel-top-edge);
-  border-bottom: 0;
-  box-shadow: var(--pop-sh), var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-sheet-blur);
-  backdrop-filter: var(--frost-sheet-blur);
-}
-[data-slot="sheet"] > [data-grab][aria-hidden="true"] {
-  background: var(--frost-grab);
-}
-[data-slot="sheet"] [data-slot="segmented"] {
-  background: var(--gray-soft);
-  border: 1px solid var(--field-edge);
-  box-shadow: none;
-}
-[data-slot="sheet"] [data-slot="segmented"] [aria-pressed="true"] {
-  background: var(--seg-on);
-  color: var(--seg-ink);
-  box-shadow: var(--seg-sh);
-}
-
-/* Celestial Atlas (#579): bookish 10 px folio geometry and serif sheet titles (study 225) */
-[data-skin="atlas"]
-  :is(
-    [data-slot="part"][data-boxed],
-    [data-menu-tile],
-    [data-slot="toggle"],
-    [data-slot="agent-row"],
-    [data-slot="agent-code"],
-    [data-slot="button"],
-    [data-slot="input"],
-    [data-slot="textarea"]
-  ) {
-  border-radius: var(--r-xs);
-}
-[data-skin="atlas"]
-  :is([data-slot="panel"], [data-panel], [data-slot="sheet"])
-  [data-slot="segmented"] {
-  border-radius: var(--seg-r);
-}
-[data-skin="atlas"]
-  :is([data-slot="panel"], [data-panel], [data-slot="sheet"])
-  [data-slot="segmented"]
-  > button {
-  border-radius: var(--seg-thumb-r);
-}
-[data-skin="atlas"] [data-slot="sheet"] h3 {
+[data-skin="atlas"] [data-slot="sheet"] h3:not([data-slot="sheet-title"]) {
   font-family: var(--font-display);
   font-weight: var(--title-weight);
 }
@@ -751,24 +338,11 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   border: 1px solid var(--frost-ctrl-edge);
   border-top-color: var(--frost-panel-top-edge);
   box-shadow: var(--pop-sh), var(--frost-specular-inset);
-  -webkit-backdrop-filter: var(--frost-sheet-blur);
-  backdrop-filter: var(--frost-sheet-blur);
-}
-
-/* Toast pill */
-[data-slot="toast"] {
-  background: var(--frost-toast-fill);
-  border: 1px solid var(--frost-ctrl-edge);
-  box-shadow: var(--pop-sh);
-  -webkit-backdrop-filter: var(--frost-tile-blur);
-  backdrop-filter: var(--frost-tile-blur);
 }
 
 /* ── Fallbacks: solid dark-slate when blur or transparency is unavailable ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is([data-slot="panel"], [data-panel]),
-  [data-slot="cal"] [data-slot="cal-scroll"],
-  [data-menu-tile]:not([data-soon]) {
+  :is([data-slot="panel"], [data-panel]) {
     background: var(--frost-fallback-panel);
   }
   :is(
@@ -776,7 +350,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     [data-slot="sheet"],
     [data-slot="menu"],
     [data-slot="auth-card"],
-    [data-slot="milestone-card"],
     [data-slot="toast"],
     .glass-pop
   ),
@@ -791,9 +364,7 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
   :is([data-slot="panel"], [data-panel])::after {
     display: none;
   }
-  :is([data-slot="panel"], [data-panel]),
-  [data-slot="cal"] [data-slot="cal-scroll"],
-  [data-menu-tile]:not([data-soon]) {
+  :is([data-slot="panel"], [data-panel]) {
     background: var(--frost-fallback-panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -803,7 +374,6 @@ html[data-timing] [data-slot="today-screen"] > [data-slot="panel"] {
     [data-slot="sheet"],
     [data-slot="menu"],
     [data-slot="auth-card"],
-    [data-slot="milestone-card"],
     [data-slot="toast"],
     .glass-pop
   ),

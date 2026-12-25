@@ -16,6 +16,7 @@ import {
   type TimeEntryLike,
   planImport,
   readDump,
+  SCHEMA,
   timeLogsFromEntries,
 } from "~/lib/snapshot";
 import { type Exec, type Tx, applyPlan } from "./snapshot-apply";
@@ -132,7 +133,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
 
   return {
     app: "Ursa App",
-    schemaVersion: 1,
+    schemaVersion: SCHEMA,
     exportedAt: exportedAt.toISOString(),
     settings: settingsRow
       ? {
@@ -168,6 +169,8 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         deadline: r.deadline,
         status: r.status,
         nextTaskId: r.nextTaskId,
+        currentStageId: r.currentStageId,
+        pinnedNoteId: r.pinnedNoteId,
         links: r.links,
         obsidianNote: r.obsidianNote,
         order: r.order,
@@ -223,6 +226,7 @@ export async function loadSnapshot(db: Exec, exportedAt = new Date()): Promise<S
         unit: r.unit,
         step: r.step,
         weekdays: r.weekdays,
+        pastPlans: r.pastPlans,
         dayPart: r.dayPart,
         color: r.color,
         icon: r.icon,
@@ -357,7 +361,7 @@ export async function wipeData(tx: Tx) {
   await tx.delete(t.habitSpheres);
   await tx.delete(t.habits);
   await tx.delete(t.taskSpheres);
-  await tx.update(t.projects).set({ nextTaskId: null });
+  await tx.update(t.projects).set({ nextTaskId: null, currentStageId: null, pinnedNoteId: null });
   await tx.delete(t.tasks);
   await tx.delete(t.projectNotes);
   await tx.delete(t.diary);

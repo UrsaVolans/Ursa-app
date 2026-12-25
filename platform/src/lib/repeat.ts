@@ -1,8 +1,9 @@
 // Task recurrence (#84). Future occurrences are not stored as copies: tasks store a rule (`repeat`),
 // keyed per day. Series starts on `date`; done days live in `repeatDone`, moved days in `repeatSkip`.
-// Simple repeats plus "Настроить…" (every N, weekdays, month day, end: never / until date / N times);
-// missed occurrences dim without shifting; editing updates future occurrences while keeping past history.
+// Simple repeats plus "Custom" (every N, weekdays, month day, end: never / until date / N times);
+// missed occurrences stay on their day; editing updates future occurrences while keeping past history.
 import { addDays, type Day, diffDays, weekday, weekStart } from "./dates";
+import { dayMonth, WEEKDAYS_LONG, WEEKDAYS_SHORT } from "./format";
 
 export type RepeatUnit = "day" | "week" | "month" | "year";
 
@@ -35,8 +36,6 @@ export const REPEAT_MAX_EVERY = 99;
 export const REPEAT_MAX_COUNT = 999;
 // Hard search bound to guard against rules that produce no occurrences.
 const MAX_SCAN_DAYS = 366 * 120;
-
-export const WEEKDAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 const ymd = (d: Day) => ({ y: +d.slice(0, 4), m: +d.slice(5, 7), dom: +d.slice(8, 10) });
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -163,7 +162,7 @@ export function currentOccurrence(task: RepeatTask, today: Day): Day | null {
 }
 
 /**
- * Reopen a series when unmarking "done" from "Завершено" (#334). Series still active under
+ * Reopen a series when unmarking "done" from the finished tasks (#334). Series still active under
  * its rule (or whose last occurrence is today or later) reopens and clears the last mark.
  * Returns null if the entire series lies in the past (history stays intact).
  */
@@ -181,13 +180,9 @@ export function repeatShownOn(task: RepeatTask, day: Day): boolean {
   return occursOn(task.repeat, task.date, day);
 }
 
-export type RepeatState = "done" | "missed" | "open";
-
-/** Occurrence state on day: done, skipped (past undone — dimmed), or upcoming. */
-export function repeatStateOn(task: RepeatTask, day: Day, today: Day): RepeatState {
-  if (task.repeatDone?.includes(day)) return "done";
-  return day < today ? "missed" : "open";
-}
+/** Whether the occurrence of the day is marked. */
+export const repeatDoneOn = (task: RepeatTask, day: Day): boolean =>
+  task.repeatDone?.includes(day) ?? false;
 
 /** Mark or unmark an occurrence; keeps list sorted without duplicates. */
 export function toggleDay(days: readonly Day[] | null | undefined, day: Day): Day[] {
@@ -224,76 +219,58 @@ export function editedSeriesState<T>(
 
 // ---------- Labels ----------
 
-const MONTHS_LONG = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 
-/** "January 1" — used in series end labels. */
-export function dayMonthLabel(day: Day): string {
-  const d = ymd(day);
-  return `${MONTHS_LONG[d.m - 1]} ${d.dom}`;
-}
-
-function pluralEn(n: number, one: string, many: string): string {
-  return n === 1 ? one : many;
-}
-
-/** "Every day", "Every 3 days", "Every week: Mon, Wed, Fri", "Every month, on the 15th"… */
+/** "Every day", "Every Saturday", "Every 2 weeks · Sat, Sun", "Every month · day 19"… */
 export function repeatLabel(rule: RepeatRule, start: Day | null): string {
   const n = Math.max(1, rule.every || 1);
+  const each = (one: string, many: string) =>
+    `Every ${n === 1 ? "" : `${n} `}${plural(n, one, many)}`;
   let text: string;
   switch (rule.unit) {
     case "day":
-      text = n === 1 ? "Every day" : `Every ${n} ${pluralEn(n, "day", "days")}`;
+      text = each("day", "days");
       break;
     case "week": {
-      text = n === 1 ? "Every week" : `Every ${n} ${pluralEn(n, "week", "weeks")}`;
       const days = rule.weekdays?.length ? rule.weekdays : start ? [weekday(start)] : [];
-      if (days.length) text += `: ${days.map((d) => WEEKDAYS_SHORT[d]).join(", ")}`;
+      if (n === 1 && days.length === 1) text = `Every ${WEEKDAYS_LONG[days[0]!]}`;
+      else {
+        text = each("week", "weeks");
+        if (days.length) text += ` · ${days.map((d) => WEEKDAYS_SHORT[d]).join(", ")}`;
+      }
       break;
     }
     case "month": {
-      text = n === 1 ? "Every month" : `Every ${n} ${pluralEn(n, "month", "months")}`;
+      text = each("month", "months");
       const dom = rule.monthDay || (start ? ymd(start).dom : 0);
-      if (dom)
-        text += `, on the ${dom}${dom === 1 ? "st" : dom === 2 ? "nd" : dom === 3 ? "rd" : "th"}`;
+      if (dom) text += ` · day ${dom}`;
       break;
     }
     case "year":
-      text = n === 1 ? "Every year" : `Every ${n} ${pluralEn(n, "year", "years")}`;
+      text = each("year", "years");
+      // The day of the rule, not of the start: 29 Feb stays 29 Feb (#327)
       if (start) {
-        const dom = rule.monthDay || ymd(start).dom;
-        text += `, ${MONTHS_LONG[ymd(start).m - 1]} ${dom}`;
+        const dom = String(rule.monthDay || ymd(start).dom).padStart(2, "0");
+        text += ` · ${dayMonth(`${start.slice(0, 8)}${dom}`)}`;
       }
       break;
   }
-  if (rule.until) text += ` · until ${dayMonthLabel(rule.until)}`;
-  else if (rule.count) text += ` · ${rule.count} ${pluralEn(rule.count, "time", "times")}`;
+  if (rule.until) text += ` · until ${dayMonth(rule.until)}`;
+  else if (rule.count) text += ` · ${rule.count} ${plural(rule.count, "time", "times")}`;
   return text;
 }
 
 // ---------- Sheet simple repeat presets ----------
 
-export const REPEAT_PRESETS = [
-  ["none", "No repeat"],
-  ["day", "Every day"],
-  ["week", "Every week"],
-  ["month", "Every month"],
-  ["year", "Every year"],
-] as const;
+export const REPEAT_PRESETS = ["none", "day", "week", "month", "year"] as const;
 
-export type RepeatPreset = (typeof REPEAT_PRESETS)[number][0];
+export type RepeatPreset = (typeof REPEAT_PRESETS)[number];
+
+/** Name of a preset for the date of the task: "Every Saturday", "Every month · day 19". */
+export function presetLabel(preset: RepeatPreset, day: Day): string {
+  const rule = presetRule(preset, day);
+  return rule ? repeatLabel(rule, day) : "No repeat";
+}
 
 /** Simple "as on this day" preset rule: weekly uses weekday, monthly uses day of month. */
 export function presetRule(preset: RepeatPreset, day: Day): RepeatRule | null {
@@ -343,6 +320,33 @@ export function retargetRule(
   return sameRule(rule, presetRule(p, from)) ? presetRule(p, to) : rule;
 }
 
+/**
+ * The same rule after its occurrence moves from one day to another for the whole series: the
+ * weekday or the day of the month follows, an end date never falls before the new day.
+ */
+export function movedRule(rule: RepeatRule, start: Day, from: Day, to: Day): RepeatRule {
+  if (from === to) return cleanRule(rule);
+  const next: RepeatRule = { ...rule };
+  if (rule.unit === "week") {
+    const days = rule.weekdays?.length ? rule.weekdays : [weekday(start)];
+    next.weekdays = [...days.filter((d) => d !== weekday(from)), weekday(to)];
+  } else if (rule.unit === "month" || rule.unit === "year") {
+    next.monthDay = ymd(to).dom;
+  }
+  if (rule.until && rule.until < to) next.until = to;
+  return cleanRule(next);
+}
+
+/** Next live occurrence after `day`, passing over skipped ones; null when the series ends. */
+export function occurrenceAfter(task: RepeatTask, day: Day): Day | null {
+  if (!task.repeat || !task.date) return null;
+  let next = nextOccurrence(task.repeat, task.date, addDays(day, 1));
+  while (next && task.repeatSkip?.includes(next)) {
+    next = nextOccurrence(task.repeat, task.date, addDays(next, 1));
+  }
+  return next;
+}
+
 // ---------- Series editing ----------
 
 export type RepeatSeries = RepeatTask & { repeat: RepeatRule; date: Day };
@@ -369,9 +373,17 @@ export function asksEditScope(task: RepeatSeries, day: Day): boolean {
   );
 }
 
+/** Series part that goes on after an edit. */
+export type SeriesPart = {
+  date: Day;
+  repeat: RepeatRule | null;
+  repeatDone: Day[];
+  repeatSkip: Day[];
+};
+
 export type RepeatEditPlan =
-  /** No past (or no future) occurrences — edit the task directly in place. */
-  | { kind: "inPlace" }
+  /** No past (or no future) occurrences — edit the task directly; `moved` when its day changes. */
+  | { kind: "inPlace"; moved?: SeriesPart }
   /**
    * Past stays on the old task (series ends the day before `from`), while future moves to
    * a new task starting at this date, rule, and marks from `from` onward.
@@ -380,30 +392,29 @@ export type RepeatEditPlan =
       kind: "split";
       from: Day;
       old: { repeat: RepeatRule; repeatDone: Day[]; repeatSkip: Day[] };
-      next: {
-        date: Day;
-        repeat: RepeatRule | null;
-        repeatDone: Day[];
-        repeatSkip: Day[];
-      };
+      next: SeriesPart;
     };
 
 /**
  * Plan how to save an edited repeating task. `rule` is the updated rule (null = no repeat).
- * An unchanged rule continues the same series (keeping "every N" cadence); a changed rule starts at `from`.
+ * An unchanged rule continues the same series (keeping "every N" cadence); a changed rule starts at
+ * `from`. `to` is the new day of the occurrence of `from`: the series goes on from there.
  */
 export function planRepeatEdit(
   task: RepeatSeries,
   rule: RepeatRule | null,
   from: Day,
+  to: Day = from,
 ): RepeatEditPlan {
   const old = task.repeat;
-  const hasPast = occurrencesBetween(old, task.date, task.date, addDays(from, -1)).length > 0;
+  const moved = to !== from;
+  const same = !!rule && sameRule(rule, old);
+  const past = occurrencesBetween(old, task.date, task.date, addDays(from, -1)).length;
   const upcoming = nextOccurrence(old, task.date, from);
   const before = (d: Day) => d < from;
   // Previous series had ended while a new rule was added (#327): keep past occurrences on old rule,
   // start new rule as its own series from today so past history never shifts.
-  if (hasPast && !upcoming && rule && !sameRule(rule, old)) {
+  if (past && !upcoming && rule && !same) {
     return {
       kind: "split",
       from,
@@ -412,50 +423,59 @@ export function planRepeatEdit(
         repeatDone: (task.repeatDone ?? []).filter(before),
         repeatSkip: (task.repeatSkip ?? []).filter(before),
       },
-      next: { date: from, repeat: cleanRule(rule), repeatDone: [], repeatSkip: [] },
+      next: { date: to, repeat: cleanRule(rule), repeatDone: [], repeatSkip: [] },
     };
   }
-  if (!hasPast || !upcoming) return { kind: "inPlace" };
-
-  const ended = cleanRule({ ...old, until: addDays(from, -1), count: null });
+  if (!moved && (!past || !upcoming)) return { kind: "inPlace" };
 
   let next: RepeatRule | null;
   let date: Day;
-  if (rule && sameRule(rule, old)) {
+  if (rule && same) {
     // Continuing same series: starts at nearest occurrence, remaining count reflects what is left.
-    date = upcoming;
+    date = moved ? to : upcoming!;
     next = cleanRule(old);
     // Carry original anchor day explicitly (#327): the nearest occurrence may be clamped
     // (Feb 28 vs 29, 30th vs 31st), which would otherwise lock the new series to the clamped day.
     if ((old.unit === "month" || old.unit === "year") && !old.monthDay) {
       next = { ...next, monthDay: ymd(task.date).dom };
     }
-    if (old.count) {
-      const done = occurrencesBetween(old, task.date, task.date, addDays(from, -1)).length;
-      next = { ...next, count: Math.max(1, old.count - done) };
-    }
+    if (old.count) next = { ...next, count: Math.max(1, old.count - past) };
+    if (moved) next = movedRule(next, task.date, from, to);
   } else if (rule) {
-    date = from;
+    date = to;
     next = cleanRule(rule);
   } else {
     // No repeat: single task remains on the nearest occurrence.
-    date = upcoming;
+    date = moved ? to : upcoming!;
     next = null;
   }
 
+  // Marks from `from` on go with the series; the mark of a moved day moves with it. Days between
+  // an earlier new day and the old one already belong to the past part.
+  const rest = (days: readonly Day[] | null | undefined) =>
+    (days ?? []).filter((d) => !before(d)).map((d) => (d === from ? to : d));
+  const between =
+    next && to < from ? occurrencesBetween(next, date, addDays(to, 1), addDays(from, -1)) : [];
+  const part: SeriesPart = {
+    date,
+    repeat: next,
+    repeatDone: next ? [...new Set(rest(task.repeatDone))].sort() : [],
+    repeatSkip: next
+      ? [
+          ...new Set([...rest(task.repeatSkip).filter((d) => !moved || d !== to), ...between]),
+        ].sort()
+      : [],
+  };
+
+  if (!past) return { kind: "inPlace", moved: part };
   return {
     kind: "split",
     from,
     old: {
-      repeat: ended,
+      repeat: cleanRule({ ...old, until: addDays(from, -1), count: null }),
       repeatDone: (task.repeatDone ?? []).filter(before),
       repeatSkip: (task.repeatSkip ?? []).filter(before),
     },
-    next: {
-      date,
-      repeat: next,
-      repeatDone: next ? (task.repeatDone ?? []).filter((d) => !before(d)) : [],
-      repeatSkip: next ? (task.repeatSkip ?? []).filter((d) => !before(d)) : [],
-    },
+    next: part,
   };
 }

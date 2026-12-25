@@ -29,7 +29,7 @@ bun run dev
 - `bun run db:migrate` creates the Ursa tables (schema `ursa`); repeat it whenever new migrations appear. `bun run db:seed` loads fictitious test data; running it again duplicates nothing.
 - To start the database from scratch (**local only**): open the database in DBngin and run `drop schema ursa cascade;`, then run `db:migrate` and `db:seed` again.
 - When the terminal shows `Local: http://localhost:3000/`, open that address on the Mac.
-- The sign-in page ("Ursa App") opens first. The password is the `URSA_PASSWORD` line in `platform/.env` (on the author's Mac a fictitious `ursa-local-dev`).
+- The sign-in page ("Ursa") opens first. The password is the `URSA_PASSWORD` line in `platform/.env` (on the author's Mac a fictitious `ursa-local-dev`).
 - After sign-in, the Today screen opens with the fictitious seed data from `db:seed` (spheres, projects, tasks, habits, and notes). A session lasts a year; signing out goes through `POST /logout`.
 - Unit tests: `bun run test`.
 - Full local check (`lint`, `format --check`, `typecheck`, unit tests): `bun run check`.
@@ -48,7 +48,7 @@ To stop the application, press `Ctrl + C` in the terminal.
 
 | Symptom | What to do |
 | --- | --- |
-| Notice *"The cloud did not respond (…). You can still browse, but changes will not save — reload the page a little later."* or an error instead of the page | Check that the server in DBngin is green, the port is `5432`, and the file `.env` exists in `platform/` |
+| Notice *"No connection · Changes will not be saved"*, *"Could not load …"*, or an error instead of the page | Check that the server in DBngin is green, the port is `5432`, and the file `.env` exists in `platform/` |
 | *"Sign-in is not configured: no password on the server."* | `platform/.env` has no `URSA_PASSWORD` line, or the password is shorter than 10 characters. Add it and restart `bun run dev` |
 | *"Too many attempts. Wait 15 minutes."* | Five wrong passwords in a row lock sign-in from that address for 15 minutes. Restart `bun run dev` to clear the in-memory counter |
 | `command not found: bun` | Close and reopen the terminal. If that does not help, repeat the Bun step |
