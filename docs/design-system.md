@@ -129,7 +129,10 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | `px-field-px`, `bg-field` | `--field-*` | 13 px | input field |
 | — | `--btn-pri*`, `--btn-sec*`, `--btn-glint`, `--danger*` | token-defined | materials of the buttons |
 | — | `--card-fill`, `--card-edge`, `--card-sh` | token-defined | material of a card on the panel |
-| — | `--grain` | 180 × 180 px tile | still grain of the panel, sheets and the bottom bar (`public/art/grain.png`); Today in Frosted Light has a finer one over the whole screen (`--today-grain`, `grain-fine.png`) |
+| — | `--grain` | 120 × 120 px tile | still grain of the panel, sheets and the bottom bar (`public/art/grain.png`, 180 px drawn at 120: a speck is .67 px); Today in Frosted Light has a stronger one over the whole screen (`--today-grain`, `grain-fine.png`) |
+| — | `--sheet-blur`, `--tile-blur` | 28, 16 px · Atlas none | blur behind a bottom sheet and behind the tiles of Menu |
+| — | `--glass-plants-blur`, `--glass-plants-op` | 1.1 px, 50 % | stems of the landscape seen through the panel of Today (`GlassPlants` in `shell/sky-life`) |
+| — | `--field-on` | token-defined | frame of a large field that takes the caret when its sheet opens |
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
 | `ease-spring` | `--spring` | `cubic-bezier(.22,1,.36,1)` | sheet, thumb, menu, toast |
 | — | `--spring-knob`, `--spring-check`, `--press`, `--glide` | see `tokens.css` | knob of the switch, check mark, press, glint |
@@ -170,7 +173,7 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 ### Frosted Light (`frosted`, default)
 
 - **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and slow ambient light and landscape motion (aurora, breeze, lights, and Cloud Shadow drift) controlled per device via `data-cloud="on|off"` (Settings → Moving light).
-- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, timer pill), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
+- **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, bottom sheets, Menu tiles, sky buttons, timer pill), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
 - **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion disables cleanly under `prefers-reduced-motion: reduce` and when Moving light is switched off.
 
 ### Celestial Atlas (`atlas`)

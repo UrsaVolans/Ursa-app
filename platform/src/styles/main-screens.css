@@ -116,9 +116,10 @@ html:has([data-main]) {
 [data-main][data-moving] > [data-slot="panel"] {
   will-change: transform;
 }
-/* Pearl edge around the glass of Today; the lists have an even line on top (--lists-panel-sh) */
+/* Pearl edge along the top arc of the glass of Today: it thins out in the corners, the sides of the
+   screen have no line. The lists have an even line on top (--lists-panel-sh) */
 [data-main] > [data-slot="panel"]::before {
-  padding: var(--pearl-w) var(--pearl-w) 0;
+  padding: var(--pearl-w) 0 0;
   background: var(--pearl);
 }
 :is([data-main="projects"], [data-main="spheres"]) > [data-slot="panel"]::before,
@@ -151,6 +152,31 @@ html:has([data-main]) {
 }
 [data-main] > [data-slot="panel"] > * {
   margin: 0;
+}
+/* What is seen through the glass of Today: the stems, behind the text (components/shell/sky-life.tsx) */
+[data-slot="panel-glass"] {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-slot="glass-plants"] {
+  position: absolute;
+  top: calc(var(--art-horizon) - var(--main-top) + var(--by) * var(--art-unit));
+  left: calc(var(--bx) * var(--art-unit));
+  width: calc(var(--bw) * var(--art-unit));
+  height: calc(var(--bh) * var(--art-unit));
+  filter: var(--glass-plants-blur);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+[data-slot="glass-plants"][data-ready] {
+  opacity: var(--glass-plants-op);
+}
+[data-skin="atlas"] [data-slot="panel-glass"] {
+  display: none;
 }
 
 /* ── Handle ─────────────────────────────────────────────────────────────── */
@@ -558,6 +584,9 @@ html:has([data-main]) [data-slot="navdock"]::before {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
+  [data-slot="panel-glass"] {
+    display: none;
+  }
   [data-main] > [data-slot="panel"] {
     background: var(--frost-fallback-panel);
     -webkit-backdrop-filter: none;

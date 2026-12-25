@@ -661,7 +661,7 @@
     color: var(--ink);
   }
   .note-field:focus-within {
-    border-color: var(--accent);
+    border-color: var(--field-on);
   }
   [data-slot="note-delete"] {
     position: relative;
@@ -694,7 +694,7 @@
     color: var(--ink);
   }
   .qa-field:focus-within {
-    border-color: var(--accent);
+    border-color: var(--field-on);
   }
   [data-slot="quick-split"] {
     display: flex;

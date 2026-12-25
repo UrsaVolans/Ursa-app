@@ -90,6 +90,8 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
 | 24 Dec | Stars: a period without a note offers `+ Add a note`, and without active days says that there are no records yet; a month of another year is written with its year |
 | 24 Dec | `N active days` on a focus card counts the last 7 days |
+| 25 Dec | Glass of Frosted Light after a check on a phone: nothing sharp shows through sheets and through the tiles of Menu; the pearl edge runs along the top only, the sides have no line; the grain is fine on every screen; stems are softly visible behind the panel of Today; a large field that takes the caret by itself has a quiet frame |
+| 25 Dec | The photo of the day stays 88 × 88 in both themes |
 
 ## How to read the tables
 
@@ -226,7 +228,7 @@ A still texture of equal numbers of black and white specks. It never moves with 
 
 | Theme | Today | Other screens |
 | --- | --- | --- |
-| Frosted Light | over the whole screen; speck .67 px, opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck 1 px, opacity 0–3.5 %, 1.8 % on average; tile 180 × 180 |
+| Frosted Light | over the whole screen; speck .67 px, opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck .67 px (owner, 25 Dec; drawn 1), opacity 0–3.5 %, 1.8 % on average; tile 120 × 120 |
 | Celestial Atlas | on the sky, summary, panel and bottom bar; speck 1 px, opacity up to 6.3 %, 1.8 % on average; tile 260 × 260 | on the panel, bottom sheet and bottom bar; as in Frosted Light |
 
 ### Frosted Light: mist glass
@@ -239,12 +241,12 @@ A still texture of equal numbers of black and white specks. It never moves with 
 | 1 | Sky, secondary screens | 0 `#2b4366`, 118 `#486990`, 219 `#7898b7`, 464 `#446385`, 844 `#2a4262`; no dawn, no landscape |
 | 2 | Landscape | the same lake on all three screens: shore at y 329 on Today, 128 on Projects, 113 on Spheres; treeline on the waterline, umbel stems at the right edge (blur .48, 1.65 and .86 px from far to near), aurora, faint stars. Aurora, stems and lights move slowly on Today and, by decision (owner, 22 Dec), on Projects and Spheres |
 | 3 | Light, Cloud Shadow | see [Light](#light) |
-| 4 | Blur | the picture behind the panel blurred by 11 px once; stems pass from sharp above the edge to blurred under it. Secondary screens have no blur layer |
+| 4 | Blur | the picture behind the panel blurred by 11 px once; on Today the stems pass from sharp above the edge to softly blurred under it and stay visible as silhouettes (owner, 25 Dec): 1.1 px at 50 % (proposed). Secondary screens have no blur layer. Behind a bottom sheet 28 px, behind the tiles of Menu 16 px (proposed) |
 | 5 | Glass body, Today | haze `rgba(244,251,255,.15)` from the top left, `rgba(232,246,255,.03)` at 40 %, over smoky blue: `rgba(46,68,98,.44)`, `rgba(44,66,96,.56)` at 28 %, `rgba(42,62,92,.68)` at 72 %, `rgba(42,62,92,.78)` |
 | 5 | Glass body, secondary screens | haze `rgba(244,251,255,.14)`, `rgba(232,246,255,.03)` at 40 %, over `rgba(48,70,100,.48)`, `rgba(42,62,92,.72)` at 70 %, `rgba(40,58,86,.82)` |
-| 5 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)`; haze from the top `rgba(244,251,255,.20)`, `.04` at 44 %; warm glow `rgba(255,222,192,.22)` at x 78 %, y 10 %, radius 210 (Spheres 220), gone at 74 % |
+| 5 | Glass body, Projects and Spheres | even `rgba(54,78,110,.44)` on top of the two others; haze from the top `rgba(244,251,255,.20)`, `.04` at 44 %; warm glow `rgba(255,222,192,.22)` at x 78 %, y 10 %, radius 210 (Spheres 220), gone at 74 % |
 | 6 | Sheen | under the top edge at the source: Today ellipse 68 × 24 %, `rgba(255,244,228,.16)`, `rgba(212,238,255,.05)` at 55 %, gone at 78 %; secondary screens 68 × 22 %, gone at 76 %. None on Projects and Spheres |
-| 7 | Pearl edge, Today and secondary screens | ring 1.25 px, brightness runs around the panel from 44.9°: warm `rgba(255,250,240,.92)` facing the light, `rgba(244,250,255,.54)` 36° further, `rgba(220,240,255,.06)` at 84°, cool reflection `rgba(182,222,252,.22)` at 178°, `.04` at 232°, `rgba(244,250,255,.46)` at 322°. On secondary screens .50 and .44 instead of .54 and .46 |
+| 7 | Pearl edge, Today and secondary screens | 1.25 px along the top edge, thinning out in the rounded corners; the sides have no line (owner, 25 Dec; drawn as a ring). Brightness runs around the panel from 44.9°: warm `rgba(255,250,240,.92)` facing the light, `rgba(244,250,255,.54)` 36° further, `rgba(220,240,255,.06)` at 84°, cool reflection `rgba(182,222,252,.22)` at 178°, `.04` at 232°, `rgba(244,250,255,.46)` at 322°. On secondary screens .50 and .44 instead of .54 and .46 |
 | 7 | Edge, Projects and Spheres | even top line 1 px `rgba(246,252,255,.46)`, no ring |
 | 8 | Panel shadow | Today `−3.3 −3 16 rgba(12,26,48,.22)` and `−7.1 −8 13.8 rgba(10,22,42,.20)`; secondary screens .20 and .18; Projects and Spheres even, `0 −4 18 rgba(18,32,54,.16)` |
 | 9 | List edges | the text itself fades. Today: 6–32 px at the top, 22 px at the bottom. Projects and Spheres: 0–14 px at the top only. Project screen: 0–14 and 18 px. A painted 32 px strip lies above the bottom bar; on `Timeline` it is 76 tall while the pill `↓ Now` stands on it |
@@ -276,6 +278,7 @@ Fills are in [Colors](#colors). A top line is 1 px inside the upper edge.
 | Secondary button | top line `rgba(246,252,255,.18)` | same, with a frame |
 | Card | top line `rgba(246,252,255,.26)`, Projects .28 | pressed in: inner `0 2 5 rgba(5,12,22,.45)`; on Projects also a light upper frame `#f0d49e62` |
 | Field | top line `rgba(246,252,255,.16)` | same, with a frame |
+| Large field that takes the caret by itself: Quick add, note editor | frame 1 px `rgba(246,252,255,.30)` (proposed) instead of the line of the accent color (owner, 25 Dec) | frame `rgba(230,203,153,.50)` (proposed) |
 | Segmented thumb | top line `rgba(255,255,255,.24)`, shadow `0 2 6 rgba(6,16,30,.22)` | same |
 | Chosen chip | ring 1 px of the progress color | same |
 | Switch | track pressed in `0 1 3 rgba(6,14,26,.34)`; knob `0 2 5 rgba(6,14,26,.35)` | same |
@@ -418,7 +421,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | --- | --- | --- |
 | Lies on | the landscape; shade on the left `rgba(28,46,72,.54)`, `.38` at 48 %, `.14` at 68 %, gone at 82 % | paper `#21384b`, `#172b3c` at 57 %, `#112332`; top line `#e1be795e` |
 | Caption `Day summary` | x 22, y 200, 10.5 w500 ls 1.8 caps, `#e0f0ff` | y 199, 11 ls 2 caps, `#e3cda9` |
-| Photo of the day | x 22, y 222, r 14, 12 to the text; 88 × 88 (owner, 24 Dec); drawn 64 | y 235, r 10; 88 × 88 (owner, 24 Dec); drawn 66 |
+| Photo of the day | x 22, y 222, r 14, 12 to the text; 88 × 88 (owner, 24 and 25 Dec); drawn 64 | y 235, r 10; 88 × 88 (owner, 24 and 25 Dec); drawn 66 |
 | Mood | x 122, 22/24 ls −0.2 | Georgia 22 |
 | Energy `7 / 10` | 13.5/18 `#dceaf7` | 14/19 `#d4dce0` |
 | Facts `4 tasks · 2 habits` (owner, 23 Dec) | third line, 3 below the energy, 13/18, caption color (owner, 24 Dec) | same |

@@ -14,6 +14,7 @@ import { Pulldown } from "~/components/shell/pulldown";
 import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
 import { ListGate } from "~/components/cloud-notice";
 import { SkyArt } from "~/components/shell/sky-art";
+import { GlassPlants } from "~/components/shell/sky-life";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
 import { showRow, useListPlace } from "~/components/today/use-list-place";
@@ -147,6 +148,7 @@ function Today() {
         <Pulldown
           screen="today"
           storageKey="lifeapp.summaryOpen"
+          glass={<GlassPlants />}
           names={{
             closed: "Day summary",
             open: mode === "timeline" ? "Back to timeline" : "Back to the day",

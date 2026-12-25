@@ -21,18 +21,27 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding: var(--mn-list-pt) var(--sp-8) var(--mn-list-pb);
-  -webkit-mask-image: linear-gradient(
-    transparent,
-    black var(--mn-fade-top),
-    black calc(100% - var(--mn-list-pb)),
-    transparent
-  );
-  mask-image: linear-gradient(
-    transparent,
-    black var(--mn-fade-top),
-    black calc(100% - var(--mn-list-pb)),
-    transparent
-  );
+}
+/* Under the title the list fades only once it is scrolled: a mask hides the lake from the blur of the
+   tiles, so at rest there is none */
+[data-slot="menu-sections"][data-scrolled] {
+  -webkit-mask-image: linear-gradient(transparent, black var(--mn-fade-top));
+  mask-image: linear-gradient(transparent, black var(--mn-fade-top));
+}
+/* Above the bottom bar: the same painted strip as on the other main screens, while more lies below */
+[data-main="menu"]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 var(--bar);
+  height: var(--mn-list-pb);
+  background: var(--end-fade);
+  opacity: 0;
+  transition: opacity 0.14s;
+  pointer-events: none;
+}
+[data-main="menu"][data-more]::after {
+  opacity: 1;
 }
 
 /* ── Tiles: the dark card ── */
@@ -53,6 +62,8 @@
   background: var(--dark-card);
   background-origin: border-box;
   box-shadow: var(--card-sh);
+  -webkit-backdrop-filter: var(--tile-blur);
+  backdrop-filter: var(--tile-blur);
   font-family: var(--font-display);
   font-size: var(--mn-tile-fs);
   font-weight: var(--mn-tile-w);
@@ -130,6 +141,12 @@
   padding-inline: var(--save-px);
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="menu-grid"] > * {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-slot="menu-grid"] > :active {
     scale: none;

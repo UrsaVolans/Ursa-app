@@ -197,6 +197,8 @@
     background: var(--grain), var(--frost-sheet-fill);
     background-origin: border-box;
     box-shadow: var(--sheet-sh);
+    -webkit-backdrop-filter: var(--sheet-blur);
+    backdrop-filter: var(--sheet-blur);
   }
   [data-slot="sheet-title"] {
     font-family: var(--font-display);

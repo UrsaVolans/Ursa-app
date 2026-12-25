@@ -273,6 +273,23 @@ function lights(scene: Scene) {
   };
 }
 
+/**
+ * The stems of Today once more, for the glass of the panel (Pulldown `glass`). The glass blurs the lake
+ * so much that the stems disappear; here their soft silhouettes come back. SkyLife copies them.
+ */
+export function GlassPlants() {
+  return <canvas data-slot="glass-plants" style={place(PLANTS, SCENES.today)} />;
+}
+
+function copyPlants(from: HTMLCanvasElement, to: HTMLCanvasElement) {
+  if (to.width !== from.width) to.width = from.width;
+  if (to.height !== from.height) to.height = from.height;
+  const c = to.getContext("2d");
+  c?.clearRect(0, 0, to.width, to.height);
+  c?.drawImage(from, 0, 0);
+  to.dataset.ready = "";
+}
+
 export function SkyLife({ screen }: { screen: SceneName }) {
   const lightsRef = useRef<HTMLCanvasElement>(null);
   const plantsRef = useRef<HTMLCanvasElement>(null);
@@ -293,6 +310,8 @@ export function SkyLife({ screen }: { screen: SceneName }) {
     let rest = Infinity;
     let prev: number | null = null;
     let drawn = "";
+    let glassEl: HTMLCanvasElement | null = null;
+    let copied = false;
     return (t, dt, still) => {
       // Panel position without the page scroll: scrolling a list must not move the plants
       const panel = document.querySelector('[data-slot="panel"]');
@@ -316,6 +335,15 @@ export function SkyLife({ screen }: { screen: SceneName }) {
         plantsEl.dataset.ready = "";
         clear(pc, PLANTS);
         scene.plants.forEach((p, i) => stalk(pc, p, tint[p.tint], bends[i]!, 101 + i * 977));
+        copied = false;
+      }
+      if (!glassEl?.isConnected) {
+        glassEl = document.querySelector('[data-slot="glass-plants"]');
+        copied = false;
+      }
+      if (glassEl && !copied) {
+        copied = true;
+        copyPlants(plantsEl, glassEl);
       }
       const glass = (seenTop - el.getBoundingClientRect().top) / unit + LIGHTS.y;
       drawLights(lc, t, still ? 0 : top - rest, glass);

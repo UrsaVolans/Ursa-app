@@ -11,8 +11,8 @@
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
    4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
       button;
-   5. Sheets, small menus and the toast (parts.css), the floating timer (timer.css) — almost
-      opaque, so they need no blur.
+   5. Sheets (parts.css) — blur what lies behind them; small menus, the toast and the floating
+      timer (timer.css) — almost opaque, so they need no blur.
 
    Blur budget: backdrop-filter is applied only on large chrome surfaces, always writing
    -webkit-backdrop-filter before backdrop-filter for iOS Safari. Never on scrolling list rows. */

@@ -123,15 +123,24 @@ test("drag handle down opens, up closes", async () => {
       getComputedStyle(panel).backdropFilter ||
       (getComputedStyle(panel) as CSSStyleDeclaration & { webkitBackdropFilter: string })
         .webkitBackdropFilter;
+    const at = (name: string) => {
+      const r = document.querySelector(`[data-slot="${name}"]`)!.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height].map(Math.round);
+    };
     return {
       opacity: getComputedStyle(inner).opacity,
       blur,
+      stems: at("sky-plants"),
+      stemsInGlass: at("glass-plants"),
       willChange: panel.style.willChange,
     };
   });
   expect(moving.opacity).toBe("1");
   expect(moving.blur).not.toBe("none");
   expect(moving.willChange).toBe("");
+  // The stems seen through the glass stay on the stems of the landscape (#678)
+  expect(moving.stemsInGlass).toEqual(moving.stems);
+  expect(moving.stems[3]).toBeGreaterThan(0);
   await page.mouse.up();
   await waitOpen();
   expect(await grip().getAttribute("aria-expanded")).toBe("true");

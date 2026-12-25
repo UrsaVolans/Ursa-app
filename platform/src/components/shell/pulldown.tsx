@@ -50,6 +50,7 @@ export function Pulldown({
   summary,
   names,
   bar,
+  glass,
   storageKey,
   children,
 }: {
@@ -59,6 +60,8 @@ export function Pulldown({
   names: { closed: ReactNode; open: ReactNode; show: string; hide: string };
   /** Row under the handle that does not scroll; it also pulls the panel */
   bar?: ReactNode;
+  /** Part of the picture seen through the panel: stands still while the panel moves */
+  glass?: ReactNode;
   /** Remembers an open summary on the device */
   storageKey?: string;
   children: ReactNode;
@@ -70,6 +73,7 @@ export function Pulldown({
   const panelRef = useRef<HTMLDivElement>(null);
   const gripRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
   /** Progress, where it goes, full travel in px, free space under the list */
   const at = useRef(0);
   const goal = useRef<0 | 1>(0);
@@ -105,6 +109,8 @@ export function Pulldown({
       if (!panel || !scroll) return;
       const y = p * span.current;
       panel.style.transform = p ? `translate3d(0,${y.toFixed(1)}px,0)` : "";
+      if (glassRef.current)
+        glassRef.current.style.transform = p ? `translate3d(0,${(-y).toFixed(1)}px,0)` : "";
       panel.parentElement?.toggleAttribute("data-pulled", p > 0);
       boxRef.current?.style.setProperty("--shown", `${(above.current + y).toFixed(1)}px`);
       for (const el of document.querySelectorAll<HTMLElement>("[data-pull]"))
@@ -331,6 +337,11 @@ export function Pulldown({
         </div>
       ) : null}
       <div ref={panelRef} data-slot="panel">
+        {glass ? (
+          <div data-slot="panel-glass" aria-hidden="true">
+            <div ref={glassRef}>{glass}</div>
+          </div>
+        ) : null}
         {has ? (
           <button
             ref={gripRef}

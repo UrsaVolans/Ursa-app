@@ -27,7 +27,7 @@
   background: var(--grain), var(--sec-panel);
   box-shadow: var(--sec-panel-sh);
 }
-/* Pearl edge and sheen of the window (Frosted Light) */
+/* Pearl edge along the top arc and sheen of the window (Frosted Light) */
 [data-slot="sec-panel"]::before,
 [data-slot="sec-panel"]::after {
   content: "";
@@ -38,7 +38,7 @@
 }
 [data-slot="sec-panel"]::before {
   z-index: 1;
-  padding: var(--pearl-w) var(--pearl-w) 0;
+  padding: var(--pearl-w) 0 0;
   background: var(--sec-pearl);
   -webkit-mask: var(--frost-rim-mask);
   -webkit-mask-composite: xor;

@@ -93,6 +93,8 @@
   --gray-soft: rgba(28, 44, 68, 0.42);
   --field-edge: transparent;
   --field-focus: rgba(238, 248, 255, 0.16);
+  /* A large field that takes the caret by itself when its sheet opens */
+  --field-on: rgba(246, 252, 255, 0.3);
   --sel: rgba(246, 251, 255, 0.94);
   --sel-strong: rgba(246, 251, 255, 0.94);
   --sel-ink: #223854;
@@ -236,13 +238,17 @@
   --toast-sh: 0 12px 30px rgba(4, 12, 24, 0.45), inset 0 1px rgba(246, 252, 255, 0.22);
   /* Sheet and small menu: edges and shadows */
   --sheet-edge: transparent;
+  /* Nothing sharp shows through the sheet and through the tiles on the sky */
+  --sheet-blur: blur(28px);
+  --tile-blur: blur(16px);
   --sheet-sh: 0 -14px 44px rgba(4, 12, 24, 0.48), inset 0 1px rgba(246, 252, 255, 0.18);
   --menu-bg: rgba(56, 80, 114, 0.97);
   --menu-edge: transparent;
   --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.5), inset 0 1px rgba(246, 252, 255, 0.16);
   --menu-veil: rgba(5, 14, 25, 0.5);
-  /* Still grain: black and white specks of 1 px, 0-3.5 %, 1.8 % on average */
-  --grain: url("/art/grain.png");
+  /* Still grain: black and white specks of .67 px, 0-3.5 %, 1.8 % on average. The picture is 180 px and
+     is drawn at 120 px: at its own size one speck is a block of 3 x 3 dots on a phone */
+  --grain: url("/art/grain.png") 0 0 / 120px;
   --add-dot: 19px;
   /* Project screen (#658): header, cover, path of the stages, history, links, project note */
   --pj-panel-y: 62px;
@@ -629,6 +635,9 @@
   --life-plant-near: rgba(26, 47, 75, 0.85);
   --life-plant-far: rgba(56, 80, 112, 0.58);
   --life-plant-front: rgba(30, 51, 80, 0.72);
+  /* The same stems seen through the glass of Today */
+  --glass-plants-blur: blur(1.1px);
+  --glass-plants-op: 0.5;
   --life-star: #e6f4ff;
   --life-path: rgba(255, 211, 153, 0.27);
   --life-firefly: #fff4cd;
@@ -1035,10 +1044,11 @@
     rgba(244, 250, 255, 0.46) 322deg,
     rgba(255, 250, 240, 0.92) 360deg
   );
+  /* The even slate lies over the glow and the haze: on top of it they turn the glass milky */
   --lists-panel:
-    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent),
+    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44)),
     radial-gradient(circle 210px at 78% 10%, rgba(255, 222, 192, 0.22), transparent 74%),
-    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44));
+    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent);
   --lists-panel-sh: inset 0 1px rgba(246, 252, 255, 0.46), 0 -4px 18px rgba(18, 32, 54, 0.16);
   /* Finer grain over the whole of Today: specks of .67 px, 0-5.1 %, 2.5 % on average */
   --today-grain: url("/art/grain-fine.png") 0 0 / 120px;
@@ -1631,6 +1641,7 @@
   --field-edge: rgba(230, 203, 153, 0.28);
   --field-bg: #122030;
   --field-focus: #1a2d40;
+  --field-on: rgba(230, 203, 153, 0.5);
   --sel: #f2cd8c;
   --sel-strong: #f2cd8c;
   --sel-ink: #162235;
@@ -1653,6 +1664,8 @@
   --sw-knob-off: #faf0e0;
   --sw-knob-on: #162235;
   --sheet-edge: rgba(240, 214, 162, 0.4);
+  --sheet-blur: none;
+  --tile-blur: none;
   --menu-bg: #1e3042;
   --menu-edge: rgba(240, 214, 162, 0.4);
   --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.6), inset 0 1px rgba(246, 252, 255, 0.16);
@@ -1948,9 +1961,9 @@
 }
 :root:not([data-skin="atlas"]):has([data-main="spheres"]) {
   --lists-panel:
-    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent),
+    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44)),
     radial-gradient(circle 220px at 78% 10%, rgba(255, 222, 192, 0.22), transparent 74%),
-    linear-gradient(rgba(54, 78, 110, 0.44), rgba(54, 78, 110, 0.44));
+    linear-gradient(180deg, rgba(244, 251, 255, 0.2), rgba(232, 246, 255, 0.04) 44%, transparent);
 }
 :root:not([data-skin="atlas"]):has([data-main="today"]) {
   --fab-ink: #273e5c;
