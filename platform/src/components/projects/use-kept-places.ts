@@ -9,10 +9,14 @@ type View = { tab: ProjectTabName; notesOnly: boolean };
 type Kept = View & { places: Record<string, number> };
 
 const kept = new Map<string, Kept>();
+/** The tab the next project opens with, when a link leads to a note of its history (search, #476) */
+let opening: ProjectTabName = "project";
+export const openNextOn = (tab: ProjectTabName) => void (opening = tab);
 const nameOf = (v: View) => (v.tab === "history" && v.notesOnly ? "history-notes" : v.tab);
 /** The record of one history entry; it is changed in place as the screen is scrolled */
 function keptOf(key: string): Kept {
-  const found = kept.get(key) ?? { tab: "project", notesOnly: false, places: {} };
+  const found = kept.get(key) ?? { tab: opening, notesOnly: false, places: {} };
+  opening = "project";
   kept.set(key, found);
   return found;
 }

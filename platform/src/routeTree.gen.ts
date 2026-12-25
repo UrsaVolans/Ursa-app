@@ -20,6 +20,7 @@ import { Route as AppAgentsRouteImport } from './routes/_app/agents'
 import { Route as AppDataRouteImport } from './routes/_app/data'
 import { Route as AppMenuRouteImport } from './routes/_app/menu'
 import { Route as AppNotesRouteImport } from './routes/_app/notes'
+import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppHabitsIndexRouteImport } from './routes/_app/habits.index'
 import { Route as AppHabitsHabitIdRouteImport } from './routes/_app/habits.$habitId'
@@ -82,6 +83,11 @@ const AppNotesRoute = AppNotesRouteImport.update({
   path: '/notes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/data': typeof AppDataRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
+  '/search': typeof AppSearchRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/habits/$habitId': typeof AppHabitsHabitIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/data': typeof AppDataRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
+  '/search': typeof AppSearchRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/habits/$habitId': typeof AppHabitsHabitIdRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/_app/data': typeof AppDataRoute
   '/_app/menu': typeof AppMenuRoute
   '/_app/notes': typeof AppNotesRoute
+  '/_app/search': typeof AppSearchRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/habits/$habitId': typeof AppHabitsHabitIdRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/menu'
     | '/notes'
+    | '/search'
     | '/oauth/consent'
     | '/habits/$habitId'
     | '/projects/$projectId'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/menu'
     | '/notes'
+    | '/search'
     | '/oauth/consent'
     | '/'
     | '/habits/$habitId'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/_app/data'
     | '/_app/menu'
     | '/_app/notes'
+    | '/_app/search'
     | '/oauth/consent'
     | '/_app/'
     | '/_app/habits/$habitId'
@@ -327,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNotesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/oauth/consent': {
       id: '/oauth/consent'
       path: '/oauth/consent'
@@ -384,6 +403,7 @@ interface AppRouteChildren {
   AppDataRoute: typeof AppDataRoute
   AppMenuRoute: typeof AppMenuRoute
   AppNotesRoute: typeof AppNotesRoute
+  AppSearchRoute: typeof AppSearchRoute
   AppIndexRoute: typeof AppIndexRoute
   AppHabitsHabitIdRoute: typeof AppHabitsHabitIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
@@ -398,6 +418,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDataRoute: AppDataRoute,
   AppMenuRoute: AppMenuRoute,
   AppNotesRoute: AppNotesRoute,
+  AppSearchRoute: AppSearchRoute,
   AppIndexRoute: AppIndexRoute,
   AppHabitsHabitIdRoute: AppHabitsHabitIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,

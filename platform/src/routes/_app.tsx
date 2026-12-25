@@ -29,7 +29,16 @@ function useView(): string {
 
 // Pull-to-refresh, except on the three main screens: there a pull opens the summary
 // (components/shell/pulldown.tsx) and data refreshes by itself.
-const PULL_VIEWS = new Set(["notes", "habits", "habit", "project", "sphere", "agents", "data"]);
+const PULL_VIEWS = new Set([
+  "notes",
+  "search",
+  "habits",
+  "habit",
+  "project",
+  "sphere",
+  "agents",
+  "data",
+]);
 
 function Shell() {
   const view = useView();
@@ -74,6 +83,7 @@ declare module "@tanstack/react-router" {
       | "today"
       | "menu"
       | "notes"
+      | "search"
       | "habits"
       | "habit"
       | "projects"
