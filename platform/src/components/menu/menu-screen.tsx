@@ -74,6 +74,11 @@ export function MenuScreen({
     <section aria-label="Menu" data-main="menu">
       <div data-slot="sky">
         <h1>Menu</h1>
+        <Round asChild aria-label="Search">
+          <Link to="/search">
+            <Icon name="search" size={21} />
+          </Link>
+        </Round>
         <Round aria-label="Settings" onClick={() => setSettingsOpen(true)}>
           <Icon name="settings" size={21} />
         </Round>

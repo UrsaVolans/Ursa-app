@@ -51,7 +51,7 @@ test("Menu has no panel: four tiles, the planned list, and navigation to habits"
     copy.menu.groups.moneyStuff,
     copy.menu.groups.careCalm,
   ]);
-  const gear = page.locator('[data-slot="sky"] [data-slot="round"]');
+  const gear = page.locator('[data-slot="sky"] button[data-slot="round"]');
   expect(await gear.getAttribute("aria-label")).toBe(copy.settings.openButton);
   const box = (await tiles().first().boundingBox())!;
   expect([box.y, box.width, box.height]).toEqual([88, 170, 96]);

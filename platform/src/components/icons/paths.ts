@@ -93,6 +93,7 @@ export const UI_ICONS = {
   check: '<path d="m5 12 5 5 9-10"/>',
   chevronUp: '<path d="m6 15 6-6 6 6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   chevronRight: '<path d="m9 6 6 6-6 6"/>',
   menuHabits: '<path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6M8 12l3 3 5-6"/>',
   menuInbox: '<path d="M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/>',

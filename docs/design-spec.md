@@ -24,7 +24,9 @@
   - The three primary tabs form one coherent horizon family: **Today** (daily execution and pulse) → **Projects** (goals and trajectory) → **Spheres** (life balance and perspective).
   - **Menu** houses live utilities (**Habits**, **Inbox**, **Notes**, **Idea or bug**) plus planned specialized life modules (`Idea catcher`, `Events & Trips`, `Shopping`, `Subscriptions`, `Medicine`, `Pets`, `Breathing`). Modules store their own domain data in Menu without duplicating the task/habit engine, surfacing gently on Today only when relevant on that day.
 - **Top bar of Today:** the day title with the date line and Inbox, then the day strip; the grouping row sits under the panel handle (§3.1). Settings opens from the gear in the Menu header.
-- **Global Search (planned):** a quiet search entry point in the Menu (or Today) header searching across tasks, projects, project notes, day notes, habits, and Menu modules.
+- **Global Search:** a quiet search button in the header of Menu opens one field over tasks, habits, projects, project notes and day notes; parts of Menu join it when they are built.
+  - Every word must be found, in any order, in the name or in the text; case and accents do not matter. Search begins with two letters. Undated and completed tasks and archived habits are found too, cancelled and deleted ones are not.
+  - Results stand by section, current entries before completed ones. A task and a day note open their sheet over the results; a habit and a project open their page, a project note opens `History` of its project. `Back` returns to the same results. Look: [Search](design-reference.md#search).
 - **Project:** three tabs (`Project`, `History`, `Links`), with a `Notes only` filter inside `History`. A "lifetime" mode is deferred.
 - **Large screens** (iPad, desktop browser): a layout of their own, see [Large screens](#24-large-screens-planned). Until it is built, a centered phone-width column floats over the full-viewport sky.
 
@@ -209,7 +211,7 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 ### 6.2 Menu & Life Modules
 
 - **Menu canvas:** tiles float directly over the sky background with **no outer `[data-slot="panel"]` sheet** (avoiding surface-on-surface stacking). Working parts are tiles; planned ones are only named, in quiet blocks under the line `Coming soon`. Geometry, look and states: [Menu](design-reference.md#menu).
-- **Header:** large light display title `Menu` matching the other main sections, plus the round Settings gear button and a reserved slot for **Global Search** (planned).
+- **Header:** large light display title `Menu` matching the other main sections, plus the round Settings gear button and to its left the round button of **Global Search**.
 - **Grouped module catalog:**
 
 | Group | Module | Status | Core behavior |

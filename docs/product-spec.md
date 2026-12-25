@@ -60,7 +60,7 @@
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
    - Pull-down balance view, the Ursa constellation (**Stars**), with three separate, non-judgmental layers: 0–10 personal feeling with period notes, time/activity shares (planned), and weekly rhythm (planned).
 4. **Menu** — life modules and cross-cutting utilities:
-   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** across tasks, projects, notes, and modules is planned.
+   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** in its header looks through tasks, habits, projects and notes.
    - **Mind & Time (planned):**
      - **Idea catcher** — one inbox for everything that is not a task: sparks (project ideas, gifts, creative ideas, places to try) and things saved from the iPhone Share sheet (a text, a link, a picture). It is kept cleanly separate from task Inbox. An idea that matures becomes a task or a project with one tap (**"Promote to Task / Project"**); an agent moves the rest into the Obsidian vault over MCP.
      - **Events & Trips** — one unified chronological feed of upcoming events and trips that moves automatically to a **Past / Archive** memory folder once completed:
@@ -79,7 +79,7 @@
 
 - **A typical day:** open Today → gauge energy and adjust flexible tasks → use "Now and Later" or Parts of day and run the timer → mark habits along the way → jot day notes or attach a photo of the day → switch to Timeline in the evening to see the flow of the day → unfinished tasks auto-carry to tomorrow at 04:00 (and the date clears after 7 carry-overs).
 - **Weekly Review (planned):** a calm 3-step guided flow connecting all three horizons — triage Inbox/carried-over tasks → check active projects missing a Next step → glance at the week load and sphere balance/feelings.
-- **Global Search (planned):** fast search across tasks, projects, project notes, day notes, habits, and Menu modules.
+- **Global Search:** fast search across tasks, projects, project notes, day notes and habits; Menu modules join it when they are built.
 
 ## 4. Current Scope vs. Planned
 
@@ -87,7 +87,7 @@ Live progress and priorities are tracked in the [Roadmap](https://github.com/use
 
 - **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
-  - **Today & Planning:** Weekly Review flow, Global Search, subjective task rating, optional project retrospective.
+  - **Today & Planning:** Weekly Review flow, subjective task rating, optional project retrospective.
   - **Spheres:** shares of time and actions, weekly rhythm.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
   - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, access for other people, daytime appearances, and a large-screen layout for iPad and desktop.

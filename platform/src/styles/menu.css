@@ -14,6 +14,10 @@
   top: var(--mn-gear-top);
   right: var(--mn-gear-right);
 }
+/* Search stands to the left of the gear */
+[data-main="menu"] > [data-slot="sky"] a[data-slot="round"] {
+  right: calc(var(--mn-gear-right) + var(--btn-l) + var(--sp-4));
+}
 [data-slot="menu-sections"] {
   position: absolute;
   inset: var(--mn-list-top) 0 var(--bar);

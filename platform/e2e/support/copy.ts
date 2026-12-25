@@ -207,6 +207,18 @@ export const copy = {
     pets: "Pets",
     breathing: "Breathing",
   },
+  search: {
+    title: "Search",
+    nothing: "Nothing found",
+    clear: "Clear",
+    showAll: (n: number) => `Show all ${n}`,
+    sections: {
+      tasks: "Tasks",
+      projects: "Projects",
+      projectNotes: "Project notes",
+      dayNotes: "Day notes",
+    },
+  },
   habits: {
     allTitle: "All habits",
     newButton: "New habit",

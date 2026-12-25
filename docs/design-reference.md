@@ -1698,6 +1698,31 @@ All day notes in one list, opened from Menu. Reading and editing only: a new not
 - Names of days are in the accent color, dates and times in secondary text, notes in main text. Background, panel and fades are those of the [calendar](#calendar) (owner, 24 Dec).
 - On narrow phones only the text column gets narrower.
 
+### Search
+
+One field over tasks, habits, projects and notes, opened from Menu (all values proposed; the content is that of `docs/design-spec.md` 2).
+
+**Structure, top to bottom:** Back and the field in one line · panel with the results by section · bottom bar with `Menu` active.
+
+| Element | Geometry |
+| --- | --- |
+| Back | as in [Notes](#notes) |
+| Field | from x 70 to x 370, 44 tall, text 16, frame of a field that takes the caret by itself; `✕` 16 in 44 × 44 at its right edge while there is text |
+| Panel | top 68; the results start 22 below it |
+| Section | name 19/24 in the accent color, 24 between sections |
+| Result | name 16/23; under it the part of the text with the match and the caption, 13/20 in secondary text; at most two lines each; 12 above and below, rule 1 px between results |
+| `Show all 12` | 14, accent color, 44 tall; after five results, six are shown in full |
+
+| Place | Text |
+| --- | --- |
+| Sections | `Tasks`, `Habits`, `Projects`, `Project notes`, `Day notes` |
+| Caption | task: `Done`, the date with the time, the repeat or `No date`, the project; note: the date with the time or the project; habit `Archived`; the status of a project that is not in progress |
+| Before typing | `Tasks, habits, projects and notes` 13 in the middle of the panel |
+| No results | `Nothing found` 16 and below it `Try another word or fewer words.` 13 |
+
+- The keyboard opens with the screen. A new opening from Menu is empty; `Back` from a result returns to the same place.
+- Background, panel and fades are those of the [notes](#notes).
+
 ### Note editor
 
 A sheet for one note of a day: time and text, nothing else. Opened by a tap on a note and by `+ Note`. A photo is never part of a note: the photo of the day has its own sheet.
@@ -1982,6 +2007,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 | --- | --- | --- |
 | Title | y 14, 36/38 w300 (owner, 24 Dec) | Georgia 37 (owner, 24 Dec) |
 | Settings button | circle 44 × 44, x 332, y 11; gear 21 (owner, 24 Dec); fill `rgba(238,248,255,.12)`, no frame | same place; `#1c2e40`, frame `#e6cb9938` |
+| Search button (proposed) | circle 44 × 44, 8 to the left of the Settings button, look of that button; icon 21 | same |
 | Tiles | first row y 88, second y 194; 170 × 96, gap 10, r 18 | r 10 |
 | In a tile, centred | icon 26, stroke 1.6, progress color; 9 below it the name 16/20 w500 | name Georgia 16/20 |
 | `Coming soon · 7` | 50 tall, 24 below the tiles, a rule above and below; 16, secondary text; no chevron, not a button | same |
@@ -1998,7 +2024,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 | `Money & Stuff` | `Shopping`, `Subscriptions` |
 | `Care & Calm` | `Medicine`, `Pets`, `Breathing` |
 
-**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea or bug` its [sheet](#idea-or-bug), `Notes` the [notes](#notes), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
+**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea or bug` its [sheet](#idea-or-bug), `Notes` the [notes](#notes), the search button the [search](#search), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
 
 **States**
 

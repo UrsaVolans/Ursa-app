@@ -17,6 +17,7 @@ test("open section name maps routes to English screen titles", () => {
     ["/habits/", "Habits"],
     ["/habits/demo", "Habits"],
     ["/notes", "Notes"],
+    ["/search", "Search"],
     ["/agents", "Agents"],
     ["/data", "Data & backups"],
     ["/unknown", "Today"],
