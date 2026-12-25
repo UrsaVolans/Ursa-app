@@ -9,9 +9,8 @@ This file is read by every contributor, human or AI agent, before taking a task.
 ## Project status
 
 - Since 2026-12-10 the production deployment runs the application from `platform/` (TanStack Start + React, Bun, PostgreSQL with Drizzle and Zod, Tailwind, shadcn/ui). It holds the owner's real data.
-- The legacy prototype was replaced on 2026-12-10 and removed from the repository (#434; reachable in git history). Its stopped deployment and data volume must not be deleted without the owner's approval.
-- The migration is finished. Its milestone holds only the removal of the stopped prototype deployment (#267).
-- Tasks belong to one of two milestones: **Migration to TanStack Start** (parity fixes and migration bugs) and **After migration** (new features and ideas). Tasks from both milestones may be taken when they carry the label `status: ready`. A new feature is built from the description in its issue, not from the prototype.
+- The legacy prototype was replaced on 2026-12-10, removed from the repository (#434; reachable in git history), and its deployment was deleted (#267). Both migration milestones are closed.
+- Upcoming product work is tracked on the [Roadmap](https://github.com/users/ursavolans/projects/1) GitHub Project (`Status`: `Now` / `Next` / `Later` / `In Progress` / `Done`; `Area`: `Core` / `Life Modules` / `Beyond`). Milestones are created only when a large focused stage begins (such as a new section or visual wave). Any issue carrying `status: ready` may be taken; a new feature is built from its issue and specs, not from the retired prototype.
 - Locally the project runs **without Docker**: Bun and a local PostgreSQL. Docker is used only for deployment. See [docs/guides/local-setup.md](docs/guides/local-setup.md).
 - Inside `platform/` use **Bun only**: no Node for running, scripts or tests. Linting and formatting use **oxlint** and **oxfmt** (`bun run lint`, `bun run format`). TypeScript stays on the latest version. Update dependencies regularly (`bun outdated`, `bun update`) instead of accumulating debt.
 
@@ -33,7 +32,7 @@ If a specification and an issue disagree, ask in the issue; do not choose on you
 
 ### Documentation rules
 
-- **One owner per fact:** do not copy themes into `product-spec.md`, raw HEX tables into `design-spec.md`, or issue progress checklists into `docs/`. Live task status belongs only in GitHub Issues and Milestones.
+- **One owner per fact:** do not copy themes into `product-spec.md`, raw HEX tables into `design-spec.md`, or issue progress checklists into `docs/`. Live task status belongs only in GitHub Issues, the [Roadmap](https://github.com/users/ursavolans/projects/1) project, and active Milestones.
 - **Overwrite in place:** specs keep one version, the valid one (and clearly marked *Planned* items). Replace superseded decisions in place instead of stacking historical caveats; move retired context to [docs/archive/retired-specs.md](docs/archive/retired-specs.md).
 - **Design reference:** [docs/design-reference.md](docs/design-reference.md) holds the approved design of every screen and is the only target for design work. It wins over the application, the tokens and the other documents. It changes only by the owner's decision or to correct a misread mockup. A difference found in the application becomes an issue, never an edit of the reference.
 - **OpenSpec cites, it does not decide:** `docs/` says what and why, how a screen looks and how the system is built. `openspec/specs/` turns a documented behavior into testable requirements, each naming the section it comes from. When they disagree, the document wins and the requirement is corrected. The specifications grow with each change; do not convert the documents in bulk.
@@ -192,7 +191,7 @@ Human collaborators with write access follow the same rules as agents: a branch 
 - Put the same line, `Closes #<number>`, on its own line in the message of the commit that finishes the task. Then the issue closes after the merge into `main` even if someone else opened the pull request. If the task is not fully done, write `Refs #<number>` instead.
 - Write issues, comments, pull requests and commit messages in **English**, in a formal and concise style. In a pull request describe what was done, what was not done and why, and how to verify it. Include screenshots at 390 px width for visual changes.
 - Set the issue label to `status: in review`.
-- If you find a bug or have an idea along the way, create a new issue and do not fix what is outside your task. A bug in the current version goes to the **Migration to TanStack Start** milestone; a new feature goes to **After migration**.
+- If you find a bug or have an idea along the way, create a new issue and do not fix what is outside your task. Leave its milestone unset unless it belongs to an active stage milestone.
 
 ## Design system
 
@@ -216,9 +215,9 @@ Human collaborators with write access follow the same rules as agents: a branch 
 ## Maintenance
 
 - Every issue that is ready for work has a status label and a priority label.
-- Feedback sent from the in-app "Idea or bug" sheet arrives in Issues as backlog items; the owner or a delegated contributor triages them: sets priority, a milestone and, when ready, `status: ready`.
+- Feedback sent from the in-app "Idea or bug" sheet arrives in Issues as backlog items; the owner or a delegated contributor triages them: sets priority, adds product features to the [Roadmap](https://github.com/users/ursavolans/projects/1) project (and a milestone if an active stage applies) and, when ready, `status: ready`.
 - A decision of the owner that changes a specification goes into the specification immediately; otherwise contributors will keep working from the old one.
-- Keep **README.md** current with notable milestones, badges, and links. Live task status stays in GitHub Issues and Milestones.
+- Keep **README.md** current with notable milestones, badges, and links. Live task status stays in GitHub Issues and the [Roadmap](https://github.com/users/ursavolans/projects/1) project.
 
 ## General
 

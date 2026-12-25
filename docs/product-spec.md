@@ -4,7 +4,7 @@
 > Authoritative specification of **what** Ursa App is and **why**: purpose, product principles, horizons, life modules, external integrations, product decisions, and open questions.
 > - Visual direction, themes, screens, and interactions: [design-spec.md](design-spec.md) and [design-system.md](design-system.md).
 > - Architecture, data invariants, agent access (MCP), vault bridge, and backups: [tech-spec.md](tech-spec.md).
-> - Live task status and roadmap tracking: [GitHub Issues](../../../issues) and [Milestones](../../../milestone/2).
+> - Live task status and roadmap tracking: [Roadmap](https://github.com/users/ursavolans/projects/1) and [GitHub Issues](../../../issues).
 
 ## 1. Purpose and audience
 
@@ -83,7 +83,7 @@
 
 ## 4. Current Scope vs. Planned
 
-Live progress and priorities are tracked in [GitHub Issues](../../../issues) and [Milestones](../../../milestone/2), not duplicated here.
+Live progress and priorities are tracked in the [Roadmap](https://github.com/users/ursavolans/projects/1) and [GitHub Issues](../../../issues), not duplicated here.
 
 - **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
