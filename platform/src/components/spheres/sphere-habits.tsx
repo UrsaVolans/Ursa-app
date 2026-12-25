@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
 import { HabitWeekRow } from "~/components/habits/habit-week-row";
-import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
+import { HabitSheet } from "~/components/today/entry-sheet";
+import type { HabitSheetTarget } from "~/components/today/habit-sheet";
 import { Button } from "~/components/ui/button";
 import { useCollection } from "~/data/use-data";
 import { useTodayActions } from "~/data/use-today-board";

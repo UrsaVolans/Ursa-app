@@ -301,6 +301,17 @@ export const copy = {
     completed: "Completed",
     dateToday: "Today",
   },
+  // Title of an existing entry (#694)
+  kinds: {
+    switch: (kind: string) => `${kind}, change the kind`,
+    task: "Task",
+    habit: "Habit",
+    note: "Note",
+    turned: (from: string, to: string) => `${from} turned into a ${to.toLowerCase()}`,
+    undo: "Undo",
+    restored: "Restored",
+    losesText: "The rest of the text will not be kept",
+  },
   taskSheet: {
     titleField: "Title",
     noteField: "Note",

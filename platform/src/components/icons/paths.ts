@@ -122,6 +122,8 @@ export const UI_ICONS = {
     '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   calendar: '<path d="M4 6h16v14H4ZM4 10h16M8 3v5M16 3v5"/>',
+  // Lucide arrow-left-right
+  swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
   // Lucide clock (ISC, see lucide.ts)
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   archive: '<path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/>',

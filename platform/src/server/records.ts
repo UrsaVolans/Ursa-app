@@ -94,7 +94,7 @@ async function replaceProjectSpheres(tx: Db, projectId: string, sphereIds: strin
     .values(sphereIds.map((sphereId, position) => ({ projectId, sphereId, position })));
 }
 
-async function replaceHabitSpheres(tx: Db, habitId: string, sphereIds: string[]) {
+export async function replaceHabitSpheres(tx: Db, habitId: string, sphereIds: string[]) {
   await tx.delete(habitSpheres).where(eq(habitSpheres.habitId, habitId));
   if (!sphereIds.length) return;
   await tx
