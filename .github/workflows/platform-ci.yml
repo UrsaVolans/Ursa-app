@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
     paths: ["platform/**", ".github/workflows/platform-ci.yml"]
+  # Every pull request: these jobs are required for merging, and a required check that never starts blocks it.
+  # The "changes" job decides whether they have work; a skipped job counts as passed.
   pull_request:
-    paths: ["platform/**", ".github/workflows/platform-ci.yml"]
 
 # The GitHub token used by the checks only needs to read the code.
 permissions:
@@ -16,7 +17,29 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      platform: ${{ steps.compare.outputs.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      # On a pull request HEAD is its merge into main, so the first parent is main.
+      - name: Look for changes in platform/
+        id: compare
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- platform .github/workflows/platform-ci.yml; then
+            echo "platform=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "platform=true" >> "$GITHUB_OUTPUT"
+          fi
+
   fast:
+    needs: changes
+    # Runs unless "changes" says there is nothing to check, so a failure of "changes" never skips a required job.
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
     runs-on: ubuntu-latest
     # An empty Postgres for automated tests only: db:migrate creates the tables, the tests create the data.
     services:
@@ -91,6 +114,8 @@ jobs:
         run: bun run build
 
   e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
     runs-on: ubuntu-latest
     # An empty Postgres for automated tests only: test:e2e creates the ursa_e2e database and applies migrations.
     services:
@@ -146,6 +171,8 @@ jobs:
         run: bun run test:e2e
 
   docker:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
     runs-on: ubuntu-latest
     # An empty Postgres for the container startup check: the image applies migrations on startup.
     services:

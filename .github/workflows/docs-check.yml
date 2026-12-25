@@ -20,24 +20,8 @@ on:
       - "**/*.fig"
       - "**/*.sketch"
       - "**/*.psd"
+  # Every pull request: the job is required for merging, and it takes seconds.
   pull_request:
-    paths:
-      - "**/*.md"
-      - "docs/**"
-      - ".github/workflows/docs-check.yml"
-      - "**/*.png"
-      - "**/*.jpg"
-      - "**/*.jpeg"
-      - "**/*.webp"
-      - "**/*.gif"
-      - "**/*.heic"
-      - "**/*.bmp"
-      - "**/*.tiff"
-      - "**/*.avif"
-      - "**/*.pdf"
-      - "**/*.fig"
-      - "**/*.sketch"
-      - "**/*.psd"
 
 permissions:
   contents: read
