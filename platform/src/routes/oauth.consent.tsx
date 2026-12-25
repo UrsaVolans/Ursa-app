@@ -76,8 +76,9 @@ function ConsentPage() {
                   e.preventDefault();
                   return;
                 }
-                // Schedule disabling after native form submission serializes the clicked button.
-                queueMicrotask(() => setSubmitting(true));
+                // In a task of its own: a microtask runs before the form is serialized, and a
+                // disabled button drops "decision", which reads as a refusal.
+                setTimeout(() => setSubmitting(true));
               }}
             >
               <h1>{request.client} wants to connect to Ursa</h1>

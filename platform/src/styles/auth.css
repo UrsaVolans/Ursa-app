@@ -98,7 +98,7 @@
   background: var(--auth-mark-bg);
 }
 
-[data-slot="auth-mark-bear"] {
+[data-slot="auth-mark"] > [data-slot="auth-mark-bear"] {
   display: none;
 }
 
