@@ -30,10 +30,11 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/sheets.css`, `timer.css` | Contents of the task sheet, the repeat settings, Inbox and Quick add; the floating timer panel and the list of timers |
 | `src/styles/secondary.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page, project screen) |
 | `src/styles/habits.css`, `habit-page.css` | All habits, the habit form and the sheet of a day; the habit page |
+| `src/styles/menu.css`, `settings.css` | Menu on the sky; the Settings sheet with its pages and the "Idea or bug" sheet |
 | `src/styles/motion.css`, `sky-art.css` | Shared micro-interactions, the picture behind the screens |
 | `src/styles/project-screen.css` | The project screen with its three tabs and the sheet of a project note |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
-| `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device `cloudShadow` preference; legacy stored values (A–D) resolve to `frosted` |
+| `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device Moving light preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
 | `src/components/ui/` | Base components, see [Components](#components) |
 | `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and sheet (`quick-add-sheet`), pull-down, floating timer panel (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), app column (`data-slot="app"`, `"top"`) |
@@ -167,7 +168,7 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 
 ### Frosted Light (`frosted`, default)
 
-- **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and an optional slow **Cloud Shadow** drift controlled per device via `data-cloud="on|off"` (Settings → Cloud shadow).
+- **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and an optional slow **Cloud Shadow** drift controlled per device via `data-cloud="on|off"` (Settings → Moving light).
 - **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, timer pill), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
 - **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion (including Cloud Shadow drift) disables cleanly under `prefers-reduced-motion: reduce`.
 
