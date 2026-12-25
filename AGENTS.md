@@ -175,6 +175,7 @@ The owner may switch between contributors at any moment. Leave every task in a s
   - a feature or a change of documented behavior has its OpenSpec change with `x-issue`, archived in the last commit of the same pull request, and `openspec-check` CI passes;
   - `bun run lint`, `bun run typecheck`, the unit tests and CI pass.
 - Put remarks in a single pull-request comment, as a list. The author fixes them in the same branch; the reviewer then looks again.
+- `main` accepts a pull request only when the checks `fast`, `e2e`, `docker` (`platform-ci`), `links` (`docs-check`) and `validate` (`openspec-check`) have passed. They report on every pull request; the jobs of `platform-ci` are skipped, which counts as passed, when neither `platform/` nor their workflow changed. Renaming one of these jobs, or adding a `paths` filter to its `pull_request` trigger, blocks every merge until the branch protection is updated.
 - With no remarks and green CI, merge the pull request and set the issue's label accordingly (a merged pull request with `Closes #<number>` closes the issue by itself).
 
 ## Human collaborators
