@@ -1,6 +1,8 @@
 // "New project": only the name is needed; stages, deadline and links open on demand. The project is
 // saved first, then its stages one after another, then the first one becomes current.
 // Target: docs/design-reference.md, "New project". Look: styles/project-sheets.css.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
@@ -68,6 +70,7 @@ export function NewProjectForm({
 }) {
   const projectRecords = useRecords("projects");
   const milestones = useRecords("milestones");
+  const sheetSave = useSheetSave();
   const navigate = useNavigate();
   const cy = currentYear();
   const firstYear = Math.max(defaultYear, cy);
@@ -181,10 +184,10 @@ export function NewProjectForm({
       order: 1 + Math.max(0, ...liveProjects(projects).map((p) => p.order || 0)),
       nextTaskId: null,
     };
-    onClose();
-    // Runs on after the sheet is gone
     void (async () => {
-      if (!(await projectRecords.saveAsync(record))) return;
+      if (!(await sheetSave.run(() => projectRecords.saveAsync(record, { silent: true })))) return;
+      onClose();
+      // The stages run on after the sheet is gone
       drafts.delete(key);
       toast("Project created");
       void navigate({ to: "/projects/$projectId", params: { projectId: record.id } });
@@ -219,9 +222,10 @@ export function NewProjectForm({
         onCancel={close}
         save="Create"
         onSave={create}
-        disabled={!form.title.trim()}
+        disabled={!form.title.trim() || sheetSave.busy}
       />
       <SheetBody className="pt-0">
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <div ref={body} data-slot="pf">
           <div data-slot="pf-head">
             <button

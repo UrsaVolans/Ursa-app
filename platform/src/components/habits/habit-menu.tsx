@@ -5,14 +5,14 @@ import { Icon } from "~/components/icons/icon";
 import { useTimerPool } from "~/components/shell/timer";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { toast } from "~/components/ui/toast";
-import { useCollection, useRecords } from "~/data/use-data";
+import { OFFLINE_TEXT, useCollection, useRecords } from "~/data/use-data";
 import { habitArchiveFields, type HabitRecord, lastHabitOrder } from "~/lib/habits";
 
 export function useHabitActions() {
   const { save, remove, cloud } = useRecords("habits");
   const habits = useCollection("habits").data ?? [];
   const ready = () => {
-    if (!cloud.ok) toast(`Cloud is offline (${cloud.reason}) — not saving`);
+    if (!cloud.ok) toast(OFFLINE_TEXT);
     return cloud.ok;
   };
   return {

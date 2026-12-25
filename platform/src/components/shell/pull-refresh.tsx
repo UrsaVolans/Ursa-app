@@ -1,16 +1,27 @@
-// Pull-to-refresh data reload (#27, #50; nav.js in prototype).
-// Native iOS-style indicator: 8 rays fade in sequentially while pulling and step-spin on release.
-// Passive:false touchmove listener is attached only during a drag started at page top so normal
-// scrolling stays unblocked (#44); updates once per frame via transform and opacity only.
-// Prototype reloaded the page after gesture; here we refetch collections via refreshAll.
+// Pull to refresh on screens with a list (docs/design-reference.md, "Loading, offline and failed
+// save"): a pull of 64 px at the top turns a ring on the panel edge; it leaves when the records
+// arrive. The passive:false touchmove listener is attached only during a drag started at the top, so
+// normal scrolling stays unblocked (#44).
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import { SPINNER_ICON } from "~/components/icons/paths";
 import { refreshAll } from "~/data/use-data";
 
-const THRESHOLD = 70;
+const THRESHOLD = 64;
 const SLOP = 6;
-const MAX = 140;
+
+/** The list under the finger is scrolled away from its top. */
+const scrolled = (target: EventTarget | null) => {
+  if (window.scrollY > 0) return true;
+  for (let el = target instanceof Element ? target : null; el; el = el.parentElement) {
+    if (el.scrollTop > 0) return true;
+  }
+  return false;
+};
+
+/** The ring stands on the upper edge of the panel of the screen. */
+const panelEdge = () =>
+  document.querySelector('[data-slot="sec-panel"], [data-slot="panel"]')?.getBoundingClientRect()
+    .top;
 
 /** Disallow pull-to-refresh while a sheet/menu is open or drag begins on a strip or panel. */
 const blocked = () =>
@@ -29,54 +40,31 @@ export function PullRefresh({ enabled }: { enabled: boolean }) {
     if (!ptr) return;
     let g: { id: number; x: number; y: number; dy: number; base: number; pulling: boolean } | null =
       null;
-    let frame = 0;
-    let pull = 0;
-    let hideTimer = 0;
     let loading = false;
+    let hideTimer = 0;
 
-    const paint = (p: number) => {
+    const show = (progress: number) => {
       clearTimeout(hideTimer);
-      const progress = Math.min(1, Math.max(0, p / THRESHOLD));
-      const over = Math.min(1, Math.max(0, (p - THRESHOLD) / (MAX - THRESHOLD)));
+      const top = panelEdge();
+      if (top !== undefined) ptr.style.setProperty("--edge", `${top}px`);
       ptr.dataset.on = "";
-      delete ptr.dataset.settle;
       ptr.style.setProperty("--p", String(progress));
-      ptr.style.transform = `translate3d(-50%,${(progress - 1) * 60 + over * 40}%,0)`;
-    };
-    const queue = (p: number) => {
-      pull = p;
-      if (!frame)
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          paint(pull);
-        });
     };
     const hide = () => {
       if (loading || !("on" in ptr.dataset)) return;
       clearTimeout(hideTimer);
       delete ptr.dataset.loading;
-      ptr.dataset.settle = "";
       ptr.style.setProperty("--p", "0");
-      ptr.style.transform = "translate3d(-50%,-60%,0)";
-      hideTimer = window.setTimeout(() => {
-        delete ptr.dataset.on;
-        delete ptr.dataset.settle;
-      }, 200);
+      hideTimer = window.setTimeout(() => delete ptr.dataset.on, 200);
     };
     const stop = () => {
       document.removeEventListener("touchmove", move);
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
       g = null;
     };
     const reload = async () => {
       loading = true;
-      clearTimeout(hideTimer);
-      ptr.dataset.on = "";
-      ptr.dataset.settle = "";
+      show(1);
       ptr.dataset.loading = "";
-      ptr.style.setProperty("--p", "1");
-      ptr.style.transform = "translate3d(-50%,0,0)";
       await refreshAll(qc).catch(() => {});
       loading = false;
       hide();
@@ -86,7 +74,7 @@ export function PullRefresh({ enabled }: { enabled: boolean }) {
     function move(e: TouchEvent) {
       if (!g) return;
       const t = [...e.touches].find((x) => x.identifier === g!.id);
-      if (!t || e.touches.length !== 1 || window.scrollY > 0 || isBlocked()) {
+      if (!t || e.touches.length !== 1 || scrolled(e.target) || isBlocked()) {
         stop();
         hide();
         return;
@@ -105,15 +93,15 @@ export function PullRefresh({ enabled }: { enabled: boolean }) {
         g.base = dy; // Start from zero to avoid a jump over the initial slop pixels
       }
       if (e.cancelable) e.preventDefault();
-      g.dy = Math.min(MAX, Math.max(0, dy - g.base));
-      queue(g.dy);
+      g.dy = Math.max(0, dy - g.base);
+      show(Math.min(1, g.dy / THRESHOLD));
     }
     const start = (e: TouchEvent) => {
       if (g) {
         stop();
         hide();
       }
-      if (loading || e.touches.length !== 1 || window.scrollY > 0 || isBlocked()) return;
+      if (loading || e.touches.length !== 1 || scrolled(e.target) || isBlocked()) return;
       if (e.target instanceof Element && e.target.closest('[data-slot="navdock"], [data-no-ptr]'))
         return;
       const t = e.touches[0]!;
@@ -147,12 +135,7 @@ export function PullRefresh({ enabled }: { enabled: boolean }) {
 
   return (
     <div ref={el} data-slot="ptr" aria-hidden="true">
-      {/* oxlint-disable-next-line react/no-danger -- static constant from paths.ts */}
-      <svg
-        viewBox="0 0 24 24"
-        strokeWidth="2.4"
-        dangerouslySetInnerHTML={{ __html: SPINNER_ICON }}
-      />
+      <i />
     </div>
   );
 }

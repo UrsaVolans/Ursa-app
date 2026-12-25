@@ -28,7 +28,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/ui/menu";
 import { Segmented } from "~/components/ui/segmented";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow } from "~/data/collections";
-import { useCloud, useCollection, useRecords } from "~/data/use-data";
+import { OFFLINE_TEXT, useCloud, useCollection, useRecords } from "~/data/use-data";
 import { useProjectDayMinutes } from "~/data/use-project-time";
 import { useProjectNotes } from "~/data/use-project-notes";
 import { taskSpheresQuery, useTodayActions } from "~/data/use-today-board";
@@ -118,7 +118,7 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
 
   /** false, and the reason told, when nothing can be saved */
   const online = () => {
-    if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+    if (!cloud.ok) toast(OFFLINE_TEXT);
     return cloud.ok;
   };
 

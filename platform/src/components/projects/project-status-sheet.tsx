@@ -5,7 +5,7 @@ import { Sheet } from "~/components/ui/sheet";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, ProjectStatus } from "~/data/collections";
 import { requestAutoshiftAgain } from "~/data/use-autoshift";
-import { useCloud, useRecords } from "~/data/use-data";
+import { OFFLINE_TEXT, useCloud, useRecords } from "~/data/use-data";
 import { PROJECT_STATUSES, closedAtForStatus, projectScreenYear, statusOf } from "~/lib/projects";
 
 const OPTIONS: { key: ProjectStatus; text: (year: number) => string }[] = [
@@ -22,7 +22,7 @@ export function useProjectStatus() {
   /** true: done, or nothing to change */
   return (project: ProjectRow, next: ProjectStatus): boolean => {
     if (!cloud.ok) {
-      toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+      toast(OFFLINE_TEXT);
       return false;
     }
     const was = { status: statusOf(project), closedAt: project.closedAt ?? null };

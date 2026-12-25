@@ -1,6 +1,8 @@
 // "Project settings": the fields of an existing project. Stages, links and the explained status have
 // places of their own, so "Save" leaves everything the form does not show untouched.
 // Target: docs/design-reference.md, "Project settings". Look: styles/project-sheets.css.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useId, useRef, useState } from "react";
 import { Icon, PickIcon } from "~/components/icons/icon";
 import type { PickIconName } from "~/components/icons/paths";
@@ -66,7 +68,8 @@ export function ProjectSettingsForm({
   /** Its screen has nothing to show any more */
   onDeleted?: () => void;
 }) {
-  const { save, remove } = useRecords("projects");
+  const { saveAsync, remove } = useRecords("projects");
+  const sheetSave = useSheetSave();
   const cy = currentYear();
   const base = project.updatedAt.getTime();
   const [form, setForm] = useState<Draft>(() => {
@@ -114,10 +117,10 @@ export function ProjectSettingsForm({
     onClose();
   };
 
-  const submit = () => {
+  const submit = async () => {
     const title = form.title.trim();
     if (!title) return;
-    save({
+    const patch = {
       id: project.id,
       title,
       vision: form.vision.trim(),
@@ -129,7 +132,8 @@ export function ProjectSettingsForm({
       status: form.status,
       closedAt: closedAtForStatus(form.status, project),
       ...(project.obsidianNote ? { obsidianNote: form.note.trim() } : {}),
-    });
+    };
+    if (!(await sheetSave.run(() => saveAsync(patch, { silent: true })))) return;
     if (form.status === "active" && statusOf(project) !== "active") requestAutoshiftAgain();
     close();
   };
@@ -191,8 +195,14 @@ export function ProjectSettingsForm({
 
   return (
     <>
-      <FormHead title="Project" onCancel={close} onSave={submit} disabled={!form.title.trim()} />
+      <FormHead
+        title="Project"
+        onCancel={close}
+        onSave={() => void submit()}
+        disabled={!form.title.trim() || sheetSave.busy}
+      />
       <SheetBody className="pt-0">
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <div ref={body} data-slot="pf" data-settings="">
           <div data-slot="pf-head">
             <CoverSquare projectId={project.id} cover={form.cover} icon={form.icon} />

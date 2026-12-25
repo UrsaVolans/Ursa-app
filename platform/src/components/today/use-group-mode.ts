@@ -1,6 +1,6 @@
 // Grouping mode: localStorage + settings.groupMode (curMode / setMode in prototype).
 import { useCallback, useMemo, useState } from "react";
-import { useCloud, useCollection, useRecords } from "~/data/use-data";
+import { toastNotSaved, useCloud, useCollection, useRecords } from "~/data/use-data";
 import { today } from "~/lib/dates";
 import {
   curMode,
@@ -10,7 +10,6 @@ import {
   readLocalGroupMode,
   writeLocalGroupMode,
 } from "~/lib/group-mode";
-import { toast } from "~/components/ui/toast";
 
 export function useGroupMode() {
   const settingsQ = useCollection("settings");
@@ -33,7 +32,7 @@ export function useGroupMode() {
       if (cloud.ok) {
         save({ id: "main", groupMode: v });
       } else {
-        toast(`Groupings enabled, but cloud save failed (${cloud.reason})`);
+        toastNotSaved("Groupings");
       }
     },
     [cloud, save],

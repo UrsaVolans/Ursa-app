@@ -8,13 +8,14 @@
 //   (or silently let a sheet show its inline failed-save strip).
 import {
   queryOptions,
+  notifyManager,
   useMutation,
   useQueries,
   useQuery,
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import type { CollName, Draft, Row } from "~/data/collections";
 import { listCollection, removeRecordFn, restoreSphereFn, saveRecordFn } from "~/data/server-fns";
 import { toast } from "~/components/ui/toast";
@@ -64,7 +65,19 @@ export const collectionQuery = <C extends CollName>(coll: C) =>
     staleTime: RELOAD_MS,
     refetchOnWindowFocus: true,
     retry: false,
+    // A screen that mounts must not restart a failed request: the error state would turn back into
+    // loading and mount again, without end. "Try again" and the route loaders retry.
+    retryOnMount: false,
   });
+
+/**
+ * For the loaders of the list screens: the server waits for the records, the browser does not, so
+ * the screen opens at once and shows its own loading state.
+ */
+export function waitOnServer(work: Promise<unknown>) {
+  if (typeof window === "undefined") return work;
+  void work;
+}
 
 /** All collection rows including soft-deleted ones (screens filter as in prototype). */
 export function useCollection<C extends CollName>(coll: C) {
@@ -103,7 +116,8 @@ export function useCloud(colls: CollName[]): CloudState {
     results.forEach((r) => {
       if (r.isError || r.data === undefined) void r.refetch();
     });
-  const missing = results.findIndex((r) => r.isError && r.data === undefined);
+  // Stays "empty-error" while retrying, until the records arrive
+  const missing = results.findIndex((r) => r.data === undefined && r.errorUpdateCount > 0);
   if (missing >= 0) {
     return {
       ok: false,
@@ -123,6 +137,25 @@ export function useCloud(colls: CollName[]): CloudState {
   }
   const loading = results.some((r) => r.isPending);
   return { ok: true, state: loading ? "loading" : "ok", retry };
+}
+
+/** True while the last request for any records failed: what is shown can be read, not changed. */
+export function useOffline(): boolean {
+  const qc = useQueryClient();
+  const subscribe = useCallback(
+    (listener: () => void) => qc.getQueryCache().subscribe(notifyManager.batchCalls(listener)),
+    [qc],
+  );
+  const read = () =>
+    qc
+      .getQueryCache()
+      .findAll({ queryKey: ["coll"] })
+      .some(
+        (q) =>
+          q.state.status === "error" ||
+          (q.state.data === undefined && q.state.errorUpdateCount > 0),
+      );
+  return useSyncExternalStore(subscribe, read, () => false);
 }
 
 /** Per-collection, per-QueryClient rollback state (mutation queue stays shared). */

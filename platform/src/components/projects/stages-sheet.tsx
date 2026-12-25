@@ -7,7 +7,7 @@ import { SheetBody, SheetFrame, SheetHead } from "~/components/ui/sheet";
 import { SheetViews, useSheetGrow } from "~/components/ui/sheet-motion";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow } from "~/data/collections";
-import { useCloud, useCollection } from "~/data/use-data";
+import { OFFLINE_TEXT, useCloud, useCollection } from "~/data/use-data";
 import { dayMonthYear } from "~/lib/format";
 import { type PathStage, stagePath } from "~/lib/milestones";
 
@@ -41,7 +41,7 @@ function Stages({ project }: { project: ProjectRow }) {
   useSheetGrow(box, [view, path.length].join());
 
   const open = (next: View, from: Element) => {
-    if (!cloud.ok) return void toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+    if (!cloud.ok) return void toast(OFFLINE_TEXT);
     place.current = from.closest('[data-slot="sheet-body"]')?.scrollTop ?? 0;
     setView(next);
   };

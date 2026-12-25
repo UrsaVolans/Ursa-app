@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { CloudNotice } from "~/components/cloud-notice";
+import { ListGate } from "~/components/cloud-notice";
 import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { FirstRun, NoSpheres } from "~/components/spheres/first-run";
@@ -8,7 +8,7 @@ import { SphereDash } from "~/components/spheres/sphere-dash";
 import { SphereForm, type SphereFormTarget } from "~/components/spheres/sphere-form";
 import { SphereHairline, SpherePeriod, useSphereSky } from "~/components/spheres/sphere-horizon";
 import { SphereList } from "~/components/spheres/sphere-list";
-import { collectionQuery, useCollection } from "~/data/use-data";
+import { collectionQuery, useCollection, waitOnServer } from "~/data/use-data";
 import { liveSpheres } from "~/lib/spheres";
 
 // Spheres: the list, the Stars summary behind it and the first-run choice.
@@ -16,13 +16,15 @@ import { liveSpheres } from "~/lib/spheres";
 export const Route = createFileRoute("/_app/spheres/")({
   staticData: { view: "spheres" },
   loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.prefetchQuery(collectionQuery("spheres")),
-      context.queryClient.prefetchQuery(collectionQuery("projects")),
-      context.queryClient.prefetchQuery(collectionQuery("sphereRatings")),
-      context.queryClient.prefetchQuery(collectionQuery("spherePeriodNotes")),
-      context.queryClient.prefetchQuery(collectionQuery("settings")),
-    ]),
+    waitOnServer(
+      Promise.all([
+        context.queryClient.prefetchQuery(collectionQuery("spheres")),
+        context.queryClient.prefetchQuery(collectionQuery("projects")),
+        context.queryClient.prefetchQuery(collectionQuery("sphereRatings")),
+        context.queryClient.prefetchQuery(collectionQuery("spherePeriodNotes")),
+        context.queryClient.prefetchQuery(collectionQuery("settings")),
+      ]),
+    ),
   component: Spheres,
 });
 
@@ -81,20 +83,21 @@ function Spheres() {
           ) : null
         }
       >
-        <CloudNotice colls={["spheres", "settings"]} />
-        {has ? (
-          <SphereList
-            spheres={spheres}
-            projects={projects}
-            onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
-            onEdit={(id) => setEdit({ id })}
-            onNew={() => setEdit("new")}
-          />
-        ) : !empty ? null : answered && !choosing ? (
-          <NoSpheres onChoose={() => setChoosing(true)} />
-        ) : (
-          <FirstRun onDone={() => setChoosing(false)} />
-        )}
+        <ListGate colls={["spheres", "settings"]} what="spheres">
+          {has ? (
+            <SphereList
+              spheres={spheres}
+              projects={projects}
+              onOpen={(id) => void navigate({ to: "/spheres/$sphereId", params: { sphereId: id } })}
+              onEdit={(id) => setEdit({ id })}
+              onNew={() => setEdit("new")}
+            />
+          ) : !empty ? null : answered && !choosing ? (
+            <NoSpheres onChoose={() => setChoosing(true)} />
+          ) : (
+            <FirstRun onDone={() => setChoosing(false)} />
+          )}
+        </ListGate>
       </Pulldown>
       <SphereForm
         target={edit}

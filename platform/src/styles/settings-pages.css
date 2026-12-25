@@ -513,3 +513,26 @@
     animation: none;
   }
 }
+
+/* The notice of a list without a connection */
+[data-slot="notice"] {
+  padding: var(--notice-py) var(--notice-pr) var(--notice-py) var(--notice-pl);
+}
+[data-slot="notice"] > div > div + div {
+  margin-top: 1px;
+  font-size: var(--set-sync-fs);
+  line-height: var(--notice-sub-lh);
+}
+
+/* Without a connection records can be read, not changed (_app.tsx sets data-offline) */
+[data-offline]
+  :is(
+    [data-slot="quick-launch"],
+    [data-slot="ring"],
+    [data-slot="tl-check"],
+    [data-slot="habit-box"],
+    [data-slot="habit-value"],
+    [data-slot="habit-step"]
+  ) {
+  opacity: 0.34;
+}

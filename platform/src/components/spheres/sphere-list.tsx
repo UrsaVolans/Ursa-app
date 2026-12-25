@@ -8,7 +8,7 @@ import { SphereMenu } from "~/components/spheres/sphere-menu";
 import { useSphereRemoval } from "~/components/spheres/use-sphere-removal";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
-import { useCloud, useRecords } from "~/data/use-data";
+import { OFFLINE_TEXT, useCloud, useRecords } from "~/data/use-data";
 import { liveSpheres, movedOrder, sphereContextLine } from "~/lib/spheres";
 
 /** Scroll place of the list by history entry: "Back" from a sphere returns to it */
@@ -50,7 +50,7 @@ export function SphereList({
   const menu = list[at] ?? null;
 
   const move = (id: string, delta: -1 | 1) => {
-    if (!cloud.ok) return void toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+    if (!cloud.ok) return void toast(OFFLINE_TEXT);
     for (const row of movedOrder(spheres, id, delta)) save(row);
   };
 

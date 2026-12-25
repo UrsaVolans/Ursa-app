@@ -3,6 +3,7 @@
 // Parts: task-sheet-time, -when (date, repeat, part of day), -chips (spheres, project), -menu,
 // -scope (one day or the series), repeat-picker; what is written: task-sheet-actions.ts.
 // Look: styles/sheets.css.
+import { SaveErrorStrip } from "~/components/ui/state";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { RepeatPicker } from "~/components/today/repeat-picker";
@@ -263,7 +264,7 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
       ? movedRule(series.repeat, series.date, day, form.date!)
       : form.repeat;
 
-  const { busy, edit, onSave, onUndate, onDelete } = useTaskSheetActions({
+  const { busy, saveFailed, edit, onSave, onUndate, onDelete } = useTaskSheetActions({
     editing,
     series,
     day,
@@ -376,6 +377,7 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
           ) : null}
         </FormHead>
         <SheetBody className="pt-0">
+          {saveFailed ? <SaveErrorStrip /> : null}
           <GrowText
             ref={titleRef}
             className="ts-title"

@@ -1,5 +1,7 @@
 // Sheet of one note of a project: date, text, up to six photos, the pin, deleting.
 // Target: docs/design-reference.md, "Project note". Look: styles/project-screen.css.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { NotePhoto, PhotoViewer } from "~/components/projects/note-photo";
@@ -38,7 +40,7 @@ export function ProjectNoteSheet({
   target: NoteSheetTarget;
   projectId: string;
   pinned: ProjectNote | null;
-  onSave: (input: SaveNoteInput) => Promise<boolean>;
+  onSave: (input: SaveNoteInput, opts?: { silent?: boolean }) => Promise<boolean>;
   onDelete: (note: ProjectNote) => Promise<boolean>;
   onPin: (noteId: string | null) => boolean;
   onClose: () => void;
@@ -76,7 +78,7 @@ function NoteForm({
   note: ProjectNote | null;
   projectId: string;
   pinned: ProjectNote | null;
-  onSave: (input: SaveNoteInput) => Promise<boolean>;
+  onSave: (input: SaveNoteInput, opts?: { silent?: boolean }) => Promise<boolean>;
   onDelete: (note: ProjectNote) => Promise<boolean>;
   onPin: (noteId: string | null) => boolean;
   onClose: () => void;
@@ -100,7 +102,10 @@ function NoteForm({
     });
   const [calendar, setCalendar] = useState(false);
   const [rows, setRows] = useState(() => monthGrid(monthOf(form.date)).rows);
-  const [busy, setBusy] = useState(false);
+  const sheetSave = useSheetSave();
+  const { busy } = sheetSave;
+  // One id for the whole sheet: trying again cannot make a second note
+  const [madeId] = useState(newId);
   const [viewer, setViewer] = useState<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
   useSheetGrow(body, [calendar && rows, form.photos.length > 0, form.pin].join());
@@ -113,10 +118,9 @@ function NoteForm({
   const save = async () => {
     const text = form.text.trim();
     if (!text || busy) return;
-    setBusy(true);
     const ids = form.photos.map((p) => p.id);
-    const id = note?.id ?? newId();
-    const ok = await onSave({
+    const id = note?.id ?? madeId;
+    const input = {
       note: {
         id,
         projectId,
@@ -127,9 +131,8 @@ function NoteForm({
       },
       knownUpdatedAt: note?.updatedAt ?? null,
       newPhotos: form.photos.flatMap((p) => (p.data ? [{ id: p.id, data: p.data }] : [])),
-    });
-    setBusy(false);
-    if (!ok) return;
+    };
+    if (!(await sheetSave.run(() => onSave(input, { silent: true })))) return;
     // Pin or unpin only after the note itself is saved
     const pinOk = form.pin === wasPinned || onPin(form.pin ? id : null);
     if (pinOk) toast(form.pin ? "Saved and pinned" : "Saved to History");
@@ -177,6 +180,7 @@ function NoteForm({
         disabled={!form.text.trim() || busy}
       />
       <SheetBody className="pt-0">
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <div ref={body} data-slot="pn-form">
           {calendar ? (
             <MonthPicker

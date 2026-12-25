@@ -2,7 +2,7 @@
 // Target: docs/design-reference.md, "All habits".
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { CloudNotice } from "~/components/cloud-notice";
+import { ListGate } from "~/components/cloud-notice";
 import { type HabitIdea, HabitList } from "~/components/habits/habit-list";
 import { useHabitActions } from "~/components/habits/habit-menu";
 import { Icon } from "~/components/icons/icon";
@@ -11,19 +11,21 @@ import { useGoBack } from "~/components/shell/use-go-back";
 import { HabitSheet, type HabitSheetTarget } from "~/components/today/habit-sheet";
 import { Round } from "~/components/ui/button";
 import { Segmented } from "~/components/ui/segmented";
-import { collectionQuery, useCollection, useRecords } from "~/data/use-data";
+import { collectionQuery, useCollection, useRecords, waitOnServer } from "~/data/use-data";
 import { today } from "~/lib/dates";
 import type { HabitListGroupMode } from "~/lib/habits";
 
 export const Route = createFileRoute("/_app/habits/")({
   staticData: { view: "habits" },
   loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.prefetchQuery(collectionQuery("habits")),
-      context.queryClient.prefetchQuery(collectionQuery("habitMarks")),
-      context.queryClient.prefetchQuery(collectionQuery("projects")),
-      context.queryClient.prefetchQuery(collectionQuery("spheres")),
-    ]),
+    waitOnServer(
+      Promise.all([
+        context.queryClient.prefetchQuery(collectionQuery("habits")),
+        context.queryClient.prefetchQuery(collectionQuery("habitMarks")),
+        context.queryClient.prefetchQuery(collectionQuery("projects")),
+        context.queryClient.prefetchQuery(collectionQuery("spheres")),
+      ]),
+    ),
   component: Habits,
 });
 
@@ -100,8 +102,7 @@ function Habits() {
       </div>
       <div data-slot="sec-panel">
         <SecondaryScroll>
-          <CloudNotice colls={["habits", "habitMarks", "spheres"]} />
-          {habitsQ.data ? (
+          <ListGate colls={["habits", "habitMarks", "spheres"]} what="habits">
             <HabitList
               habits={habits}
               marks={marks}
@@ -114,11 +115,7 @@ function Habits() {
               onMove={(moves) => moves.forEach((m) => save(m))}
               onRestore={restore}
             />
-          ) : habitsQ.isPending ? (
-            <p role="status" className="sr-only">
-              Loading habits…
-            </p>
-          ) : null}
+          </ListGate>
         </SecondaryScroll>
       </div>
       <HabitSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} />

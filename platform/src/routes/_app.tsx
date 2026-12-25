@@ -7,15 +7,17 @@ import { useEffect, useState } from "react";
 import { NavDock } from "~/components/shell/nav";
 import { PullRefresh } from "~/components/shell/pull-refresh";
 import { TimerPill } from "~/components/shell/timer";
-import { collectionQuery } from "~/data/use-data";
+import { collectionQuery, useOffline, waitOnServer } from "~/data/use-data";
 import { applyCloudShadow, readCloudShadow } from "~/lib/skin";
 
 export const Route = createFileRoute("/_app")({
   loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.prefetchQuery(collectionQuery("spheres")),
-      context.queryClient.prefetchQuery(collectionQuery("settings")),
-    ]),
+    waitOnServer(
+      Promise.all([
+        context.queryClient.prefetchQuery(collectionQuery("spheres")),
+        context.queryClient.prefetchQuery(collectionQuery("settings")),
+      ]),
+    ),
   component: Shell,
 });
 
@@ -27,16 +29,7 @@ function useView(): string {
 
 // Pull-to-refresh, except on Diary and on the three main screens: there a pull opens the summary
 // (components/shell/pulldown.tsx) and data refreshes by itself.
-const PULL_VIEWS = new Set([
-  "menu",
-  "notes",
-  "habits",
-  "habit",
-  "project",
-  "sphere",
-  "agents",
-  "data",
-]);
+const PULL_VIEWS = new Set(["notes", "habits", "habit", "project", "sphere", "agents", "data"]);
 
 function Shell() {
   const view = useView();
@@ -52,6 +45,13 @@ function Shell() {
   useEffect(() => {
     applyCloudShadow(readCloudShadow());
   }, []);
+
+  // Without a connection "+", checkboxes and Save are dimmed (styles in settings-pages.css)
+  const offline = useOffline();
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-offline", offline);
+    return () => document.documentElement.removeAttribute("data-offline");
+  }, [offline]);
 
   return (
     <>
