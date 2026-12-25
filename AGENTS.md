@@ -131,10 +131,12 @@ An issue that adds a feature or changes documented behavior gets exactly one [Op
 1. **Propose** (skill `openspec-propose`): creates `openspec/changes/<name>/` with the proposal, the requirements, the design and the tasks. Add `x-issue: <number>` to its `.openspec.yaml`.
 2. **Settle the questions.** Code starts when the change has no open product or design question. Ask an open question in the issue, as in step 4 of [Picking up a task](#picking-up-a-task).
 3. **Apply** (`openspec-apply-change`): implement the tasks and update the matching documents in `docs/`. If the plan changes on the way, correct it with `openspec-update-change`.
-4. **Archive** (`openspec-archive-change`): the last commit of the pull request, once the review has no remarks. It merges the requirements into `openspec/specs/` and moves the change to `openspec/changes/archive/`.
+4. **Archive in the same pull request** (`openspec-archive-change`): the last commit of the pull request that implements the change, once the review has no remarks. Never leave an unarchived change on `main` or defer archiving to a follow-up pull request. Archiving merges the requirements into `openspec/specs/` and moves the change to `openspec/changes/archive/`.
 
-- The rules for the content of a change are in [openspec/config.yaml](openspec/config.yaml). `bun run check:specs` validates specifications and changes, also in CI.
-- The skills are in `.agents/skills/`; `.claude/skills/` and `.grok/skills/` link to them. They call `openspec`: where it is not on `PATH`, run `./tooling/bin/openspec` from the root of the repository.
+- The rules for the content of a change are in [openspec/config.yaml](openspec/config.yaml).
+- `bun run check:specs` (included in `bun run check`) runs strict validation (`openspec validate --all --strict`), checks archived task completion (`openspec validate --archived`), verifies `x-issue` metadata on changes, and checks `CLAUDE.md` and skill symlinks.
+- `bun run check:specs:ci` adds the merge gate that fails if any unarchived change remains in `openspec/changes/`. The `openspec-check` CI workflow runs it on every pull request to `main` and every push to `main`.
+- `CLAUDE.md` symlinks to `AGENTS.md` so Claude Code loads these rules automatically. The skills live in `.agents/skills/`; `.claude/skills/` and `.grok/skills/` symlink to them. They call `openspec`: where it is not on `PATH`, run `./tooling/bin/openspec` from the root of the repository.
 - The skills are generated, so do not edit them by hand. After an update of `@fission-ai/openspec`, run `./tooling/bin/openspec update` and commit the result.
 
 ## Several tasks at once
@@ -170,7 +172,7 @@ The owner may switch between contributors at any moment. Leave every task in a s
   - names do not start with `ad…` and do not contain `banner`;
   - there are no secrets and no real personal data of the owner;
   - if behavior, UI, or schema changed, the matching specification in `docs/` was updated in place (no duplicate facts, historical caveats, extra files in `docs/`, or reference images in git);
-  - a feature or a change of documented behavior has its OpenSpec change, archived in the last commit;
+  - a feature or a change of documented behavior has its OpenSpec change with `x-issue`, archived in the last commit of the same pull request, and `openspec-check` CI passes;
   - `bun run lint`, `bun run typecheck`, the unit tests and CI pass.
 - Put remarks in a single pull-request comment, as a list. The author fixes them in the same branch; the reviewer then looks again.
 - With no remarks and green CI, merge the pull request and set the issue's label accordingly (a merged pull request with `Closes #<number>` closes the issue by itself).

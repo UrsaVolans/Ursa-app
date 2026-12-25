@@ -32,7 +32,7 @@ bun run dev
 - The sign-in page ("Ursa") opens first. The password is the `URSA_PASSWORD` line in `platform/.env` (on the author's Mac a fictitious `ursa-local-dev`).
 - After sign-in, the Today screen opens with the fictitious seed data from `db:seed` (spheres, projects, tasks, habits, and notes). A session lasts a year; signing out goes through `POST /logout`.
 - Unit tests: `bun run test`.
-- Full local check (`lint`, `format --check`, `typecheck`, unit tests): `bun run check`.
+- Full local check (`lint`, `format --check`, `typecheck`, `check:specs`, unit tests): `bun run check`.
 - End-to-end and screen tests: `bun run test:e2e`. There is no need to run `bun run dev` separately: the command creates a test database `ursa_e2e` (the working database is untouched), fills it with fictitious data, starts the application on port 3100 and checks it in WebKit at phone width (390 px). Install the browser once before the first run: `bunx playwright install webkit`.
 - To check an application that is already running: `E2E_URL=http://127.0.0.1:3000 bun run test:e2e` (the password comes from `.env`).
 

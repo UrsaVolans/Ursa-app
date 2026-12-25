@@ -3,19 +3,9 @@ name: openspec-check
 on:
   push:
     branches: [main]
-    paths:
-      - "openspec/**"
-      - "tooling/bin/openspec"
-      - "platform/package.json"
-      - "platform/bun.lock"
-      - ".github/workflows/openspec-check.yml"
   pull_request:
-    paths:
-      - "openspec/**"
-      - "tooling/bin/openspec"
-      - "platform/package.json"
-      - "platform/bun.lock"
-      - ".github/workflows/openspec-check.yml"
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,5 +38,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Validate specifications and changes
-        run: bun run check:specs
+      - name: Test OpenSpec check script
+        run: bun test ../tooling/check-openspec.test.ts
+
+      - name: Validate OpenSpec specifications, links, and archiving
+        run: bun run check:specs:ci
