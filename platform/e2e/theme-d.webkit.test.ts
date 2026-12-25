@@ -166,10 +166,13 @@ test("Night Glass: Sign-in uses calmed sky and the fill of a sheet for the card"
       );
       return {
         fill: s.backgroundImage,
+        frame: s.borderLeftWidth,
         sky: sky.backgroundImage,
       };
     });
-    expect(look.fill).toContain("linear-gradient");
+    // The material of a bottom sheet: grain over the fill, no frame in Frosted Light (#680)
+    expect(look.fill).toMatch(/grain\.png.*linear-gradient/);
+    expect(look.frame).toBe("0px");
     expect(look.sky).toContain("linear-gradient");
     expect(look.sky).not.toContain("url(");
   } finally {
