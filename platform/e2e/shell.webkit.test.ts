@@ -70,12 +70,13 @@ test("all sections open from bottom bar", async () => {
 }, 30_000);
 
 test("bottom bar: every label fits, the active one is underlined, the bar reaches the edges (#563)", async () => {
-  // The previous tab's underline fades out for 0.2 s after navigation
+  // The underline moves for 0.2 s after navigation. Wait for its place, not for the absence of
+  // animations: just before the transition begins there are none either (#696)
   await page.waitForFunction(() =>
-    document
-      .querySelector('[data-slot="navdock"]')!
-      .getAnimations({ subtree: true })
-      .every((a) => a.playState === "finished"),
+    [...document.querySelectorAll('[data-slot="nav"] a')].every((a) => {
+      const line = getComputedStyle(a.querySelector("span")!).borderBottomColor;
+      return (line !== "rgba(0, 0, 0, 0)") === (a.getAttribute("aria-current") === "page");
+    }),
   );
   const bar = await page.evaluate(() => {
     const box = (el: Element) => el.getBoundingClientRect();
