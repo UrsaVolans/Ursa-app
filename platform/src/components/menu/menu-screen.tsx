@@ -30,6 +30,11 @@ export function MenuScreen({
   onSettingsClosed?: () => void;
 } = {}) {
   const [settingsOpen, setSettingsOpen] = useState(initialSettingsOpen);
+  const [prevInitialSettings, setPrevInitialSettings] = useState(initialSettingsOpen);
+  if (prevInitialSettings !== initialSettingsOpen) {
+    setPrevInitialSettings(initialSettingsOpen);
+    if (initialSettingsOpen) setSettingsOpen(true);
+  }
   const [inboxOpen, setInboxOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);

@@ -270,6 +270,10 @@
   gap: var(--sp-4);
 }
 
+[data-slot="import-preview"] > [data-slot="button"] {
+  margin-top: var(--sp-7);
+}
+
 /* ── Data & backups screen ── */
 [data-slot="data-sync"] {
   display: flex;
@@ -441,6 +445,12 @@
   width: auto;
   margin-inline: auto;
   padding-inline: var(--save-px);
+}
+
+@media (max-height: 41em) {
+  [data-slot="load-error"] {
+    padding-top: var(--sp-9);
+  }
 }
 
 [data-slot="list-skeleton"] {

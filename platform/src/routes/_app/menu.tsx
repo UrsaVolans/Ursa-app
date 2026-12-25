@@ -7,7 +7,8 @@ import { SkyArt } from "~/components/shell/sky-art";
 export const Route = createFileRoute("/_app/menu")({
   staticData: { view: "menu" },
   validateSearch: (search: Record<string, unknown>): { settings?: "1" } => ({
-    settings: search.settings === "1" ? "1" : undefined,
+    // TanStack Router parses `?settings=1` as the number 1 when reading URL search params.
+    settings: search.settings === "1" || search.settings === 1 ? "1" : undefined,
   }),
   component: Menu,
 });

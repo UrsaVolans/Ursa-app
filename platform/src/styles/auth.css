@@ -27,7 +27,7 @@
   overflow: hidden;
   --auth-water: var(--auth-horizon);
   background:
-    var(--auth-sky-top) 0 0 / 100% var(--auth-sky-top-h) no-repeat,
+    var(--auth-sky-top) 0 0 / 100% calc(env(safe-area-inset-top) + var(--auth-sky-top-h)) no-repeat,
     url("/art/frosted-lake-spheres.webp") 50%
       calc(env(safe-area-inset-top) + var(--auth-water) - 274 * var(--art-unit)) / 100% auto
       no-repeat,

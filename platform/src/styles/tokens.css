@@ -1302,8 +1302,8 @@
   --fs-fr-quiet: 22px;
   --fr-quiet-lh: 28px;
   /* Auth screens (Sign in, Agent access) */
-  --auth-sky-top: linear-gradient(#22395c, #2e4669);
-  --auth-sky-top-h: 218px;
+  --auth-sky-top: linear-gradient(#22395c 0%, #284163 36%, rgba(40, 65, 99, 0) 100%);
+  --auth-sky-top-h: 210px;
   --auth-lake-bg: #2a4362;
   --auth-horizon: 338px;
   --auth-mark-y: 58px;

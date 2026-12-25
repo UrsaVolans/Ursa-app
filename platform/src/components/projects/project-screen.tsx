@@ -374,10 +374,9 @@ function Screen({ project, onBack }: { project: ProjectRow; onBack: () => void }
         target={linkSheet}
         projectId={projectId}
         links={project.links}
-        onChange={(links) => {
-          if (!online()) return false;
-          projects.save({ id: projectId, links });
-          return true;
+        onChange={async (links, silent) => {
+          if (!silent && !online()) return false;
+          return projects.saveAsync({ id: projectId, links }, { silent, label: "Links" });
         }}
         onClose={() => setLinkSheet(null)}
       />

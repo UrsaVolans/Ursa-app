@@ -77,16 +77,14 @@ export function UploadSheet({
         </div>
       ) : state?.kind === "unchanged" ? (
         <div data-slot="import-preview">
-          <p data-slot="agent-sub" className="mb-sp-7">
-            Everything in this file is already in Ursa.
-          </p>
+          <p data-slot="agent-sub">Everything in this file is already in Ursa.</p>
           <Button variant="ghost" onClick={onClose}>
             Done
           </Button>
         </div>
       ) : state?.kind === "wrong" ? (
         <div data-slot="import-preview">
-          <p data-slot="agent-sub" className="mb-sp-7">
+          <p data-slot="agent-sub">
             {state.reason === "newer"
               ? "This file is from a newer version of Ursa."
               : "This is not a file from Ursa."}

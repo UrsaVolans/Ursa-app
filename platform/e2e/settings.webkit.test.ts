@@ -112,6 +112,12 @@ test("Data & backups: download, upload preview, wrong file, ERASE in any case", 
   await page.getByLabel(copy.data.eraseField).fill(copy.data.eraseWord);
   expect(await erase.isDisabled()).toBe(false);
   await button(copy.common.cancel).click();
+  await closed();
+
+  await page.getByRole("link", { name: copy.common.back, exact: true }).click();
+  await page.getByRole("heading", { name: copy.settings.title, exact: true }).waitFor();
+  await button(copy.common.done).click();
+  await closed();
 }, 60_000);
 
 test("Sign out leaves at once, without a question", async () => {
