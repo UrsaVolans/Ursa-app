@@ -88,18 +88,20 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   await page.getByRole("heading", { level: 3, name: copy.settings.title }).waitFor();
 
   await page.getByRole("button", { name: copy.settings.themeAtlas, exact: true }).click();
+  // The crossfade applies the theme a frame later
+  await page.locator('html[data-skin="atlas"]').waitFor();
   expect(await page.locator("html").getAttribute("data-skin")).toBe("atlas");
   expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#101B2B");
 
-  // Cloud shadow toggle updates data-cloud attribute immediately
-  const cloudSwitch = page.getByRole("switch", { name: /Cloud shadow/ });
+  // "Moving light" updates the data-cloud attribute immediately
+  const cloudSwitch = page.getByRole("switch", { name: copy.settings.movingLight });
   expect(await cloudSwitch.getAttribute("aria-checked")).toBe("true");
   await cloudSwitch.click();
   expect(await page.locator("html").getAttribute("data-cloud")).toBe("off");
   await cloudSwitch.click();
   expect(await page.locator("html").getAttribute("data-cloud")).toBe("on");
 
-  await page.getByRole("button", { name: copy.common.close }).click();
+  await page.getByRole("button", { name: copy.common.done, exact: true }).click();
   await page.waitForTimeout(500);
   await page.goto(E2E_URL + "/");
   await page.waitForLoadState("networkidle");
@@ -131,8 +133,8 @@ test("Settings switches live between Frosted Light and Celestial Atlas", async (
   // Restore Frosted Light so subsequent tests see the default skin
   await openSettings(page);
   await page.getByRole("button", { name: copy.settings.themeFrosted, exact: true }).click();
-  await page.getByRole("button", { name: copy.common.close }).click();
-  expect(await page.locator("html").getAttribute("data-skin")).toBe("frosted");
+  await page.locator('html[data-skin="frosted"]').waitFor();
+  await page.getByRole("button", { name: copy.common.done, exact: true }).click();
 });
 
 test("Night Glass: Projects, Spheres, and Diary have sky and full-width glass panel", async () => {
