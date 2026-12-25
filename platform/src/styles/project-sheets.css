@@ -587,3 +587,9 @@
 [data-slot="roll-foot"] > [data-slot="button"] {
   min-height: var(--roll-btn-h);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="pf-options"] {
+    animation: none;
+  }
+}

@@ -17,7 +17,7 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 - **Tailwind + shadcn/ui:** strict token-only design system ([design-system.md](design-system.md)), enforced by automated CI tests (`no-raw-values.test.ts`, `tokens.test.ts`, `blur-order.test.ts`).
 - **Local vs. production:** local development runs natively on macOS without Docker (Bun + DBngin PostgreSQL, [guides/local-setup.md](guides/local-setup.md)); Docker is used for production deployment ([guides/deploy.md](guides/deploy.md)).
 - **Shared PostgreSQL server for future apps/modules:** dedicated `ursa` schema with a schema-limited role; upcoming Menu modules follow the **Core + Light Modules** pattern, adding only domain-specific tables that join cleanly to core records (`tasks`, `habits`, `projects`, `spheres`, calendar days) instead of duplicating task or habit engines.
-- **Viewports:** centered phone-width column (`440 px`) floating over the full-viewport sky; wide-screen multi-column layout is planned for later.
+- **Viewports:** centered phone-width column (`440 px`) floating over the full-viewport sky; a two-column layout for iPad and desktop is planned ([design-spec.md](design-spec.md#24-large-screens-planned)).
 
 ## 2. Key Architectural Decisions
 
@@ -80,8 +80,8 @@ Ursa App runs in `platform/` as a full-stack web application deployed on a singl
 
 ### 3.3 Domain invariants not visible from column types
 
-- **Computed views (never duplicated as tables):** **Inbox** = open tasks with no spheres and no project; **Someday** = tasks with no date. A task may appear in both; adding a sphere/project leaves Inbox, adding a date leaves Someday. The Inbox sheet lists open tasks without a project that have no date or no sphere (`src/lib/inbox.ts`).
-- **Auto-carry-over (client-side on first open of a new day, `src/lib/autoshift.ts` / `src/data/use-autoshift.ts`):** open non-repeating past-dated tasks move to today, increment carry-over count, and move from "Now" to "Any time". Seven or more days after the first planned date, the date is cleared and the task moves to Someday. Setting a date manually resets the first planned date.
+- **Computed views (never duplicated as tables):** the **Inbox** sheet lists open tasks without a project that have no date or no sphere (`src/lib/inbox.ts`); undated tasks of a project wait inside that project. For MCP (`get_inbox`), `inbox` lists open tasks without spheres or project and `someday` lists undated open tasks.
+- **Auto-carry-over (client-side on first open of a new day, `src/lib/autoshift.ts` / `src/data/use-autoshift.ts`):** open non-repeating past-dated tasks move to today, increment carry-over count, and move from "Now" to "Any time". Seven or more days after the first planned date, the date is cleared and the task waits in Inbox, or in its project. Setting a date manually resets the first planned date.
 - **Repeating tasks (`src/lib/repeat.ts`):** future occurrences are computed from `date` and `repeat` (`unit`, `every`, `weekdays`, `monthDay`, `until` or `count`), not materialized as copies. `repeatDone` and `repeatSkip` store completed/moved days. Missed occurrences stay on their own day and skip auto-carry-over; repeating tasks do not light future-day dots. Editing a series with past history closes the old task the day before (`until`, status `done`) and creates a new task: from the opened day for "This and future", and for a changed rule from today (or tomorrow if today already has a mark, skip, or time entry).
 - **Habit plans (`src/lib/habits.ts`):** kind, direction, goal, unit and weekdays of a habit are its plan of today. When they change, the plan used until then goes to `past_plans` with the last day it was used (`until`), so past days keep what they had. Everything that reads a day of a habit goes through `habitPlanOn(habit, day)`.
 - **Habit limits (`At most`):** `slip` is set when `value` exceeds `goal`. A past planned day without a record is kept; today stays open until the day ends.
@@ -97,15 +97,15 @@ Implementation lives in `platform/src/data/` and `platform/src/server/records.ts
 - **Writing:** `const { save, remove } = useRecords("<name>")`. `save` creates or patches fields; `remove(id)` sets `deleted_at`. Server sets `created_at` and `updated_at`.
 - **Optimistic conflict detection:** writes send the last-seen `updated_at`. If the server holds a newer row, the write is rejected, fresh data is shown, and a toast notifies the user.
 - **Optimistic updates and rollback:** UI updates immediately; on server failure, changes roll back with a toast that names the record and offers `Try again`; error codes stay in server logs ([states](design-reference.md#loading-offline-and-failed-save)).
-- **Refetching:** returning to the app refetches at most once every 15 seconds. Pull-to-refresh calls `refreshAll(queryClient)` on non-Today screens; on Today, pull-down opens the day summary and refreshes stale data.
+- **Refetching:** returning to the app refetches at most once every 15 seconds. Pull-to-refresh calls `refreshAll(queryClient)` on secondary screens with a list; on Today, Projects and Spheres, pull-down opens the summary and refreshes stale data.
 - **Loading and offline read-only mode:** list screens open at once (their route loaders wait for records only on the server). `ListGate` shows grey rows or "Could not load"; when a refresh fails, shown records stay under the notice and writes are blocked. A failed query is not restarted by a mounting screen (`retryOnMount: false`): "Try again", pull-to-refresh, a route loader or returning to the app retry it.
-- **Auth expiry:** HTTP `401` redirects to `/login`.
+- **Auth expiry:** HTTP `401` redirects to `/login` while preserving the requested path.
 - **Strict validation:** every collection registers a `createInsertSchema(...).omit(serverFields).strict()` Zod schema in `platform/src/data/collections.ts`. Unknown or invalid fields return code `invalid`.
 - **Adding a new table or field:** `src/db/schema.ts` → `bun run db:generate` → `src/data/collections.ts` (+ validation test) → update this spec's table list if a new table → check JSON export/import (`src/lib/snapshot.ts`, `src/server/snapshot.ts`, `snapshot-apply.ts`, `snapshot-values.ts`) and agent layer (`src/server/agent-*.ts`).
 
 ## 5. Portability and Backups
 
-- **JSON export/import ("Download everything" / "Upload from file"):** handled by `platform/src/lib/snapshot.ts`, `platform/src/server/snapshot.ts`, `snapshot-apply.ts`, and `snapshot-values.ts`.
+- **JSON export/import ("Download backup" / "Upload from file"):** handled by `platform/src/lib/snapshot.ts`, `platform/src/server/snapshot.ts`, `snapshot-apply.ts`, and `snapshot-values.ts`.
   - Exports schema version, timestamp, and all domain boxes (excluding session/OAuth secrets). Time entries remain grouped monthly as `timeLogs` in the JSON format for compatibility and expand back into `time_entries` rows on import; timer stretches travel in an optional `segments` field of the same record.
   - Files are version 2. A file of version 1 is converted while it is read: habits for giving something up become yes/no with a mark on every kept day, `amount` becomes `count` (`src/lib/habit-convert.ts`, the same rules as the migration `0015_convert_habits.sql`).
   - "Upload" previews record counts and performs a safe additive merge by `id` (newer `updated_at` wins). Settings are included in export but never overwritten by Upload or Erase.
@@ -125,7 +125,7 @@ Ursa exposes a single OAuth-protected MCP endpoint at `https://<your-domain>/mcp
    - **Claude Code:** `claude mcp add --transport http ursa https://<your-domain>/mcp`, then `/mcp` → Authenticate.
    - **ChatGPT:** `chatgpt.com/plugins` → Add.
    - **Codex:** `codex mcp add ursa --url https://<your-domain>/mcp`, then `codex mcp login ursa`.
-4. **Disconnect:** Settings → "Agents" → the agent → "Disconnect agent" → "Confirm disconnect" (takes effect immediately; changing access level requires reconnecting). Coding agents developing Ursa itself must never be granted access to real data.
+4. **Disconnect:** Settings → "Agents" → the agent → "Disconnect agent" → "Confirm disconnect — revoke now" (takes effect immediately; changing access level requires reconnecting). Coding agents developing Ursa itself must never be granted access to real data.
 
 ### 6.2 Access modes and tools
 

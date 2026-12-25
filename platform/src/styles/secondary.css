@@ -223,3 +223,11 @@ html[data-timing] [data-slot="sec-scroll"] {
     background: var(--sec-panel-solid);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="app"]:has([data-sec-page])
+    > [data-slot="view"][data-enter]
+    :is([data-slot="sec-head"], [data-slot="sec-panel"]) {
+    animation: none;
+  }
+}

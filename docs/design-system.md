@@ -28,11 +28,12 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/day-summary.css`, `projects-list.css`, `projects-dash.css`, `spheres-skin.css` | Contents of the main screens: the day summary, the list and the summary of Projects, the list and the summary of Spheres |
 | `src/styles/rows.css`, `timeline.css` | Rows of tasks and habits with the parts of the day; the Timeline mode |
 | `src/styles/sheets.css`, `timer.css` | Contents of the task sheet, the repeat settings, Inbox and Quick add; the floating timer panel and the list of timers |
-| `src/styles/secondary.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page, project screen) |
+| `src/styles/secondary.css`, `calendar.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page, project screen, sphere screen, Agents, Data & backups); month calendar |
 | `src/styles/habits.css`, `habit-page.css` | All habits, the habit form and the sheet of a day; the habit page |
-| `src/styles/menu.css`, `settings.css` | Menu on the sky; the Settings sheet with its pages and the "Idea or bug" sheet |
+| `src/styles/menu.css`, `settings.css`, `settings-pages.css`, `auth.css` | Menu on the sky; Settings and "Idea or bug" sheets; Agents, Data & backups, and common states; Sign in and Agent access |
 | `src/styles/motion.css`, `sky-art.css` | Shared micro-interactions, the picture behind the screens |
-| `src/styles/project-screen.css` | The project screen with its three tabs and the sheet of a project note |
+| `src/styles/project-screen.css`, `project-sheets.css` | The project screen with its three tabs and note sheet; project forms, stages, status, and year rollover |
+| `src/styles/sphere-screen.css`, `sphere-sheets.css` | Sphere screen tabs and activity maps; sphere menu, sphere form, and first run |
 | `src/lib/utils.ts` | `cn(…)` joins classes and knows our token utilities |
 | `src/lib/skin.ts` | Theme entry point: `frosted` (default) and `atlas`, plus per-device Moving light preference; legacy stored values (A–D) resolve to `frosted` |
 | `components.json` | shadcn/ui settings |
@@ -51,8 +52,8 @@ Optical scale calibrated for Manrope on 390 px screens (keeping `input` at `16 p
 | Class | Variable | px | Where |
 | --- | --- | --- | --- |
 | `text-display` | `--fs-display` | 44 | the large day-total number |
-| `text-hero` | `--fs-hero` | 38 | the title of Today and Projects |
-| `text-title` | `--fs-title` | 24 | screen title (Spheres, Menu) |
+| `text-hero` | `--fs-hero` | 38 | the title of Today, Projects and Spheres |
+| `text-title` | `--fs-title` | 24 | project cover title, secondary title |
 | `text-sheet` | `--fs-sheet` | 22 | title of a sheet and of a question |
 | `text-form` | `--fs-form` | 19 | title in the header of a form |
 | `text-h2` | `--fs-h2` | 18 | years |
@@ -119,7 +120,7 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 
 | Class | Variable | Value | Where |
 | --- | --- | --- | --- |
-| `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on wide screens) |
+| `max-w-app-width` | `--app-width` | 440 px | width of the application column (centered on wide screens until the large-screen layout) |
 | `px-toast-px`, `py-toast-py` | `--toast-*`, `--toast-lift` | padding 11 × 14; 12 px above the bottom bar | toast |
 | `min-h-notice-h` | `--notice-h`, `--dark-card` | 62 · Atlas 64 px | notice on a dark card |
 | `h-seg-h`, `p-seg-pad` | `--seg-*` | 38 · Atlas 40 px, padding 3 | segmented control; its track is also the fill of chips and steppers |
@@ -168,13 +169,13 @@ Both active themes consume the same semantic tokens in `platform/src/styles/toke
 
 ### Frosted Light (`frosted`, default)
 
-- **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and an optional slow **Cloud Shadow** drift controlled per device via `data-cloud="on|off"` (Settings → Moving light).
+- **Character:** light northern mist glass ("Quiet Air") over the fixed sky layer, combining **Window Light**, **Pearl Edge** specular rims, and slow ambient light and landscape motion (aurora, breeze, lights, and Cloud Shadow drift) controlled per device via `data-cloud="on|off"` (Settings → Moving light).
 - **Blur budget:** `backdrop-filter` is allowed only on major chrome surfaces (`[data-slot="panel"]`, sky tiles, sky buttons, timer pill), **never on individual scrolling list rows**. Always declare `-webkit-backdrop-filter` **before** `backdrop-filter` for iOS Safari (`blur-order.test.ts` checks this).
-- **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion (including Cloud Shadow drift) disables cleanly under `prefers-reduced-motion: reduce`.
+- **Fallbacks:** every translucent surface has a solid fallback under `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Ambient motion disables cleanly under `prefers-reduced-motion: reduce` and when Moving light is switched off.
 
 ### Celestial Atlas (`atlas`)
 
-- **Character:** opaque ink-navy chart paper with brass gold rules, engraved seal accents, Georgia display serif titles, Baskerville lining numerals, and **zero `backdrop-blur`**.
+- **Character:** opaque ink-navy chart paper with brass gold rules, engraved seal accents, Georgia display serif titles, Baskerville lining numerals, slow foil light across the engraved Bear (controlled by Settings → Moving light), and **zero `backdrop-blur`**.
 - **Surface framing:** keeps the same `[data-slot="sky"]`, `[data-slot="panel"]`, dock, and sheet hierarchy as Frosted Light while swapping tokens and typography for crisp paper contrast.
 
 ### Sky artwork
@@ -228,6 +229,7 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 | `confirm()` | `confirm.tsx` | `await confirm({ title, text, yes, danger })` → `boolean` |
 | `toast()` | `toast.tsx` | brief message above the bottom bar (3.2 s, `ms` changes it), with an optional `action` |
 | `Notice` | `notice.tsx` | state of the screen as the first row of the list (`icon`, `title`, `text`, `action`) |
+| `ListSkeleton`, `LoadErrorState`, `SaveErrorStrip` | `state.tsx` | delayed loading skeleton, empty load-error state, and inline failed-save strip for sheets (paired with `useSheetSave` in `use-sheet-save.ts`) |
 
 `<Toaster />` and `<ConfirmHost />` are mounted once at the root (`routes/__root.tsx`). Sheet and Menu use Radix primitives (via shadcn/ui) for keyboard and screen-reader accessibility; focus does not auto-jump into text fields on open so mobile keyboards do not pop up unexpectedly; only Quick add, a new task and a new project put it into their first field once the sheet stands. With the keyboard open a sheet stands on it (`use-keyboard.ts`).
 
