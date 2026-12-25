@@ -33,10 +33,14 @@ describe("day photos", () => {
   });
 
   test("shouldRetireDiaryRow detects standalone photo rows with no diary content", () => {
-    expect(shouldRetireDiaryRow({ text: "", mood: null, fav: false })).toBe(true);
-    expect(shouldRetireDiaryRow({ text: "   ", mood: null, fav: false })).toBe(true);
-    expect(shouldRetireDiaryRow({ text: "Good day", mood: null, fav: false })).toBe(false);
-    expect(shouldRetireDiaryRow({ text: "", mood: 4, fav: false })).toBe(false);
-    expect(shouldRetireDiaryRow({ text: "", mood: null, fav: true })).toBe(false);
+    const empty = { text: "", mood: null, moodLabel: null, energy: null, fav: false };
+    expect(shouldRetireDiaryRow(empty)).toBe(true);
+    expect(shouldRetireDiaryRow({ ...empty, text: "   " })).toBe(true);
+    expect(shouldRetireDiaryRow({ ...empty, text: "Good day" })).toBe(false);
+    expect(shouldRetireDiaryRow({ ...empty, mood: 4 })).toBe(false);
+    expect(shouldRetireDiaryRow({ ...empty, fav: true })).toBe(false);
+    // Day state of Today (#690)
+    expect(shouldRetireDiaryRow({ ...empty, moodLabel: "Calm" })).toBe(false);
+    expect(shouldRetireDiaryRow({ ...empty, energy: 7 })).toBe(false);
   });
 });
