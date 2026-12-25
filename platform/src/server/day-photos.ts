@@ -62,6 +62,8 @@ export async function saveDayPhoto(
             : {
                 text: "",
                 mood: null,
+                moodLabel: null,
+                energy: null,
                 fav: false,
                 photoId: photo.id,
                 updatedAt: now,

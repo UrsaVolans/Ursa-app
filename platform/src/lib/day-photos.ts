@@ -8,6 +8,8 @@ export type DayPhotoEntry = {
   day: Day;
   text: string;
   mood: number | null;
+  moodLabel: string | null;
+  energy: number | null;
   fav: boolean;
   photoId: string | null;
   deletedAt: Date | string | null;
@@ -49,6 +51,14 @@ export function dayPhotoChange(previousId: string | null, requestedId: string | 
  * Whether removing a day's photo leaves an otherwise empty diary record that should be soft-deleted
  * so standalone daily photos do not leave empty diary rows behind.
  */
-export function shouldRetireDiaryRow(entry: Pick<DayPhotoEntry, "text" | "mood" | "fav">): boolean {
-  return entry.text.trim() === "" && !entry.fav && entry.mood == null;
+export function shouldRetireDiaryRow(
+  entry: Pick<DayPhotoEntry, "text" | "mood" | "moodLabel" | "energy" | "fav">,
+): boolean {
+  return (
+    entry.text.trim() === "" &&
+    !entry.fav &&
+    entry.mood == null &&
+    entry.moodLabel == null &&
+    entry.energy == null
+  );
 }
