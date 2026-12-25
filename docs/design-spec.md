@@ -180,8 +180,8 @@ Open: habits, `History`, Now and Later, Timeline, Spheres and Menu on a large sc
 
 Three separate layers never collapsed into a single score:
 
-1. **Where did the time go?** Time/activity shares (breakdown on tap; untagged tasks form a quiet "No sphere" slice excluded from Stars).
-2. **Is it enough?** Weekly/monthly rhythm: active days against an optional target ("N days a week").
+1. **Where did the time go?** *(planned)* Time/activity shares (breakdown on tap; untagged tasks form a quiet "No sphere" slice excluded from Stars).
+2. **Is it enough?** *(planned)* Weekly/monthly rhythm: active days against an optional target ("N days a week").
 3. **How do I feel in it?** Optional 0–10 personal feeling rating tied to date (`sphere_ratings`) and a short period note (`sphere_period_notes`) inside Stars.
 
 Rules: computed from task/habit `sphereIds`; every habit counts toward the balance of its spheres; multi-sphere tasks split shares equally and count toward rhythm in both; calendar weeks start Monday with 04:00 rollover; tone stays gentle (no red, `"3 of 5"` instead of percentages, `"last time N days ago"` when no rhythm is set).

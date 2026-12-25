@@ -55,9 +55,9 @@ Ursa is an experiment in building a real product with AI coding agents while the
 
 ## Status
 
-The prototype was replaced on 2026-12-10 and removed from the repository ([#434](../../issues/434), reachable in git history). One check on a real phone remains ([#203](../../issues/203)).
+The prototype was replaced on 2026-12-10 and removed from the repository ([#434](../../issues/434), reachable in git history).
 
-Migration tasks belong to the milestone [Migration to TanStack Start](../../milestone/1), summarized in [#175](../../issues/175). New features and ideas belong to [After migration](../../milestone/2); tasks from there that are ready for work may be taken too.
+The migration is finished; its milestone, [Migration to TanStack Start](../../milestone/1), holds only the removal of the stopped prototype deployment ([#267](../../issues/267)). New features and ideas belong to [After migration](../../milestone/2).
 
 - [x] **Skeleton and local setup** — TanStack Start, Bun, PostgreSQL ([#171](../../issues/171))
 - [x] **Foundation** — tests (#183), tables (#172), dates and links (#184), sign-in (#185), data layer (#186)
@@ -67,8 +67,8 @@ Migration tasks belong to the milestone [Migration to TanStack Start](../../mile
 - [x] **Deployment image** — Dockerfile on Bun, production server, image check in CI, [instructions](docs/guides/deploy.md) (#176)
 - [x] **Production rollout** (2026-12-10) — legacy prototype replaced by the TanStack Start application on PostgreSQL (#176)
 - [x] **Agent access (MCP)** (2026-12-10) — password sign-in; "read only" or "read and write" modes; [how to connect](docs/tech-spec.md#6-agent-access-mcp) (#177)
-- [ ] **Comparison with the prototype** — side-by-side screenshots done (#246); remaining differences are fixed as separate tasks; check on a phone (#203)
-- [ ] **Wave 1 themes: Frosted Light and Celestial Atlas** — theme foundation (#532), motion (#534), Today (#538), Projects (#540), Spheres (#543); real-phone check next
+- [x] **Comparison with the prototype** — side-by-side screenshots (#246); closed when Wave 1 replaced the look of the prototype (#203)
+- [x] **Wave 1 themes: Frosted Light and Celestial Atlas** (2026-12-25) — every screen rebuilt to the approved [design reference](docs/design-reference.md) (#627)
 - [x] **Backups to object storage** — nightly encrypted `pg_dump` to Cloudflare R2, 14 copies ([#266](../../issues/266), [deploy guide](docs/guides/deploy.md#7-backups))
 
 Live progress and upcoming work: [GitHub Issues](../../issues) and [Milestones](../../milestone/2).

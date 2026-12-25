@@ -10,7 +10,7 @@ This file is read by every contributor, human or AI agent, before taking a task.
 
 - Since 2026-12-10 the production deployment runs the application from `platform/` (TanStack Start + React, Bun, PostgreSQL with Drizzle and Zod, Tailwind, shadcn/ui). It holds the owner's real data.
 - The legacy prototype was replaced on 2026-12-10 and removed from the repository (#434; reachable in git history). Its stopped deployment and data volume must not be deleted without the owner's approval.
-- The migration is closed by one remaining manual check (#203).
+- The migration is finished. Its milestone holds only the removal of the stopped prototype deployment (#267).
 - Tasks belong to one of two milestones: **Migration to TanStack Start** (parity fixes and migration bugs) and **After migration** (new features and ideas). Tasks from both milestones may be taken when they carry the label `status: ready`. A new feature is built from the description in its issue, not from the prototype.
 - Locally the project runs **without Docker**: Bun and a local PostgreSQL. Docker is used only for deployment. See [docs/guides/local-setup.md](docs/guides/local-setup.md).
 - Inside `platform/` use **Bun only**: no Node for running, scripts or tests. Linting and formatting use **oxlint** and **oxfmt** (`bun run lint`, `bun run format`). TypeScript stays on the latest version. Update dependencies regularly (`bun outdated`, `bun update`) instead of accumulating debt.
