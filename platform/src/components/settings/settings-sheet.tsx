@@ -1,39 +1,38 @@
-// Settings sheet (P5.13, #593): Personalisation (Appearance, Cloud shadow, Task notes),
-// Backup & restore with 3-tile Import Preview and typed ERASE sheet (study 177 A), and Agents (176 B).
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+// Settings sheet over Menu (#661): Personalisation, Data & access and Sign out, with the pages
+// "Menu items" and "Task notes" inside the same sheet. A choice works at once, nothing is saved.
+// Target: docs/design-reference.md, "Settings", "Menu items", "Task notes"; styles in settings.css.
+import { useNavigate } from "@tanstack/react-router";
+import { Dialog } from "radix-ui";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { Icon } from "~/components/icons/icon";
+import { Button } from "~/components/ui/button";
+import { Segmented } from "~/components/ui/segmented";
+import { SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { Switch } from "~/components/ui/switch";
+import { useCloud, useCollection, useRecords } from "~/data/use-data";
+import { MENU_GROUPS, MENU_ITEM_CATALOG } from "~/lib/menu-visibility";
 import {
-  dataSummaryFn,
-  exportSnapshotFn,
-  importSnapshotFn,
-  previewImportFn,
-  wipeDataFn,
-} from "~/data/snapshot-fns";
-import { refreshAll, useCloud, useCollection, useRecords } from "~/data/use-data";
-import { fmtTime } from "~/lib/format";
-import {
+  MOVING_LIGHT_EVENT,
   SKINS,
   SKIN_LABELS,
   type Skin,
-  applyCloudShadow,
+  applyMovingLight,
   applySkin,
-  readCloudShadow,
+  readMovingLight,
   resolveSkin,
 } from "~/lib/skin";
-import { SCHEMA, type ImportPlan, exportFileName, planTotal } from "~/lib/snapshot";
-import { Icon } from "~/components/icons/icon";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/field";
-import { Segmented } from "~/components/ui/segmented";
-import { Sheet } from "~/components/ui/sheet";
-import { toast } from "~/components/ui/toast";
-import { MENU_ITEM_CATALOG } from "~/lib/menu-visibility";
-import { VARIANTS, type VariantName } from "~/lib/variants";
-import { AgentsSection } from "./agents-section";
+import { VARIANTS } from "~/lib/variants";
+import { TaskNotesPage } from "./task-notes-page";
 import { useHiddenMenu } from "./use-menu-visibility";
 import { useVariant } from "./use-variant";
 
-type PendingImport = { dump: unknown; plan: Pick<ImportPlan, "add" | "upd" | "same" | "bad"> };
+type Page = "main" | "items" | "notes";
+
+const TITLES: Record<Page, string> = {
+  main: "Settings",
+  items: "Menu items",
+  notes: "Task notes",
+};
 
 export function SettingsSheet({
   open,
@@ -42,389 +41,195 @@ export function SettingsSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const qc = useQueryClient();
-  const cloud = useCloud(["settings"]);
-  const settingsRows = useCollection("settings").data;
-  const { save } = useRecords("settings");
-  const summary = useQuery({
-    queryKey: ["data-summary"],
-    queryFn: () => dataSummaryFn(),
-    enabled: open,
-    staleTime: 15_000,
-  });
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [pickedSkin, setPickedSkin] = useState<Skin | null>(null);
-  const [cloudShadow, setCloudShadow] = useState(() => readCloudShadow());
-  const [exportedAt, setExportedAt] = useState<string | null>(null);
-  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [eraseOpen, setEraseOpen] = useState(false);
-  const [eraseText, setEraseText] = useState("");
-  const [erasing, setErasing] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuVis = useHiddenMenu();
+  const [page, setPage] = useState<Page>("main");
+  const [wasOpen, setWasOpen] = useState(open);
+  // Every opening starts at the list; while the sheet leaves, its page stays
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setPage("main");
+  }
 
-  const storedSkin = settingsRows?.find((r) => r.id === "main")?.theme;
+  return (
+    <SheetFrame open={open} onOpenChange={onOpenChange} className="set-sheet" split>
+      <div data-grab data-slot="set-head">
+        {page === "main" ? null : (
+          <button type="button" data-slot="set-back" onClick={() => setPage("main")}>
+            ‹ Back
+          </button>
+        )}
+        <Dialog.Title asChild>
+          <h3 data-slot="sheet-title">{TITLES[page]}</h3>
+        </Dialog.Title>
+        <Dialog.Close asChild>
+          <button type="button" data-slot="set-done">
+            Done
+          </button>
+        </Dialog.Close>
+      </div>
+      <div data-slot="set-pages" data-page={page}>
+        <Pane name="main" page={page}>
+          <MainPage onPage={setPage} />
+        </Pane>
+        <Pane name="items" page={page}>
+          <MenuItemsPage />
+        </Pane>
+        <Pane name="notes" page={page}>
+          <TaskNotesPage />
+        </Pane>
+      </div>
+    </SheetFrame>
+  );
+}
+
+/** One page of the sheet with its own scroll, so the list keeps its place behind a page. */
+function Pane({ name, page, children }: { name: Page; page: Page; children: ReactNode }) {
+  return (
+    <SheetBody data-pane={name} data-on={name === page ? "" : undefined}>
+      {children}
+    </SheetBody>
+  );
+}
+
+function subscribeMovingLight(listener: () => void) {
+  window.addEventListener(MOVING_LIGHT_EVENT, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener(MOVING_LIGHT_EVENT, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+function subscribeReduced(listener: () => void) {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+const readReduced = () => window.matchMedia(REDUCED).matches;
+
+/** A change of theme crossfades (styles in settings.css); with Reduce Motion it is instant. */
+function crossfade(change: () => void) {
+  if (!document.startViewTransition || readReduced()) return change();
+  document.startViewTransition(change);
+}
+
+function MainPage({ onPage }: { onPage: (page: Page) => void }) {
+  const navigate = useNavigate();
+  const cloud = useCloud(["settings"]);
+  const rows = useCollection("settings").data;
+  const { save } = useRecords("settings");
+  const [picked, setPicked] = useState<Skin | null>(null);
+  const moving = useSyncExternalStore(subscribeMovingLight, readMovingLight, () => true);
+  const reduced = useSyncExternalStore(subscribeReduced, readReduced, () => false);
+  const { hidden } = useHiddenMenu();
+  const [noteMode] = useVariant("taskNotes");
+
+  const stored = rows?.find((r) => r.id === "main")?.theme;
   const skin: Skin =
-    pickedSkin ??
+    picked ??
     resolveSkin(
-      storedSkin ??
+      stored ??
         (typeof document !== "undefined" ? document.documentElement.dataset.skin : undefined),
     );
 
   function chooseSkin(next: Skin) {
-    setPickedSkin(next);
-    applySkin(next);
-    if (cloud.ok) save({ id: "main", theme: next });
+    if (next === skin) return;
+    setPicked(next);
+    crossfade(() => applySkin(next));
+    if (cloud.ok) save({ id: "main", theme: next }, { label: "Theme" });
   }
 
-  function toggleCloudShadow() {
-    const next = !cloudShadow;
-    setCloudShadow(next);
-    applyCloudShadow(next);
-  }
-
-  const lastExport = exportedAt ?? summary.data?.lastExportAt ?? null;
-  const info = !summary.data
-    ? "Opening…"
-    : [
-        `Records: ${summary.data.records}`,
-        "Last backup: none yet",
-        `Last download everything: ${lastExport ? fmtTime(lastExport) : "none yet"}`,
-      ].join(" · ");
-  const status = cloud.ok
-    ? `Data is stored in the app cloud · schema version ${SCHEMA}`
-    : `Cloud is unavailable (${cloud.reason}) — changes are not saved right now · schema version ${SCHEMA}`;
-
-  async function download() {
-    try {
-      const dump = await exportSnapshotFn();
-      const name = exportFileName();
-      saveFile(name, JSON.stringify(dump, null, 1));
-      toast(`File saved: ${name}`);
-      const at = new Date();
-      setExportedAt(at.toISOString());
-      if (cloud.ok) save({ id: "main", lastExportAt: at });
-    } catch (e) {
-      console.error(e);
-      toast("Could not download");
-    }
-  }
-
-  async function onFile(file: File | undefined) {
-    if (fileRef.current) fileRef.current.value = "";
-    if (!file) return;
-    if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — nothing saved`);
-      return;
-    }
-    let obj: unknown;
-    try {
-      obj = JSON.parse(await file.text());
-    } catch {
-      toast("Not a Ursa App file: could not read");
-      return;
-    }
-    let preview: Awaited<ReturnType<typeof previewImportFn>>;
-    try {
-      preview = await previewImportFn({ data: { dump: obj } });
-    } catch {
-      toast("Not a Ursa App file");
-      return;
-    }
-    if (!preview.ok) {
-      toast(
-        preview.error === "newer"
-          ? "File is from a newer version of the app"
-          : "Not a Ursa App file",
-      );
-      return;
-    }
-    const total = planTotal(preview.plan);
-    if (preview.plan.add + preview.plan.upd === 0) {
-      toast(
-        total ? "Everything in the file is already here — nothing to change" : "No records in file",
-      );
-      return;
-    }
-    setPendingImport({ dump: obj, plan: preview.plan });
-  }
-
-  async function runImport() {
-    if (!pendingImport || importing) return;
-    setImporting(true);
-    try {
-      const res = await importSnapshotFn({ data: { dump: pendingImport.dump } });
-      await refreshAll(qc);
-      setPendingImport(null);
-      onOpenChange(false);
-      toast(`Done: uploaded ${res.done} of ${res.total}`);
-    } catch (e) {
-      console.error(e);
-      toast("Could not upload");
-    } finally {
-      setImporting(false);
-    }
-  }
-
-  function openErase() {
-    if (!cloud.ok) {
-      toast(`Cloud is offline (${cloud.reason}) — nothing saved`);
-      return;
-    }
-    setEraseText("");
-    setEraseOpen(true);
-  }
-
-  async function runErase() {
-    if (eraseText.trim() !== "ERASE" || erasing) return;
-    setErasing(true);
-    try {
-      await wipeDataFn();
-      await refreshAll(qc);
-      setEraseOpen(false);
-      setEraseText("");
-      onOpenChange(false);
-      toast("Erased. Backups are intact");
-    } catch (e) {
-      console.error(e);
-      toast("Could not erase");
-    } finally {
-      setErasing(false);
-    }
-  }
+  const shown = MENU_ITEM_CATALOG.length - hidden.size;
+  const noteLabel = VARIANTS.taskNotes.options.find((o) => o.value === noteMode)!.label;
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange} title="Settings">
-        <p className="mb-sp-4 text-small text-ink2">Personalisation</p>
-        <div data-slot="theme-picker" className="mb-sp-4">
-          <p className="mb-sp-3 text-small text-ink2">Appearance</p>
+      <h4 data-slot="set-group">Personalisation</h4>
+      <div data-slot="set-block">
+        <div data-slot="set-theme">
+          <span>Theme</span>
           <Segmented
-            label="Appearance"
+            label="Theme"
             options={SKINS.map((value) => ({ value, label: SKIN_LABELS[value] }))}
             value={skin}
             onChange={chooseSkin}
           />
         </div>
-        <Toggle
-          checked={cloudShadow}
-          onClick={toggleCloudShadow}
-          title="Cloud shadow"
-          hint="Slow sky shadow drift in Frosted Light"
-        />
-        {(Object.keys(VARIANTS) as VariantName[]).map((name) => (
-          <VariantRow key={name} name={name} />
-        ))}
-        <button
-          type="button"
-          data-slot="toggle"
-          onClick={() => setMenuOpen(true)}
-          className="mt-sp-3"
-        >
+        <div data-slot="set-row" data-tall="">
           <span>
-            Menu items
-            <small>
-              {menuVis.hiddenCount === 0
-                ? "All items visible"
-                : `${menuVis.hiddenCount} hidden · data preserved`}
-            </small>
+            Moving light<small>Clouds and light drift slowly</small>
           </span>
-          <Icon name="chevronDown" size={16} stroke={2} className="-rotate-90 text-ink3" />
-        </button>
-
-        <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Backup & restore</p>
-        <div data-slot="datacard">
-          <p data-slot="datainfo">{info}</p>
-          <Button onClick={() => void download()}>Download everything</Button>
-          <Button variant="ghost" onClick={() => fileRef.current?.click()}>
-            Upload from file
-          </Button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={(e) => void onFile(e.target.files?.[0])}
+          <Switch
+            aria-label="Moving light"
+            checked={moving && !reduced}
+            disabled={reduced}
+            onChange={applyMovingLight}
           />
         </div>
+        <Row
+          title="Menu items"
+          value={`${shown} of ${MENU_ITEM_CATALOG.length}`}
+          onClick={() => onPage("items")}
+        />
+        <Row title="Task notes" value={noteLabel} onClick={() => onPage("notes")} />
+      </div>
 
-        <AgentsSection />
+      <h4 data-slot="set-group">Data & access</h4>
+      <div data-slot="set-block">
+        <Row title="Data" value="Export & import" onClick={() => void navigate({ to: "/data" })} />
+        <Row
+          title="Agents"
+          value="Manage access"
+          onClick={() => void navigate({ to: "/agents" })}
+        />
+      </div>
 
-        <p className="mt-sp-8 mb-sp-5 text-small text-ink2">Danger zone</p>
-        <div data-slot="datacard">
-          <p data-slot="datainfo">
-            Erase all records in Ursa. Server backups and settings remain intact.
-          </p>
-          <Button
-            variant="danger"
-            disabled={cloud.ok && summary.data?.records === 0}
-            onClick={openErase}
-          >
-            Erase everything
-          </Button>
-        </div>
-        <p className="mt-sp-8 text-small leading-[1.5] text-ink3">{status}</p>
-      </Sheet>
-
-      <Sheet
-        open={pendingImport !== null}
-        onOpenChange={(o) => !o && !importing && setPendingImport(null)}
-        title="Upload from file?"
-      >
-        {pendingImport ? (
-          <div data-slot="import-preview" className="flex flex-col gap-sp-6">
-            <div className="grid grid-cols-3 gap-sp-4 text-center">
-              <div className="rounded-card bg-card p-sp-5">
-                <b className="block text-h2 font-medium text-ink">+{pendingImport.plan.add}</b>
-                <small className="text-small text-ink3">New</small>
-              </div>
-              <div className="rounded-card bg-card p-sp-5">
-                <b className="block text-h2 font-medium text-ink">{pendingImport.plan.upd}</b>
-                <small className="text-small text-ink3">Updated</small>
-              </div>
-              <div className="rounded-card bg-card p-sp-5">
-                <b className="block text-h2 font-medium text-ink">{pendingImport.plan.same}</b>
-                <small className="text-small text-ink3">Unchanged</small>
-              </div>
-            </div>
-            <p className="m-0 text-small leading-[1.5] text-ink2">
-              Nothing already in Ursa will be erased.
-              {pendingImport.plan.bad > 0
-                ? ` ${pendingImport.plan.bad} invalid entries will be skipped.`
-                : ""}
-            </p>
-            <div className="flex flex-col gap-sp-4">
-              <Button disabled={importing} onClick={() => void runImport()}>
-                {importing ? "Uploading…" : "Upload"}
-              </Button>
-              <Button variant="ghost" disabled={importing} onClick={() => setPendingImport(null)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Sheet>
-
-      <Sheet
-        open={eraseOpen}
-        onOpenChange={(o) => {
-          if (!o && !erasing) {
-            setEraseOpen(false);
-            setEraseText("");
-          }
-        }}
-        title="Erase all records?"
-      >
-        <div data-slot="erase-sheet" className="flex flex-col gap-sp-6">
-          <p className="m-0 text-small leading-[1.5] text-ink2">
-            Records to erase: {summary.data?.records ?? 0}. This cannot be undone in the app — only
-            by uploading a file or restoring a backup.
-          </p>
-          <Button variant="ghost" disabled={erasing} onClick={() => void download()}>
-            Download backup first
-          </Button>
-          <label className="flex flex-col gap-sp-3">
-            <span className="text-small text-ink2">Type ERASE to confirm</span>
-            <Input
-              value={eraseText}
-              onChange={(e) => setEraseText(e.target.value)}
-              placeholder="ERASE"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              spellCheck={false}
-            />
-          </label>
-          <Button
-            variant="danger"
-            disabled={eraseText.trim() !== "ERASE" || erasing}
-            onClick={() => void runErase()}
-          >
-            {erasing ? "Erasing…" : "Erase everything"}
-          </Button>
-        </div>
-      </Sheet>
-
-      <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="Menu items">
-        <div data-slot="menu-vis-sheet" className="flex flex-col gap-sp-4">
-          <p className="m-0 text-small leading-[1.5] text-ink3">
-            Choose which items appear in Menu on this device. Hiding an item keeps its data safe.
-          </p>
-          {menuVis.hiddenCount > 0 ? (
-            <Button variant="ghost" onClick={menuVis.showAll}>
-              Show all
-            </Button>
-          ) : null}
-          {["Active", "Mind & Time", "Money & Stuff", "Care & Calm"].map((group) => (
-            <div key={group} className="mt-sp-3">
-              <p className="m-0 mb-sp-2 text-tiny font-semibold tracking-[0.08em] uppercase text-ink3">
-                {group}
-              </p>
-              {MENU_ITEM_CATALOG.filter((item) => item.group === group).map((item) => (
-                <Toggle
-                  key={item.id}
-                  checked={!menuVis.hidden.has(item.id)}
-                  onClick={() => menuVis.toggle(item.id)}
-                  title={item.label}
-                  hint={item.soon ? "Upcoming module" : "Live module"}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </Sheet>
+      <form method="post" action="/logout">
+        <button type="submit" data-slot="set-signout">
+          Sign out
+        </button>
+      </form>
     </>
   );
 }
 
-function Toggle({
-  checked,
-  onClick,
-  title,
-  hint,
-}: {
-  checked: boolean;
-  onClick: () => void;
-  title: string;
-  hint: string;
-}) {
+function Row({ title, value, onClick }: { title: string; value: string; onClick: () => void }) {
   return (
-    <button type="button" data-slot="toggle" role="switch" aria-checked={checked} onClick={onClick}>
-      <span>
-        {title}
-        <small>{hint}</small>
+    <button type="button" data-slot="set-row" onClick={onClick}>
+      <span>{title}</span>
+      <span data-slot="set-value">
+        {value}
+        <Icon name="chevronRight" size={15} stroke={1.8} />
       </span>
-      <i data-slot="sw" aria-hidden="true" />
     </button>
   );
 }
 
-/** Task-note display preference in Personalisation (study 140). */
-function VariantRow({ name }: { name: VariantName }) {
-  const [value, setValue] = useVariant(name);
-  const def = VARIANTS[name];
+function MenuItemsPage() {
+  const { hidden, hiddenCount, toggle, showAll } = useHiddenMenu();
   return (
-    <div data-slot="variant" data-variant={name} className="mt-sp-5 mb-sp-4">
-      <p className="text-ui text-ink">{def.title}</p>
-      <small className="mb-sp-4 block text-small text-ink3">{def.hint}</small>
-      <Segmented
-        label={def.title}
-        options={def.options.map((o) => ({ value: o.value, label: o.label }))}
-        value={value}
-        onChange={setValue}
-      />
+    <div data-slot="menu-items">
+      <p data-slot="set-text">Choose what appears in Menu. Hiding an item keeps its data.</p>
+      {MENU_GROUPS.map((group) => (
+        <div key={group}>
+          <h4 data-slot="set-group">{group}</h4>
+          <div data-slot="set-block">
+            {MENU_ITEM_CATALOG.filter((item) => item.group === group).map((item) => (
+              <div key={item.id} data-slot="set-row" data-small="">
+                <span>{item.label}</span>
+                <Switch
+                  aria-label={item.label}
+                  checked={!hidden.has(item.id)}
+                  onChange={() => toggle(item.id)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <Button variant="ghost" disabled={hiddenCount === 0} onClick={showAll}>
+        Show all
+      </Button>
     </div>
   );
-}
-
-function saveFile(name: string, text: string) {
-  const blob = new Blob([text], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
 }

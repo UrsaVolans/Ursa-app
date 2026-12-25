@@ -1,82 +1,239 @@
-/* Settings sheet (P5.13): toggle rows, data controls, and connected agents. The switch: parts.css. */
+/* Settings sheet (#661) with its pages "Menu items" and "Task notes".
+   Target: docs/design-reference.md, "Settings". The switch: parts.css. No @layer: these rules win. */
 
-[data-slot="toggle"] {
+[data-slot="sheet"].set-sheet {
+  height: calc(var(--set-sheet-h) + var(--screen-gap));
+  max-height: var(--sheet-task-max-h);
+}
+
+/* ── Header: Back, the title in the middle, Done ── */
+[data-slot="set-head"] {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--set-head-h);
+  padding: 0 var(--sp-8);
+}
+[data-slot="set-head"]::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--sp-8) 0;
+  height: 1px;
+  background: var(--frost-divider-grad);
+}
+[data-slot="set-head"] > [data-slot="sheet-title"] {
+  position: absolute;
+  inset: 0 var(--form-title-end);
+  margin: 0;
+  font-size: var(--fs-form);
+  line-height: var(--set-head-h);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-slot="set-back"] {
+  height: var(--btn-l);
+  font-size: var(--fs-act);
+  color: var(--ink2);
+}
+[data-slot="set-done"] {
+  height: var(--btn-l);
+  margin-left: auto;
+  font-size: var(--fs-act);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ── Pages: the next one slides in from the right ── */
+[data-slot="set-pages"] {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-pane] {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0 var(--sp-8) calc(var(--sheet-foot) + var(--sp-10));
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform 0.26s var(--spring),
+    visibility 0.26s;
+}
+[data-pane="main"] {
+  transform: translateX(-100%);
+}
+[data-pane][data-on] {
+  visibility: visible;
+  transform: none;
+}
+
+/* ── Headings, blocks and rows ── */
+[data-slot="set-group"] {
+  margin: var(--sp-9) 0 var(--sp-5);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--set-gh-fs);
+  font-weight: var(--set-gh-w);
+  line-height: var(--set-gh-lh);
+  color: var(--set-gh-color);
+}
+[data-pane] > [data-slot="set-group"]:first-child,
+[data-slot="task-notes"] > [data-slot="set-group"]:first-child {
+  margin-top: var(--set-group-first);
+}
+[data-slot="set-block"] {
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-edge);
+  background: var(--card-fill);
+  background-origin: border-box;
+  box-shadow: var(--card-sh);
+  padding: 0 var(--set-block-px);
+}
+[data-slot="set-row"] {
+  position: relative;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-6);
   width: 100%;
-  padding: var(--sp-7);
-  border-radius: var(--r-card);
-  border: 1px solid var(--stat-card-edge);
-  background: var(--gray-soft);
-  box-shadow: var(--frost-specular-inset);
-  margin-top: var(--sp-7);
+  min-height: var(--set-row-h);
+  font-size: var(--fs-h3);
+  line-height: var(--sp-8);
   text-align: left;
-  color: inherit;
+  color: var(--ink);
 }
-
-[data-slot="toggle"] span {
-  flex: 1;
+[data-slot="set-row"][data-tall] {
+  min-height: var(--btn-xl);
 }
-
-[data-slot="toggle"] small {
+[data-slot="set-row"][data-small] {
+  min-height: var(--set-row-s-h);
+}
+[data-slot="set-row"] + [data-slot="set-row"]::before,
+[data-slot="set-theme"] + [data-slot="set-row"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--frost-divider-grad);
+}
+[data-slot="set-row"] small {
   display: block;
-  color: var(--ink3);
-  font-size: var(--fs-small);
-  font-weight: 400;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-ui);
+  line-height: var(--set-caption-lh);
+  color: var(--ink2);
 }
-
-[data-slot="datacard"] {
+[data-slot="set-row"] > svg {
+  color: var(--goal);
+}
+[data-slot="set-value"] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+  white-space: nowrap;
+}
+[data-slot="set-value"] svg {
+  color: var(--ink3);
+}
+[data-slot="set-theme"] {
+  --seg-h: var(--btn-m);
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
+  height: var(--set-theme-h);
+  padding: var(--set-block-px) 0;
+  font-size: var(--fs-h3);
+  line-height: var(--sp-8);
+}
+[data-slot="set-theme"] [data-slot="segmented"] {
+  flex: none;
+}
+[data-slot="set-signout"] {
+  display: block;
+  width: 100%;
+  height: var(--btn-l);
+  margin-top: var(--set-signout-gap);
+  font-size: var(--fs-act);
+  color: var(--accent);
+  text-align: center;
 }
 
-[data-slot="datainfo"] {
-  margin: 0 0 var(--sp-2);
-  font-size: var(--fs-small);
+/* ── Menu items and Task notes ── */
+[data-slot="set-text"] {
+  margin: var(--set-block-px) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--sp-8);
   color: var(--ink2);
-  line-height: 1.5;
+}
+[data-slot="menu-items"] [data-slot="set-group"] {
+  margin-top: var(--set-group-first);
+}
+[data-slot="menu-items"] > [data-slot="button"] {
+  margin-top: var(--set-block-px);
+}
+[data-slot="set-block"][data-preview] {
+  padding-block: var(--sp-2);
 }
 
-/* Agents section (#177): connection endpoint and connected agent row. */
-[data-slot="agent-row"] {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-6);
-  padding: var(--sp-7);
-  border-radius: var(--r-card);
-  border: 1px solid var(--stat-card-edge);
-  background: var(--gray-soft);
-  box-shadow: var(--frost-specular-inset);
+/* ── Change of theme ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
 }
 
-[data-slot="agent-row"] span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+@media (prefers-reduced-motion: reduce) {
+  [data-pane] {
+    transition: none;
+  }
 }
 
-[data-slot="agent-row"] small {
+/* ── "Idea or bug" ── */
+[data-slot="sheet-body"][data-idea] {
+  padding-top: var(--set-block-px);
+}
+[data-idea] [data-slot="segmented"] {
+  --seg-h: var(--btn-m);
+  flex: none;
+}
+[data-idea] label {
   display: block;
-  color: var(--ink3);
-  font-size: var(--fs-small);
+  margin: var(--set-block-px) 0 var(--sp-3);
+  font-size: var(--fs-ui);
+  color: var(--ink2);
 }
-
-[data-slot="agent-row"] button {
-  background: transparent;
-  color: var(--danger);
-  font-weight: 700;
+[data-idea] [data-slot="input"] {
+  margin: 0;
 }
-
-[data-slot="agent-code"] {
-  display: block;
-  padding: var(--sp-7);
+[data-idea] [data-slot="grow"] {
+  min-height: var(--idea-details-h);
+  padding: var(--sp-5) var(--field-px);
   border-radius: var(--r-ctl);
   border: 1px solid var(--field-edge);
-  background: var(--gray-soft);
+  background: var(--field-bg);
+  font-size: var(--fs-input);
+  line-height: var(--idea-details-lh);
+  color: var(--ink);
+}
+[data-idea] [data-slot="grow"]:focus-within {
+  border-color: var(--accent);
+}
+[data-idea] > p {
+  margin: var(--sp-3) 0 0;
   font-size: var(--fs-small);
-  overflow-wrap: anywhere;
-  user-select: all;
-  -webkit-user-select: all;
+  line-height: var(--idea-note-lh);
+  color: var(--ink3);
+}
+
+[data-idea] [data-slot="save-error"] {
+  flex: none;
+  margin-bottom: var(--set-block-px);
 }

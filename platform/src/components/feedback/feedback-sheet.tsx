@@ -1,11 +1,12 @@
-// Idea or bug sheet (P5.14, #202), matching #feedback in the prototype.
-// Styling uses shared primitives; submission opens a GitHub Issue via a server function.
+// "Idea or bug" sheet (#661), opened from Menu. Submission opens a GitHub Issue on the server.
+// A failed send keeps the sheet open with its text and never shows a code.
+// Target: docs/design-reference.md, "Idea or bug"; styles in settings.css.
 import { useRouterState } from "@tanstack/react-router";
-import { type FormEvent, useId, useRef, useState } from "react";
-import { Button } from "~/components/ui/button";
-import { Input, Textarea } from "~/components/ui/field";
+import { useId, useState } from "react";
+import { GrowText, Input } from "~/components/ui/field";
 import { Segmented } from "~/components/ui/segmented";
-import { Sheet } from "~/components/ui/sheet";
+import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { SaveErrorStrip } from "~/components/ui/state";
 import { toast } from "~/components/ui/toast";
 import { sendFeedbackFn } from "~/data/feedback-fns";
 import { screenForPath } from "~/lib/feedback";
@@ -23,58 +24,57 @@ export function FeedbackSheet({
   const screen = screenForPath(pathname);
   const titleId = useId();
   const textId = useId();
-  const titleRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<Kind>("bug");
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const ready = Boolean(title.trim()) && !sending;
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (sending) return;
-    const short = title.trim();
-    if (!short) {
-      titleRef.current?.focus();
-      return;
-    }
-
+  async function submit() {
+    if (!ready) return;
     setSending(true);
+    setFailed(false);
     try {
       const result = await sendFeedbackFn({
-        data: {
-          kind,
-          title: short,
-          text: text.trim(),
-          // Append current section name at the bottom of the submitted issue, matching prototype.
-          screen,
-        },
+        data: { kind, title: title.trim(), text: text.trim(), screen },
       });
       if (!result.ok) {
-        if (result.code === "not_configured") {
-          toast("Submission is not configured yet");
-        } else {
-          const why = ` (${result.code}${result.status ? ` ${result.status}` : ""})`;
-          toast(`Could not send; your text is still here${why}`);
-          console.error("Feedback:", result);
-        }
+        console.error("Feedback:", result);
+        setFailed(true);
         return;
       }
       onOpenChange(false);
       setTitle("");
       setText("");
       setKind("bug");
-      toast("Sent to GitHub");
+      toast("Sent");
     } catch (e) {
-      toast("Could not send; your text is still here (network)");
       console.error("Feedback:", e);
+      setFailed(true);
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Idea or bug">
-      <form onSubmit={(e) => void submit(e)}>
+    <SheetFrame
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setFailed(false);
+        onOpenChange(next);
+      }}
+      split
+    >
+      <FormHead
+        local
+        title="Idea or bug"
+        save="Send"
+        disabled={!ready}
+        onSave={() => void submit()}
+      />
+      <SheetBody data-idea="">
+        {failed ? <SaveErrorStrip text="Not sent. Tap Send to try again." /> : null}
         <Segmented
           label="Message type"
           value={kind}
@@ -86,34 +86,30 @@ export function FeedbackSheet({
             { value: "idea", label: "Idea" },
           ]}
         />
-        <label className="text-small text-ink2" htmlFor={titleId}>
-          Briefly
-        </label>
+        <label htmlFor={titleId}>Briefly</label>
         <Input
           id={titleId}
-          ref={titleRef}
           maxLength={120}
-          required
           autoComplete="off"
+          placeholder="One line"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") void submit();
+          }}
         />
-        <label className="text-small text-ink2" htmlFor={textId}>
-          Details
-        </label>
-        <Textarea
+        <label htmlFor={textId}>Details</label>
+        <GrowText
           id={textId}
-          rows={4}
           maxLength={4000}
+          placeholder="What happened, or what would help"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <div className="mt-sp-8">
-          <Button type="submit" disabled={sending} aria-busy={sending ? "true" : undefined}>
-            {sending ? "Sending…" : "Send"}
-          </Button>
-        </div>
-      </form>
-    </Sheet>
+        <p>
+          It goes to GitHub Issues, where anyone can read it. Only the name of the screen is added.
+        </p>
+      </SheetBody>
+    </SheetFrame>
   );
 }
