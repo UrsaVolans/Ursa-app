@@ -1,5 +1,7 @@
 // One stage: name, current, finished and its date, place in the path. All of it is a draft until
 // "Save"; "Delete stage" asks and acts at once.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { MonthPicker } from "~/components/today/month-picker";
@@ -64,17 +66,18 @@ export function StageForm({
     onDone();
   };
 
-  const submit = () => {
+  const sheetSave = useSheetSave();
+  const [madeId] = useState(newId);
+  const submit = async () => {
     if (!draft.title.trim()) return;
-    const stageId = stage?.id ?? newId();
+    const stageId = stage?.id ?? madeId;
     const write = stageSave(rows, project, stageId, { ...draft, index });
+    const patch = { ...write.stage, projectId: project.id };
+    if (!(await sheetSave.run(() => milestones.saveAsync(patch, { silent: true })))) return;
     for (const other of write.others) milestones.save(other);
-    void (async () => {
-      // The project refers to the stage, so it waits until the server has it
-      const ok = await milestones.saveAsync({ ...write.stage, projectId: project.id });
-      if (ok && write.currentStageId !== undefined)
-        projects.save({ id: project.id, currentStageId: write.currentStageId });
-    })();
+    // The project refers to the stage, so it waits until the server has it
+    if (write.currentStageId !== undefined)
+      projects.save({ id: project.id, currentStageId: write.currentStageId });
     done();
   };
 
@@ -98,10 +101,11 @@ export function StageForm({
       <FormHead
         title={stage ? `Stage ${stored + 1}` : "New stage"}
         onCancel={done}
-        onSave={submit}
-        disabled={!draft.title.trim()}
+        onSave={() => void submit()}
+        disabled={!draft.title.trim() || sheetSave.busy}
       />
       <SheetBody>
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <div ref={body} data-slot="stage-form">
           <Field label="Name" className="mb-0">
             <Input

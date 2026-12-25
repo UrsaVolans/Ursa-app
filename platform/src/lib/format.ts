@@ -1,5 +1,5 @@
 // Labels and numeric formatting matching prototype (fmtMin, fmtNum, plural, noteDateText, fmtTime).
-import { type Day, TIME_ZONE, dayToDate, diffDays } from "./dates";
+import { type Day, TIME_ZONE, dayOf, dayToDate, diffDays } from "./dates";
 
 export const MONTHS = [
   "January",
@@ -146,4 +146,35 @@ export function fmtTime(iso: string | null | undefined): string {
   const pick = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? "";
   return `${pick("month")} ${pick("day")}, ${pick("hour")}:${pick("minute")}`;
+}
+
+/** Recent timestamp in Finland time: "today, 18:15" or "14 Dec, 20:10" (with year if different). */
+export function fmtRecentTime(
+  value: string | Date | null | undefined,
+  now: Date = new Date(),
+): string {
+  if (!value) return "";
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: TIME_ZONE,
+  }).formatToParts(d);
+  const pick = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  const hour = pick("hour") === "24" ? "00" : pick("hour");
+  const clock = `${hour}:${pick("minute")}`;
+  const dDay = dayOf(d);
+  const nowDay = dayOf(now);
+  if (dDay === nowDay) return `today, ${clock}`;
+  const dom = Number(pick("day"));
+  const mon = MONTHS_SHORT[Number(pick("month")) - 1] ?? "";
+  const year = pick("year");
+  const nowYear = nowDay.slice(0, 4);
+  return year === nowYear ? `${dom} ${mon}, ${clock}` : `${dom} ${mon} ${year}, ${clock}`;
 }

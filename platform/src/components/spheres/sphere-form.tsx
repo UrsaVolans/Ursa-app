@@ -1,5 +1,7 @@
 // Sphere form: a new sphere and an existing one, with the card of the list as it will look. Target:
 // docs/design-reference.md, "Sphere form"; look: styles/sphere-sheets.css.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useEffect, useId, useRef, useState } from "react";
 import { sphereIcon, SPHERE_ICON_ALIASES } from "~/components/icons/sphere-icon";
 import { ICON_GROUPS, type PickIconName, SPHERE_PICTOGRAMS } from "~/components/icons/paths";
@@ -13,7 +15,7 @@ import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
 import { useSheetGrow } from "~/components/ui/sheet-motion";
 import { toast } from "~/components/ui/toast";
 import type { ProjectRow, Row } from "~/data/collections";
-import { useCloud, useRecords } from "~/data/use-data";
+import { useRecords } from "~/data/use-data";
 import { newId } from "~/lib/id";
 import {
   lastSphereOrder,
@@ -94,9 +96,8 @@ function Form({
   onOpenChange,
   onRemoved,
 }: FormProps & { editing: Row<"spheres"> | null; atVision: boolean }) {
-  const { save } = useRecords("spheres");
+  const { saveAsync } = useRecords("spheres");
   const { save: saveSettings } = useRecords("settings");
-  const cloud = useCloud(["spheres", "settings"]);
   const removeSphere = useSphereRemoval();
   const [title, setTitle] = useState(editing?.title ?? "");
   const [includes, setIncludes] = useState(editing?.includes ?? "");
@@ -135,22 +136,25 @@ function Form({
     return () => window.clearTimeout(t);
   }, [focus]);
 
-  const onSave = () => {
+  const sheetSave = useSheetSave();
+  const [madeId] = useState(newId);
+  const onSave = async () => {
     const name = title.trim();
     if (!name) return;
-    if (!cloud.ok) return void toast(`Cloud offline (${cloud.reason}) — nothing saved`);
     const values = { title: name, includes: includes.trim(), vision: vision.trim(), color };
     if (editing) {
-      save({ id: editing.id, ...values, icon: picked ?? editing.icon });
+      const patch = { id: editing.id, ...values, icon: picked ?? editing.icon };
+      if (!(await sheetSave.run(() => saveAsync(patch, { silent: true })))) return;
       toast("Sphere saved");
     } else {
-      save({
-        id: newId(),
+      const patch = {
+        id: madeId,
         ...values,
         icon,
         order: lastSphereOrder(spheres),
         archived: false,
-      });
+      };
+      if (!(await sheetSave.run(() => saveAsync(patch, { silent: true })))) return;
       saveSettings({ id: "main", spheresSetup: true });
       toast("Sphere added");
     }
@@ -161,10 +165,11 @@ function Form({
     <>
       <FormHead
         title={editing ? "Edit sphere" : "New sphere"}
-        onSave={onSave}
-        disabled={!title.trim()}
+        onSave={() => void onSave()}
+        disabled={!title.trim() || sheetSave.busy}
       />
       <SheetBody ref={body} data-sphere-form="">
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <p data-slot="sf-label">Card preview</p>
         <div data-slot="sf-preview">
           <SphereMark icon={icon} color={color} />

@@ -25,12 +25,11 @@ const wrap = () =>
 
 async function pickNotes(label: string) {
   await openSettings(page);
-  const group = page.getByRole("group", { name: copy.variants.taskNotes.group });
-  await group.getByRole("button", { name: label }).click();
-  expect(await group.getByRole("button", { name: label }).getAttribute("aria-pressed")).toBe(
-    "true",
-  );
-  await page.getByRole("button", { name: copy.common.close }).click();
+  await page.getByRole("button", { name: copy.settings.taskNotes }).click();
+  const group = page.getByRole("radiogroup", { name: copy.variants.taskNotes.group });
+  await group.getByRole("radio", { name: label }).click();
+  expect(await group.getByRole("radio", { name: label }).getAttribute("aria-checked")).toBe("true");
+  await page.getByRole("button", { name: copy.common.done, exact: true }).click();
   await page.goto(E2E_URL + "/");
   await page.locator('[data-slot="parts"]').waitFor();
 }

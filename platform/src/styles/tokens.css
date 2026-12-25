@@ -398,28 +398,6 @@
   --frost-on-sky-ink2: rgba(228, 240, 251, 0.86);
   --frost-sky-ctrl-blur: blur(16px) saturate(1.1);
 
-  /* Tier 2 — Sky tiles (Day summary & Balance pull-down, active Menu tiles) */
-  --frost-tile-fill: linear-gradient(
-    160deg,
-    rgba(238, 248, 255, 0.18),
-    rgba(232, 246, 255, 0.11) 52%,
-    rgba(238, 248, 255, 0.15)
-  );
-  --frost-tile-blur: blur(16px) saturate(1.14);
-  --frost-tile-sh:
-    calc(var(--wl-cast) * 0.25) 4px 16px rgba(10, 22, 42, 0.22),
-    calc(var(--wl-cast) * 0.55) 10px var(--wl-penumbra) rgba(10, 22, 42, 0.18),
-    var(--frost-specular-inset);
-  /* Day-summary tiles over the dawn (#555): smoky twilight glass keeps light text readable */
-  --frost-tile-rim: linear-gradient(
-    155deg,
-    rgba(246, 252, 255, 0.3),
-    rgba(232, 246, 255, 0.06) 45%,
-    rgba(246, 252, 255, 0.14)
-  );
-  --frost-tile-soon: rgba(238, 248, 255, 0.06);
-  --frost-tile-soon-edge: rgba(238, 248, 255, 0.2);
-
   /* Tier 3 — Main glass panel & in-panel controls */
   --frost-panel-fill:
     linear-gradient(135deg, rgba(244, 251, 255, 0.14), rgba(232, 246, 255, 0.03) 40%, transparent),
@@ -639,6 +617,7 @@
   --art-lake: #2e486a;
   --art-projects-horizon: 128px;
   --art-spheres-horizon: 113px;
+  --art-menu-horizon: 80px;
   --art-treeline: rgba(46, 66, 94, 0.86);
   /* Living layers of the landscape (#558): aurora ribbons, plants, small lights */
   --life-aurora-sea-1: rgba(118, 176, 216, 0.26);
@@ -1322,6 +1301,121 @@
   --fr-quiet-icon-r: 50%;
   --fs-fr-quiet: 22px;
   --fr-quiet-lh: 28px;
+  /* Auth screens (Sign in, Agent access) */
+  --auth-sky-top: linear-gradient(#22395c 0%, #284163 36%, rgba(40, 65, 99, 0) 100%);
+  --auth-sky-top-h: 210px;
+  --auth-lake-bg: #2a4362;
+  --auth-horizon: 338px;
+  --auth-mark-y: 58px;
+  --auth-mark-w: 216px;
+  --auth-mark-h: 129px;
+  --auth-mark-bg: #f2f9ff;
+  --auth-title-y: 7px;
+  --auth-title-fs: 38px;
+  --auth-title-lh: 42px;
+  --auth-title-ls: -0.6px;
+  --auth-card-gap: 136px;
+  --auth-card-sh: 0 18px 44px rgba(4, 12, 24, 0.34), inset 0 1px rgba(246, 252, 255, 0.18);
+  --auth-sheet-sh: 0 -14px 44px rgba(4, 12, 24, 0.34);
+  --consent-top: 182px;
+  --consent-mark-y: 30px;
+  --consent-title-fs: 25px;
+  --consent-title-lh: 31px;
+  --consent-choice-h: 88px;
+  --consent-ring: 21px;
+  --consent-ring-dot: 5px;
+  --consent-ring-dot-out: 5.6px;
+  /* Agents & Data screens */
+  --set-gh-fs: 17px;
+  --set-gh-lh: 22px;
+  --set-gh-w: 500;
+  --set-gh-color: var(--ink);
+  --set-card-pad: 15px;
+  --set-url-h: 50px;
+  --set-copy-h: 32px;
+  --set-copy-px: 13px;
+  --set-agent-h: 66px;
+  --set-agent-fs: 15px;
+  --set-agent-lh: 19px;
+  --set-agent-w: 500;
+  --set-agent-sub-fs: 12.5px;
+  --set-agent-sub-lh: 16px;
+  --set-pill-py: 2.5px;
+  --set-pill-lh: 14px;
+  --set-ok-bg: rgba(156, 238, 226, 0.05);
+  --set-ok-edge: rgba(156, 238, 226, 0.34);
+  --set-perm-py: 10px;
+  --set-perm-px: 13px;
+  --set-perm-fs: 15px;
+  --set-perm-lh: 20px;
+  --set-sync-fs: 12.5px;
+  --set-sync-lh: 18px;
+  --set-tot-fs: 26px;
+  --set-tot-lh: 30px;
+  --set-tot-w: 300;
+  --set-diff-h: 64px;
+  --set-diff-fs: 24px;
+  --set-diff-lh: 28px;
+  --set-diff-w: 300;
+  --set-diff-sub-lh: 15px;
+  /* Common loading / error states */
+  --skel-bg: rgba(238, 248, 255, 0.16);
+  --skel-row-h: 58px;
+  --skel-gap: 13px;
+  --skel-ring: 19px;
+  --skel-line-1: 13px;
+  --skel-line-2: 9px;
+  --skel-r: 7px;
+  --skel-head-w: 74px;
+  --skel-head-w2: 46px;
+  --skel-head-r: 5px;
+  --skel-head-gap: 22px;
+  --err-strip-py: 10px;
+  --err-strip-px: 13px;
+  --err-empty-pt: 84px;
+  /* Settings sheet (#661) */
+  --set-sheet-h: 740px;
+  --ptr-ring: 20px;
+  --notice-pl: 14px;
+  --notice-pr: 8px;
+  --notice-py: 10px;
+  --notice-sub-lh: 17px;
+  --set-head-h: 52px;
+  --set-group-first: 18px;
+  --set-block-px: 14px;
+  --set-row-h: 54px;
+  --set-row-s-h: 48px;
+  --set-theme-h: 98px;
+  --set-caption-lh: 16px;
+  --set-signout-gap: 22px;
+  --idea-details-h: 112px;
+  --idea-details-lh: 23px;
+  --idea-note-lh: 17px;
+  /* Menu (#661): tiles and coming-soon blocks on the sky */
+  --mn-list-top: 74px;
+  --mn-list-pt: 14px;
+  --mn-list-pb: 28px;
+  --mn-fade-top: 12px;
+  --mn-gear-top: 11px;
+  --mn-gear-right: 14px;
+  --mn-title-fs: 36px;
+  --mn-title-lh: 38px;
+  --mn-title-track: -0.6px;
+  --mn-tile-h: 96px;
+  --mn-tile-gap: 9px;
+  --mn-tile-ic: 26px;
+  --mn-tile-fs: 16px;
+  --mn-tile-lh: 20px;
+  --mn-tile-w: 500;
+  --mn-tile-press: rgba(238, 248, 255, 0.14);
+  --mn-soon-h: 50px;
+  --mn-soon-fs: 16px;
+  --mn-gh-top: 22px;
+  --mn-name-lh: 17px;
+  --mn-soon-bg: rgba(46, 68, 98, 0.4);
+  --mn-soon-edge: transparent;
+  --mn-none-pt: 26px;
+  --mn-none-pb: 22px;
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -1545,6 +1639,7 @@
   --seg-edge: rgba(230, 204, 157, 0.26);
   --seg-on: #263b50;
   --chip-h: 33.5px;
+  --notice-py: 11px;
   --notice-h: 64px;
   --btn-pri: #f2cd8c;
   --btn-pri-ink: #162235;
@@ -1607,12 +1702,6 @@
   --frost-sky-ctrl-blur: none;
 
   /* Tier 2 — Engraved folio tiles */
-  --frost-tile-fill: linear-gradient(160deg, rgba(26, 44, 61, 0.94), rgba(18, 33, 48, 0.96));
-  --frost-tile-blur: none;
-  --frost-tile-rim: var(--frost-rim);
-  --frost-tile-sh: 0 4px 14px rgba(2, 10, 20, 0.42), inset 0 2px 5px rgba(5, 12, 22, 0.42);
-  --frost-tile-soon: rgba(18, 33, 48, 0.65);
-  --frost-tile-soon-edge: rgba(230, 203, 153, 0.24);
 
   /* Tier 3 — Opaque navy chart paper panel */
   --frost-panel-fill: linear-gradient(118deg, #213344, #142231 78%);
@@ -1798,6 +1887,26 @@
   --sf-icon-r: 13px 13px 13px 3px;
   --fr-chip-r: 10px;
   --fr-quiet-icon-r: 18px 18px 18px 3px;
+  /* Auth screens (Atlas) */
+  --auth-mark-bg: linear-gradient(120deg, #c0935a, #f7ddb0 50%, #b88950);
+  /* Agents & Data screens (Atlas) */
+  --set-gh-fs: 18px;
+  --set-gh-w: 400;
+  --set-gh-color: var(--accent);
+  --set-agent-w: 400;
+  --mn-title-fs: 37px;
+  --mn-title-track: -0.8px;
+  --mn-tile-w: 400;
+  --mn-tile-press: rgba(242, 205, 140, 0.08);
+  --mn-soon-bg: rgba(19, 32, 47, 0.8);
+  --mn-soon-edge: #e6cb9922;
+  --set-ok-bg: rgba(242, 205, 140, 0.1);
+  --set-ok-edge: rgba(242, 205, 140, 0.33);
+  --set-tot-fs: 28px;
+  --set-tot-w: 400;
+  --set-diff-fs: 25px;
+  --set-diff-w: 400;
+  --skel-bg: #2f475d;
 }
 
 /* Desktop (> 440 px): float the main panel cleanly over the full-viewport sky with rounded
@@ -1897,6 +2006,9 @@
     --fs-today: 36px;
     --fs-projects: 32px;
     --fs-spheres: 30px;
+    --mn-title-fs: 32px;
+    --mn-tile-fs: 15px;
+    --mn-soon-fs: 15px;
     --act-week-d: 34px;
     --fs-dock: 13px;
     --feel-stop: 23px;

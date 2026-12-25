@@ -7,7 +7,7 @@ import { PickIcon } from "~/components/icons/icon";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/field";
 import { toast } from "~/components/ui/toast";
-import { useCloud, useRecords } from "~/data/use-data";
+import { OFFLINE_TEXT, useCloud, useRecords } from "~/data/use-data";
 import { newId } from "~/lib/id";
 import { addOwnArea, firstRunAreas, type SphereArea, SPHERE_COLORS } from "~/lib/spheres";
 
@@ -21,7 +21,7 @@ export function FirstRun({ onDone }: { onDone: () => void }) {
   const n = chosen.length;
 
   const online = () => {
-    if (!cloud.ok) toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+    if (!cloud.ok) toast(OFFLINE_TEXT);
     return cloud.ok;
   };
   const add = () => {

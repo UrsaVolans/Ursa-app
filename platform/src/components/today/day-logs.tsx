@@ -1,5 +1,7 @@
 // Notes of a day: the block under the list on Today and the note editor, a sheet of one note with
 // its time (also used by Notes). Look of the editor: styles/sheets.css.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { GrowText } from "~/components/ui/field";
@@ -114,14 +116,21 @@ function DayLogForm({ target, onClose }: { target: Target; onClose: () => void }
   }, [isNew]);
 
   const trimmed = text.trim();
-  const onSave = () => {
+  const sheetSave = useSheetSave();
+  // One id for the whole sheet: trying again cannot make a second note
+  const [madeId] = useState(newId);
+  const onSave = async () => {
     if (!trimmed) return;
-    if (target.mode === "new") {
-      logs.save({ id: newId(), day: target.day, time, text: trimmed });
-      toast("Note saved");
-    } else if (editing && (trimmed !== editing.text || time !== editing.time)) {
-      logs.save({ id: editing.id, text: trimmed, time });
-      toast("Note updated");
+    const changed = editing && (trimmed !== editing.text || time !== editing.time);
+    const patch =
+      target.mode === "new"
+        ? { id: madeId, day: target.day, time, text: trimmed }
+        : changed
+          ? { id: editing.id, text: trimmed, time }
+          : null;
+    if (patch) {
+      if (!(await sheetSave.run(() => logs.saveAsync(patch, { silent: true })))) return;
+      toast(target.mode === "new" ? "Note saved" : "Note updated");
     }
     finish();
   };
@@ -161,10 +170,11 @@ function DayLogForm({ target, onClose }: { target: Target; onClose: () => void }
           </button>
         }
         onCancel={finish}
-        onSave={onSave}
-        disabled={!trimmed}
+        onSave={() => void onSave()}
+        disabled={!trimmed || sheetSave.busy}
       />
       <SheetBody className="pt-0">
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <div data-slot="note-time-fold" data-open={timeOpen ? "" : undefined} inert={!timeOpen}>
           <label data-slot="note-time-row">
             <span>Note time</span>

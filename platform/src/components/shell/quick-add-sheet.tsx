@@ -1,13 +1,15 @@
 // Quick add (#494, #655), opened by the round button of the bottom bar on every screen: one field,
 // and the button decides what it becomes. Task → Inbox (no date, project or sphere); note → the
 // notes of today. Closing keeps the text until the next opening. Look: styles/sheets.css.
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { GrowText } from "~/components/ui/field";
 import { Sheet } from "~/components/ui/sheet";
 import { useSheetGrow } from "~/components/ui/sheet-motion";
 import { toast } from "~/components/ui/toast";
-import { useCollection, useRecords } from "~/data/use-data";
+import { useCollection, useOffline, useRecords } from "~/data/use-data";
 import { clockTime, today } from "~/lib/dates";
 import { newId } from "~/lib/id";
 import { quickNoteDraft, quickTaskDrafts, quickTaskLines } from "~/lib/quick-add";
@@ -63,26 +65,42 @@ function QuickAddForm({
     onText("");
     onClose();
   };
-  const saveTask = () => {
-    if (empty) return;
-    const drafts = quickTaskDrafts({
-      text,
-      splitLines: split,
-      makeId: newId,
-      tasks: tasksQ.data ?? [],
-      day: today(),
-    });
-    for (const draft of drafts) tasks.save(draft);
-    saved(`${drafts.length > 1 ? `${drafts.length} tasks` : "Task"} saved · Inbox`);
+  const sheetSave = useSheetSave();
+  const offline = useOffline();
+  const off = empty || offline || sheetSave.busy;
+  // What was made of this text is kept, so that trying again cannot make it twice
+  const made = useRef<{ key: string; drafts: ReturnType<typeof quickTaskDrafts> } | null>(null);
+  const noteId = useRef(newId());
+  const saveTask = async () => {
+    if (off) return;
+    const key = `${split}:${text}`;
+    if (made.current?.key !== key) {
+      const drafts = quickTaskDrafts({
+        text,
+        splitLines: split,
+        makeId: newId,
+        tasks: tasksQ.data ?? [],
+        day: today(),
+      });
+      made.current = { key, drafts };
+    }
+    const { drafts } = made.current;
+    const ok = await sheetSave.run(async () =>
+      (await Promise.all(drafts.map((d) => tasks.saveAsync(d, { silent: true })))).every(Boolean),
+    );
+    if (ok) saved(`${drafts.length > 1 ? `${drafts.length} tasks` : "Task"} saved · Inbox`);
   };
-  const saveNote = () => {
-    if (empty) return;
-    logs.save(quickNoteDraft({ text, id: newId(), day: today(), time: clockTime() }));
-    saved("Note saved · Today");
+  const saveNote = async () => {
+    if (off) return;
+    const draft = quickNoteDraft({ text, id: noteId.current, day: today(), time: clockTime() });
+    if (await sheetSave.run(() => logs.saveAsync(draft, { silent: true }))) {
+      saved("Note saved · Today");
+    }
   };
 
   return (
     <div ref={form} data-slot="quick-add">
+      {sheetSave.failed ? <SaveErrorStrip /> : null}
       <GrowText
         ref={field}
         className="qa-field"
@@ -98,7 +116,7 @@ function QuickAddForm({
           // Cmd/Ctrl+Enter saves a task; plain Enter keeps adding lines.
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
             e.preventDefault();
-            saveTask();
+            void saveTask();
           }
         }}
       />
@@ -123,13 +141,13 @@ function QuickAddForm({
             : "The first line is the task title. The rest becomes its description."}
       </p>
       <div data-slot="quick-save">
-        <Button disabled={empty} onClick={saveTask}>
+        <Button disabled={off} onClick={() => void saveTask()}>
           <span>
             {split ? `Save ${count} tasks` : "Save task"}
             <small>Inbox</small>
           </span>
         </Button>
-        <Button variant="ghost" disabled={empty} onClick={saveNote}>
+        <Button variant="ghost" disabled={off} onClick={() => void saveNote()}>
           <span>
             Save note
             <small>Today</small>

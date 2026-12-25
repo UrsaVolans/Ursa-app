@@ -60,6 +60,17 @@ export const SCENES = {
     ],
     motes: false,
   },
+  // The lake of Spheres moved up so that the horizon lies between the title and the tiles
+  menu: {
+    water: 80,
+    aurora: { x: 270, y: 10, wave: 16, reach: 140, power: 0.44, tall: 105 },
+    path: { x: 206, spread: 16 },
+    plants: [
+      { x: 378, y: 236, h: 250, tint: "far", size: 0.7, sway: 4, delay: 0.32 },
+      { x: 372, y: 306, h: 240, tint: "front", size: 0.8, sway: 0, delay: 0 },
+    ],
+    motes: false,
+  },
 } as const satisfies Record<string, Scene>;
 
 /** Lower edge line of an aurora ribbon at x, and how bright it is there (0–1). */

@@ -4,6 +4,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
 import { QuickAddSheet } from "~/components/shell/quick-add-sheet";
+import { useOffline } from "~/data/use-data";
 import { showToday } from "~/lib/show-today";
 
 const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string }[] = [
@@ -15,12 +16,17 @@ const TABS: { to: "/" | "/projects" | "/spheres" | "/menu"; label: string }[] = 
 
 export function NavDock() {
   const [quickOpen, setQuickOpen] = useState(false);
+  const offline = useOffline();
   const [glint, setGlint] = useState(false);
   const glintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const glintFrame = useRef<number | null>(null);
   // Keep Menu highlighted on its linked list and detail screens.
   const inMenuSection = useLocation({
-    select: (l) => l.pathname.startsWith("/habits") || l.pathname === "/notes",
+    select: (l) =>
+      l.pathname.startsWith("/habits") ||
+      l.pathname === "/notes" ||
+      l.pathname === "/agents" ||
+      l.pathname === "/data",
   });
 
   useEffect(() => {
@@ -69,6 +75,7 @@ export function NavDock() {
         data-glint={glint ? "on" : undefined}
         aria-label="Quick add"
         aria-haspopup="dialog"
+        disabled={offline}
         onPointerDown={triggerQuickGlint}
         onClick={() => setQuickOpen(true)}
       >

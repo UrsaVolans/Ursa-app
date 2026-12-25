@@ -5,7 +5,9 @@ import { Icon } from "~/components/icons/icon";
 import { Button } from "~/components/ui/button";
 import { Field, Input } from "~/components/ui/field";
 import { FormHead, SheetBody, SheetFrame } from "~/components/ui/sheet";
+import { SaveErrorStrip } from "~/components/ui/state";
 import { toast } from "~/components/ui/toast";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import type { ProjectLink } from "~/data/collections";
 import { linkDefaultTitle, linkParse, linkSite } from "~/lib/links";
 
@@ -72,7 +74,7 @@ export function LinkSheet({
   projectId: string;
   links: ProjectLink[];
   /** false: nothing was saved */
-  onChange: (links: ProjectLink[]) => boolean;
+  onChange: (links: ProjectLink[], silent?: boolean) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [shown, setShown] = useState<{ target: LinkSheetTarget; n: number }>({
@@ -107,7 +109,7 @@ function LinkForm({
   index: number | null;
   projectId: string;
   links: ProjectLink[];
-  onChange: (links: ProjectLink[]) => boolean;
+  onChange: (links: ProjectLink[], silent?: boolean) => Promise<boolean>;
   onClose: () => void;
 }) {
   const link = index === null ? null : (links[index] ?? null);
@@ -121,6 +123,7 @@ function LinkForm({
     return { address: link?.url ?? "", name: given };
   });
   const [invalid, setInvalid] = useState(false);
+  const sheetSave = useSheetSave();
   const errorId = useId();
   const change = (patch: Partial<Draft>) => {
     const next = { ...form, ...patch };
@@ -132,20 +135,29 @@ function LinkForm({
     onClose();
   };
 
-  const save = () => {
-    if (!form.address.trim()) return;
+  const save = async () => {
+    if (!form.address.trim() || sheetSave.busy) return;
     const url = linkParse(form.address);
     if (!url) return setInvalid(true);
     const row = { url: url.href, title: form.name.trim() || linkDefaultTitle(url) };
     const next = link ? links.map((l, i) => (i === index ? row : l)) : [...links, row];
-    if (!onChange(next)) return;
+    if (!(await sheetSave.run(() => onChange(next, true)))) return;
     toast(link ? "Link updated" : "Link added");
     close();
   };
 
-  const remove = () => {
-    if (!onChange(links.filter((_, i) => i !== index))) return;
-    toast("Link removed", { action: { label: "Undo", run: () => void onChange(links) } });
+  const remove = async () => {
+    if (sheetSave.busy) return;
+    if (
+      !(await sheetSave.run(() =>
+        onChange(
+          links.filter((_, i) => i !== index),
+          true,
+        ),
+      ))
+    )
+      return;
+    toast("Link removed", { action: { label: "Undo", run: () => void onChange(links, false) } });
     close();
   };
 
@@ -154,16 +166,17 @@ function LinkForm({
       <FormHead
         title={link ? "Link" : "New link"}
         onCancel={close}
-        onSave={save}
-        disabled={!form.address.trim()}
+        onSave={() => void save()}
+        disabled={!form.address.trim() || sheetSave.busy}
       />
       <SheetBody>
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <form
           data-slot="pl-form"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            save();
+            void save();
           }}
         >
           <Field label="Web address">
@@ -199,7 +212,7 @@ function LinkForm({
           </Field>
           <button type="submit" hidden />
           {link ? (
-            <button type="button" data-slot="pn-delete" onClick={remove}>
+            <button type="button" data-slot="pn-delete" onClick={() => void remove()}>
               Remove link
             </button>
           ) : null}

@@ -95,9 +95,12 @@
     transform: translateX(48%);
   }
 }
-/* Nothing moves under a sheet, a menu or the calendar */
+/* Nothing moves under a sheet, a menu or the calendar, or when Moving light is off */
 body:has([data-slot="sheet"], [data-slot="cal"], [data-slot="menu"]) [data-art="foil"] > i::after {
   animation-play-state: paused;
+}
+html[data-cloud="off"] [data-art="foil"] > i::after {
+  animation: none;
 }
 /* Paper under the strip of days hides the coast; it rises with the strip */
 [data-art="chart"] [data-art="paper"] {
@@ -106,12 +109,12 @@ body:has([data-slot="sheet"], [data-slot="cal"], [data-slot="menu"]) [data-art="
   transform: translate3d(0, calc(var(--chart-paper-y) - var(--pull, 0) * var(--today-rise)), 0);
 }
 
-/* ── Celestial Atlas, Projects and Spheres ── */
+/* ── Celestial Atlas, Projects, Spheres and Menu (the paper of Spheres, no figure) ── */
 [data-screen="projects"] [data-art="night"] {
   --art-src: url("/art/atlas-projects-sky.webp");
   aspect-ratio: 390 / 500;
 }
-[data-screen="spheres"] [data-art="night"] {
+:is([data-screen="spheres"], [data-screen="menu"]) [data-art="night"] {
   --art-src: url("/art/atlas-spheres-sky.webp");
   aspect-ratio: 390 / 780;
 }
@@ -142,6 +145,12 @@ body:has([data-slot="sheet"], [data-slot="cal"], [data-slot="menu"]) [data-art="
   --lake: url("/art/frosted-lake-spheres.webp");
   --lake-up: 274;
 }
+/* Menu: the lake of Spheres, moved up to the line between the title and the tiles */
+[data-screen="menu"] {
+  --water: var(--art-menu-horizon);
+  --lake: url("/art/frosted-lake-spheres.webp");
+  --lake-up: 274;
+}
 [data-slot="landscape"] {
   position: fixed;
   z-index: -2;
@@ -166,7 +175,8 @@ body:has([data-slot="sheet"], [data-slot="cal"], [data-slot="menu"]) [data-art="
   -webkit-mask: var(--art-src) 0 0 / 100% 100% no-repeat;
   mask: var(--art-src) 0 0 / 100% 100% no-repeat;
 }
-:is([data-screen="projects"], [data-screen="spheres"]) > [data-art="treeline"] {
+:is([data-screen="projects"], [data-screen="spheres"], [data-screen="menu"])
+  > [data-art="treeline"] {
   --shore: 26;
   --art-src: url("/art/frosted-shore.svg");
 }

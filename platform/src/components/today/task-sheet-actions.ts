@@ -7,7 +7,7 @@ import { toast } from "~/components/ui/toast";
 import type { Draft, Row } from "~/data/collections";
 import { saveRecordFn, splitTaskSeriesFn } from "~/data/server-fns";
 import { setTaskSpent, setTaskSphereLinks } from "~/data/today-data";
-import { CONFLICT_TEXT, collectionQuery, draftOf, errorCode, useRecords } from "~/data/use-data";
+import { CONFLICT_TEXT, collectionQuery, draftOf, useRecords } from "~/data/use-data";
 import { dayTimeQuery, taskSpheresQuery } from "~/data/use-today-board";
 import type { Day } from "~/lib/dates";
 import { newId } from "~/lib/id";
@@ -69,6 +69,7 @@ export function useTaskSheetActions({
   const { save, remove } = useRecords("tasks");
   const projects = useRecords("projects");
   const [busy, setBusy] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const fields: TaskSheetFields = { ...form, title: form.title.trim() };
 
   const refreshBoard = async () => {
@@ -85,17 +86,18 @@ export function useTaskSheetActions({
   const run = async (write: () => Promise<boolean>) => {
     if (busy) return;
     if (!cloud.ok) {
-      toast(`Cloud offline (${cloud.reason}) — not saving`);
+      setSaveFailed(true);
       return;
     }
     setBusy(true);
+    setSaveFailed(false);
     try {
       const saved = await write();
       await refreshBoard();
       if (saved) onDone();
     } catch (e) {
       console.error(e);
-      toast(`Could not save: record (code: ${errorCode(e)})`);
+      setSaveFailed(true);
     } finally {
       setBusy(false);
     }
@@ -103,7 +105,8 @@ export function useTaskSheetActions({
 
   const answer = (res: { ok: true } | { ok: false; code: string }) => {
     if (!res.ok) {
-      toast(res.code === "conflict" ? CONFLICT_TEXT : `Could not save: record (code: ${res.code})`);
+      if (res.code === "conflict") toast(CONFLICT_TEXT);
+      else setSaveFailed(true);
     }
     return res.ok;
   };
@@ -263,6 +266,8 @@ export function useTaskSheetActions({
 
   return {
     busy,
+    saveFailed,
+    clearSaveFailed: () => setSaveFailed(false),
     /** The series edit that "Save" would write; null for a one-off task */
     edit,
     onSave: (scope: EditScope | null = null) =>

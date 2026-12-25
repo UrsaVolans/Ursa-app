@@ -1,7 +1,7 @@
 // "Remove sphere" from the list, the sphere screen and the form: at once, without a question, with
 // "Undo" in the toast. Links stay in the database, so restoring brings everything back.
 import { toast } from "~/components/ui/toast";
-import { useCloud, useRecords, useRestoreSphere } from "~/data/use-data";
+import { OFFLINE_TEXT, useCloud, useRecords, useRestoreSphere } from "~/data/use-data";
 
 export function useSphereRemoval() {
   const { remove } = useRecords("spheres");
@@ -12,7 +12,7 @@ export function useSphereRemoval() {
   /** false, and the reason told, when nothing can be saved */
   return (sphere: { id: string; title: string }): boolean => {
     if (!cloud.ok) {
-      toast(`Cloud offline (${cloud.reason}) — nothing saved`);
+      toast(OFFLINE_TEXT);
       return false;
     }
     // Whoever removes spheres has made the first choice: without any left, it is not offered again.

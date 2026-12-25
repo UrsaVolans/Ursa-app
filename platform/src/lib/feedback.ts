@@ -1,12 +1,16 @@
-// Current screen label included in feedback reports — matches .view aria-label in prototype.
+// Current screen label included in feedback reports.
 export function screenForPath(pathname: string): string {
-  if (pathname === "/") return "Сегодня";
-  if (pathname === "/projects" || pathname === "/projects/") return "Проекты";
-  if (pathname.startsWith("/projects/")) return "Проект";
-  if (pathname === "/spheres" || pathname === "/spheres/") return "Сферы";
-  if (pathname === "/menu" || pathname === "/menu/") return "Меню";
+  if (pathname === "/") return "Today";
+  if (pathname === "/projects" || pathname === "/projects/") return "Projects";
+  if (pathname.startsWith("/projects/")) return "Project";
+  if (pathname === "/spheres" || pathname === "/spheres/") return "Spheres";
+  if (pathname.startsWith("/spheres/")) return "Sphere";
+  if (pathname === "/menu" || pathname === "/menu/") return "Menu";
   if (pathname === "/habits" || pathname === "/habits/" || pathname.startsWith("/habits/"))
-    return "Привычки";
-  if (pathname === "/diary" || pathname === "/diary/") return "Дневник";
-  return "Сегодня";
+    return "Habits";
+  if (pathname === "/notes" || pathname === "/notes/") return "Notes";
+  if (pathname === "/agents" || pathname === "/agents/") return "Agents";
+  if (pathname === "/data" || pathname === "/data/") return "Data & backups";
+  if (pathname === "/diary" || pathname === "/diary/") return "Diary";
+  return "Today";
 }

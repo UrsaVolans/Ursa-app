@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CloudNotice } from "~/components/cloud-notice";
+import { ListGate } from "~/components/cloud-notice";
 import { ProjectEdit, type ProjectEditTarget } from "~/components/projects/project-edit";
 import { ProjectList } from "~/components/projects/project-list";
 import { ProjectRolloverSheet } from "~/components/projects/project-rollover-sheet";
@@ -8,7 +8,7 @@ import { ProjectYears } from "~/components/projects/project-years";
 import { ProjectsDash } from "~/components/projects/projects-dash";
 import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
-import { collectionQuery, useCollection } from "~/data/use-data";
+import { collectionQuery, useCollection, waitOnServer } from "~/data/use-data";
 import {
   canContinue,
   currentYear,
@@ -22,13 +22,15 @@ import {
 export const Route = createFileRoute("/_app/projects/")({
   staticData: { view: "projects" },
   loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.prefetchQuery(collectionQuery("projects")),
-      context.queryClient.prefetchQuery(collectionQuery("spheres")),
-      context.queryClient.prefetchQuery(collectionQuery("tasks")),
-      context.queryClient.prefetchQuery(collectionQuery("milestones")),
-      context.queryClient.prefetchQuery(collectionQuery("projectNotes")),
-    ]),
+    waitOnServer(
+      Promise.all([
+        context.queryClient.prefetchQuery(collectionQuery("projects")),
+        context.queryClient.prefetchQuery(collectionQuery("spheres")),
+        context.queryClient.prefetchQuery(collectionQuery("tasks")),
+        context.queryClient.prefetchQuery(collectionQuery("milestones")),
+        context.queryClient.prefetchQuery(collectionQuery("projectNotes")),
+      ]),
+    ),
   component: Projects,
 });
 
@@ -81,16 +83,20 @@ function Projects() {
           />
         }
       >
-        <CloudNotice colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]} />
-        <ProjectList
-          projects={projects}
-          spheres={spheres}
-          year={year}
-          waiting={focusIds ? new Set(focusIds) : null}
-          onShowAll={() => setFocusIds(null)}
-          onNew={() => setEdit("new")}
-          onContinue={hasRollover && year >= cy ? () => setRolloverOpen(true) : undefined}
-        />
+        <ListGate
+          colls={["projects", "spheres", "tasks", "milestones", "projectNotes"]}
+          what="projects"
+        >
+          <ProjectList
+            projects={projects}
+            spheres={spheres}
+            year={year}
+            waiting={focusIds ? new Set(focusIds) : null}
+            onShowAll={() => setFocusIds(null)}
+            onNew={() => setEdit("new")}
+            onContinue={hasRollover && year >= cy ? () => setRolloverOpen(true) : undefined}
+          />
+        </ListGate>
       </Pulldown>
 
       <ProjectRolloverSheet

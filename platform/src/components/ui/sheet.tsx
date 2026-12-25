@@ -6,6 +6,7 @@
 import { Dialog } from "radix-ui";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon } from "~/components/icons/icon";
+import { useOffline } from "~/data/use-data";
 import { cn } from "~/lib/utils";
 import { Button, Round } from "./button";
 import { useKeyboard } from "./use-keyboard";
@@ -91,10 +92,13 @@ export function FormHead({
   save = "Save",
   onSave,
   quiet,
-  disabled,
+  disabled: blocked,
+  local,
   children,
 }: {
   title: ReactNode;
+  /** The button writes no records (a choice inside a form, a message): it works without a connection */
+  local?: boolean;
   /** Label of the button that closes the form without saving */
   cancel?: string;
   /** Instead of closing the sheet: forget a draft, or go back to another content */
@@ -108,6 +112,8 @@ export function FormHead({
   /** The "···" menu */
   children?: ReactNode;
 }) {
+  const offline = useOffline();
+  const disabled = blocked || (offline && !local);
   const left = (
     <button
       type="button"

@@ -95,14 +95,15 @@ html:has([data-sec-page]) [data-slot="navdock"]::before {
   box-shadow: none;
   color: var(--ink);
 }
-[data-sec-page="notes"] {
+:is([data-sec-page="notes"], [data-sec-page="agents"], [data-sec-page="data"]) {
   --sec-panel-y: var(--notes-panel-y);
 }
-[data-sec-page="notes"] > [data-slot="sec-head"] {
+:is([data-sec-page="notes"], [data-sec-page="agents"], [data-sec-page="data"])
+  > [data-slot="sec-head"] {
   justify-content: flex-start;
   gap: var(--sp-6);
 }
-[data-sec-page="notes"] h1 {
+:is([data-sec-page="notes"], [data-sec-page="agents"], [data-sec-page="data"]) h1 {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-notes);
@@ -130,12 +131,15 @@ html:has([data-sec-page]) [data-slot="navdock"]::before {
 html[data-timing] [data-slot="sec-scroll"] {
   padding-bottom: calc(var(--sec-bottom) + var(--timer-room));
 }
-[data-sec-page="notes"] [data-slot="sec-scroll"] {
+:is([data-sec-page="notes"], [data-sec-page="agents"], [data-sec-page="data"])
+  [data-slot="sec-scroll"] {
   --sec-top: var(--notes-list-top);
   display: flex;
   flex-direction: column;
 }
-[data-sec-page="notes"] [data-slot="sec-scroll"] > * {
+:is([data-sec-page="notes"], [data-sec-page="agents"], [data-sec-page="data"])
+  [data-slot="sec-scroll"]
+  > * {
   flex: none;
 }
 [data-slot="notes-day"] h2 {

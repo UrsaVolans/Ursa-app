@@ -1,12 +1,13 @@
 // Sky artwork of the main screens: pure decoration behind the panel.
 // Frosted Light: a lake landscape in separate layers — still picture, aurora, treeline, plants and
 // lights (the living ones are drawn by sky-life.tsx). Celestial Atlas: an engraved chart per screen —
-// the Bear over the night coast on Today, the Swift on Projects, a star chart on Spheres.
+// the Bear over the night coast on Today, the Swift on Projects, a star chart on Spheres;
+// Menu shows the lake and the paper of Spheres.
 // CSS picks the layers per theme and screen, and moves them with the summary panel (--pull):
 // styles/sky-art.css.
 import { SkyAurora, SkyLife } from "~/components/shell/sky-life";
 
-export function SkyArt({ screen }: { screen: "today" | "projects" | "spheres" }) {
+export function SkyArt({ screen }: { screen: "today" | "projects" | "spheres" | "menu" }) {
   return (
     <>
       {/* Its own layer, below Window Light and Cloud Shadow (#555) */}

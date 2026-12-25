@@ -1,40 +1,19 @@
-// React hook for device-local Menu visibility (study 139, #597).
-import { startTransition, useEffect, useState } from "react";
+// React hook for device-local Menu visibility (#597). Read during render, so nothing flashes.
+import { useSyncExternalStore } from "react";
 import {
-  MENU_HIDDEN_KEY,
-  MENU_VIS_EVENT,
-  readHiddenMenu,
+  parseHiddenMenu,
+  readHiddenMenuRaw,
+  subscribeHiddenMenu,
   toggleHiddenMenuId,
   writeHiddenMenu,
 } from "~/lib/menu-visibility";
 
 export function useHiddenMenu() {
-  const [hidden, setHidden] = useState<string[]>([]);
+  const raw = useSyncExternalStore(subscribeHiddenMenu, readHiddenMenuRaw, () => null);
+  const hidden = parseHiddenMenu(raw);
 
-  useEffect(() => {
-    const sync = () => startTransition(() => setHidden(readHiddenMenu()));
-    sync();
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === MENU_HIDDEN_KEY || e.key === null) sync();
-    };
-    window.addEventListener(MENU_VIS_EVENT, sync);
-    window.addEventListener("storage", onStorage);
-    return () => {
-      window.removeEventListener(MENU_VIS_EVENT, sync);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, []);
-
-  const toggle = (id: string) => {
-    const next = toggleHiddenMenuId(hidden, id);
-    setHidden(next);
-    writeHiddenMenu(next);
-  };
-
-  const showAll = () => {
-    setHidden([]);
-    writeHiddenMenu([]);
-  };
+  const toggle = (id: string) => writeHiddenMenu(toggleHiddenMenuId(hidden, id));
+  const showAll = () => writeHiddenMenu([]);
 
   return { hidden: new Set(hidden), hiddenCount: hidden.length, toggle, showAll };
 }

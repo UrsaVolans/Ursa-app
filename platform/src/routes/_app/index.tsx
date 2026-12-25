@@ -12,6 +12,7 @@ import { type DayRowActions, TodayGroups } from "~/components/today/today-groups
 import { TodayTimeline } from "~/components/today/today-timeline";
 import { Pulldown } from "~/components/shell/pulldown";
 import { HabitDaySheet, type HabitDayTarget } from "~/components/habits/habit-day-sheet";
+import { ListGate } from "~/components/cloud-notice";
 import { SkyArt } from "~/components/shell/sky-art";
 import { TodayHeader } from "~/components/today/today-header";
 import { useGroupMode } from "~/components/today/use-group-mode";
@@ -173,44 +174,49 @@ function Today() {
           }
         >
           <div ref={listRef} data-slot="day-list">
-            {!ready ? null : mode === "timeline" ? (
-              <TodayTimeline
-                key={selected}
-                day={selected}
-                tasks={board.tasks}
-                habits={board.habits}
-                habitMarks={board.habitMarksById}
-                projects={board.projects}
-                dayLogs={dayLogs.data ?? []}
-                onOpenNote={openNote}
-                {...rows}
-              />
-            ) : activeFilter === "notes" ? null : (
-              <TodayGroups
-                day={selected}
-                mode={mode}
-                filter={activeFilter}
-                tasks={board.tasks}
-                habits={board.habits}
-                habitMarks={board.habitMarksById}
-                projects={board.projects}
-                spheres={board.spheres}
-                minutesByTask={board.minutesByTask}
-                dragEnabled={actions.cloud.ok}
-                onNow={actions.setNow}
-                onDrop={onDrop}
-                {...rows}
-              />
-            )}
-            {ready &&
-            mode !== "timeline" &&
-            (activeFilter === "all" || activeFilter === "notes") ? (
-              <DayLogs
-                day={selected}
-                onOpen={openNote}
-                onNew={() => setNoteSheet({ mode: "new", day: selected })}
-              />
-            ) : null}
+            <ListGate
+              colls={["tasks", "habits", "habitMarks", "projects", "spheres"]}
+              what="the day"
+            >
+              {!ready ? null : mode === "timeline" ? (
+                <TodayTimeline
+                  key={selected}
+                  day={selected}
+                  tasks={board.tasks}
+                  habits={board.habits}
+                  habitMarks={board.habitMarksById}
+                  projects={board.projects}
+                  dayLogs={dayLogs.data ?? []}
+                  onOpenNote={openNote}
+                  {...rows}
+                />
+              ) : activeFilter === "notes" ? null : (
+                <TodayGroups
+                  day={selected}
+                  mode={mode}
+                  filter={activeFilter}
+                  tasks={board.tasks}
+                  habits={board.habits}
+                  habitMarks={board.habitMarksById}
+                  projects={board.projects}
+                  spheres={board.spheres}
+                  minutesByTask={board.minutesByTask}
+                  dragEnabled={actions.cloud.ok}
+                  onNow={actions.setNow}
+                  onDrop={onDrop}
+                  {...rows}
+                />
+              )}
+              {ready &&
+              mode !== "timeline" &&
+              (activeFilter === "all" || activeFilter === "notes") ? (
+                <DayLogs
+                  day={selected}
+                  onOpen={openNote}
+                  onNew={() => setNoteSheet({ mode: "new", day: selected })}
+                />
+              ) : null}
+            </ListGate>
           </div>
         </Pulldown>
         <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />

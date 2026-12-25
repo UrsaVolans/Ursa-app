@@ -2,6 +2,8 @@
 // on which days, when, for which sphere; the row of Today at the end follows every change.
 // Icon and color: habit-sheet-look.tsx. Look: styles/habits.css.
 // Target: docs/design-reference.md, "Habit form".
+import { SaveErrorStrip } from "~/components/ui/state";
+import { useSheetSave } from "~/components/ui/use-sheet-save";
 import { useMemo, useRef, useState } from "react";
 import { HabitTile, habitTint } from "~/components/habits/habit-tile";
 import { Icon } from "~/components/icons/icon";
@@ -159,7 +161,6 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
   const habitRecords = useRecords("habits");
   const markRecords = useRecords("habitMarks");
   const now = today();
-  const [busy, setBusy] = useState(false);
 
   const [editing] = useState<HabitRecord | null>(() =>
     target.mode === "edit"
@@ -260,13 +261,11 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
     [editing, marks],
   );
 
-  const canSave = !!draft.title && goal > 0 && !busy;
+  const sheetSave = useSheetSave();
+  const canSave = !!draft.title && goal > 0 && !sheetSave.busy;
   const save = async () => {
     if (!canSave) return;
-    setBusy(true);
-    const ok = await habitRecords.saveAsync(draft);
-    setBusy(false);
-    if (!ok) return;
+    if (!(await sheetSave.run(() => habitRecords.saveAsync(draft, { silent: true })))) return;
     // The mark of today is measured by the new goal
     const mark = ownMarks.get(habitMarkId(id, now));
     if (mark && !mark.deletedAt) {
@@ -292,6 +291,7 @@ function HabitForm({ target, onClose }: { target: Target; onClose: () => void })
         disabled={!canSave}
       />
       <SheetBody className="pt-0">
+        {sheetSave.failed ? <SaveErrorStrip /> : null}
         <div data-slot="hf-name">
           <button
             type="button"

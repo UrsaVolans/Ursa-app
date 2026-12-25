@@ -264,7 +264,10 @@ test("read and write mode: adds, completes, reschedules, and marks habit", async
   const { url, verifier } = authorizeRequest(writerId);
   await page.goto(url);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("radio", { name: copy.oauth.readWritePattern }).check();
+  await page.getByText(copy.oauth.readWritePattern).first().click();
+  expect(await page.getByRole("radio", { name: copy.oauth.readWritePattern }).isChecked()).toBe(
+    true,
+  );
   writer = await exchange(writerId, await answerConsent(copy.oauth.connect), verifier);
 
   const agent = await mcpClient(writer.access_token);
@@ -340,6 +343,8 @@ test("token refreshes even after logging out of the app", async () => {
 test("settings list connected agents; disconnected agent loses access immediately", async () => {
   await signInIfAsked();
   await openSettings(page);
+  await page.getByRole("button", { name: copy.settings.agentsRow }).click();
+  await page.waitForURL(/\/agents$/);
   expect(await page.getByTestId("agent-address").innerText()).toBe(RESOURCE);
   await page.getByText(READER).waitFor();
   await page.getByText(WRITER).waitFor();
@@ -352,10 +357,10 @@ test("settings list connected agents; disconnected agent loses access immediatel
   await page
     .getByRole("button", { name: copy.settings.agents.disconnectAgent, exact: true })
     .click();
-  await page
-    .getByRole("button", { name: copy.settings.agents.disconnectConfirm, exact: true })
-    .click();
-  await page.getByText(copy.settings.agents.disconnectedToast).waitFor();
+  // Two steps: the first tap only asks
+  expect((await mcpPost(bearer(reader.access_token))).status).not.toBe(401);
+  await page.getByRole("button", { name: copy.settings.agents.disconnectConfirm }).click();
+  await page.getByText(copy.settings.agents.disconnectedToast(READER)).waitFor();
 
   expect((await mcpPost(bearer(reader.access_token))).status).toBe(401);
   expect((await refresh(readerId, reader)).ok).toBe(false);

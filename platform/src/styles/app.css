@@ -23,6 +23,9 @@
 @import "./project-screen.css";
 @import "./diary.css";
 @import "./settings.css";
+@import "./settings-pages.css";
+@import "./menu.css";
+@import "./auth.css";
 @import "./sheets.css";
 @import "./timer.css";
 @import "./theme-d.css";

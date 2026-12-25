@@ -12,11 +12,11 @@ export type AccessMode = (typeof MODES)[number];
 export const MODE_TEXT: Record<AccessMode, { title: string; description: string }> = {
   read: {
     title: "Read only",
-    description: "Can see tasks, habits, projects, and spheres. Cannot make changes.",
+    description: "View tasks, habits, projects and spheres. No changes.",
   },
   write: {
-    title: "Read and write",
-    description: "Can also add tasks, mark done, reschedule, and archive. Cannot erase data.",
+    title: "Read & write",
+    description: "Also add, complete, move and archive tasks, and mark habits.",
   },
 };
 

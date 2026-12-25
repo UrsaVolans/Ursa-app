@@ -7,6 +7,7 @@
     position: relative;
     overflow: clip;
     border: 1px solid transparent;
+    text-decoration: none;
   }
   [data-slot="button"][data-variant="primary"] {
     background: var(--btn-pri) border-box;

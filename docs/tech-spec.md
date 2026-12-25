@@ -98,7 +98,7 @@ Implementation lives in `platform/src/data/` and `platform/src/server/records.ts
 - **Optimistic conflict detection:** writes send the last-seen `updated_at`. If the server holds a newer row, the write is rejected, fresh data is shown, and a toast notifies the user.
 - **Optimistic updates and rollback:** UI updates immediately; on server failure, changes roll back with a toast that names the record and offers `Try again`; error codes stay in server logs ([states](design-reference.md#loading-offline-and-failed-save)).
 - **Refetching:** returning to the app refetches at most once every 15 seconds. Pull-to-refresh calls `refreshAll(queryClient)` on non-Today screens; on Today, pull-down opens the day summary and refreshes stale data.
-- **Offline read-only mode:** when initial loads fail, `<CloudNotice>` appears, browsing continues, and writes are blocked.
+- **Loading and offline read-only mode:** list screens open at once (their route loaders wait for records only on the server). `ListGate` shows grey rows or "Could not load"; when a refresh fails, shown records stay under the notice and writes are blocked. A failed query is not restarted by a mounting screen (`retryOnMount: false`): "Try again", pull-to-refresh, a route loader or returning to the app retry it.
 - **Auth expiry:** HTTP `401` redirects to `/login`.
 - **Strict validation:** every collection registers a `createInsertSchema(...).omit(serverFields).strict()` Zod schema in `platform/src/data/collections.ts`. Unknown or invalid fields return code `invalid`.
 - **Adding a new table or field:** `src/db/schema.ts` → `bun run db:generate` → `src/data/collections.ts` (+ validation test) → update this spec's table list if a new table → check JSON export/import (`src/lib/snapshot.ts`, `src/server/snapshot.ts`, `snapshot-apply.ts`, `snapshot-values.ts`) and agent layer (`src/server/agent-*.ts`).
@@ -118,14 +118,14 @@ Ursa exposes a single OAuth-protected MCP endpoint at `https://<your-domain>/mcp
 
 ### 6.1 Connecting and disconnecting
 
-1. Give the agent `https://<your-domain>/mcp` (exact URL shown in Settings → "Agents").
+1. Give the agent `https://<your-domain>/mcp` (exact URL shown in Settings → "Agents", the `/agents` screen).
 2. Sign in with the app password in the browser, choose the access level, and click **Connect**.
 3. Clients:
    - **Claude (web/app):** `claude.ai/customize/connectors` → Add → Custom → Web.
    - **Claude Code:** `claude mcp add --transport http ursa https://<your-domain>/mcp`, then `/mcp` → Authenticate.
    - **ChatGPT:** `chatgpt.com/plugins` → Add.
    - **Codex:** `codex mcp add ursa --url https://<your-domain>/mcp`, then `codex mcp login ursa`.
-4. **Disconnect:** Settings → "Agents" → "Disconnect" (takes effect immediately; changing access level requires reconnecting). Coding agents developing Ursa itself must never be granted access to real data.
+4. **Disconnect:** Settings → "Agents" → the agent → "Disconnect agent" → "Confirm disconnect" (takes effect immediately; changing access level requires reconnecting). Coding agents developing Ursa itself must never be granted access to real data.
 
 ### 6.2 Access modes and tools
 
