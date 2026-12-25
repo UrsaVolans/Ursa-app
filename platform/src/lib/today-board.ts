@@ -24,6 +24,8 @@ export type BoardTask = {
   note: string;
   date: string | null;
   dayPart: string;
+  /** Clock time HH:MM of a task of this day (#665) */
+  time?: string | null;
   status: string;
   order: number | null;
   orderS?: number | null;
@@ -309,15 +311,16 @@ export function prepareGroups(
   }));
 }
 
-/** What stands under the title of a task: a dot of color, a name, the part of the day. */
+/** What stands under the title of a task: a dot of color, a name, the time or the part of the day. */
 export type RowCaption = { color: string | null; name: string; part: string };
 
 /**
  * Caption of a task row: the project, and without a project the sphere. In "Projects" it names the
- * sphere, in "Spheres" the project; outside "Parts of day" the part of the day follows.
+ * sphere, in "Spheres" the project; outside "Parts of day" the part of the day follows. A time
+ * stands in the place of the part, in every grouping (#665).
  */
 export function rowCaption(
-  t: Pick<BoardTask, "sphereIds" | "projectId" | "dayPart">,
+  t: Pick<BoardTask, "sphereIds" | "projectId" | "dayPart" | "time">,
   mode: GroupMode,
   spheres: readonly BoardSphere[],
   projects: ReadonlyMap<string, BoardProject>,
@@ -333,7 +336,7 @@ export function rowCaption(
   return {
     color: named ? (color ?? null) : null,
     name: named ? named.title.trim() || "Untitled" : "",
-    part: mode === "parts" ? "" : PARTS[PART_KEYS.indexOf(partOf(t))]!,
+    part: t.time ? t.time : mode === "parts" ? "" : PARTS[PART_KEYS.indexOf(partOf(t))]!,
   };
 }
 
@@ -347,8 +350,12 @@ export function dropPatch(
   from: string | null,
   t: BoardItem,
   day: Day,
-): Partial<Pick<BoardTask, "dayPart" | "nowDay" | "projectId" | "sphereIds">> {
-  if (mode === "parts") return { dayPart: key };
+): Partial<Pick<BoardTask, "dayPart" | "time" | "nowDay" | "projectId" | "sphereIds">> {
+  if (mode === "parts") {
+    // A time lies in its own part: another one clears it (#665)
+    const leaves = !isBoardHabit(t) && !!t.time && key !== partOf(t);
+    return { dayPart: key, ...(leaves ? { time: null } : {}) };
+  }
   // Timeline (#473) is ordered by time, not by a group: dropping does not change the item.
   if (mode === "timeline") return {};
   if (mode === "now") {

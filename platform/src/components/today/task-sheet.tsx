@@ -47,6 +47,7 @@ import {
   spentOf,
   TASK_TITLE_MAX,
 } from "~/lib/task-sheet";
+import { partOfTime } from "~/lib/task-time";
 import { partOf } from "~/lib/today-board";
 
 export type TaskSheetTarget =
@@ -101,6 +102,7 @@ const EMPTY: TaskForm = {
   title: "",
   note: "",
   part: "any",
+  time: null,
   date: null,
   projectId: null,
   repeat: null,
@@ -255,8 +257,14 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
   const setDate = (date: Day | null) =>
     set({
       date,
+      ...(date ? {} : { time: null }),
       repeat: series ? form.repeat : date ? retargetRule(form.repeat, form.date, date) : null,
     });
+  /** The time chooses the part of the day; a task without a date gets today (#665). */
+  const setTime = (time: string) => {
+    if (!form.date) setDate(now);
+    set({ time, part: partOfTime(time) });
+  };
   const moved = !!series && form.date !== null && form.date !== day;
   // The repeat settings show the rule as it would be from the new day on
   const shownRule =
@@ -435,7 +443,12 @@ function TaskSheetForm({ target, onClose }: { target: Target; onClose: () => voi
             onRows={setMonth}
             onRepeat={() => setView("repeat")}
           />
-          <PartGroup part={form.part} onPart={(part) => set({ part })} />
+          <PartGroup
+            part={form.part}
+            time={form.time}
+            onPart={(part) => set({ part, time: null })}
+            onTime={setTime}
+          />
 
           <ChipGroup
             name="Spheres"
@@ -500,6 +513,7 @@ function savedForm(
     title: editing.title,
     note: editing.note,
     part: partOf(editing),
+    time: editing.time,
     date: series ? target.day : editing.date,
     projectId: editing.projectId,
     repeat: editing.repeat ?? null,

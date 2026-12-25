@@ -45,10 +45,20 @@
     line-height: var(--sp-8);
     color: var(--tl-time);
   }
-  :is([data-slot="tl-label"], [data-slot="tl-note"] time, [data-slot="tl-done"]) {
+  :is(
+    [data-slot="tl-label"],
+    [data-slot="tl-note"] time,
+    [data-slot="tl-done"],
+    [data-slot="tl-open"][data-at]
+  ) {
     position: relative;
   }
-  :is([data-slot="tl-label"], [data-slot="tl-note"] time, [data-slot="tl-done"])::before {
+  :is(
+    [data-slot="tl-label"],
+    [data-slot="tl-note"] time,
+    [data-slot="tl-done"],
+    [data-slot="tl-open"][data-at]
+  )::before {
     content: "";
     position: absolute;
     top: 50%;
@@ -86,7 +96,7 @@
     padding: var(--tl-done-pad) 0;
     color: var(--tl-done-ink);
   }
-  [data-slot="tl-done"]::before {
+  :is([data-slot="tl-done"], [data-slot="tl-open"][data-at])::before {
     width: var(--tl-node-s);
     height: var(--tl-node-s);
     background: var(--tl-node-s-bg);
@@ -120,6 +130,11 @@
     display: flex;
     align-items: center;
     min-height: var(--tl-open-h);
+  }
+  /* An appointment: its time in front of the checkbox, as in a completed line */
+  [data-slot="tl-open"] time {
+    margin-right: var(--sp-5);
+    color: var(--tl-time);
   }
   [data-slot="tl-open"] [data-slot="ring"] {
     width: calc(var(--task-ring) + var(--sp-5));

@@ -30,6 +30,7 @@ function task(extra: Partial<Row<"tasks">> = {}): Row<"tasks"> {
     projectId: null,
     date: TODAY,
     dayPart: "morning",
+    time: null,
     order: 3,
     orderS: null,
     orderP: null,
@@ -57,6 +58,7 @@ const form = (extra: Partial<TaskSheetFields> = {}): TaskSheetFields => ({
   title: "Water the plants",
   note: "",
   part: "morning",
+  time: null,
   date: TODAY,
   projectId: null,
   repeat: null,
@@ -172,6 +174,7 @@ describe("editing repeating series", () => {
       title: "Water the plants",
       note: "in the evening",
       dayPart: "morning",
+      time: null,
       projectId: null,
     });
   });
@@ -215,6 +218,7 @@ describe("editing repeating series", () => {
       title: "Water the garden",
       note: "",
       dayPart: "morning" as const,
+      time: null,
       projectId: null,
     };
     const { old, next } = seriesSplitDrafts({
@@ -328,6 +332,7 @@ describe("moving, ending and undating a series (#655)", () => {
     title: "Water the plants",
     note: "",
     dayPart: "morning" as const,
+    time: null,
     projectId: "p1",
   };
 
@@ -432,5 +437,55 @@ describe("daily minutes", () => {
     expect(spentAfter(30, 15)).toBe(45);
     expect(spentAfter(10, -15)).toBe(0);
     expect(spentAfter(24 * 60 - 5, 15)).toBe(24 * 60);
+  });
+});
+
+describe("time of a task (#665)", () => {
+  const weekly: RepeatRule = { unit: "week", every: 1, weekdays: [3] };
+  const series = {
+    ...task({ repeat: weekly, date: "2026-11-26", repeatDone: ["2026-12-03"], time: "10:00" }),
+    repeat: weekly,
+    date: "2026-11-26",
+  };
+  const at11 = form({ repeat: weekly, time: "11:00" });
+  const { fields, changed } = seriesEdit(series, at11, TODAY, true);
+  const common = { base: base(series), task: series, fields, tasks: others, today: TODAY, at: AT };
+
+  test("one task: the sheet writes the time and clears it", () => {
+    const args = { id: "t1", tasks: others, day: TODAY };
+    const timed = form({ part: "day", time: "14:30" });
+    expect(taskDraft({ ...args, editing: null, form: timed })).toMatchObject({
+      dayPart: "day",
+      time: "14:30",
+    });
+    const was = task({ dayPart: "day", time: "14:30" });
+    expect(taskDraft({ ...args, editing: was, form: form({ part: "evening" }) })).toMatchObject({
+      dayPart: "evening",
+      time: null,
+    });
+  });
+
+  test("a series: a new time is a change", () => {
+    expect(changed).toBe(true);
+    const same = form({ repeat: weekly, time: "10:00" });
+    expect(seriesEdit(series, same, TODAY, true).changed).toBe(false);
+  });
+
+  test("only this time: the day gets the new time, the series keeps its own", () => {
+    const { skip, copy } = occurrenceEditDrafts({ ...common, day: TODAY, copyId: "c1" });
+    expect([skip.time, copy.time]).toEqual(["10:00", "11:00"]);
+  });
+
+  test("this and future: the past stays at the old time", () => {
+    const plan = planRepeatEdit(series, weekly, TODAY);
+    if (plan.kind !== "split") throw new Error("expected a split");
+    const { old, next } = seriesSplitDrafts({ ...common, plan, nextId: "n2" });
+    expect([old.time, next.time]).toEqual(["10:00", "11:00"]);
+    expect(seriesInPlaceDraft({ ...common, rule: weekly }).time).toBe("11:00");
+  });
+
+  test("moved to Inbox: no date, no time, the same part", () => {
+    const d = undatedDraft({ base: base(series), fields, id: "n1", tasks: others });
+    expect(d).toMatchObject({ date: null, time: null, dayPart: "morning" });
   });
 });

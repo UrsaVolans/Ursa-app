@@ -65,6 +65,7 @@ const FIXTURE: SnapshotFile = {
         projectId: "fx-project-1",
         date: "2026-12-08",
         dayPart: "morning",
+        time: "09:15",
         status: "open",
         sphereIds: ["fx-sphere-1"],
         ...stamps,
@@ -74,6 +75,8 @@ const FIXTURE: SnapshotFile = {
         id: "fx-task-3",
         title: "Выдуманные витамины",
         date: "2026-12-01",
+        dayPart: "day",
+        time: "25:00", // Broken: the task is restored without it (#665)
         status: "open",
         repeat: { unit: "week", every: 1, weekdays: [0, 3], count: 6 },
         repeatDone: ["2026-12-07", "2026-12-03"],
@@ -194,6 +197,11 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
         const task = after.data.tasks?.find((t) => t.id === "fx-task-1");
         expect(task?.sphereIds).toEqual(["fx-sphere-1"]);
         expect(task?.projectId).toBe("fx-project-1");
+        // Time (#665): returns with its task; a broken one and a file without times give none.
+        const timeOf = (id: string) => after.data.tasks?.find((t) => t.id === id);
+        expect(timeOf("fx-task-1")).toMatchObject({ dayPart: "morning", time: "09:15" });
+        expect(timeOf("fx-task-2")).toMatchObject({ time: null });
+        expect(timeOf("fx-task-3")).toMatchObject({ dayPart: "day", time: null });
         // Recurrence (#84) round-trips completely; occurrences are in order.
         expect(after.data.tasks?.find((t) => t.id === "fx-task-3")).toMatchObject({
           repeat: { unit: "week", every: 1, weekdays: [0, 3], count: 6 },

@@ -33,6 +33,8 @@ export type AutoshiftPatch = {
   carriedCount: number;
   nowDay: Day | null;
   dayPart: string;
+  /** The time belonged to the day that has passed (#665). */
+  time: null;
   /** Moved to someday (≥7 days since firstPlannedDate). */
   toSomeday: boolean;
 };
@@ -40,6 +42,7 @@ export type AutoshiftPatch = {
 /**
  * Open tasks with a past date shift to today; after a week from firstPlannedDate, date clears.
  * Tasks in "Сейчас" (Now) clear nowDay and move to "Любое время" (Anytime).
+ * The part of the day stays, the time does not (#665).
  */
 export function planAutoshift(
   tasks: readonly AutoshiftTask[],
@@ -63,6 +66,7 @@ export function planAutoshift(
       carriedCount: (t.carriedCount || 0) + 1,
       nowDay: clearNow ? null : t.nowDay,
       dayPart: clearNow ? "any" : t.dayPart,
+      time: null,
       toSomeday,
     });
   }

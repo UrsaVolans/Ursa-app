@@ -27,6 +27,8 @@ export type TaskSheetFields = {
   title: string;
   note: string;
   part: PartKey;
+  /** HH:MM, always inside `part`; none without a date */
+  time: string | null;
   date: Day | null;
   projectId: string | null;
   repeat: RepeatRule | null;
@@ -61,6 +63,7 @@ export function taskDraft({
     note: form.note.trim(),
     projectId: form.projectId || null,
     dayPart,
+    time: form.time,
     date,
     order,
     status: editing?.status ?? "open",
@@ -89,7 +92,7 @@ export function taskDraft({
 }
 
 /** Fields of one task that a series edit may change besides its day and rule. */
-export type SeriesFields = Pick<TaskDraft, "title" | "note" | "dayPart" | "projectId">;
+export type SeriesFields = Pick<TaskDraft, "title" | "note" | "dayPart" | "time" | "projectId">;
 
 type Series = Row<"tasks"> & { repeat: RepeatRule; date: Day };
 
@@ -111,12 +114,14 @@ export function seriesEdit(
     title: form.title || task.title,
     note: form.note.trim(),
     dayPart: form.part,
+    time: form.time,
     projectId: form.projectId || null,
   };
   const changed =
     fields.title !== task.title ||
     fields.note !== task.note ||
     fields.dayPart !== task.dayPart ||
+    fields.time !== task.time ||
     fields.projectId !== task.projectId ||
     to !== day ||
     !sameSpheres ||
@@ -317,6 +322,7 @@ export function undatedDraft({
     ...fields,
     id,
     date: null,
+    time: null,
     repeat: null,
     repeatDone: [],
     repeatSkip: [],

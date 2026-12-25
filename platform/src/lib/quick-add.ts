@@ -36,7 +36,7 @@ export function quickTaskDraft({
   const { title, note } = splitQuickText(text);
   return taskDraft({
     editing: null,
-    form: { title, note, part: "any", date: null, projectId: null, repeat: null },
+    form: { title, note, part: "any", time: null, date: null, projectId: null, repeat: null },
     id,
     tasks,
     day,

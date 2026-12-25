@@ -93,7 +93,7 @@
     transition: color 0.18s;
   }
   /* Before the thumb is measured the chosen button carries the fill itself */
-  [data-slot="segmented"]:not([data-thumb]) > button[aria-pressed="true"] {
+  [data-slot="segmented"]:not([data-thumb]) > :is(button[aria-pressed="true"], [data-on]) {
     background: var(--seg-on);
     box-shadow: var(--seg-sh);
   }

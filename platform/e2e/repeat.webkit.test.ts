@@ -52,6 +52,9 @@ afterAll(async () => {
   await browser?.close();
 });
 
+/** Time that one day of the series gets (#665) */
+const VISIT = "14:30";
+
 const sheetClosed = () => page.locator('[data-slot="sheet"]').waitFor({ state: "detached" });
 const button = (name: string) => taskForm(page).getByRole("button", { name, exact: true });
 /** The choice between one day and the series, in the same sheet. */
@@ -202,15 +205,17 @@ test("Only this time: the opened day changes, the series stays intact (#619)", a
   await selectDay(TOM);
   await openCard(RENAMED);
   await taskForm(page).getByLabel(copy.taskSheet.titleField, { exact: true }).fill(ONCE);
+  await taskForm(page).getByLabel(copy.taskSheet.at, { exact: true }).fill(VISIT);
   await button(copy.common.save).tap();
   await choice("once").tap();
   await sheetClosed();
-  await cards(ONCE).first().waitFor();
+  await cards(ONCE).filter({ hasText: VISIT }).first().waitFor();
   expect(await cards(RENAMED).count()).toBe(0);
   for (const day of [T, addDays(T, 2)]) {
     await selectDay(day);
     expect(await cards(RENAMED).count()).toBe(1);
     expect(await cards(ONCE).count()).toBe(0);
+    expect(await cards(RENAMED).filter({ hasText: VISIT }).count()).toBe(0);
   }
 }, 60_000);
 

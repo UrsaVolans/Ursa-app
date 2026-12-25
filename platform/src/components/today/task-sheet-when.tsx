@@ -96,16 +96,65 @@ export function DateGroup({
   );
 }
 
-export function PartGroup({ part, onPart }: { part: PartKey; onPart: (part: PartKey) => void }) {
+/** Part of day; the last segment is the time (#665), which chooses the part by itself. */
+export function PartGroup({
+  part,
+  time,
+  onPart,
+  onTime,
+}: {
+  part: PartKey;
+  /** HH:MM */
+  time: string | null;
+  /** Any part, also the current one, takes the place of the time */
+  onPart: (part: PartKey) => void;
+  onTime: (time: string) => void;
+}) {
   return (
-    <SheetGroup title="Part of day">
+    <SheetGroup name="Part of day" title={time ? `${PART_NAMES[part]} · ${time}` : "Part of day"}>
       <Segmented
         label="Part of day"
-        value={part}
+        value={time ? null : part}
         options={PART_KEYS.map((k) => ({ value: k, label: PART_NAMES[k] }))}
         onChange={onPart}
+        last={<TimeSegment time={time} onTime={onTime} onClear={() => onPart(part)} />}
         className="[&>button]:px-0 [&>button]:whitespace-nowrap"
       />
     </SheetGroup>
+  );
+}
+
+/** The time field lies unseen over the segment, so that the tap itself opens the picker of the phone. */
+function TimeSegment({
+  time,
+  onTime,
+  onClear,
+}: {
+  time: string | null;
+  onTime: (time: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <label
+      data-slot="ts-at"
+      data-on={time ? "" : undefined}
+      className="relative flex flex-1 items-center justify-center rounded-thumb text-ui text-ink2 data-on:font-medium data-on:text-seg-ink"
+    >
+      <span aria-hidden="true">{time ?? <Icon name="clock" size={16} stroke={1.55} />}</span>
+      <input
+        type="time"
+        aria-label="Time"
+        value={time ?? ""}
+        onChange={(e) => (e.target.value ? onTime(e.target.value.slice(0, 5)) : onClear())}
+        onClick={(e) => {
+          // On a computer a click only focuses the field
+          try {
+            e.currentTarget.showPicker?.();
+          } catch {
+            /* Not offered here: the field takes the time from the keyboard */
+          }
+        }}
+      />
+    </label>
   );
 }

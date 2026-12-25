@@ -103,7 +103,7 @@ export function TodayTimeline({
   // A row that was marked here stays where it stood until the day is opened again
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
 
-  const { rows, anytime } = buildTimeline({
+  const { rows, anytime, next } = buildTimeline({
     day,
     nowMs,
     tasks,
@@ -129,12 +129,20 @@ export function TodayTimeline({
   const markLabel = (item: BoardItem) =>
     isBoardHabit(item) && !isYesNo(item) ? "Enter the amount" : undefined;
 
-  const openRow = (item: BoardItem) => {
+  const openRow = (item: BoardItem, time: string | null = null) => {
     const done = isBoardHabit(item)
       ? habitDone(habitRecord(item), day, habitMarks)
       : cardDone(item);
     return (
-      <div key={item.id} data-slot="tl-open" data-id={item.id} className={cn(done && "done")}>
+      <div
+        key={item.id}
+        data-slot="tl-open"
+        data-id={item.id}
+        data-at={time ?? undefined}
+        data-next={item.id === next ? "" : undefined}
+        className={cn(done && "done")}
+      >
+        {time ? <time>{time}</time> : null}
         <Ring done={done} label={markLabel(item)} onToggle={() => mark(item)} />
         <button type="button" data-slot="tt" onClick={() => open(item)}>
           <span>{name(item)}</span>
@@ -145,7 +153,7 @@ export function TodayTimeline({
   };
 
   const row = (r: TimelineRow) => {
-    if (r.kind === "open") return openRow(r.item);
+    if (r.kind === "open") return openRow(r.item, r.time);
     if (r.kind === "label")
       return (
         <h2 key={r.id} data-slot="tl-label">
@@ -202,7 +210,7 @@ export function TodayTimeline({
       {anytime.length ? (
         <section data-slot="tl-any" aria-label="Any time">
           <h2 data-slot="tl-label">Any time</h2>
-          {anytime.map(openRow)}
+          {anytime.map((item) => openRow(item))}
         </section>
       ) : null}
       {screen

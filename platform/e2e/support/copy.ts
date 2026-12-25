@@ -307,6 +307,8 @@ export const copy = {
     noDate: "No date",
     todayHeadingPattern: /^Today · \d+ [A-Z][a-z]{2}$/,
     dateGroup: "Date",
+    partGroup: "Part of day",
+    at: "Time",
     when: {
       today: "Today",
       tomorrow: "Tomorrow",

@@ -74,3 +74,45 @@ describe.skipIf(!hasDb)("task archive for agents", () => {
     expect(await refusal(restoreTask("net-takogo-dela-272"))).toBe("No task with that id.");
   });
 });
+
+describe.skipIf(!hasDb)("time of a task for agents (#665)", () => {
+  afterAll(async () => {
+    if (created.length) await appDb().delete(tasks).where(inArray(tasks.id, created));
+  });
+  const newVisit = async () => {
+    const id = await addTask({ title: "Fictitious visit", date: DAY, time: "14:30" });
+    created.push(id);
+    return id;
+  };
+
+  test("a new task with a time stands in the part of that time, and get_day shows it", async () => {
+    const id = await newVisit();
+    const seen = dayView(await loadAgentData(), DAY).tasks.find((t) => t.id === id);
+    expect(seen).toMatchObject({ time: "14:30", part: "Day" });
+  });
+
+  test("a part without a time clears it; another date keeps it; no date clears it", async () => {
+    const id = await newVisit();
+    await moveTask(id, { date: "2031-03-15" });
+    expect(await row(id)).toMatchObject({ date: "2031-03-15", dayPart: "day", time: "14:30" });
+    await moveTask(id, { part: "evening" });
+    expect(await row(id)).toMatchObject({ dayPart: "evening", time: null });
+    await moveTask(id, { time: "09:00" });
+    expect(await row(id)).toMatchObject({ dayPart: "morning", time: "09:00" });
+    await moveTask(id, { time: null });
+    expect(await row(id)).toMatchObject({ dayPart: "morning", time: null });
+    await moveTask(id, { time: "09:00" });
+    await moveTask(id, { date: null });
+    expect(await row(id)).toMatchObject({ date: null, dayPart: "morning", time: null });
+  });
+
+  test("a contradiction is refused and nothing changes", async () => {
+    const id = await newVisit();
+    expect(await refusal(moveTask(id, { time: "19:00", part: "day" }))).toContain('"evening"');
+    expect(await refusal(moveTask(id, { time: "19:00", date: null }))).toContain("needs a date");
+    expect(await refusal(addTask({ title: "Fictitious", time: "19:00" }))).toContain(
+      "needs a date",
+    );
+    expect(await row(id)).toMatchObject({ date: DAY, dayPart: "day", time: "14:30" });
+  });
+});

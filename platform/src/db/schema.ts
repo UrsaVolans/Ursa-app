@@ -125,6 +125,8 @@ export const tasks = ursa.table(
     projectId: text().references(() => projects.id),
     date: day(),
     dayPart: text().$type<DayPart>().notNull().default("any"),
+    // Clock time HH:MM inside the day of `date` (#665); always lies in `dayPart` (src/lib/task-time.ts).
+    time: text(),
     ...orders,
     status: text().$type<TaskStatus>().notNull().default("open"),
     doneAt: stamp(),

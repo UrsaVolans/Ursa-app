@@ -68,6 +68,7 @@ function index(data: AgentData) {
     note: t.note || undefined,
     date: t.date ?? undefined,
     part: partName(t.dayPart),
+    time: t.time ?? undefined,
     status: t.status,
     now: isNow(t) || undefined,
     project: projectTitle(t.projectId),

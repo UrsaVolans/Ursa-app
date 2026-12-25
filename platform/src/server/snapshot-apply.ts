@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import type { appDb } from "~/db/client";
 import * as t from "~/db/schema";
 import { isMoodWord, normalizeEnergy } from "~/lib/day-state";
+import { keptTime } from "~/lib/task-time";
 import { type Coll, type PlanItem, entriesFromTimeLog, okId } from "~/lib/snapshot";
 import {
   HABIT_DIRS,
@@ -285,13 +286,16 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
   for (const { record } of by("tasks")) {
     const title = str(record.title);
     if (title == null) continue;
+    const date = dayOrNull(record.date);
+    const dayPart = oneOf<Part>(record.dayPart, PARTS, "any");
     const row = {
       id: record.id,
       title,
       note: str(record.note) ?? "",
       projectId: ref(record.projectId, have.projects),
-      date: dayOrNull(record.date),
-      dayPart: oneOf<Part>(record.dayPart, PARTS, "any"),
+      date,
+      dayPart,
+      time: keptTime(date, dayPart, record.time),
       order: num(record.order),
       orderS: num(record.orderS),
       orderP: num(record.orderP),

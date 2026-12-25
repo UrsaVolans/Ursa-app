@@ -92,6 +92,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | `N active days` on a focus card counts the last 7 days |
 | 25 Dec | Glass of Frosted Light after a check on a phone: nothing sharp shows through sheets and through the tiles of Menu; the pearl edge runs along the top only, the sides have no line; the grain is fine on every screen; a large field that takes the caret by itself has a quiet frame |
 | 25 Dec | The photo of the day stays 88 × 88 in both themes |
+| 25 Dec | A task may have a time: the fifth segment of `Part of day` in the task sheet. The time chooses the part of the day and stands in the row on Today |
 
 ## How to read the tables
 
@@ -368,11 +369,12 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Time | 13/20 at x 55, `#dbe8f5` | same, `#dbe3e9` |
 | Note | 18.5/25 w400 ls −0.15, `#ffffff` | Georgia 19/25.5, `#f7f0e5` |
 | Task | 40 tall; checkbox 19 at x 55, text 16/21 at x 84 | same |
+| Task with a time | the time at x 55 as in `Time`, then the checkbox, 10 after it, and the text, 10 after the checkbox; a small node on the thread (owner, 25 Dec) | same |
 | Completed line | 34 tall, 15/20, `#cde0f0`; time `#cfe0ef`; `✓` 13 `#bdd4e8` | `#b0bec9`, `#b8c5cf`, `#a6bbc9` |
 | Habit in the stream | week dots 12 ls 2 beside the name, `#9ceee2` | `#ade1d0` |
 | `↓ Now` | pill 13, padding 8 × 16, r 22, 10 above the bottom bar | padding 9 × 16, text `#ffeac4` |
 
-- Past above `Now`: completed tasks at the time they were completed, notes at their time. Ahead: appointments at their time, then open tasks under `Day` and `Evening`; `Any time` stands below the thread.
+- Past above `Now`: completed tasks at the time they were completed, notes at their time. Ahead: under the label of each part first its appointments by time, then its other open tasks. An appointment whose time has passed stays below `Now` until it is done (owner, 25 Dec); `Any time` stands below the thread.
 - Opens with `Now` and the next appointment in view. The pill appears when `Now` leaves the screen.
 
 **Rows of the other groupings** (owner, 24 Dec: sizes of the layout, type and colors of the theme)
@@ -384,7 +386,7 @@ One day: what is planned, what is done, and a summary behind the list. The heade
 | Row | at least 58 tall, padding 7 vertical, no divider between rows |
 | Checkbox | 19, line 1 px, at x 20; touch area 44 × 44 |
 | Title | x 52, 16/21; up to two lines, never cut by the controls |
-| Caption | 3 below the title, 13/17.5: dot 7, project (without a project the sphere), 12 to `Note` with an icon 14. In `Projects` the caption names the sphere, in `Spheres` the project; outside `Parts of day` the part of the day follows after a middle dot |
+| Caption | 3 below the title, 13/17.5: dot 7, project (without a project the sphere), 12 to `Note` with an icon 14. In `Projects` the caption names the sphere, in `Spheres` the project; outside `Parts of day` the part of the day follows after a middle dot. A time takes the place of the part and is shown in every grouping: `Home · 14:30` (owner, 25 Dec) |
 | Note, unfolded | 14/20 under the caption, 10 from a line 2 px wide; the checkbox and the timer button stay beside the title |
 | Spent time | 12, before the timer button |
 | Timer button | triangle 20 at the right edge, touch area 44 × 44 |
@@ -1393,7 +1395,8 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | Time spent, open | two fields under the row, 170 × 44, gap 10; number 17, unit 14 on the right; 12 below them |
 | Timer running | value in the progress color, pause 44 × 44, `Stop` 81 × 40; line 13/17.5 below, the block is 81 tall |
 | Group | heading 13/17.5 w500 in a line 22 tall, 6 above its control; 9 above the heading, 12 below the control: 89 tall |
-| Date, part of day | segmented control 350 × 40; three and four equal parts (owner, 24 Dec) |
+| Date | segmented control 350 × 40, three equal parts (owner, 24 Dec) |
+| Part of day | segmented control 350 × 40, five equal parts; the last one is the time: a clock icon 16, or the chosen time (owner, 25 Dec) |
 | Repeat rule | row 40 tall under the date: icon 16, text 14, chevron at the right edge |
 | Spheres, project | chips 34 tall, gap 8, wrapping (owner, 24 Dec); `All 7 ›` 13 w500 on the right of the heading |
 | Calendar | opens under the date, 250 tall: month 15 w500 and two arrows 44 × 44; weekdays 12; day circle 32, week pitch 36, number 14 |
@@ -1409,7 +1412,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | Date heading | the date itself: `Today · 19 Dec`, `Tomorrow · 20 Dec`, `Fri · 25 Dec`, with the year when it is another one; `No date` |
 | Date | `Today`, `Tomorrow`, `Date` with a calendar icon 15 |
 | Repeat | `Every Saturday`; shown only when the task repeats |
-| Part of day | `Morning`, `Day`, `Evening`, `Any time` |
+| Part of day | `Morning`, `Day`, `Evening`, `Any time`, then the clock icon or `14:30`; with a time the heading is `Day · 14:30` (owner, 25 Dec) |
 | Spheres | `Spheres`, `All 7 ›`, `Less ⌃` |
 | Project | `Project`, `Project · None`, `Project · Next step`; `All 15 ›`, `Less ⌃` |
 
@@ -1419,6 +1422,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 - Time spent is closed on opening. A tap on it opens the two fields with the total of the day. There are no `±15` buttons.
 - `Stop` records the running time at once, and `Cancel` does not take it back. The fields are edited only while the timer does not run.
 - `Date` opens the calendar in place; the week begins on Monday. A chosen day closes the calendar, stays marked on `Date` and is written in the heading. When there is no date nothing is marked.
+- **Time** (owner, 25 Dec). A tap on the last segment opens the time picker of the phone. The time chooses the part of the day; a tap on any other segment, or `Reset` in the picker, clears the time. A task without a date gets today; when the date is removed, the time goes too.
 - **Spheres.** Several can be chosen. Collapsed, the row shows the chosen ones and then suggestions, up to three in all; more chosen ones are all shown. `All` opens the full list in place.
 - **Project.** One can be chosen; another tap on it clears it. Up to three suggestions, the chosen one first.
 - **Mutual filter.** Chosen spheres narrow the suggested projects to those of any of them, more matches first; a chosen project narrows the suggested spheres to its own. Unrelated suggestions never fill empty places. A chosen project adds its spheres; a cleared project leaves them.

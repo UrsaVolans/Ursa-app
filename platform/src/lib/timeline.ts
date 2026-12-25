@@ -3,6 +3,7 @@
 import { clockTime, dayOf, timeOf, type Day, today } from "./dates";
 import { dayLogsOf, type DayLog } from "./day-logs";
 import { habitDone, habitMarkId, type HabitMarkRecord } from "./habits";
+import { partOfMinutes, ursaMinutes } from "./task-time";
 import {
   byOrder,
   cardDone,
@@ -25,25 +26,17 @@ export type TimelineRow =
   | { kind: "note"; id: string; time: string; log: DayLog }
   /** Completed task or habit; without a time when it was marked on another day */
   | { kind: "done"; id: string; time: string | null; item: BoardItem }
-  | { kind: "open"; id: string; item: BoardItem };
+  /** Open task or habit; an appointment has its time */
+  | { kind: "open"; id: string; time: string | null; item: BoardItem };
 
 export type Timeline = {
   /** Rows on the thread */
   rows: TimelineRow[];
   /** "Any time": stands below the thread */
   anytime: BoardItem[];
+  /** The nearest open task whose time has not passed yet; on another day there is none */
+  next: string | null;
 };
-
-/** Minutes since the start of the day at 04:00. */
-export function ursaMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return ((h! - 4 + 24) % 24) * 60 + (m || 0);
-}
-
-/** Part of the day by the clock: Morning until 12:00, Day until 18:00, then Evening. */
-export function partOfMinutes(n: number): Exclude<PartKey, "any"> {
-  return n < 480 ? "morning" : n < 840 ? "day" : "evening";
-}
 
 /** Where a completed item without its own time stands, in minutes since 04:00. */
 const MIDDLE: Record<PartKey, number> = { morning: 300, day: 600, evening: 960, any: 480 };
@@ -111,7 +104,14 @@ export function buildTimeline(input: {
     });
   }
   past.sort((a, b) => a.min - b.min || a.tie - b.tie || a.row.id.localeCompare(b.row.id));
-  open.sort(byOrder("order"));
+  // Tasks with a time stand ahead of the others of their part, by that time
+  const atOf = (x: BoardItem) => (isBoardHabit(x) ? null : (x.time ?? null));
+  const minOf = (x: BoardItem) => {
+    const time = atOf(x);
+    return time ? ursaMinutes(time) : Infinity;
+  };
+  const byTime = (a: BoardItem, b: BoardItem) => (minOf(a) === minOf(b) ? 0 : minOf(a) - minOf(b));
+  open.sort(byOrder("order")).sort(byTime);
 
   const rows: TimelineRow[] = [];
   const section = (key: PartKey, list: TimelineRow[], where: string) => {
@@ -123,7 +123,7 @@ export function buildTimeline(input: {
   const openOf = (key: PartKey) =>
     open
       .filter((x) => partOf(x) === key)
-      .map((item): TimelineRow => ({ kind: "open", id: item.id, item }));
+      .map((item): TimelineRow => ({ kind: "open", id: item.id, time: atOf(item), item }));
   const parts = ["morning", "day", "evening"] as const;
   if (isToday) {
     for (const p of parts) section(p, pastOf(p), "past");
@@ -131,7 +131,12 @@ export function buildTimeline(input: {
     for (const p of parts) section(p, openOf(p), "ahead");
   } else for (const p of parts) section(p, [...pastOf(p), ...openOf(p)], "day");
 
-  return { rows, anytime: open.filter((x) => partOf(x) === "any") };
+  const next = isToday
+    ? open.find(
+        (x) => atOf(x) && minOf(x) >= ursaMinutes(nowTime) && !(!isBoardHabit(x) && cardDone(x)),
+      )
+    : null;
+  return { rows, anytime: open.filter((x) => partOf(x) === "any"), next: next?.id ?? null };
 }
 
 /** Whether the row is a habit that is marked with one tap. */

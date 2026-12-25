@@ -10,6 +10,7 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  last,
   className,
 }: {
   /** Accessible label for screen readers describing what is being selected */
@@ -18,6 +19,8 @@ export function Segmented<T extends string>({
   /** null: nothing is chosen yet */
   value: T | null;
   onChange: (value: T) => void;
+  /** A segment of its own kind after the options; it carries `data-on` while it is the chosen one */
+  last?: ReactNode;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -29,14 +32,14 @@ export function Segmented<T extends string>({
     const el = box.current;
     if (!el) return;
     const measure = () => {
-      const on = el.querySelector<HTMLElement>('button[aria-pressed="true"]');
+      const on = el.querySelector<HTMLElement>(':is(button[aria-pressed="true"], [data-on])');
       setThumb(on ? { x: on.offsetLeft, w: on.offsetWidth } : null);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [index, options.length]);
+  }, [index, options.length, last]);
 
   return (
     <div
@@ -69,6 +72,7 @@ export function Segmented<T extends string>({
           {o.label}
         </button>
       ))}
+      {last}
     </div>
   );
 }
