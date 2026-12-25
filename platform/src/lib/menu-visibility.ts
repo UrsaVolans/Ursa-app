@@ -11,11 +11,19 @@ export type MenuItemMeta = {
   soon?: boolean;
 };
 
+/** Groups in the order of Menu; the first holds what already works. */
+export const MENU_GROUPS = [
+  "Available now",
+  "Mind & Time",
+  "Money & Stuff",
+  "Care & Calm",
+] as const;
+
 export const MENU_ITEM_CATALOG: readonly MenuItemMeta[] = [
-  { id: "habits", label: "Habits", group: "Active" },
-  { id: "inbox", label: "Inbox", group: "Active" },
-  { id: "notes", label: "Notes", group: "Active" },
-  { id: "feedback", label: "Idea or bug", group: "Active" },
+  { id: "habits", label: "Habits", group: "Available now" },
+  { id: "inbox", label: "Inbox", group: "Available now" },
+  { id: "feedback", label: "Idea or bug", group: "Available now" },
+  { id: "notes", label: "Notes", group: "Available now" },
   { id: "ideas", label: "Idea catcher", group: "Mind & Time", soon: true },
   { id: "events", label: "Events & Trips", group: "Mind & Time", soon: true },
   { id: "shopping", label: "Shopping", group: "Money & Stuff", soon: true },
@@ -50,6 +58,27 @@ export function parseHiddenMenu(raw: string | null | undefined): string[] {
   } catch {
     return [];
   }
+}
+
+/** The stored value as written: a stable snapshot for useSyncExternalStore. */
+export function readHiddenMenuRaw(store: Store | null = browserStore()): string | null {
+  try {
+    return store?.getItem(MENU_HIDDEN_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function subscribeHiddenMenu(listener: () => void): () => void {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === MENU_HIDDEN_KEY || e.key === null) listener();
+  };
+  window.addEventListener(MENU_VIS_EVENT, listener);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(MENU_VIS_EVENT, listener);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 export function readHiddenMenu(store: Store | null = browserStore()): string[] {

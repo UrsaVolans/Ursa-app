@@ -1,0 +1,138 @@
+/* Menu (#661): title and gear over the sky, tiles two in a row, then the planned parts.
+   Target: docs/design-reference.md, "Menu". The frame of the screen is main-screens.css ([data-main]).
+   No @layer: these rules win over the utilities. */
+[data-main="menu"] {
+  --main-top: var(--mn-list-top);
+}
+[data-main="menu"] > [data-slot="sky"] h1 {
+  font-size: var(--mn-title-fs);
+  line-height: var(--mn-title-lh);
+  letter-spacing: var(--mn-title-track);
+}
+[data-main="menu"] > [data-slot="sky"] [data-slot="round"] {
+  position: absolute;
+  top: var(--mn-gear-top);
+  right: var(--mn-gear-right);
+}
+[data-slot="menu-sections"] {
+  position: absolute;
+  inset: var(--mn-list-top) 0 var(--bar);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: var(--mn-list-pt) var(--sp-8) var(--mn-list-pb);
+  -webkit-mask-image: linear-gradient(
+    transparent,
+    black var(--mn-fade-top),
+    black calc(100% - var(--mn-list-pb)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    transparent,
+    black var(--mn-fade-top),
+    black calc(100% - var(--mn-list-pb)),
+    transparent
+  );
+}
+
+/* ── Tiles: the dark card ── */
+[data-slot="menu-grid"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+[data-slot="menu-grid"] > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mn-tile-gap);
+  height: var(--mn-tile-h);
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-edge);
+  background: var(--dark-card);
+  background-origin: border-box;
+  box-shadow: var(--card-sh);
+  font-family: var(--font-display);
+  font-size: var(--mn-tile-fs);
+  font-weight: var(--mn-tile-w);
+  line-height: var(--mn-tile-lh);
+  color: var(--ink);
+  text-decoration: none;
+  transition: scale 0.14s var(--press);
+}
+[data-slot="menu-grid"] > * svg {
+  color: var(--goal);
+}
+[data-slot="menu-grid"] > :active {
+  scale: 0.96;
+}
+
+/* ── Planned parts: one quiet list, nothing to press ── */
+[data-slot="menu-soon"] {
+  display: flex;
+  align-items: center;
+  height: var(--mn-soon-h);
+  margin: var(--sp-9) 0 0;
+  background:
+    var(--frost-divider-grad) top / 100% 1px no-repeat,
+    var(--frost-divider-grad) bottom / 100% 1px no-repeat;
+  font-size: var(--mn-soon-fs);
+  color: var(--ink2);
+}
+[data-slot="menu-group-label"] {
+  margin: var(--mn-gh-top) 0 var(--sp-5);
+  padding: 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--set-gh-fs);
+  font-weight: var(--set-gh-w);
+  line-height: var(--set-gh-lh);
+  color: var(--set-gh-color);
+}
+[data-slot="menu-planned"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-7) var(--sp-4);
+  padding: var(--sp-7);
+  border-radius: calc(var(--r-card) - 2px);
+  border: 1px solid var(--mn-soon-edge);
+  background: var(--mn-soon-bg);
+  font-size: var(--fs-body);
+  line-height: var(--mn-name-lh);
+  color: var(--ink2);
+}
+
+/* ── Everything hidden ── */
+[data-slot="menu-none"] {
+  padding: var(--mn-none-pt) var(--sp-9) var(--mn-none-pb);
+  border-radius: var(--r-card);
+  border: 1px solid var(--card-edge);
+  background: var(--dark-card);
+  box-shadow: var(--card-sh);
+  text-align: center;
+}
+[data-slot="menu-none"] p {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--sp-8);
+  color: var(--ink);
+}
+[data-slot="menu-none"] small {
+  display: block;
+  margin: var(--sp-3) 0 var(--sp-7);
+  font-size: var(--fs-body);
+  line-height: var(--sp-8);
+  color: var(--ink2);
+}
+[data-slot="menu-none"] [data-slot="button"] {
+  width: auto;
+  margin-inline: auto;
+  padding-inline: var(--save-px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="menu-grid"] > :active {
+    scale: none;
+    background: linear-gradient(var(--mn-tile-press), var(--mn-tile-press)), var(--dark-card);
+  }
+}

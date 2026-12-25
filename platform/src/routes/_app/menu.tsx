@@ -2,6 +2,7 @@
 // Returning from /data or /agents with ?settings=1 reopens Settings.
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { MenuScreen } from "~/components/menu/menu-screen";
+import { SkyArt } from "~/components/shell/sky-art";
 
 export const Route = createFileRoute("/_app/menu")({
   staticData: { view: "menu" },
@@ -15,11 +16,14 @@ function Menu() {
   const { settings } = Route.useSearch();
   const navigate = useNavigate();
   return (
-    <MenuScreen
-      initialSettingsOpen={settings === "1"}
-      onSettingsClosed={() => {
-        if (settings === "1") void navigate({ to: "/menu", search: {}, replace: true });
-      }}
-    />
+    <>
+      <SkyArt screen="menu" />
+      <MenuScreen
+        initialSettingsOpen={settings === "1"}
+        onSettingsClosed={() => {
+          if (settings === "1") void navigate({ to: "/menu", search: {}, replace: true });
+        }}
+      />
+    </>
   );
 }

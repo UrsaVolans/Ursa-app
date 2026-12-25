@@ -6,7 +6,7 @@
 
    5-tier elevation ladder:
    1. Sky & sky controls ([data-slot="sky"]) — directly over the calmed night aurora sky;
-   2. Sky tiles (active [data-menu-tile]) — pure white-frost crystal tiles;
+   2. Menu tiles and planned blocks on the sky — styles/menu.css;
    3. Main panel ([data-slot="panel"], [data-panel]) — full-width
       frosted crystal sheet (no side borders on <= 440 px; floats with rounded corners on > 440 px);
    4. Bottom bar ([data-slot="navdock"], shell.css) — flat and opaque, with the round quick-add
@@ -44,13 +44,7 @@ body {
   animation: none;
 }
 [data-slot="view"][data-enter]
-  :is(
-    [data-slot="sky"],
-    [data-slot="panel"],
-    [data-panel],
-    [data-slot="menu-group-label"],
-    [data-menu-tile]
-  ) {
+  :is([data-slot="sky"], [data-slot="panel"], [data-panel], [data-slot="menu-sections"]) {
   animation: glass-enter 0.25s ease;
 }
 @keyframes glass-enter {
@@ -204,36 +198,6 @@ html[data-cloud="off"] [data-slot="cloud-shadow"] {
   margin-bottom: var(--sp-7);
 }
 
-/* ── Tier 2: Menu tiles over the sky (no outer panel) ──────────────────── */
-[data-menu-tile] {
-  position: relative;
-}
-[data-menu-tile]:not([data-soon]) {
-  background: var(--frost-tile-fill);
-  border: 0;
-  box-shadow: var(--frost-tile-sh);
-  -webkit-backdrop-filter: var(--frost-tile-blur);
-  backdrop-filter: var(--frost-tile-blur);
-}
-[data-menu-tile]:not([data-soon])::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--frost-tile-rim);
-  -webkit-mask: var(--frost-rim-mask);
-  -webkit-mask-composite: xor;
-  mask: var(--frost-rim-mask);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-[data-menu-tile][data-soon] {
-  background: var(--frost-tile-soon);
-  border: 1px dashed var(--frost-tile-soon-edge);
-  box-shadow: none;
-}
-
 /* ── Tier 3: Main glass panel (Frosted Light) / opaque engraved sheet (Atlas) ── */
 :is([data-slot="panel"], [data-panel]) {
   position: relative;
@@ -378,8 +342,7 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
 
 /* ── Fallbacks: solid dark-slate when blur or transparency is unavailable ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :is([data-slot="panel"], [data-panel]),
-  [data-menu-tile]:not([data-soon]) {
+  :is([data-slot="panel"], [data-panel]) {
     background: var(--frost-fallback-panel);
   }
   :is(
@@ -401,8 +364,7 @@ html[data-timing] :is([data-slot="panel"], [data-panel]):not([data-main] > *) {
   :is([data-slot="panel"], [data-panel])::after {
     display: none;
   }
-  :is([data-slot="panel"], [data-panel]),
-  [data-menu-tile]:not([data-soon]) {
+  :is([data-slot="panel"], [data-panel]) {
     background: var(--frost-fallback-panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

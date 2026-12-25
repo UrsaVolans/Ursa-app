@@ -398,28 +398,6 @@
   --frost-on-sky-ink2: rgba(228, 240, 251, 0.86);
   --frost-sky-ctrl-blur: blur(16px) saturate(1.1);
 
-  /* Tier 2 — Sky tiles (Day summary & Balance pull-down, active Menu tiles) */
-  --frost-tile-fill: linear-gradient(
-    160deg,
-    rgba(238, 248, 255, 0.18),
-    rgba(232, 246, 255, 0.11) 52%,
-    rgba(238, 248, 255, 0.15)
-  );
-  --frost-tile-blur: blur(16px) saturate(1.14);
-  --frost-tile-sh:
-    calc(var(--wl-cast) * 0.25) 4px 16px rgba(10, 22, 42, 0.22),
-    calc(var(--wl-cast) * 0.55) 10px var(--wl-penumbra) rgba(10, 22, 42, 0.18),
-    var(--frost-specular-inset);
-  /* Day-summary tiles over the dawn (#555): smoky twilight glass keeps light text readable */
-  --frost-tile-rim: linear-gradient(
-    155deg,
-    rgba(246, 252, 255, 0.3),
-    rgba(232, 246, 255, 0.06) 45%,
-    rgba(246, 252, 255, 0.14)
-  );
-  --frost-tile-soon: rgba(238, 248, 255, 0.06);
-  --frost-tile-soon-edge: rgba(238, 248, 255, 0.2);
-
   /* Tier 3 — Main glass panel & in-panel controls */
   --frost-panel-fill:
     linear-gradient(135deg, rgba(244, 251, 255, 0.14), rgba(232, 246, 255, 0.03) 40%, transparent),
@@ -639,6 +617,7 @@
   --art-lake: #2e486a;
   --art-projects-horizon: 128px;
   --art-spheres-horizon: 113px;
+  --art-menu-horizon: 80px;
   --art-treeline: rgba(46, 66, 94, 0.86);
   /* Living layers of the landscape (#558): aurora ribbons, plants, small lights */
   --life-aurora-sea-1: rgba(118, 176, 216, 0.26);
@@ -1394,6 +1373,49 @@
   --err-strip-py: 10px;
   --err-strip-px: 13px;
   --err-empty-pt: 84px;
+  /* Settings sheet (#661) */
+  --set-sheet-h: 740px;
+  --ptr-ring: 20px;
+  --notice-pl: 14px;
+  --notice-pr: 8px;
+  --notice-py: 10px;
+  --notice-sub-lh: 17px;
+  --set-head-h: 52px;
+  --set-group-first: 18px;
+  --set-block-px: 14px;
+  --set-row-h: 54px;
+  --set-row-s-h: 48px;
+  --set-theme-h: 98px;
+  --set-caption-lh: 16px;
+  --set-signout-gap: 22px;
+  --idea-details-h: 112px;
+  --idea-details-lh: 23px;
+  --idea-note-lh: 17px;
+  /* Menu (#661): tiles and coming-soon blocks on the sky */
+  --mn-list-top: 74px;
+  --mn-list-pt: 14px;
+  --mn-list-pb: 28px;
+  --mn-fade-top: 12px;
+  --mn-gear-top: 11px;
+  --mn-gear-right: 14px;
+  --mn-title-fs: 36px;
+  --mn-title-lh: 38px;
+  --mn-title-track: -0.6px;
+  --mn-tile-h: 96px;
+  --mn-tile-gap: 9px;
+  --mn-tile-ic: 26px;
+  --mn-tile-fs: 16px;
+  --mn-tile-lh: 20px;
+  --mn-tile-w: 500;
+  --mn-tile-press: rgba(238, 248, 255, 0.14);
+  --mn-soon-h: 50px;
+  --mn-soon-fs: 16px;
+  --mn-gh-top: 22px;
+  --mn-name-lh: 17px;
+  --mn-soon-bg: rgba(46, 68, 98, 0.4);
+  --mn-soon-edge: transparent;
+  --mn-none-pt: 26px;
+  --mn-none-pb: 22px;
 }
 
 /* ── Celestial Atlas ([data-skin="atlas"]): opaque engraved chart paper, brass gold, serifs ── */
@@ -1617,6 +1639,7 @@
   --seg-edge: rgba(230, 204, 157, 0.26);
   --seg-on: #263b50;
   --chip-h: 33.5px;
+  --notice-py: 11px;
   --notice-h: 64px;
   --btn-pri: #f2cd8c;
   --btn-pri-ink: #162235;
@@ -1679,12 +1702,6 @@
   --frost-sky-ctrl-blur: none;
 
   /* Tier 2 — Engraved folio tiles */
-  --frost-tile-fill: linear-gradient(160deg, rgba(26, 44, 61, 0.94), rgba(18, 33, 48, 0.96));
-  --frost-tile-blur: none;
-  --frost-tile-rim: var(--frost-rim);
-  --frost-tile-sh: 0 4px 14px rgba(2, 10, 20, 0.42), inset 0 2px 5px rgba(5, 12, 22, 0.42);
-  --frost-tile-soon: rgba(18, 33, 48, 0.65);
-  --frost-tile-soon-edge: rgba(230, 203, 153, 0.24);
 
   /* Tier 3 — Opaque navy chart paper panel */
   --frost-panel-fill: linear-gradient(118deg, #213344, #142231 78%);
@@ -1877,6 +1894,12 @@
   --set-gh-w: 400;
   --set-gh-color: var(--accent);
   --set-agent-w: 400;
+  --mn-title-fs: 37px;
+  --mn-title-track: -0.8px;
+  --mn-tile-w: 400;
+  --mn-tile-press: rgba(242, 205, 140, 0.08);
+  --mn-soon-bg: rgba(19, 32, 47, 0.8);
+  --mn-soon-edge: #e6cb9922;
   --set-ok-bg: rgba(242, 205, 140, 0.1);
   --set-ok-edge: rgba(242, 205, 140, 0.33);
   --set-tot-fs: 28px;
@@ -1983,6 +2006,9 @@
     --fs-today: 36px;
     --fs-projects: 32px;
     --fs-spheres: 30px;
+    --mn-title-fs: 32px;
+    --mn-tile-fs: 15px;
+    --mn-soon-fs: 15px;
     --act-week-d: 34px;
     --fs-dock: 13px;
     --feel-stop: 23px;
