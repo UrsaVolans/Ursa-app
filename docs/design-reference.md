@@ -1608,14 +1608,15 @@ A panel over the list with the running timer, on every screen with the bottom ba
 
 The whole-screen month calendar, opened from the date on Today. Tapping a day shows that day on Today. The layout is approved; the theme mockups do not draw this screen, so its look was drawn anew and accepted (owner, 24 Dec).
 
-**Structure, top to bottom:** title, `Today` and `Close` · weekday initials · panel with the months one under another. The header and the initials stay in place, only the months scroll. There is no bottom bar.
+**Structure, top to bottom:** title, `Today` and `Close` · `Week | Month` · weekday initials · panel with the months one under another. The header, the switch and the initials stay in place, only the months scroll. There is no bottom bar.
 
 | Element | Geometry |
 | --- | --- |
 | Title `Calendar` | x 20, 21/24, in a row 44 tall at y 6 |
 | `Today`, `Close` | 14/20, touch area 44 tall, 16 between the words, the last one ends at x 370 |
-| Weekday initials | y 54, 12/17.5, Monday first, above the columns |
-| Panel | top 82 (owner, 24 Dec), down to the edge of the screen; months start 20 below its top |
+| `Week`, `Month` | segmented control at y 54, x 20 to x 370 (proposed) |
+| Weekday initials | y 100 (proposed), 12/17.5, Monday first, above the columns |
+| Panel | top 128 (proposed; 82 before the switch: owner, 24 Dec), down to the edge of the screen; months start 20 below its top |
 | Month | name 19/21 at x 20, 8 to the first week, 22 after the last one |
 | Columns | seven equal, from x 14 to x 376, pitch 52; week pitch 52 |
 | Day | circle 36, number 15/22; touch area the whole cell, 50 × 46 |
@@ -1645,7 +1646,24 @@ The whole-screen month calendar, opened from the date on Today. Tapping a day sh
 | `Close` | closes, the day does not change |
 
 - Opens with the month of the selected day at the top.
+- Opens in the view used last, in `Month` after a reload (proposed).
 - The months run from the first month with a record to 12 months ahead of today (owner, 24 Dec).
+
+**Week** (all values proposed; the content is that of `docs/design-spec.md` 3.3). In the place of the initials stands the week with two arrows, under it seven cards one under another.
+
+| Element | Geometry and text |
+| --- | --- |
+| Week | row 44 tall at y 94: `21 – 27 Dec`, `28 Dec – 3 Jan`, with the year when it is another one, 15 w500 in the middle; arrows 18 in 44 × 44 at the edges |
+| Panel | top 140; cards 16 from its sides and its top, gap 8 |
+| Card of a day | card of the theme, padding 10 × 12 and 16 on the right |
+| Date | 40 wide: `Mon` 12, number 22/28 in the display font; today w600 in the progress color |
+| Load | line of light 4 on a faint track, its length measured by the fullest day of the week; on the right, 84 wide, `3 tasks` or `1 of 3 done` 12. An empty day has only the words `Nothing planned` |
+| Tasks | up to three titles 14/20, one line each, with the time before the title; then `+3 more` 12. Four are shown in full |
+| Completed task | secondary text, struck through |
+| Selected day | frame 1 px in the accent color |
+
+- A tap on a card shows the day on Today and closes the calendar. `Today` selects today and returns to its week.
+- The arrows run over the same months as the `Month` view. When the cards are taller than the screen, the selected day is in view.
 
 **Look** (owner, 24 Dec). The background and the panel are those of secondary screens in [Materials](#materials): F sky with the window light and mist glass, A night paper without engraving. `Today` is in the accent color, `Close` and the initials in secondary text. The months fade at the edges of the panel: 14 at the top, 18 at the bottom.
 

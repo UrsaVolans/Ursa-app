@@ -50,7 +50,7 @@
    - Five view/grouping modes: **Parts of day**, **Projects**, **Spheres**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
    - **Quick add:** round button in the bottom bar for fast capture of a task (to Inbox) or a note (for today); `+ Add task` on a project for a task of that project.
    - **Day state:** **Photo of the day**, timestamped **Day notes**, and a lightweight **Mood & energy** check-in (calm word + `1–10` energy) are live inside Today (replacing the retired standalone Diary).
-   - **Calendar (`Week | Month`):** month grid is live; a **Week overview** of 7 scrollable day cards showing upcoming events, scheduled tasks, and daily load is planned.
+   - **Calendar (`Week | Month`):** month grid and a **Week overview** of 7 scrollable day cards with the tasks and the load of each day; events join them later (planned).
    - **Inbox:** quick triage sheet for tasks without a project that have no date or no sphere. Undated tasks of a project wait in the project.
    - **Timer** on tasks with a floating panel (elapsed time, pause/resume, stop, quick-complete).
 2. **Projects** — goal execution across years:
@@ -87,7 +87,7 @@ Live progress and priorities are tracked in the [Roadmap](https://github.com/use
 
 - **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
-  - **Today & Planning:** Week overview in Calendar (`Week | Month`), Weekly Review flow, subjective task rating, optional project retrospective.
+  - **Today & Planning:** Weekly Review flow, subjective task rating, optional project retrospective.
   - **Spheres:** shares of time and actions, weekly rhythm.
   - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
   - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, access for other people, daytime appearances, and a large-screen layout for iPad and desktop.

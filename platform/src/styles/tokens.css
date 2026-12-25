@@ -1153,9 +1153,19 @@
   /* Month calendar */
   --cal-word-px: 8px;
   --cal-title-line: 24px;
-  --cal-wd-y: 54px;
+  --cal-view-y: 54px;
+  --cal-wd-y: 100px;
   --cal-wd-line: 17.5px;
-  --cal-panel-y: 82px;
+  --cal-panel-y: 128px;
+  --wk-nav-y: 94px;
+  --wk-panel-y: 140px;
+  --wk-date-w: 40px;
+  --wk-bar-h: 4px;
+  --wk-text-w: 84px;
+  --wk-line: 20px;
+  --wk-num-line: 28px;
+  --wk-track: rgba(238, 248, 255, 0.1);
+  --wk-light: rgba(238, 248, 255, 0.62);
   --cal-side: 14px;
   --cal-month-line: 21px;
   --cal-now-weight: 500;
@@ -1869,6 +1879,8 @@
   --sec-round-bg: #1c2e40;
   --sec-round-border: 1px solid #e6cb9938;
   --cal-now-weight: 400;
+  --wk-track: rgba(230, 203, 153, 0.12);
+  --wk-light: rgba(230, 203, 153, 0.7);
   --cal-sel-sh: 0 0 0 1px #ffdf9f, inset 0 0 0 3px #162134;
   --cal-sel-photo-sh: 0 0 0 2px #162134, 0 0 0 3.5px #ffdf9f;
   --modes-ink: var(--ink);
