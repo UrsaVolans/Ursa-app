@@ -48,3 +48,12 @@ test("color names and text size names do not overlap", () => {
   const clash = [...names("text")].filter((n) => colors.has(n));
   expect(clash).toEqual([]);
 });
+
+test("Frosted Light has one source: no haze and no shadow has a direction of its own (#701)", () => {
+  const frosted = tokens
+    .slice(0, tokens.indexOf('[data-skin="atlas"] {'))
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  // A shadow that falls aside takes its offset from --wl-cast, a haze its angle from --wl-haze
+  expect(frosted.match(/(?<![\w.-])-?(?!0px)[\d.]+px -?[\d.]+px [\d.]+px rgba/g) ?? []).toEqual([]);
+  expect(frosted.match(/linear-gradient\(\s*(?!9\ddeg|100deg|180deg)[\d.]+deg/g) ?? []).toEqual([]);
+});

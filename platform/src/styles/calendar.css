@@ -237,6 +237,8 @@
 
   /* ── Week (#474) ── */
   [data-slot="cal-view"] {
+    --seg-track: var(--seg-sky);
+    --seg-on: var(--seg-sky-on);
     position: absolute;
     top: calc(env(safe-area-inset-top) + var(--cal-view-y));
     right: var(--sp-8);

@@ -45,7 +45,7 @@
   height: var(--sph-arrow);
   font-size: var(--fs-sph-arrow);
   line-height: 1;
-  color: var(--ink2);
+  color: var(--sph-arrow-ink);
 }
 [data-slot="sphere-period"] button:first-child::after {
   left: calc(-1 * var(--sp-6));

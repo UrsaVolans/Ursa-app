@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ListGate } from "~/components/cloud-notice";
+import { GlassEdge } from "~/components/shell/glass-edge";
 import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { FirstRun, NoSpheres } from "~/components/spheres/first-run";
@@ -66,6 +67,7 @@ function Spheres() {
       </div>
       <Pulldown
         screen="spheres"
+        glass={<GlassEdge />}
         names={{
           closed: (
             <>
