@@ -9,6 +9,7 @@ export function screenForPath(pathname: string): string {
   if (pathname === "/habits" || pathname === "/habits/" || pathname.startsWith("/habits/"))
     return "Habits";
   if (pathname === "/notes" || pathname === "/notes/") return "Notes";
+  if (pathname === "/ideas" || pathname === "/ideas/") return "Idea catcher";
   if (pathname === "/search" || pathname === "/search/") return "Search";
   if (pathname === "/agents" || pathname === "/agents/") return "Agents";
   if (pathname === "/data" || pathname === "/data/") return "Data & backups";

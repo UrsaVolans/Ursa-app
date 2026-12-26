@@ -21,6 +21,14 @@ const TILE_ICONS: Record<string, UiIconName> = {
   inbox: "menuInbox",
   feedback: "menuFeedback",
   notes: "menuNotes",
+  ideas: "menuIdeas",
+};
+
+/** Tiles that open a screen; the others open a sheet over Menu. */
+const TILE_PAGES: Record<string, "/habits" | "/notes" | "/ideas"> = {
+  habits: "/habits",
+  notes: "/notes",
+  ideas: "/ideas",
 };
 
 /** Fades at the edges of the list: only where there is something to scroll to. */
@@ -104,12 +112,9 @@ export function MenuScreen({
                   <span>{tile.label}</span>
                 </>
               );
-              return tile.id === "habits" || tile.id === "notes" ? (
-                <Link
-                  key={tile.id}
-                  to={tile.id === "habits" ? "/habits" : "/notes"}
-                  data-menu-tile={tile.id}
-                >
+              const page = TILE_PAGES[tile.id];
+              return page ? (
+                <Link key={tile.id} to={page} data-menu-tile={tile.id}>
                   {body}
                 </Link>
               ) : (

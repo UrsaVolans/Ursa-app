@@ -1,13 +1,21 @@
-// Search over the whole application (#476): tasks, habits, projects, their notes and day notes.
+// Search over the whole application (#476): tasks, habits, projects, ideas, project and day notes.
 // Every word must be found somewhere in the entry, in any order; case and accents do not matter.
 import type { Day } from "./dates";
 
-export const SEARCH_KINDS = ["tasks", "habits", "projects", "projectNotes", "dayLogs"] as const;
+export const SEARCH_KINDS = [
+  "tasks",
+  "habits",
+  "projects",
+  "ideas",
+  "projectNotes",
+  "dayLogs",
+] as const;
 export type SearchKind = (typeof SEARCH_KINDS)[number];
 export const SEARCH_TITLES: Record<SearchKind, string> = {
   tasks: "Tasks",
   habits: "Habits",
   projects: "Projects",
+  ideas: "Ideas",
   projectNotes: "Project notes",
   dayLogs: "Day notes",
 };

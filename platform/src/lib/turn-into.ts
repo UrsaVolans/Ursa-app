@@ -1,20 +1,38 @@
-// Turning a task, a habit or a day note into one of the other two (#694): what the new entry starts
+// Turning a task, a habit, a day note or an idea into another of them (#694, #625): what the new entry starts
 // with and what stays of the old one. The past does not change; the new entry starts today.
 // Written in one transaction by server/turn-into.ts.
 import type { Draft, Row } from "~/data/collections";
 import { addDays, type Day } from "./dates";
 import { habitArchiveFields, type HabitRecord } from "./habits";
+import type { GrownKind } from "./ideas";
 import { splitQuickText } from "./quick-add";
 import { editFromDay, type RepeatRule } from "./repeat";
 import { seriesEndDraft } from "./task-save";
 import type { PartKey } from "./today-board";
 
-export type EntryKind = "task" | "habit" | "note";
+export type EntryKind = "task" | "habit" | "note" | "idea";
 
-export const KIND_NAMES: Record<EntryKind, string> = { task: "Task", habit: "Habit", note: "Note" };
+export const KIND_NAMES: Record<EntryKind, string> = {
+  task: "Task",
+  habit: "Habit",
+  note: "Note",
+  idea: "Idea",
+};
+
+/** "a task", "an idea": the kind inside a sentence. */
+export const kindInText = (kind: EntryKind): string => `${kind === "idea" ? "an" : "a"} ${kind}`;
 
 /** Collection in which each kind is stored. */
-export const KIND_COLL = { task: "tasks", habit: "habits", note: "dayLogs" } as const;
+export const KIND_COLL = {
+  task: "tasks",
+  habit: "habits",
+  note: "dayLogs",
+  idea: "ideas",
+} as const;
+export type EntryColl = (typeof KIND_COLL)[EntryKind];
+
+export const kindOf = (coll: EntryColl): EntryKind =>
+  (Object.keys(KIND_COLL) as EntryKind[]).find((kind) => KIND_COLL[kind] === coll)!;
 
 /** Longest name of a habit. */
 export const HABIT_TITLE_MAX = 80;
@@ -76,6 +94,15 @@ export function taskLeaving(
     if (ended) return ended;
   } else if (task.status !== "open") return "keep";
   return spentDays.length ? { status: "cancelled" } : "remove";
+}
+
+/** The idea stays under "Grown" and names what it became. */
+export function ideaLeaving(
+  madeColl: EntryColl,
+  madeId: string,
+): Leaving<{ grownKind: GrownKind; grownId: string }> {
+  const kind = kindOf(madeColl);
+  return kind === "idea" ? "remove" : { grownKind: kind, grownId: madeId };
 }
 
 /** The habit goes to the archive with its marks; today stays its day only when it has a mark. */

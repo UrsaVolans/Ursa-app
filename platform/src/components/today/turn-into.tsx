@@ -1,4 +1,4 @@
-// Task, Habit or Note (#694): the title of the sheet of an existing entry is a switch. Another kind
+// Task, Habit, Note or Idea (#694, #625): the title of the sheet of an existing entry is a switch. Another kind
 // opens its own form in the same sheet, filled in; nothing is written before "Save".
 // The forms follow each other in entry-sheet.tsx; rules: lib/turn-into.ts.
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,14 @@ import { toast } from "~/components/ui/toast";
 import { turnBackFn, turnIntoFn } from "~/data/server-fns";
 import { collectionQuery, CONFLICT_TEXT, useCloud } from "~/data/use-data";
 import { taskSpheresQuery } from "~/data/use-today-board";
-import { type EntryKind, type EntrySeed, KIND_COLL, KIND_NAMES } from "~/lib/turn-into";
+import {
+  type EntryKind,
+  type EntrySeed,
+  KIND_COLL,
+  KIND_NAMES,
+  kindInText,
+  kindOf,
+} from "~/lib/turn-into";
 import type { EntryRecord } from "~/server/turn-into";
 
 /** The entry that is being turned into another kind, as it was when the switch was used. */
@@ -29,7 +36,7 @@ export type TurnSource = {
   forget: () => void;
 };
 
-/** What each of the three forms gets from the sheet around it. */
+/** What each of the forms gets from the sheet around it. */
 export type TurnProps = {
   /** The form is filled in from this entry, which "Save" replaces */
   source?: TurnSource;
@@ -41,10 +48,18 @@ export type TurnProps = {
 /** Writes the new entry and leaves the old one; true once the server has both. */
 export type TurnWrite = (made: EntryRecord, taskSphereIds?: string[]) => Promise<boolean>;
 
+type Turned = Pick<TurnSource, "kind" | "entry" | "knownUpdatedAt">;
+
 export function useTurnInto(source: TurnSource | undefined): TurnWrite | null {
-  const qc = useQueryClient();
-  const cloud = useCloud(["tasks", "habits", "dayLogs"]);
+  const turn = useTurn();
   if (!source) return null;
+  return (made, taskSphereIds) => turn(source, made, { taskSphereIds });
+}
+
+/** The write itself, for any entry: the forms use it after "Save", an idea in one tap. */
+export function useTurn() {
+  const qc = useQueryClient();
+  const cloud = useCloud(Object.values(KIND_COLL));
 
   const refresh = () =>
     Promise.all(
@@ -57,8 +72,7 @@ export function useTurnInto(source: TurnSource | undefined): TurnWrite | null {
       ].map((queryKey) => qc.invalidateQueries({ queryKey })),
     );
 
-  const undo = async (made: EntryRecord, at: Date) => {
-    const { entry } = source;
+  const undo = async (entry: EntryRecord, made: EntryRecord, at: Date) => {
     try {
       const res = await turnBackFn({
         data: {
@@ -75,9 +89,12 @@ export function useTurnInto(source: TurnSource | undefined): TurnWrite | null {
     }
   };
 
-  return async (made, taskSphereIds = []) => {
+  return async (
+    { kind, entry, knownUpdatedAt }: Turned,
+    made: EntryRecord,
+    { taskSphereIds = [], message }: { taskSphereIds?: string[]; message?: string } = {},
+  ): Promise<boolean> => {
     if (!cloud.ok) return false;
-    const { entry, knownUpdatedAt } = source;
     const res = await turnIntoFn({
       data: {
         from: { coll: entry.coll, id: entry.record.id, knownUpdatedAt },
@@ -90,9 +107,8 @@ export function useTurnInto(source: TurnSource | undefined): TurnWrite | null {
       toast(CONFLICT_TEXT);
       return false;
     }
-    const to = (Object.keys(KIND_COLL) as EntryKind[]).find((k) => KIND_COLL[k] === made.coll)!;
-    toast(`${KIND_NAMES[source.kind]} turned into a ${to}`, {
-      action: { label: "Undo", run: () => void undo(made, res.at) },
+    toast(message ?? `${KIND_NAMES[kind]} turned into ${kindInText(kindOf(made.coll))}`, {
+      action: { label: "Undo", run: () => void undo(entry, made, res.at) },
     });
     return true;
   };

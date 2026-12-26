@@ -1,0 +1,53 @@
+/* Idea catcher (#625): the frame, the headings and the panel are those of Notes (secondary.css), the rows
+   those of Inbox (sheets.css), the sheet that of a note. Here is only what differs.
+   Target: docs/design-reference.md, "Idea catcher". No @layer: these rules win over the utilities. */
+[data-sec-page="ideas"] h1 {
+  flex: 1;
+}
+/* The rule under the last row of a group would double the space or the line of the next one */
+[data-slot="notes-day"] > [data-slot="ib-row"]:last-child > div::after,
+[data-slot="habit-ended"] [data-slot="ib-row"]:last-child > div::after {
+  opacity: 0;
+}
+[data-remember] > [data-slot="ib-row"] {
+  margin-top: var(--sp-4);
+}
+/* The first line up to two rows, under it one row of the rest */
+[data-slot="ib-title"] > [data-idea-text] {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+[data-idea-text] > b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+[data-idea-text] > small {
+  display: block;
+  overflow: hidden;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-ui);
+  color: var(--ink2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-grown] [data-slot="ib-title"] > span {
+  color: var(--ink2);
+}
+
+/* ── Sheet of an idea ── */
+[data-slot="idea-caught"] {
+  margin: var(--sp-6) 0 calc(-1 * var(--sp-3));
+  font-size: var(--fs-body);
+  color: var(--ink2);
+}
+[data-slot="idea-acts"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-4);
+  margin-top: var(--note-field-top);
+}

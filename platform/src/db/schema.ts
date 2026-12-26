@@ -14,6 +14,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { HabitDir, HabitKind, HabitPlan } from "~/lib/habits";
+import type { GrownKind } from "~/lib/ideas";
 import type { RepeatRule } from "~/lib/repeat";
 import { stamp, ursa } from "./pg";
 
@@ -274,6 +275,19 @@ export const dayLogs = ursa.table(
   },
   (t) => [index().on(t.day)],
 );
+
+/** Ideas (#625): sparks that wait in the Idea catcher. They are not tasks and never stand on Today. */
+export const ideas = ursa.table("ideas", {
+  ...record,
+  // The day it was caught
+  day: day().notNull(),
+  text: text().notNull(),
+  // What it became and the id of that record; null while it waits
+  grownKind: text().$type<GrownKind>(),
+  grownId: text(),
+  // The last day it was kept in "Remember this?"
+  keptDay: day(),
+});
 
 /**
  * Diary (#158): one entry per day; record ID equals the `YYYY-MM-DD` day string.

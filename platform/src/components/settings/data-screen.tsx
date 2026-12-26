@@ -164,7 +164,8 @@ export function DataScreen() {
               <span>{records === 1 ? "record" : "records"}</span>
             </div>
             <p>
-              Tasks, habits, projects, spheres, milestones and day notes in one portable JSON file.
+              Tasks, habits, projects, spheres, milestones, day notes and ideas in one portable JSON
+              file.
             </p>
             <div data-slot="data-actions">
               <Button disabled={!online} onClick={() => void download()}>

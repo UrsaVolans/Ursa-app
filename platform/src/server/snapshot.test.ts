@@ -118,6 +118,20 @@ const FIXTURE: SnapshotFile = {
       },
       { id: "fx-log-2", day: "2026-12-08", time: "25:00", text: "Битое время", ...stamps },
     ],
+    // Ideas (#625): the second has no text and is skipped, the third names no record it became.
+    ideas: [
+      {
+        id: "fx-idea-1",
+        day: "2026-10-08",
+        text: "Fictitious map\nof every lake",
+        grownKind: "task",
+        grownId: "fx-task-1",
+        keptDay: "2026-11-20",
+        ...stamps,
+      },
+      { id: "fx-idea-2", day: "2026-10-08", text: "", ...stamps },
+      { id: "fx-idea-3", day: "2026-10-09", text: "Fictitious café", grownKind: "trip", ...stamps },
+    ],
     photos: [{ id: "fx-photo-1", data: "data:image/jpeg;base64,AA==", ...stamps }],
     // Diary (#158): record id is the day itself; an entry with a mismatched id is not imported.
     diary: [
@@ -159,6 +173,7 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
         expect(ids(before, "spheres")).toEqual(["fx-sphere-1", "fx-sphere-2"]);
         expect(ids(before, "tasks")).toEqual(["fx-task-1", "fx-task-2", "fx-task-3"]);
         expect(ids(before, "dayLogs")).toEqual(["fx-log-1"]);
+        expect(ids(before, "ideas")).toEqual(["fx-idea-1", "fx-idea-3"]);
 
         await wipeData(tx);
         const empty = await summarize(tx);
@@ -180,6 +195,7 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
           "habitMarks",
           "projectNotes",
           "dayLogs",
+          "ideas",
           "timeLogs",
           "diary",
         ] as const) {
@@ -235,6 +251,17 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
           { until: "2026-12-01", goal: 2, unit: "cups", weekdays: [0, 1] },
         ]);
         expect(after.data.habits?.find((h) => h.id === "fx-habit-2")?.inBalance).toBeNull();
+        expect(after.data.ideas?.find((i) => i.id === "fx-idea-1")).toMatchObject({
+          day: "2026-10-08",
+          text: "Fictitious map\nof every lake",
+          grownKind: "task",
+          grownId: "fx-task-1",
+          keptDay: "2026-11-20",
+        });
+        expect(after.data.ideas?.find((i) => i.id === "fx-idea-3")).toMatchObject({
+          grownKind: null,
+          grownId: null,
+        });
         expect(after.data.dayLogs?.find((l) => l.id === "fx-log-1")).toMatchObject({
           day: "2026-12-08",
           time: "14:32",
@@ -293,8 +320,8 @@ describe.skipIf(!hasDb)("download, erase, and upload", () => {
         await wipeData(tx);
         const plan = planImport(broken, {});
         const done = await applyPlan(tx, plan.items, new Date("2026-12-08T12:00:00.000Z"));
-        // Skipped: conflicting mark and two invalid records from FIXTURE (day note, diary).
-        expect(done).toBe(plan.items.length - 3);
+        // Skipped: conflicting mark and three invalid records from FIXTURE (day note, idea, diary).
+        expect(done).toBe(plan.items.length - 4);
 
         const after = await loadSnapshot(tx, new Date("2026-12-08T12:00:00.000Z"));
         expect(ids(after, "tasks")).toContain("fx-task-big");

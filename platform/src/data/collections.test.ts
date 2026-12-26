@@ -181,6 +181,20 @@ describe("habit record validation", () => {
   });
 });
 
+describe("idea validation (#625)", () => {
+  const idea = collections.ideas.record;
+  const ok = { id: "fx-idea", day: "2026-12-10", text: "Fictitious idea" };
+  test("day and text are enough; what it became is one of the known kinds", () => {
+    expect(idea.safeParse(ok).success).toBe(true);
+    expect(idea.safeParse({ ...ok, grownKind: "project", grownId: "p1" }).success).toBe(true);
+    expect(idea.safeParse({ ...ok, grownKind: "trip", grownId: "p1" }).success).toBe(false);
+  });
+  test("empty text and extra fields are rejected", () => {
+    expect(idea.safeParse({ ...ok, text: "  " }).success).toBe(false);
+    expect(idea.safeParse({ ...ok, tags: ["gift"] }).success).toBe(false);
+  });
+});
+
 describe("day note validation (#48)", () => {
   const log = collections.dayLogs.record;
   const ok = { id: "fx-log", day: "2026-12-10", time: "14:32", text: "Выдуманная заметка" };

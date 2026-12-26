@@ -8,10 +8,15 @@ import { appDb } from "~/db/client";
 import { habitMarks, taskSpheres, timeEntries } from "~/db/schema";
 import { today } from "~/lib/dates";
 import { habitMarkId, type HabitRecord } from "~/lib/habits";
-import { habitLeaving, type Leaving, taskLeaving } from "~/lib/turn-into";
+import {
+  type EntryColl,
+  habitLeaving,
+  ideaLeaving,
+  type Leaving,
+  taskLeaving,
+} from "~/lib/turn-into";
 import { isNewer, replaceHabitSpheres } from "./records";
 
-export type EntryColl = "tasks" | "habits" | "dayLogs";
 /** A record on the screen: which one and as of when. */
 export type EntryRef = { coll: EntryColl; id: string; knownUpdatedAt: Date | null };
 export type EntryRecord = { [C in EntryColl]: { coll: C; record: Draft<C> } }[EntryColl];
@@ -44,6 +49,7 @@ async function leavingOf(
   tx: Tx,
   coll: EntryColl,
   row: Common,
+  made: EntryRecord,
   now: Date,
 ): Promise<Leaving<Record<string, unknown>>> {
   const day = today(now);
@@ -69,7 +75,7 @@ async function leavingOf(
       .where(and(eq(habitMarks.id, habitMarkId(row.id, day)), isNull(habitMarks.deletedAt)));
     return habitLeaving(row as unknown as HabitRecord, { today: day, markedToday: !!mark });
   }
-  return "remove";
+  return coll === "ideas" ? ideaLeaving(made.coll, made.record.id) : "remove";
 }
 
 export async function turnInto(
@@ -84,7 +90,7 @@ export async function turnInto(
     if (!old.ok) return old;
     if (old.row.deletedAt) return { ok: false, code: "conflict" };
 
-    const leaving = await leavingOf(tx, from.coll, old.row, now);
+    const leaving = await leavingOf(tx, from.coll, old.row, made, now);
     const fields = leaving === "remove" ? { deletedAt: now } : leaving === "keep" ? {} : leaving;
     await write(tx, from.coll, from.id, { ...fields, updatedAt: now });
 

@@ -79,7 +79,7 @@ export const splitTaskSeriesFn = createServerFn({ method: "POST" })
 
 const entryRef = z
   .object({
-    coll: z.enum(["tasks", "habits", "dayLogs"]),
+    coll: z.enum(["tasks", "habits", "dayLogs", "ideas"]),
     id: recordId,
     knownUpdatedAt: z.date().nullable(),
   })
@@ -88,9 +88,10 @@ const entryRecord = z.discriminatedUnion("coll", [
   z.object({ coll: z.literal("tasks"), record: collections.tasks.record }),
   z.object({ coll: z.literal("habits"), record: collections.habits.record }),
   z.object({ coll: z.literal("dayLogs"), record: collections.dayLogs.record }),
+  z.object({ coll: z.literal("ideas"), record: collections.ideas.record }),
 ]);
 
-/** Turn a task, a habit or a day note into another kind (#694): make the new one, leave the old. */
+/** Turn a task, a habit, a day note or an idea into another kind (#694, #625): make the new one, leave the old. */
 export const turnIntoFn = createServerFn({ method: "POST" })
   .middleware([shortErrors])
   .validator(

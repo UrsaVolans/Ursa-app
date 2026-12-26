@@ -43,7 +43,7 @@ export function quickTaskDraft({
   });
 }
 
-/** Non-empty trimmed lines in Quick add input (two or more reveal "One task per line"). */
+/** Non-empty trimmed lines in Quick add input (two or more reveal "One per line"). */
 export function quickTaskLines(text: string): string[] {
   return text
     .split(/\r?\n/)

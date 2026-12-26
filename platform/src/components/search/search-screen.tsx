@@ -1,6 +1,6 @@
-// Search (#476): one field over tasks, habits, projects, their notes and day notes. A task and a day
-// note open their sheet over the results; a habit and a project open their page, and "Back" returns
-// to the same results. Matching: lib/search.ts; records: data/use-search.ts.
+// Search (#476): one field over tasks, habits, projects, ideas, project and day notes. A task, an idea
+// and a day note open their sheet over the results; a habit and a project open their page, and "Back"
+// returns to the same results. Matching: lib/search.ts; records: data/use-search.ts.
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   type ReactNode,
@@ -16,7 +16,7 @@ import { openNextOn } from "~/components/projects/use-kept-places";
 import { SecondaryScroll, SecondarySky } from "~/components/shell/secondary-sky";
 import { useGoBack } from "~/components/shell/use-go-back";
 import type { DayLogTarget } from "~/components/today/day-logs";
-import { DayLogSheet, TaskSheet } from "~/components/today/entry-sheet";
+import { DayLogSheet, IdeaSheet, TaskSheet } from "~/components/today/entry-sheet";
 import type { TaskSheetTarget } from "~/components/today/task-sheet";
 import { Round } from "~/components/ui/button";
 import { Input } from "~/components/ui/field";
@@ -59,6 +59,7 @@ export function SearchScreen() {
   const goBack = useGoBack("/menu");
   const [task, setTask] = useState<TaskSheetTarget>(null);
   const [note, setNote] = useState<DayLogTarget>(null);
+  const [idea, setIdea] = useState<string | null>(null);
 
   const entries = useSearchEntries();
   const asked = useDeferredValue(query);
@@ -153,6 +154,7 @@ export function SearchScreen() {
                     hits={all ? hits : hits.slice(0, SEARCH_FIRST)}
                     onTask={setTask}
                     onNote={setNote}
+                    onIdea={setIdea}
                   />
                   {all ? null : (
                     <button type="button" data-slot="search-all" onClick={() => showAll(kind)}>
@@ -169,7 +171,7 @@ export function SearchScreen() {
               </div>
             ) : (
               <div data-slot="notes-empty">
-                <small>Tasks, habits, projects and notes</small>
+                <small>Tasks, habits, projects, ideas and notes</small>
               </div>
             )}
           </ListGate>
@@ -177,6 +179,10 @@ export function SearchScreen() {
       </div>
       <TaskSheet target={task} onOpenChange={(o) => !o && setTask(null)} />
       <DayLogSheet target={note} onOpenChange={(o) => !o && setNote(null)} />
+      <IdeaSheet
+        target={idea ? { mode: "edit", id: idea } : null}
+        onOpenChange={(o) => !o && setIdea(null)}
+      />
     </section>
   );
 }
@@ -186,11 +192,13 @@ function Hits({
   hits,
   onTask,
   onNote,
+  onIdea,
 }: {
   kind: SearchKind;
   hits: SearchHit[];
   onTask: (target: TaskSheetTarget) => void;
   onNote: (target: DayLogTarget) => void;
+  onIdea: (id: string) => void;
 }) {
   const now = today();
   const tasks = useById(useCollection("tasks").data);
@@ -198,6 +206,7 @@ function Hits({
   const projects = useById(useCollection("projects").data);
   const notes = useById(useCollection("projectNotes").data);
   const logs = useById(useCollection("dayLogs").data);
+  const ideas = useById(useCollection("ideas").data);
   const projectName = (id: string | null | undefined) => {
     const p = id ? projects.get(id) : undefined;
     return p && !p.deletedAt ? p.title : null;
@@ -241,6 +250,19 @@ function Hits({
           onClick={() => onNote({ mode: "edit", id })}
         >
           <Lines title={snippet} caption={line(dateText(l.day, now), l.time)} />
+        </button>
+      );
+    }
+    if (kind === "ideas") {
+      const i = ideas.get(id);
+      if (!i) return null;
+      return (
+        <button key={id} type="button" data-slot="search-hit" onClick={() => onIdea(id)}>
+          <Lines
+            title={title}
+            snippet={snippet}
+            caption={line(`Caught ${dateText(i.day, now)}`, i.grownId && "Grown")}
+          />
         </button>
       );
     }

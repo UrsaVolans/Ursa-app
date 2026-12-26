@@ -1,7 +1,10 @@
-// The sheet of a task, a habit or a day note. An existing one can be turned into another kind (#694):
+// The sheet of a task, a habit, a day note or an idea (#625). An existing one can be turned into another kind (#694):
 // its form then gives way to the form of that kind, and choosing the first kind again brings it back.
-// Forms: task-sheet, habit-sheet, day-logs. The switch and what it writes: turn-into.tsx.
-import { useState } from "react";
+// Forms: task-sheet, habit-sheet, day-logs, ideas/idea-form. The switch and what it writes: turn-into.tsx.
+import { useMemo, useState } from "react";
+import { IdeaForm, type IdeaTarget } from "~/components/ideas/idea-form";
+import { IdeaProject } from "~/components/ideas/idea-project";
+import type { GrowingIdea } from "~/components/ideas/use-idea-growth";
 import { DayLogForm, type DayLogTarget, type NoteTarget } from "~/components/today/day-logs";
 import {
   HabitForm,
@@ -22,7 +25,8 @@ import type { EntryKind, EntrySeed } from "~/lib/turn-into";
 type Entry =
   | { kind: "task"; target: TaskTarget }
   | { kind: "habit"; target: HabitTarget }
-  | { kind: "note"; target: NoteTarget };
+  | { kind: "note"; target: NoteTarget }
+  | { kind: "idea"; target: IdeaTarget };
 
 type SheetProps<T> = {
   target: T;
@@ -41,6 +45,23 @@ export const DayLogSheet = ({ target, ...props }: SheetProps<DayLogTarget>) => (
   <EntrySheet entry={target && { kind: "note", target }} {...props} />
 );
 
+/** "→ Project" of an idea opens "New project" in place of its sheet. */
+export function IdeaSheet({ target, ...props }: SheetProps<IdeaTarget | null>) {
+  const [project, setProject] = useState<GrowingIdea | null>(null);
+  // The target is an object made on every render: the same idea must not open anew
+  const id = target?.mode === "edit" ? target.id : null;
+  const entry = useMemo<Entry | null>(
+    () => (id ? { kind: "idea", target: { mode: "edit", id } } : null),
+    [id],
+  );
+  return (
+    <>
+      <EntrySheet entry={entry} onProject={setProject} {...props} />
+      <IdeaProject idea={project} onClose={() => setProject(null)} />
+    </>
+  );
+}
+
 type Shown = {
   /** Every opening and every change of the kind starts a form anew */
   n: number;
@@ -53,6 +74,7 @@ type Shown = {
 function newEntry(kind: EntryKind): Entry {
   const day = today();
   if (kind === "task") return { kind, target: { mode: "new", day, date: day } };
+  if (kind === "idea") return { kind, target: { mode: "new" } };
   return { kind, target: { mode: "new", day } };
 }
 
@@ -60,10 +82,12 @@ function EntrySheet({
   entry,
   onOpenChange,
   onTop,
+  onProject,
 }: {
   entry: Entry | null;
   onOpenChange: (open: boolean) => void;
   onTop?: boolean;
+  onProject?: (idea: GrowingIdea) => void;
 }) {
   // The content stays while the sheet slides away
   const [shown, setShown] = useState<Shown | null>(null);
@@ -91,6 +115,8 @@ function EntrySheet({
     };
     if (now.kind === "task") return <TaskSheetForm key={n} target={now.target} {...props} />;
     if (now.kind === "habit") return <HabitForm key={n} target={now.target} {...props} />;
+    if (now.kind === "idea")
+      return <IdeaForm key={n} target={now.target} onProject={onProject} {...props} />;
     return <DayLogForm key={n} target={now.target} {...props} />;
   };
   const kind = shown?.turned?.kind ?? shown?.entry.kind;
@@ -101,7 +127,7 @@ function EntrySheet({
       onOpenChange={onOpenChange}
       onTop={onTop}
       split
-      className={kind === "note" ? undefined : "max-h-sheet-task"}
+      className={kind === "note" || kind === "idea" ? undefined : "max-h-sheet-task"}
     >
       {form()}
     </SheetFrame>

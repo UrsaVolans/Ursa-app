@@ -6,8 +6,8 @@ import { copy } from "./support/copy";
 import { type AppSession, E2E_URL, openApp } from "./support/session";
 
 const HIDDEN_KEY = "ursa.menu-hidden";
-const SOON = ["ideas", "events", "shopping", "subscriptions", "medicine", "pets", "breathing"];
-const ALL = ["habits", "inbox", "feedback", "notes", ...SOON];
+const SOON = ["events", "shopping", "subscriptions", "medicine", "pets", "breathing"];
+const ALL = ["habits", "inbox", "ideas", "notes", "feedback", ...SOON];
 
 let session: AppSession;
 let page: Page;
@@ -34,7 +34,7 @@ async function openMenu(hidden: string[] = []) {
 
 const tiles = () => page.locator('[data-slot="menu-grid"] > [data-menu-tile]');
 
-test("Menu has no panel: four tiles, the planned list, and navigation to habits", async () => {
+test("Menu has no panel: five tiles, the planned list, and navigation to habits", async () => {
   const nav = page.getByRole("navigation", { name: copy.nav.label });
   await nav.getByRole("link", { name: copy.nav.menu }).click();
   await page.waitForURL(E2E_URL + "/menu");
@@ -43,7 +43,7 @@ test("Menu has no panel: four tiles, the planned list, and navigation to habits"
   await openMenu();
 
   expect(await page.locator('[data-slot="panel"]').count()).toBe(0);
-  expect(await tiles().count()).toBe(4);
+  expect(await tiles().count()).toBe(5);
   expect(await page.locator("[data-menu-tile][data-soon]").count()).toBe(SOON.length);
   expect(await page.getByText(copy.menu.soonPattern).isVisible()).toBe(true);
   expect(await page.locator('[data-slot="menu-group-label"]').allTextContents()).toEqual([
@@ -74,13 +74,13 @@ test("Inbox opens a sheet; planned items are not buttons", async () => {
   await page.getByRole("dialog", { name: copy.inbox.title }).waitFor({ state: "detached" });
 
   expect(await page.locator("[data-soon]:is(a, button, [tabindex])").count()).toBe(0);
-  await page.locator('[data-menu-tile="ideas"]').click();
+  await page.locator('[data-menu-tile="events"]').click();
   expect(page.url()).toEndWith("/menu");
 }, 45_000);
 
 test("hidden items close up; with all hidden one card opens Settings", async () => {
   await openMenu(["inbox", ...SOON]);
-  expect(await tiles().count()).toBe(3);
+  expect(await tiles().count()).toBe(4);
   expect(await page.getByText(copy.menu.soonPattern).count()).toBe(0);
   expect(await page.locator('[data-slot="menu-group-label"]').count()).toBe(0);
 

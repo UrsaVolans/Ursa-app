@@ -18,6 +18,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAgentsRouteImport } from './routes/_app/agents'
 import { Route as AppDataRouteImport } from './routes/_app/data'
+import { Route as AppIdeasRouteImport } from './routes/_app/ideas'
 import { Route as AppMenuRouteImport } from './routes/_app/menu'
 import { Route as AppNotesRouteImport } from './routes/_app/notes'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
@@ -71,6 +72,11 @@ const AppAgentsRoute = AppAgentsRouteImport.update({
 const AppDataRoute = AppDataRouteImport.update({
   id: '/data',
   path: '/data',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIdeasRoute = AppIdeasRouteImport.update({
+  id: '/ideas',
+  path: '/ideas',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMenuRoute = AppMenuRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/agents': typeof AppAgentsRoute
   '/data': typeof AppDataRoute
+  '/ideas': typeof AppIdeasRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
   '/search': typeof AppSearchRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/agents': typeof AppAgentsRoute
   '/data': typeof AppDataRoute
+  '/ideas': typeof AppIdeasRoute
   '/menu': typeof AppMenuRoute
   '/notes': typeof AppNotesRoute
   '/search': typeof AppSearchRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/_app/agents': typeof AppAgentsRoute
   '/_app/data': typeof AppDataRoute
+  '/_app/ideas': typeof AppIdeasRoute
   '/_app/menu': typeof AppMenuRoute
   '/_app/notes': typeof AppNotesRoute
   '/_app/search': typeof AppSearchRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/agents'
     | '/data'
+    | '/ideas'
     | '/menu'
     | '/notes'
     | '/search'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/agents'
     | '/data'
+    | '/ideas'
     | '/menu'
     | '/notes'
     | '/search'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/_app/agents'
     | '/_app/data'
+    | '/_app/ideas'
     | '/_app/menu'
     | '/_app/notes'
     | '/_app/search'
@@ -325,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDataRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ideas': {
+      id: '/_app/ideas'
+      path: '/ideas'
+      fullPath: '/ideas'
+      preLoaderRoute: typeof AppIdeasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/menu': {
       id: '/_app/menu'
       path: '/menu'
@@ -401,6 +420,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAgentsRoute: typeof AppAgentsRoute
   AppDataRoute: typeof AppDataRoute
+  AppIdeasRoute: typeof AppIdeasRoute
   AppMenuRoute: typeof AppMenuRoute
   AppNotesRoute: typeof AppNotesRoute
   AppSearchRoute: typeof AppSearchRoute
@@ -416,6 +436,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgentsRoute: AppAgentsRoute,
   AppDataRoute: AppDataRoute,
+  AppIdeasRoute: AppIdeasRoute,
   AppMenuRoute: AppMenuRoute,
   AppNotesRoute: AppNotesRoute,
   AppSearchRoute: AppSearchRoute,

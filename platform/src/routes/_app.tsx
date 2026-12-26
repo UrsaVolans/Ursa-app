@@ -31,6 +31,7 @@ function useView(): string {
 // (components/shell/pulldown.tsx) and data refreshes by itself.
 const PULL_VIEWS = new Set([
   "notes",
+  "ideas",
   "search",
   "habits",
   "habit",
@@ -83,6 +84,7 @@ declare module "@tanstack/react-router" {
       | "today"
       | "menu"
       | "notes"
+      | "ideas"
       | "search"
       | "habits"
       | "habit"
