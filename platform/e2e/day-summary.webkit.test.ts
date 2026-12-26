@@ -159,6 +159,18 @@ test("drag handle down opens, up closes", async () => {
   await waitClosed();
 }, 30_000);
 
+test("handle: a pull that stopped before the finger was lifted is not a flick (#723)", async () => {
+  const g = (await grip().boundingBox())!;
+  const x = g.x + g.width / 2;
+  await page.mouse.move(x, g.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(x, g.y + 80, { steps: 3 });
+  expect(await pulled()).toBeGreaterThan(30);
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await waitClosed();
+}, 30_000);
+
 test("header stays fixed: list scrolls inside panel, not page", async () => {
   const head = page.getByRole("heading", { level: 1 });
   const before = (await head.boundingBox())!.y;

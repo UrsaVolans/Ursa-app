@@ -143,7 +143,7 @@ Specialized geometry tokens kept in `tokens.css` so no raw pixel numbers appear 
 | — | `--lines-today`, `--lines-projects`, `--lines-spheres`, `--lines-summary` | Atlas only | engraved lines on the paper (`public/art/atlas-lines-*.svg`), listed before `--grain` in `background` |
 | — | `--field-on` | token-defined | frame of a large field that takes the caret when its sheet opens |
 | `max-w-login-width`, `py-login-pad`, `size-login-icon`, `text-login-title`, `p-login-field-pad` | `--login-*` | 340, 28, 72, 22, 14 px | sign-in page layout |
-| `ease-spring` | `--spring` | `cubic-bezier(.22,1,.36,1)` | sheet, thumb, menu, toast |
+| `ease-spring` | `--spring` | `cubic-bezier(.22,1,.36,1)` | thumb, menu, toast, a sheet that grows or meets the keyboard; panels and sheets themselves move by `src/lib/glide.ts` |
 | — | `--spring-knob`, `--spring-check`, `--press`, `--glide` | see `tokens.css` | knob of the switch, check mark, press, glint |
 | `ease-soft` | `--ease` | `cubic-bezier(.3,.7,.2,1)` | day strip |
 | `bg-scrim` | `--scrim` | token-defined | sheet backdrop dimming |
@@ -232,7 +232,7 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 | `Switch` | `switch.tsx` | switch on its own; a row that toggles as a whole keeps `role="switch"` and holds `data-slot="sw"` |
 | `Field`, `Input`, `Textarea`, `GrowText` | `field.tsx` | text inputs (minimum 16 px); `Field` adds the label and the error line; `GrowText` is a text without a frame that grows with its lines |
 | `AddButton` | `add-button.tsx` | "Add …" row with dashed circle (or custom `icon`) |
-| `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, pull-down or flick |
+| `Sheet` | `sheet.tsx` | bottom sheet (`open`, `onOpenChange`, `title`, `actions`); the header stays, the body scrolls; closes by button, backdrop tap, Escape, pull-down or flick; its movement is in `use-sheet-move.ts` |
 | `SheetFrame`, `FormHead`, `SheetBody` | `sheet.tsx` | sheet with a form: `<SheetFrame split>` holds `FormHead` (Cancel, title, `···`, Save) and `SheetBody` |
 | `SheetHead` | `sheet.tsx` | title and close button of a sheet without a form, for a view inside `SheetFrame` |
 | `LookCard` | `look-card.tsx` | card with twelve icons and `All icons ›`; what stands under them is passed in (colors of a habit, photo of a project) |

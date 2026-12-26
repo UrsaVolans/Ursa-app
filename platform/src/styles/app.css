@@ -224,25 +224,11 @@
 @theme {
   /* transition-* without custom easing — standard ease, matching prototype CSS */
   --default-transition-timing-function: ease;
-  --animate-sheet-in: sheet-in 0.32s var(--spring);
-  --animate-sheet-out: sheet-out 0.32s var(--spring);
-  --animate-scrim-in: scrim-in 0.24s;
-  --animate-scrim-out: scrim-out 0.24s;
   --animate-pop-in: pop-in 0.18s ease;
   --animate-part-in: scrim-in 0.18s;
   --animate-part-out: scrim-out 0.18s both;
   --animate-menu-in: menu-in 0.18s var(--spring), menu-fade 0.14s;
 
-  @keyframes sheet-in {
-    from {
-      transform: translateY(105%);
-    }
-  }
-  @keyframes sheet-out {
-    to {
-      transform: translateY(105%);
-    }
-  }
   @keyframes scrim-in {
     from {
       opacity: 0;

@@ -1,5 +1,5 @@
 // Day summary of Today: time by sphere on the dial and in the list; auto-scroll while a task is dragged.
-// Movement of the panel itself: lib/pulldown.ts.
+// Movement of the panel itself: lib/glide.ts.
 
 /**
  * Auto-scroll speed (px/s) while dragging a task near the list edges: negative (up) near top,
