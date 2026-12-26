@@ -45,3 +45,17 @@ test("the strip shows the picture below the rim and follows the panel", () => {
   expect(middle(paint(0), 9)).toBeLessThan(20);
   expect(middle(paint(20), 9)).toBeGreaterThan(200);
 });
+
+test("the list edge samples 18 px inside and ends at 6 px, including the corners", () => {
+  expect(bendAt(0, "list")).toBe(18);
+  expect(bendAt(3, "list")).toBe(4.5);
+  expect(bendAt(6, "list")).toBe(0);
+  const map = edgeMap(390, 30, 26, 1, 0.5225, "list");
+  expect(map.at.indexOf(0)).toBe(-1);
+  expect(map.at.indexOf(389)).toBe(-1);
+  expect(map.at.indexOf(390 * 6 + 195)).toBe(-1);
+  const i = map.at.indexOf(203);
+  expect(map.light[i]).toBe(Math.max(...map.light));
+  expect(map.y[i]).toBeCloseTo(0.5 + bendAt(0.5, "list"));
+  expect(map.light[i]!).toBeGreaterThan(map.light[map.at.indexOf(60)]!);
+});

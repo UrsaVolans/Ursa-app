@@ -56,6 +56,15 @@ html:has([data-main]) {
   --bar: var(--under-dock, calc(var(--dock-h) + env(safe-area-inset-bottom)));
   --main-grain: var(--grain);
 }
+:root:not([data-skin="atlas"]) [data-main]:is([data-main="projects"], [data-main="spheres"]) {
+  --main-grain: var(--quiet-grain, var(--grain));
+  --main-blur: var(--lists-blur);
+}
+:root:not([data-skin="atlas"])
+  :is([data-main="projects"], [data-main="spheres"])
+  [data-slot="glass-edge"] {
+  opacity: var(--lists-edge-opacity);
+}
 /* Frosted Light: one fine grain over the whole of Today, above the text as well */
 :root:not([data-skin="atlas"]) [data-main="today"] {
   --main-grain: none;
@@ -416,7 +425,14 @@ html:has([data-main]) [data-slot="navdock"]::before {
 }
 /* Glass shows only the picture behind it: the summary ends where the panel begins */
 :root:not([data-skin="atlas"]) [data-slot="summary-box"] {
-  clip-path: inset(0 0 calc(100% - var(--shown, 0px)) 0);
+  /* Continue the summary outside both arcs, stopping exactly at the glass. */
+  --limit: var(--shown, 0px);
+  mask:
+    linear-gradient(black, black) 0 0/100% var(--limit) no-repeat,
+    radial-gradient(circle var(--main-r) at 100% 100%, transparent 98%, black) left 0 top
+      var(--limit)/var(--main-r) var(--main-r) no-repeat,
+    radial-gradient(circle var(--main-r) at 0 100%, transparent 98%, black) right 0 top
+      var(--limit)/var(--main-r) var(--main-r) no-repeat;
 }
 :root:not([data-skin="atlas"]) [data-main="today"] > [data-slot="summary-box"] {
   --k: clamp(0, (var(--pull, 0) - 0.06) / 0.62, 1);
