@@ -3,7 +3,6 @@
 // Target: docs/design-reference.md, "Menu"; styles in styles/menu.css.
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { FeedbackSheet } from "~/components/feedback/feedback-sheet";
 import { Icon } from "~/components/icons/icon";
 import type { UiIconName } from "~/components/icons/paths";
 import { SettingsSheet } from "~/components/settings/settings-sheet";
@@ -19,12 +18,11 @@ import type { BoardTask } from "~/lib/today-board";
 const TILE_ICONS: Record<string, UiIconName> = {
   habits: "menuHabits",
   inbox: "menuInbox",
-  feedback: "menuFeedback",
   notes: "menuNotes",
   ideas: "menuIdeas",
 };
 
-/** Tiles that open a screen; the others open a sheet over Menu. */
+/** Tiles that open a screen; Inbox opens its sheet over Menu. */
 const TILE_PAGES: Record<string, "/habits" | "/notes" | "/ideas"> = {
   habits: "/habits",
   notes: "/notes",
@@ -53,7 +51,6 @@ export function MenuScreen({
     if (initialSettingsOpen) setSettingsOpen(true);
   }
   const [inboxOpen, setInboxOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [sheet, setSheet] = useState<TaskSheetTarget>(null);
   const { hidden } = useHiddenMenu();
   const listRef = useRef<HTMLDivElement>(null);
@@ -122,9 +119,7 @@ export function MenuScreen({
                   key={tile.id}
                   type="button"
                   data-menu-tile={tile.id}
-                  onClick={() =>
-                    tile.id === "feedback" ? setFeedbackOpen(true) : setInboxOpen(true)
-                  }
+                  onClick={() => setInboxOpen(true)}
                 >
                   {body}
                 </button>
@@ -159,7 +154,6 @@ export function MenuScreen({
           if (!open) onSettingsClosed?.();
         }}
       />
-      <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <InboxSheet open={inboxOpen} onOpenChange={setInboxOpen} onOpenTask={openInboxEdit} />
       <TaskSheet target={sheet} onOpenChange={(o) => !o && setSheet(null)} onTop={inboxOpen} />
     </section>

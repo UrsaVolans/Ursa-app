@@ -99,7 +99,6 @@ export const UI_ICONS = {
   menuIdeas:
     '<path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1.5 1.5-1.5 2.5h-4c0-1-.7-1.9-1.5-2.5z"/>',
   menuInbox: '<path d="M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/>',
-  menuFeedback: '<path d="M4 4h16v13H9l-5 4zM12 7v4m0 3v.2"/>',
   menuNotes: '<path d="M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h4"/>',
   warn: '<path d="M12 4 21 19.5H3ZM12 10v4.5M12 17.2v.1"/>',
   none: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.2"/>',
@@ -137,8 +136,6 @@ export const UI_ICONS = {
   navProjects: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/>',
   diary:
     '<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M10 4v6l2-1.5 2 1.5V4"/>',
-  feedback:
-    '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M9 6h6a3 3 0 0 1 3 3v6"/>',
   minus: '<path d="M6 12h12"/>',
   // No connection — cloud-off from Lucide (ISC, see lucide.ts)
   cloudOff:

@@ -1,4 +1,4 @@
-// Bottom bar and adjacent quick-add round button (#494; was "Idea or bug", now a Menu tile).
+// Bottom bar and adjacent quick-add round button (#494).
 // A flat bar: tabs are text links, the active one (aria-current="page") is underlined (#563).
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";

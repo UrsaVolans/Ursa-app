@@ -49,8 +49,6 @@ Provide secrets and configuration only through runtime environment variables, ne
 | `URSA_PASSWORD` | Yes | Sign-in password, at least 10 characters |
 | `URSA_AUTH_SECRET` | For agents | Random string of at least 32 characters for agent OAuth ([tech-spec.md](../tech-spec.md#6-agent-access-mcp)). If empty, the app works without agent connections |
 | `URSA_URL` | For agents in production | Public `https://` origin of the app (e.g. `https://ursa.example.com`). In production without `URSA_URL`, agent OAuth stays disabled even when `URSA_AUTH_SECRET` is set |
-| `URSA_GITHUB_TOKEN` | For feedback | GitHub token with `Issues` scope only for the "Idea or bug" sheet. If empty, sending reports that it is not configured |
-| `URSA_GITHUB_REPO` | For feedback | Target GitHub repository in `owner/name` format for the "Idea or bug" sheet. If empty or invalid, sending reports that it is not configured |
 | `PORT` | No | Listening port inside the container; defaults to `3000` |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | For backups | S3-compatible bucket for encrypted database backups (section 7). The endpoint is the origin only, e.g. `https://<account>.r2.cloudflarestorage.com` |
 | `BACKUP_PASSPHRASE` | For backups | At least 16 characters; encrypts every backup. Keep a copy outside the server: without it backups cannot be read |

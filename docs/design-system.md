@@ -31,7 +31,7 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `src/styles/sheets.css`, `timer.css` | Contents of the task sheet, the repeat settings, Inbox and Quick add; the floating timer panel and the list of timers |
 | `src/styles/secondary.css`, `calendar.css` | Frame of the secondary screens: sky, round buttons, title, panel with a list that scrolls inside it (Calendar, Notes, All habits, habit page, project screen, sphere screen, Agents, Data & backups); month calendar |
 | `src/styles/habits.css`, `habit-page.css` | All habits, the habit form and the sheet of a day; the habit page |
-| `src/styles/menu.css`, `settings.css`, `settings-pages.css`, `auth.css` | Menu on the sky; Settings and "Idea or bug" sheets; Agents, Data & backups, and common states; Sign in and Agent access |
+| `src/styles/menu.css`, `settings.css`, `settings-pages.css`, `auth.css` | Menu on the sky; Settings sheet; Agents, Data & backups, and common states; Sign in and Agent access |
 | `src/styles/motion.css`, `sky-art.css` | Shared micro-interactions, the picture behind the screens |
 | `src/styles/project-screen.css`, `project-sheets.css` | The project screen with its three tabs and note sheet; project forms, stages, status, and year rollover |
 | `src/styles/sphere-screen.css`, `sphere-sheets.css` | Sphere screen tabs and activity maps; sphere menu, sphere form, and first run |
@@ -40,7 +40,6 @@ Purpose: nothing drifts from screen to screen, and a change of appearance ("make
 | `components.json` | shadcn/ui settings |
 | `src/components/ui/` | Base components, see [Components](#components) |
 | `src/components/shell/`, `src/styles/shell.css` | Shell: bottom bar, quick-add button and sheet (`quick-add-sheet`), pull-down, floating timer panel (`timer`), sky artwork (`sky-art`, masks from `public/art/*.svg`), app column (`data-slot="app"`, `"top"`) |
-| `src/components/feedback/` | "Idea or bug" feedback sheet (opened from Menu) |
 | `src/components/icons/` | Icons: UI icons, Lucide sphere/project icons, the ten pictograms of the spheres |
 | `/design` | Showcase page displaying tokens, components, and icons (after sign-in) |
 

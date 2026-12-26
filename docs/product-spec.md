@@ -60,7 +60,7 @@
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
    - Pull-down balance view, the Ursa constellation (**Stars**), with three separate, non-judgmental layers: 0–10 personal feeling with period notes, time/activity shares (planned), and weekly rhythm (planned).
 4. **Menu** — life modules and cross-cutting utilities:
-   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Idea catcher** (one place for everything that is not a task: project ideas, gifts, creative ideas, places to try), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** in its header looks through tasks, habits, projects, ideas and notes.
+   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Idea catcher** (one place for everything that is not a task: project ideas, gifts, creative ideas, places to try), and **Notes** (all day notes grouped by date, newest first; tap to edit). **Global Search** in its header looks through tasks, habits, projects, ideas and notes.
      - The Idea catcher is kept cleanly separate from task Inbox and asks for no order: an idea waits as long as it likes, one old idea a day comes back under `Remember this?`, and one that matures becomes a task or a project with one tap.
      - *Planned:* things saved from the iPhone Share sheet (a text, a link, a picture); an agent moves ideas into the Obsidian vault over MCP.
    - **Mind & Time (planned):**
@@ -86,7 +86,7 @@
 
 Live progress and priorities are tracked in the [Roadmap](https://github.com/users/ursavolans/projects/1) and [GitHub Issues](../../../issues), not duplicated here.
 
-- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Idea catcher, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
+- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Idea catcher, Notes), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
   - **Today & Planning:** Weekly Review flow, subjective task rating, optional project retrospective.
   - **Spheres:** shares of time and actions, weekly rhythm.
