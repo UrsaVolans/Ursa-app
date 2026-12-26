@@ -1,7 +1,7 @@
 // Sheet of a project: "New project", or "Project settings" of an existing one. The two forms are in
 // new-project-form.tsx and project-settings-form.tsx.
 import { useState } from "react";
-import { NewProjectForm } from "~/components/projects/new-project-form";
+import { NewProjectForm, type NewProjectSource } from "~/components/projects/new-project-form";
 import { ProjectSettingsForm } from "~/components/projects/project-settings-form";
 import { SheetFrame } from "~/components/ui/sheet";
 import type { ProjectRow, Row } from "~/data/collections";
@@ -15,6 +15,7 @@ export function ProjectEdit({
   spheres,
   defaultYear,
   defaultSphereIds,
+  from,
   onDeleted,
 }: {
   target: ProjectEditTarget;
@@ -25,15 +26,21 @@ export function ProjectEdit({
   defaultYear: number;
   /** Initial spheres when creating a project from "+" on the sphere screen (#5). */
   defaultSphereIds?: string[];
+  /** What a new project is filled in from (an idea, #625) */
+  from?: NewProjectSource;
   /** After "Delete project" in the settings */
   onDeleted?: () => void;
 }) {
   // The content stays while the sheet slides away; every opening starts anew
-  const [shown, setShown] = useState<{ target: ProjectEditTarget; n: number }>({
+  const [shown, setShown] = useState<{
+    target: ProjectEditTarget;
+    from?: NewProjectSource;
+    n: number;
+  }>({
     target: null,
     n: 0,
   });
-  if (target && target !== shown.target) setShown({ target, n: shown.n + 1 });
+  if (target && target !== shown.target) setShown({ target, from, n: shown.n + 1 });
 
   const editing =
     shown.target && shown.target !== "new"
@@ -55,6 +62,7 @@ export function ProjectEdit({
           spheres={spheres}
           defaultYear={defaultYear}
           defaultSphereIds={defaultSphereIds}
+          from={shown.from}
           onClose={close}
         />
       ) : editing ? (

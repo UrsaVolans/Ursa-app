@@ -4,14 +4,16 @@ import { useMemo } from "react";
 import { useCollection } from "~/data/use-data";
 import { dayOf } from "~/lib/dates";
 import { isEndedStatus } from "~/lib/projects";
-import type { SearchEntry } from "~/lib/search";
+import { splitQuickText } from "~/lib/quick-add";
+import { SEARCH_KINDS, type SearchEntry } from "~/lib/search";
 
-export const SEARCH_COLLS = ["tasks", "habits", "projects", "projectNotes", "dayLogs"] as const;
+export const SEARCH_COLLS = SEARCH_KINDS;
 
 export function useSearchEntries(): SearchEntry[] {
   const tasks = useCollection("tasks").data;
   const habits = useCollection("habits").data;
   const projects = useCollection("projects").data;
+  const ideas = useCollection("ideas").data;
   const projectNotes = useCollection("projectNotes").data;
   const dayLogs = useCollection("dayLogs").data;
 
@@ -47,6 +49,17 @@ export function useSearchEntries(): SearchEntry[] {
         past: isEndedStatus(p.status),
         day: dayOf(p.createdAt),
       })),
+      ...live(ideas).map((i) => {
+        const { title, note } = splitQuickText(i.text);
+        return {
+          kind: "ideas" as const,
+          id: i.id,
+          title,
+          text: note,
+          past: !!i.grownId,
+          day: i.day,
+        };
+      }),
       ...live(projectNotes)
         .filter((n) => known.has(n.projectId))
         .map((n) => ({
@@ -66,5 +79,5 @@ export function useSearchEntries(): SearchEntry[] {
         day: l.day,
       })),
     ];
-  }, [tasks, habits, projects, projectNotes, dayLogs]);
+  }, [tasks, habits, projects, ideas, projectNotes, dayLogs]);
 }

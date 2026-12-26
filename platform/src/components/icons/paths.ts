@@ -96,6 +96,8 @@ export const UI_ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   chevronRight: '<path d="m9 6 6 6-6 6"/>',
   menuHabits: '<path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6M8 12l3 3 5-6"/>',
+  menuIdeas:
+    '<path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1.5 1.5-1.5 2.5h-4c0-1-.7-1.9-1.5-2.5z"/>',
   menuInbox: '<path d="M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/>',
   menuFeedback: '<path d="M4 4h16v13H9l-5 4zM12 7v4m0 3v.2"/>',
   menuNotes: '<path d="M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h4"/>',

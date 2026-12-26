@@ -16,11 +16,13 @@ import {
   milestones,
   projectNotes,
   dayLogs,
+  ideas,
   type ProjectLink,
   type ProjectStatus,
 } from "~/db/schema";
 import { isDay } from "~/lib/dates";
 import { MOOD_WORDS } from "~/lib/day-state";
+import { GROWN_KINDS } from "~/lib/ideas";
 import { REPEAT_MAX_COUNT, REPEAT_MAX_EVERY } from "~/lib/repeat";
 import { CLOCK_TIME, keptTime } from "~/lib/task-time";
 
@@ -172,6 +174,18 @@ const dayLogRecord = createInsertSchema(dayLogs, {
   .omit(SERVER_FIELDS)
   .strict();
 
+// Idea (#625): the day it was caught comes from the client, as in a day note.
+const ideaRecord = createInsertSchema(ideas, {
+  id: recordId,
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  text: z.string().trim().min(1).max(10_000),
+  grownKind: z.enum(GROWN_KINDS).nullable().optional(),
+  grownId: recordId.nullable().optional(),
+  keptDay: dayStr,
+})
+  .omit(SERVER_FIELDS)
+  .strict();
+
 const weekdays = z.array(z.number().int().min(0).max(6)).min(1).max(7).optional();
 /** Earlier plans of a habit (#657): what it asked for up to a day. */
 export const habitPlans = z
@@ -271,6 +285,7 @@ export const collections = {
   milestones: { table: milestones, record: milestoneRecord },
   projectNotes: { table: projectNotes, record: projectNoteRecord },
   dayLogs: { table: dayLogs, record: dayLogRecord },
+  ideas: { table: ideas, record: ideaRecord },
   habits: { table: habits, record: habitRecord },
   habitMarks: { table: habitMarks, record: habitMarkRecord },
   diary: { table: diary, record: diaryRecord },

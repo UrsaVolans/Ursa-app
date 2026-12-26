@@ -52,6 +52,14 @@ type Draft = {
   linkDraft: string;
 };
 
+/** The entry a project grows out of: its text, and what to do with it once the project is saved. */
+export type NewProjectSource = {
+  key: string;
+  title: string;
+  vision: string;
+  onCreated: (projectId: string) => void;
+};
+
 /** Left by a pull down or a tap outside; restored when the sheet is opened again from the same place. */
 const drafts = new Map<string, Draft>();
 
@@ -60,12 +68,14 @@ export function NewProjectForm({
   spheres,
   defaultYear,
   defaultSphereIds,
+  from,
   onClose,
 }: {
   projects: ProjectRow[];
   spheres: Row<"spheres">[];
   defaultYear: number;
   defaultSphereIds?: string[];
+  from?: NewProjectSource;
   onClose: () => void;
 }) {
   const projectRecords = useRecords("projects");
@@ -74,13 +84,13 @@ export function NewProjectForm({
   const navigate = useNavigate();
   const cy = currentYear();
   const firstYear = Math.max(defaultYear, cy);
-  const key = `${firstYear}:${(defaultSphereIds ?? []).join()}`;
+  const key = from?.key ?? `${firstYear}:${(defaultSphereIds ?? []).join()}`;
   const [form, setForm] = useState<Draft>(
     () =>
       drafts.get(key) ?? {
         id: newId(),
-        title: "",
-        vision: "",
+        title: from?.title ?? "",
+        vision: from?.vision ?? "",
         icon: "leaf",
         cover: null,
         sphereIds: (defaultSphereIds ?? []).filter((id) => spheres.some((s) => s.id === id)),
@@ -189,6 +199,7 @@ export function NewProjectForm({
       onClose();
       // The stages run on after the sheet is gone
       drafts.delete(key);
+      from?.onCreated(record.id);
       toast("Project created");
       void navigate({ to: "/projects/$projectId", params: { projectId: record.id } });
       let first: string | null = null;

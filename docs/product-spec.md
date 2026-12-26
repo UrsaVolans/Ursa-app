@@ -48,7 +48,7 @@
 1. **Today** — daily execution and daily pulse:
    - Tasks, habits, and day notes in one calm list.
    - Five view/grouping modes: **Parts of day**, **Projects**, **Spheres**, **Now and Later**, and **Timeline** (chronological story of the day placing completed tasks, day notes, and habits in real time order around a "Now" marker).
-   - **Quick add:** round button in the bottom bar for fast capture of a task (to Inbox) or a note (for today); `+ Add task` on a project for a task of that project.
+   - **Quick add:** round button in the bottom bar for fast capture of a task (to Inbox), a note (for today) or an idea (to the Idea catcher); `+ Add task` on a project for a task of that project.
    - **Day state:** **Photo of the day**, timestamped **Day notes**, and a lightweight **Mood & energy** check-in (calm word + `1–10` energy) are live inside Today (replacing the retired standalone Diary).
    - **Calendar (`Week | Month`):** month grid and a **Week overview** of 7 scrollable day cards with the tasks and the load of each day; events join them later (planned).
    - **Inbox:** quick triage sheet for tasks without a project that have no date or no sphere. Undated tasks of a project wait in the project.
@@ -60,9 +60,10 @@
    - Flexible set of life spheres (starting from the 8 classic wheel-of-life spheres) with vision, activity history, and projects by year.
    - Pull-down balance view, the Ursa constellation (**Stars**), with three separate, non-judgmental layers: 0–10 personal feeling with period notes, time/activity shares (planned), and weekly rhythm (planned).
 4. **Menu** — life modules and cross-cutting utilities:
-   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** in its header looks through tasks, habits, projects and notes.
+   - **Active now:** **Habits** (full habit manager and archive), **Inbox** (quick access), **Idea catcher** (one place for everything that is not a task: project ideas, gifts, creative ideas, places to try), **Notes** (all day notes grouped by date, newest first; tap to edit), and **Idea or bug** (in-app feedback sheet filed directly to GitHub Issues). **Global Search** in its header looks through tasks, habits, projects, ideas and notes.
+     - The Idea catcher is kept cleanly separate from task Inbox and asks for no order: an idea waits as long as it likes, one old idea a day comes back under `Remember this?`, and one that matures becomes a task or a project with one tap.
+     - *Planned:* things saved from the iPhone Share sheet (a text, a link, a picture); an agent moves ideas into the Obsidian vault over MCP.
    - **Mind & Time (planned):**
-     - **Idea catcher** — one inbox for everything that is not a task: sparks (project ideas, gifts, creative ideas, places to try) and things saved from the iPhone Share sheet (a text, a link, a picture). It is kept cleanly separate from task Inbox. An idea that matures becomes a task or a project with one tap (**"Promote to Task / Project"**); an agent moves the rest into the Obsidian vault over MCP.
      - **Events & Trips** — one unified chronological feed of upcoming events and trips that moves automatically to a **Past / Archive** memory folder once completed:
        - Supports **one-off** events/trips and **yearly recurring** events (birthdays, anniversaries). A recurring event is one persistent card containing yearly editions so past gifts, venues, and notes stay together across years.
        - Events stay lightweight (date, place, prep tasks that stop auto-carrying on the event day, notes).
@@ -79,17 +80,17 @@
 
 - **A typical day:** open Today → gauge energy and adjust flexible tasks → use "Now and Later" or Parts of day and run the timer → mark habits along the way → jot day notes or attach a photo of the day → switch to Timeline in the evening to see the flow of the day → unfinished tasks auto-carry to tomorrow at 04:00 (and the date clears after 7 carry-overs).
 - **Weekly Review (planned):** a calm 3-step guided flow connecting all three horizons — triage Inbox/carried-over tasks → check active projects missing a Next step → glance at the week load and sphere balance/feelings.
-- **Global Search:** fast search across tasks, projects, project notes, day notes and habits; Menu modules join it when they are built.
+- **Global Search:** fast search across tasks, projects, project notes, day notes, habits and ideas; the other Menu modules join it when they are built.
 
 ## 4. Current Scope vs. Planned
 
 Live progress and priorities are tracked in the [Roadmap](https://github.com/users/ursavolans/projects/1) and [GitHub Issues](../../../issues), not duplicated here.
 
-- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
+- **Live in production:** Today (all 5 modes including Timeline, day notes, Photo of the day, pull-down day summary, timer, Quick add, Inbox), Projects (list, year strip, detail screen, milestones, notes + photos, pull-down dashboard), Spheres (list, detail screen, activity, pull-down Stars constellation), Menu (Habits manager and archive, Inbox, Idea catcher, Notes, Idea or bug), Settings (themes, data export/import, MCP agent management), and encrypted off-server backups.
 - **Planned (tracked in Issues):**
   - **Today & Planning:** Weekly Review flow, subjective task rating, optional project retrospective.
   - **Spheres:** shares of time and actions, weekly rhythm.
-  - **Menu modules:** Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
+  - **Menu modules:** the Share sheet and the vault for the Idea catcher, Events & Trips, Shopping (`Buy now` + `Wishlist`), Subscriptions, Medicine, Pets, Breathing.
   - **Integrations & Expansion:** Obsidian vault bridge, cross-links between items, access for other people, daytime appearances, and a large-screen layout for iPad and desktop.
 - **Ideas, not scheduled.** They were only thought about: there is no issue and no promise. An idea leaves this list when the owner decides to plan it (it gets an issue) or to drop it.
   - Project lifetime mode.

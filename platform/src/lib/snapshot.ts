@@ -29,6 +29,7 @@ export const COLLS = [
   "outbox",
   // Day notes (#48) live in day_logs; prototype had no such store.
   "dayLogs",
+  "ideas",
   // Platform-only collections follow prototype collections.
   "diary",
   "sphereRatings",

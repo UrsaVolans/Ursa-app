@@ -9,6 +9,7 @@ import {
   habitMarks,
   habits,
   habitSpheres,
+  ideas,
   spheres,
   taskSpheres,
   tasks,
@@ -68,6 +69,7 @@ describe.skipIf(!hasDb)("turning an entry into another kind (#694)", () => {
     await db.delete(tasks).where(like(tasks.id, `${P}%`));
     await db.delete(habits).where(like(habits.id, `${P}%`));
     await db.delete(dayLogs).where(like(dayLogs.id, `${P}%`));
+    await db.delete(ideas).where(like(ideas.id, `${P}%`));
     await db.delete(spheres).where(like(spheres.id, `${P}%`));
   });
 
@@ -90,6 +92,33 @@ describe.skipIf(!hasDb)("turning an entry into another kind (#694)", () => {
     expect((await turnBack(made, back)).ok).toBe(true);
     expect(await find("tasks", task.id)).toMatchObject({ deletedAt: null, status: "open" });
     expect((await find("habits", `${P}-h1`))?.deletedAt).toBeTruthy();
+  });
+
+  test("idea → task and back: the idea stays with the task it became; Undo returns it (#625)", async () => {
+    const record = { id: `${P}-i1`, day: "2026-10-08", text: "Fictitious map" };
+    const idea = await make("ideas", record as Draft<"ideas">);
+    const from = { coll: "ideas", id: idea.id, knownUpdatedAt: idea.updatedAt } as const;
+    const res = await turnInto(from, { coll: "tasks", record: taskOf(`${P}-ti`) }, []);
+    if (!res.ok) throw new Error(res.code);
+    expect(await find("ideas", idea.id)).toMatchObject({
+      deletedAt: null,
+      grownKind: "task",
+      grownId: `${P}-ti`,
+    });
+    // A second tap with the old copy makes no second task
+    const again = await turnInto(from, { coll: "tasks", record: taskOf(`${P}-ti2`) }, []);
+    expect(again).toEqual({ ok: false, code: "conflict" });
+    expect(await find("tasks", `${P}-ti2`)).toBeUndefined();
+
+    const back = {
+      coll: "ideas",
+      record: { ...record, grownKind: null, grownId: null, keptDay: null },
+      knownUpdatedAt: res.at,
+    } as const;
+    const made = { coll: "tasks", id: `${P}-ti`, knownUpdatedAt: res.at } as const;
+    expect((await turnBack(made, back)).ok).toBe(true);
+    expect(await find("ideas", idea.id)).toMatchObject({ grownKind: null, grownId: null });
+    expect((await find("tasks", `${P}-ti`))?.deletedAt).toBeTruthy();
   });
 
   test("a task with time keeps its minutes", async () => {

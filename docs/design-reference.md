@@ -94,6 +94,9 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 25 Dec | The photo of the day stays 88 × 88 in both themes |
 | 25 Dec | A task may have a time: the fifth segment of `Part of day` in the task sheet. The time chooses the part of the day and stands in the row on Today |
 | 25 Dec | A task, a habit and a day note turn into each other: the title of the sheet of an existing entry is the switch, with its own icon |
+| 26 Dec | The look of `Idea catcher` in both themes: a list on the glass panel of the notes, not on the open sky |
+| 26 Dec | One old idea a day stands above the list under `Remember this?`; there are no tags, folders and counters |
+| 26 Dec | `+` has a third button, `Save idea`; the kinds an entry can turn into include an idea |
 
 ## How to read the tables
 
@@ -1390,7 +1393,7 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 | Element | Geometry |
 | --- | --- |
 | Header | 52 tall under the 26 px handle zone; `Cancel` 15 at x 20, 44 tall; title 19 centred; `···` 44 × 44 at x 251; `Save` 71 × 40, right edge at x 370, r as a primary button, text 15 w600 |
-| Switch of the kind | the title of an existing task, habit or note, with an icon of two arrows 16 (owner, 25 Dec), 8 after the text; 44 tall |
+| Switch of the kind | the title of an existing task, habit, note or idea, with an icon of two arrows 16 (owner, 25 Dec), 8 after the text; 44 tall |
 | Task title | y 78, 21/26.5 w500, padding 17 above and 4 below; grows by lines |
 | Note | 16/22.7, padding 6 above and 14 below; grows by lines |
 | Time spent | row 54 tall: label 14, value 16 w500, chevron, then the timer button 40 tall with icon 15 and text 14 |
@@ -1431,11 +1434,11 @@ Opened by a tap on the title of a task anywhere, by `Edit` in Inbox, and by `+ A
 - **New task** (owner, 24 Dec). The same sheet with an empty title and the keyboard open, without `···` and `Time spent`. From a project the project and its spheres are already chosen and there is no date.
 - With the keyboard open the sheet stands on it and the edited line stays visible (owner, 24 Dec).
 
-**Task, habit or note** (owner, 25 Dec). The title of the sheet of an existing task, habit or day note is a switch; a new entry has a plain title. A tap opens the [small menu](#bottom-sheet-and-controls) under the title with `Task`, `Habit`, `Note`, the present kind marked. Another kind opens its own form in the same sheet, filled in with what both kinds have; the first kind chosen again brings its form back with its changes.
+**Task, habit, note or idea** (owner, 25 and 26 Dec). The title of the sheet of an existing task, habit, day note or idea is a switch; a new entry has a plain title. A tap opens the [small menu](#bottom-sheet-and-controls) under the title with `Task`, `Habit`, `Note`, `Idea`, the present kind marked. Another kind opens its own form in the same sheet, filled in with what both kinds have; the first kind chosen again brings its form back with its changes.
 
 | Place | Text |
 | --- | --- |
-| Toast after `Save` | `Task turned into a habit`, in the same way for the other kinds, with `Undo`, then `Restored` |
+| Toast after `Save` | `Task turned into a habit`, `Note turned into an idea`, in the same way for the other kinds, with `Undo`, then `Restored` |
 | A habit out of a longer text | notice above the name: `The rest of the text will not be kept`, `A habit has only a name.` |
 | While the timer runs | the other kinds cannot be used and say `Stop the timer first` |
 
@@ -1539,35 +1542,35 @@ A sheet over the current screen, opened from the header of Today and from Menu. 
 
 ### Quick add
 
-Opened with `+` of the bottom bar on every screen; closes back to the same screen at the same place. One field for everything, and the choice between a task and a note is made by the button.
+Opened with `+` of the bottom bar on every screen; closes back to the same screen at the same place. One field for everything, and the choice between a task, a note and an idea is made by the button (owner, 26 Dec).
 
-**Structure:** handle · title and close button · text field · `One task per line` · hint · two buttons.
+**Structure:** handle · title and close button · text field · `One per line` · hint · three buttons.
 
 | Element | Geometry |
 | --- | --- |
 | Title, close button | 22 in a row 44 tall; 32 × 32 |
 | Field | 350 wide, at least 126 tall, 6 below the title row; text 16/24, padding 14, r as a field; grows by lines |
-| `One task per line` | row 48 tall, 9 below the field: switch 46 × 26, then text 15.5, gap 12 |
+| `One per line` | row 48 tall, 9 below the field: switch 46 × 26, then text 15.5, gap 12 |
 | Hint | 14/19, secondary text; 8 above, 16 below |
-| Buttons | two in a row, 169 × 59, gap 12: name 16 w600, destination 13 below it |
+| Buttons | three in a row, equal, 59 tall, gap 12: name 16 w600, destination 13 below it |
 
 **Labels and behavior**
 
 | State | Switch | Hint | Buttons |
 | --- | --- | --- | --- |
-| Empty | hidden | `Tasks go to Inbox. Notes go to Today.` | cannot be used |
-| One line | hidden | same | `Save task` · `Inbox` and `Save note` · `Today` |
-| Two or more lines with text | off | `The first line is the task title. The rest becomes its description.` | same |
-| Same, switch on | on | `Blank lines are skipped. A note keeps all lines together.` | `Save 3 tasks` · `Inbox` and `Save note` · `Today` |
+| Empty | hidden | `Tasks go to Inbox, notes to Today. Ideas wait.` | cannot be used |
+| One line | hidden | same | `Save task` · `Inbox`, `Save note` · `Today`, `Save idea` · `Idea catcher` |
+| Two or more lines with text | off | `The first line is the title. The rest goes under it.` | same |
+| Same, switch on | on | `Blank lines are skipped.` | `3 tasks` · `Inbox`, `1 note` · `Today`, `3 ideas` · `Idea catcher` |
 
 - The keyboard opens with the sheet, and the sheet stands on it. Placeholder: `What’s on your mind?`
 - The switch is off every time; when fewer than two lines remain it turns off and disappears.
-- `Save task` creates a task without a date, project and sphere. `Save note` adds a note to the current day with the current time.
-- After saving the sheet closes and a toast says `Task saved · Inbox`, `3 tasks saved · Inbox` or `Note saved · Today`.
+- `Save task` creates a task without a date, project and sphere. `Save note` adds a note to the current day with the current time. `Save idea` adds an idea to the [Idea catcher](#idea-catcher).
+- After saving the sheet closes and a toast says `Task saved · Inbox`, `3 tasks saved · Inbox`, `Note saved · Today`, `Idea saved · Idea catcher` or `3 ideas saved · Idea catcher`.
 - Closing without saving keeps the text until the next opening.
 - A tap on `+` inside a project does the same. A task for the project is added with its own `+ Add task`.
 
-**Look.** `Save task` is the primary button, `Save note` the secondary one, the field is the common field; the switch as in [Controls](#bottom-sheet-and-controls).
+**Look.** `Save task` is the primary button and the others are secondary; on the screen of the Idea catcher the primary one is `Save idea`. The field is the common field; the switch as in [Controls](#bottom-sheet-and-controls).
 
 ### Floating timer
 
@@ -1698,9 +1701,54 @@ All day notes in one list, opened from Menu. Reading and editing only: a new not
 - Names of days are in the accent color, dates and times in secondary text, notes in main text. Background, panel and fades are those of the [calendar](#calendar) (owner, 24 Dec).
 - On narrow phones only the text column gets narrower.
 
+### Idea catcher
+
+Everything that is not a task yet: an idea is written down in a second and waits as long as it likes (owner, 26 Dec). Opened from Menu; a new idea comes from [`+`](#quick-add). There are no tags, folders and counters, and nothing here reminds of itself on Today.
+
+**Structure, top to bottom:** Back, title and Search in one line · panel: `Remember this?` with one old idea · the months with their ideas · `Grown`, folded · bottom bar with `Menu` active.
+
+| Element | Geometry |
+| --- | --- |
+| Back, title, panel | as in [Notes](#notes) |
+| Search button | circle 44 × 44 at the right edge x 332, y 6; icon 21; the look of Back |
+| Heading of a month | name 19/24, year 14/20 beside it on the same baseline, gap 9; 24 above, 2 below |
+| Idea | the first line 16/21, up to two rows; under it one row of the rest 13/17 in secondary text, cut with an ellipsis; chevron 19 at the right edge; at least 57 tall, rule 1 px between the ideas of a month |
+| `Remember this?` | heading as a month, with the day beside it; the idea is the open card of [Inbox](#inbox) with three buttons 44 tall, gap 6, text 13 |
+| `Grown · 3` | 44 tall under a rule, 15, secondary text, chevron 16; its rows in secondary text, on the right 13 what the idea has become |
+
+| Place | Text |
+| --- | --- |
+| Months | `December` `2026`, the newest first; in a month the last caught idea first |
+| Old idea | `Remember this?` `8 Oct`, with the year when it is another one; `→ Task`, `→ Project`, `Keep` |
+| What an idea has become | `Task ›`, `Project ›`, `Habit ›`, `Note ›` |
+| No ideas | `No ideas yet` 16 and below it `Catch one with +. It can wait here as long as it likes.` 13 in the middle of the panel |
+
+- **`Remember this?`** shows one idea a day out of those older than a month. After any answer the block is gone until tomorrow; `Keep` returns the idea to its month and lets it rest for another month. Without such ideas there is no block.
+- **`→ Task`** makes a task in Inbox with one tap: the first line is the title, the rest the note. Toast `Task saved · Inbox` with `Undo`, then `Restored`.
+- **`→ Project`** opens [New project](#new-project) with the first line as the name and the rest as the vision; a first line longer than a name is cut after a word, and the vision keeps the whole text (proposed). `Cancel` there leaves the idea as it was.
+- An idea that has become something moves to `Grown`, and a tap on it opens what it has become. When that was deleted, the row opens the idea itself (proposed).
+
+**Sheet of an idea.** A tap on an idea opens it whole.
+
+| Element | Geometry |
+| --- | --- |
+| Header | as in the [task sheet](#task-sheet): `Cancel`, the [switch of the kind](#task-sheet) `Idea`, `Save`; rule below |
+| `Caught 24 Dec` | 14, secondary text, 12 below the header; with the year when it is another one |
+| Text | field 350 wide, at least 119 tall, 8 below; 16/23, padding 12 × 13; grows by lines |
+| `→ Task`, `→ Project` | two in a row, 171 × 44, gap 8, 14 below the field; text 14.5 |
+| `Delete idea` | as `Delete note` in the [note editor](#note-editor) |
+
+- `→ Task` and `→ Project` take the text as it stands in the field. Nothing can be saved while the text is empty.
+- Toasts: `Idea updated`, `Idea deleted` with `Undo`, then `Restored` (proposed). A pull down keeps the changes as a draft, as in the task sheet.
+- The sheet opens without the keyboard.
+
+**Look.** Names of months are in the accent color, years and days in secondary text, ideas in main text. Background, panel and fades are those of the [notes](#notes), the sheet that of the note editor.
+
+**Motion.** `Grown` opens and closes in 180 ms; with Reduce Motion at once.
+
 ### Search
 
-One field over tasks, habits, projects and notes, opened from Menu (all values proposed; the content is that of `docs/design-spec.md` 2).
+One field over tasks, habits, projects, ideas and notes, opened from Menu and from the [Idea catcher](#idea-catcher) (all values proposed; the content is that of `docs/design-spec.md` 2).
 
 **Structure, top to bottom:** Back and the field in one line · panel with the results by section · bottom bar with `Menu` active.
 
@@ -1715,9 +1763,9 @@ One field over tasks, habits, projects and notes, opened from Menu (all values p
 
 | Place | Text |
 | --- | --- |
-| Sections | `Tasks`, `Habits`, `Projects`, `Project notes`, `Day notes` |
-| Caption | task: `Done`, the date with the time, the repeat or `No date`, the project; note: the date with the time or the project; habit `Archived`; the status of a project that is not in progress |
-| Before typing | `Tasks, habits, projects and notes` 13 in the middle of the panel |
+| Sections | `Tasks`, `Habits`, `Projects`, `Ideas` (owner, 26 Dec), `Project notes`, `Day notes` |
+| Caption | task: `Done`, the date with the time, the repeat or `No date`, the project; note: the date with the time or the project; idea: `Caught 21 Dec`, or `Grown`; habit `Archived`; the status of a project that is not in progress |
+| Before typing | `Tasks, habits, projects, ideas and notes` 13 in the middle of the panel |
 | No results | `Nothing found` 16 and below it `Try another word or fewer words.` 13 |
 
 - The keyboard opens with the screen. A new opening from Menu is empty; `Back` from a result returns to the same place.
@@ -2010,7 +2058,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 | Search button (proposed) | circle 44 × 44, 8 to the left of the Settings button, look of that button; icon 21 | same |
 | Tiles | first row y 88, second y 194; 170 × 96, gap 10, r 18 | r 10 |
 | In a tile, centred | icon 26, stroke 1.6, progress color; 9 below it the name 16/20 w500 | name Georgia 16/20 |
-| `Coming soon · 7` | 50 tall, 24 below the tiles, a rule above and below; 16, secondary text; no chevron, not a button | same |
+| `Coming soon · 6` | 50 tall, 24 below the tiles, a rule above and below; 16, secondary text; no chevron, not a button | same |
 | Heading of a group | 17/22 w500, indented 4; 22 above, 10 below | Georgia 18/22, accent color |
 | Block of a group | padding 16, r 16; names 14/17 in secondary text, two in a row, 16 between the lines | r 8 |
 | Fill of a block (owner, 24 Dec) | `rgba(46,68,98,.40)` | `rgba(19,32,47,.80)`, frame `#e6cb9922` |
@@ -2019,12 +2067,12 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 
 | Group | Items |
 | --- | --- |
-| Tiles | `Habits`, `Inbox`, `Idea or bug`, `Notes` |
-| `Mind & Time` | `Idea catcher`, `Events & Trips` |
+| Tiles | `Habits`, `Inbox`, `Idea catcher` with a light bulb (owner, 26 Dec), `Notes`, `Idea or bug` |
+| `Mind & Time` | `Events & Trips` |
 | `Money & Stuff` | `Shopping`, `Subscriptions` |
 | `Care & Calm` | `Medicine`, `Pets`, `Breathing` |
 
-**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea or bug` its [sheet](#idea-or-bug), `Notes` the [notes](#notes), the search button the [search](#search), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
+**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea catcher` the [ideas](#idea-catcher), `Notes` the [notes](#notes), `Idea or bug` its [sheet](#idea-or-bug), the search button the [search](#search), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
 
 **States**
 
@@ -2184,7 +2232,7 @@ Opened from Settings: a copy of all records in a file, and erasing.
 
 | Place | Text |
 | --- | --- |
-| Text of the first card | `Tasks, habits, projects, spheres, milestones and day notes in one portable JSON file.` |
+| Text of the first card | `Tasks, habits, projects, spheres, milestones, day notes and ideas in one portable JSON file.` |
 | Buttons | `Download backup`, `Upload from file…` |
 | `Danger zone` | `Clears all records in the app. Server backups and settings stay intact so you can still restore.`, `Erase all records…` |
 | Without a connection | `Not synced` in the attention color instead of `Cloud synced`; upload and erase cannot be used (owner, 24 Dec) |

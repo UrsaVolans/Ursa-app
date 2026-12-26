@@ -108,7 +108,7 @@ test("a running timer keeps the kind", async () => {
   await kind().tap();
   const other = page.getByRole("menuitemradio", { disabled: true });
   await other.first().waitFor();
-  expect(await other.count()).toBe(2);
+  expect(await other.count()).toBe(3);
   await page.keyboard.press("Escape");
   await page.getByRole("menu").waitFor({ state: "detached" });
   await press(copy.common.cancel);

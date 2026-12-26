@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import type { appDb } from "~/db/client";
 import * as t from "~/db/schema";
 import { isMoodWord, normalizeEnergy } from "~/lib/day-state";
+import { GROWN_KINDS, type GrownKind } from "~/lib/ideas";
 import { keptTime } from "~/lib/task-time";
 import { type Coll, type PlanItem, entriesFromTimeLog, okId } from "~/lib/snapshot";
 import {
@@ -481,6 +482,31 @@ export async function applyPlan(tx: Tx, items: PlanItem[], now = new Date()): Pr
     const { id: _id, ...set } = row;
     const ok = await keep(async (sp) => {
       await sp.insert(t.dayLogs).values(row).onConflictDoUpdate({ target: t.dayLogs.id, set });
+    });
+    if (!ok) continue;
+    done++;
+  }
+
+  for (const { record } of by("ideas")) {
+    const day = dayOrNull(record.day);
+    const text = str(record.text);
+    if (!day || !text) continue;
+    // What it became goes together: a kind without a record, or the other way round, means nothing
+    const kind = oneOf<GrownKind | "">(record.grownKind, GROWN_KINDS, "");
+    const grown =
+      kind && okId(record.grownId) ? { grownKind: kind, grownId: record.grownId } : null;
+    const row = {
+      id: record.id,
+      day,
+      text,
+      grownKind: grown?.grownKind ?? null,
+      grownId: grown?.grownId ?? null,
+      keptDay: dayOrNull(record.keptDay),
+      ...times(record, now),
+    };
+    const { id: _id, ...set } = row;
+    const ok = await keep(async (sp) => {
+      await sp.insert(t.ideas).values(row).onConflictDoUpdate({ target: t.ideas.id, set });
     });
     if (!ok) continue;
     done++;

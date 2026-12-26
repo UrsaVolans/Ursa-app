@@ -4,6 +4,8 @@ import type { HabitRecord } from "./habits";
 import {
   habitLeaving,
   habitLosesText,
+  ideaLeaving,
+  kindInText,
   ruleWeekdays,
   seedText,
   taskLeaving,
@@ -17,6 +19,12 @@ const task = (over: Partial<Row<"tasks">>) =>
   ({ id: "t1", status: "open", date: TODAY, repeat: null, ...over }) as Row<"tasks">;
 const leaving = (over: Partial<Row<"tasks">>, spentDays: string[] = []) =>
   taskLeaving(base, task(over), { today: TODAY, spentDays, at });
+
+test("an idea stays and names what it became (#625)", () => {
+  expect(ideaLeaving("tasks", "t1")).toEqual({ grownKind: "task", grownId: "t1" });
+  expect(ideaLeaving("dayLogs", "n1")).toEqual({ grownKind: "note", grownId: "n1" });
+  expect([kindInText("task"), kindInText("idea")]).toEqual(["a task", "an idea"]);
+});
 
 describe("what is carried over", () => {
   test("title and note become the lines of a note and come back", () => {
