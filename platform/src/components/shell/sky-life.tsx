@@ -301,7 +301,7 @@ export function GlassPlants() {
         <canvas data-slot="glass-near" style={style} />
       </div>
       <i data-slot="glass-body" />
-      <GlassEdge soft={14} />
+      <GlassEdge today />
       <div>
         <canvas data-slot="glass-front" style={style} />
       </div>

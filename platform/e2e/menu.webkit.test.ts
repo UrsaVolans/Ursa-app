@@ -111,16 +111,16 @@ test("tiles blur the lake; the list fades only where there is something to scrol
     });
   await openMenu(SOON);
   await page.waitForTimeout(300);
-  expect(await look()).toEqual({ blur: "blur(16px)", top: false, bottom: false });
+  expect(await look()).toEqual({ blur: "blur(17px) saturate(1.19)", top: false, bottom: false });
 
   await page.setViewportSize({ width: 390, height: 568 });
   await openMenu();
   await page.waitForTimeout(300);
-  expect(await look()).toEqual({ blur: "blur(16px)", top: false, bottom: true });
+  expect(await look()).toEqual({ blur: "blur(17px) saturate(1.19)", top: false, bottom: true });
   await page
     .locator('[data-slot="menu-sections"]')
     .evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await page.waitForTimeout(300);
-  expect(await look()).toEqual({ blur: "blur(16px)", top: true, bottom: false });
+  expect(await look()).toEqual({ blur: "blur(17px) saturate(1.19)", top: true, bottom: false });
   await page.setViewportSize({ width: 390, height: 844 });
 }, 45_000);

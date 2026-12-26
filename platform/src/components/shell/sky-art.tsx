@@ -33,6 +33,7 @@ export function SkyArt({ screen }: { screen: "today" | "projects" | "spheres" | 
       {/* Its own layer at the very back (#555) */}
       <div data-slot="landscape" data-screen={screen} aria-hidden="true">
         <SkyAurora screen={screen} />
+        {screen === "projects" || screen === "spheres" ? <i data-slot="lake-reflection" /> : null}
       </div>
       <div data-slot="sky-art" data-screen={screen} data-pull="" aria-hidden="true">
         <div data-art="chart">

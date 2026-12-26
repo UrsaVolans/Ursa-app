@@ -246,25 +246,29 @@
   /* Sheet and small menu: edges and shadows */
   --sheet-edge: transparent;
   /* Nothing sharp shows through the sheet and through the tiles on the sky */
-  --sheet-blur: blur(36px) saturate(1.35);
-  --tile-blur: blur(16px);
+  --sheet-blur: blur(36px) saturate(1.2);
+  --tile-blur: blur(17px) saturate(1.19);
   --sheet-fill:
     radial-gradient(
-      ellipse 85% 130px at var(--wl-source) 0,
-      rgba(255, 240, 218, 0.2),
-      rgba(212, 234, 255, 0.06) 55%,
-      transparent 78%
+      ellipse 42% 5px at var(--wl-source) 0,
+      rgba(255, 249, 230, 0.38),
+      transparent 90%
+    ),
+    radial-gradient(
+      ellipse 76% 145px at var(--wl-source) 0,
+      rgba(244, 248, 255, 0.13),
+      transparent 81%
     ),
     linear-gradient(
       180deg,
-      rgba(66, 92, 128, 0.8),
-      rgba(46, 68, 100, 0.88) 34%,
-      rgba(38, 57, 86, 0.94)
+      rgba(52, 79, 111, 0.84),
+      rgba(40, 61, 90, 0.91) 37%,
+      rgba(34, 54, 82, 0.95)
     );
   --sheet-sh:
-    inset 0 1px rgba(255, 252, 244, 0.62), inset 0 9px 11px -7px rgba(255, 246, 230, 0.36),
-    inset 0 22px 20px -16px rgba(12, 24, 46, 0.5), 0 -2px 6px rgba(4, 12, 24, 0.4),
-    0 -18px 50px rgba(4, 12, 24, 0.55);
+    inset 0 1px rgba(245, 248, 255, 0.38), inset 0 6px 7px -6px rgba(202, 235, 255, 0.36),
+    inset 0 10px 9px -8px rgba(18, 34, 56, 0.24), 0 -3px 14px rgba(11, 25, 48, 0.19),
+    0 -16px 42px rgba(5, 16, 34, 0.34);
   --menu-bg: rgba(56, 80, 114, 0.97);
   --menu-edge: transparent;
   --menu-sh: 0 14px 34px rgba(4, 12, 24, 0.5), inset 0 1px rgba(246, 252, 255, 0.16);
@@ -337,18 +341,36 @@
   --wl-spot: calc(50% + 26.5% * var(--az));
   --wl-penumbra: clamp(12px, 3.55vw, 26px);
   --wl-drift: 34s;
+  /* Diffuse light and matte glass. The lake reflection has its own layer. */
+  --wl-beam-opacity: 0.54;
+  --lake-soft: blur(4px);
+  --lake-mask: linear-gradient(transparent, black 16px, black 95px, transparent 175px);
+  --reflection-opacity: 0.74;
+  --lists-blur: blur(16px) saturate(1.25);
+  --lists-edge-opacity: 0.6;
+  --mn-rim-width: 1px;
+  --quiet-grain: var(--grain);
+  @supports (
+    background-image: -webkit-cross-fade(url(""), linear-gradient(transparent, transparent), 0.76)
+  ) {
+    --quiet-grain: -webkit-cross-fade(
+        url("/art/grain.png"),
+        linear-gradient(transparent, transparent),
+        0.76
+      )
+      0 0/120px;
+  }
   --wl-beam-blur: blur(16px);
   --wl-pool-bg:
     radial-gradient(
-      ellipse 72% 44% at var(--wl-source) 14%,
-      rgba(255, 232, 202, 0.32),
-      rgba(212, 238, 255, 0.12) 48%,
-      transparent 76%
+      ellipse 55% 28% at var(--wl-source) 4%,
+      rgba(255, 233, 203, 0.35),
+      transparent 80%
     ),
     radial-gradient(
-      ellipse 52% 38% at var(--wl-source) 46%,
-      rgba(255, 222, 184, 0.24),
-      transparent 70%
+      ellipse 42% 23% at var(--wl-source) 40%,
+      rgba(255, 225, 182, 0.24),
+      transparent 75%
     );
   --wl-beam-bg: linear-gradient(
     180deg,
@@ -1046,7 +1068,7 @@
   --list-fade-h: 0px;
   --end-fade-h: 32px;
   --end-fade: linear-gradient(transparent, rgba(45, 69, 103, 0.82) 55%, rgba(45, 69, 103, 0.98));
-  /* Glass of the panels. Today has the pearl edge and the sheen of the window, the lists a warm glow */
+  /* Glass of the panels. Today has the pearl edge and the sheen of the window, the lists a thin bevel */
   --main-r: var(--r-sheet);
   --main-blur: blur(16px) saturate(1.3);
   /* What lies in front of the lake ends at the panel: two corners follow its rounded edge */
@@ -1093,22 +1115,14 @@
     rgba(255, 250, 240, 0.92) 360deg
   );
   /* The glow of the lists stands under the sun of their horizon */
-  --lists-panel:
-    radial-gradient(
-      ellipse 80% 26% at var(--wl-source) 0%,
-      rgba(255, 226, 196, 0.26),
-      transparent 74%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(46, 68, 100, 0.72),
-      rgba(43, 65, 96, 0.72) 30%,
-      rgba(40, 60, 90, 0.8)
-    );
+  --lists-panel: linear-gradient(
+    rgba(27, 48, 74, 0.56),
+    rgba(27, 48, 75, 0.62) 35%,
+    rgba(32, 52, 81, 0.72)
+  );
   --lists-panel-sh:
-    inset 0 1px rgba(255, 248, 236, 0.6), inset 0 17px 16px -13px rgba(14, 28, 52, 0.45),
-    calc(var(--wl-cast) * 0.35) -3px 10px rgba(12, 26, 48, 0.3),
-    calc(var(--wl-cast) * 0.75) -10px 24px rgba(12, 26, 48, 0.22);
+    inset 0 1px rgba(245, 248, 255, 0.34), inset 0 8px 10px -9px rgba(202, 235, 255, 0.35),
+    0 -5px 16px rgba(11, 25, 48, 0.21);
   /* Strip along the edge of the panel where the glass bends the lake (components/shell/glass-edge.tsx) */
   --edge-h: 30px;
   /* Finer grain over the whole of Today: specks of .67 px, 0-5.1 %, 2.5 % on average */
@@ -1151,7 +1165,7 @@
      of the letters themselves */
   --strip-ink: #ffffff;
   --strip-weight: 500;
-  --strip-sh: 0 1px 3px rgba(20, 36, 60, 0.5), 0 2px 10px rgba(20, 36, 60, 0.36);
+  --strip-sh: none;
   --strip-sel-w: 1.2px;
   --strip-sel-edge: rgba(255, 255, 255, 0.88);
   --strip-sel-bg: rgba(48, 74, 108, 0.44);
@@ -1514,16 +1528,17 @@
   --mn-sun-x: 5px;
   --mn-sun-y: -6px;
   --mn-glow-r: 190px;
-  --mn-glow: rgba(255, 232, 206, 0.42);
-  --mn-glow-far: rgba(222, 236, 252, 0.13);
+  --mn-glow: rgba(255, 239, 214, 0.26);
+  --mn-glow-far: rgba(220, 241, 255, 0.075);
   --mn-rim-r: 150px;
-  --mn-rim: rgba(255, 248, 236, 0.95);
-  --mn-rim-far: rgba(236, 246, 255, 0.28);
-  --mn-tile-body: linear-gradient(180deg, rgba(48, 70, 102, 0.72), rgba(42, 62, 92, 0.8));
-  --mn-tile-cast: 7px;
+  --mn-rim: rgba(255, 250, 237, 0.68);
+  --mn-rim-far: rgba(230, 250, 255, 0.11);
+  --mn-tile-body: linear-gradient(rgba(35, 58, 87, 0.43), rgba(32, 54, 81, 0.62));
+  --mn-tile-cast: 3px;
   --mn-tile-in:
-    inset 0 1px rgba(246, 252, 255, 0.2), inset 0 14px 14px -12px rgba(14, 28, 52, 0.35);
-  --mn-tile-far: 8px 18px rgba(12, 24, 46, 0.3);
+    inset 0 1px rgba(237, 249, 255, 0.42), inset 0 5px 6px -5px rgba(216, 236, 255, 0.26),
+    inset 0 -1px rgba(193, 224, 255, 0.1);
+  --mn-tile-far: 6px 15px rgba(11, 25, 48, 0.2);
   --mn-soon-h: 50px;
   --mn-soon-fs: 16px;
   --mn-gh-top: 22px;
@@ -2270,4 +2285,56 @@
   :root:has([data-main="projects"], [data-main="spheres"]) {
     --dock-h: 52px;
   }
+}
+
+/* Diffuse light follows the waterline of each scene, including on short phones. */
+[data-slot="landscape"] {
+  --lake-pool: radial-gradient(
+    ellipse 142px 103px at var(--wl-source) calc(var(--water) + 32px),
+    rgba(255, 230, 200, 0.14),
+    transparent
+  );
+  --lake-halo: radial-gradient(
+    ellipse 164px 57px at var(--wl-source) calc(var(--water) - 16px),
+    rgba(255, 216, 183, 0.29),
+    transparent
+  );
+}
+[data-slot="landscape"][data-screen="today"] {
+  --lake-light: linear-gradient(
+    160deg,
+    transparent 4%,
+    rgba(22, 51, 86, 0.31) 23%,
+    transparent 38%
+  );
+}
+[data-slot="landscape"][data-screen="projects"] {
+  --lake-light:
+    radial-gradient(
+      ellipse 92px 46px at 79% calc(var(--water) + 14px),
+      rgba(21, 51, 82, 0.4),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 102px 70px at 46% calc(var(--water) + 48px),
+      rgba(175, 223, 246, 0.05),
+      transparent
+    );
+}
+[data-slot="landscape"][data-screen="spheres"] {
+  --lake-light:
+    radial-gradient(
+      ellipse 120px 40px at 51% calc(var(--water) + 21px),
+      rgba(15, 46, 78, 0.53),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 180px 100px at 33% calc(var(--water) + 86px),
+      rgba(164, 227, 249, 0.06),
+      transparent
+    );
+}
+
+:root:not([data-skin="atlas"]) {
+  --sheet-grain: var(--quiet-grain);
 }
