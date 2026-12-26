@@ -247,7 +247,9 @@
   --sheet-edge: transparent;
   /* Nothing sharp shows through the sheet and through the tiles on the sky */
   --sheet-blur: blur(36px) saturate(1.2);
-  --tile-blur: blur(17px) saturate(1.19);
+  --tile-softness: 17px;
+  --tile-blur: blur(var(--tile-softness)) saturate(1.19);
+  --today-grain-strength: 0.28;
   --sheet-fill:
     radial-gradient(
       ellipse 42% 5px at var(--wl-source) 0,

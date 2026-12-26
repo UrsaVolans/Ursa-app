@@ -75,6 +75,7 @@ html:has([data-main]) {
   z-index: 7;
   inset: 0 0 var(--bar);
   background: var(--today-grain);
+  opacity: var(--today-grain-strength);
   pointer-events: none;
 }
 

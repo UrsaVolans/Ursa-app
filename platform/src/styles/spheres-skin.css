@@ -201,7 +201,7 @@
   display: flex;
   min-height: 100%;
 }
-[data-main="spheres"] [data-slot="summary-inner"]::before {
+[data-skin="atlas"] [data-main="spheres"] [data-slot="summary-inner"]::before {
   content: "";
   position: absolute;
   z-index: -1;

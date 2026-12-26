@@ -2,6 +2,7 @@
 // weekday above the number, and the day-summary time dial. WebKit, iPhone 390 width.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
+import { redChannel } from "./support/pixels";
 import { copy } from "./support/copy";
 import { type AppSession, openApp, E2E_URL, pickTheme } from "./support/session";
 
@@ -193,6 +194,25 @@ test("the list reflection stays at the shore and the summary mask follows both c
       .locator('[data-slot="summary-box"]')
       .evaluate((e) => getComputedStyle(e).maskImage);
     expect(mask.match(/radial-gradient/g)?.length).toBe(2);
+    // Mark the veil, keeping its actual bounds, mask and stacking order.
+    const marker = await page.addStyleTag({
+      content: '[data-slot="sky-air"] {--pd-veil:red;--sph-veil:red}',
+    });
+    try {
+      const panel = (await page.locator('[data-slot="panel"]').boundingBox())!;
+      const row = await redChannel(page, {
+        x: Math.round(panel.x),
+        y: Math.round(panel.y) + 5,
+        width: Math.round(panel.width),
+        height: 1,
+      });
+      expect(row[2]!).toBeGreaterThan(165);
+      expect(row.at(-3)!).toBeGreaterThan(165);
+      expect(row[45]!).toBeLessThan(165);
+      expect(row.at(-46)!).toBeLessThan(165);
+    } finally {
+      await marker.evaluate((el) => el.parentNode?.removeChild(el));
+    }
     await handle.click();
   }
 }, 45000);
@@ -212,6 +232,40 @@ test("the edge of the glass bends the lake and shines at the source of light of 
     }
     expect(at).toBeGreaterThan(from);
     expect(at).toBeLessThan(to);
+  }
+});
+
+test("Today grain is attenuated over the whole view (#730)", async () => {
+  const today = page.locator('[data-main="today"]');
+  expect(await today.evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("0.28");
+  expect(
+    await page
+      .locator('[data-slot="landscape"]')
+      .evaluate((el) => getComputedStyle(el, "::before").filter),
+  ).toBe("blur(4px)");
+  // Put a uniform swatch immediately under the real grain, independent of the day's tasks.
+  const swatch = await page.addStyleTag({
+    content:
+      '[data-main="today"]::before {content:"";position:absolute;inset:0;background:gray;z-index:6}',
+  });
+  try {
+    const contrast = async () => {
+      const values = await redChannel(page, { x: 40, y: 310, width: 120, height: 60 });
+      const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+      return values.reduce((sum, v) => sum + Math.abs(v - mean), 0) / values.length;
+    };
+    const quiet = await contrast();
+    const full = await page.addStyleTag({
+      content: '[data-main="today"]::after {opacity:1!important}',
+    });
+    try {
+      expect(quiet).toBeGreaterThan(0);
+      expect(quiet).toBeLessThan((await contrast()) * 0.5);
+    } finally {
+      await full.evaluate((el) => el.parentNode?.removeChild(el));
+    }
+  } finally {
+    await swatch.evaluate((el) => el.parentNode?.removeChild(el));
   }
 });
 
