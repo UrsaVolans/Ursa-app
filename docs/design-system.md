@@ -247,7 +247,7 @@ Shared building blocks live in `platform/src/components/ui/` and are previewed o
 
 ## Icons
 
-UI icons live in `platform/src/components/icons/paths.ts`; expanded Lucide sphere/project icons live in `platform/src/components/icons/lucide.ts` (appended to `ICON_GROUPS`). Spheres, projects and habits choose from the same card of icons (`ui/look-card.tsx`). The sphere form adds a group of ten pictograms (`SPHERE_PICTOGRAMS`); the icon of a sphere is always drawn through `sphereIcon` (`components/icons/sphere-icon.ts`), which maps older keys to them.
+UI icons live in `platform/src/components/icons/paths.ts`; expanded Lucide sphere/project icons live in `platform/src/components/icons/lucide.ts` (appended to `ICON_GROUPS`). The full picker offers at least 264 choices in each form. Spheres, projects and habits choose from the same card of icons (`ui/look-card.tsx`). The sphere form adds a group of ten pictograms (`SPHERE_PICTOGRAMS`); the icon of a sphere is always drawn through `sphereIcon` (`components/icons/sphere-icon.ts`), which maps older keys to them.
 
 | Component | Usage |
 | --- | --- |

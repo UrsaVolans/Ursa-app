@@ -172,6 +172,13 @@ test("add project opens New project sheet", async () => {
   expect(await page.getByRole("button", { name: copy.projects.sheet.create }).isDisabled()).toBe(
     true,
   );
+  await page.locator('[data-slot="pf-coverbtn"]').click();
+  const picker = page.locator('[data-slot="hf-look"]');
+  await picker.locator('[data-slot="hf-all-icons"]').click();
+  expect(await picker.locator('[data-slot="hf-icons"] button').count()).toBeGreaterThanOrEqual(264);
+  const luggage = picker.getByRole("button", { name: "luggage", exact: true });
+  await luggage.click();
+  expect(await luggage.getAttribute("aria-pressed")).toBe("true");
   await page.getByRole("button", { name: copy.common.cancel }).click();
   await page
     .getByRole("heading", { level: 3, name: copy.projects.sheet.newTitle, exact: true })
