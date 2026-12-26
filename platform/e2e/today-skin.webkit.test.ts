@@ -155,13 +155,47 @@ const edgeLight = () =>
     const canvas = el as HTMLCanvasElement;
     const row = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, 1).data;
     let best = 0;
-    let at: number | null = null;
+    // Several adjacent pixels can saturate to white. Measure their centre.
+    let sum = 0;
+    let count = 0;
     for (let i = 0; i < row.length; i += 4) {
       const light = row[i + 3]! ? row[i]! + row[i + 1]! + row[i + 2]! : 0;
-      if (light > best) [best, at] = [light, i / row.length];
+      if (light > best) [best, sum, count] = [light, 0, 0];
+      if (light && light === best) {
+        sum += i / row.length;
+        count++;
+      }
     }
-    return at;
+    return count ? sum / count : null;
   });
+
+test("the list reflection stays at the shore and the summary mask follows both corners (#725)", async () => {
+  for (const [path, y] of [
+    ["/projects", 128],
+    ["/spheres", 113],
+  ] as const) {
+    await page.goto(E2E_URL + path);
+    await page.waitForLoadState("networkidle");
+    const reflection = page.locator('[data-slot="lake-reflection"]');
+    expect((await reflection.boundingBox())?.y).toBe(y);
+    expect(await reflection.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain(
+      "reflection-" + path.slice(1) + ".webp",
+    );
+    const handle = page.locator('[data-slot="summary-grip"]');
+    await handle.click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-slot="summary-grip"]')?.getAttribute("aria-expanded") ===
+          "true" && !document.querySelector("[data-moving]"),
+    );
+    expect((await reflection.boundingBox())?.y).toBe(y);
+    const mask = await page
+      .locator('[data-slot="summary-box"]')
+      .evaluate((e) => getComputedStyle(e).maskImage);
+    expect(mask.match(/radial-gradient/g)?.length).toBe(2);
+    await handle.click();
+  }
+}, 45000);
 
 test("the edge of the glass bends the lake and shines at the source of light of its screen (#701)", async () => {
   for (const [path, from, to] of [

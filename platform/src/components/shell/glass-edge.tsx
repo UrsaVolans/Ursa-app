@@ -30,18 +30,37 @@ async function readLake(soft: number): Promise<Lake | null> {
   const wide = el.offsetWidth / soft;
   const tall = (wide * picture.naturalHeight) / picture.naturalWidth;
   c.drawImage(picture, 0, px(style.backgroundPositionY) / soft, wide, tall);
+  // Sample the same fixed reflection that lies behind the list. Only resize
+  // rebuilds the composite; a drag merely changes the lookup coordinates.
+  const reflection = el.querySelector<HTMLElement>('[data-slot="lake-reflection"]');
+  if (reflection) {
+    const material = getComputedStyle(reflection);
+    const url = material.backgroundImage.match(/url\("?(.*?)"?\)/)?.[1];
+    if (url) {
+      const mirror = new Image();
+      mirror.src = url;
+      try {
+        await mirror.decode();
+        c.globalAlpha = Number(material.opacity);
+        c.drawImage(mirror, 0, reflection.offsetTop / soft, wide, reflection.offsetHeight / soft);
+      } catch {
+        // If only the reflection fails, the lake still supplies the rim.
+      }
+    }
+  }
   return { data: c.getImageData(0, 0, w, h).data, w, h, size: soft };
 }
 
-/** @param soft px of the screen in one point of the lake: the glass of Today blurs more than the lists */
-export function GlassEdge({ soft = 2 }: { soft?: number }) {
+/** Today samples a softer lake than the thin edges of Projects and Spheres. */
+export function GlassEdge({ today = false }: { today?: boolean }) {
+  const soft = today ? 14 : 1;
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current;
     const glass = el?.parentElement;
     const c = el?.getContext("2d");
     if (!el || !glass || !c) return;
-    let gone = false;
+    let generation = 0;
     let lake: Lake | null = null;
     let map: EdgeMap | null = null;
     let image: ImageData | null = null;
@@ -54,6 +73,7 @@ export function GlassEdge({ soft = 2 }: { soft?: number }) {
     };
     const measure = async () => {
       // Not displayed in Celestial Atlas and with reduced transparency
+      const current = ++generation;
       if (!el.clientWidth) return;
       const root = getComputedStyle(document.documentElement);
       const sun = 0.5 + 0.45 * px(root.getPropertyValue("--az"));
@@ -64,13 +84,16 @@ export function GlassEdge({ soft = 2 }: { soft?: number }) {
         radius,
         Math.min(MAX_DPR, devicePixelRatio),
         sun,
+        today ? "today" : "list",
       );
       el.width = map.w;
       el.height = map.h;
       image = c.createImageData(map.w, map.h);
       // The picture may fail to load: the glass stays without its bent edge
-      lake = await readLake(soft).catch(() => null);
-      if (!gone) draw();
+      const next = await readLake(soft).catch(() => null);
+      if (current !== generation) return;
+      lake = next;
+      draw();
     };
     const size = new ResizeObserver(() => void measure());
     size.observe(el);
@@ -78,10 +101,10 @@ export function GlassEdge({ soft = 2 }: { soft?: number }) {
     const move = new MutationObserver(draw);
     move.observe(glass, { attributes: true, attributeFilter: ["style"] });
     return () => {
-      gone = true;
+      generation++;
       size.disconnect();
       move.disconnect();
     };
-  }, [soft]);
+  }, [soft, today]);
   return <canvas ref={ref} data-slot="glass-edge" />;
 }
