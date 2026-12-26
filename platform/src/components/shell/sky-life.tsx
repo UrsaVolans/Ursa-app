@@ -5,6 +5,7 @@
 // hidden or covered, one still frame with reduced motion.
 // The maths is in lib/sky-scene.ts, the colors in tokens.css (--life-*).
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { GlassEdge } from "~/components/shell/glass-edge";
 import { MOVING_LIGHT_EVENT } from "~/lib/skin";
 import {
   GUST_S,
@@ -289,7 +290,7 @@ export function SkyFront({
 
 /**
  * The stems where the panel of Today covers them (Pulldown `glass`), from back to front: the far and the
- * near ones behind the glass, the body of the glass, the nearest stem in front of it. SkyLife draws them.
+ * near ones behind the glass, the body of the glass with its bent edge, the nearest stem in front of it. SkyLife draws them.
  */
 export function GlassPlants() {
   const style = place(PLANTS, SCENES.today);
@@ -300,6 +301,7 @@ export function GlassPlants() {
         <canvas data-slot="glass-near" style={style} />
       </div>
       <i data-slot="glass-body" />
+      <GlassEdge soft={14} />
       <div>
         <canvas data-slot="glass-front" style={style} />
       </div>

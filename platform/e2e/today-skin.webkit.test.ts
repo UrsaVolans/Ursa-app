@@ -145,8 +145,53 @@ test("Frosted layers of Today: light over the landscape, the nearest stem before
     "sky-aurora",
   ];
   expect(await painted(sky)).toEqual([...sky].reverse());
-  const glass = ["glass-front", "glass-body", "glass-near", "glass-far"];
+  const glass = ["glass-front", "glass-edge", "glass-body", "glass-near", "glass-far"];
   expect(await painted(glass)).toEqual([...glass].reverse());
+});
+
+/** Where the brightest point of the bent edge stands, 0-1 of the width; null while nothing is drawn. */
+const edgeLight = () =>
+  page.locator('[data-slot="glass-edge"]').evaluate((el) => {
+    const canvas = el as HTMLCanvasElement;
+    const row = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, 1).data;
+    let best = 0;
+    let at: number | null = null;
+    for (let i = 0; i < row.length; i += 4) {
+      const light = row[i + 3]! ? row[i]! + row[i + 1]! + row[i + 2]! : 0;
+      if (light > best) [best, at] = [light, i / row.length];
+    }
+    return at;
+  });
+
+test("the edge of the glass bends the lake and shines at the source of light of its screen (#701)", async () => {
+  for (const [path, from, to] of [
+    ["/projects", 0.35, 0.7],
+    ["/spheres", 0.35, 0.7],
+    ["/", 0.6, 0.95],
+  ] as const) {
+    await page.goto(E2E_URL + path);
+    await page.waitForLoadState("networkidle");
+    let at: number | null = null;
+    for (let i = 0; i < 50 && at === null; i++) {
+      at = await edgeLight();
+      if (at === null) await page.waitForTimeout(100);
+    }
+    expect(at).toBeGreaterThan(from);
+    expect(at).toBeLessThan(to);
+  }
+});
+
+test("no shade lies under the day strip (owner, 26 Dec, #701)", async () => {
+  const layers = await page
+    .locator('[data-slot="sky-air"] > div')
+    .evaluate((el) => [
+      getComputedStyle(el, "::before").content,
+      getComputedStyle(el, "::after").content,
+    ]);
+  expect(layers).toEqual(["none", "none"]);
+  expect(
+    await page.locator('[data-slot="days"]').evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toBe("none");
 });
 
 test("the light of the window and the cloud shadow belong to Today only (#678)", async () => {
@@ -187,7 +232,14 @@ test("Celestial Atlas shows the Bear over the night coast instead", async () => 
   expect(await shownArt()).toEqual(["chart"]);
   for (const art of ["bear", "coast"])
     expect(await page.locator(`[data-slot="sky-art"] [data-art="${art}"]`).isVisible()).toBe(true);
-  for (const slot of ["landscape", "sky-plants", "sky-lights", "sky-front", "window-light"])
+  for (const slot of [
+    "landscape",
+    "sky-plants",
+    "sky-lights",
+    "sky-front",
+    "window-light",
+    "glass-edge",
+  ])
     expect(await page.locator(`[data-slot="${slot}"]`).isVisible()).toBe(false);
   // Engraved lines lie on the grain of the paper, the grain lies on the paper (#678)
   for (const [path, name] of [

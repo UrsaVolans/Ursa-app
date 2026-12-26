@@ -197,7 +197,7 @@
   /* ── Bottom sheet ─────────────────────────────────────────────────────── */
   [data-slot="sheet"] {
     border-top: var(--frame-w) solid var(--sheet-edge);
-    background: var(--grain), var(--frost-sheet-fill);
+    background: var(--grain), var(--sheet-fill);
     background-origin: border-box;
     box-shadow: var(--sheet-sh);
     -webkit-backdrop-filter: var(--sheet-blur);
