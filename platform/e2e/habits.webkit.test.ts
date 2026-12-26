@@ -103,7 +103,7 @@ test("icon and color: the card opens under the name, all icons open in place", a
   await card.getByRole("button", { name: F.color(5), exact: true }).click();
   expect(await tint()).not.toBe(before);
   await card.getByRole("button", { name: F.allIconsPattern }).click();
-  expect(await card.locator('[data-slot="hf-icons"] button').count()).toBeGreaterThan(50);
+  expect(await card.locator('[data-slot="hf-icons"] button').count()).toBeGreaterThanOrEqual(264);
   await toggle.click();
   await card.waitFor({ state: "detached" });
   await form.getByRole("button", { name: copy.common.cancel, exact: true }).click();

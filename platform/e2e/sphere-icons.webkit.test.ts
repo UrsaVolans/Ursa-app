@@ -45,6 +45,7 @@ test("the form offers twelve icons, then the pictograms and the full set", async
   // Twelve icons and "All icons" before the colors
   expect(await look().locator('[data-slot="hf-icons"] button').count()).toBe(12);
   await look().getByRole("button", { name: copy.spheres.sheet.allIcons }).click();
+  expect(await look().locator('[data-slot="hf-icons"] button').count()).toBeGreaterThanOrEqual(264);
   const group = (name: string) => look().locator(`section[aria-label="${name}"] button`);
   expect(await group(copy.spheres.sheet.pictogramGroup).count()).toBe(
     Object.keys(SPHERE_PICTOGRAMS).length,

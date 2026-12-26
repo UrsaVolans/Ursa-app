@@ -424,6 +424,7 @@ export const copy = {
       newTitle: "New project",
       deleteProject: "Delete project",
       titlePlaceholder: "Project name",
+      luggageIcon: "luggage",
       addStages: /Add stages/,
       stageName: "Add a stage",
       addStage: "Add",
