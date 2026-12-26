@@ -1,6 +1,7 @@
 // #694: a task, a habit and a day note turn into each other. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import type { Page } from "playwright";
+import postgres from "postgres";
 import { copy } from "./support/copy";
 import {
   type AppSession,
@@ -33,8 +34,20 @@ beforeAll(async () => {
   page = app.page;
 }, 60_000);
 
+// The files run in any order: a habit in the archive or a task of today left here fails the others
 afterAll(async () => {
   await app?.close();
+  const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+  const tasks = db`select id from ursa.tasks where title = ${NAME}`;
+  const habits = db`select id from ursa.habits where title = ${NAME}`;
+  await db`delete from ursa.time_entries where task_id in (${tasks})`;
+  await db`delete from ursa.task_spheres where task_id in (${tasks})`;
+  await db`delete from ursa.tasks where title = ${NAME}`;
+  await db`delete from ursa.habit_marks where habit_id in (${habits})`;
+  await db`delete from ursa.habit_spheres where habit_id in (${habits})`;
+  await db`delete from ursa.habits where title = ${NAME}`;
+  await db`delete from ursa.day_logs where text like ${`${NAME}%`}`;
+  await db.end();
 });
 
 const noteForm = () => page.locator('[data-slot="daylog-ed"]');

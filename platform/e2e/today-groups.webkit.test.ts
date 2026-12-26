@@ -1,7 +1,8 @@
 // P5.6 / #194: groupings and mouse drag-and-drop. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
-import { today, weekday } from "../src/lib/dates";
+import postgres from "postgres";
+import { today } from "../src/lib/dates";
 import { copy } from "./support/copy";
 import { setMode, signIn } from "./support/session";
 
@@ -11,7 +12,15 @@ let browser: Browser;
 let page: Page;
 const errors: string[] = [];
 
+// The seed has an entry without a sphere on weekdays only, and other files may leave theirs (#711)
+const db = postgres(process.env.DATABASE_URL ?? "", { max: 1, onnotice: () => {} });
+const LOOSE = "e2e-groups-no-sphere";
+const clear = () => db`delete from ursa.tasks where id = ${LOOSE}`;
+
 beforeAll(async () => {
+  await clear();
+  await db`insert into ursa.tasks (id, title, date, day_part)
+    values (${LOOSE}, 'Dummy letter without a sphere', ${today()}, 'any')`;
   browser = await webkit.launch();
   page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -28,15 +37,16 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await browser?.close();
+  await clear();
+  await db.end();
 });
 
 test("grouping row: spheres, projects, Now and Later", async () => {
   await setMode(page, copy.today.groupModes.spheres);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("spheres");
-  // "Coffee" is the only entry of the seed without a sphere, and it is planned on weekdays only (#711)
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.today.noSphere}`, "i") }).count(),
-  ).toBe(weekday(today()) < 5 ? 1 : 0);
+  ).toBe(1);
   expect(
     await page
       .getByRole("heading", {

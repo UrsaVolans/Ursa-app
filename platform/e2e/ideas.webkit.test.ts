@@ -20,6 +20,7 @@ let page: Page;
 
 const clear = async () => {
   await db`delete from ursa.ideas`;
+  await db`delete from ursa.day_logs where text = ${SECOND}`;
   await db`delete from ursa.project_spheres where project_id in
     (select id from ursa.projects where title = ${GIFT})`;
   await db`delete from ursa.projects where title = ${GIFT}`;
