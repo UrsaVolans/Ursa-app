@@ -1,6 +1,6 @@
 # Ursa App (platform): TanStack Start on Bun.
 # Builds from platform/ (build path: `platform`, Dockerfile: `Dockerfile`).
-# Secrets (DATABASE_URL, URSA_PASSWORD, URSA_GITHUB_TOKEN, URSA_AUTH_SECRET) stay out of the image (runtime env only).
+# Secrets (DATABASE_URL, URSA_PASSWORD, URSA_AUTH_SECRET) stay out of the image (runtime env only).
 #
 # Bun version source of truth: .bun-version. Dockerfile cannot read that file directly
 # (the deployment platform may pass no --build-arg), so ARG default must stay in sync; CI fails on mismatch.

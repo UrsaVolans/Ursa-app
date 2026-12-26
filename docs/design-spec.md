@@ -22,7 +22,7 @@
 - **Bottom bar (4 tabs):** **Today**, **Projects**, **Spheres**, **Menu** as text labels, all visible at once; the active one is brighter and underlined.
 - **Core + Light Modules architecture:**
   - The three primary tabs form one coherent horizon family: **Today** (daily execution and pulse) → **Projects** (goals and trajectory) → **Spheres** (life balance and perspective).
-  - **Menu** houses live utilities (**Habits**, **Inbox**, **Idea catcher**, **Notes**, **Idea or bug**) plus planned specialized life modules (`Events & Trips`, `Shopping`, `Subscriptions`, `Medicine`, `Pets`, `Breathing`). Modules store their own domain data in Menu without duplicating the task/habit engine, surfacing gently on Today only when relevant on that day.
+  - **Menu** houses live utilities (**Habits**, **Inbox**, **Idea catcher**, **Notes**) plus planned specialized life modules (`Events & Trips`, `Shopping`, `Subscriptions`, `Medicine`, `Pets`, `Breathing`). Modules store their own domain data in Menu without duplicating the task/habit engine, surfacing gently on Today only when relevant on that day.
 - **Top bar of Today:** the day title with the date line and Inbox, then the day strip; the grouping row sits under the panel handle (§3.1). Settings opens from the gear in the Menu header.
 - **Global Search:** a quiet search button in the header of Menu opens one field over tasks, habits, projects, ideas, project notes and day notes; the other parts of Menu join it when they are built.
   - Every word must be found, in any order, in the name or in the text; case and accents do not matter. Search begins with two letters. Undated and completed tasks and archived habits are found too, cancelled and deleted ones are not.
@@ -220,7 +220,6 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 | | **Inbox** | Live | Opens the Inbox sheet |
 | | **Idea catcher** | Live | Opens the ideas by month; see [Idea catcher](#63-idea-catcher) |
 | | **Notes** | Live | Opens all day notes grouped by date, newest first; tap to edit |
-| | **Idea or bug** | Live | Opens feedback sheet submitting directly to GitHub Issues |
 | **Mind & Time** | **Events & Trips** | Planned | Unified chronological **Upcoming** feed → automatic **Past / Archive** memory folder once passed. Supports one-off items and **yearly recurring** events (one persistent card with per-year history of gifts, places, and notes). Trips add optional modular blocks: **Logistics** (flights/trains/hotels/tickets — AI/MCP-populated), **Packing & Prep** (reusable checklist templates + prep tasks that stop auto-carrying on the event day), **Places & Tips** (external map links), **Notes & Photos**, short-range weather preview, and a quiet **1-line post-trip weather memory** |
 | **Money & Stuff** | **Shopping** | Planned | Two lightweight tabs: **`Buy now`** (fast store-grouped checklist + Markdown list paste) and **`Wishlist`** (categorized slow wants with optional link/price/note and 1-tap **"→ Buy now"**) |
 | | **Subscriptions** | Planned | Recurring service payment monitor: monthly average total, list sorted by next renewal date, `Trial` badge, and gentle pre-renewal reminder surfacing on Today |
@@ -239,7 +238,6 @@ Rules: computed from task/habit `sphereIds`; every habit counts toward the balan
 
 - **Weekly Review (planned):** a lightweight 3-step guided sheet tying the three horizons together — (1) triage Inbox and carried-over tasks, (2) review active projects missing a Next step, (3) glance at the upcoming week load and sphere balance/feelings.
 - **Settings sheet:** opens from the round gear in the Menu header. **Personalisation:** theme, moving light, visibility of **Menu items** (hiding keeps the data), **Task notes**. **Data & access:** [Data and backups](design-reference.md#data-and-backups) with upload preview and erasing, and [Agents](design-reference.md#agents), both as screens of their own. `Sign out` at the end. Rows, texts and states: [Settings](design-reference.md#settings).
-- **Idea or bug:** a short message to GitHub Issues, which are public; the sheet says so before sending. See [Idea or bug](design-reference.md#idea-or-bug).
 - **Sign-in and agent access:** see [Sign in and out](design-reference.md#sign-in-and-out) and [Access of an agent](design-reference.md#access-of-an-agent).
 - **Task rating (planned):** optional subjective rating shown quietly beside spent time on completed tasks only (exact scale and placement to be validated with the owner).
 

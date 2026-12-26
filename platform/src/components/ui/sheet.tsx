@@ -93,12 +93,9 @@ export function FormHead({
   onSave,
   quiet,
   disabled: blocked,
-  local,
   children,
 }: {
   title: ReactNode;
-  /** The button writes no records (a choice inside a form, a message): it works without a connection */
-  local?: boolean;
   /** Label of the button that closes the form without saving */
   cancel?: string;
   /** Instead of closing the sheet: forget a draft, or go back to another content */
@@ -113,7 +110,7 @@ export function FormHead({
   children?: ReactNode;
 }) {
   const offline = useOffline();
-  const disabled = blocked || (offline && !local);
+  const disabled = blocked || offline;
   const left = (
     <button
       type="button"

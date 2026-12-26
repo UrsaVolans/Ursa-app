@@ -609,7 +609,6 @@ export const copy = {
     tryAgain: "Try again",
     couldNotLoadDay: "Could not load the day",
     notSaved: "Not saved. Tap Save to try again.",
-    notSent: "Not sent. Tap Send to try again.",
     errorCodePattern: /code:|Error \d|HTTP \d|Could not save:|Failed to fetch|Load failed/,
   },
   variants: {
@@ -620,14 +619,6 @@ export const copy = {
       showNote: "Note",
       hideNote: "Hide",
     },
-  },
-  feedback: {
-    title: "Idea or bug",
-    bug: "Bug",
-    idea: "Idea",
-    shortLabel: "Briefly",
-    detailsLabel: "Details",
-    send: "Send",
   },
   oauth: {
     connect: "Connect",

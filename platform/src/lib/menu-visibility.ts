@@ -24,7 +24,6 @@ export const MENU_ITEM_CATALOG: readonly MenuItemMeta[] = [
   { id: "inbox", label: "Inbox", group: "Available now" },
   { id: "ideas", label: "Idea catcher", group: "Available now" },
   { id: "notes", label: "Notes", group: "Available now" },
-  { id: "feedback", label: "Idea or bug", group: "Available now" },
   { id: "events", label: "Events & Trips", group: "Mind & Time", soon: true },
   { id: "shopping", label: "Shopping", group: "Money & Stuff", soon: true },
   { id: "subscriptions", label: "Subscriptions", group: "Money & Stuff", soon: true },

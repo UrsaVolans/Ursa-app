@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
 import { copy } from "./support/copy";
-import { type AppSession, openApp } from "./support/session";
+import { type AppSession, newHabit, openApp } from "./support/session";
 
 let session: AppSession;
 let page: Page;
@@ -17,17 +17,8 @@ afterAll(async () => {
   await session?.close();
 });
 
-/** Bug / Idea switch of the feedback sheet: a segmented control with a sliding thumb. */
-const kindSwitch = () => page.locator('[data-slot="sheet"] [data-slot="segmented"]');
-/** Opens that sheet from its Menu tile. Nothing is ever sent from here. */
-async function openKindSwitch(on: Page) {
-  await on
-    .getByRole("navigation", { name: copy.nav.label })
-    .getByRole("link", { name: copy.nav.menu })
-    .click();
-  await on.locator('[data-menu-tile="feedback"]').click();
-  await on.locator('[data-slot="sheet"] [data-slot="segmented"]').waitFor();
-}
+/** "Track" of a new habit: a segmented control with a sliding thumb. The habit is never saved. */
+const kindSwitch = () => page.locator('[data-slot="sheet"] [data-slot="segmented"]').first();
 const openSheet = () => page.locator('[data-slot="sheet"][data-state="open"]');
 
 /** Thumb offset and the selected button offset inside the switch. */
@@ -46,12 +37,12 @@ async function thumbAndPressed() {
 }
 
 test("segmented thumb slides under the selected option and carries the fill", async () => {
-  await openKindSwitch(page);
+  await newHabit(page);
   expect(await kindSwitch().getAttribute("data-thumb")).toBe("");
   await kindSwitch().getByRole("button").last().click();
   // Wait for the spring to settle on the new option
   await page.waitForFunction(() => {
-    const el = document.querySelector('[data-slot="seg-thumb"]');
+    const el = document.querySelector('[data-slot="sheet"] [data-slot="seg-thumb"]');
     return el && el.getAnimations().length === 0;
   });
   const look = await thumbAndPressed();
@@ -110,10 +101,10 @@ test("primary button glints once on press and clears afterwards", async () => {
 test("reduced motion: thumb and switches change instantly", async () => {
   const calm = await openApp({ reducedMotion: "reduce" });
   try {
-    await openKindSwitch(calm.page);
-    await calm.page.locator('[data-slot="seg-thumb"]').first().waitFor();
+    await newHabit(calm.page);
+    await calm.page.locator('[data-slot="sheet"] [data-slot="seg-thumb"]').first().waitFor();
     const durations = await calm.page.evaluate(() => {
-      const thumb = document.querySelector('[data-slot="seg-thumb"]')!;
+      const thumb = document.querySelector('[data-slot="sheet"] [data-slot="seg-thumb"]')!;
       return getComputedStyle(thumb).transitionDuration;
     });
     expect(durations.split(",").every((d) => parseFloat(d) === 0)).toBe(true);

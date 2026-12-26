@@ -80,11 +80,10 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 24 Dec | A full circle in the activity of a sphere means an active day: a completed task, a marked habit or 15 minutes. It does not show how much was done. The year is twelve small months; a tap on a day opens it on Today |
 | 24 Dec | A sphere is removed without a question and with `Undo`; its tasks, projects and habits stay |
 | 24 Dec | The spheres use their ten own pictograms everywhere; an existing sphere with an icon of the same meaning gets the new drawing |
-| 24 Dec | The look of Menu, the settings with their pages, agents, data and erasing, and the sheet `Idea or bug` in both themes |
+| 24 Dec | The look of Menu, the settings with their pages, agents, data and erasing in both themes |
 | 24 Dec | Menu has no panel: its tiles lie over the lake, in Celestial Atlas over the star chart |
 | 24 Dec | One switch `Moving light` stops all slow movement; window light and pearl edge have no switches |
 | 24 Dec | The sign-in screen with the Bear and the page of agent access; `Sign out` at the end of the settings, without a question |
-| 24 Dec | `Idea or bug` says that anyone can read the message |
 | 24 Dec | A failed save keeps the sheet open with its text; without a connection records can be read and not changed; no error codes on the screen |
 | 24 Dec | The small values that the mockups do not show are accepted as written in this document |
 | 24 Dec | From another day a tap on `Today` in the bottom bar returns to today |
@@ -97,6 +96,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 26 Dec | The look of `Idea catcher` in both themes: a list on the glass panel of the notes, not on the open sky |
 | 26 Dec | One old idea a day stands above the list under `Remember this?`; there are no tags, folders and counters |
 | 26 Dec | `+` has a third button, `Save idea`; the kinds an entry can turn into include an idea |
+| 26 Dec | Menu has no `Idea or bug`: its tiles are `Habits`, `Inbox`, `Idea catcher` and `Notes` |
 | 26 Dec | Frosted Light: every screen has one source of light and everything follows from it; the glass has a thickness with a bent edge; denser glass, lighter captions and a quieter nearest stem under the text; the bottom sheet has an edge and a highlight; one "+" on every tab. No shade under the day strip |
 
 ## How to read the tables
@@ -2078,12 +2078,12 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 
 | Group | Items |
 | --- | --- |
-| Tiles | `Habits`, `Inbox`, `Idea catcher` with a light bulb (owner, 26 Dec), `Notes`, `Idea or bug` |
+| Tiles | `Habits`, `Inbox`, `Idea catcher` with a light bulb, `Notes` (owner, 26 Dec) |
 | `Mind & Time` | `Events & Trips` |
 | `Money & Stuff` | `Shopping`, `Subscriptions` |
 | `Care & Calm` | `Medicine`, `Pets`, `Breathing` |
 
-**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea catcher` the [ideas](#idea-catcher), `Notes` the [notes](#notes), `Idea or bug` its [sheet](#idea-or-bug), the search button the [search](#search), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
+**Taps.** `Habits` opens [all habits](#all-habits), `Inbox` its [sheet](#inbox) over Menu, `Idea catcher` the [ideas](#idea-catcher), `Notes` the [notes](#notes), the search button the [search](#search), the gear the [settings](#settings). Planned names do nothing and do not react to a touch. A planned part becomes a tile when it is built.
 
 **States**
 
@@ -2119,7 +2119,7 @@ A sheet over Menu, opened with the gear. A choice works at once, there is nothin
 | --- | --- | --- |
 | `Theme` | `Frosted Light`, `Celestial Atlas` | changes the theme at once, the sheet stays open |
 | `Moving light` | `Clouds and light drift slowly` | on by default; see below |
-| `Menu items` | `11 of 11` | [Menu items](#menu-items) |
+| `Menu items` | `10 of 10` | [Menu items](#menu-items) |
 | `Task notes` | `Note button` or `Two lines` | [Task notes](#task-notes) |
 | `Data` | `Export & import` | the screen [Data and backups](#data-and-backups) |
 | `Agents` | `Manage access` | the screen [Agents](#agents) |
@@ -2143,7 +2143,7 @@ A page of the settings: which parts are shown in Menu.
 | Row | 48 tall, name 16, common switch at the right |
 | `Show all` | secondary button 350 × 44, 14 below the last block |
 
-- A switch works at once. The number in Settings shows how many are on: `8 of 11`.
+- A switch works at once. The number in Settings shows how many are on: `8 of 10`.
 - `Show all` turns every switch on; when all are on it cannot be used (owner, 24 Dec).
 - Hiding never deletes anything, and a hidden part keeps working: its reminders and its rows on Today stay (owner, 24 Dec).
 
@@ -2162,30 +2162,6 @@ A page of the settings: how the note of a task is shown on Today.
 | `Two lines` | the first two lines of the note, 14/20, under the caption, cut with an ellipsis; a tap on them unfolds the whole note (owner, 24 Dec) |
 
 The example is `Pick up the prints` with the note `Ask for matte paper and check the blue against the original. The shop closes at six.` (owner, 24 Dec). A choice changes the preview at once.
-
-### Idea or bug
-
-A short message about the application itself, opened from Menu.
-
-**Structure:** handle · `Cancel`, title, `Send` · `Bug / Idea` · `Briefly` · `Details` · a line about where it goes (owner, 24 Dec).
-
-| Element | Geometry |
-| --- | --- |
-| Header | as in the [task sheet](#task-sheet), `Send` in the place of `Save` |
-| `Bug`, `Idea` | common segmented control, 350 × 40, 14 below the header; `Bug` is chosen |
-| `Briefly` | label 13, field 350 × 44, text 16; up to 120 characters |
-| `Details` | label 13, field 350 wide, at least 112 tall, 16/23, grows by lines; up to 4000 characters; may stay empty |
-| Line below | 12/17, caption color, 6 below the field |
-
-| Place | Text |
-| --- | --- |
-| Line below | `It goes to GitHub Issues, where anyone can read it. Only the name of the screen is added.` (owner, 24 Dec) |
-| Toast | `Sent` |
-| Not sent | the strip of a [failed save](#loading-offline-and-failed-save): `Not sent. Tap Send to try again.` |
-
-- `Send` cannot be used while `Briefly` is empty and while the message is on its way.
-- `Cancel` and closing keep the text until the next opening; sending clears it.
-- No photo, name or record is added to the message.
 
 ### Agents
 
