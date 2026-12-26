@@ -63,9 +63,9 @@
   height: var(--mn-tile-h);
   border-radius: var(--r-card);
   border: var(--frame-w) solid var(--card-edge);
-  background: var(--dark-card);
+  background: var(--tile-bg, var(--dark-card));
   background-origin: border-box;
-  box-shadow: var(--card-sh);
+  box-shadow: var(--tile-sh, var(--card-sh));
   -webkit-backdrop-filter: var(--tile-blur);
   backdrop-filter: var(--tile-blur);
   font-family: var(--font-display);
@@ -75,6 +75,48 @@
   color: var(--ink);
   text-decoration: none;
   transition: scale 0.14s var(--press);
+}
+/* Frosted Light: every tile is lit from the sun on the horizon. It stands at the inner edge of both columns:
+   the nearer the tile, the stronger the light, and its shadow falls away from the sun */
+:root:not([data-skin="atlas"]) [data-slot="menu-grid"] > * {
+  --sun-x: var(--mn-sun-x);
+  --sun: 100%;
+  --cast: var(--mn-tile-cast);
+  --tile-bg:
+    radial-gradient(
+      circle var(--mn-glow-r) at var(--sun-x) var(--mn-sun-y),
+      color-mix(in srgb, var(--mn-glow) var(--sun), transparent),
+      color-mix(in srgb, var(--mn-glow-far) var(--sun), transparent) 46%,
+      transparent 78%
+    ),
+    var(--mn-tile-body);
+  --tile-sh: var(--mn-tile-in), var(--cast) var(--mn-tile-far);
+  position: relative;
+}
+:root:not([data-skin="atlas"]) [data-slot="menu-grid"] > :nth-child(odd) {
+  --sun-x: calc(100% + var(--mn-sun-x));
+  --cast: calc(-1 * var(--mn-tile-cast));
+}
+:root:not([data-skin="atlas"]) [data-slot="menu-grid"] > :nth-child(n + 3) {
+  --sun: 48%;
+}
+:root:not([data-skin="atlas"]) [data-slot="menu-grid"] > *::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--pearl-w);
+  background: radial-gradient(
+    circle var(--mn-rim-r) at var(--sun-x) var(--mn-sun-y),
+    var(--mn-rim),
+    var(--mn-rim-far) 60%,
+    transparent
+  );
+  -webkit-mask: var(--frost-rim-mask);
+  -webkit-mask-composite: xor;
+  mask: var(--frost-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 [data-slot="menu-grid"] > * svg {
   color: var(--goal);
@@ -150,10 +192,19 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* No sky, no sun: the tiles are plain dark cards */
+  :root:not([data-skin="atlas"]) [data-slot="menu-grid"] > * {
+    --tile-bg: var(--dark-card);
+    --tile-sh: var(--card-sh);
+  }
+  :root:not([data-skin="atlas"]) [data-slot="menu-grid"] > *::before {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="menu-grid"] > :active {
     scale: none;
-    background: linear-gradient(var(--mn-tile-press), var(--mn-tile-press)), var(--dark-card);
+    background:
+      linear-gradient(var(--mn-tile-press), var(--mn-tile-press)), var(--tile-bg, var(--dark-card));
   }
 }

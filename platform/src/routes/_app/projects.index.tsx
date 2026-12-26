@@ -6,6 +6,7 @@ import { ProjectList } from "~/components/projects/project-list";
 import { ProjectRolloverSheet } from "~/components/projects/project-rollover-sheet";
 import { ProjectYears } from "~/components/projects/project-years";
 import { ProjectsDash } from "~/components/projects/projects-dash";
+import { GlassEdge } from "~/components/shell/glass-edge";
 import { Pulldown } from "~/components/shell/pulldown";
 import { SkyArt } from "~/components/shell/sky-art";
 import { collectionQuery, useCollection, waitOnServer } from "~/data/use-data";
@@ -68,6 +69,7 @@ function Projects() {
 
       <Pulldown
         screen="projects"
+        glass={<GlassEdge />}
         names={{
           closed: "Projects summary",
           open: "Back to projects",

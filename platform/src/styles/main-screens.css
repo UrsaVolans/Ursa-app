@@ -187,6 +187,14 @@ html:has([data-main]) {
   inset: 0;
   background: var(--today-panel);
 }
+/* The bent lake along the top edge moves with the panel (components/shell/glass-edge.tsx) */
+[data-slot="glass-edge"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--edge-h);
+}
 [data-slot="panel-glass"] > div {
   position: absolute;
   inset: 0;
@@ -479,7 +487,9 @@ html:has([data-main]) [data-slot="navdock"]::before {
   gap: var(--strip-gap);
   width: var(--strip-circle);
   padding: 0;
+  font-weight: var(--strip-weight);
   color: var(--strip-ink);
+  text-shadow: var(--strip-sh);
 }
 [data-slot="days"] .day::after {
   content: "";
@@ -489,7 +499,6 @@ html:has([data-main]) [data-slot="navdock"]::before {
 [data-slot="days"] .day small {
   font-size: var(--fs-small);
   line-height: var(--sp-7);
-  text-shadow: var(--head-sh);
 }
 [data-slot="days"] .day b {
   position: relative;
@@ -500,7 +509,7 @@ html:has([data-main]) [data-slot="navdock"]::before {
   border: var(--strip-sel-w) solid transparent;
   border-radius: 50%;
   font-size: var(--fs-act);
-  font-weight: 400;
+  font-weight: inherit;
   line-height: 1;
 }
 [data-slot="days"] .day.sel b {

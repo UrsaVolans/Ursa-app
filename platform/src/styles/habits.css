@@ -542,6 +542,8 @@
 /* Shared parts in other sizes. Outside the layer: overrides their utilities. */
 [data-slot="habits-bar"] [data-slot="segmented"] {
   --seg-h: var(--btn-m);
+  --seg-track: var(--seg-sky);
+  --seg-on: var(--seg-sky-on);
   flex: none;
 }
 [data-slot="habits-bar"] [data-slot="segmented"] > button {
