@@ -82,7 +82,7 @@
   color: var(--frost-on-sky-ink);
   text-shadow: var(--pd-sh);
 }
-[data-slot="projects-dash"]::before {
+[data-skin="atlas"] [data-slot="projects-dash"]::before {
   content: "";
   position: absolute;
   z-index: -1;

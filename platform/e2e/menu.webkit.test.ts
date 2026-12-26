@@ -2,6 +2,7 @@
 // hidden items close up, and with everything hidden one card leads to Settings.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Page } from "playwright";
+import { redChannel } from "./support/pixels";
 import { copy } from "./support/copy";
 import { type AppSession, E2E_URL, openApp } from "./support/session";
 
@@ -97,14 +98,12 @@ test("tiles blur the lake; the list fades only where there is something to scrol
       const list = document.querySelector<HTMLElement>('[data-slot="menu-sections"]')!;
       const css = (el: Element, pseudo?: string) =>
         getComputedStyle(el, pseudo) as CSSStyleDeclaration & {
-          webkitBackdropFilter: string;
           webkitMaskImage: string;
         };
-      const tile = css(document.querySelector("[data-menu-tile]")!);
+      const tile = css(document.querySelector('[data-slot="tile-lake"]')!, "::before");
       const mask = css(list).maskImage || css(list).webkitMaskImage;
       return {
-        blur: tile.backdropFilter || tile.webkitBackdropFilter,
-        // A mask on the list hides the lake from the blur of the tiles
+        blur: tile.filter,
         top: mask !== "none",
         bottom: css(list.parentElement!, "::after").opacity === "1",
       };
@@ -124,3 +123,35 @@ test("tiles blur the lake; the list fades only where there is something to scrol
   expect(await look()).toEqual({ blur: "blur(17px) saturate(1.19)", top: true, bottom: false });
   await page.setViewportSize({ width: 390, height: 844 });
 }, 45_000);
+
+test("Menu transmits a colour boundary and softens it in the rendered tile (#730)", async () => {
+  await openMenu();
+  const box = (await tiles().first().boundingBox())!;
+  const clip = {
+    x: Math.round(box.x + box.width / 2) - 48,
+    y: Math.round(box.y) + 12,
+    width: 96,
+    height: 1,
+  };
+  // A sharp black/white edge under the tint. Test with and without the real filter.
+  const edge = await page.addStyleTag({
+    content:
+      '[data-slot="tile-lake"]::before {background:linear-gradient(to right,black 50%,white 50%)!important}',
+  });
+  try {
+    const soft = await redChannel(page, clip);
+    const off = await page.addStyleTag({
+      content: '[data-slot="tile-lake"]::before {filter:none!important}',
+    });
+    try {
+      const sharp = await redChannel(page, clip);
+      expect(soft[90]! - soft[5]!).toBeGreaterThan(50);
+      expect(sharp[51]! - sharp[44]!).toBeGreaterThan(70);
+      expect(soft[51]! - soft[44]!).toBeLessThan(45);
+    } finally {
+      await off.evaluate((el) => el.parentNode?.removeChild(el));
+    }
+  } finally {
+    await edge.evaluate((el) => el.parentNode?.removeChild(el));
+  }
+});

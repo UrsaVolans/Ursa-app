@@ -48,6 +48,28 @@
 [data-slot="sky-air"][data-screen="spheres"] {
   --air-end: var(--spheres-top);
 }
+/* The scroll box ends at the panel top. Paint the veil on the moving sky mask instead,
+   including the exposed crescents. Keep the content and its measured travel unchanged. */
+[data-slot="sky-air"][data-screen="projects"] {
+  --veil: var(--pd-veil);
+  --veil-mask: var(--pd-veil-mask);
+  --veil-over: 0px;
+}
+[data-slot="sky-air"][data-screen="spheres"] {
+  --veil: var(--sph-veil);
+  --veil-mask: var(--sph-veil-mask);
+  --veil-over: var(--sph-over);
+}
+[data-slot="sky-air"]:is([data-screen="projects"], [data-screen="spheres"])::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--pull-y, 0px) + var(--veil-over) + var(--main-r));
+  background: var(--veil);
+  mask-image: var(--veil-mask);
+  --k: clamp(0, var(--pull, 0), 1);
+  opacity: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
+}
 /* Menu has no panel */
 [data-slot="sky-air"][data-screen="menu"] {
   --cut: 0px;
@@ -190,7 +212,8 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
   --lake-up: 274;
 }
 /* Menu: the lake of Spheres, moved up to the line between the title and the tiles */
-[data-screen="menu"] {
+[data-screen="menu"],
+[data-slot="tile-lake"] {
   --water: var(--art-menu-horizon);
   --lake: url("/art/frosted-lake-spheres.webp");
   --lake-up: 274;
@@ -220,21 +243,19 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
 [data-screen="spheres"] > [data-slot="lake-reflection"] {
   --reflection: url("/art/reflection-spheres.webp");
 }
-@media not (prefers-reduced-transparency: reduce) {
-  [data-slot="landscape"]:not([data-screen="menu"])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: inherit;
-    filter: var(--lake-soft);
-    mask: var(--lake-mask) 0 var(--water) / 100% calc(100% - var(--water)) no-repeat;
-  }
-  [data-slot="landscape"]:not([data-screen="menu"])::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--lake-pool), var(--lake-halo), var(--lake-light);
-  }
+[data-slot="landscape"]:not([data-screen="menu"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  filter: var(--lake-soft);
+  mask: var(--lake-mask) 0 var(--water) / 100% calc(100% - var(--water)) no-repeat;
+}
+[data-slot="landscape"]:not([data-screen="menu"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--lake-pool), var(--lake-halo), var(--lake-light);
 }
 [data-slot="sky-art"] > [data-art="treeline"] {
   --shore: 37;

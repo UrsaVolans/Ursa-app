@@ -33,6 +33,7 @@ const TILE_PAGES: Record<string, "/habits" | "/notes" | "/ideas"> = {
 function fades(list: HTMLElement) {
   const pad = parseFloat(getComputedStyle(list).paddingBottom) || 0;
   const below = list.scrollHeight - list.clientHeight - list.scrollTop - pad;
+  list.style.setProperty("--menu-scroll", `${list.scrollTop}px`);
   list.toggleAttribute("data-scrolled", list.scrollTop > 0);
   list.parentElement?.toggleAttribute("data-more", below > 2);
 }
@@ -105,6 +106,7 @@ export function MenuScreen({
             {tiles.map((tile) => {
               const body = (
                 <>
+                  <i data-slot="tile-lake" aria-hidden="true" />
                   <Icon name={TILE_ICONS[tile.id]!} size={26} stroke={1.6} />
                   <span>{tile.label}</span>
                 </>

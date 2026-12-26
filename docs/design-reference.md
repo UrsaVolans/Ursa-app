@@ -103,6 +103,7 @@ Where a theme mockup omits or changes something that the layout contains, the la
 | 26 Dec | Frosted Light, Projects and Spheres — “I agree with the northern reflection” and “I prefer A, it is closer to our calm, fresh morning/evening palette” (owner, translated). Light aquamarine reflection. |
 | 26 Dec | Frosted Light, Projects and Spheres — “Let’s go with A” (owner, translated). Thin refracting edge. |
 | 26 Dec | Frosted Light — “I agree, let’s record it that way” (owner, translated). Light matte glass for Menu tiles and dense matte glass for bottom sheets throughout the app. |
+| 27 Dec | Frosted Light — “Adopt the new procedure and correct the rollout” (owner, translated). Quiet Today grain, continuous shading outside the panel corners and visible lake blur through Menu tiles. |
 
 ## How to read the tables
 
@@ -122,7 +123,7 @@ The panel (the sheet with the list) starts at a **different height on each scree
 | Spheres | 98 | activity hairline | 8 | 738: bottom bar top minus the 42 px handle zone |
 | Menu | no panel: tiles lie on the sky (owner, 24 Dec) | — | — | — |
 
-- The panel top is a fixed number per screen and theme. In Frosted Light the summary remains visible outside both rounded corners throughout the pull.
+- The panel top is a fixed number per screen and theme. In Frosted Light the summary remains visible outside both rounded corners throughout the pull. The shading on Projects and Spheres follows the arc through the full radius, even at full extension. No horizontal seam crosses the exposed corners.
 - On Today and Projects the open height follows the content; the numbers above are for the listed content. On Today one more row in the summary adds F 28 · A 31; the larger photo of the day fits without moving the panel.
 - Celestial Atlas Today is 34 px taller than Frosted Light because its day strip sits lower, at y 160: the bear stands at full size to the right of the title.
 
@@ -263,7 +264,7 @@ A still texture of equal numbers of black and white specks. It never moves with 
 
 | Theme | Today | Other screens |
 | --- | --- | --- |
-| Frosted Light | over the whole screen; speck .67 px, opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck .67 px (owner, 25 Dec; drawn 1), opacity 0–3.5 %, 1.8 % on average; tile 120 × 120 |
+| Frosted Light | above the bottom bar, including the text, at 28 % strength (owner, 27 Dec); speck .67 px, source opacity 0–5.1 %, 2.5 % on average | on the panel, bottom sheet and bottom bar; speck .67 px (owner, 25 Dec; drawn 1), opacity 0–3.5 %, 1.8 % on average; tile 120 × 120 |
 | Celestial Atlas | on the sky, summary, panel and bottom bar; speck 1 px, opacity up to 6.3 %, 1.8 % on average; tile 260 × 260 | on the panel, bottom sheet and bottom bar; as in Frosted Light |
 
 Frosted Light list panels on Projects and Spheres and bottom sheets on every screen use the 120 × 120 texture at 24 % strength (owner, 26 Dec).
@@ -2114,7 +2115,7 @@ The fourth tab: a door to the parts that have no tab of their own. Everything th
 | Items hidden in [Menu items](#menu-items) | the tiles close up, an odd last tile keeps its width; the number after `Coming soon` counts only what is shown; an empty group and an empty `Coming soon` disappear |
 | Everything hidden | one card 350 wide, r F 18 · A 10, 24 below the title: `All items are hidden` 16/21, `Open Settings to show them again.` 14/20, secondary button `Open Settings` 44 tall (owner, 24 Dec) |
 
-**Look** (owner, 24 Dec). Frosted Light: every tile is lit from the sun on the horizon (owner, 26 Dec): body `rgba(35,58,87,.43)` to `rgba(32,54,81,.62)`, glow r 190 from the upper inner corner `rgba(255,239,214,.26)`, `rgba(220,241,255,.075)` at 46 %, gone at 78 %, in the second row at 48 % strength. Rim 1 px, r 150 at the same corner, `rgba(255,250,237,.68)` to `rgba(230,250,255,.11)` at 60 %, then transparent. Inside: top line `rgba(237,249,255,.42)`, bevel `0 5 6 −5 rgba(216,236,255,.26)`, bottom line `rgba(193,224,255,.10)`. Shadow `3 6 15 rgba(11,25,48,.20)` falls away from the sun. The lake of [Spheres](#spheres) moved up so that the horizon is at y 80, between the title and the tiles, with its slow movement. Celestial Atlas: night paper with the astrolabe arcs and gold dust of Spheres, without a figure. Tiles are the dark card of [Colors](#colors).
+**Look** (owner, 24 Dec). Frosted Light: the colour of the underlying lake continues across all four tiles as the list scrolls. Soften it with blur 17 and saturation 1.19 beneath the tint. Every tile is lit from the sun on the horizon (owner, 26 Dec): body `rgba(35,58,87,.43)` to `rgba(32,54,81,.62)`, glow r 190 from the upper inner corner `rgba(255,239,214,.26)`, `rgba(220,241,255,.075)` at 46 %, gone at 78 %, in the second row at 48 % strength. Rim 1 px, r 150 at the same corner, `rgba(255,250,237,.68)` to `rgba(230,250,255,.11)` at 60 %, then transparent. Inside: top line `rgba(237,249,255,.42)`, bevel `0 5 6 −5 rgba(216,236,255,.26)`, bottom line `rgba(193,224,255,.10)`. Shadow `3 6 15 rgba(11,25,48,.20)` falls away from the sun. The lake of [Spheres](#spheres) moved up so that the horizon is at y 80, between the title and the tiles, with its slow movement. Celestial Atlas: night paper with the astrolabe arcs and gold dust of Spheres, without a figure. Tiles are the dark card of [Colors](#colors).
 
 **Motion.** A pressed tile shrinks to .96 in 140 ms. With Reduce Motion only its fill changes (owner, 24 Dec). **Phones.** Tiles and columns stretch; up to 345 px wide the title is 32 and the names in tiles 15.
 
