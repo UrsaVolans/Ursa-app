@@ -176,7 +176,10 @@ test("add project opens New project sheet", async () => {
   const picker = page.locator('[data-slot="hf-look"]');
   await picker.locator('[data-slot="hf-all-icons"]').click();
   expect(await picker.locator('[data-slot="hf-icons"] button').count()).toBeGreaterThanOrEqual(264);
-  const luggage = picker.getByRole("button", { name: "luggage", exact: true });
+  const luggage = picker.getByRole("button", {
+    name: copy.projects.sheet.luggageIcon,
+    exact: true,
+  });
   await luggage.click();
   expect(await luggage.getAttribute("aria-pressed")).toBe("true");
   await page.getByRole("button", { name: copy.common.cancel }).click();
