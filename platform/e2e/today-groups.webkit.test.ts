@@ -1,6 +1,7 @@
 // P5.6 / #194: groupings and mouse drag-and-drop. WebKit, iPhone 390×844.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type Browser, type Page, webkit } from "playwright";
+import { today, weekday } from "../src/lib/dates";
 import { copy } from "./support/copy";
 import { setMode, signIn } from "./support/session";
 
@@ -32,9 +33,10 @@ afterAll(async () => {
 test("grouping row: spheres, projects, Now and Later", async () => {
   await setMode(page, copy.today.groupModes.spheres);
   expect(await page.locator('[data-slot="parts"]').getAttribute("data-mode")).toBe("spheres");
+  // "Coffee" is the only entry of the seed without a sphere, and it is planned on weekdays only (#711)
   expect(
     await page.getByRole("heading", { name: new RegExp(`^${copy.today.noSphere}`, "i") }).count(),
-  ).toBe(1);
+  ).toBe(weekday(today()) < 5 ? 1 : 0);
   expect(
     await page
       .getByRole("heading", {
