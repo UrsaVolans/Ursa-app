@@ -3,7 +3,7 @@
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { Icon } from "~/components/icons/icon";
-import { useSheetDrag } from "~/components/ui/sheet";
+import { pressedOn, useSheetMove } from "~/components/ui/use-sheet-move";
 
 export type SphereMenuItem = { id: string; title: string };
 
@@ -26,11 +26,10 @@ export function SphereMenu({
   canDown?: boolean;
   onRemove: () => void;
 }) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
   // The name stays on the card while it slides away
   const [shown, setShown] = useState(sphere);
   if (sphere && sphere !== shown) setShown(sphere);
-  useSheetDrag(el, onClose);
+  const move = useSheetMove(sphere !== null, onClose);
 
   const row = (
     label: string,
@@ -53,35 +52,40 @@ export function SphereMenu({
 
   return (
     <Dialog.Root open={sphere !== null} onOpenChange={(open) => !open && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay data-slot="smenu-scrim" />
-        <Dialog.Content
-          ref={setEl}
-          data-slot="smenu"
-          aria-describedby={undefined}
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            el?.focus();
-          }}
-        >
-          <div data-slot="smenu-head">
-            <Dialog.Title data-slot="smenu-title">{title}</Dialog.Title>
-            <Dialog.Close data-slot="smenu-close" aria-label="Close">
-              <Icon name="close" size={14} stroke={1.8} />
-            </Dialog.Close>
-          </div>
-          <div data-slot="smenu-rows">
-            {row("Edit sphere", onEdit)}
-            {onMove ? (
-              <>
-                {row("Move up", () => onMove(-1), { disabled: !canUp })}
-                {row("Move down", () => onMove(1), { disabled: !canDown })}
-              </>
-            ) : null}
-            {row("Remove sphere", onRemove, { danger: true })}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
+      {move.shown ? (
+        <Dialog.Portal forceMount>
+          <Dialog.Overlay ref={move.backdrop} data-slot="smenu-scrim" />
+          <Dialog.Content
+            ref={move.ref}
+            data-slot="smenu"
+            onPointerDownOutside={(e) => {
+              if (pressedOn(move.sheet, e.detail.originalEvent)) e.preventDefault();
+            }}
+            aria-describedby={undefined}
+            onOpenAutoFocus={(e) => {
+              e.preventDefault();
+              move.sheet?.focus();
+            }}
+          >
+            <div data-slot="smenu-head">
+              <Dialog.Title data-slot="smenu-title">{title}</Dialog.Title>
+              <Dialog.Close data-slot="smenu-close" aria-label="Close">
+                <Icon name="close" size={14} stroke={1.8} />
+              </Dialog.Close>
+            </div>
+            <div data-slot="smenu-rows">
+              {row("Edit sphere", onEdit)}
+              {onMove ? (
+                <>
+                  {row("Move up", () => onMove(-1), { disabled: !canUp })}
+                  {row("Move down", () => onMove(1), { disabled: !canDown })}
+                </>
+              ) : null}
+              {row("Remove sphere", onRemove, { danger: true })}
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      ) : null}
     </Dialog.Root>
   );
 }

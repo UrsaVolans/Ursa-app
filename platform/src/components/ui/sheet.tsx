@@ -1,15 +1,16 @@
 // Bottom sheet, built on Radix Dialog like shadcn/ui Sheet.
 // Parts from top to bottom: drag zone with the handle, header (stays in place), body (scrolls).
 // Closes with the close button, a tap on the backdrop, Escape, a pull down or a flick.
-// The sheet follows the finger down and resists upward; a short pull springs back.
+// How it comes, follows the finger and leaves: use-sheet-move.ts.
 // With the keyboard open it stands on the keyboard (use-keyboard.ts).
 import { Dialog } from "radix-ui";
-import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { Icon } from "~/components/icons/icon";
 import { useOffline } from "~/data/use-data";
 import { cn } from "~/lib/utils";
 import { Button, Round } from "./button";
 import { useKeyboard } from "./use-keyboard";
+import { pressedOn, useSheetMove } from "./use-sheet-move";
 
 type SheetProps = {
   open: boolean;
@@ -207,54 +208,57 @@ export function SheetFrame({
   split?: boolean;
   onPointerDownOutside?: ComponentProps<typeof Dialog.Content>["onPointerDownOutside"];
 }) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
-  useSheetDrag(el, () => onOpenChange(false));
+  const { shown, sheet: el, ref, backdrop } = useSheetMove(open, () => onOpenChange(false));
   const closingTap = useClosingTap(el, open);
   useKeyboard(open);
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        {scrim ? (
-          <Dialog.Overlay
+      {shown ? (
+        <Dialog.Portal forceMount>
+          {scrim ? (
+            <Dialog.Overlay
+              ref={backdrop}
+              className={cn(
+                "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim",
+                onTop ? "z-9" : "z-8",
+              )}
+            />
+          ) : null}
+          <Dialog.Content
+            ref={ref}
+            onEscapeKeyDown={onEscapeKeyDown}
+            onPointerDownOutside={(e) => {
+              const press = e.detail.originalEvent;
+              if (press === closingTap.current || pressedOn(el, press)) return e.preventDefault();
+              onPointerDownOutside?.(e);
+            }}
+            {...(role ? { role } : {})}
+            aria-describedby={describedBy}
+            data-slot="sheet"
+            // Match prototype: avoid auto-focusing the first button or input (which triggers mobile
+            // keyboard); focus the sheet container instead for screen readers.
+            onOpenAutoFocus={(e) => {
+              e.preventDefault();
+              el?.focus();
+            }}
             className={cn(
-              "fixed inset-x-0 top-0 bottom-[calc(-1*var(--screen-gap))] bg-scrim data-[state=closed]:animate-scrim-out data-[state=open]:animate-scrim-in",
-              onTop ? "z-9" : "z-8",
+              "fixed inset-x-0 bottom-(--sheet-bottom) z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet outline-none origin-bottom transition-[bottom] duration-320 ease-spring",
+              className,
             )}
-          />
-        ) : null}
-        <Dialog.Content
-          ref={setEl}
-          onEscapeKeyDown={onEscapeKeyDown}
-          onPointerDownOutside={(e) => {
-            if (e.detail.originalEvent === closingTap.current) return e.preventDefault();
-            onPointerDownOutside?.(e);
-          }}
-          {...(role ? { role } : {})}
-          aria-describedby={describedBy}
-          data-slot="sheet"
-          // Match prototype: avoid auto-focusing the first button or input (which triggers mobile
-          // keyboard); focus the sheet container instead for screen readers.
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            el?.focus();
-          }}
-          className={cn(
-            "fixed inset-x-0 bottom-(--sheet-bottom) z-9 mx-auto flex max-h-sheet w-[min(var(--app-width),100%)] flex-col overflow-hidden rounded-t-sheet outline-none transition-[transform,bottom] duration-320 ease-spring data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
-            className,
-          )}
-        >
-          <div
-            data-grab
-            data-slot="sheet-grab"
-            aria-hidden="true"
-            className="grid h-grab-zone flex-none cursor-grab place-items-center"
           >
-            <i className="h-grab-h w-grab-w rounded-grab bg-grab" />
-          </div>
-          {split ? children : <SheetBody>{children}</SheetBody>}
-        </Dialog.Content>
-      </Dialog.Portal>
+            <div
+              data-grab
+              data-slot="sheet-grab"
+              aria-hidden="true"
+              className="grid h-grab-zone flex-none cursor-grab place-items-center"
+            >
+              <i className="h-grab-h w-grab-w rounded-grab bg-grab" />
+            </div>
+            {split ? children : <SheetBody>{children}</SheetBody>}
+          </Dialog.Content>
+        </Dialog.Portal>
+      ) : null}
     </Dialog.Root>
   );
 }
@@ -264,7 +268,7 @@ export function SheetFrame({
  * exit transition ends and defers outside dismissal until click — by which time tapping the
  * trigger has already reopened the sheet. Remember those presses so they do not dismiss it.
  */
-function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
+function useClosingTap(sh: HTMLElement | null, open: boolean) {
   const tap = useRef<PointerEvent | null>(null);
   useEffect(() => {
     if (open || !sh) return; // Still mounted while closed means it is animating out
@@ -274,128 +278,4 @@ function useClosingTap(sh: HTMLDivElement | null, open: boolean) {
     return () => doc.removeEventListener("pointerdown", remember, true);
   }, [sh, open]);
   return tap;
-}
-
-// Released further down than this, in px, the sheet closes
-const CLOSE_AT = 110;
-const SLOP = 6;
-// A fast downward flick dismisses even when short (#534): px per ms, and a minimal travel
-const FLICK_SPEED = 0.35;
-const FLICK_MIN = 40;
-
-/**
- * Vertical drag dismissal via touch (or mouse via handle/header). A pull that starts in the body
- * scrolls it first; a pull that starts on the handle or the header always moves the sheet.
- */
-export function useSheetDrag(sh: HTMLDivElement | null, onClose: () => void) {
-  // Latest onClose callback without re-binding listeners mid-gesture
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  });
-
-  useEffect(() => {
-    if (!sh) return;
-    const close = () => closeRef.current();
-    let y0: number | null = null;
-    // The body when the gesture began inside it
-    let scroller: Element | null = null;
-    let dragging = false;
-    let lastT = 0;
-    // Release velocity: offset and time of the previous move sample
-    let prevT = 0;
-    let prevAt = 0;
-    let speed = 0;
-
-    const start = (y: number, from: Element | null) => {
-      y0 = y;
-      scroller = from?.closest('[data-slot="sheet-body"]') ?? null;
-      dragging = false;
-      lastT = prevT = prevAt = speed = 0;
-    };
-    const move = (y: number, e: Event) => {
-      if (y0 === null) return;
-      const dy = y - y0;
-      if (!dragging) {
-        if (Math.abs(dy) < SLOP) return;
-        // Scroll inner content before dragging the sheet itself
-        if (dy > 0 && scroller && scroller.scrollTop > 0) return void (y0 = null);
-        const scrollsDown =
-          scroller !== null &&
-          scroller.scrollHeight > scroller.clientHeight + 2 &&
-          scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
-        if (dy < 0 && scrollsDown) return void (y0 = null);
-        dragging = true;
-        sh.style.transition = "none";
-      }
-      prevT = lastT;
-      lastT = dy > 0 ? dy : dy * 0.3; // Rubber-band resistance upward
-      const now = performance.now();
-      if (prevAt) speed = (lastT - prevT) / Math.max(1, now - prevAt);
-      prevAt = now;
-      sh.style.transform = `translateY(${lastT}px)`;
-      if (e.cancelable) e.preventDefault();
-    };
-    const end = () => {
-      if (dragging) {
-        sh.style.transition = "";
-        const flick = speed > FLICK_SPEED && lastT > FLICK_MIN;
-        if (flick || lastT > CLOSE_AT) {
-          // Slides out from the release offset (close animation has no starting keyframe)
-          close();
-          requestAnimationFrame(() => {
-            if (sh.dataset.state === "open") sh.style.transform = "";
-          });
-        } else {
-          sh.style.transform = "";
-        }
-      }
-      y0 = null;
-      dragging = false;
-      lastT = 0;
-    };
-
-    // Touches inside a text field place the caret, select or scroll the field: never drag the sheet
-    // from there, or the caret jumps while typing (#500).
-    const onTouchStart = (e: TouchEvent) => {
-      const from = e.target as Element | null;
-      if (from?.closest("textarea, input, [contenteditable]")) {
-        y0 = null;
-        return;
-      }
-      start(e.touches[0]!.clientY, from);
-    };
-    const onTouchMove = (e: TouchEvent) => move(e.touches[0]!.clientY, e);
-    const onPointerDown = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      const from = e.target as Element;
-      // A captured pointer would take the click away from a button in the header
-      if (!from.closest("[data-grab]") || from.closest("button, a")) return;
-      start(e.clientY, from);
-      sh.setPointerCapture(e.pointerId);
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") move(e.clientY, e);
-    };
-    const onPointerUp = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") end();
-    };
-
-    sh.addEventListener("touchstart", onTouchStart, { passive: true });
-    sh.addEventListener("touchmove", onTouchMove, { passive: false });
-    sh.addEventListener("touchend", end);
-    sh.addEventListener("touchcancel", end);
-    sh.addEventListener("pointerdown", onPointerDown);
-    sh.addEventListener("pointermove", onPointerMove);
-    sh.addEventListener("pointerup", onPointerUp);
-    return () => {
-      sh.removeEventListener("touchstart", onTouchStart);
-      sh.removeEventListener("touchmove", onTouchMove);
-      sh.removeEventListener("touchend", end);
-      sh.removeEventListener("touchcancel", end);
-      sh.removeEventListener("pointerdown", onPointerDown);
-      sh.removeEventListener("pointermove", onPointerMove);
-      sh.removeEventListener("pointerup", onPointerUp);
-    };
-  }, [sh]);
 }
