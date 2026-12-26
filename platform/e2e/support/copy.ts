@@ -219,6 +219,7 @@ export const copy = {
     deleted: "Idea deleted",
     grown: (n: number) => `Grown · ${n}`,
     empty: "No ideas yet",
+    leadsToProject: "Project ›",
   },
   search: {
     title: "Search",

@@ -13,21 +13,25 @@ const OLD = addDays(now, -70);
 const OLD_TITLE = "Dummy map of every lake";
 const LONG = "Dummy reading corner";
 const REST = "Lamp and a low shelf";
+const GIFT = "Dummy gift: a pottery class";
+const SECOND = "Dummy second";
 let app: AppSession;
 let page: Page;
 
 const clear = async () => {
   await db`delete from ursa.ideas`;
-  await db`delete from ursa.project_spheres where project_id in (select id from ursa.projects where title like 'Dummy%')`;
-  await db`delete from ursa.projects where title like 'Dummy%'`;
-  await db`delete from ursa.tasks where title like 'Dummy%'`;
+  await db`delete from ursa.project_spheres where project_id in
+    (select id from ursa.projects where title = ${GIFT})`;
+  await db`delete from ursa.projects where title = ${GIFT}`;
+  // Only the tasks these tests make: other files have fictitious tasks of the same first word
+  await db`delete from ursa.tasks where title = ${LONG}`;
 };
 beforeAll(async () => {
   await clear();
   await db`insert into ursa.ideas (id, day, text) values
     ('id-old', ${OLD}, ${`${OLD_TITLE}\nOne colour for each`}),
     ('id-long', ${addDays(now, -1)}, ${`${LONG}\n${REST}`}),
-    ('id-gift', ${addDays(now, -2)}, 'Dummy gift: a pottery class')`;
+    ('id-gift', ${addDays(now, -2)}, ${GIFT})`;
   app = await openApp({
     waitForPath: "/menu",
     hasTouch: true,
@@ -80,7 +84,7 @@ test("Menu opens the list; one old idea stands apart, Keep returns it to its mon
   await again().getByText(OLD_TITLE).waitFor();
   const caught = OLD.slice(0, 4) === now.slice(0, 4) ? dayMonth(OLD) : dayMonthYear(OLD);
   expect(await again().locator("time").textContent()).toBe(caught);
-  const recent = [LONG, "Dummy gift: a pottery class"];
+  const recent = [LONG, GIFT];
   await waitTitles(recent);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
@@ -116,7 +120,7 @@ test("→ Task saves the text on the screen to Inbox; Undo returns the idea; Gro
   const [task] = await db`select title, note, date from ursa.tasks where title = ${LONG}`;
   expect(task).toMatchObject({ title: LONG, note: "Measure the wall", date: null });
   await press(copy.inbox.undo);
-  await page.getByText("Restored").waitFor();
+  await page.getByText(copy.kinds.restored).waitFor();
   await row(LONG).waitFor();
   expect(await page.getByRole("button", { name: /^Grown/ }).count()).toBe(0);
 
@@ -141,20 +145,20 @@ test("→ Task saves the text on the screen to Inbox; Undo returns the idea; Gro
 }, 60_000);
 
 test("→ Project fills in New project; Cancel leaves the idea, Create moves it to Grown", async () => {
-  const project = page.getByRole("dialog").filter({ hasText: "New project" });
-  const name = () => project.getByPlaceholder("Project name");
+  const project = page.getByRole("dialog").filter({ hasText: copy.projects.sheet.newTitle });
+  const name = () => project.getByPlaceholder(copy.projects.sheet.titlePlaceholder);
   const onProject = async () => {
     await page.waitForURL(/\/projects\/.+/);
     await page.locator(`[data-slot="pj-cover"]`).waitFor();
     await page.waitForLoadState("networkidle");
   };
-  await openIdea("Dummy gift");
+  await openIdea(GIFT);
   await form().getByRole("button", { name: ideas.toProject, exact: true }).tap();
   await name().waitFor();
-  expect(await name().inputValue()).toBe("Dummy gift: a pottery class");
+  expect(await name().inputValue()).toBe(GIFT);
   await press(copy.common.cancel);
   await closed();
-  await openIdea("Dummy gift");
+  await openIdea(GIFT);
   await form().getByRole("button", { name: ideas.toProject, exact: true }).tap();
   await name().waitFor();
   await press("Create");
@@ -162,7 +166,7 @@ test("→ Project fills in New project; Cancel leaves the idea, Create moves it 
   await closed();
   await open();
   await press(ideas.grown(2));
-  await page.getByText("Project ›", { exact: true }).tap();
+  await page.getByText(ideas.leadsToProject, { exact: true }).tap();
   await onProject();
 }, 60_000);
 
@@ -195,10 +199,10 @@ test("an idea turns into a note and a note into an idea", async () => {
     await closed();
     await page.getByText(copy.kinds.turned(from, to)).waitFor();
   };
-  await openIdea("Dummy second");
+  await openIdea(SECOND);
   await kind(copy.kinds.idea, copy.kinds.note);
   await press(ideas.grown(3));
-  await page.locator("[data-grown]").filter({ hasText: "Dummy second" }).locator("button").tap();
+  await page.locator("[data-grown]").filter({ hasText: SECOND }).locator("button").tap();
   const note = page.locator('[data-slot="daylog-ed"]');
   await note.waitFor();
   await sheetSettled(note);
