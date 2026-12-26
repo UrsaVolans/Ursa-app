@@ -154,7 +154,6 @@ function Today() {
         </div>
         <Pulldown
           screen="today"
-          storageKey="lifeapp.summaryOpen"
           glass={<GlassPlants />}
           names={{
             closed: "Day summary",

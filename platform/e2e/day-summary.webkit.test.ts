@@ -1,6 +1,6 @@
 // Day summary behind the panel of Today: opened by the handle, by the grouping row and by a list at its
-// top; the header stays fixed, the list scrolls inside the panel, an open summary is remembered,
-// no pull-to-refresh on Today. WebKit, iPhone 390×844.
+// top; the header stays fixed, the list scrolls inside the panel, the screen always opens with the
+// summary closed, no pull-to-refresh on Today. WebKit, iPhone 390×844.
 // Touch gestures use synthetic touch events (in WebKit without iOS, new Touch() is unavailable):
 // tests verify gesture routing (sheet vs. scroll); browser-native touch scrolling is not exercised here.
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
@@ -20,7 +20,6 @@ const errors: string[] = [];
 async function resetToday() {
   await page.mouse.up().catch(() => {});
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => localStorage.removeItem("lifeapp.summaryOpen"));
   await page.goto(BASE + "/");
   await page.waitForLoadState("networkidle");
   await page.locator('[data-slot="parts"]').waitFor();
@@ -212,22 +211,34 @@ test("no pull-to-refresh on Today", async () => {
   expect(await page.locator('[data-slot="ptr"]').getAttribute("data-on")).toBeNull();
 }, 30_000);
 
-test("open summary state persists across visits", async () => {
-  await page.getByRole("button", { name: copy.summary.showButton }).click();
-  await waitOpen();
-  await page.waitForLoadState("networkidle");
-  await page.reload();
-  await page.locator('[data-slot="parts"]').waitFor();
-  await waitOpen();
-  await page.locator('[data-slot="summary-grip"][aria-expanded="true"]').waitFor({ timeout: 5000 });
+test("Today opens with the summary closed: after another section, Back and a reload (#722)", async () => {
+  const open = async () => {
+    await page.getByRole("button", { name: copy.summary.showButton }).click();
+    await waitOpen();
+  };
+  const closed = async () => {
+    await page.locator('[data-slot="parts"]').waitFor();
+    await waitClosed();
+    expect(await pulled()).toBe(0);
+  };
+  const section = (name: string) =>
+    page.locator('[data-slot="navdock"]').getByRole("link", { name, exact: true });
 
-  await page.getByRole("button", { name: copy.summary.hideButton }).click();
-  await waitClosed();
+  await open();
+  await section(copy.nav.projects).click();
+  await page.locator('[data-main="projects"]').waitFor();
+  await section(copy.nav.today).click();
+  await closed();
+
+  await open();
+  await section(copy.nav.projects).click();
+  await page.locator('[data-main="projects"]').waitFor();
+  await page.goBack();
+  await closed();
+
+  await open();
   await page.reload();
-  await page.locator('[data-slot="parts"]').waitFor();
-  await page.waitForTimeout(300);
-  expect(await grip().getAttribute("aria-expanded")).toBe("false");
-  expect(await pulled()).toBe(0);
+  await closed();
 }, 30_000);
 
 test("dragging a task auto-scrolls the list near edges", async () => {
@@ -300,6 +311,7 @@ test("day state: pick mood and energy beside photo, persist across reload, and c
 
   await page.reload();
   await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: copy.summary.showButton }).click();
   await waitOpen();
   expect(await page.locator('[data-slot="sum-mood"]').textContent()).toBe(mood);
   expect(await page.locator('[data-slot="sum-energy"]').textContent()).toContain("7 / 10");

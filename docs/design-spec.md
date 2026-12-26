@@ -137,6 +137,7 @@ Open: habits, `History`, Now and Later, Timeline, Spheres and Menu on a large sc
 ### 3.5 Pull-down dashboards and sheets
 
 - **Panel height:** the list panel starts at its own fixed height on each screen; it does not follow the header text. The heights are in [Where the panel starts](design-reference.md#where-the-panel-starts).
+- **Closed by default:** Today, Projects and Spheres always open with the summary closed: after another section, after "Back" and after a reload (owner, 26 Dec 2026).
 - **Sheets:** draggable vertically; pulling all the way down closes them.
 - **Today pull-down:** pulling the Today panel down reveals the Day-horizon summary directly over the sky, sized to fit cleanly without inner scrolling. It has no tiles or counters: only the photo of the day (or a dashed `+ Photo` slot) and the time by sphere in hours and minutes, never percentages. Up to three spheres are listed; from four, the two largest and `N more spheres`, which unfolds in place.
   - **Frosted Light:** the horizon divides the summary. The photo, the mood, the energy and the quiet daily facts (`tasks done` / `habits`) sit above the shore; the tracked total (tappable to expand per-task durations), bar of light, sphere list, and conditional achieved milestone line lie on the water on the left, with the right side open to the lake and plants.

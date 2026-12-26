@@ -22,7 +22,7 @@ export const pulledBy = (page: Page): Promise<number> =>
     .locator('[data-main] [data-slot="panel"]')
     .evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
 
-/** Closed panel and nothing remembered on the device. */
+/** Closes the panel if it is open. */
 export async function closePanel(page: Page): Promise<void> {
   const grip = page.locator('[data-slot="summary-grip"]');
   if ((await grip.getAttribute("aria-expanded")) === "true") await grip.click();

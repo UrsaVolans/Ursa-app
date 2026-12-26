@@ -1,14 +1,13 @@
 // Summary behind the list on Today, Projects and Spheres. The header stays in place, the panel holds
 // the handle and the list, which scrolls inside it ([data-slot="panel-scroll"]). The handle, the
 // grouping row and a list that stands at its top pull the panel down over the summary; a tap on the
-// handle does the same. Only the panel moves (translate3d): everything that answers to the movement
-// (caption, summary, day strip, sky) carries data-pull and gets the progress 0–1 as --pull and the way in
-// px as --pull-y.
+// handle does the same. A screen always opens with the summary closed (#722).
+// Only the panel moves (translate3d): everything that answers to the movement (caption, summary, day
+// strip, sky) carries data-pull and gets the progress 0–1 as --pull and the way in px as --pull-y.
 // Geometry and look: styles/main-screens.css, timing and gestures: lib/pulldown.ts.
 import { useQueryClient } from "@tanstack/react-query";
 import {
   type ReactNode,
-  startTransition,
   useCallback,
   useEffect,
   useId,
@@ -29,21 +28,6 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const travel = (screen: PulldownScreen) =>
   travelOf(screen, document.documentElement.dataset.skin === "atlas");
 
-function readOpen(key: string | undefined) {
-  try {
-    return !!key && localStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
-function writeOpen(key: string | undefined, open: boolean) {
-  try {
-    if (key) localStorage.setItem(key, open ? "1" : "0");
-  } catch {
-    // will be closed on the next load if storage is unavailable
-  }
-}
-
 type Drag = { y0: number; from: number; last: number; at: number; speed: number; moved: boolean };
 
 export function Pulldown({
@@ -52,7 +36,6 @@ export function Pulldown({
   names,
   bar,
   glass,
-  storageKey,
   children,
 }: {
   screen: PulldownScreen;
@@ -63,8 +46,6 @@ export function Pulldown({
   bar?: ReactNode;
   /** Layers of the panel itself, back to front; a <div> among them stands still while the panel moves */
   glass?: ReactNode;
-  /** Remembers an open summary on the device */
-  storageKey?: string;
   children: ReactNode;
 }) {
   const qc = useQueryClient();
@@ -158,7 +139,6 @@ export function Pulldown({
       const main = panelRef.current?.parentElement;
       goal.current = to;
       setOpen(to === 1);
-      writeOpen(storageKey, to === 1);
       // An opened summary asks for fresh data by itself, there is no pull-to-refresh here
       if (to) void qc.refetchQueries({ type: "active", stale: true });
       const from = at.current;
@@ -177,7 +157,7 @@ export function Pulldown({
       };
       anim.current = requestAnimationFrame(step);
     },
-    [apply, qc, screen, storageKey],
+    [apply, qc, screen],
   );
 
   const grab = useCallback((y: number, moved: boolean): Drag => {
@@ -202,15 +182,10 @@ export function Pulldown({
     [screen, settle],
   );
 
-  // Restore an open summary before the first paint, without movement
   useLayoutEffect(() => {
     measure();
-    if (has && readOpen(storageKey)) {
-      goal.current = 1;
-      startTransition(() => setOpen(true));
-      apply(1);
-    } else apply(at.current);
-  }, [apply, has, measure, storageKey]);
+    apply(at.current);
+  }, [apply, has, measure]);
 
   // Data arrived, a row unfolded, the window or the theme changed: an open panel keeps to the summary
   useEffect(() => {
