@@ -461,6 +461,9 @@
   stroke: var(--accent);
   stroke-width: 2px;
 }
+:root:not([data-skin="atlas"]) [data-slot="star-lb"] {
+  text-shadow: none;
+}
 [data-slot="star-lb"] {
   font-family: var(--font-display);
   font-size: var(--fs-star);

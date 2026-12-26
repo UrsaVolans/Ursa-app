@@ -100,7 +100,7 @@ body {
   transform-origin: 50% 0%;
   background: var(--wl-beam-bg);
   filter: var(--wl-beam-blur);
-  opacity: 0.85;
+  opacity: var(--wl-beam-opacity);
 }
 [data-slot="wl-shade"] {
   background: var(--wl-shade-bg);

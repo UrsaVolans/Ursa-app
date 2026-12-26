@@ -3,8 +3,11 @@
 // drawn again, bent. Pure functions; components/shell/glass-edge.tsx draws them. Lengths are in px.
 
 /** Width of the bent strip along the rim, and how far inside the picture its outer line looks */
-const WIDE = 10;
-const REACH = 34;
+const profiles = {
+  today: { width: 10, reach: 34 },
+  list: { width: 6, reach: 18 },
+};
+type Profile = keyof typeof profiles;
 
 /** Every seen point of the strip, in rows from the top: where it looks and how it is lit. */
 export type EdgeMap = {
@@ -33,7 +36,8 @@ export function rimAt(x: number, y: number, width: number, radius: number) {
 }
 
 /** How far a point at this depth looks inside: most at the rim, nothing where the strip ends */
-export const bendAt = (depth: number) => REACH * (1 - Math.min(1, depth / WIDE)) ** 2;
+export const bendAt = (depth: number, profile: Profile = "today") =>
+  profiles[profile].reach * (1 - Math.min(1, depth / profiles[profile].width)) ** 2;
 
 /** @param sun where the source of light stands, 0–1 of the width */
 export function edgeMap(
@@ -42,7 +46,9 @@ export function edgeMap(
   radius: number,
   dpr: number,
   sun: number,
+  profile: Profile = "today",
 ): EdgeMap {
+  const wide = profiles[profile].width;
   const w = Math.round(width * dpr);
   const h = Math.round(height * dpr);
   const rows: { at: number; x: number; y: number; seen: number; tone: number; light: number }[] =
@@ -52,18 +58,30 @@ export function edgeMap(
       const x = (i + 0.5) / dpr;
       const y = (j + 0.5) / dpr;
       const { depth, nx, ny } = rimAt(x, y, width, radius);
-      if (depth < 0 || depth > WIDE || ny <= 0) continue;
-      const t = depth / WIDE;
-      const bend = bendAt(depth);
+      if (depth < 0 || depth > wide || ny <= 0) continue;
+      const t = depth / wide;
+      const bend = bendAt(depth, profile);
+      const sample = { at: j * w + i, x: x + nx * bend, y: y + ny * bend };
+      if (profile === "list") {
+        // Thin bevel: a narrow highlight, then the softer reflection inside the cut.
+        const direct = Math.exp(-(((x / width - sun) / 0.29) ** 2));
+        rows.push({
+          ...sample,
+          seen: 0.64 * ny ** 1.65 * (1 - t) ** 1.25,
+          tone: 1.03 + 0.04 * Math.cos(t * Math.PI) - 0.1 * Math.exp(-(((t - 0.58) / 0.19) ** 2)),
+          light:
+            (0.34 + 0.55 * direct) * Math.exp(-depth * 1.3) +
+            (0.05 + 0.18 * direct) * Math.exp(-(((t - 0.29) / 0.16) ** 2)),
+        });
+        continue;
+      }
       const facing = Math.exp(-((x / width - sun) ** 2) / 0.09);
       rows.push({
-        at: j * w + i,
-        x: x + nx * bend,
-        y: y + ny * bend,
+        ...sample,
         // Fades to the inside of the panel and down the corners, as the pearl edge does
         seen: Math.min(1, depth * 1.6 + 0.2) * 0.8 * (1 - t) ** 0.8 * ny ** 1.4,
         // A thin dark line where the thick rim turns into the flat glass
-        tone: 1.04 - 0.16 * Math.exp(-(((depth - WIDE * 0.8) / 3.2) ** 2)),
+        tone: 1.04 - 0.16 * Math.exp(-(((depth - wide * 0.8) / 3.2) ** 2)),
         light: Math.exp(-depth * 1.3) * (0.12 + 0.6 * facing),
       });
     }

@@ -207,6 +207,35 @@ html[data-cloud="off"] [data-art="foil"] > i::after {
   overflow: hidden;
   pointer-events: none;
 }
+/* The independent reflection stays in lake coordinates throughout the pull. */
+[data-slot="lake-reflection"] {
+  position: absolute;
+  inset: var(--water) 0 0;
+  background: var(--reflection) center / 100% 100% no-repeat;
+  opacity: var(--reflection-opacity);
+}
+[data-screen="projects"] > [data-slot="lake-reflection"] {
+  --reflection: url("/art/reflection-projects.webp");
+}
+[data-screen="spheres"] > [data-slot="lake-reflection"] {
+  --reflection: url("/art/reflection-spheres.webp");
+}
+@media not (prefers-reduced-transparency: reduce) {
+  [data-slot="landscape"]:not([data-screen="menu"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    filter: var(--lake-soft);
+    mask: var(--lake-mask) 0 var(--water) / 100% calc(100% - var(--water)) no-repeat;
+  }
+  [data-slot="landscape"]:not([data-screen="menu"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--lake-pool), var(--lake-halo), var(--lake-light);
+  }
+}
 [data-slot="sky-art"] > [data-art="treeline"] {
   --shore: 37;
   --art-src: url("/art/frosted-treeline.svg");

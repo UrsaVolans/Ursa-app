@@ -239,6 +239,7 @@
   margin-bottom: var(--sp-1);
 }
 :root:not([data-skin="atlas"]) [data-slot="pd-window"] button {
+  text-shadow: none;
   height: auto;
   padding-bottom: var(--sp-1);
   line-height: 1.34;
