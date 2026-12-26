@@ -53,7 +53,11 @@ export function useKeptScroll(name = "scroll"): RefCallback<HTMLElement> {
       }
       const keep = () => entry.set(name, { top: scroll.scrollTop, left: scroll.scrollLeft });
       scroll.addEventListener("scroll", keep, { passive: true });
-      return () => scroll.removeEventListener("scroll", keep);
+      return () => {
+        // A tap right after a scroll leaves before the event of that scroll arrives
+        keep();
+        scroll.removeEventListener("scroll", keep);
+      };
     },
     [entry, name],
   );

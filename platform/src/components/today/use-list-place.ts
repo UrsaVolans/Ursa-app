@@ -45,6 +45,7 @@ export function useListPlace(
   { day, mode, ready }: { day: Day; mode: GroupMode; ready: boolean },
 ) {
   const entry = useKeptEntry();
+  const keepNow = useRef<() => void>(undefined);
   const places = useRef<Places>(entry.get<Places>("list") ?? { day, top: new Map() });
 
   useLayoutEffect(() => {
@@ -58,7 +59,11 @@ export function useListPlace(
     if (place === undefined && mode === "timeline") showNow(scroll);
     const keep = () => void top.set(mode, scroll.scrollTop);
     keep();
+    keepNow.current = keep;
     scroll.addEventListener("scroll", keep, { passive: true });
     return () => scroll.removeEventListener("scroll", keep);
   }, [boxRef, day, entry, mode, ready]);
+
+  // A tap right after a scroll leaves Today before the event of that scroll arrives
+  useLayoutEffect(() => () => keepNow.current?.(), []);
 }

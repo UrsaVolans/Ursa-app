@@ -37,32 +37,19 @@ async function openTab(name: string) {
 /** "Back" of the system: page.goBack() waits for a navigation that a closed sheet does not make */
 const systemBack = () => page.evaluate(() => window.history.back());
 
-/** Scrolls down by `by` and says where the list stands */
-async function scrollDown(scroller: string, by: number) {
+/** Scrolls down by `by` and opens the first `item` in the same moment: the place is kept even when
+ *  the screen leaves before the event of the scroll. Returns where the list stood. */
+async function scrollAndOpen(scroller: string, by: number, item: string) {
   await page.waitForLoadState("networkidle");
-  await page.locator(scroller).evaluate((el, y) => el.scrollTo(0, y), by);
-  await page.waitForFunction(
-    ([sel, y]) => document.querySelector(sel as string)!.scrollTop >= (y as number) - 1,
-    [scroller, by] as const,
-  );
-  return top(scroller);
-}
-
-/** Taps what stands in the middle of the list, so that the tap itself does not scroll it */
-async function tapInView(scroller: string, target: string) {
-  const at = await page.evaluate(
-    ([sel, item]) => {
-      const box = document.querySelector(sel!)!.getBoundingClientRect();
-      const dock = document.querySelector('[data-slot="navdock"]')!.getBoundingClientRect().top;
-      const seen = [...document.querySelectorAll(`${sel} ${item}`)]
-        .map((el) => el.getBoundingClientRect())
-        .find((r) => r.top > box.top + 20 && r.top + 20 < Math.min(box.bottom, dock) - 20);
-      return seen ? { x: seen.left + 30, y: seen.top + 12 } : null;
+  return page.locator(scroller).evaluate(
+    (el, [y, sel]) => {
+      el.scrollTo(0, y as number);
+      const was = Math.round(el.scrollTop);
+      el.querySelector<HTMLElement>(sel as string)!.click();
+      return was;
     },
-    [scroller, target] as const,
+    [by, item] as const,
   );
-  expect(at).not.toBeNull();
-  await page.mouse.click(at!.x, at!.y);
 }
 
 test("Projects: the list, its year and an opened shelf stand as they were left", async () => {
@@ -70,8 +57,8 @@ test("Projects: the list, its year and an opened shelf stand as they were left",
   const shelf = page.locator('[data-slot="pshelf"]').first();
   await shelf.click();
   expect(await shelf.getAttribute("aria-expanded")).toBe("true");
-  const was = await scrollDown(PANEL, 120);
-  await tapInView(PANEL, "[data-project-card]");
+  const was = await scrollAndOpen(PANEL, 120, "[data-project-card]");
+  expect(was).toBe(120);
   await page.waitForURL(/\/projects\/.+/);
   await page.getByRole("button", { name: copy.projects.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/projects");
@@ -104,8 +91,8 @@ test("All habits: the list stands as it was left", async () => {
   await page.getByRole("link", { name: copy.menu.habits }).click();
   await page.waitForURL(E2E_URL + "/habits");
   await page.locator(HABITS).waitFor();
-  const was = await scrollDown(HABITS, 60);
-  await tapInView(HABITS, '[data-slot="habit-name"]');
+  const was = await scrollAndOpen(HABITS, 60, '[data-slot="habit-name"]');
+  expect(was).toBe(60);
   await page.waitForURL(/\/habits\/.+/);
   await page.getByRole("button", { name: copy.common.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/habits");
@@ -124,8 +111,8 @@ test("Today: the chosen day and the place of its list; a tap on Today returns to
       .getAttribute("data-d");
   await page.locator(`[data-slot="days"] [data-slot="day"][data-d="${day}"]`).click();
   expect(await chosen()).toBe(day);
-  const was = await scrollDown(PANEL, 40);
-  await tapInView(PANEL, '[data-habit] [data-slot="tt"]');
+  const was = await scrollAndOpen(PANEL, 40, '[data-habit] [data-slot="tt"]');
+  expect(was).toBe(40);
   await page.waitForURL(/\/habits\/.+/);
   await page.getByRole("button", { name: copy.common.back, exact: true }).click();
   await page.waitForURL(E2E_URL + "/");
