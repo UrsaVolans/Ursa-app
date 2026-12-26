@@ -1,7 +1,7 @@
 // Timer of tasks and time-based habits (#521, #603, #655): the panel above the bottom bar on any screen.
 // WebKit, iPhone 390×844. Time is fast-forwarded via localStorage — no need to wait minutes in a test.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Browser, type Page, webkit } from "playwright";
+import { type Browser, type Page, type Request, webkit } from "playwright";
 import { fmtHours } from "../src/lib/format";
 import { copy } from "./support/copy";
 import { signIn } from "./support/session";
@@ -11,11 +11,15 @@ const KEY = "lifeapp.timer";
 let browser: Browser;
 let page: Page;
 const errors: string[] = [];
+const running = new Set<Request>();
 
 beforeAll(async () => {
   browser = await webkit.launch();
   page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => running.add(r));
+  page.on("requestfinished", (r) => running.delete(r));
+  page.on("requestfailed", (r) => running.delete(r));
   await signIn(page);
   await page.locator('[data-slot="parts"]').waitFor();
 }, 60_000);
@@ -24,6 +28,18 @@ afterAll(async () => {
   await page?.evaluate((k) => localStorage.removeItem(k), KEY);
   await browser?.close();
 });
+
+/**
+ * Reloads once the page has been quiet for a moment: WebKit refuses a reload in the middle of a
+ * change of the screen and reports every request it cuts off as an error of the page (#713).
+ */
+async function reload() {
+  for (let quiet = 0, i = 0; quiet < 5 && i < 100; i++) {
+    quiet = running.size ? 0 : quiet + 1;
+    await page.waitForTimeout(100);
+  }
+  await page.reload();
+}
 
 const pill = () => page.locator('[data-slot="timer-pill"]');
 const callRow = () =>
@@ -62,7 +78,7 @@ test("▶ on task starts timer: compact row badge + floating pill across screens
   await page.getByRole("link", { name: copy.nav.projects }).click();
   await page.waitForURL(/\/projects/);
   await pill().waitFor();
-  await page.reload();
+  await reload();
   await pill().waitFor();
   await page.getByRole("link", { name: copy.nav.today }).click();
   await page.locator('[data-slot="parts"]').waitFor();
@@ -110,7 +126,7 @@ test("stop records minutes to task (time for the day)", async () => {
     s.runningSince = null;
     localStorage.setItem(k, JSON.stringify(s));
   }, KEY);
-  await page.reload();
+  await reload();
   await pill().waitFor();
   expect(await pill().locator('[data-slot="timer-clock"]').textContent()).toBe("2:00");
   await pill().getByRole("button", { name: copy.timer.stopAndSave }).click();
@@ -141,7 +157,7 @@ test("quick-complete (✓) on timer pill stops timer, marks task done, and updat
     s.runningSince = null;
     localStorage.setItem(k, JSON.stringify(s));
   }, KEY);
-  await page.reload();
+  await reload();
   await pill().waitFor();
   expect(await pill().locator('[data-slot="timer-clock"]').textContent()).toBe("3:00");
 
@@ -201,7 +217,7 @@ test("two task timers at once: overlapping time counts once in the day total (#6
     });
     localStorage.setItem(k, JSON.stringify(pool));
   }, KEY);
-  await page.reload();
+  await reload();
   await pill().waitFor();
   // With several timers the name opens their list; the chosen one goes on the panel
   await pill()
@@ -237,7 +253,7 @@ test("time-based habit: reaching goal saves mark and shows toast", async () => {
     s.accMs = s.leftMin * 60_000;
     localStorage.setItem(k, JSON.stringify(s));
   }, KEY);
-  await page.reload();
+  await reload();
   await page.getByText(copy.timer.goalReachedToast(copy.seed.habits.walk)).waitFor();
   await pill().waitFor({ state: "detached" });
   await walk.and(page.locator(".met")).waitFor();
